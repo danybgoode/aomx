@@ -134,6 +134,30 @@ player binding for audit, while that same installation can claim one fresh
 active code. Apply it before inviting a returning owner or tester; an active
 code still blocks a second code for the same installation.
 
+## La Roma Pocket service
+
+The match process also serves `/v1/match/pocket/start`, `/v1/match/pocket/submit` and
+`/v1/match/pocket/board` (#27 S2): live ghost boards, the daily run ("Chamba del
+día") and per-colonia boards. Every submitted run is re-simulated by the pinned
+headless Godot (`res://pocket/verify_cli.gd`) before it can rank or become a
+ghost; mismatches are stored as `quarantined` and never rank. Each mode answers
+only while its `pocket.<mode>_enabled` flag serves true (default off), so the
+game plays offline against preset rivals until then. Apply the additive
+migration as `aomx_admin` **before** the image that has it; without the tables
+the pocket routes stay closed and the match service starts as before:
+
+```sh
+docker compose -p aomx -f deploy/alpha/compose.yml exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U aomx_admin -d aomx < db/007_pocket.sql
+deploy/alpha/deploy.sh REVIEWED_SHA
+```
+
+Pocket runs and their ghosts follow the same 30-day retention, and a deletion
+request with a device's install id removes its runs (`alpha:retention`). The
+stored identity is a hash of a random id made on the device, plus a colonia
+from the preset list; there is no free text. The Caddy route already covers
+`/v1/*` paths only if it matches `/v1/match/pocket/*` too: check `sites/aomx.caddy`.
+
 The `/v1/match/*` route from `Caddyfile.example` is in oracle-edge's `sites/aomx.caddy`, with the operator
 allowlist on every other path. After changing it there, run `ops/deploy-edge.sh` on the VM, verify HTTPS and confirm anonymous access to `/v1/events` is still
 forbidden. The match route is address-reachable, but disabled admissions,

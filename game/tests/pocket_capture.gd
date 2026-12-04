@@ -1,6 +1,8 @@
 extends SceneTree
 
-# POCKET_CAPTURE=home|help|shop|person|fight|report|age|end|settings with POCKET_CAPTURE_PATH.
+# POCKET_CAPTURE=home|help|shop|person|fight|report|age|end|settings|colonia|board with POCKET_CAPTURE_PATH.
+# POCKET_COLONIA picks a colonia after the mode opens; POCKET_DAY=YYYY-MM-DD makes the run a daily one
+# (the end screen then submits it to the local match host).
 const Bot = preload("res://pocket/pleito/bot.gd")
 
 func _initialize() -> void:
@@ -28,7 +30,16 @@ func _capture() -> void:
 		if mode != "shop" and mode != "help":
 			Bot.shop_round(view.run, 2)
 		view.refresh()
+		if OS.has_environment("POCKET_COLONIA"):
+			hub.profile.data.extra.colonia = OS.get_environment("POCKET_COLONIA")
+		if OS.has_environment("POCKET_DAY"):
+			view.online = {"daily": true, "day": OS.get_environment("POCKET_DAY")}
 		match mode:
+			"colonia": view.pick_colonia(func() -> void: pass)
+			"board":
+				view.show_board()
+				for i in 120:
+					await process_frame
 			"person": view._show_person("barista", 2)
 			"trait": view._show_trait("hipster")
 			"age": view._show_age()
@@ -41,6 +52,9 @@ func _capture() -> void:
 						break
 				if mode != "fight":
 					view._after_fight()
+					if mode == "end" and not view.online.is_empty():
+						for i in 240:
+							await process_frame
 	for i in 12:
 		await process_frame
 	root.get_texture().get_image().save_png(OS.get_environment("POCKET_CAPTURE_PATH"))

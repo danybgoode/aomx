@@ -1,0 +1,128 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PocketService, aliasFor, dailySeed, installHash, pocketDay, boardStrength } from '../src/pocket/service.mjs';
+import { MemoryPocketStore } from '../src/pocket/store.mjs';
+import { serveMatch } from '../src/multiplayer/http.mjs';
+
+const install = n => n.toString(16).padStart(32, '0');
+const board = (id = 'taquero', star = 1) => [{ id, star, col: 2, row: 3 }, { id: 'foraneo', star: 1, col: 3, row: 3 }];
+const recording = (seed, ghosts = {}, score = 300) => ({ mode: 'pleito', rules: 'pleito-1', canon: 'la-roma-canon-1',
+  seed, ghosts, actions: [{ a: 'fight' }], result: { won: false, round: 3, score, hash: `h${seed}-${score}` } });
+
+/** Accepts a recording whose claimed score is even, and hands back a board for rounds 1 to 5. */
+const fakeVerifier = { calls: 0, async verify(record) {
+  this.calls += 1;
+  if (record.result.score % 2) return { ok: false, reason: 'result_mismatch' };
+  return { ok: true, won: false, score: record.result.score, round: 5,
+    boards: [1, 2, 3, 4, 5].map(round => ({ round, board: board(round > 2 ? 'mirrey' : 'taquero', round > 3 ? 2 : 1) })) };
+} };
+
+function service({ enabled = true, now = '2026-12-04T18:00:00Z' } = {}) {
+  const store = new MemoryPocketStore();
+  const clock = { at: new Date(now) };
+  const pocket = new PocketService({ store, verifier: fakeVerifier, isEnabled: () => enabled, now: () => clock.at });
+  return { store, pocket, clock };
+}
+
+test('the pocket day turns over at midnight in Mexico City, and the daily seed is fixed per day and mode', () => {
+  assert.equal(pocketDay(new Date('2026-12-05T05:59:00Z')), '2026-12-04');
+  assert.equal(pocketDay(new Date('2026-12-05T06:01:00Z')), '2026-12-05');
+  assert.equal(dailySeed('pleito', '2026-12-04'), dailySeed('pleito', '2026-12-04'));
+  assert.notEqual(dailySeed('pleito', '2026-12-04'), dailySeed('pleito', '2026-12-05'));
+  assert.match(aliasFor(installHash(install(1))), /^\S.* \d\d$/);
+  assert.ok(boardStrength([{ id: 'mirrey', star: 2 }]) > boardStrength([{ id: 'taquero', star: 1 }]));
+});
+
+test('a closed flag, an unknown mode, a bad install id or a made-up colonia never reach the store', async () => {
+  const closed = service({ enabled: false });
+  assert.deepEqual(await closed.pocket.start({ mode: 'pleito', install_id: install(1), colonia: 'doctores' }),
+    { ok: false, reason: 'closed', statusCode: 200 });
+  const { pocket } = service();
+  assert.equal((await pocket.start({ mode: 'chess', install_id: install(1), colonia: 'doctores' })).reason, 'mode_unknown');
+  assert.equal((await pocket.start({ mode: 'pleito', install_id: 'me', colonia: 'doctores' })).reason, 'install_invalid');
+  assert.equal((await pocket.start({ mode: 'pleito', install_id: install(1), colonia: 'my house' })).reason, 'colonia_invalid');
+});
+
+test('verified runs become ghosts on later runs; a tampered run is quarantined and never becomes one', async () => {
+  const { pocket, store } = service();
+  const first = await pocket.start({ mode: 'pleito', install_id: install(1), colonia: 'doctores' });
+  assert.equal(first.ok, true);
+  assert.deepEqual(first.ghosts, {}, 'nobody has played yet, so the regulars play');
+  const bad = await pocket.submit({ mode: 'pleito', install_id: install(2), colonia: 'roma_norte', recording: recording(7, {}, 301) });
+  assert.equal(bad.status, 'quarantined');
+  assert.equal(store.ghosts.length, 0);
+  const good = await pocket.submit({ mode: 'pleito', install_id: install(1), colonia: 'doctores', recording: recording(first.seed) });
+  assert.deepEqual([good.status, good.ranked], ['verified', false]);
+  assert.deepEqual(store.ghosts.map(row => row.round), [1, 2, 3, 5], 'boss round 4 keeps its preset rival');
+  const again = await pocket.submit({ mode: 'pleito', install_id: install(1), colonia: 'doctores', recording: recording(first.seed) });
+  assert.equal(again.reason, 'duplicate');
+  const twin = await pocket.submit({ mode: 'pleito', install_id: install(4), colonia: 'centro', recording: recording(first.seed) });
+  assert.equal(twin.status, 'verified', 'two devices that play the same moves both count');
+  const own = await pocket.start({ mode: 'pleito', install_id: install(4), colonia: 'centro' });
+  assert.match(own.ghosts['1'].name, / · Doctores$/, 'you never meet your own street in a normal run');
+  const other = await pocket.start({ mode: 'pleito', install_id: install(3), colonia: 'centro' });
+  assert.deepEqual(Object.keys(other.ghosts), ['1', '2', '3', '5']);
+  assert.match(other.ghosts['1'].name, / · (Doctores|Centro)$/, 'either earlier street can be the neighbour');
+  assert.deepEqual(other.ghosts['1'].board, board());
+});
+
+test('the daily run gives everyone the same seed and neighbours, and only matching runs rank', async () => {
+  const { pocket, clock } = service({ now: '2026-12-03T18:00:00Z' });
+  const yesterday = await pocket.start({ mode: 'pleito', install_id: install(9), colonia: 'juarez' });
+  await pocket.submit({ mode: 'pleito', install_id: install(9), colonia: 'juarez', recording: recording(yesterday.seed) });
+  clock.at = new Date('2026-12-04T18:00:00Z');
+  const a = await pocket.start({ mode: 'pleito', install_id: install(1), colonia: 'doctores', daily: true });
+  const b = await pocket.start({ mode: 'pleito', install_id: install(2), colonia: 'roma_norte', daily: true });
+  assert.equal(a.day, '2026-12-04');
+  assert.equal(a.seed, dailySeed('pleito', '2026-12-04'));
+  assert.deepEqual([a.seed, a.ghosts], [b.seed, b.ghosts]);
+  assert.deepEqual(Object.keys(a.ghosts), ['1', '2', '3', '5'], "yesterday's boards are today's neighbours");
+  const forged = await pocket.submit({ mode: 'pleito', install_id: install(1), colonia: 'doctores', daily: true, day: a.day,
+    recording: recording(a.seed, {}, 900) });
+  assert.equal(forged.reason, 'daily_mismatch', 'dropping the hard neighbours does not rank');
+  const ranked = await pocket.submit({ mode: 'pleito', install_id: install(1), colonia: 'doctores', daily: true, day: a.day,
+    recording: recording(a.seed, structuredClone(a.ghosts), 400) });
+  assert.deepEqual([ranked.status, ranked.ranked, ranked.board.mine], ['verified', true, { rank: 1, score: 400 }]);
+  await pocket.submit({ mode: 'pleito', install_id: install(2), colonia: 'roma_norte', daily: true, day: a.day,
+    recording: recording(a.seed, structuredClone(a.ghosts), 600) });
+  await pocket.submit({ mode: 'pleito', install_id: install(1), colonia: 'doctores', daily: true, day: a.day,
+    recording: recording(a.seed, structuredClone(a.ghosts), 200) });
+  const cheat = await pocket.submit({ mode: 'pleito', install_id: install(3), colonia: 'doctores', daily: true, day: a.day,
+    recording: recording(a.seed, structuredClone(a.ghosts), 999) });
+  assert.equal(cheat.status, 'quarantined');
+  const view = await pocket.board({ mode: 'pleito', install_id: install(1) });
+  assert.equal(view.players, 2, 'one entry per device, quarantined runs never rank');
+  assert.deepEqual(view.top.map(row => [row.score, row.me]), [[600, false], [400, true]]);
+  assert.deepEqual(view.mine, { rank: 2, score: 400 });
+  assert.deepEqual(view.colonias.map(row => row.colonia), ['roma_norte', 'doctores']);
+  clock.at = new Date('2026-12-06T18:00:00Z');
+  const late = await pocket.submit({ mode: 'pleito', install_id: install(4), colonia: 'centro', daily: true, day: a.day,
+    recording: recording(a.seed, structuredClone(a.ghosts), 500) });
+  assert.equal(late.reason, 'daily_mismatch', 'a daily run must arrive by the next day');
+});
+
+test('the match host serves the pocket routes, with their own body limit and preflight', async () => {
+  const { pocket } = service();
+  const server = serveMatch({ status: 'idle' }, { port: 0, pocket, allowedWebOrigin: 'https://html-classic.itch.zone' });
+  await new Promise(resolve => server.once('listening', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const post = (path, body) => fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json',
+      origin: 'https://html-classic.itch.zone' }, body: JSON.stringify(body) });
+    const started = await post('/v1/match/pocket/start', { mode: 'pleito', install_id: install(5), colonia: 'obrera' });
+    assert.equal(started.status, 200);
+    assert.equal((await started.json()).ok, true);
+    const big = await post('/v1/match/pocket/submit', { mode: 'pleito', install_id: install(5), colonia: 'obrera',
+      recording: { ...recording(5), actions: Array.from({ length: 1200 }, (_, i) => ({ a: 'move', from: 'b0', to: `${i % 7},3` })) } });
+    assert.equal(big.status, 200, 'a full-length recording fits the submit limit');
+    const preflight = await fetch(base + '/v1/match/pocket/submit', { method: 'OPTIONS', headers: { origin: 'https://html-classic.itch.zone',
+      'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type' } });
+    assert.equal(preflight.status, 204);
+    const plain = serveMatch({ status: 'idle' }, { port: 0 });
+    await new Promise(resolve => plain.once('listening', resolve));
+    const missing = await fetch(`http://127.0.0.1:${plain.address().port}/v1/match/pocket/start`, { method: 'POST',
+      headers: { 'content-type': 'application/json' }, body: '{}' });
+    assert.equal(missing.status, 404, 'without the pocket service the routes do not exist');
+    plain.close();
+  } finally { server.close(); }
+});

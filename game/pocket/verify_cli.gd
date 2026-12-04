@@ -1,0 +1,21 @@
+extends SceneTree
+## Re-simulates one submitted pocket run for the match host. Reads the recording
+## from the file named after `--`, prints one prefixed JSON line and exits.
+
+const Run = preload("res://pocket/pleito/run.gd")
+const PREFIX := "AOMX_POCKET:"
+const MAX_BYTES := 262144
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	var answer: Dictionary = {"ok": false, "reason": "recording_invalid"}
+	if args.size() == 1 and FileAccess.file_exists(args[0]):
+		var file := FileAccess.open(args[0], FileAccess.READ)
+		if file != null and file.get_length() <= MAX_BYTES:
+			var record: Variant = JSON.parse_string(file.get_as_text())
+			if record is Dictionary and record.get("mode") == "pleito":
+				answer = Run.verify(record)
+			elif record is Dictionary:
+				answer = {"ok": false, "reason": "mode_unknown"}
+	print(PREFIX + JSON.stringify(answer))
+	quit(0)

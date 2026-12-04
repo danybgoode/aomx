@@ -16,7 +16,7 @@ const i18n = join(game, 'i18n');
 // Scripts that never show text to players (simulation, probes, networking internals, tests).
 const SKIP_FILES = new Set([
   'tests', 'art_pilot.gd', 'large_map_performance_probe.gd', 'large_map_render_probe.gd',
-  'warfare_performance_probe.gd', 'warfare_render_probe.gd', 'multiplayer_worker.gd',
+  'warfare_performance_probe.gd', 'warfare_render_probe.gd', 'multiplayer_worker.gd', 'verify_cli.gd', 'bot_cli.gd',
   'simulation.gd', 'rules_content.gd', 'main.gd',
 ]);
 // Calls whose string arguments are diagnostics, keys or paths rather than player text.
@@ -114,7 +114,7 @@ function collectJson(file) {
   };
   visit(JSON.parse(readFileSync(file, 'utf8')));
 }
-for (const f of ['content/campaign.v1.json', 'content/wonder.v1.json', 'content/skirmish.v1.json', 'content/geography/cdmx.v1.json']) collectJson(join(game, f));
+for (const f of ['content/campaign.v1.json', 'content/wonder.v1.json', 'content/skirmish.v1.json', 'content/geography/cdmx.v1.json', 'content/colonias.v1.json']) collectJson(join(game, f));
 // Canon copy: names, both lines of every rule and everything anyone says, even one-word lines.
 {
   const CANON_FIELDS = new Set(['name', 'joke', 'plain', 'select', 'order', 'ability', 'defeat']);

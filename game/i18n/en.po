@@ -1056,6 +1056,38 @@ msgstr "Where to, boss?"
 msgid "With everything?"
 msgstr "With everything?"
 
+#: content/colonias.v1.json (name)
+msgid "Another city"
+msgstr "Another city"
+
+#: content/colonias.v1.json (name)
+msgid "Del Valle"
+msgstr "Del Valle"
+
+#: content/colonias.v1.json (name)
+msgid "Elsewhere in CDMX"
+msgstr "Elsewhere in CDMX"
+
+#: content/colonias.v1.json (name)
+msgid "Outside Mexico"
+msgstr "Outside Mexico"
+
+#: content/colonias.v1.json (name)
+msgid "Roma Norte"
+msgstr "Roma Norte"
+
+#: content/colonias.v1.json (name)
+msgid "Roma Sur"
+msgstr "Roma Sur"
+
+#: content/colonias.v1.json (name)
+msgid "San Rafael"
+msgstr "San Rafael"
+
+#: content/colonias.v1.json (name)
+msgid "Santa María la Ribera"
+msgstr "Santa María la Ribera"
+
 #: funnel_outbox.gd
 #, c-format
 msgid "%d event(s) need attention: %s. %s; local copy retained. %d later event(s) pending sync."
@@ -1434,6 +1466,10 @@ msgid "Another round of neighbors"
 msgstr "Another round of neighbors"
 
 #: pocket/pleito/pleito.gd
+msgid "Asking the neighborhood…"
+msgstr "Asking the neighborhood…"
+
+#: pocket/pleito/pleito.gd
 msgid "Back to the hub"
 msgstr "Back to the hub"
 
@@ -1441,6 +1477,23 @@ msgstr "Back to the hub"
 #, c-format
 msgid "Boss: %s"
 msgstr "Boss: %s"
+
+#: pocket/pleito/pleito.gd
+msgid "Change colonia"
+msgstr "Change colonia"
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "Checked. #%d of %d in today's chamba."
+msgstr "Checked. #%d of %d in today's chamba."
+
+#: pocket/pleito/pleito.gd
+msgid "Checked. Your street is now someone else's neighbor."
+msgstr "Checked. Your street is now someone else's neighbor."
+
+#: pocket/pleito/pleito.gd
+msgid "Checking your run with the neighborhood…"
+msgstr "Checking your run with the neighborhood…"
 
 #: pocket/pleito/pleito.gd
 msgid "Cibeles is yours!"
@@ -1455,8 +1508,24 @@ msgid "Classic. Nobody has ever gotten one back."
 msgstr "Classic. Nobody has ever gotten one back."
 
 #: pocket/pleito/pleito.gd
+msgid "Colonias (their three best)"
+msgstr "Colonias (their three best)"
+
+#: pocket/pleito/pleito.gd
+msgid "Couldn't reach the neighborhood. This run stays on this device."
+msgstr "Couldn't reach the neighborhood. This run stays on this device."
+
+#: pocket/pleito/pleito.gd
+msgid "Couldn't reach the neighborhood. Try again in a bit."
+msgstr "Couldn't reach the neighborhood. Try again in a bit."
+
+#: pocket/pleito/pleito.gd
 msgid "Deposit: lose it all and the run ends"
 msgstr "Deposit: lose it all and the run ends"
+
+#: pocket/pleito/pleito.gd
+msgid "Everyone gets the same stalls and the same neighbors today. Your best score counts."
+msgstr "Everyone gets the same stalls and the same neighbors today. Your best score counts."
 
 #: pocket/pleito/pleito.gd
 msgid "FIGHT!"
@@ -1508,9 +1577,17 @@ msgid "Let's go"
 msgstr "Let's go"
 
 #: pocket/pleito/pleito.gd
+msgid "Looking for neighbors"
+msgstr "Looking for neighbors"
+
+#: pocket/pleito/pleito.gd
 #, c-format
 msgid "Neighbor: %s"
 msgstr "Neighbor: %s"
+
+#: pocket/pleito/pleito.gd
+msgid "Neighborhood board"
+msgstr "Neighborhood board"
 
 #: pocket/pleito/pleito.gd
 msgid "New best on this device"
@@ -1530,8 +1607,24 @@ msgid "Next round"
 msgstr "Next round"
 
 #: pocket/pleito/pleito.gd
+msgid "Nobody has played today's chamba yet. You could be first."
+msgstr "Nobody has played today's chamba yet. You could be first."
+
+#: pocket/pleito/pleito.gd
 msgid "Nobody on their side is still standing."
 msgstr "Nobody on their side is still standing."
+
+#: pocket/pleito/pleito.gd
+msgid "Offline: you'll face the regulars."
+msgstr "Offline: you'll face the regulars."
+
+#: pocket/pleito/pleito.gd
+msgid "OK"
+msgstr "OK"
+
+#: pocket/pleito/pleito.gd
+msgid "Online runs send your moves, your colonia and a random id for this device. No name, no account."
+msgstr "Online runs send your moves, your colonia and a random id for this device. No name, no account."
 
 #: pocket/pleito/pleito.gd
 msgid "Open the market"
@@ -1579,6 +1672,10 @@ msgid "The block is yours!"
 msgstr "The block is yours!"
 
 #: pocket/pleito/pleito.gd
+msgid "The neighborhood didn't answer"
+msgstr "The neighborhood didn't answer"
+
+#: pocket/pleito/pleito.gd
 msgid "The run ends here and won't count as finished."
 msgstr "The run ends here and won't count as finished."
 
@@ -1591,6 +1688,31 @@ msgid "They ran you off the block"
 msgstr "They ran you off the block"
 
 #: pocket/pleito/pleito.gd
+msgid "This run couldn't be checked, so it won't rank."
+msgstr "This run couldn't be checked, so it won't rank."
+
+#: pocket/pleito/pleito.gd
+msgid "Today's chamba"
+msgstr "Today's chamba"
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "Today's chamba · %d players. Only checked runs count."
+msgstr "Today's chamba · %d players. Only checked runs count."
+
+#: pocket/pleito/pleito.gd
+msgid "Today's chamba changed while you played, so this one won't rank."
+msgstr "Today's chamba changed while you played, so this one won't rank."
+
+#: pocket/pleito/pleito.gd
+msgid "Today's chamba needs a connection. Try again in a bit."
+msgstr "Today's chamba needs a connection. Try again in a bit."
+
+#: pocket/pleito/pleito.gd
+msgid "Today's chamba. Same stalls for everyone."
+msgstr "Today's chamba. Same stalls for everyone."
+
+#: pocket/pleito/pleito.gd
 msgid "Two different people from the same group switch on that group's bonus."
 msgstr "Two different people from the same group switch on that group's bonus."
 
@@ -1601,6 +1723,10 @@ msgstr "Varos for next round"
 #: pocket/pleito/pleito.gd
 msgid "Varos to spend"
 msgstr "Varos to spend"
+
+#: pocket/pleito/pleito.gd
+msgid "Which colonia do you play for?"
+msgstr "Which colonia do you play for?"
 
 #: pocket/pleito/pleito.gd
 msgid "Win six rounds. Losing costs you part of your deposit."
@@ -1620,8 +1746,21 @@ msgid "You made it to the Developer. He still has the permits."
 msgstr "You made it to the Developer. He still has the permits."
 
 #: pocket/pleito/pleito.gd
+#, c-format
+msgid "You: #%d with %d"
+msgstr "You: #%d with %d"
+
+#: pocket/pleito/pleito.gd
+msgid "You'll face streets other people really built."
+msgstr "You'll face streets other people really built."
+
+#: pocket/pleito/pleito.gd
 msgid "Your people stay on the blue half."
 msgstr "Your people stay on the blue half."
+
+#: pocket/pleito/pleito.gd
+msgid "Your scores add up for it on the neighborhood board. You can change it later."
+msgstr "Your scores add up for it on the neighborhood board. You can change it later."
 
 #: pocket/pleito/run.gd
 msgid "Base pay"

@@ -7,6 +7,8 @@ import { PostgresFunnel } from '../src/funnel/postgres.mjs';
 import { serve } from '../src/funnel/http.mjs';
 import { retention } from '../src/alpha/retention.mjs';
 import { PostgresMatchStore } from '../src/multiplayer/store.mjs';
+import { PostgresPocketStore } from '../src/pocket/store.mjs';
+import { installHash } from '../src/pocket/identity.mjs';
 
 const url = process.env.AOMX_TEST_DATABASE_URL;
 test('Postgres preview policy excludes a client that claims public eligibility', async () => {
@@ -59,6 +61,17 @@ test('Postgres keeps a stable receipt across service restart and hides operator 
   await admin.query(fs.readFileSync(new URL('../db/004_private_matches.sql', import.meta.url), 'utf8'));
   await admin.query(fs.readFileSync(new URL('../db/005_retention.sql', import.meta.url), 'utf8'));
   await admin.query(fs.readFileSync(new URL('../db/006_invite_rotation.sql', import.meta.url), 'utf8'));
+  await admin.query(fs.readFileSync(new URL('../db/007_pocket.sql', import.meta.url), 'utf8'));
+  await admin.query(fs.readFileSync(new URL('../db/007_pocket.sql', import.meta.url), 'utf8'));
+  const pocketGrants = await admin.query(`select
+    has_table_privilege('aomx_match','alpha_private.pocket_runs','INSERT') as run_insert,
+    has_column_privilege('aomx_match','alpha_private.pocket_runs','status','UPDATE') as status_update,
+    has_column_privilege('aomx_match','alpha_private.pocket_runs','recording','UPDATE') as recording_update,
+    has_table_privilege('aomx_match','alpha_private.pocket_runs','DELETE') as run_delete,
+    has_table_privilege('aomx_retention','alpha_private.pocket_runs','DELETE') as retention_delete,
+    has_table_privilege('aomx_ingest','alpha_private.pocket_runs','SELECT') as ingest_select`);
+  assert.deepEqual(pocketGrants.rows[0], { run_insert: true, status_update: true, recording_update: false,
+    run_delete: false, retention_delete: true, ingest_select: false }, 'migration 007 applies twice and grants only what each role needs');
   const grants = await admin.query(`select
     has_table_privilege('aomx_ingest','alpha_private.audit_events','INSERT') as audit_insert,
     has_table_privilege('aomx_ingest','alpha_private.report_history','SELECT') as report_select,
@@ -178,14 +191,23 @@ test('30-day retention and verified player deletion remove only matching live re
       values ('old_invite_hash','old invitation','2026-09-01T00:00:00Z')`);
     const now = new Date('2026-10-20T12:00:00Z');
     const preview = await retention(client, { now });
-    assert.deepEqual(preview.planned, { match_records: 1, audit_events: 1,
-      invite_tokens: 1, player_deletions: 0 });
+    const pocketRun = (id, hash, at) => client.query(`insert into alpha_private.pocket_runs
+      (run_id, created_at, install_hash, mode, rules, seed, colonia, alias, record_hash, recording)
+      values ($1,$2,$3,'pleito','pleito-1',1,'doctores','Taquero 12',$1,'{}')`, [id, at, hash]);
+    await pocketRun('old_pocket', installHash('0'.repeat(32)), '2026-09-01T00:00:00Z');
+    await pocketRun('recent_pocket', installHash('0'.repeat(32)), '2026-10-19T00:00:00Z');
+    await pocketRun('deleted_pocket', installHash('ab'.repeat(16)), '2026-10-19T00:00:00Z');
+    const planned = (await retention(client, { now })).planned;
+    assert.deepEqual(planned, { match_records: 1, audit_events: 1,
+      invite_tokens: 1, player_deletions: 0, pocket_runs: 1 });
     assert.equal((await client.query(`select count(*)::int as n from alpha_private.match_records`)).rows[0].n, 3);
     assert.deepEqual((await retention(client, { now, apply: true })).deleted,
-      { match_records: 1, audit_events: 1, invite_tokens: 1, player_deletions: 0 });
+      { match_records: 1, audit_events: 1, invite_tokens: 1, player_deletions: 0, pocket_runs: 1 });
+    assert.equal((await retention(client, { now, playerId: 'ab'.repeat(16), apply: true })).deleted.pocket_runs, 1,
+      'a deletion request with the install id removes that device\'s pocket runs');
     const removal = await retention(client, { now, playerId: 'player_beta_0001', apply: true });
     assert.deepEqual(removal.deleted, { match_records: 1, audit_events: 4,
-      invite_tokens: 1, player_deletions: 0 });
+      invite_tokens: 1, player_deletions: 0, pocket_runs: 0 });
     assert.deepEqual((await client.query(`select match_id from alpha_private.match_records`)).rows,
       [{ match_id: 'recent_match' }]);
     const store = new PostgresMatchStore(url);
@@ -199,4 +221,33 @@ test('30-day retention and verified player deletion remove only matching live re
     assert.equal((await store.getRecord('late_match')), null);
     await store.close();
   } finally { await client.end(); }
+});
+
+test('Postgres pocket store keeps one run per recording, pools ghosts and ranks each device once', { skip: !url }, async () => {
+  const store = new PostgresPocketStore(url);
+  try {
+    await store.health();
+    const run = (id, hash, score, day = '2026-12-04') => ({ id, install_hash: hash, mode: 'pleito', rules: 'pleito-1', day,
+      seed: 7, colonia: 'doctores', alias: 'Taquero 12', record_hash: `rh_${id}`, recording: { id } });
+    const a = installHash('1'.repeat(32));
+    const b = installHash('2'.repeat(32));
+    assert.equal(await store.insertRun(run('p1', a, 300)), true);
+    assert.equal(await store.insertRun({ ...run('p1b', a, 300), record_hash: 'rh_p1' }), false, 'the same recording twice is refused');
+    await store.insertRun(run('p2', a, 500));
+    await store.insertRun(run('p3', b, 400));
+    await store.insertRun(run('p4', b, 900));
+    await store.finishRun('p1', { status: 'verified', score: 300, won: false, round: 4 });
+    await store.finishRun('p2', { status: 'verified', score: 500, won: true, round: 6 });
+    await store.finishRun('p3', { status: 'verified', score: 400, won: false, round: 5 });
+    await store.finishRun('p4', { status: 'quarantined', reason: 'result_mismatch' });
+    const bests = await store.dailyBests({ mode: 'pleito', rules: 'pleito-1', day: '2026-12-04' });
+    assert.deepEqual(bests.map(row => [row.install_hash === a ? 'a' : 'b', row.score]).sort(), [['a', 500], ['b', 400]]);
+    await store.insertGhosts([{ run_id: 'p2', mode: 'pleito', rules: 'pleito-1', round: 1, day: '2026-12-04', install_hash: a,
+      alias: 'Taquero 12', colonia: 'doctores', strength: 4, board: [{ id: 'taquero', star: 1, col: 2, row: 3 }] }]);
+    const pool = await store.ghostPool({ mode: 'pleito', rules: 'pleito-1', round: 1, beforeDay: null, exclude: b, limit: 10 });
+    assert.deepEqual(pool.map(row => [row.run_id, row.board[0].id]), [['p2', 'taquero']]);
+    assert.equal((await store.ghostPool({ mode: 'pleito', rules: 'pleito-1', round: 1, beforeDay: '2026-12-04', exclude: null, limit: 10 })).length, 0,
+      "a day's own boards are not its neighbours");
+    assert.equal((await store.ghostPool({ mode: 'pleito', rules: 'pleito-1', round: 1, beforeDay: null, exclude: a, limit: 10 })).length, 0);
+  } finally { await store.close(); }
 });
