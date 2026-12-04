@@ -1,6 +1,6 @@
 ---
-status: scaffolded
-phase: Shaping
+status: in-progress
+phase: Building
 slug: del-cuarto-al-rooftop
 title: "Del cuarto de azotea al rooftop: the meta and the idle layer"
 area: 03-multiplayer-and-retention
@@ -29,6 +29,13 @@ Nothing in the game today brings a player back tomorrow, yet the North Star is r
 ## Notes
 
 Needs #27. Rewards from the RTS arrive through the profile on Web; native RTS builds are out of scope. Branch: `feat/del-cuarto-al-rooftop` (add `-sN` per sprint if useful). The builder may re-cut later sprints once an earlier one ships; record the re-cut here.
+
+**Re-cut (2026-12-04):** RTS matches don't feed the apartment yet. The RTS and Pocket are separate itch pages, so the RTS can't reach the Pocket profile without an account or a shared store, and the epic already rules out native RTS builds. The apartment counts finished matches in every Pocket mode; RTS rewards move to #36, which brings shared identity through colonias. Sprint 1 also chose these defaults:
+
+- Stages follow city experience: 10 per finished match, plus 10 for a win and 5 for the daily. The thresholds are 0, 60, 180 and 400.
+- An archetype unlocks at the stage that matches its canon `unlock_age`. People you haven't met stay out of your Pleito market, and that list is part of the checked recording. The daily always has everyone, and the host refuses a daily run that narrows the market. A bot run with only the first age's people wins as often as one with everyone (33% against 31% over 600 seeds), so an unlock adds variety, not strength.
+- The quincena chest opens once a week, Monday to Monday in Mexico City, from the Narvarte flat (stage III) on, as in the prototype. Each chest holds one item you don't own yet.
+- Moving out from the rooftop bar resets the stage only. You keep your collection, a moving-day ring and everyone you've met.
 
 ## Done means
 

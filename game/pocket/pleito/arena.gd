@@ -6,6 +6,7 @@ signal cell_held(cell: String)
 
 const Kit = preload("res://pocket/kit.gd")
 const Battle = preload("res://pocket/pleito/battle.gd")
+const Depa = preload("res://pocket/depa.gd")
 
 ## Room above the board for the buildings across the street.
 var HEADROOM: float:
@@ -125,8 +126,14 @@ func _float(f: Dictionary, text: String, color: Color) -> void:
 	if floats.size() < 26:
 		floats.append({"at": Vector2(int(f.x) + (int(f.uid) * 137) % 360 - 180, f.y), "text": text, "color": color, "left": 0.75})
 
+## The equipped street skin and ring from the apartment collection. Looks only.
+func look(kind: String) -> Dictionary:
+	var depa: RefCounted = hub.get("depa")
+	return Depa.item(str(depa.state[kind]) if depa != null else Depa.clean(null)[kind])
+
 func _draw() -> void:
 	var cell := cell_size()
+	var skin := look("skin")
 	draw_rect(Rect2(Vector2.ZERO, size), Color("31392f"))
 	# The far side of the street, so the fight happens somewhere.
 	draw_rect(Rect2(0, 0, size.x, HEADROOM), Color("2c3a55"))
@@ -135,7 +142,7 @@ func _draw() -> void:
 		var tall := width * 1.29
 		draw_texture_rect(hub.art.texture(blocks[i % blocks.size()]), Rect2(float(i) * (width - 26.0) - 28.0, HEADROOM - tall + 22.0, width, tall), false, Color(0.62, 0.64, 0.76))
 	draw_rect(Rect2(0, HEADROOM - 7.0, size.x, 7), Color("9b917d"))
-	draw_rect(Rect2(0, HEADROOM, size.x, size.y - HEADROOM), Color("50555a"))
+	draw_rect(Rect2(0, HEADROOM, size.x, size.y - HEADROOM), Color(skin.base))
 	# Worn asphalt: the same specks every time, so nothing shimmers.
 	for i in 150:
 		var speck := Vector2(posmod(i * 73, int(size.x)), HEADROOM + posmod(i * 131, int(size.y - HEADROOM)))
@@ -149,7 +156,7 @@ func _draw() -> void:
 		for col in Battle.COLS:
 			var rect := Rect2(Vector2(col * cell.x, HEADROOM + row * cell.y), cell).grow(-1.5)
 			var mine := row >= 3
-			draw_rect(rect, Color(0.3, 0.52, 0.78, 0.3 if (row + col) % 2 == 0 else 0.22) if mine else Color(0.8, 0.3, 0.3, 0.2 if (row + col) % 2 == 0 else 0.13))
+			draw_rect(rect, Color(Color(skin.mine), 0.3 if (row + col) % 2 == 0 else 0.22) if mine else Color(Color(skin.theirs), 0.2 if (row + col) % 2 == 0 else 0.13))
 			if mine and battle == null and not selected.is_empty():
 				draw_rect(rect, Color(Kit.GOLD, 0.35 + 0.2 * sin(clock * 5.0)), false, 2.0)
 	var middle := HEADROOM + 3.0 * cell.y
@@ -220,7 +227,12 @@ func draw_unit(id: String, star: int, side: int, at: Vector2, pose: String, look
 	var scale := 1.0 if not boss else 1.45
 	draw_set_transform(at, 0.0, Vector2(1, 0.45))
 	draw_circle(Vector2.ZERO, 16.0 * scale, Color(0, 0, 0, 0.35))
-	draw_arc(Vector2.ZERO, 16.0 * scale, 0, TAU, 24, Color(Kit.SKY if side == 0 else Kit.CHILI, 0.9), 2.5)
+	if side == 0:
+		var frame := look("frame")
+		for ring in int(frame.rings):
+			draw_arc(Vector2.ZERO, (16.0 - ring * 3.5) * scale, 0, TAU, 24, Color(Color(frame.color), 0.9), 2.5)
+	else:
+		draw_arc(Vector2.ZERO, 16.0 * scale, 0, TAU, 24, Color(Kit.CHILI, 0.9), 2.5)
 	var flip: bool = look_left != hub.art.faces_left(sprite)
 	draw_set_transform(at, 0.0, Vector2(-scale if flip else scale, scale))
 	draw_texture(hub.art.frame(sprite, pose), -hub.art.pivot(sprite), tint)

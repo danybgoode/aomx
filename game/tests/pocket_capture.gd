@@ -1,6 +1,7 @@
 extends SceneTree
 
-# POCKET_CAPTURE=home|help|shop|person|fight|report|age|end|settings|colonia|board with POCKET_CAPTURE_PATH.
+# POCKET_CAPTURE=home|help|shop|person|fight|report|age|end|settings|colonia|board|depa|collection with POCKET_CAPTURE_PATH.
+# POCKET_XP sets the apartment's city experience first (and opens the chest and wall at it).
 # POCKET_COLONIA picks a colonia after the mode opens; POCKET_DAY=YYYY-MM-DD makes the run a daily one
 # (the end screen then submits it to the local match host).
 const Bot = preload("res://pocket/pleito/bot.gd")
@@ -16,8 +17,21 @@ func _capture() -> void:
 	hub.profile.data.modes.pleito.seen_help = mode != "help"
 	root.add_child(hub)
 	await process_frame
+	if OS.has_environment("POCKET_XP"):
+		for i in int(OS.get_environment("POCKET_XP")) / 20:
+			hub.depa.finished(true)
+		for id in ["decor_medallon", "decor_carrito"]:
+			hub.depa.toggle_wall(id)
+		hub.depa.equip("skin_banqueta")
+		hub.depa.equip("frame_jacaranda")
+		hub.show_home()
+		await process_frame
 	if mode == "settings":
 		hub.show_settings()
+	elif mode == "depa":
+		hub.show_depa()
+	elif mode == "collection":
+		hub.show_collection()
 	elif mode != "home":
 		hub.open_mode("pleito")
 		var view: Control = hub.screen

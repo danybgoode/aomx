@@ -4,9 +4,11 @@ extends Control
 
 const Kit = preload("res://pocket/kit.gd")
 const Profile = preload("res://pocket/profile.gd")
+const Depa = preload("res://pocket/depa.gd")
 const Outbox = preload("res://funnel_outbox.gd")
 const ArtCatalog = preload("res://art_catalog.gd")
 const AlphaConfig = preload("res://alpha_config.gd")
+const Neighbors = preload("res://pocket/neighbors.gd")
 const BASE := Vector2i(390, 760)
 const MAX_WIDTH := 520.0
 const GAME_VERSION := "godot-4.7.2-pocket-1"
@@ -20,6 +22,9 @@ const MODES := [
 ]
 
 var profile: Profile
+var depa: Depa
+## What the last finished match earned for the apartment, for the result screen.
+var last_reward: Dictionary = {}
 var outbox: Outbox
 var art := ArtCatalog.new()
 var content: Control
@@ -39,6 +44,8 @@ func _ready() -> void:
 	GameText.apply(GameText.initial_locale(str(config.get_value("ui", "locale", "")) if config.load("user://pocket-ui.cfg") == OK else ""))
 	if profile == null:
 		profile = Profile.new()
+	depa = Depa.new(profile)
+	depa.start_clock(now())
 	if outbox == null:
 		outbox = Outbox.new("user://pocket-outbox.json")
 	outbox.game_version = GAME_VERSION
@@ -73,11 +80,14 @@ func _open(next: Control) -> void:
 func mode_enabled(mode: Dictionary) -> bool:
 	return not str(mode.scene).is_empty()
 
-func open_mode(id: String) -> void:
+## `daily` opens straight into today's chamba, for modes that have one.
+func open_mode(id: String, daily: bool = false) -> void:
 	for mode in MODES:
 		if mode.id == id and mode_enabled(mode):
 			var next: Control = load(mode.scene).new()
 			next.hub = self
+			if daily and "wants_daily" in next:
+				next.wants_daily = true
 			_open(next)
 
 ## Every mode reports the same way, so modes can be compared.
@@ -87,9 +97,36 @@ func report_start(mode: String) -> String:
 	outbox.queue("match_started", match_id, "", false, mode)
 	return match_id
 
-func report_finish(mode: String, match_id: String, won: bool, score: int, recording: Dictionary) -> bool:
+func report_finish(mode: String, match_id: String, won: bool, score: int, recording: Dictionary, daily: bool = false) -> bool:
 	outbox.queue("match_completed", match_id, "win" if won else "loss", false, mode)
-	return profile.finished(mode, won, score, recording)
+	var best := profile.finished(mode, won, score, recording)
+	last_reward = depa.finished(won, daily, now())
+	return best
+
+## Tests move the clock to check the rooms; zero means the real one.
+var clock_override := 0
+
+func now() -> int:
+	return clock_override if clock_override > 0 else int(Time.get_unix_time_from_system())
+
+## Whether this build can reach the pocket service (the daily needs it).
+func online() -> bool:
+	var probe := Neighbors.new()
+	var ok := probe.available()
+	probe.free()
+	return ok
+
+## The one line the apartment tile uses to call you back, most useful first.
+func depa_nudge() -> Array:
+	if depa.full(now()):
+		return ["Your rooms are full. Collect your Varos", Kit.GREEN]
+	if depa.chest_ready(now()):
+		return ["Quincena chest ready", Kit.GREEN]
+	if online() and not depa.daily_done(now()):
+		return ["Today's chamba is waiting", Kit.GOLD]
+	if depa.pending(now()) > 0:
+		return [tr("%d Varos waiting in your rooms") % depa.pending(now()), Kit.MUTED]
+	return ["Every match moves you up", Kit.MUTED]
 
 func cue(kind: String) -> void:
 	if not profile.data.settings.sound:
@@ -148,6 +185,7 @@ func show_home() -> void:
 	body.add_child(Kit.paragraph("The fight for the neighborhood, in the time it takes the bus to arrive.", 15, Kit.MUTED))
 	if not profile.problem.is_empty():
 		body.add_child(Kit.paragraph(profile.problem, 14, Kit.GOLD))
+	body.add_child(_depa_tile())
 	for mode in MODES:
 		body.add_child(_mode_tile(mode))
 	var settings := Kit.button("Settings")
@@ -259,3 +297,364 @@ func show_import() -> void:
 		else:
 			note.text = reason)
 	body.add_child(apply)
+
+const ROMAN := ["I", "II", "III", "IV"]
+
+## Paints a progress bar from two rectangles, so it looks the same everywhere.
+func _bar(fill: float, color: Color = Kit.GOLD) -> Control:
+	var bar := Control.new()
+	bar.custom_minimum_size.y = 8
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.draw.connect(func() -> void:
+		bar.draw_rect(Rect2(Vector2.ZERO, bar.size), Color(Kit.LINE, 0.6))
+		bar.draw_rect(Rect2(Vector2.ZERO, Vector2(bar.size.x * clampf(fill, 0.0, 1.0), bar.size.y)), color))
+	return bar
+
+func _depa_tile() -> Control:
+	var tile := Button.new()
+	tile.name = "Depa"
+	tile.custom_minimum_size.y = 104
+	tile.clip_contents = true
+	tile.focus_mode = Control.FOCUS_NONE
+	for state in ["normal", "hover", "pressed"]:
+		tile.add_theme_stylebox_override(state, Kit.box(Kit.PANEL if state != "pressed" else Kit.RAISED, Kit.GOLD, 14, 2, 0))
+	tile.pressed.connect(show_depa)
+	var line := Kit.row(12)
+	line.set_anchors_preset(Control.PRESET_FULL_RECT)
+	line.offset_left = 8
+	line.offset_top = 8
+	line.offset_right = -12
+	line.offset_bottom = -8
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_child(line)
+	line.add_child(Kit.picture(art.texture(depa.age().art.stage), Vector2(112, 0), true, true))
+	var text := Kit.column(3)
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(text)
+	text.add_child(Kit.label(tr("Your place · %s") % ROMAN[depa.stage()], 13, Kit.GOLD))
+	var name_label := Kit.label(Depa.STAGES[depa.stage()].name, 18, Kit.CREAM, true)
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.clip_text = true
+	text.add_child(name_label)
+	text.add_child(_bar(depa.progress()))
+	var nudge := depa_nudge()
+	var call := Kit.label(nudge[0], 13, nudge[1])
+	call.name = "Nudge"
+	call.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	call.clip_text = true
+	text.add_child(call)
+	return tile
+
+## The apartment: where you live now, who you've met, the chest and moving out.
+func show_depa() -> void:
+	var view := Control.new()
+	view.name = "DepaView"
+	_open(view)
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	view.add_child(scroll)
+	var inset := MarginContainer.new()
+	for side in ["left", "right", "top"]:
+		inset.add_theme_constant_override("margin_" + side, 14)
+	inset.add_theme_constant_override("margin_bottom", 24)
+	inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(inset)
+	var body := Kit.column(10)
+	inset.add_child(body)
+	var top := Kit.row()
+	var back := Kit.button("‹ Hub", "plain", 15)
+	back.name = "Back"
+	back.pressed.connect(show_home)
+	top.add_child(back)
+	var title := Kit.label("Your place", 26, Kit.CREAM, true)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	body.add_child(top)
+	_check_in(body)
+	var at := depa.stage()
+	var room := Kit.panel(Kit.PANEL, Kit.GOLD, 14, 0)
+	room.clip_contents = true
+	var picture := Kit.picture(art.texture(depa.age().art.stage), Vector2(0, 190), true, true)
+	room.add_child(picture)
+	body.add_child(room)
+	if not depa.state.wall.is_empty():
+		var wall := Kit.row(6)
+		wall.name = "Wall"
+		wall.alignment = BoxContainer.ALIGNMENT_CENTER
+		for id in depa.state.wall:
+			wall.add_child(Kit.picture(art.texture(Depa.item(id).art), Vector2(56, 56), false, true))
+		body.add_child(wall)
+	body.add_child(Kit.label(tr("Stage %s · %s") % [ROMAN[at], tr(Depa.STAGES[at].name)], 21, Kit.GOLD, true))
+	body.add_child(Kit.paragraph(Depa.STAGES[at].rent, 15, Kit.CHILI))
+	body.add_child(Kit.paragraph(depa.age().joke, 14, Kit.MUTED))
+	body.add_child(_bar(depa.progress()))
+	if at < Depa.STAGES.size() - 1:
+		body.add_child(Kit.paragraph(tr("City experience %d of %d. Next: %s.") % [int(depa.state.xp), int(Depa.STAGES[at + 1].xp), tr(Depa.STAGES[at + 1].name)], 14, Kit.CREAM))
+	else:
+		body.add_child(Kit.paragraph(tr("City experience %d. You made it to the top floor.") % int(depa.state.xp), 14, Kit.CREAM))
+	body.add_child(Kit.paragraph("Every finished match in any mode counts: 10, plus 10 for a win and 5 for today's chamba. Your place unlocks people and looks, never strength.", 13, Kit.MUTED))
+	if int(depa.state.moves) > 0:
+		body.add_child(Kit.label(tr("Moving days: %d") % int(depa.state.moves), 15, Kit.JACARANDA))
+	_rooms(body)
+	body.add_child(Kit.label("People you've met", 18, Kit.CREAM, true))
+	var people := GridContainer.new()
+	people.columns = 4
+	people.add_theme_constant_override("h_separation", 6)
+	people.add_theme_constant_override("v_separation", 6)
+	people.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for who in Canon.data().archetypes:
+		var met := depa.met(str(who.id))
+		var face := Kit.column(0)
+		face.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var card := Kit.picture(art.texture(who.art.portrait), Vector2(0, 92), true)
+		card.modulate = Color.WHITE if met else Color(0.25, 0.28, 0.35)
+		face.add_child(card)
+		var caption := Kit.label(who.name if met else Canon.data().ages[_age_index(str(who.unlock_age))].name, 11, Kit.CREAM if met else Kit.MUTED)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		caption.clip_text = true
+		face.add_child(caption)
+		people.add_child(face)
+	body.add_child(people)
+	body.add_child(Kit.paragraph("People you haven't met don't come to your Pleito market. Today's chamba always has everyone, so the board stays fair.", 13, Kit.MUTED))
+	var chest := Kit.button("Open the quincena chest", "gold", 17)
+	chest.name = "Chest"
+	if int(depa.state.best_stage) < Depa.CHEST_STAGE:
+		chest.text = "The quincena chest arrives with the Narvarte flat"
+		chest.disabled = true
+	elif not depa.chest_ready(now()):
+		chest.text = "Next quincena chest on Monday"
+		chest.disabled = true
+	chest.pressed.connect(func() -> void:
+		var got := depa.open_chest(now())
+		show_depa()
+		_show_gift(got))
+	body.add_child(chest)
+	var collection := Kit.button("Collection", "plain", 17)
+	collection.name = "Collection"
+	collection.pressed.connect(show_collection)
+	body.add_child(collection)
+	if depa.can_move_out():
+		var move := Kit.button("Move out and start again", "go", 18)
+		move.name = "MoveOut"
+		move.pressed.connect(_confirm_move_out)
+		body.add_child(move)
+
+func _age_index(id: String) -> int:
+	for i in Canon.data().ages.size():
+		if Canon.data().ages[i].id == id:
+			return i
+	return 0
+
+func _show_gift(id: String) -> void:
+	var body := Kit.sheet(self, true, true)
+	body.add_child(Kit.label("Quincena!", 30, Kit.GOLD, true))
+	if id.is_empty():
+		body.add_child(Kit.paragraph("Payday came and went. You already own everything this chest can hold.", 15, Kit.MUTED))
+	else:
+		var entry := Depa.item(id)
+		if entry.has("art"):
+			body.add_child(Kit.picture(art.texture(entry.art), Vector2(0, 120), false, true))
+		body.add_child(Kit.label(item_name(entry), 20, Kit.CREAM, true))
+		body.add_child(Kit.paragraph("It's in your collection.", 14, Kit.MUTED))
+	var done := Kit.button("Nice", "go", 18)
+	done.pressed.connect(func() -> void: Kit.close_sheet(body))
+	body.add_child(done)
+
+func item_name(entry: Dictionary) -> String:
+	return tr(entry.name) % tr(entry.who) if entry.has("who") else tr(entry.name)
+
+func _confirm_move_out() -> void:
+	var body := Kit.sheet(self, true, true)
+	body.add_child(Kit.label("Moving day?", 28, Kit.GOLD, true))
+	body.add_child(Kit.paragraph("You go back to a rooftop room with a moving-day badge. You keep your collection and everyone you've met. Your wall gets smaller.", 15, Kit.CREAM))
+	var go := Kit.button("Pack the truck", "go", 18)
+	go.name = "ConfirmMove"
+	go.pressed.connect(func() -> void:
+		depa.move_out()
+		Kit.close_sheet(body)
+		show_depa())
+	body.add_child(go)
+	var stay := Kit.button("Stay a while")
+	stay.pressed.connect(func() -> void: Kit.close_sheet(body))
+	body.add_child(stay)
+
+## Everything you can earn, what you own, and what you use.
+func show_collection() -> void:
+	var view := Control.new()
+	view.name = "CollectionView"
+	_open(view)
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	view.add_child(scroll)
+	var inset := MarginContainer.new()
+	for side in ["left", "right", "top"]:
+		inset.add_theme_constant_override("margin_" + side, 14)
+	inset.add_theme_constant_override("margin_bottom", 24)
+	inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(inset)
+	var body := Kit.column(10)
+	inset.add_child(body)
+	var top := Kit.row()
+	var back := Kit.button("‹ Your place", "plain", 15)
+	back.name = "Back"
+	back.pressed.connect(show_depa)
+	top.add_child(back)
+	var title := Kit.label("Collection", 26, Kit.CREAM, true)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	body.add_child(top)
+	var owned: int = depa.state.owned.size()
+	body.add_child(Kit.paragraph(tr("%d of %d. Nothing here is for sale.") % [owned, Depa.all_items().size()], 14, Kit.MUTED))
+	for section in [["skin", "Street", "The ground your Pleito fights happen on."], ["frame", "Rings", "The ring under your people on the street."], ["decor", "Wall", tr("Decor for your place. Room for %d right now.") % depa.wall_room()]]:
+		body.add_child(Kit.label(section[1], 19, Kit.GOLD, true))
+		body.add_child(Kit.paragraph(section[2], 13, Kit.MUTED))
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 8)
+		grid.add_theme_constant_override("v_separation", 8)
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for entry in Depa.all_items():
+			if entry.kind == section[0]:
+				grid.add_child(_item_tile(entry))
+		body.add_child(grid)
+
+func _item_tile(entry: Dictionary) -> Control:
+	var have := depa.owns(entry.id)
+	var used: bool = depa.state.get(entry.kind, "") == entry.id or entry.id in depa.state.wall
+	var tile := Button.new()
+	tile.name = "Item_" + str(entry.id)
+	tile.custom_minimum_size = Vector2(0, 150)
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tile.focus_mode = Control.FOCUS_NONE
+	tile.disabled = not have
+	tile.clip_contents = true
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		tile.add_theme_stylebox_override(state, Kit.box(Kit.RAISED if state == "pressed" else Kit.PANEL, Kit.GOLD if used else Kit.LINE if have else Color(Kit.LINE, 0.4), 12, 2 if used else 1, 0))
+	tile.pressed.connect(func() -> void:
+		if entry.kind == "decor":
+			depa.toggle_wall(entry.id)
+		else:
+			depa.equip(entry.id)
+		show_collection())
+	var inner := Kit.column(4)
+	inner.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "top", "right", "bottom"]:
+		inner.set("offset_" + side, 8 if side in ["left", "top"] else -8)
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_child(inner)
+	inner.add_child(_preview(entry, have))
+	var name_label := Kit.label(item_name(entry), 14, Kit.CREAM if have else Kit.MUTED)
+	name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.clip_text = true
+	inner.add_child(name_label)
+	var status := "In use" if used else ("Tap to hang it" if entry.kind == "decor" else "Tap to use") if have else str(entry.how)
+	var note := Kit.paragraph(status, 12, Kit.GOLD if used else Kit.GREEN if have else Kit.MUTED)
+	note.max_lines_visible = 2
+	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(note)
+	return tile
+
+func _preview(entry: Dictionary, have: bool) -> Control:
+	var shade := Color.WHITE if have else Color(0.35, 0.38, 0.45)
+	if entry.kind == "decor":
+		var out := Kit.picture(art.texture(entry.art), Vector2(0, 70), entry.id.begins_with("poster_"), not entry.id.begins_with("poster_"))
+		out.modulate = shade
+		return out
+	var swatch := Control.new()
+	swatch.custom_minimum_size.y = 70
+	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	swatch.draw.connect(func() -> void:
+		if entry.kind == "skin":
+			swatch.draw_rect(Rect2(Vector2.ZERO, swatch.size), Color(entry.base) * shade)
+			var half := swatch.size * Vector2(0.5, 0.5)
+			for i in 4:
+				var cell := Rect2(Vector2(half.x * (i % 2), half.y * (i / 2)), half).grow(-3)
+				swatch.draw_rect(cell, Color(Color(entry.mine if i >= 2 else entry.theirs), 0.4) * shade)
+		else:
+			var middle := swatch.size * 0.5
+			swatch.draw_set_transform(middle, 0.0, Vector2(1, 0.45))
+			swatch.draw_circle(Vector2.ZERO, 30.0, Color(0, 0, 0, 0.35))
+			for ring in int(entry.rings):
+				swatch.draw_arc(Vector2.ZERO, 30.0 - ring * 5.0, 0, TAU, 32, Color(entry.color) * shade, 3.0)
+			swatch.draw_set_transform(Vector2.ZERO))
+	return swatch
+
+## The one-minute visit: collect, then straight into today's chamba.
+func _check_in(body: Control) -> void:
+	var waiting := depa.pending(now())
+	var line := Kit.row()
+	var collect := Kit.button(tr("Collect %d Varos") % waiting if waiting > 0 else "Nothing yet", "gold", 16)
+	collect.name = "Collect"
+	collect.disabled = waiting <= 0
+	collect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	collect.pressed.connect(func() -> void:
+		var paid := depa.collect(now())
+		show_depa()
+		if paid.rent > 0:
+			_rent_notice(paid))
+	collect.clip_text = true
+	collect.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	collect.custom_minimum_size.x = 0
+	line.add_child(collect)
+	if online():
+		var chamba := Kit.button("Played today" if depa.daily_done(now()) else "Today's chamba", "go" if not depa.daily_done(now()) else "plain", 16)
+		chamba.name = "Chamba"
+		chamba.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chamba.clip_text = true
+		chamba.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		chamba.custom_minimum_size.x = 0
+		chamba.pressed.connect(func() -> void: open_mode("pleito", true))
+		line.add_child(chamba)
+	body.add_child(line)
+	var hours := float(depa.away(now())) / 3600.0
+	body.add_child(Kit.paragraph(tr("You have %d apartment Varos. Your rooms make %d an hour and fill up after 8 hours (%.1f hours so far). They never count inside a run.") % [int(depa.state.varos), depa.per_hour(), hours], 13, Kit.MUTED))
+
+func _rent_notice(paid: Dictionary) -> void:
+	var body := Kit.sheet(self, true, true)
+	body.add_child(Kit.label("Rent day", 28, Kit.CHILI, true))
+	var text := tr("The landlord came by and took %d Varos.") % int(paid.rent)
+	if int(paid.rent) < int(paid.rent_due):
+		text += " " + tr("It was all you had. He'll be back next week.")
+	body.add_child(Kit.paragraph(text, 15, Kit.CREAM))
+	var done := Kit.button("Fair enough", "go", 18)
+	done.pressed.connect(func() -> void: Kit.close_sheet(body))
+	body.add_child(done)
+
+func _rooms(body: Control) -> void:
+	body.add_child(Kit.label("Rooms", 18, Kit.CREAM, true))
+	body.add_child(Kit.paragraph(tr("Upgrades cost apartment Varos and count %d toward moving up. Rent this week: %d, charged at the first collection of each week.") % [Depa.UPGRADE_XP, int(Depa.RENT[depa.stage()])], 13, Kit.MUTED))
+	for entry in Depa.ROOMS:
+		var card := Kit.panel()
+		var line := Kit.row(10)
+		card.add_child(line)
+		var text := Kit.column(2)
+		line.add_child(text)
+		var level := int(depa.state.rooms[entry.id])
+		var open := depa.room_open(str(entry.id))
+		text.add_child(Kit.label(tr("%s · level %d") % [tr(entry.name), level] if open else tr(entry.name), 16, Kit.CREAM if open else Kit.MUTED, true))
+		text.add_child(Kit.paragraph(entry.line, 13, Kit.MUTED))
+		if open and level > 0:
+			text.add_child(Kit.label(tr("%d an hour") % (int(entry.rate) * level), 13, Kit.GOLD))
+		var button := Kit.button("", "plain", 14)
+		button.name = "Upgrade_" + str(entry.id)
+		button.custom_minimum_size.x = 112
+		if not open:
+			button.text = tr("Stage %s") % ROMAN[int(entry.stage)]
+			button.disabled = true
+		elif level >= Depa.MAX_LEVEL:
+			button.text = "Top level"
+			button.disabled = true
+		else:
+			var cost := depa.upgrade_cost(str(entry.id))
+			button.text = (tr("Open · %d") if level == 0 else tr("Upgrade · %d")) % cost
+			button.disabled = int(depa.state.varos) + depa.pending(now()) < cost
+			button.pressed.connect(func() -> void:
+				depa.upgrade(str(entry.id), now())
+				show_depa())
+		line.add_child(button)
+		body.add_child(card)
