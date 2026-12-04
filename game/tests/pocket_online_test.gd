@@ -38,6 +38,8 @@ func _run() -> void:
 			break
 		await process_frame
 	check(status != null and status.text.begins_with("Checked."), "the finished run was checked by the host: " + (status.text if status else "no status"))
+	await process_frame
+	check(view.find_child("Share", true, false) != null, "a checked run can be shared")
 	print("POCKET_ONLINE %s" % ("ok" if failures == 0 else "failed"))
 	quit(1 if failures else 0)
 

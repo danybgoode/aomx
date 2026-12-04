@@ -55,6 +55,9 @@ try {
   const secondRun = play(second);
   const secondAnswer = await post('/v1/match/pocket/submit', { mode: 'pleito', install_id: install(2), colonia: 'roma_norte', recording: secondRun });
   check(secondAnswer.status === 'verified', 'a run against live ghosts verifies too');
+  const page = await fetch(`${base}/v1/match/pocket/run/${secondAnswer.run_id}`, { headers: { 'accept-language': 'es-MX' } });
+  const html = await page.text();
+  check(page.status === 200 && html.includes('Ronda 1') && html.includes(' · Doctores'), 'the run has a shared page, round by round, with the neighbours it met');
 
   try {
     // Async: the host answering the client runs in this same process.

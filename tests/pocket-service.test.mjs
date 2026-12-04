@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { PocketService, aliasFor, dailySeed, installHash, pocketDay, boardStrength } from '../src/pocket/service.mjs';
 import { MemoryPocketStore } from '../src/pocket/store.mjs';
 import { serveMatch } from '../src/multiplayer/http.mjs';
+import { readFileSync } from 'node:fs';
+
+const canonEvent = JSON.parse(readFileSync(new URL('../game/content/canon.v1.json', import.meta.url), 'utf8')).events[0].id;
 
 const install = n => n.toString(16).padStart(32, '0');
 const board = (id = 'taquero', star = 1) => [{ id, star, col: 2, row: 3 }, { id: 'foraneo', star: 1, col: 3, row: 3 }];
@@ -124,5 +127,37 @@ test('the match host serves the pocket routes, with their own body limit and pre
       headers: { 'content-type': 'application/json' }, body: '{}' });
     assert.equal(missing.status, 404, 'without the pocket service the routes do not exist');
     plain.close();
+  } finally { server.close(); }
+});
+
+test('a verified run has a shared page in the reader\'s language; other runs have none', async () => {
+  const { pocket } = service();
+  const verdictBoards = [{ round: 1, event: canonEvent, won: true, board: board(), rival: { name: 'The CCH crew', boss: '', ghost: false, board: board('foraneo') } }];
+  pocket.verifier = { async verify(record) { return record.result.score % 2 ? { ok: false, reason: 'result_mismatch' }
+    : { ok: true, won: false, score: record.result.score, round: 3, boards: verdictBoards }; } };
+  const good = await pocket.submit({ mode: 'pleito', install_id: install(7), colonia: 'narvarte', recording: recording(70) });
+  assert.match(good.run_id, /^[A-Za-z0-9_-]{16}$/);
+  const english = await pocket.page(good.run_id, 'en-US,en;q=0.9');
+  assert.equal(english.statusCode, 200);
+  assert.match(english.html, /Round 1/);
+  assert.match(english.html, /Won against The CCH crew/);
+  assert.match(english.html, /Narvarte/);
+  const spanish = await pocket.page(good.run_id, 'es-MX,es;q=0.9');
+  assert.match(spanish.html, /Ronda 1/);
+  assert.doesNotMatch(spanish.html, /The CCH crew/, 'rival names come from the Spanish catalog');
+  const bad = await pocket.submit({ mode: 'pleito', install_id: install(7), colonia: 'narvarte', recording: recording(71, {}, 301) });
+  assert.equal(bad.run_id, undefined);
+  const quarantinedId = [...pocket.store.runs.values()].find(run => run.status === 'quarantined').id;
+  assert.equal((await pocket.page(quarantinedId)).statusCode, 404);
+  assert.equal((await pocket.page('../../etc/passwd')).statusCode, 404);
+  assert.equal((await pocket.page('A'.repeat(16))).statusCode, 404);
+  const server = serveMatch({ status: 'idle' }, { port: 0, pocket });
+  await new Promise(resolve => server.once('listening', resolve));
+  try {
+    const page = await fetch(`http://127.0.0.1:${server.address().port}/v1/match/pocket/run/${good.run_id}`, { headers: { 'accept-language': 'es' } });
+    assert.equal(page.status, 200);
+    assert.match(page.headers.get('content-type'), /^text\/html/);
+    assert.match(page.headers.get('content-security-policy'), /default-src 'none'/);
+    assert.match(await page.text(), /Ronda 1/);
   } finally { server.close(); }
 });

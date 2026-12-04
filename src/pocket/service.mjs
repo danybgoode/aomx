@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { installHash } from './identity.mjs';
+import { renderRunPage, pickLanguage } from './page.mjs';
 
 export { installHash };
 
@@ -138,9 +139,27 @@ export class PocketService {
       round: Number(entry.round), day: pocketDay(this.now()), install_hash: hash, alias: run.alias, colonia: body.colonia,
       strength: boardStrength(entry.board),
       board: entry.board.map(unit => ({ id: unit.id, star: unit.star, col: unit.col, row: unit.row })) })));
-    const answer = { ok: true, status: 'verified', score: verdict.score, won: verdict.won, ranked: Boolean(day) };
+    const answer = { ok: true, status: 'verified', score: verdict.score, won: verdict.won, ranked: Boolean(day), run_id: id };
     if (day) answer.board = await this.board({ mode: body.mode, install_id: body.install_id, day });
     return answer;
+  }
+
+  /** The shared page for a verified run. The id is random and only its player has it. */
+  async page(id, acceptLanguage = '') {
+    if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{16}$/.test(id)) return { statusCode: 404 };
+    const language = pickLanguage(acceptLanguage);
+    const key = `${id}|${language}`;
+    if (this.pages?.has(key)) return { statusCode: 200, html: this.pages.get(key) };
+    const run = await this.store.getRun(id);
+    if (!run || run.status !== 'verified' || !this.isEnabled(run.mode, run.install_hash)) return { statusCode: 404 };
+    let verdict;
+    try { verdict = await this.verifier.verify(run.recording); } catch { return { statusCode: 503 }; }
+    if (!verdict?.ok) return { statusCode: 404 };
+    const html = renderRunPage(run, verdict, language);
+    this.pages ??= new Map();
+    if (this.pages.size > 200) this.pages.delete(this.pages.keys().next().value);
+    this.pages.set(key, html);
+    return { statusCode: 200, html };
   }
 
   async board(body) {

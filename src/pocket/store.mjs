@@ -11,6 +11,7 @@ export class MemoryPocketStore {
     return true;
   }
   async finishRun(id, patch) { Object.assign(this.runs.get(id), patch); }
+  async getRun(id) { return this.runs.get(id) ?? null; }
   async insertGhosts(rows) { this.ghosts.push(...rows.map(row => ({ ...row }))); }
   async ghostPool({ mode, rules, round, beforeDay, exclude, limit }) {
     return this.ghosts.filter(row => row.mode === mode && row.rules === rules && row.round === round &&
@@ -49,6 +50,12 @@ export class PostgresPocketStore {
   async finishRun(id, { status, reason = null, score = null, won = null, round = null }) {
     await this.pool.query(`update alpha_private.pocket_runs set status=$2, reason=$3, score=$4, won=$5,
       reached_round=$6, checked_at=now() where run_id=$1`, [id, status, reason, score, won, round]);
+  }
+
+  async getRun(id) {
+    const { rows } = await this.pool.query(`select run_id, install_hash, mode, colonia, alias, status, recording
+      from alpha_private.pocket_runs where run_id=$1`, [id]);
+    return rows[0] ?? null;
   }
 
   async insertGhosts(rows) {

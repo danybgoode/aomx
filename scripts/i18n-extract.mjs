@@ -16,7 +16,7 @@ const i18n = join(game, 'i18n');
 // Scripts that never show text to players (simulation, probes, networking internals, tests).
 const SKIP_FILES = new Set([
   'tests', 'art_pilot.gd', 'large_map_performance_probe.gd', 'large_map_render_probe.gd',
-  'warfare_performance_probe.gd', 'warfare_render_probe.gd', 'multiplayer_worker.gd', 'verify_cli.gd', 'bot_cli.gd',
+  'warfare_performance_probe.gd', 'warfare_render_probe.gd', 'multiplayer_worker.gd', 'verify_cli.gd', 'bot_cli.gd', 'balance_cli.gd',
   'simulation.gd', 'rules_content.gd', 'main.gd',
 ]);
 // Calls whose string arguments are diagnostics, keys or paths rather than player text.

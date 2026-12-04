@@ -637,12 +637,26 @@ func _submit(status: Label) -> void:
 	elif answer.get("status") == "verified":
 		status.text = tr("Checked. Your street is now someone else's neighbor.")
 		status.add_theme_color_override("font_color", Kit.GREEN)
+	if answer.get("status") == "verified" and answer.get("run_id") is String:
+		_offer_share(status, neighbors.endpoint + "/v1/match/pocket/run/" + answer.run_id)
 	elif answer.get("status") == "quarantined":
 		status.text = tr("This run couldn't be checked, so it won't rank.")
 	elif answer.get("reason") == "daily_mismatch":
 		status.text = tr("Today's chamba changed while you played, so this one won't rank.")
 	else:
 		status.text = tr("Couldn't reach the neighborhood. This run stays on this device.")
+
+## A checked run has a public page, round by round. Sharing it is the player's choice.
+func _offer_share(status: Label, link: String) -> void:
+	var share := Kit.button("Share this run", "plain", 15)
+	share.name = "Share"
+	share.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(link)
+		if OS.has_feature("web"):
+			JavaScriptBridge.eval("navigator.share && navigator.share({url: %s}).catch(function(){})" % JSON.stringify(link), true)
+		share.text = tr("Link copied"))
+	status.get_parent().add_child(share)
+	status.get_parent().move_child(share, status.get_index() + 1)
 
 func _notice(title: String, text: String) -> void:
 	var body := Kit.sheet(self, true, true)
