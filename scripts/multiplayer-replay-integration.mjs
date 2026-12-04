@@ -61,7 +61,12 @@ try {
     let last;
     const frames = [];
     for (let frame_index = 0; frame_index < stream.frame_count; frame_index++) {
-      const frame = await post('/v1/match/replay/frame', { frame_index }, stream.replay_token);
+      let frame = await post('/v1/match/replay/frame', { frame_index }, stream.replay_token);
+      // A full match has more frames than the host serves one source per minute. Players watch one a second.
+      while (frame.reason === 'rate_limited') {
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        frame = await post('/v1/match/replay/frame', { frame_index }, stream.replay_token);
+      }
       assert(frame.ok, JSON.stringify(frame));
       assert.equal(frame.side, stream.side);
       assert.equal('commands' in frame, false);
