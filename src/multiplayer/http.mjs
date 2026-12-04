@@ -128,6 +128,16 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
         return send(res, answer.statusCode ?? (answer.ok ? 200 : 400), answer);
       }
       // La Roma Pocket: ghost boards, the daily run and verified leaderboards (#27 S2).
+      if (pocket && req.method === 'GET' && path.startsWith('/v1/match/pocket/run/')) {
+        if (limitedSource(120)) return send(res, 429, { ok: false, reason: 'rate_limited' });
+        const page = await pocket.page(path.slice('/v1/match/pocket/run/'.length), req.headers['accept-language']);
+        if (!page.html) return send(res, page.statusCode, { ok: false, reason: page.statusCode === 503 ? 'verify_unavailable' : 'not_found' });
+        const bytes = Buffer.from(page.html);
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-length': bytes.length,
+          'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'Origin, Accept-Language',
+          'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" });
+        return res.end(bytes);
+      }
       const pocketRoutes = { '/v1/match/pocket/start': ['start', 60, MAX_BODY], '/v1/match/pocket/submit': ['submit', 20, 81920],
         '/v1/match/pocket/board': ['board', 60, MAX_BODY] };
       if (pocket && req.method === 'POST' && pocketRoutes[path]) {

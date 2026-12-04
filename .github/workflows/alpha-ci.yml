@@ -70,3 +70,4 @@ jobs:
           npm run multiplayer:public-room-integration
           npm run multiplayer:replay-integration
           npm run pocket:integration
+          npm run pleito:balance -- --check

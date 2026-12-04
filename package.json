@@ -36,7 +36,8 @@
     "public:verify": "node scripts/public-verify.mjs",
     "pocket:export": "node scripts/pocket-export.mjs",
     "pocket:verify": "node scripts/pocket-verify.mjs",
-    "pocket:integration": "node scripts/pocket-integration.mjs"
+    "pocket:integration": "node scripts/pocket-integration.mjs",
+    "pleito:balance": "node scripts/pleito-balance.mjs"
   },
   "dependencies": {
     "@golden-frijoles/sdk": "1.1.0",

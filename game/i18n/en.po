@@ -1577,6 +1577,10 @@ msgid "Let's go"
 msgstr "Let's go"
 
 #: pocket/pleito/pleito.gd
+msgid "Link copied"
+msgstr "Link copied"
+
+#: pocket/pleito/pleito.gd
 msgid "Looking for neighbors"
 msgstr "Looking for neighbors"
 
@@ -1652,6 +1656,10 @@ msgstr "Sell"
 #, c-format
 msgid "Sell +%d"
 msgstr "Sell +%d"
+
+#: pocket/pleito/pleito.gd
+msgid "Share this run"
+msgstr "Share this run"
 
 #: pocket/pleito/pleito.gd
 #, c-format

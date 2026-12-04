@@ -275,9 +275,12 @@ func make_battle() -> RefCounted:
 	return Battle.new(board(), rival.board, event_id, battle_seed())
 
 func _fight() -> void:
-	battle_boards.append({"round": round, "board": board()})
+	# What each round looked like, for ghosts and the shared run page. Not part of the state hash.
+	battle_boards.append({"round": round, "board": board(), "event": event_id,
+		"rival": {"name": rival.name, "boss": rival.boss, "ghost": rival.ghost, "board": rival.board}})
 	var battle := make_battle()
 	var victory: bool = battle.run() == 0
+	battle_boards[-1].won = victory
 	var standing: int = battle.survivors(1)
 	var lost := 0 if victory else mini(6, 1 + standing)
 	lives -= lost

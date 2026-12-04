@@ -4,17 +4,18 @@ extends RefCounted
 
 const Run = preload("res://pocket/pleito/run.gd")
 
-static func play(seed: int, skill: int = 2, ghosts: Dictionary = {}) -> Run:
+## `focus` names a trait group (a class or faction) the bot builds toward, for the balance report.
+static func play(seed: int, skill: int = 2, ghosts: Dictionary = {}, focus: String = "") -> Run:
 	var run := Run.new(seed, ghosts)
 	while run.phase != "over":
 		if run.phase == "report":
 			run.act({"a": "next"})
 			continue
-		shop_round(run, skill)
+		shop_round(run, skill, focus)
 		run.act({"a": "fight"})
 	return run
 
-static func shop_round(run: Run, skill: int) -> void:
+static func shop_round(run: Run, skill: int, focus: String = "") -> void:
 	var rerolls: int = [0, 1, 3][skill]
 	while true:
 		var bought := true
@@ -25,7 +26,7 @@ static func shop_round(run: Run, skill: int) -> void:
 			for i in Run.SHOP:
 				if str(run.shop[i]).is_empty() or int(Canon.archetype(run.shop[i]).cost) > run.varos:
 					continue
-				var value := _worth(run, run.shop[i], skill)
+				var value := _worth(run, run.shop[i], skill, focus)
 				if value > best_value:
 					best = i
 					best_value = value
@@ -37,9 +38,11 @@ static func shop_round(run: Run, skill: int) -> void:
 		rerolls -= 1
 		run.act({"a": "reroll"})
 
-static func _worth(run: Run, id: String, skill: int) -> int:
+static func _worth(run: Run, id: String, skill: int, focus: String = "") -> int:
 	var who := Canon.archetype(id)
 	var value := int(who.cost) * 2 + 1
+	if not focus.is_empty() and focus in [who["class"], who.faction]:
+		value += 9
 	if skill == 0:
 		return value
 	var copies := run._places_with(id, 1).size()
