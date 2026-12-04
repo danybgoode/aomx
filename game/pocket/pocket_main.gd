@@ -15,7 +15,7 @@ const GAME_VERSION := "godot-4.7.2-pocket-1"
 ## Modes appear here as they ship. `scene` empty means the tile is a promise, not a button.
 const MODES := [
 	{"id": "pleito", "name": "Pleito de Vecindad", "line": "Hire neighbors, pair them up, watch the fight.", "time": "6 min", "card": "card_taquero", "scene": "res://pocket/pleito/pleito.gd"},
-	{"id": "hora_pico", "name": "Hora Pico", "line": "Defend your flat from the 6 p. m. wave.", "time": "8 min", "card": "card_repartidor", "scene": ""},
+	{"id": "hora_pico", "name": "Hora Pico", "line": "Defend your flat from the 6 p. m. wave.", "time": "8 min", "card": "card_repartidor", "scene": "res://pocket/hora_pico/hora_pico.gd"},
 	{"id": "bronca", "name": "Bronca en la Glorieta", "line": "Live street duel around Cibeles.", "time": "3 min", "card": "card_mirrey", "scene": ""},
 	{"id": "turnos", "name": "La Roma en 30 Turnos", "line": "Take the neighborhood, one turn at a time.", "time": "12 min", "card": "card_broker", "scene": ""},
 	{"id": "mudanza", "name": "La Mudanza", "line": "Everything you own has to fit in the truck.", "time": "3 min", "card": "card_foraneo", "scene": ""}
@@ -658,3 +658,18 @@ func _rooms(body: Control) -> void:
 				show_depa())
 		line.add_child(button)
 		body.add_child(card)
+
+## What the match did for the apartment.
+func reward_lines(body: Control) -> void:
+	var reward: Dictionary = last_reward
+	if reward.is_empty():
+		return
+	var line := Kit.label(tr("+%d city experience for your place") % int(reward.xp), 15, Kit.GOLD)
+	line.name = "Reward"
+	body.add_child(line)
+	if reward.stage_up:
+		body.add_child(Kit.paragraph(tr("You moved! Now: %s.") % tr(Depa.STAGES[int(reward.stage)].name), 15, Kit.GREEN))
+	if not reward.met.is_empty():
+		body.add_child(Kit.paragraph(tr("New people at the market: %s") % ", ".join(reward.met.map(func(id: String) -> String: return tr(Canon.archetype(id).name))), 14, Kit.CREAM))
+	if not reward.items.is_empty():
+		body.add_child(Kit.paragraph(tr("New in your collection: %s") % ", ".join(reward.items.map(func(id: String) -> String: return item_name(Depa.item(id)))), 14, Kit.CREAM))

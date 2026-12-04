@@ -90,6 +90,18 @@ try {
   const board = await post('/v1/match/pocket/board', { mode: 'pleito', install_id: install(5) });
   check(board.players === 1 && board.colonias[0]?.colonia === 'juarez' && board.mine === null, 'the board shows the colonia standings');
 
+  // Hora Pico: today's rush hour on one street for everyone, checked by the same verifier.
+  const rush = await post('/v1/match/pocket/start', { mode: 'hora_pico', install_id: install(7), colonia: 'narvarte', daily: true });
+  check(rush.ok && typeof rush.map === 'string', `today's rush hour names a street (${rush.map})`);
+  const rushRun = play(rush);
+  const rushAnswer = await post('/v1/match/pocket/submit', { mode: 'hora_pico', install_id: install(7), colonia: 'narvarte', daily: true, day: rush.day, recording: rushRun });
+  check(rushAnswer.status === 'verified' && rushAnswer.ranked && rushAnswer.score === rushRun.result.score && rushAnswer.run_id === undefined,
+    `a Hora Pico daily run is re-simulated, verified and ranked (score ${rushAnswer.score})`);
+  const forgedRush = structuredClone(rushRun);
+  forgedRush.result.score += 20;
+  const forgedRushAnswer = await post('/v1/match/pocket/submit', { mode: 'hora_pico', install_id: install(8), colonia: 'narvarte', recording: forgedRush });
+  check(forgedRushAnswer.status === 'quarantined', 'a Hora Pico run with a changed score is quarantined');
+
   flags.open = false;
   const closed = await post('/v1/match/pocket/start', { mode: 'pleito', install_id: install(6), colonia: 'centro' });
   check(closed.ok === false && closed.reason === 'closed', 'with the flag off the mode is closed and the game plays offline');

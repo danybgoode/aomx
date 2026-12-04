@@ -1,0 +1,207 @@
+extends Control
+## Draws the street: the blocks, the path to your flat, the corners your neighbors
+## hold and the wave walking in.
+
+signal slot_tapped(slot: int)
+
+const Kit = preload("res://pocket/kit.gd")
+const Run = preload("res://pocket/hora_pico/run.gd")
+
+var hub: Control
+var run: Run
+var wave: RefCounted
+var previous: Dictionary = {} # uid -> d before the last step
+var blend := 1.0
+var selected := -1
+var clock := 0.0
+var shots: Array[Dictionary] = []
+var floats: Array[Dictionary] = []
+var path_tiles: Dictionary = {}
+
+func _ready() -> void:
+	clip_contents = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+func set_run(next: Run) -> void:
+	run = next
+	path_tiles.clear()
+	var path: Array = run.street().path
+	for i in range(1, path.size()):
+		var a := Vector2i(int(path[i - 1][0]), int(path[i - 1][1]))
+		var b := Vector2i(int(path[i][0]), int(path[i][1]))
+		var at := a
+		while true:
+			path_tiles[at] = true
+			if at == b:
+				break
+			at += Vector2i(signi(b.x - a.x), signi(b.y - a.y))
+	queue_redraw()
+
+func begin(next: RefCounted) -> void:
+	wave = next
+	shots.clear()
+	floats.clear()
+	remember()
+
+func remember() -> void:
+	previous.clear()
+	if wave != null:
+		for e in wave.enemies:
+			previous[e.uid] = int(e.d)
+
+func finish() -> void:
+	wave = null
+	queue_redraw()
+
+func tile() -> float:
+	var content: Dictionary = Run.content()
+	return floorf(minf(size.x / float(content.cols), size.y / float(content.rows)))
+
+func origin() -> Vector2:
+	var content: Dictionary = Run.content()
+	return Vector2((size.x - tile() * float(content.cols)) * 0.5, (size.y - tile() * float(content.rows)) * 0.5)
+
+## A point in thousandths of a tile, on screen.
+func spot(at: Vector2) -> Vector2:
+	return origin() + at / 1000.0 * tile()
+
+func _gui_input(event: InputEvent) -> void:
+	if run == null or wave != null or not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
+		return
+	var local: Vector2 = (event.position - origin()) / tile()
+	var at := Vector2i(floori(local.x), floori(local.y))
+	var slots: Array = run.street().slots
+	for i in slots.size():
+		if Vector2i(int(slots[i][0]), int(slots[i][1])) == at:
+			slot_tapped.emit(i)
+			return
+
+func _process(delta: float) -> void:
+	clock += delta
+	for list in [shots, floats]:
+		for i in range(list.size() - 1, -1, -1):
+			list[i].left -= delta
+			if list[i].left <= 0.0:
+				list.remove_at(i)
+	queue_redraw()
+
+## Turns what the simulation reported into things to look at.
+func show_events() -> void:
+	for event in wave.events:
+		match event.kind:
+			"shot":
+				shots.append({"slot": event.slot, "uid": event.uid, "verb": event.verb, "left": 0.18})
+			"evicted":
+				var e: Dictionary = wave.enemies[event.uid]
+				floats.append({"at": Vector2(wave.position(e.d)), "text": "+$%d" % (int(e.reward) + int(wave.bounty)), "color": Kit.GOLD, "left": 0.8})
+			"leak":
+				floats.append({"at": Vector2(wave.points[-1]), "text": "♥ -%d" % int(wave.enemies[event.uid].lives), "color": Kit.CHILI, "left": 1.0})
+
+func _draw() -> void:
+	if run == null:
+		return
+	var content: Dictionary = Run.content()
+	var t := tile()
+	var corner := origin()
+	draw_rect(Rect2(Vector2.ZERO, size), Color("2b3a2e"))
+	var slot_tiles := {}
+	for at in run.street().slots:
+		slot_tiles[Vector2i(int(at[0]), int(at[1]))] = true
+	for row in int(content.rows):
+		for col in int(content.cols):
+			var rect := Rect2(corner + Vector2(col, row) * t, Vector2(t, t))
+			var here := Vector2i(col, row)
+			if path_tiles.has(here):
+				draw_rect(rect, Color("4b5056"))
+				for i in 4:
+					var speck := rect.position + Vector2(posmod(col * 37 + row * 11 + i * 23, int(t)), posmod(col * 13 + row * 29 + i * 41, int(t)))
+					draw_rect(Rect2(speck, Vector2(2, 1)), Color(0.7, 0.72, 0.74, 0.25))
+			else:
+				var ground: Array = run.street().get("ground", ["8a806f", "837a6a"])
+				draw_rect(rect, Color(ground[(col + row) % 2]))
+				draw_rect(rect, Color("6d6557"), false, 1.0)
+				if not slot_tiles.has(here) and (col * 5 + row * 3) % 7 == 0:
+					draw_texture_rect(hub.art.texture(str(run.street().get("decor", "prop_jacaranda"))), Rect2(rect.position + Vector2(t * 0.05, -t * 0.25), Vector2(t * 0.9, t * 1.1)), false)
+	# Dashes down the middle of the street.
+	var path: Array = run.street().path
+	for i in range(1, path.size()):
+		var a := spot(Vector2(int(path[i - 1][0]) * 1000 + 500, int(path[i - 1][1]) * 1000 + 500))
+		var b := spot(Vector2(int(path[i][0]) * 1000 + 500, int(path[i][1]) * 1000 + 500))
+		draw_dashed_line(a, b, Color("e9dfbd", 0.55), 2.0, 8.0)
+	# Where they come from, and the flat at the end.
+	var start := spot(Vector2(int(path[0][0]) * 1000 + 500, int(path[0][1]) * 1000 + 500))
+	draw_string_outline(ThemeDB.fallback_font, start + Vector2(-8, t * 0.9), "▼", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 5, Kit.NIGHT)
+	draw_string(ThemeDB.fallback_font, start + Vector2(-8, t * 0.9), "▼", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Kit.CHILI)
+	var flat := spot(Vector2(int(path[-1][0]) * 1000 + 500, int(path[-1][1]) * 1000 + 500))
+	draw_texture_rect(hub.art.texture("building_cdmx_housing"), Rect2(flat - Vector2(t * 0.8, t * 1.25), Vector2(t * 1.6, t * 1.6)), false)
+	var slots: Array = run.street().slots
+	for i in slots.size():
+		var at := spot(Vector2(int(slots[i][0]) * 1000 + 500, int(slots[i][1]) * 1000 + 500))
+		var held: bool = run.towers.has(i)
+		draw_set_transform(at + Vector2(0, t * 0.22), 0.0, Vector2(1, 0.5))
+		draw_circle(Vector2.ZERO, t * 0.42, Color(0, 0, 0, 0.35))
+		var ring := Kit.GOLD if i == selected else (Kit.SKY if held else Color(Kit.GOLD, 0.6 + 0.3 * sin(clock * 3.0)))
+		draw_arc(Vector2.ZERO, t * 0.42, 0, TAU, 28, ring, 3.0 if i == selected else 2.0)
+		draw_set_transform(Vector2.ZERO)
+		if held:
+			_draw_person(str(run.towers[i].id), int(run.towers[i].star), at + Vector2(0, t * 0.3), _attacking(i))
+		elif wave == null:
+			draw_string(ThemeDB.fallback_font, at + Vector2(-6, 7), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(Kit.CREAM, 0.8))
+	if wave != null:
+		_draw_wave()
+	for item in floats:
+		var at := spot(item.at) + Vector2(-30, -t * 0.4 - (1.0 - item.left) * 24.0)
+		draw_string_outline(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, 4, Color(0, 0, 0, 0.8))
+		draw_string(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, item.color)
+
+func _attacking(slot: int) -> bool:
+	return shots.any(func(shot: Dictionary) -> bool: return shot.slot == slot and shot.left > 0.1)
+
+func _draw_person(id: String, star: int, at: Vector2, attacking: bool) -> void:
+	var sprite: String = Canon.archetype(id).art.sprite + "_blue"
+	var scale := clampf(tile() / 52.0, 0.6, 1.1)
+	draw_set_transform(at, 0.0, Vector2(scale, scale))
+	draw_texture(hub.art.frame(sprite, "attack" if attacking else "idle"), -hub.art.pivot(sprite))
+	draw_set_transform(Vector2.ZERO)
+	if star > 1:
+		for i in star:
+			var x := at + Vector2(-float(star) * 5.0 + i * 10.0, 10)
+			draw_string_outline(ThemeDB.fallback_font, x, "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
+			draw_string(ThemeDB.fallback_font, x, "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Kit.GOLD)
+
+func _draw_wave() -> void:
+	var t := tile()
+	var scale := clampf(t / 52.0, 0.55, 1.0)
+	var order: Array = wave.enemies.filter(func(e: Dictionary) -> bool: return e.alive)
+	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return wave.position(a.d).y < wave.position(b.d).y)
+	for e in order:
+		var d := lerpf(float(previous.get(e.uid, e.d)), float(e.d), blend)
+		var at := spot(Vector2(wave.position(int(d)))) + Vector2(0, t * 0.25)
+		var size_scale := scale * (1.4 if e.boss else 1.0)
+		if int(e.slow) > 0:
+			draw_set_transform(at, 0.0, Vector2(1, 0.45))
+			draw_arc(Vector2.ZERO, 14.0 * size_scale, 0, TAU, 20, Color(Kit.JACARANDA, 0.9), 2.5)
+			draw_set_transform(Vector2.ZERO)
+		var sprite: String = str(e.sprite) + "_red"
+		var walk := "walk_a" if int(clock * 7.0 + e.uid) % 2 == 0 else "walk_b"
+		draw_set_transform(at, 0.0, Vector2(size_scale, size_scale))
+		draw_texture(hub.art.frame(sprite, walk), -hub.art.pivot(sprite))
+		draw_set_transform(Vector2.ZERO)
+		var wide := 26.0 * size_scale
+		var top := at + Vector2(-wide * 0.5, -48.0 * size_scale)
+		draw_rect(Rect2(top - Vector2(1, 1), Vector2(wide + 2, 5)), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(top, Vector2(wide * clampf(float(e.health) / float(e.max), 0.0, 1.0), 3)), Kit.CHILI)
+	for shot in shots:
+		var tower: Dictionary = {}
+		for candidate in wave.towers:
+			if candidate.slot == shot.slot:
+				tower = candidate
+		var target: Dictionary = wave.enemies[shot.uid]
+		if tower.is_empty():
+			continue
+		var from := spot(Vector2(tower.at)) - Vector2(0, t * 0.2)
+		var to := spot(Vector2(wave.position(target.d))) - Vector2(0, t * 0.1)
+		var color: Color = {"splash": Color("ffb35c"), "slow": Kit.JACARANDA, "intercept": Kit.GREEN, "ranged": Color("bfe3ff"), "buff": Color("d9b38c")}.get(shot.verb, Kit.CREAM)
+		draw_line(from, to, Color(color, shot.left / 0.18), 3.0)
+		if shot.verb == "splash":
+			draw_circle(to, t * 0.5 * (1.0 - shot.left / 0.18), Color(color, 0.3))

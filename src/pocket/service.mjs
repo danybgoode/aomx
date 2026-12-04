@@ -8,10 +8,13 @@ export { installHash };
 const content = name => JSON.parse(readFileSync(new URL(`../../game/content/${name}`, import.meta.url), 'utf8'));
 const canon = content('canon.v1.json');
 const coloniaList = content('colonias.v1.json').colonias;
+const horaPico = content('hora_pico.v1.json');
 
-/** Modes the service knows. Boss rounds keep their preset rival, so they never get a ghost. */
+/** Modes the service knows. Boss rounds keep their preset rival, so they never get a ghost.
+ * Modes with `maps` play the daily on one street for everyone, picked from the day's seed. */
 export const POCKET_MODES = {
-  pleito: { rules: 'pleito-1', canon: canon.canon_id, ghostRounds: [1, 2, 3, 5], maxBoard: 7 },
+  pleito: { rules: 'pleito-1', canon: canon.canon_id, ghostRounds: [1, 2, 3, 5], maxBoard: 7, sharePage: true },
+  hora_pico: { rules: horaPico.rules, canon: canon.canon_id, ghostRounds: [], maxBoard: 0, maps: horaPico.maps.map(entry => entry.id) },
 };
 export const COLONIAS = new Map(coloniaList.map(entry => [entry.id, entry]));
 const COSTS = new Map(canon.archetypes.map(who => [who.id, who.cost]));
@@ -86,7 +89,9 @@ export class PocketService {
     const key = `${modeId}|${day}`;
     if (!this.dailyCache.has(key)) {
       if (this.dailyCache.size > 32) this.dailyCache.clear();
-      this.dailyCache.set(key, this.#ghosts(modeId, { day }).then(ghosts => ({ day, seed: dailySeed(modeId, day), ghosts })));
+      const seed = dailySeed(modeId, day);
+      const maps = POCKET_MODES[modeId].maps;
+      this.dailyCache.set(key, this.#ghosts(modeId, { day }).then(ghosts => ({ day, seed, ghosts, ...(maps ? { map: maps[seed % maps.length] } : {}) })));
     }
     try { return await this.dailyCache.get(key); } catch (error) { this.dailyCache.delete(key); throw error; }
   }
@@ -116,8 +121,8 @@ export class PocketService {
       day = [today, previousDay(today)].includes(body.day) ? body.day : null;
       const issued = day && await this.daily(body.mode, day);
       // Everyone's market is whole on the daily, whatever their apartment has unlocked.
-      if (!issued || issued.seed !== recording.seed || canonical(issued.ghosts) !== canonical(recording.ghosts) ||
-        recording.locked !== undefined) {
+      if (!issued || issued.seed !== recording.seed || canonical(issued.ghosts) !== canonical(recording.ghosts ?? {}) ||
+        recording.locked !== undefined || (issued.map !== undefined && recording.map !== issued.map)) {
         return { ok: false, reason: 'daily_mismatch', statusCode: 409 };
       }
     }
@@ -134,14 +139,15 @@ export class PocketService {
       await this.store.finishRun(id, { status: 'quarantined', reason: String(verdict?.reason ?? 'unknown').slice(0, 40) });
       return { ok: true, status: 'quarantined', reason: verdict?.reason ?? 'unknown' };
     }
-    await this.store.finishRun(id, { status: 'verified', score: verdict.score, won: verdict.won, round: verdict.round });
+    await this.store.finishRun(id, { status: 'verified', score: verdict.score, won: verdict.won, round: verdict.round ?? verdict.wave });
     const boards = (verdict.boards ?? []).filter(entry => mode.ghostRounds.includes(Number(entry.round)) &&
       Array.isArray(entry.board) && entry.board.length > 0 && entry.board.length <= mode.maxBoard);
     await this.store.insertGhosts(boards.map(entry => ({ run_id: id, mode: body.mode, rules: mode.rules,
       round: Number(entry.round), day: pocketDay(this.now()), install_hash: hash, alias: run.alias, colonia: body.colonia,
       strength: boardStrength(entry.board),
       board: entry.board.map(unit => ({ id: unit.id, star: unit.star, col: unit.col, row: unit.row })) })));
-    const answer = { ok: true, status: 'verified', score: verdict.score, won: verdict.won, ranked: Boolean(day), run_id: id };
+    const answer = { ok: true, status: 'verified', score: verdict.score, won: verdict.won, ranked: Boolean(day),
+      ...(mode.sharePage ? { run_id: id } : {}) };
     if (day) answer.board = await this.board({ mode: body.mode, install_id: body.install_id, day });
     return answer;
   }
@@ -153,7 +159,7 @@ export class PocketService {
     const key = `${id}|${language}`;
     if (this.pages?.has(key)) return { statusCode: 200, html: this.pages.get(key) };
     const run = await this.store.getRun(id);
-    if (!run || run.status !== 'verified' || !this.isEnabled(run.mode, run.install_hash)) return { statusCode: 404 };
+    if (!run || run.status !== 'verified' || !POCKET_MODES[run.mode]?.sharePage || !this.isEnabled(run.mode, run.install_hash)) return { statusCode: 404 };
     let verdict;
     try { verdict = await this.verifier.verify(run.recording); } catch { return { statusCode: 503 }; }
     if (!verdict?.ok) return { statusCode: 404 };

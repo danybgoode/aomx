@@ -81,6 +81,7 @@ func _run() -> void:
 	view.find_child("Again", true, false).pressed.emit()
 	check(view.run.round == 1 and view.run.actions.is_empty(), "another run starts at once")
 	_profile_rules()
+	await _hora_pico_flow()
 	await _depa_screens()
 	for locale in ["es", "en"]:
 		GameText.apply(locale)
@@ -92,6 +93,69 @@ func _run() -> void:
 	if not failed:
 		print("Pocket client checks passed")
 	quit(1 if failed else 0)
+
+## Hora Pico played with taps: pick a street, hire on a corner, watch a wave, take a card.
+func _hora_pico_flow() -> void:
+	hub.show_home()
+	await process_frame
+	check(not hub.find_child("Mode_hora_pico", true, false).disabled, "Hora Pico is open from the hub")
+	hub.find_child("Mode_hora_pico", true, false).pressed.emit()
+	await process_frame
+	var view: Control = hub.screen
+	view.find_child("HelpDone", true, false).pressed.emit()
+	await process_frame
+	_check_targets("hora pico streets")
+	view.find_child("Street_roma", true, false).pressed.emit()
+	await process_frame
+	check(view.run != null and view.run.map_id == "roma" and hub.profile.data.modes.hora_pico.started == 1 and view.run.phase == "pick", "picking a street starts a run with a chachivache to choose")
+	view.find_child("Kit0", true, false).pressed.emit()
+	await process_frame
+	check(view.run.phase == "build" and view.run.chachivache == view.run.kit[0], "a tap picks the chachivache")
+	view.find_child("Go", true, false).pressed.emit()
+	check(view.wave == null and view.run.wave == 1, "a wave won't start with nobody on the corners")
+	view.field.slot_tapped.emit(0)
+	await process_frame
+	_check_targets("hora pico hire")
+	view.find_child("Hire_taquero", true, false).pressed.emit()
+	await process_frame
+	check(view.run.towers.has(0) and view.run.towers[0].id == "taquero", "two taps put a Taquero on a corner")
+	view.find_child("Go", true, false).pressed.emit()
+	check(view.wave != null and view.run.phase != "build", "the wave starts")
+	var guard := 0
+	while not view.ending and guard < 5000:
+		view._process(0.1)
+		guard += 1
+	check(view.wave.leaked == view.run.report.leaked and view.wave.evicted == view.run.report.evicted, "what you watch is what counted")
+	view._after_wave()
+	await process_frame
+	if view.run.phase == "card":
+		view.find_child("Card0", true, false).pressed.emit()
+		await process_frame
+		check(view.run.wave == 2 and view.run.phase == "build", "a card leads to the next wave")
+	const HPBot = preload("res://pocket/hora_pico/bot.gd")
+	while view.run.phase != "over":
+		if view.run.phase == "card":
+			view.run.act({"a": "card", "i": 0})
+			continue
+		HPBot.spend(view.run, 1)
+		view.run.act({"a": "wave"})
+	view._show_end()
+	await process_frame
+	check(view.find_child("Checked", true, false) == null, "a practice run isn't sent anywhere")
+	await process_frame
+	check(hub.profile.data.modes.hora_pico.finished == 1 and hub.profile.data.runs[0].mode == "hora_pico", "a finished Hora Pico run is remembered")
+	check(load("res://pocket/hora_pico/run.gd").verify(JSON.parse_string(JSON.stringify(hub.profile.data.runs[0].recording))).ok, "the saved Hora Pico recording proves the result")
+	var types: Array = hub.outbox.state.events.map(func(item: Dictionary) -> String: return "%s/%s" % [item.event.type, item.event.mode])
+	check("match_started/hora_pico" in types and "match_completed/hora_pico" in types, "Hora Pico reports with its mode")
+	check(view.find_child("Reward", true, false) != null, "Hora Pico feeds your place")
+	if view.run.won:
+		check("roma" in view.held() and view.tier_open(2) and not view.tier_open(3), "holding a tier I street opens tier II")
+	view.pick_street()
+	await process_frame
+	var locked: Button = view.find_child("Street_santa_fe", true, false)
+	check(locked != null and locked.disabled, "tier III stays closed until a tier II street is held")
+	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+		shade.free()
 
 func _depa_screens() -> void:
 	hub.show_home()

@@ -1,8 +1,9 @@
 extends SceneTree
-## Plays one Pleito run with the plain bot and writes its recording, for the pocket
+## Plays one Pleito or Hora Pico run with the plain bot and writes its recording, for the pocket
 ## integration test. Args after `--`: <start answer JSON file> <recording out file>.
 
 const Bot = preload("res://pocket/pleito/bot.gd")
+const HoraPicoBot = preload("res://pocket/hora_pico/bot.gd")
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -11,7 +12,7 @@ func _initialize() -> void:
 		printerr("usage: bot_cli.gd -- <start.json> <out.json>")
 		quit(2)
 		return
-	var run = Bot.play(int(start.seed), 2, start.get("ghosts", {}))
+	var run = HoraPicoBot.play(int(start.seed), str(start.map)) if start.get("mode") == "hora_pico" else Bot.play(int(start.seed), 2, start.get("ghosts", {}))
 	var file := FileAccess.open(args[1], FileAccess.WRITE)
 	file.store_string(JSON.stringify(run.recording()))
 	file.close()

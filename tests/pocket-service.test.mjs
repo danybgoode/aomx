@@ -164,3 +164,22 @@ test('a verified run has a shared page in the reader\'s language; other runs hav
     assert.match(await page.text(), /Ronda 1/);
   } finally { server.close(); }
 });
+
+test('Hora Pico: the daily puts everyone on one street, ranks only that street and has no share page', async () => {
+  const { pocket } = service();
+  const rules = JSON.parse(readFileSync(new URL('../game/content/hora_pico.v1.json', import.meta.url), 'utf8')).rules;
+  const a = await pocket.start({ mode: 'hora_pico', install_id: install(1), colonia: 'doctores', daily: true });
+  const b = await pocket.start({ mode: 'hora_pico', install_id: install(2), colonia: 'roma_norte', daily: true });
+  assert.equal(a.rules, rules);
+  assert.deepEqual([a.seed, a.map, a.ghosts], [b.seed, b.map, {}]);
+  assert.equal(a.seed, dailySeed('hora_pico', a.day));
+  const run = map => ({ mode: 'hora_pico', rules, canon: 'la-roma-canon-1', seed: a.seed, map, actions: [{ a: 'wave' }],
+    result: { won: true, wave: 10, score: 1200, hash: 'h' } });
+  const other = ['roma', 'doctores', 'narvarte'].find(id => id !== a.map);
+  const elsewhere = await pocket.submit({ mode: 'hora_pico', install_id: install(1), colonia: 'doctores', daily: true, day: a.day, recording: run(other) });
+  assert.equal(elsewhere.reason, 'daily_mismatch', 'a daily run on another street does not rank');
+  const ranked = await pocket.submit({ mode: 'hora_pico', install_id: install(1), colonia: 'doctores', daily: true, day: a.day, recording: run(a.map) });
+  assert.deepEqual([ranked.status, ranked.ranked, ranked.board.mine?.rank, ranked.run_id], ['verified', true, 1, undefined]);
+  const pleito = await pocket.board({ mode: 'pleito', install_id: install(1) });
+  assert.equal(pleito.players, 0, 'each mode has its own board');
+});

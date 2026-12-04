@@ -26,7 +26,9 @@ func _capture() -> void:
 		hub.depa.equip("frame_jacaranda")
 		hub.show_home()
 		await process_frame
-	if mode == "settings":
+	if mode.begins_with("hp_"):
+		await _hora_pico(hub, mode)
+	elif mode == "settings":
 		hub.show_settings()
 	elif mode == "depa":
 		hub.show_depa()
@@ -71,6 +73,61 @@ func _capture() -> void:
 							await process_frame
 	for i in 12:
 		await process_frame
+	_save(mode)
+
+func _save(mode: String) -> void:
 	root.get_texture().get_image().save_png(OS.get_environment("POCKET_CAPTURE_PATH"))
 	print("POCKET_CAPTURE ", mode, " ", root.get_texture().get_size())
 	quit()
+
+## hp_pick | hp_build | hp_hire | hp_wave | hp_cards | hp_end, on POCKET_MAP (roma by default).
+func _hora_pico(hub: Control, mode: String) -> void:
+	const HPBot = preload("res://pocket/hora_pico/bot.gd")
+	hub.profile.data.modes.hora_pico.seen_help = mode != "hp_help"
+	hub.open_mode("hora_pico")
+	var view: Control = hub.screen
+	await process_frame
+	if mode in ["hp_pick", "hp_help"]:
+		if OS.has_environment("POCKET_HELD"):
+			hub.profile.data.extra.hora_pico_held = Array(OS.get_environment("POCKET_HELD").split(","))
+			for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+				shade.free()
+			view.pick_street()
+		return
+	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+		shade.free()
+	view.start(77, OS.get_environment("POCKET_MAP") if OS.has_environment("POCKET_MAP") else "roma")
+	if mode == "hp_kit":
+		return
+	view.run.act({"a": "pick", "i": 0})
+	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+		shade.free()
+	var target := int(OS.get_environment("POCKET_ROUND")) if OS.has_environment("POCKET_ROUND") else 1
+	while view.run.wave < target and view.run.phase != "over":
+		if view.run.phase == "card":
+			view.run.act({"a": "card", "i": 0})
+			continue
+		HPBot.spend(view.run, 1)
+		view.run.act({"a": "wave"})
+	if mode != "hp_hire":
+		HPBot.spend(view.run, 1)
+	view.refresh()
+	match mode:
+		"hp_hire": view._tap_slot(0)
+		"hp_wave":
+			view._go()
+			for i in (int(OS.get_environment("POCKET_FRAMES")) if OS.has_environment("POCKET_FRAMES") else 60):
+				view._process(0.05)
+				view.field._process(0.05)
+		"hp_cards":
+			view.run.act({"a": "wave"})
+			view._show_cards()
+		"hp_end":
+			while view.run.phase != "over":
+				if view.run.phase == "card":
+					view.run.act({"a": "card", "i": 0})
+					continue
+				HPBot.spend(view.run, 1)
+				view.run.act({"a": "wave"})
+			view.refresh()
+			view._show_end()
