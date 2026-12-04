@@ -88,10 +88,20 @@ func _hora_pico(hub: Control, mode: String) -> void:
 	var view: Control = hub.screen
 	await process_frame
 	if mode in ["hp_pick", "hp_help"]:
+		if OS.has_environment("POCKET_HELD"):
+			hub.profile.data.extra.hora_pico_held = Array(OS.get_environment("POCKET_HELD").split(","))
+			for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+				shade.free()
+			view.pick_street()
 		return
 	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
 		shade.free()
 	view.start(77, OS.get_environment("POCKET_MAP") if OS.has_environment("POCKET_MAP") else "roma")
+	if mode == "hp_kit":
+		return
+	view.run.act({"a": "pick", "i": 0})
+	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+		shade.free()
 	var target := int(OS.get_environment("POCKET_ROUND")) if OS.has_environment("POCKET_ROUND") else 1
 	while view.run.wave < target and view.run.phase != "over":
 		if view.run.phase == "card":

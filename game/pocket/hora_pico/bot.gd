@@ -9,6 +9,9 @@ const MIX := ["taquero", "godin", "asambleista", "bicitaxista", "barista", "godi
 static func play(seed: int, map_id: String, skill: int = 1) -> Run:
 	var run := Run.new(seed, map_id)
 	while run.phase != "over":
+		if run.phase == "pick":
+			run.act({"a": "pick", "i": 0})
+			continue
 		if run.phase == "card":
 			run.act({"a": "card", "i": 0})
 			continue

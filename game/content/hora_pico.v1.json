@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "rules": "hora-pico-1",
+  "rules": "hora-pico-2",
   "note": "Maps are authored, stylized blocks inspired by real colonias; content/geography holds names only, no street geometry.",
   "cols": 7,
   "rows": 11,
@@ -8,7 +8,12 @@
   "start": {"varos": 22, "lives": 20},
   "wave_bonus": 6,
   "budget": {"base": 6, "per_wave": 7},
-  "health_per_wave": 16,
+  "health_per_wave": 17,
+  "tiers": [
+    {"tier": 1, "health": 100, "budget": 0, "name": "Tier I"},
+    {"tier": 2, "health": 104, "budget": 1, "name": "Tier II"},
+    {"tier": 3, "health": 116, "budget": 3, "name": "Tier III"}
+  ],
   "defenders": [
     {"id": "taquero", "price": 10, "verb": "splash", "plain": "Hits the first in line and splashes everyone around them."},
     {"id": "asambleista", "price": 8, "verb": "slow", "plain": "A march: everyone in reach slows down for a moment."},
@@ -35,7 +40,24 @@
       "slots": [[4, 1], [6, 2], [3, 2], [2, 4], [0, 5], [3, 5], [4, 7], [6, 8], [4, 9]]},
     {"id": "narvarte", "colonia": "narvarte", "name": "Narvarte, block by block", "block": "prop_block_delvalle",
       "path": [[-1, 1], [5, 1], [5, 4], [2, 4], [2, 7], [5, 7], [5, 9], [3, 9], [3, 10]],
-      "slots": [[2, 0], [4, 2], [6, 3], [3, 5], [1, 6], [4, 6], [6, 8], [4, 8], [2, 9]]}
+      "slots": [[2, 0], [4, 2], [6, 3], [3, 5], [1, 6], [4, 6], [6, 8], [4, 8], [2, 9]]},
+    {"id": "tepito", "tier": 2, "district": "Tepito", "name": "Tepito, between the stalls", "decor": "prop_gold_cart", "ground": ["9a7f62", "927a5e"],
+      "path": [[3, -1], [3, 2], [0, 2], [0, 5], [6, 5], [6, 8], [2, 8], [2, 10]],
+      "slots": [[2, 1], [4, 1], [1, 3], [1, 4], [3, 4], [5, 4], [5, 6], [3, 7], [3, 9]]},
+    {"id": "polanco", "tier": 2, "district": "Polanco", "name": "Polanco, down Masaryk", "decor": "prop_jacaranda", "ground": ["9c9a8f", "959387"],
+      "path": [[-1, 1], [5, 1], [5, 4], [1, 4], [1, 7], [5, 7], [5, 10]],
+      "slots": [[1, 0], [3, 2], [6, 2], [2, 3], [4, 5], [0, 5], [2, 6], [4, 8], [6, 9]]},
+    {"id": "santa_fe", "tier": 3, "district": "Santa Fe", "name": "Santa Fe, past the towers", "decor": "prop_barricade", "ground": ["7f8a93", "78838c"],
+      "path": [[6, -1], [6, 1], [1, 1], [1, 4], [5, 4], [5, 7], [1, 7], [1, 10]],
+      "slots": [[5, 0], [3, 2], [0, 3], [2, 3], [4, 5], [6, 6], [3, 6], [2, 8], [0, 9]]}
+  ],
+  "chachivaches": [
+    {"id": "tupper", "name": "Grandma's Tupperware", "plain": "5 more patience. It was never returned.", "effects": [{"kind": "lives", "amount": 5}]},
+    {"id": "diablito", "name": "A hand truck", "plain": "Start with 10 more Varos.", "effects": [{"kind": "varos", "amount": 10}]},
+    {"id": "bocina", "name": "Bluetooth speaker", "plain": "Marches slow people down more.", "effects": [{"kind": "slow", "percent": 15}]},
+    {"id": "termo", "name": "Thermos of café de olla", "plain": "The Barista's boost grows by 20 points.", "effects": [{"kind": "buff", "percent": 20}]},
+    {"id": "garrafon", "name": "The good water jug", "plain": "Taqueros hit 20% harder all run.", "effects": [{"kind": "scale", "stat": "damage", "percent": 120, "target": "id:taquero"}]},
+    {"id": "tarjeta_metro", "name": "A Metro card", "plain": "Gentrifiers get lost in transfers: 10% slower.", "effects": [{"kind": "scale", "stat": "move", "percent": 90, "target": "all"}]}
   ],
   "cards": [
     {"id": "salsa_verde", "name": "Salsa verde", "plain": "Taqueros hit 30% harder.", "effects": [{"kind": "scale", "stat": "damage", "percent": 130, "target": "id:taquero"}]},

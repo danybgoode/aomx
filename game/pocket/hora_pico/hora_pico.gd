@@ -4,6 +4,8 @@ extends Control
 const Kit = preload("res://pocket/kit.gd")
 const Run = preload("res://pocket/hora_pico/run.gd")
 const Field = preload("res://pocket/hora_pico/field.gd")
+const Neighbors = preload("res://pocket/neighbors.gd")
+const Neighborhood = preload("res://pocket/neighborhood.gd")
 const MODE := "hora_pico"
 const TICK := 0.1
 
@@ -25,9 +27,14 @@ var event_rule: Label
 var field: Field
 var hint: Label
 var go_button: Button
+var neighbors: Neighbors
+## Set when the run is today's rush hour from the pocket service: {"daily", "day"}.
+var online: Dictionary = {}
 
 func _ready() -> void:
 	_build()
+	neighbors = Neighbors.new()
+	add_child(neighbors)
 	pick_street()
 	if not hub.profile.data.modes[MODE].seen_help:
 		show_help()
@@ -35,8 +42,9 @@ func _ready() -> void:
 static func random_seed() -> int:
 	return int(Crypto.new().generate_random_bytes(4).decode_u32(0) % 2147483645) + 1
 
-func start(seed: int, map_id: String) -> void:
+func start(seed: int, map_id: String, meta: Dictionary = {}) -> void:
 	run = Run.new(seed, map_id)
+	online = meta
 	field.set_run(run)
 	field.finish()
 	wave = null
@@ -45,6 +53,73 @@ func start(seed: int, map_id: String) -> void:
 	match_id = hub.report_start(MODE)
 	say(tr("Tap a glowing corner to put a neighbor there."))
 	refresh()
+	_pick_chachivache()
+
+## Before the first wave: one of two things you brought from the last move.
+func _pick_chachivache() -> void:
+	var body := Kit.sheet(self, false, true)
+	body.add_child(Kit.label("What did you bring?", 25, Kit.GOLD, true))
+	body.add_child(Kit.paragraph("Pick one chachivache. It helps for the whole run.", 14, Kit.MUTED))
+	for i in run.kit.size():
+		var entry := Run.card(run.kit[i])
+		var pick := _card_button(entry, "Kit%d" % i)
+		pick.pressed.connect(func() -> void:
+			Kit.close_sheet(body)
+			_do({"a": "pick", "i": i}, "objective"))
+		body.add_child(pick)
+
+func _card_button(entry: Dictionary, name: String) -> Button:
+	var pick := Button.new()
+	pick.name = name
+	pick.custom_minimum_size.y = 84
+	pick.focus_mode = Control.FOCUS_NONE
+	for state in ["normal", "hover", "pressed"]:
+		pick.add_theme_stylebox_override(state, Kit.box(Kit.RAISED if state == "pressed" else Kit.PANEL, Kit.GOLD, 12, 2, 0))
+	var text := Kit.column(0)
+	text.set_anchors_preset(Control.PRESET_FULL_RECT)
+	text.offset_left = 12
+	text.offset_right = -12
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pick.add_child(text)
+	text.add_child(Kit.label(entry.name, 18, Kit.GOLD, true))
+	var plain := Kit.label(entry.plain, 13, Kit.CREAM)
+	plain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_child(plain)
+	return pick
+
+## Today's rush hour: the same street, seed and chachivaches for everyone, ranked by colonia.
+func begin_daily() -> void:
+	if Neighborhood.colonia(hub).is_empty():
+		Neighborhood.pick_colonia(self, hub, begin_daily)
+		return
+	var wait := Kit.sheet(self, false, true)
+	wait.add_child(Kit.label("Today's rush hour", 24, Kit.GOLD, true))
+	wait.add_child(Kit.paragraph("Everyone gets the same street and the same waves today. Your best score counts.", 15, Kit.MUTED))
+	var answer: Dictionary = await neighbors.post("/v1/match/pocket/start", {"mode": MODE, "install_id": hub.profile.data.install_id, "colonia": Neighborhood.colonia(hub), "daily": true})
+	Kit.close_sheet(wait)
+	if answer.get("ok") == true and (answer.get("seed") is float or answer.get("seed") is int) and answer.get("map") is String and not Run.map_of(answer.map).is_empty():
+		start(int(answer.seed), answer.map, {"daily": true, "day": str(answer.get("day", ""))})
+		return
+	var body := Kit.sheet(self, true, true)
+	body.add_child(Kit.label("The neighborhood didn't answer", 24, Kit.CREAM, true))
+	body.add_child(Kit.paragraph("Today's rush hour needs a connection. Try again in a bit.", 15, Kit.MUTED))
+	var ok := Kit.button("OK", "go", 18)
+	ok.pressed.connect(func() -> void:
+		Kit.close_sheet(body)
+		pick_street())
+	body.add_child(ok)
+
+func show_board() -> void:
+	Neighborhood.show_board(self, hub, neighbors, MODE, "Today's rush hour · %d players. Only checked runs count.", "Nobody has played today's rush hour yet. You could be first.")
+
+## Streets you have held, which open the next tier.
+func held() -> Array:
+	var value: Variant = hub.profile.data.extra.get("hora_pico_held", [])
+	return value if value is Array else []
+
+func tier_open(tier: int) -> bool:
+	return tier <= 1 or held().any(func(id: Variant) -> bool: return int(Run.map_of(str(id)).get("tier", 1)) == tier - 1)
 
 func _build() -> void:
 	var page := Kit.column(6)
@@ -294,23 +369,7 @@ func _show_cards() -> void:
 	body.add_child(Kit.paragraph("Pick one card.", 15, Kit.MUTED))
 	for i in run.offer.size():
 		var entry := Run.card(run.offer[i])
-		var pick := Button.new()
-		pick.name = "Card%d" % i
-		pick.custom_minimum_size.y = 70
-		pick.focus_mode = Control.FOCUS_NONE
-		for state in ["normal", "hover", "pressed"]:
-			pick.add_theme_stylebox_override(state, Kit.box(Kit.RAISED if state == "pressed" else Kit.PANEL, Kit.GOLD, 12, 2, 0))
-		var text := Kit.column(0)
-		text.set_anchors_preset(Control.PRESET_FULL_RECT)
-		text.offset_left = 12
-		text.offset_right = -12
-		text.alignment = BoxContainer.ALIGNMENT_CENTER
-		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pick.add_child(text)
-		text.add_child(Kit.label(entry.name, 18, Kit.GOLD, true))
-		var plain := Kit.label(entry.plain, 13, Kit.CREAM)
-		plain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		text.add_child(plain)
+		var pick := _card_button(entry, "Card%d" % i)
 		pick.pressed.connect(func() -> void:
 			Kit.close_sheet(body)
 			_do({"a": "card", "i": i}, "objective")
@@ -321,7 +380,7 @@ func _show_end() -> void:
 	var best := false
 	if not reported:
 		reported = true
-		best = hub.report_finish(MODE, match_id, run.won, run.score(), run.recording())
+		best = hub.report_finish(MODE, match_id, run.won, run.score(), run.recording(), online.get("daily", false))
 	hub.cue("result-win" if run.won else "result-loss")
 	var body := Kit.sheet(self, false, true)
 	body.add_child(Kit.picture(hub.art.texture("building_cdmx_housing" if run.won else "prop_barricade"), Vector2(0, 120), false, true))
@@ -330,7 +389,22 @@ func _show_end() -> void:
 	body.add_child(Kit.label(tr("Score %d · waves held %d of %d") % [run.score(), run.cleared, run.waves()], 17, Kit.CREAM))
 	if best:
 		body.add_child(Kit.label("New best on this device", 15, Kit.GREEN))
+	if run.won and run.map_id not in held():
+		hub.profile.data.extra.hora_pico_held = held() + [run.map_id]
+		hub.profile.save()
+		var next_tier := int(Run.map_of(run.map_id).get("tier", 1)) + 1
+		if next_tier <= 3:
+			body.add_child(Kit.label(tr("Tier %s streets are open") % ["I", "II", "III"][next_tier - 1], 15, Kit.GREEN))
 	hub.reward_lines(body)
+	if online.get("daily", false):
+		var status := Kit.paragraph("Checking your run with the neighborhood…", 14, Kit.MUTED)
+		status.name = "Checked"
+		body.add_child(status)
+		_submit(status)
+		var board := Kit.button("Neighborhood board", "plain", 15)
+		board.name = "Board"
+		board.pressed.connect(show_board)
+		body.add_child(board)
 	var again := Kit.button("Another rush hour", "go", 20)
 	again.name = "Again"
 	again.pressed.connect(func() -> void:
@@ -341,17 +415,54 @@ func _show_end() -> void:
 	home.pressed.connect(hub.show_home)
 	body.add_child(home)
 
-## The three streets. The first is the gentlest.
+func _submit(status: Label) -> void:
+	var answer: Dictionary = await neighbors.post("/v1/match/pocket/submit", {"mode": MODE, "install_id": hub.profile.data.install_id,
+		"colonia": Neighborhood.colonia(hub), "daily": true, "day": online.get("day", ""), "recording": run.recording()})
+	if not is_instance_valid(status):
+		return
+	if answer.get("status") == "verified" and answer.get("board") is Dictionary and answer.board.get("mine") is Dictionary:
+		status.text = tr("Checked. #%d of %d in today's rush hour.") % [int(answer.board.mine.rank), int(answer.board.players)]
+		status.add_theme_color_override("font_color", Kit.GREEN)
+	elif answer.get("status") == "quarantined":
+		status.text = tr("This run couldn't be checked, so it won't rank.")
+	elif answer.get("reason") == "daily_mismatch":
+		status.text = tr("Today's rush hour changed while you played, so this one won't rank.")
+	else:
+		status.text = tr("Couldn't reach the neighborhood. This run stays on this device.")
+
+## Every street by tier. Holding a street opens the next tier; today's rush hour is open to all.
 func pick_street() -> void:
 	var body := Kit.sheet(self, false, true)
 	body.add_child(Kit.label("Which street do you defend?", 24, Kit.CREAM, true))
-	var tough := ["The gentlest", "Tougher", "Tougher"]
+	if hub.online():
+		var links := Kit.row()
+		var daily := Kit.button("Today's rush hour", "go", 16)
+		daily.name = "Daily"
+		daily.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		daily.pressed.connect(func() -> void:
+			Kit.close_sheet(body)
+			begin_daily())
+		links.add_child(daily)
+		var board := Kit.button("Board", "plain", 15)
+		board.name = "Board"
+		board.pressed.connect(show_board)
+		links.add_child(board)
+		body.add_child(links)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size.y = minf(430.0, size.y * 0.55)
+	var list := Kit.column(8)
+	scroll.add_child(list)
+	body.add_child(scroll)
 	var maps: Array = Run.content().maps
 	for i in maps.size():
 		var entry: Dictionary = maps[i]
+		var tier := int(entry.get("tier", 1))
+		var open := tier_open(tier)
 		var pick := Kit.button("", "plain", 16)
 		pick.name = "Street_" + str(entry.id)
 		pick.custom_minimum_size.y = 62
+		pick.disabled = not open
 		var text := Kit.column(-2)
 		text.set_anchors_preset(Control.PRESET_FULL_RECT)
 		text.offset_left = 14
@@ -363,11 +474,17 @@ func pick_street() -> void:
 		name_label.clip_text = true
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		text.add_child(name_label)
-		text.add_child(Kit.label(tough[i] if i < tough.size() else "Tougher", 13, Kit.GREEN if i == 0 else Kit.GOLD))
+		var roman: String = ["I", "II", "III"][tier - 1]
+		var note := tr("Tier %s") % roman + (" · " + tr("held") if str(entry.id) in held() else "")
+		if not open:
+			note = tr("Hold a tier %s street to open it") % ["I", "II", "III"][tier - 2]
+		var tag := Kit.label(note, 13, [Kit.GREEN, Kit.GOLD, Kit.CHILI][tier - 1] if open else Kit.MUTED)
+		tag.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		text.add_child(tag)
 		pick.pressed.connect(func() -> void:
 			Kit.close_sheet(body)
 			start(random_seed(), str(entry.id)))
-		body.add_child(pick)
+		list.add_child(pick)
 	var home := Kit.button("Back to the hub")
 	home.pressed.connect(hub.show_home)
 	body.add_child(home)

@@ -22,7 +22,9 @@ var mods: Array = [] # effects from cards, for the rest of the run
 var event_id := "" # what the coming wave brings
 var forced_event := ""
 var offer: Array = [] # card ids
-var phase := "build" # build, card, over
+var phase := "pick" # pick (a chachivache), build, card, over
+var kit: Array = [] # the chachivaches on offer at the start
+var chachivache := ""
 var won := false
 var report: Dictionary = {}
 var actions: Array = []
@@ -58,10 +60,18 @@ static func enemy(id: String) -> Dictionary:
 	return {}
 
 static func card(id: String) -> Dictionary:
-	for entry in content().cards:
+	for entry in content().cards + content().chachivaches:
 		if entry.id == id:
 			return entry
 	return {}
+
+## How hard a street is: 1, 2 or 3, with its extra health and budget.
+static func tier_of(map_id: String) -> Dictionary:
+	var tier := int(map_of(map_id).get("tier", 1))
+	for entry in content().tiers:
+		if int(entry.tier) == tier:
+			return entry
+	return content().tiers[0]
 
 func _init(run_seed: int, street: String) -> void:
 	seed = maxi(1, posmod(run_seed, 2147483647))
@@ -69,6 +79,12 @@ func _init(run_seed: int, street: String) -> void:
 	map_id = street if not map_of(street).is_empty() else str(content().maps[0].id)
 	lives = int(content().start.lives)
 	varos = int(content().start.varos)
+	# Two chachivaches to choose from before the first wave, the same two for the same seed.
+	var pool: Array = content().chachivaches.map(func(entry: Dictionary) -> String: return str(entry.id))
+	while kit.size() < 2:
+		var pick: String = pool[_roll(pool.size())]
+		if pick not in kit:
+			kit.append(pick)
 	_roll_event()
 
 func street() -> Dictionary:
@@ -123,6 +139,13 @@ func _apply(action: Dictionary) -> String:
 				return "Nobody's there."
 			varos += refund(slot)
 			towers.erase(slot)
+		"pick":
+			var i := int(action.get("i", -1))
+			if phase != "pick" or i < 0 or i >= kit.size():
+				return "Pick one of the two."
+			chachivache = kit[i]
+			_take(card(chachivache))
+			phase = "build"
 		"wave":
 			if phase != "build":
 				return "Not now."
@@ -158,8 +181,9 @@ func effects() -> Array:
 ## Who's coming this wave: a budget of gentrifiers that grows every wave, then a boss.
 func spawns() -> Array:
 	var out: Array = []
-	var budget := int(content().budget.base) + wave * int(content().budget.per_wave)
-	var tougher := 100 + (wave - 1) * int(content().health_per_wave)
+	var tier := tier_of(map_id)
+	var budget := int(content().budget.base) + wave * int(content().budget.per_wave) + int(tier.budget)
+	var tougher := (100 + (wave - 1) * int(content().health_per_wave)) * int(tier.health) / 100
 	var pool: Array = content().enemies.filter(func(e: Dictionary) -> bool: return int(e.from_wave) <= wave)
 	var picker := posmod(seed * 131 + wave * 977, 2147483646) + 1
 	while budget > 0:
@@ -257,7 +281,7 @@ func recording() -> Dictionary:
 		"actions": actions.duplicate(true), "result": {"won": won, "wave": wave, "score": score(), "hash": state_hash()}}
 
 func state_hash() -> String:
-	return JSON.stringify([seed, rng, map_id, wave, lives, varos, placed(), mods, event_id, offer, phase, won, cleared]).sha256_text()
+	return JSON.stringify([seed, rng, map_id, wave, lives, varos, placed(), mods, event_id, offer, phase, won, cleared, chachivache]).sha256_text()
 
 ## Rebuilds a recorded run and says whether its claimed result is true.
 static func verify(record: Variant) -> Dictionary:

@@ -6,6 +6,7 @@ const Run = preload("res://pocket/pleito/run.gd")
 const Battle = preload("res://pocket/pleito/battle.gd")
 const Arena = preload("res://pocket/pleito/arena.gd")
 const Neighbors = preload("res://pocket/neighbors.gd")
+const Neighborhood = preload("res://pocket/neighborhood.gd")
 const MODE := "pleito"
 
 var hub: Control
@@ -59,20 +60,13 @@ static func random_seed() -> int:
 	return int(Crypto.new().generate_random_bytes(4).decode_u32(0) % 2147483645) + 1
 
 static func colonias() -> Array:
-	return JSON.parse_string(FileAccess.get_file_as_string("res://content/colonias.v1.json")).colonias
+	return Neighborhood.colonias()
 
 static func colonia_name(id: String) -> String:
-	for entry in colonias():
-		if entry.id == id:
-			return tr_static(entry.name)
-	return ""
-
-static func tr_static(text: String) -> String:
-	return TranslationServer.translate(text)
+	return Neighborhood.colonia_name(id)
 
 func colonia() -> String:
-	var chosen := str(hub.profile.data.extra.get("colonia", ""))
-	return chosen if not colonia_name(chosen).is_empty() else ""
+	return Neighborhood.colonia(hub)
 
 ## Asks the neighbourhood for a run: real neighbours' boards, or today's chamba when
 ## `daily`. Until it answers, a sheet covers the street; offline, the regulars play.
@@ -672,73 +666,11 @@ func _notice(title: String, text: String) -> void:
 	ok.pressed.connect(func() -> void: Kit.close_sheet(body))
 	body.add_child(ok)
 
-## Colonias come from a preset list, so nobody types a name (D4).
 func pick_colonia(done: Callable) -> void:
-	var body := Kit.sheet(self, true, true)
-	body.add_child(Kit.label("Which colonia do you play for?", 24, Kit.GOLD, true))
-	body.add_child(Kit.paragraph("Your scores add up for it on the neighborhood board. You can change it later.", 14, Kit.MUTED))
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	for entry in colonias():
-		var pick := Kit.button(entry.name, "plain", 14)
-		pick.name = "Colonia_" + entry.id
-		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pick.clip_text = true
-		pick.add_theme_color_override("font_color", Color(entry.color).lightened(0.35))
-		pick.pressed.connect(func() -> void:
-			hub.profile.data.extra.colonia = entry.id
-			hub.profile.save()
-			Kit.close_sheet(body)
-			done.call())
-		grid.add_child(pick)
-	body.add_child(grid)
-	body.add_child(Kit.paragraph("Online runs send your moves, your colonia and a random id for this device. No name, no account.", 12, Kit.MUTED))
+	Neighborhood.pick_colonia(self, hub, done)
 
 func show_board() -> void:
-	if colonia().is_empty():
-		pick_colonia(show_board)
-		return
-	var body := Kit.sheet(self, true, true)
-	body.add_child(Kit.label("Neighborhood board", 26, Kit.GOLD, true))
-	var note := Kit.paragraph("Asking the neighborhood…", 14, Kit.MUTED)
-	body.add_child(note)
-	var answer: Dictionary = await neighbors.post("/v1/match/pocket/board", {"mode": MODE, "install_id": hub.profile.data.install_id})
-	if not is_instance_valid(body):
-		return
-	if answer.get("ok") != true:
-		note.text = tr("Couldn't reach the neighborhood. Try again in a bit.")
-		return
-	note.text = tr("Today's chamba · %d players. Only checked runs count.") % int(answer.players)
-	if answer.top.is_empty():
-		body.add_child(Kit.paragraph("Nobody has played today's chamba yet. You could be first.", 15))
-	for entry in answer.top.slice(0, 8):
-		var line := Kit.row()
-		line.add_child(Kit.label("%d" % int(entry.rank), 15, Kit.GOLD if entry.me else Kit.MUTED, true))
-		var who := Kit.label("%s · %s" % [entry.alias, colonia_name(str(entry.colonia))], 14, Kit.GREEN if entry.me else Kit.CREAM)
-		who.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		who.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.add_child(who)
-		line.add_child(Kit.label(str(int(entry.score)), 15, Kit.CREAM, true))
-		body.add_child(line)
-	if answer.get("mine") is Dictionary:
-		body.add_child(Kit.label(tr("You: #%d with %d") % [int(answer.mine.rank), int(answer.mine.score)], 15, Kit.GREEN))
-	if not answer.colonias.is_empty():
-		body.add_child(Kit.label("Colonias (their three best)", 17, Kit.GOLD, true))
-		for entry in answer.colonias.slice(0, 5):
-			var line := Kit.row()
-			var where := Kit.paragraph(colonia_name(str(entry.colonia)), 14, Kit.GREEN if entry.colonia == colonia() else Kit.CREAM)
-			where.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			line.add_child(where)
-			line.add_child(Kit.label(str(int(entry.score)), 14, Kit.CREAM, true))
-			body.add_child(line)
-	var change := Kit.button("Change colonia", "plain", 14)
-	change.pressed.connect(func() -> void:
-		Kit.close_sheet(body)
-		pick_colonia(show_board))
-	body.add_child(change)
+	Neighborhood.show_board(self, hub, neighbors, MODE, "Today's chamba · %d players. Only checked runs count.", "Nobody has played today's chamba yet. You could be first.")
 
 func show_help() -> void:
 	var body := Kit.sheet(self, false, true)

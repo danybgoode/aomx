@@ -28,7 +28,8 @@ func _initialize() -> void:
 				at += Vector2i(signi(b.x - a.x), signi(b.y - a.y))
 		check(straight, "%s: the street only turns at corners" % map_entry.id)
 		check(path[-1][0] >= 0 and path[-1][0] < content.cols and path[-1][1] < content.rows, "%s: the flat is on the map" % map_entry.id)
-		check(map_entry.colonia in colonias, "%s: the street belongs to a listed colonia" % map_entry.id)
+		check(not map_entry.has("colonia") or map_entry.colonia in colonias, "%s: a street's colonia is a listed one" % map_entry.id)
+		check(not map_entry.has("decor") or art.records.has(map_entry.decor), "%s: its decor has art" % map_entry.id)
 		for slot in map_entry.slots:
 			var here := Vector2i(int(slot[0]), int(slot[1]))
 			var beside := tiles.keys().any(func(t: Vector2i) -> bool: return absi(t.x - here.x) <= 1 and absi(t.y - here.y) <= 1)
@@ -53,15 +54,22 @@ func _initialize() -> void:
 	moved.map = "roma"
 	check(not Run.verify(moved).ok, "a run can't claim another street")
 	var fresh := Run.new(9, "roma")
+	check(fresh.phase == "pick" and not fresh.act({"a": "wave"}).is_empty() and fresh.kit.size() == 2 and fresh.kit[0] != fresh.kit[1], "a run starts by choosing one of two chachivaches")
+	var tupper := Run.new(9, "roma")
+	tupper.kit = ["tupper", "diablito"]
+	check(tupper.act({"a": "pick", "i": 0}).is_empty() and tupper.lives == int(content.start.lives) + 5 and tupper.phase == "build", "a chachivache does what it says")
+	fresh.act({"a": "pick", "i": 1}) if fresh.kit[1] != "diablito" else fresh.act({"a": "pick", "i": 0})
 	check(not fresh.act({"a": "build", "slot": 99, "id": "taquero"}).is_empty() and not fresh.act({"a": "build", "slot": 0, "id": "broker"}).is_empty(), "only listed neighbors, only on corners")
 	check(fresh.act({"a": "build", "slot": 0, "id": "taquero"}).is_empty() and not fresh.act({"a": "build", "slot": 0, "id": "godin"}).is_empty(), "one neighbor per corner")
-	check(fresh.act({"a": "sell", "slot": 0}).is_empty() and fresh.varos == int(content.start.varos) - 5, "sending someone home returns half")
+	var before_sell := fresh.varos
+	check(fresh.act({"a": "sell", "slot": 0}).is_empty() and fresh.varos == before_sell + 5, "sending someone home returns half")
 	check(not fresh.act({"a": "card", "i": 0}).is_empty(), "no cards before a wave")
 	check(fresh.event_id.is_empty(), "the first wave is a normal afternoon")
 	# A wave always ends, even with nobody defending.
 	var empty := Run.new(5, "roma")
+	empty.act({"a": "pick", "i": 0})
 	empty.act({"a": "wave"})
-	check(empty.report.evicted == 0 and empty.lives == int(content.start.lives) - int(empty.report.leaked) and empty.report.leaked == empty.spawns().size(), "with nobody on the corners every gentrifier walks in")
+	check(empty.report.evicted == 0 and empty.lives == int(content.start.lives) + (5 if empty.chachivache == "tupper" else 0) - int(empty.report.leaked) and empty.report.leaked == empty.spawns().size(), "with nobody on the corners every gentrifier walks in")
 	var lone := Wave.new(content.maps[0].path, [], [{"id": "airbnb", "health": 10, "move": 1, "armor": 0, "reward": 1, "lives": 1}], [])
 	lone.run()
 	check(lone.done and lone.tick <= Wave.MAX_TICKS and lone.leaked == 1, "a wave that drags on ends at the time limit")
@@ -80,7 +88,8 @@ func _initialize() -> void:
 			cheap += 1 if Bot.play((i + 1) * 7919, map_entry.id, 0).won else 0
 		var rate := float(won) / runs
 		print("hora pico %s: mixed bot %d%%, cheap bot %d%%" % [map_entry.id, int(rate * 100), cheap * 100 / runs])
-		check(rate >= 0.35 and rate <= 0.9, "%s: the mixed bot wins between 35%% and 90%% (%d%%)" % [map_entry.id, int(rate * 100)])
+		var band: Array = [[0.5, 0.92], [0.3, 0.8], [0.15, 0.65]][int(map_entry.get("tier", 1)) - 1]
+		check(rate >= band[0] and rate <= band[1], "%s: the mixed bot wins %d%%, inside its tier's band %s" % [map_entry.id, int(rate * 100), str(band)])
 		check(cheap * 100 / runs <= 10, "%s: spamming the cheapest neighbor doesn't win" % map_entry.id)
 	if failed:
 		quit(1)

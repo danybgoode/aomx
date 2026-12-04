@@ -117,10 +117,11 @@ func _draw() -> void:
 					var speck := rect.position + Vector2(posmod(col * 37 + row * 11 + i * 23, int(t)), posmod(col * 13 + row * 29 + i * 41, int(t)))
 					draw_rect(Rect2(speck, Vector2(2, 1)), Color(0.7, 0.72, 0.74, 0.25))
 			else:
-				draw_rect(rect, Color("8a806f") if (col + row) % 2 == 0 else Color("837a6a"))
+				var ground: Array = run.street().get("ground", ["8a806f", "837a6a"])
+				draw_rect(rect, Color(ground[(col + row) % 2]))
 				draw_rect(rect, Color("6d6557"), false, 1.0)
 				if not slot_tiles.has(here) and (col * 5 + row * 3) % 7 == 0:
-					draw_texture_rect(hub.art.texture("prop_jacaranda"), Rect2(rect.position + Vector2(t * 0.05, -t * 0.25), Vector2(t * 0.9, t * 1.1)), false)
+					draw_texture_rect(hub.art.texture(str(run.street().get("decor", "prop_jacaranda"))), Rect2(rect.position + Vector2(t * 0.05, -t * 0.25), Vector2(t * 0.9, t * 1.1)), false)
 	# Dashes down the middle of the street.
 	var path: Array = run.street().path
 	for i in range(1, path.size()):
