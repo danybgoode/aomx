@@ -1,6 +1,6 @@
 ---
-status: scaffolded
-phase: Shaping
+status: in-progress
+phase: Building
 slug: first-match-that-works
 title: "A first match that works"
 area: 01-core-play

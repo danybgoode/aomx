@@ -26,6 +26,20 @@ const ZOOM_STEP := 0.1
 const EDGE_PAN_MARGIN := 28.0
 const EDGE_PAN_SPEED := 480.0
 const UNIT_ART_SCALE := 0.75
+const PICK_RADIUS := 22.0
+const EDGE_TILES := 16
+const CITY_BLOCKS := ["centro", "condesa", "coyoacan", "delvalle", "offices", "polanco", "romanorte", "santafe", "tepito"]
+const UNEXPLORED_TINT := Color(0.3, 0.34, 0.44)
+const BUILDING_LINES := {"depot": "Workers drop Food, Materials and Varos here, so trips get shorter.", "housing": "Room for 4 more units.", "barracks": "Trains fighters. Build it before your first fight.", "registry": "Research upgrades. Workers also drop Land here.", "wonder": "Defend it for 90 seconds to win."}
+const RESULT_TIPS := {
+	"district_loss": "Only fighters hold the center. One fighter of yours inside resets their count.",
+	"district_win": "You can also win by destroying the rival post.",
+	"command_post_loss": "Keep two fighters near your post. Idle fighters defend what they can see.",
+	"command_post_win": "Siege units finish a post much faster.",
+	"time_limit": "Move up an age and attack before minute 10.",
+	"simultaneous_posts": "Leave a fighter at home when you attack.",
+	"wonder_loss": "Scout for the rival project and attack it while it counts down.",
+	"wonder_win": "Keep fighters next to the project while it counts."}
 const RESOURCE_IDS := ["comida", "materiales", "varos", "terrenos"]
 const BUILD_CHOICES := ["depot", "housing", "registry", "barracks"]
 const RESOURCE_COLORS := {"comida": Color("93d38b"), "materiales": Color("c4c8d2"), "varos": Color("f3c666"), "terrenos": Color("b9a4e8")}
@@ -174,6 +188,7 @@ var cue_streams: Dictionary = {}
 var cue_voices: Array[AudioStreamPlayer] = []
 var cue_voice_priority: Array[int] = []
 var cue_effects: Array[Dictionary] = []
+var income_floats: Array[Dictionary] = []
 var cue_serial := 0
 var pending_online_cues: Array[Dictionary] = []
 var last_presentation_result := ""
@@ -292,6 +307,7 @@ func _build_match_hud(layer: CanvasLayer) -> void:
 	hud_ui.command.connect(_activate_command)
 	hud_ui.subset_requested.connect(_select_subset)
 	hud_ui.navigate.connect(_navigate_minimap)
+	hud_ui.look_requested.connect(_navigate_minimap)
 	hud_ui.minimap.terrain_classifier = Callable(self, "_terrain_id")
 	hud_ui.menu_requested.connect(_toggle_diagnostics)
 	hud_ui.pause_requested.connect(_toggle_pause)
@@ -368,6 +384,7 @@ func _set_reduced_effects(value: bool) -> void:
 	reduced_effects = value
 	if value:
 		cue_effects.clear()
+	income_floats.clear()
 	_save_ui_settings()
 	queue_redraw()
 
@@ -502,9 +519,7 @@ func _restart_match() -> void:
 	hud_ui.show_notice("New match started")
 
 func _navigate_minimap(tile: Vector2i) -> void:
-	var top_edge: float = (hud_ui.get_global_transform() * (hud_ui.top.position + Vector2(0, hud_ui.top.size.y))).y
-	var bottom_edge: float = (hud_ui.get_global_transform() * hud_ui.bottom.position).y
-	var view_center := Vector2(get_viewport().get_visible_rect().size.x * 0.5, (top_edge + bottom_edge) * 0.5)
+	var view_center := _playfield_screen_rect().get_center()
 	board_pan = (view_center - BOARD_CENTER - _board_view_offset()) - (_tile_to_screen(tile) - BOARD_CENTER) * board_zoom
 	hud_ui.minimap.camera_tile = tile
 	hud_ui.minimap.queue_redraw()
@@ -520,7 +535,7 @@ func _pan_at_screen_edge(delta: float) -> void:
 	if mouse.x < 0.0 or mouse.y < 0.0 or mouse.x >= view.x or mouse.y >= view.y or _touch_hits_ui(mouse):
 		return
 	var play_top: float = hud_ui.top.get_global_rect().end.y
-	var play_bottom: float = hud_ui.bottom.get_global_rect().position.y
+	var play_bottom: float = hud_ui.bottom.get_global_rect().position.y if hud_ui.is_compact() else view.y
 	var direction := _edge_pan_direction(mouse, view, play_top, play_bottom)
 	if direction == Vector2.ZERO:
 		return
@@ -546,13 +561,24 @@ func _edge_pan_direction(mouse: Vector2, view: Vector2, play_top: float, play_bo
 		direction.y = -1.0
 	return direction.normalized()
 
+func _center_tile() -> Vector2i:
+	return Vector2i((int(sim.content.map.district_min[0]) + int(sim.content.map.district_max[0])) / 2,
+		(int(sim.content.map.district_min[1]) + int(sim.content.map.district_max[1])) / 2)
+
+func _center_name() -> String:
+	return "Cibeles" if sim.map_id.begins_with("la_roma") else tr("the center")
+
 func _starting_camera_tile() -> Vector2i:
 	if sim.map_id in ["la_roma_medium", "la_roma_large"]:
 		var worker: Array = sim.content.map.workers[Skirmish.HUMAN]
 		return Vector2i(int(worker[0]), int(worker[1]))
 	var home_post: int = sim._find(Skirmish.HUMAN, "command_post")
-	if home_post != -1:
+	if home_post != -1 and hud_ui.is_compact():
 		return sim.entities[home_post].pos
+	if home_post != -1:
+		# Small maps open with both the base and the center in frame.
+		var home: Vector2i = sim.entities[home_post].pos
+		return home + (_center_tile() - home) * 5 / 9
 	return Vector2i(7, 7)
 
 func _build_faction_setup(layer: CanvasLayer) -> void:
@@ -1701,6 +1727,11 @@ func _process(delta: float) -> void:
 		if cue_effects[i].seconds <= 0.0:
 			cue_effects.remove_at(i)
 		queue_redraw()
+	for i in range(income_floats.size() - 1, -1, -1):
+		income_floats[i].seconds = float(income_floats[i].seconds) - delta
+		if income_floats[i].seconds <= 0.0:
+			income_floats.remove_at(i)
+		queue_redraw()
 	if choosing_faction or paused or hud_ui.restart_scrim.visible:
 		return
 	_pan_at_screen_edge(delta)
@@ -1720,6 +1751,9 @@ func _process(delta: float) -> void:
 			if accumulator >= 1.0 and replay_frame_index + 1 < replay_frame_count and not online_client.replay_frame_loading:
 				accumulator = 0.0
 				online_client.request_replay_frame(replay_frame_index + 1)
+		return
+	if hud_ui.choice_panel.visible and sim.entities.has(selected_id) and sim.entities[selected_id].hp > 0:
+		# Solo play waits while a menu of cards is open.
 		return
 	accumulator += delta
 	var advanced := false
@@ -1782,29 +1816,40 @@ func _observe_events() -> void:
 					_emit_cue("economy", "%s:gather:%d:%d" % [match_id, id, sim.tick_number], entity.pos)
 				elif int(before.carry) > 0 and int(entity.carry) == 0:
 					if _emit_cue("economy", "%s:deliver:%d:%d" % [match_id, id, sim.tick_number], entity.pos):
-						hud_ui.show_notice(tr("%s delivered") % GameText.name(str(before.carry_resource)))
+						# Income floats over the drop-off; the banner stays free for alerts.
+						hud_ui.log_event(tr("%s delivered") % GameText.name(str(before.carry_resource)))
+					income_floats.append({"tile": entity.pos, "text": "+%d" % int(before.carry), "color": RESOURCE_COLORS.get(str(before.carry_resource), Color.WHITE), "seconds": 1.1})
 			if entity.hp < before.hp:
 				_emit_cue("threat", "%s:hit:%d:%d" % [match_id, id, sim.tick_number], entity.pos)
 				if sim.tick_number - last_attack_notice_tick > 50:
-					hud_ui.show_notice("Unit under attack", true)
+					hud_ui.show_notice("Your people are under attack", true, entity.pos)
+					hud_ui.minimap.ping(entity.pos)
 					last_attack_notice_tick = sim.tick_number
 	for id in last_event_entities:
 		if sim.entities.has(id):
 			continue
 		var previous: Dictionary = last_event_entities[id]
 		if previous.side == Skirmish.HUMAN and previous.kind in Skirmish.COMBAT_KINDS:
-			hud_ui.show_notice("Friendly unit lost", true)
+			hud_ui.show_notice("Friendly unit lost", true, previous.pos)
 			var visible_tile: Vector2i = previous.pos if sim.is_visible(Skirmish.HUMAN, previous.pos) else Vector2i(-1, -1)
 			_emit_cue("destruction", "%s:lost:%d" % [match_id, id], visible_tile)
 	if sim.district_state != last_district_state:
+		var hold_seconds := int(sim.content.objectives.district_hold_ticks / 10)
 		if sim.district_state == "human_hold":
-			hud_ui.show_notice(tr("Center captured • hold for %d seconds") % int(sim.content.objectives.district_hold_ticks / 10))
+			hud_ui.show_notice(tr("You hold %s. Keep a fighter there for %d seconds to win.") % [_center_name(), hold_seconds], true, _center_tile())
+			hud_ui.minimap.ping(_center_tile())
 		elif sim.district_state == "computer_hold":
-			hud_ui.show_notice("Enemy holds center • contest it", true)
+			hud_ui.show_notice(tr("The enemy is holding %s! Send a fighter within %d seconds or you lose.") % [_center_name(), hold_seconds], true, _center_tile())
+			hud_ui.minimap.ping(_center_tile(), 12.0)
 		elif sim.district_state == "contested":
-			hud_ui.show_notice("Center contested", true)
-		if sim.district_state in ["human_hold", "computer_hold", "contested"] and sim.is_visible(Skirmish.HUMAN, Vector2i(10, 10)):
-			_emit_cue("objective", "%s:objective:%s:%d" % [match_id, sim.district_state, sim.tick_number], Vector2i(10, 10))
+			hud_ui.show_notice(tr("Fight at %s. Nobody's hold counts.") % _center_name(), true, _center_tile())
+			hud_ui.minimap.ping(_center_tile())
+		elif last_district_state == "locked" and sim.district_state != "terminal":
+			hud_ui.show_notice(tr("%s is open. A fighter inside for %d seconds wins the match.") % [_center_name(), hold_seconds], true, _center_tile())
+			hud_ui.minimap.ping(_center_tile())
+		if sim.district_state in ["human_hold", "computer_hold", "contested"]:
+			_emit_cue("objective", "%s:objective:%s:%d" % [match_id, sim.district_state, sim.tick_number],
+				_center_tile() if sim.is_visible(Skirmish.HUMAN, _center_tile()) else Vector2i(-1, -1))
 	last_district_state = sim.district_state
 	if sim.result != "" and last_presentation_result == "" and not replay_active and not offline_replay:
 		_emit_cue("result-" + sim.result, "%s:result" % match_id)
@@ -1916,7 +1961,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				if id == -1:
 					id = sim.entity_at(tile)
 				if id != -1 and sim.entities[id].side == Skirmish.HUMAN:
-					if event.shift_pressed:
+					if event.double_click and sim.entities[id].kind in sim.content.units:
+						selected_ids = _same_kind_on_screen(id)
+					elif event.shift_pressed:
 						if id in selected_ids:
 							selected_ids.erase(id)
 						else:
@@ -2028,7 +2075,7 @@ func _select_drag(rect: Rect2, additive: bool) -> void:
 		var e: Dictionary = sim.entities[id]
 		if e.side != Skirmish.HUMAN or e.kind not in sim.content.units:
 			continue
-		var screen := BOARD_CENTER + (_actor_ground(e) - BOARD_CENTER) * board_zoom + board_pan + _board_view_offset()
+		var screen := _board_to_screen(_actor_ground(e))
 		if rect.has_point(screen) and id not in ids:
 			ids.append(id)
 	selected_ids = ids
@@ -2037,6 +2084,20 @@ func _select_drag(rect: Rect2, additive: bool) -> void:
 	target_mode = ""
 	placing = false
 	_update_hud()
+
+func _same_kind_on_screen(id: int) -> Array[int]:
+	var same: Array[int] = [id]
+	var view := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size)
+	for other in sim.entities:
+		var e: Dictionary = sim.entities[other]
+		if other == id or e.side != Skirmish.HUMAN or e.hp <= 0 or e.kind != sim.entities[id].kind:
+			continue
+		if view.has_point(_board_to_screen(_actor_ground(e))):
+			same.append(other)
+	return same
+
+func _board_to_screen(point: Vector2) -> Vector2:
+	return BOARD_CENTER + (point - BOARD_CENTER) * board_zoom + board_pan + _board_view_offset()
 
 func _select_subset(id: int) -> void:
 	if id not in selected_ids:
@@ -2073,6 +2134,16 @@ func _issue_order(kind: String, target: Variant, tile: Vector2i) -> Dictionary:
 					assigned[next_target] = true
 		if accepted > 0:
 			result = {"ok": true, "reason": "group_order"}
+	if kind == "build" and result.ok and not online:
+		# The rest of the selected crew joins the same site.
+		var site_id: int = sim.entities[selected_id].target_id
+		for id in selected_ids:
+			if id != selected_id and sim.entities.has(id) and _send_game_order("assist", id, site_id).ok:
+				accepted += 1
+	elif kind in ["assist", "repair"] and result.ok:
+		for id in selected_ids:
+			if id != selected_id and sim.entities.has(id) and _send_game_order(kind, id, target).ok:
+				accepted += 1
 	var group_message := tr("%d workers assigned to %s.") % [accepted, GameText.name(sim._resource_at(Skirmish.HUMAN, target))] if kind == "gather" and target is Vector2i else tr("%d units ordered.") % accepted
 	var message := "Order sent; awaiting host." if online and result.ok else group_message if selected_ids.size() > 1 and accepted > 0 else _order_message(kind, target, result)
 	_flash_order(tile, message, result.ok, online and result.ok)
@@ -2196,6 +2267,24 @@ func _missing_costs(costs: Dictionary) -> String:
 			missing.append("%s %d" % [GameText.name(id), need])
 	return tr("Need ") + ", ".join(missing) if not missing.is_empty() else ""
 
+func _short_of(costs: Dictionary) -> Array:
+	return RESOURCE_IDS.filter(func(id: String) -> bool: return sim.balance(Skirmish.HUMAN, id) < int(costs.get(id, 0)))
+
+func _card_art(kind: String) -> Texture2D:
+	for id in ["building_cdmx_" + kind, "unit_cdmx_" + kind, "unit_%s_blue" % kind]:
+		if art.records.has(id):
+			return art.texture(id)
+	return art.texture("building_cdmx_registry")
+
+func _action_costs(action: String) -> Dictionary:
+	if action.begins_with("train_"):
+		return sim._costs(Skirmish.HUMAN, action.trim_prefix("train_"))
+	if action == "plant":
+		return Skirmish.FIELD_COST
+	if action == "advance" and not _next_age_id().is_empty():
+		return sim.content.ages.transitions[_next_age_id()].costs
+	return {}
+
 func _age_id() -> String:
 	return str(sim.content.ages.order[int(sim.age_index[Skirmish.HUMAN])])
 
@@ -2270,7 +2359,7 @@ func _command_state(action: String) -> Dictionary:
 	var reason := ""
 	match action:
 		"group_select":
-			visible = mobile_group
+			visible = mobile_group and (hud_ui.is_compact() or touch_group_mode)
 			label = "Finish group" if touch_group_mode else "Add to group"
 		"move", "stop", "hold": visible = mobile_group
 		"attack_move": visible = fighter_group
@@ -2284,10 +2373,10 @@ func _command_state(action: String) -> Dictionary:
 			if visible:
 				reason = _missing_costs(Skirmish.FIELD_COST)
 		"build":
-			visible = kind == "worker" and selected_ids.size() <= 1
+			visible = worker_group
 			label = "Choose building"
 		"repair", "assist":
-			visible = kind == "worker" and selected_ids.size() <= 1
+			visible = worker_group
 			label = "Choose friendly building"
 		"attack": visible = fighter_group
 		"research":
@@ -2338,7 +2427,7 @@ func _activate_command(action: String) -> void:
 		touch_group_mode = false
 	if action.begins_with("build_"):
 		build_kind = action.trim_prefix("build_")
-		if sim.result != "" or _selected_kind() != "worker" or selected_ids.size() != 1 or build_kind not in BUILD_CHOICES + (["wonder"] if sim.objective_id == "wonder" else []):
+		if sim.result != "" or _selected_kind() != "worker" or build_kind not in BUILD_CHOICES + (["wonder"] if sim.objective_id == "wonder" else []):
 			_flash_order(Vector2i(-1, -1), "Select a living worker to build.", false)
 			return
 		var build_reason := _building_reason(build_kind)
@@ -2401,7 +2490,9 @@ func _activate_command(action: String) -> void:
 			var choices: Array[Dictionary] = []
 			for id in BUILD_CHOICES + (["wonder"] if sim.objective_id == "wonder" else []):
 				var reason := _building_reason(id)
-				choices.append({"id": "build_" + id, "label": tr("%s · %s%s") % [GameText.name(id), _cost_text(sim._costs(Skirmish.HUMAN, id)), " — " + reason if not reason.is_empty() else ""], "enabled": reason.is_empty(), "reason": reason})
+				var costs: Dictionary = sim._costs(Skirmish.HUMAN, id)
+				choices.append({"id": "build_" + id, "name": GameText.name(id), "text": BUILDING_LINES[id], "costs": costs, "missing": _short_of(costs),
+					"texture": _card_art(id), "enabled": reason.is_empty(), "reason": reason})
 			hud_ui.show_choices("CHOOSE BUILDING", choices)
 		elif action == "research":
 			var choices: Array[Dictionary] = []
@@ -2536,6 +2627,7 @@ func _update_hud() -> void:
 		var source: Dictionary = _source(resource_id)
 		source_notes[resource_id] = tr("%d at source; %d refreshes left") % [int(source.get("amount", 0)), int(source.get("refreshes_left", 0))]
 	ui.set_economy(stockpiles, _age_display(_age_id()), sim._population_used(Skirmish.HUMAN), sim._population_cap(Skirmish.HUMAN), source_notes)
+	ui.objective_brief = _objective_brief()
 	ui.set_objective_caption(not campaign_mode and sim.objective_id == "wonder")
 	ui.objective_title.text = _district_note()
 	if campaign_mode:
@@ -2611,13 +2703,12 @@ func _update_hud() -> void:
 			if refresh_ticks <= 0:
 				refresh_ticks = int(sim.content.resources[resource_id].refresh_ticks)
 			var next_refresh := tr(" • next refresh in %ds") % ceili(float(refresh_ticks) / 10.0) if amount == 0 and refreshes > 0 and not is_field else ""
-			ui.set_selection(art.texture("prop_cdmx_food_field" if is_field else "prop_cdmx_resource_" + resource_id), tr("%s SOURCE") % GameText.name(resource_id).to_upper(), "Food field" if is_field else "Resource site", 0, 0,
+			ui.set_selection(art.texture("prop_cdmx_food_field" if is_field else "prop_site_" + resource_id), tr("%s SOURCE") % GameText.name(resource_id).to_upper(), "Food field" if is_field else "Resource site", 0, 0,
 				tr("%s • %d remaining%s") % [state, amount, next_refresh], "Replant to renew this field" if is_field else tr("%d refreshes left • finite site") % refreshes)
 		else:
 			selected_source_tile = Vector2i(-1, -1)
 	if selected_id == -1 and selected_source_tile.x < 0:
-		var setup_post_id := "building_cdmx_roma_command_post" if sim.map_id == "la_roma" else "building_command_post_%s" % _faction_color(Skirmish.HUMAN)
-		ui.set_selection(art.texture(setup_post_id), "NO SELECTION", GameText.name(sim.factions[Skirmish.HUMAN]), 0, 0,
+		ui.set_selection(art.texture("building_cdmx_roma_command_post"), "NO SELECTION", GameText.name(sim.factions[Skirmish.HUMAN]), 0, 0,
 			"" if visible_view.x < 620.0 else ("Select a unit" if visible_view.y < 720.0 else "Select a unit or post"), "")
 	elif selected_id != -1:
 		var actor: Dictionary = sim.entities[selected_id]
@@ -2650,8 +2741,10 @@ func _update_hud() -> void:
 			"Group selected" if selected_ids.size() > 1 else activity, tr("%d selected • tap a portrait for one") % selected_ids.size() if selected_ids.size() > 1 else stats)
 	for action in command_buttons:
 		var state := _command_state(action)
-		ui.set_action(action, state, 0, target_mode == action)
+		var costs := _action_costs(action)
+		ui.set_action(action, state, costs, _short_of(costs), target_mode == action, _card_art(action.trim_prefix("train_")) if action.begins_with("train_") else null)
 	ui.command_help.text = _target_prompt() if target_mode != "" else ""
+	ui.set_bar_visible(selected_id != -1 or selected_source_tile.x >= 0)
 	ui.reflow_commands()
 	_update_secondary()
 	var queue: Array = sim.entities[selected_id].queue if sim.entities.has(selected_id) and _selected_kind() in ["command_post", "barracks", "registry"] else []
@@ -2671,7 +2764,7 @@ func _update_hud() -> void:
 	if campaign_mode and sim.mission_result != "":
 		ui.show_result(sim.mission_result, "Mission complete" if sim.mission_result == "win" else "Mission failed")
 	elif sim.result != "":
-		ui.show_result(sim.result, sim.result_reason)
+		ui.show_result(sim.result, sim.result_reason, str(RESULT_TIPS.get("%s_%s" % [sim.result_reason, sim.result], RESULT_TIPS.get(sim.result_reason, ""))))
 		if sim.objective_id == "conquest":
 			ui.result_reason.text = tr("Conquest • %s") % tr(ui.result_reason.text)
 		elif sim.objective_id == "wonder":
@@ -2683,7 +2776,6 @@ func _update_hud() -> void:
 			elif sim.result_reason != "wonder":
 				wonder_result = ui.result_reason.text
 			ui.result_reason.text = tr("Wonder • %s") % tr(wonder_result)
-		ui.show_notice(tr("%s • %s") % [GameText.name(sim.result).to_upper(), sim.result_reason.replace("_", " ")], true)
 	else:
 		ui.show_result("", "")
 		if order_flash_seconds > 0 and not order_flash_text.is_empty():
@@ -2778,10 +2870,32 @@ func _district_note() -> String:
 	match sim.district_state:
 		"human_hold": return tr("Your hold %d / %d seconds") % [int(sim.district_progress / 10), int(sim.content.objectives.district_hold_ticks / 10)]
 		"computer_hold": return tr("Enemy hold %d / %d seconds — contest it") % [int(sim.district_progress / 10), int(sim.content.objectives.district_hold_ticks / 10)]
+		"locked": return tr("Opens in %s. Then a fighter inside for %d seconds wins.") % [_clock(sim.hold_unlock_tick() - sim.tick_number), int(sim.content.objectives.district_hold_ticks / 10)]
 		"contested": return "Contested — hold reset"
 		"reset": return "Empty — hold reset"
 		"terminal": return tr("Complete: %s (%s).") % [GameText.name(sim.result), sim.result_reason.replace("_", " ")]
 	return "Neutral — bring a fighter to center"
+
+func _clock(ticks: int) -> String:
+	var seconds := ceili(float(maxi(0, ticks)) / 10.0)
+	return "%d:%02d" % [seconds / 60, seconds % 60]
+
+func _objective_brief() -> String:
+	if campaign_mode:
+		var mission := CampaignMissions.find_mission(sim.mission_id)
+		return str(mission.data.steps[mini(sim.mission_steps.size(), mission.data.steps.size() - 1)].label) if mission.ok else ""
+	if sim.objective_id == "conquest":
+		return "Destroy the enemy post"
+	if sim.objective_id == "wonder":
+		return "Build and defend the project"
+	var left := _clock(int(sim.content.objectives.district_hold_ticks) - sim.district_progress)
+	match sim.district_state:
+		"human_hold": return tr("Hold %s: %s to win") % [_center_name(), left]
+		"computer_hold": return tr("Enemy holds %s: %s left") % [_center_name(), left]
+		"contested": return tr("Fight at %s") % _center_name()
+	if sim.tick_number < sim.hold_unlock_tick():
+		return tr("%s opens in %s") % [_center_name(), _clock(sim.hold_unlock_tick() - sim.tick_number)]
+	return tr("Hold %s with fighters") % _center_name()
 
 func _wonder_status(side: int) -> String:
 	var id := sim._find(side, "wonder")
@@ -2939,28 +3053,26 @@ func _board_view_offset() -> Vector2:
 	if view.x >= 1000.0 and view.y >= 700.0:
 		return (view - Vector2(1280, 800)) * 0.5
 	var playable_top: float = (hud_ui.get_global_transform() * (hud_ui.top.position + Vector2(0, hud_ui.top.size.y))).y if hud_ui != null else 0.0
-	var playable_bottom: float = (hud_ui.get_global_transform() * hud_ui.bottom.position).y if hud_ui != null else view.y - 180.0
+	var playable_bottom: float = hud_ui.play_bottom() if hud_ui != null else view.y - 180.0
 	return Vector2(view.x * 0.5 - BOARD_CENTER.x, (playable_top + playable_bottom) * 0.5 - BOARD_CENTER.y)
 
 func _screen_to_board(screen: Vector2) -> Vector2:
 	return BOARD_CENTER + (screen - BOARD_CENTER - board_pan - _board_view_offset()) / board_zoom
 
 func _screen_to_tile(screen: Vector2) -> Vector2i:
-	screen = _screen_to_board(screen)
-	var dx := (screen.x - ORIGIN.x) / (TILE_W * 0.5)
-	var dy := (screen.y - ORIGIN.y) / (TILE_H * 0.5)
-	return Vector2i(roundi((dx + dy) * 0.5), roundi((dy - dx) * 0.5))
+	return _board_to_tile(_screen_to_board(screen))
 
 func _playfield_screen_rect() -> Rect2:
 	var view := get_viewport_rect().size
 	if hud_ui == null:
 		return Rect2(Vector2.ZERO, view)
 	var top_edge: float = (hud_ui.get_global_transform() * (hud_ui.top.position + Vector2(0, hud_ui.top.size.y))).y
-	var bottom_edge: float = (hud_ui.get_global_transform() * hud_ui.bottom.position).y
+	var bottom_edge: float = hud_ui.play_bottom()
 	return Rect2(Vector2(0, top_edge), Vector2(view.x, maxf(0.0, bottom_edge - top_edge)))
 
 func _visible_tile_bounds() -> Rect2i:
-	var playfield := _playfield_screen_rect().grow(24)
+	# Panels float over the city, so draw to the window edges.
+	var playfield := Rect2(Vector2.ZERO, get_viewport_rect().size).grow(24)
 	var corners := [_screen_to_tile(playfield.position), _screen_to_tile(Vector2(playfield.end.x, playfield.position.y)),
 		_screen_to_tile(Vector2(playfield.position.x, playfield.end.y)), _screen_to_tile(playfield.end)]
 	var low_x := sim.map_width
@@ -2992,16 +3104,19 @@ func _actor_ground(entity: Dictionary) -> Vector2:
 	return _tile_to_screen(entity.pos) + (Vector2(0, 36) if entity.kind in sim.content.buildings else Vector2.ZERO)
 
 func _actor_art_id(entity: Dictionary) -> String:
-	var is_building: bool = entity.kind in sim.content.buildings
-	if sim.map_id == "la_roma":
-		var cdmx_kind: String = "roma_command_post" if entity.kind == "command_post" else str(entity.kind)
-		var cdmx_id: String = ("building_cdmx_" if is_building else "unit_cdmx_") + cdmx_kind
-		if art.records.has(cdmx_id):
-			return cdmx_id
-	var id: String = ("building_" if is_building else "unit_") + str(entity.kind) + "_" + _faction_color(entity.side)
-	if art.records.has(id):
-		return id
-	return ("building_barracks_" if is_building else "unit_ranged_" if entity.kind == "siege" else "unit_melee_") + _faction_color(entity.side)
+	# Units wear their team's color where a colored sprite exists; buildings use
+	# the neighborhood set on every map and fly a team pennant.
+	var kind := str(entity.kind)
+	if kind in sim.content.buildings:
+		var building_id := "building_cdmx_" + ("roma_command_post" if kind == "command_post" else kind)
+		return building_id if art.records.has(building_id) else "building_cdmx_registry"
+	for id in ["unit_%s_%s" % [kind, _faction_color(entity.side)], "unit_cdmx_" + kind]:
+		if art.records.has(id):
+			return id
+	return "unit_melee_" + _faction_color(entity.side)
+
+func _team_tint(side: int) -> Color:
+	return Color("4fa8e8") if sim._team(side) == 0 else Color("e8584a")
 
 func _actor_texture(entity: Dictionary) -> Texture2D:
 	var id := _actor_art_id(entity)
@@ -3035,7 +3150,22 @@ func _pick_visual_entity(screen: Vector2, side: int) -> int:
 			var art_id := _actor_art_id(entity)
 			if (art.records.has(art_id) and art.hit_test(art_id, art.pivot(art_id) + delta)) or (is_building and not art.records.has(art_id) and Rect2(Vector2(-38, -58), Vector2(76, 72)).has_point(delta)):
 				return id
-	return -1
+	# Near misses still count: take the closest unit within a fingertip.
+	var nearest := -1
+	var best := PICK_RADIUS
+	for id in ids:
+		var entity: Dictionary = sim.entities[id]
+		if entity.kind in sim.content.buildings or entity.hp <= 0:
+			continue
+		if not sim._is_enemy(Skirmish.HUMAN, entity.side) if side == -1 else entity.side != side:
+			continue
+		if side == -1 and not sim.is_entity_visible(Skirmish.HUMAN, entity):
+			continue
+		var distance := board.distance_to(_actor_ground(entity) + Vector2(0, -16))
+		if distance < best:
+			best = distance
+			nearest = id
+	return nearest
 
 func _source(id: String) -> Dictionary:
 	return sim.resource_sources[Skirmish.HUMAN].get(id, {})
@@ -3068,11 +3198,19 @@ func _pick_visual_site(screen: Vector2) -> Dictionary:
 		var source: Dictionary = site.source
 		if not sim.is_visible(Skirmish.HUMAN, source.pos):
 			continue
-		var art_id := "prop_cdmx_food_field" if site.get("field", false) else "prop_cdmx_resource_" + str(site.id)
+		var art_id := "prop_cdmx_food_field" if site.get("field", false) else "prop_site_" + str(site.id)
 		var rect := Rect2(_tile_to_screen(source.pos) - art.pivot(art_id), art.texture(art_id).get_size())
 		if rect.grow(2).has_point(board) and art.hit_test(art_id, board - rect.position, 2):
 			return site
-	return {}
+	var nearest: Dictionary = {}
+	var best := PICK_RADIUS + 6.0
+	for site in _pickable_source_sites():
+		if sim.is_visible(Skirmish.HUMAN, site.source.pos):
+			var distance := board.distance_to(_tile_to_screen(site.source.pos) + Vector2(0, -14))
+			if distance < best:
+				best = distance
+				nearest = site
+	return nearest
 
 func _pick_visual_source(screen: Vector2) -> String:
 	return str(_pick_visual_site(screen).get("id", ""))
@@ -3186,12 +3324,58 @@ func _draw_resource_backplate(ground: Vector2, id: String, tint: Color) -> void:
 		"varos": draw_colored_polygon(PackedVector2Array([center + Vector2(0, -18), center + Vector2(18, 0), center + Vector2(0, 18), center + Vector2(-18, 0)]), tint)
 		"terrenos": draw_colored_polygon(PackedVector2Array([center + Vector2(0, -19), center + Vector2(18, 14), center + Vector2(-18, 14)]), tint)
 
+func _draw_city_edge(visible_board: Rect2, front: bool) -> void:
+	# The match is one piece of a bigger city. Blocks behind the map stand right
+	# at its edge; in front, streets come first so rooftops never hide play.
+	var bounds := Rect2i(0, 0, sim.map_width, sim.map_height)
+	var corners := [_board_to_tile(visible_board.position), _board_to_tile(Vector2(visible_board.end.x, visible_board.position.y)),
+		_board_to_tile(Vector2(visible_board.position.x, visible_board.end.y + 130.0)), _board_to_tile(visible_board.end + Vector2(0, 130))]
+	var low := Vector2i(-EDGE_TILES, -EDGE_TILES)
+	var high := bounds.size + Vector2i(EDGE_TILES, EDGE_TILES)
+	for axis in 2:
+		var values := corners.map(func(tile: Vector2i) -> int: return tile[axis])
+		low[axis] = maxi(low[axis], int(values.min()) - 1)
+		high[axis] = mini(high[axis], int(values.max()) + 2)
+	var blocks: Array[Vector3i] = []
+	for y in range(low.y, high.y):
+		for x in range(low.x, high.x):
+			var tile := Vector2i(x, y)
+			if bounds.has_point(tile):
+				continue
+			var in_front := x >= bounds.size.x or y >= bounds.size.y
+			if in_front != front:
+				continue
+			var center := _tile_to_screen(tile)
+			var depth := maxi(maxi(-x, x - bounds.size.x + 1), maxi(-y, y - bounds.size.y + 1))
+			var fade := clampf(1.0 - float(depth - 1) / float(EDGE_TILES - 1), 0.0, 1.0)
+			var street := posmod(x, 4) == 0 or posmod(y, 4) == 0
+			if visible_board.grow(30).has_point(center):
+				draw_texture(art.texture("terrain_asphalt_0" if street else "terrain_sidewalk_0"), center - Vector2(24, 12), Color(0.34, 0.38, 0.48, fade))
+			if posmod(x, 4) == 1 and posmod(y, 4) == 1 and depth >= (8 if front else 2):
+				blocks.append(Vector3i(x, y, depth))
+	blocks.sort_custom(func(a: Vector3i, b: Vector3i) -> bool: return a.x + a.y < b.x + b.y if a.x + a.y != b.x + b.y else a.x < b.x)
+	for block in blocks:
+		var id: String = "prop_block_" + CITY_BLOCKS[posmod(block.x * 7 + block.y * 13 + block.x * block.y, CITY_BLOCKS.size())]
+		var foot := _tile_to_screen(Vector2i(block.x + 1, block.y + 1)) + Vector2(0, 12)
+		if visible_board.grow(130).has_point(foot):
+			var fade := clampf(1.15 - float(block.z) / float(EDGE_TILES), 0.0, 1.0)
+			draw_texture(art.texture(id), foot - Vector2(48, 123), Color(0.5, 0.54, 0.66, fade))
+
+func _scenery_tint(tile: Vector2i) -> Color:
+	return Color.WHITE if sim.is_visible(Skirmish.HUMAN, tile) else Color(0.55, 0.58, 0.66) if sim.is_explored(Skirmish.HUMAN, tile) else Color(0.36, 0.4, 0.5)
+
+func _board_to_tile(point: Vector2) -> Vector2i:
+	var dx := (point.x - ORIGIN.x) / (TILE_W * 0.5)
+	var dy := (point.y - ORIGIN.y) / (TILE_H * 0.5)
+	return Vector2i(roundi((dx + dy) * 0.5), roundi((dy - dx) * 0.5))
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color("17212a"))
 	draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset(), 0.0, Vector2.ONE * board_zoom)
-	var playfield := _playfield_screen_rect().grow(24)
+	var playfield := Rect2(Vector2.ZERO, get_viewport_rect().size).grow(24)
 	var visible_board := Rect2(_screen_to_board(playfield.position), _screen_to_board(playfield.end) - _screen_to_board(playfield.position))
 	var tile_bounds := _visible_tile_bounds()
+	_draw_city_edge(visible_board, false)
 	# Decorative props underlay actors so selectable units stay visible at their ground contact.
 	for y in range(tile_bounds.position.y, tile_bounds.end.y):
 		for x in range(tile_bounds.position.x, tile_bounds.end.x):
@@ -3200,6 +3384,8 @@ func _draw() -> void:
 			if not visible_board.has_point(center):
 				continue
 			if not sim.is_explored(Skirmish.HUMAN, tile):
+				# The city is there before you scout it; only what moves is hidden.
+				draw_texture(art.texture(_terrain_id(tile)), center - Vector2(24, 12), UNEXPLORED_TINT)
 				continue
 			draw_texture(art.texture(_terrain_id(tile)), center - Vector2(24, 12))
 			if sim.elevated_tiles.has(tile):
@@ -3215,19 +3401,19 @@ func _draw() -> void:
 				draw_texture(art.texture(wall_id), center - art.pivot(wall_id))
 			if not sim.is_visible(Skirmish.HUMAN, tile):
 				draw_colored_polygon(_diamond(center), Color(0.05, 0.07, 0.1, 0.64))
+	_draw_city_edge(visible_board, true)
 	if sim.map_id == "la_roma":
 		for tile in [Vector2i(2, 13), Vector2i(17, 5)]:
 			var tree_id := "prop_jacaranda"
-			draw_texture(art.texture(tree_id), _tile_to_screen(tile) - art.pivot(tree_id))
+			draw_texture(art.texture(tree_id), _tile_to_screen(tile) - art.pivot(tree_id), _scenery_tint(tile))
 		# Owned flowers remain decorative and never alter tile picking.
 		for tile in [Vector2i(3, 14), Vector2i(17, 6)]:
 			var flowers_id := "prop_owned_flowers"
-			draw_texture(art.texture(flowers_id), _tile_to_screen(tile) - art.pivot(flowers_id))
+			draw_texture(art.texture(flowers_id), _tile_to_screen(tile) - art.pivot(flowers_id), _scenery_tint(tile))
 	var medallion_id := "prop_cdmx_cibeles" if sim.map_id == "la_roma" else "prop_plaza_medallion"
-	var center_tile := Vector2i((int(sim.content.map.district_min[0]) + int(sim.content.map.district_max[0])) / 2,
-		(int(sim.content.map.district_min[1]) + int(sim.content.map.district_max[1])) / 2)
-	if sim.is_explored(Skirmish.HUMAN, center_tile):
-		var landmark_tint := Color.WHITE if sim.is_visible(Skirmish.HUMAN, center_tile) else Color(0.45, 0.5, 0.55, 0.75)
+	var center_tile := _center_tile()
+	if visible_board.grow(110).has_point(_tile_to_screen(center_tile)):
+		var landmark_tint := Color.WHITE if sim.is_visible(Skirmish.HUMAN, center_tile) else Color(0.5, 0.55, 0.64)
 		draw_texture(art.texture(medallion_id), _tile_to_screen(center_tile) - art.pivot(medallion_id), landmark_tint)
 	if sim.map_id in ["narvarte", "copilco"]:
 		draw_string(ThemeDB.fallback_font, _tile_to_screen(Vector2i(10, 9)) + Vector2(-58, -30), tr(MAP_NAMES[sim.map_id]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 116, 15, Color.WHITE)
@@ -3244,7 +3430,7 @@ func _draw() -> void:
 			var amount := int(source.get("amount", 0))
 			var capacity := int(sim.content.resources[resource_id].amount)
 			var state := 2 if amount >= capacity / 2 else 1 if amount > 0 else 0
-			var art_id := "prop_cdmx_food_field" if site.get("field", false) else "prop_cdmx_resource_" + resource_id
+			var art_id := "prop_cdmx_food_field" if site.get("field", false) else "prop_site_" + resource_id
 			var art_rect := Rect2(ground - art.pivot(art_id), art.texture(art_id).get_size())
 			var resource_tint: Color = RESOURCE_COLORS[resource_id]
 			if visible:
@@ -3253,7 +3439,7 @@ func _draw() -> void:
 				_draw_sprite_outline(art_id, art_rect, Color("ffe391"))
 			draw_texture(art.texture(art_id), art_rect.position, Color.WHITE if visible and state == 2 else resource_tint.darkened(0.2) if visible and state == 1 else Color(0.43, 0.47, 0.5, 0.8) if visible else Color(0.3, 0.35, 0.4, 0.65))
 			if visible:
-				var gauge := Rect2(ground + Vector2(-14, -35), Vector2(28, 5))
+				var gauge := Rect2(ground + Vector2(-14, -art.pivot(art_id).y - 5.0), Vector2(28, 5))
 				draw_rect(gauge, Color("17212a"))
 				if amount > 0:
 					draw_rect(Rect2(gauge.position, Vector2(gauge.size.x * clampf(float(amount) / maxi(1, capacity), 0, 1), gauge.size.y)), resource_tint)
@@ -3276,6 +3462,10 @@ func _draw() -> void:
 			bob = -3.0 if e.job in ["move", "attack", "gather", "deliver", "build"] and sim.tick_number % 4 < 2 else -1.0 if sim.tick_number % 12 < 6 else 0.0
 		var sprite_rect := Rect2(ground - art.pivot(art_id) * art_scale + Vector2(0, bob),
 			art.texture(art_id).get_size() * art_scale)
+		if not is_building:
+			var base := PackedVector2Array([ground + Vector2(0, -6), ground + Vector2(13, 0), ground + Vector2(0, 6), ground + Vector2(-13, 0)])
+			draw_colored_polygon(base, Color(_team_tint(e.side), 0.5))
+			draw_polyline(base + PackedVector2Array([base[0]]), _team_tint(e.side), 1.5)
 		if not is_building and unit_facing.get(id, 1) < 0:
 			draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset() + Vector2(ground.x * 2.0 * board_zoom, 0),
 				0.0, Vector2(-board_zoom, board_zoom))
@@ -3284,6 +3474,10 @@ func _draw() -> void:
 		elif id == hovered_entity_id:
 			_draw_sprite_outline(art_id, sprite_rect, Color("ffe391"))
 		draw_texture_rect(art.texture(art_id), sprite_rect, false)
+		if is_building:
+			var pole := ground + Vector2(0, art.top(art_id) - art.pivot(art_id).y)
+			draw_line(pole + Vector2(0, 6), pole + Vector2(0, -16), Color("2a2320"), 2.0)
+			draw_colored_polygon(PackedVector2Array([pole + Vector2(1, -16), pole + Vector2(19, -11), pole + Vector2(1, -5)]), _team_tint(e.side))
 		if e.kind == "wonder":
 			var crest := ground + Vector2(0, -67)
 			draw_arc(crest, 19, 0, TAU, 24, Color("f7cf67"), 3.0)
@@ -3325,6 +3519,13 @@ func _draw() -> void:
 			var flight := clampf(float(sim.tick_number - int(projectile.launch)) / float(int(projectile.arrival) - int(projectile.launch)), 0.0, 1.0)
 			var point := _tile_to_screen(projectile.origin).lerp(_tile_to_screen(projectile.tile), flight)
 			draw_circle(point + Vector2(0, -18), 5.0, Color("ffe2a1"))
+	for income in income_floats:
+		var tint: Color = income.color
+		tint.a = clampf(float(income.seconds) * 2.0, 0.0, 1.0)
+		var rise := (1.1 - float(income.seconds)) * 22.0 if not reduced_motion else 0.0
+		var text_at := _tile_to_screen(income.tile) + Vector2(-20, -44 - rise)
+		draw_string_outline(ThemeDB.fallback_font, text_at, income.text, HORIZONTAL_ALIGNMENT_CENTER, 40, 14, 4, Color(0.06, 0.08, 0.1, tint.a))
+		draw_string(ThemeDB.fallback_font, text_at, income.text, HORIZONTAL_ALIGNMENT_CENTER, 40, 14, tint)
 	for effect in cue_effects:
 		var at: Vector2i = effect.tile
 		if not sim.is_visible(Skirmish.HUMAN, at):

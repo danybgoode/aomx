@@ -2,16 +2,19 @@ extends RefCounted
 
 const MANIFEST_PATH := "res://assets/manifest.v0.1.json"
 const CDMX_MANIFEST_PATH := "res://assets/cdmx-pack.json"
+const BOARD_MANIFEST_PATH := "res://assets/board-pack.json"
 
 var records: Dictionary = {}
 var textures: Dictionary = {}
 var hit_images: Dictionary = {}
+var tops: Dictionary = {}
 
 func load_manifest(include_pilot: bool = false) -> void:
 	records.clear()
 	textures.clear()
 	hit_images.clear()
-	for manifest_path in [MANIFEST_PATH, CDMX_MANIFEST_PATH]:
+	tops.clear()
+	for manifest_path in [MANIFEST_PATH, CDMX_MANIFEST_PATH, BOARD_MANIFEST_PATH]:
 		var source := FileAccess.get_file_as_string(manifest_path)
 		assert(not source.is_empty(), "Art manifest is missing: " + manifest_path)
 		var data: Variant = JSON.parse_string(source)
@@ -35,6 +38,12 @@ func pivot(id: String) -> Vector2:
 	assert(records.has(id), "Unknown art asset: " + id)
 	var value: Array = records[id].pivot
 	return Vector2(float(value[0]), float(value[1]))
+
+func top(id: String) -> int:
+	# First row with visible pixels, so overlays can sit on the sprite itself.
+	if not tops.has(id):
+		tops[id] = (hit_images[id] as Image).get_used_rect().position.y
+	return tops[id]
 
 func hit_test(id: String, pixel: Vector2, padding: int = 4) -> bool:
 	assert(hit_images.has(id), "Unknown art asset: " + id)

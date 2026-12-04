@@ -10,12 +10,24 @@ var terrain_classifier: Callable
 var terrain_texture: ImageTexture
 var cached_game_id := -1
 var cached_tick := -1
+var ping_tile := Vector2i(-1, -1)
+var ping_seconds := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	custom_minimum_size = Vector2.ZERO
 	tooltip_text = "LA ROMA MAP • click to center view"
+
+func ping(tile: Vector2i, seconds: float = 6.0) -> void:
+	ping_tile = tile
+	ping_seconds = seconds
+	queue_redraw()
+
+func _process(delta: float) -> void:
+	if ping_seconds > 0.0:
+		ping_seconds = maxf(0.0, ping_seconds - delta)
+		queue_redraw()
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), HudSkin.INK)
@@ -76,6 +88,14 @@ func _draw() -> void:
 	var camera_rect := Rect2(camera_p - view_size * 0.5, view_size).intersection(inner)
 	draw_rect(camera_rect, HudSkin.TEXT, false, 1.5)
 	draw_rect(Rect2(Vector2.ZERO, size), HudSkin.BRONZE, false, 2)
+	if sim != null and sim.objective_id == "la_roma":
+		var low := Vector2i(int(sim.content.map.district_min[0]), int(sim.content.map.district_min[1]))
+		var high := Vector2i(int(sim.content.map.district_max[0]), int(sim.content.map.district_max[1]))
+		var corner := _point(inner, low)
+		draw_rect(Rect2(corner, _point(inner, high) - corner).grow(3.0), HudSkin.GOLD, false, 1.5)
+	if ping_seconds > 0.0 and ping_tile.x >= 0:
+		var phase := fmod(ping_seconds, 1.0)
+		draw_arc(_point(inner, ping_tile), 6.0 + 16.0 * (1.0 - phase), 0, TAU, 28, Color(HudSkin.RED, 0.35 + 0.65 * phase), 3.0)
 
 func _draw_resource_marker(at: Vector2, id: String, tint: Color, depleted: bool) -> void:
 	match id:

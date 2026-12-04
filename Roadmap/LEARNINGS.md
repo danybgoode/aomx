@@ -2,6 +2,7 @@
 
 Only project-specific findings belong here. Add new entries when evidence changes a decision or prevents repeat work.
 
+- **2026-12-03 — Script a newcomer before tuning an opening.** A 100-line bot that issues one obvious order every three seconds showed that income, not prices, was the problem, and found gridlocks and a mis-aimed scout that unit tests never hit. Extend `newcomer_opening_test.gd` whenever the opening changes.
 - **2026-10-28 — Check the served Web file picker and camera after restoring a save.** The native byte roundtrip passed while a real Chrome import placed the resumed battlefield above the visible band. Recenter with the same home-tile path used by a fresh match and keep a regression for resume layout. A save schema test alone does not cover browser presentation. See [the QA ledger](../docs/platform/prove-cross-platform-qa.md).
 
 - **2026-10-28 — Keep touch-to-mouse emulation for Godot 4.7.2 GUI buttons, then filter duplicate battlefield events.** Disabling it made touch command handling simpler in isolation but may leave standard buttons unresponsive on a physical phone. The #22 adapter accepts original touch gestures on the battlefield, ignores emulated mouse events there, and blocks HUD-started touches; physical Android/iPhone checks remain owed. See [the QA ledger](../docs/platform/prove-cross-platform-qa.md).

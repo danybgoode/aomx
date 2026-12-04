@@ -46,6 +46,39 @@ func _capture() -> void:
 	client._update_hud()
 	if mode == "reset":
 		client.hud_ui.restart_button.pressed.emit()
+	if mode == "midgame":
+		var pilot = load("res://tests/newcomer_opening_test.gd").new()
+		client.sim.ai_enabled = true
+		var bought := 0
+		while client.sim.tick_number < 2000 and client.sim.result == "":
+			if client.sim.tick_number % 30 == 0:
+				bought += pilot._think(client.sim, bought)
+			client.sim.tick()
+			client._update_unit_facing()
+		client._observe_events()
+		client._update_hud()
+	if mode == "build_cards":
+		client.selected_id = client.sim._find(Skirmish.HUMAN, "worker")
+		client.selected_ids.assign([client.selected_id])
+		client._activate_command("build")
+	if mode in ["enemy_hold", "loss"]:
+		client.sim.tick_number = client.sim.hold_unlock_tick() + 200
+		client.sim._add_entity(Skirmish.COMPUTER, "melee", Vector2i(9, 10))
+		client.sim._refresh_visibility()
+		client.sim.district_state = "computer_hold"
+		client.sim.district_side = Skirmish.COMPUTER
+		client.sim.district_progress = 200
+		client._observe_events()
+		if mode == "loss":
+			client.sim._finish("loss", "district")
+		client._update_hud()
+	if mode == "army":
+		for tile in [Vector2i(6, 5), Vector2i(7, 5), Vector2i(6, 6)]:
+			client.sim._add_entity(Skirmish.HUMAN, "melee", tile)
+		client.sim._refresh_visibility()
+		client.selected_ids = client._same_kind_on_screen(client.sim._find(Skirmish.HUMAN, "melee"))
+		client.selected_id = client.selected_ids[0]
+		client._update_hud()
 	if mode == "settings":
 		client._toggle_diagnostics()
 	if mode == "result":

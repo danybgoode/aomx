@@ -39,7 +39,8 @@ try {
   const origin = `http://127.0.0.1:${server.address().port}`;
   const post = async (path, body, token = '') => {
     const response = await fetch(origin + path, { method: 'POST', headers: {
-      'content-type': 'application/json', ...(token ? { 'x-aomx-replay-token': token } : {}) },
+      // spawnSync below can outlast the server's keep-alive, so never reuse a socket.
+      connection: 'close', 'content-type': 'application/json', ...(token ? { 'x-aomx-replay-token': token } : {}) },
     body: JSON.stringify(body) });
     return response.json();
   };
