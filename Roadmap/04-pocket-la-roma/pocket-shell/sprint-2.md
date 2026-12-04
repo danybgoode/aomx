@@ -27,3 +27,5 @@ As a competitor, I trust the leaderboard. The headless Godot worker re-simulates
 - Colonias come from `game/content/colonias.v1.json` (18 presets, no free text). Aliases are an archetype name and a number.
 - `pocket.pleito_enabled` was created off in every environment on 2026-12-04. It opens after the host runs this code.
 - Verified by `tests/pocket-service.test.mjs`, the real-Postgres store test, and `npm run pocket:integration`. The integration uses real HTTP, the headless Godot verifier and bot runs, and drives the Pleito client itself. It checks a tampered score and extra moves, and both are quarantined. A verified run takes about 0.35 s on an M-series Mac; the ARM host is not measured yet.
+
+**Released 2026-12-04:** host `1c1c254`, Pocket `pocket-1c1c254e8eca`, flag on. See [the release record](../../../docs/release/pocket-services-release-2026-12-04.md).

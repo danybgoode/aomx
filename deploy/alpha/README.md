@@ -152,6 +152,12 @@ docker compose -p aomx -f deploy/alpha/compose.yml exec -T postgres \
 deploy/alpha/deploy.sh REVIEWED_SHA
 ```
 
+**Flag read keys expire.** `frijoles keys create --type flag_read` mints a key for 30 days, and a host
+whose key has expired logs `match flag provider unavailable` and reads every flag as off (Pocket
+modes closed, private-match admission closed). The current preview key expires on **2027-01-03**
+(`frijoles keys ls --project aomx`). Before then, mint a new one and put it in `/opt/aomx/match.env`
+and `/opt/aomx/ingest.env` (`GOLDEN_FRIJOLES_FLAG_READ_KEY=`), then re-run `deploy.sh`.
+
 Pocket runs and their ghosts follow the same 30-day retention, and a deletion
 request with a device's install id removes its runs (`alpha:retention`). The
 stored identity is a hash of a random id made on the device, plus a colonia
