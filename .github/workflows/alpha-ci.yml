@@ -44,6 +44,10 @@ jobs:
             --memory 768m --cpus 0.75 --pids-limit 64 --cap-drop ALL \
             --security-opt no-new-privileges --entrypoint node aomx-match:ci \
             --input-type=module -e 'import { GodotMatchWorker } from "./src/multiplayer/worker.mjs"; const worker = await new GodotMatchWorker({godotBin:"/usr/local/bin/godot",gamePath:"/app/game"}).start(); try { const a=await worker.request({type:"init",map_id:"la_roma",factions:["regios","poblanos"],seed:1}); const b=await worker.request({type:"tick"}); if(!a.ok||!b.ok||b.tick!==1) throw Error("worker_init_tick_failed"); } finally {worker.close()}'
+          docker run --rm --platform linux/amd64 --read-only --tmpfs /tmp:size=64m,nosuid \
+            --memory 768m --cpus 0.75 --pids-limit 64 --cap-drop ALL \
+            --security-opt no-new-privileges --entrypoint node aomx-match:ci \
+            --input-type=module -e 'import { execFileSync } from "node:child_process"; import { writeFileSync, readFileSync } from "node:fs"; import { GodotPocketVerifier } from "./src/pocket/verifier.mjs"; writeFileSync("/tmp/start.json", JSON.stringify({ seed: 4242, ghosts: {} })); execFileSync("/usr/local/bin/godot", ["--headless", "--path", "/app/game", "--script", "res://pocket/bot_cli.gd", "--", "/tmp/start.json", "/tmp/run.json"], { stdio: "ignore", timeout: 60000 }); const run = JSON.parse(readFileSync("/tmp/run.json", "utf8")); const verifier = new GodotPocketVerifier({ godotBin: "/usr/local/bin/godot", gamePath: "/app/game" }); const good = await verifier.verify(run); run.result.score += 1; const bad = await verifier.verify(run); if (!good.ok || bad.ok) throw Error("pocket_verifier_failed " + JSON.stringify([good.reason, bad.reason])); console.log("pocket verifier ok", good.score)'
       - name: Install pinned Godot
         run: |
           curl -fsSL -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip

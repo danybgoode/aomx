@@ -20,6 +20,10 @@ COPY src/multiplayer ./src/multiplayer
 COPY src/pocket ./src/pocket
 COPY scripts/multiplayer-server.mjs ./scripts/multiplayer-server.mjs
 COPY game ./game
+# Build Godot's import cache (.godot/, global class names such as Canon) at image time: the
+# checkout has none, and the pocket verifier's rules use global classes. The container runs read-only.
+RUN godot --headless --path /app/game --import >/dev/null 2>&1 || true; \
+  test -f /app/game/.godot/global_script_class_cache.cfg
 ENV AOMX_GODOT_BIN=/usr/local/bin/godot AOMX_GAME_PATH=/app/game HOME=/tmp
 USER node
 EXPOSE 8790
