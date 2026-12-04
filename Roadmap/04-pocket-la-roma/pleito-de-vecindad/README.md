@@ -1,6 +1,6 @@
 ---
-status: scaffolded
-phase: Shaping
+status: in-progress
+phase: Building
 slug: pleito-de-vecindad
 title: "Pleito de Vecindad: the auto-battler"
 area: 04-pocket-la-roma

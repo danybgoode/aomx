@@ -1,0 +1,126 @@
+extends SceneTree
+
+# The phone shell end to end: hub, a whole run played with taps, profile and record.
+const Profile = preload("res://pocket/profile.gd")
+const Outbox = preload("res://funnel_outbox.gd")
+const Run = preload("res://pocket/pleito/run.gd")
+const Bot = preload("res://pocket/pleito/bot.gd")
+var failed := false
+var hub: Control
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	root.size = Vector2i(390, 844)
+	var stamp := Time.get_ticks_usec()
+	hub = load("res://pocket/pocket.tscn").instantiate()
+	hub.profile = Profile.new("user://pocket-test-%d.json" % stamp)
+	hub.outbox = Outbox.new("user://pocket-outbox-test-%d.json" % stamp)
+	root.add_child(hub)
+	await process_frame
+	await process_frame
+	GameText.apply("en")
+	check(hub.find_children("Mode_*", "Button", true, false).size() == 5, "the hub lists five modes")
+	check(hub.find_child("Mode_bronca", true, false).disabled, "a mode that hasn't shipped can't be opened")
+	_check_targets("hub")
+	for glyph in "★♥☝✓":
+		check(ThemeDB.fallback_font.fallbacks.any(func(font: Font) -> bool: return font.has_char(glyph.unicode_at(0))), "the bundled fonts draw " + glyph)
+	hub.find_child("Mode_pleito", true, false).pressed.emit()
+	await process_frame
+	var view: Control = hub.screen
+	var help: Button = view.find_child("HelpDone", true, false)
+	check(help != null, "the first run explains itself")
+	help.pressed.emit()
+	await process_frame
+	check(hub.profile.data.modes.pleito.seen_help and hub.profile.data.modes.pleito.started == 1, "starting a run is remembered")
+	_check_targets("market")
+	view.start(77)
+	await process_frame
+	var cost: int = int(Canon.archetype(view.run.shop[0]).cost)
+	view.find_child("Shop0", true, false).pressed.emit()
+	check(view.run.varos == 6 - cost + _event_varos(view.run) and view.run.bench[0] != null, "one tap hires")
+	await process_frame
+	view.find_child("Bench0", true, false).pressed.emit()
+	check(view.selected == "b0", "a tap picks someone up")
+	var cell: Vector2 = view.arena.cell_size()
+	_tap(view.arena, Vector2(3.5 * cell.x, view.arena.HEADROOM + 3.5 * cell.y))
+	check(not view.run.at("3,3").is_empty() and view.selected.is_empty(), "a second tap places them")
+	_tap(view.arena, Vector2(3.5 * cell.x, view.arena.HEADROOM + 3.5 * cell.y))
+	_tap(view.arena, Vector2(3.5 * cell.x, view.arena.HEADROOM + 1.5 * cell.y))
+	check(not view.run.at("3,3").is_empty() and view.hint.text.contains("blue half"), "nobody can be placed on the rival's side")
+	view.selected = ""
+	view.arena.cell_held.emit("3,3")
+	await process_frame
+	check(view.find_children("Card", "PanelContainer", true, false).size() == 1, "holding someone opens their card")
+	view.get_child(-1).queue_free()
+	await process_frame
+	while view.run.phase != "over":
+		Bot.shop_round(view.run, 2)
+		view.refresh()
+		view._fight()
+		var guard := 0
+		while not view.ending and guard < 3000:
+			view._process(0.04)
+			guard += 1
+		check(view.ending and view.fight.winner == (0 if view.run.report.won else view.fight.winner) and (view.fight.winner == 0) == bool(view.run.report.won), "what you watch is what counted in round %d" % view.run.round)
+		view._after_fight()
+		await process_frame
+		if view.run.phase == "report":
+			view.find_child("Next", true, false).pressed.emit()
+			await process_frame
+			for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+				shade.free()
+	check(hub.profile.data.modes.pleito.finished == 1 and hub.profile.data.runs.size() == 1, "a finished run is remembered")
+	check(Run.verify(JSON.parse_string(JSON.stringify(hub.profile.data.runs[0].recording))).ok, "the saved recording proves the result")
+	var types: Array = hub.outbox.state.events.map(func(item: Dictionary) -> String: return "%s/%s" % [item.event.type, item.event.mode])
+	check("match_started/pleito" in types and "match_completed/pleito" in types and hub.outbox.state.events.all(func(item: Dictionary) -> bool: return item.event.test_account), "the run reports with its mode, test-tagged: " + str(types))
+	view.find_child("Again", true, false).pressed.emit()
+	check(view.run.round == 1 and view.run.actions.is_empty(), "another run starts at once")
+	_profile_rules()
+	for locale in ["es", "en"]:
+		GameText.apply(locale)
+		hub.show_home()
+		await process_frame
+	root.size = Vector2i(1280, 800)
+	await process_frame
+	check(hub.content.size.x < 700.0 and hub.content.position.x > 0.0, "a wide window keeps a phone-sized column")
+	if not failed:
+		print("Pocket client checks passed")
+	quit(1 if failed else 0)
+
+func _event_varos(run: Run) -> int:
+	for effect in Canon.event(run.event_id).modes.pleito:
+		if effect.kind == "varos":
+			return int(effect.amount)
+	return 0
+
+func _profile_rules() -> void:
+	var text: String = hub.profile.export_text()
+	var other := Profile.new("user://pocket-other-%d.json" % Time.get_ticks_usec())
+	check(other.import_text(text).is_empty() and other.data.install_id == hub.profile.data.install_id, "progress moves between devices")
+	var mine: String = other.data.install_id
+	check(not other.import_text("hola").is_empty() and not other.import_text("{}").is_empty() and other.data.install_id == mine, "a bad paste changes nothing")
+	var file := FileAccess.open(other.path, FileAccess.WRITE)
+	file.store_string("{broken")
+	file.close()
+	var recovered := Profile.new(other.path)
+	check(not recovered.problem.is_empty() and FileAccess.file_exists(other.path + ".unreadable"), "a damaged save is kept aside, never lost")
+
+func _check_targets(where: String) -> void:
+	for button in hub.find_children("*", "Button", true, false):
+		if button.is_visible_in_tree() and not button.disabled:
+			check(button.size.x >= 43.5 and button.size.y >= 43.5, "%s target is at least 44 pt: %s %s" % [where, button.name, button.size])
+
+func _tap(target: Control, at: Vector2) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = at
+		event.pressed = down
+		target._gui_input(event)
+
+func check(ok: bool, label: String) -> void:
+	if not ok:
+		failed = true
+		printerr("FAIL: ", label)

@@ -1,8 +1,8 @@
 import { randomUUID, createHash } from 'node:crypto';
-import { objectiveVersions, campaignVersions, wonderContentVersions } from '../alpha/versions.mjs';
+import { objectiveVersions, campaignVersions, wonderContentVersions, pocketModes, pocketVersions } from '../alpha/versions.mjs';
 
 const TYPES = new Set(['game_opened', 'match_started', 'match_completed', 'campaign_mission_completed', 'wonder_match_completed']);
-const MODES = new Set(['solo', 'multiplayer', 'tutorial', 'campaign']);
+const MODES = new Set(['solo', 'multiplayer', 'tutorial', 'campaign', ...pocketModes]);
 const MISSIONS = new Set(['arrival_copilco', 'foothold_narvarte', 'battle_la_roma']);
 const RESULTS = new Set(['win', 'loss', 'draw']);
 const OBJECTIVES = new Set(['conquest', 'wonder']);
@@ -46,6 +46,10 @@ export function validate(event) {
   if (typeof event.game_version !== 'string' || !event.game_version.trim() || event.game_version.length > 80) return 'invalid_game_version';
   if (typeof event.content_version !== 'string' || !event.content_version.trim() || event.content_version.length > 80) return 'invalid_content_version';
   if (!MODES.has(event.mode) || typeof event.faction !== 'string' || !event.faction.trim() || event.faction.length > 80) return 'invalid_context';
+  const pocket = pocketVersions.some(v => v.game === event.game_version && v.content === event.content_version);
+  if (pocketModes.includes(event.mode) ? !pocket : pocket && event.type !== 'game_opened') return 'invalid_context';
+  // Whether Pocket play counts toward returning commanders is the owner's call (D5). Until then it is test traffic only.
+  if (pocket && event.test_account !== true) return 'pocket_measurement_undecided';
   if (event.objective_id != null && (!OBJECTIVES.has(event.objective_id) || event.mode !== 'solo' || event.type === 'game_opened')) return 'invalid_objective';
   if (event.objective_id != null && !objectiveVersions.includes(event.game_version)) return 'unsupported_objective_version';
   if (event.objective_id === 'wonder') {
