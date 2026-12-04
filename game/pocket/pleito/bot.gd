@@ -5,8 +5,8 @@ extends RefCounted
 const Run = preload("res://pocket/pleito/run.gd")
 
 ## `focus` names a trait group (a class or faction) the bot builds toward, for the balance report.
-static func play(seed: int, skill: int = 2, ghosts: Dictionary = {}, focus: String = "") -> Run:
-	var run := Run.new(seed, ghosts)
+static func play(seed: int, skill: int = 2, ghosts: Dictionary = {}, focus: String = "", locked: Array = []) -> Run:
+	var run := Run.new(seed, ghosts, locked)
 	while run.phase != "over":
 		if run.phase == "report":
 			run.act({"a": "next"})

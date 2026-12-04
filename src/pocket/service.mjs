@@ -115,7 +115,9 @@ export class PocketService {
       const today = pocketDay(this.now());
       day = [today, previousDay(today)].includes(body.day) ? body.day : null;
       const issued = day && await this.daily(body.mode, day);
-      if (!issued || issued.seed !== recording.seed || canonical(issued.ghosts) !== canonical(recording.ghosts)) {
+      // Everyone's market is whole on the daily, whatever their apartment has unlocked.
+      if (!issued || issued.seed !== recording.seed || canonical(issued.ghosts) !== canonical(recording.ghosts) ||
+        recording.locked !== undefined) {
         return { ok: false, reason: 'daily_mismatch', statusCode: 409 };
       }
     }

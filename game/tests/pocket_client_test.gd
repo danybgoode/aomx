@@ -23,6 +23,7 @@ func _run() -> void:
 	GameText.apply("en")
 	check(hub.find_children("Mode_*", "Button", true, false).size() == 5, "the hub lists five modes")
 	check(hub.find_child("Mode_bronca", true, false).disabled, "a mode that hasn't shipped can't be opened")
+	check(hub.find_child("Depa", true, false) != null, "the hub shows your place")
 	_check_targets("hub")
 	for glyph in "★♥☝✓":
 		check(ThemeDB.fallback_font.fallbacks.any(func(font: Font) -> bool: return font.has_char(glyph.unicode_at(0))), "the bundled fonts draw " + glyph)
@@ -75,9 +76,12 @@ func _run() -> void:
 	check(Run.verify(JSON.parse_string(JSON.stringify(hub.profile.data.runs[0].recording))).ok, "the saved recording proves the result")
 	var types: Array = hub.outbox.state.events.map(func(item: Dictionary) -> String: return "%s/%s" % [item.event.type, item.event.mode])
 	check("match_started/pleito" in types and "match_completed/pleito" in types and hub.outbox.state.events.all(func(item: Dictionary) -> bool: return item.event.test_account), "the run reports with its mode, test-tagged: " + str(types))
+	check(view.find_child("Reward", true, false) != null and int(hub.depa.state.xp) >= 10, "the result screen shows what the run did for your place")
+	check(view.run.locked == hub.depa.locked() and not view.run.locked.is_empty(), "a newcomer's market only has people they've met")
 	view.find_child("Again", true, false).pressed.emit()
 	check(view.run.round == 1 and view.run.actions.is_empty(), "another run starts at once")
 	_profile_rules()
+	await _depa_screens()
 	for locale in ["es", "en"]:
 		GameText.apply(locale)
 		hub.show_home()
@@ -88,6 +92,40 @@ func _run() -> void:
 	if not failed:
 		print("Pocket client checks passed")
 	quit(1 if failed else 0)
+
+func _depa_screens() -> void:
+	hub.show_home()
+	await process_frame
+	hub.find_child("Depa", true, false).pressed.emit()
+	await process_frame
+	check(hub.screen.name == "DepaView" and hub.find_child("Chest", true, false).disabled, "your place opens, and the chest waits for the Narvarte flat")
+	_check_targets("apartment")
+	hub.find_child("Collection", true, false).pressed.emit()
+	await process_frame
+	check(hub.screen.name == "CollectionView" and hub.find_child("Item_skin_adoquin", true, false).disabled, "the collection shows what isn't yours yet")
+	_check_targets("collection")
+	hub.find_child("Item_decor_medallon", true, false).pressed.emit()
+	await process_frame
+	check("decor_medallon" in hub.depa.state.wall, "a tap hangs decor on the wall")
+	while hub.depa.stage() < 3:
+		hub.report_finish("pleito", "test", true, 0, {})
+	hub.show_depa()
+	await process_frame
+	check(not hub.find_child("Chest", true, false).disabled and hub.find_child("MoveOut", true, false) != null, "the rooftop bar has a chest and a moving day")
+	hub.find_child("Chest", true, false).pressed.emit()
+	await process_frame
+	check(hub.find_child("Chest", true, false).disabled, "the chest opens once a week")
+	for shade in hub.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+		shade.free()
+	hub.find_child("MoveOut", true, false).pressed.emit()
+	await process_frame
+	hub.find_child("ConfirmMove", true, false).pressed.emit()
+	await process_frame
+	check(hub.depa.stage() == 0 and int(hub.depa.state.moves) == 1, "moving day takes you back to the rooftop room")
+	hub.show_collection()
+	await process_frame
+	hub.find_child("Item_frame_oro", true, false).pressed.emit()
+	check(hub.depa.state.frame == "frame_oro", "a tap puts on a ring")
 
 func _event_varos(run: Run) -> int:
 	for effect in Canon.event(run.event_id).modes.pleito:

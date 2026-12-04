@@ -1423,6 +1423,135 @@ msgstr ""
 msgid "This build needs an updated match host. Solo play is available."
 msgstr ""
 
+#: pocket/depa.gd
+#, c-format
+msgid "%s poster"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Chile de árbol ring"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Comes in a quincena chest"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Comes in a quincena chest once you've met them"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Finish your first match"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Flat in the Narvarte"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Flat with roommates"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Gold ring"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Jacaranda ring"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Move into the flat with roommates"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Move into the Narvarte flat"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Move out of the rooftop bar once"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Moving-day ring"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Narvarte sidewalk"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Open the rooftop bar"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Parque México lawn"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Plain ring"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Plaza medallion"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Potted jacaranda"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Rent: $1,800 and the gas tank is yours"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Rent: $14,000, deposit, guarantor and a letter from your boss"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Rent: $6,500, split four ways, paid by one"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Rent: yes"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Road-works barrier"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Roma cobblestones"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Rooftop bar, reservations only"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Rooftop room"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Talavera ring"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Tamale cart"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Win your first match"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Worn asphalt"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Yours from the start"
+msgstr ""
+
 #: pocket/pleito/arena.gd
 msgid "Meeting!"
 msgstr ""
@@ -1459,6 +1588,11 @@ msgstr ""
 #: pocket/pleito/pleito.gd
 #, c-format
 msgid "%s: %s"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "+%d city experience for your place"
 msgstr ""
 
 #: pocket/pleito/pleito.gd
@@ -1595,6 +1729,16 @@ msgstr ""
 
 #: pocket/pleito/pleito.gd
 msgid "New best on this device"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "New in your collection: %s"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "New people at the market: %s"
 msgstr ""
 
 #: pocket/pleito/pleito.gd
@@ -1755,6 +1899,11 @@ msgstr ""
 
 #: pocket/pleito/pleito.gd
 #, c-format
+msgid "You moved! Now: %s."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
 msgid "You: #%d with %d"
 msgstr ""
 
@@ -1847,6 +1996,19 @@ msgid "You won the round"
 msgstr ""
 
 #: pocket/pocket_main.gd
+msgid "‹ Hub"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "‹ Your place"
+msgstr ""
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "%d of %d. Nothing here is for sale."
+msgstr ""
+
+#: pocket/pocket_main.gd
 #, c-format
 msgid "%s · best %d"
 msgstr ""
@@ -1876,6 +2038,20 @@ msgid "Bronca en la Glorieta"
 msgstr ""
 
 #: pocket/pocket_main.gd
+#, c-format
+msgid "City experience %d of %d. Next: %s."
+msgstr ""
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "City experience %d. You made it to the top floor."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Collection"
+msgstr ""
+
+#: pocket/pocket_main.gd
 msgid "Copied"
 msgstr ""
 
@@ -1884,11 +2060,24 @@ msgid "Copy my progress"
 msgstr ""
 
 #: pocket/pocket_main.gd
+#, c-format
+msgid "Decor for your place. Room for %d right now."
+msgstr ""
+
+#: pocket/pocket_main.gd
 msgid "Defend your flat from the 6 p. m. wave."
 msgstr ""
 
 #: pocket/pocket_main.gd
 msgid "Done"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Every finished match in any mode counts: 10, plus 10 for a win and 5 for today's chamba. Your place unlocks people and looks, never strength."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Every match moves you up"
 msgstr ""
 
 #: pocket/pocket_main.gd
@@ -1901,6 +2090,30 @@ msgstr ""
 
 #: pocket/pocket_main.gd
 msgid "Hora Pico"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "I"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "II"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "III"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "In use"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "It's in your collection."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "IV"
 msgstr ""
 
 #: pocket/pocket_main.gd
@@ -1928,7 +2141,36 @@ msgid "Live street duel around Cibeles."
 msgstr ""
 
 #: pocket/pocket_main.gd
+msgid "Move out and start again"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Moving day?"
+msgstr ""
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "Moving days: %d"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Next quincena chest on Monday"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Nice"
+msgstr ""
+
+#: pocket/pocket_main.gd
 msgid "No account. Your progress lives on this device."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Open the quincena chest"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Pack the truck"
 msgstr ""
 
 #: pocket/pocket_main.gd
@@ -1936,11 +2178,35 @@ msgid "Paste what you copied on your other device. It replaces the progress here
 msgstr ""
 
 #: pocket/pocket_main.gd
+msgid "Payday came and went. You already own everything this chest can hold."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "People you haven't met don't come to your Pleito market. Today's chamba always has everyone, so the board stays fair."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "People you've met"
+msgstr ""
+
+#: pocket/pocket_main.gd
 msgid "Pleito de Vecindad"
 msgstr ""
 
 #: pocket/pocket_main.gd
+msgid "Quincena chest ready"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Quincena!"
+msgstr ""
+
+#: pocket/pocket_main.gd
 msgid "Replace progress"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Rings"
 msgstr ""
 
 #: pocket/pocket_main.gd
@@ -1956,11 +2222,61 @@ msgid "Sound"
 msgstr ""
 
 #: pocket/pocket_main.gd
+#, c-format
+msgid "Stage %s · %s"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Stay a while"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Street"
+msgstr ""
+
+#: pocket/pocket_main.gd
 msgid "Take the neighborhood, one turn at a time."
 msgstr ""
 
 #: pocket/pocket_main.gd
+msgid "Tap to hang it"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Tap to use"
+msgstr ""
+
+#: pocket/pocket_main.gd
 msgid "The fight for the neighborhood, in the time it takes the bus to arrive."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "The ground your Pleito fights happen on."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "The quincena chest arrives with the Narvarte flat"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "The ring under your people on the street."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Wall"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "You go back to a rooftop room with a moving-day badge. You keep your collection and everyone you've met. Your wall gets smaller."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Your place"
+msgstr ""
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "Your place · %s"
 msgstr ""
 
 #: pocket/profile.gd

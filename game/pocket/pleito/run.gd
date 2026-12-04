@@ -38,6 +38,9 @@ var event_id := ""
 var free_rerolls := 0
 var rival: Dictionary = {}
 var ghosts: Dictionary = {} # round -> {"name", "board"} from the server, part of the recording
+## Archetypes the player's apartment hasn't met yet; they never come to the market.
+## Part of the recording. Only people the canon unlocks after the first age can be locked.
+var locked: Array = []
 var phase := "shop" # shop, report, over
 var won := false
 var report: Dictionary = {}
@@ -45,10 +48,12 @@ var actions: Array = []
 var battle_boards: Array = []
 var last_events: Array = []
 
-func _init(run_seed: int, rival_ghosts: Dictionary = {}) -> void:
+func _init(run_seed: int, rival_ghosts: Dictionary = {}, locked_ids: Array = []) -> void:
 	seed = maxi(1, posmod(run_seed, 2147483647))
 	rng = seed
 	ghosts = rival_ghosts.duplicate(true)
+	locked = locked_ids.duplicate()
+	locked.sort()
 	bench.resize(BENCH)
 	_open_round()
 
@@ -261,7 +266,7 @@ func _choose_rival() -> void:
 func _fill_shop() -> void:
 	var pool: Array = []
 	for who in Canon.data().archetypes:
-		if int(who.cost) <= int(age().max_cost):
+		if int(who.cost) <= int(age().max_cost) and who.id not in locked:
 			for i in int(COST_WEIGHT[int(who.cost)]):
 				pool.append(who.id)
 	shop.clear()
@@ -334,8 +339,11 @@ func _roll(sides: int) -> int:
 	return rng % maxi(1, sides)
 
 func recording() -> Dictionary:
-	return {"mode": "pleito", "rules": RULES_VERSION, "canon": Canon.data().canon_id, "seed": seed, "ghosts": ghosts.duplicate(true),
+	var out := {"mode": "pleito", "rules": RULES_VERSION, "canon": Canon.data().canon_id, "seed": seed, "ghosts": ghosts.duplicate(true),
 		"actions": actions.duplicate(true), "result": {"won": won, "round": round, "score": score(), "hash": state_hash()}}
+	if not locked.is_empty():
+		out.locked = locked.duplicate()
+	return out
 
 func state_hash() -> String:
 	return JSON.stringify([seed, rng, round, lives, varos, wins, phase, won, bench, board(), shop, event_id]).sha256_text()
@@ -349,7 +357,10 @@ static func verify(record: Variant) -> Dictionary:
 	var ghost_problem := check_ghosts(record.ghosts)
 	if not ghost_problem.is_empty():
 		return {"ok": false, "reason": ghost_problem}
-	var run = new(int(record.seed), record.ghosts)
+	var locked_ids: Variant = record.get("locked", [])
+	if not check_locked(locked_ids):
+		return {"ok": false, "reason": "recording_invalid"}
+	var run = new(int(record.seed), record.ghosts, locked_ids)
 	for i in record.actions.size():
 		if not record.actions[i] is Dictionary or not run.act(record.actions[i]).is_empty():
 			return {"ok": false, "reason": "illegal_action", "index": i}
@@ -358,6 +369,17 @@ static func verify(record: Variant) -> Dictionary:
 	if run.state_hash() != record.result.get("hash") or run.score() != int(record.result.get("score", -1)):
 		return {"ok": false, "reason": "result_mismatch"}
 	return {"ok": true, "won": run.won, "score": run.score(), "round": run.round, "boards": run.battle_boards}
+
+## A locked list names distinct people the canon unlocks after the first age, nothing else.
+static func check_locked(value: Variant) -> bool:
+	if not value is Array or value.size() > Canon.data().archetypes.size():
+		return false
+	var first: String = Canon.data().ages[0].id
+	for i in value.size():
+		var id: Variant = value[i]
+		if not id is String or not Canon.has("archetypes", id) or Canon.archetype(id).unlock_age == first or value.find(id) != i:
+			return false
+	return true
 
 static func check_ghosts(value: Dictionary) -> String:
 	for key in value:

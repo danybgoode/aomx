@@ -83,6 +83,9 @@ test('the daily run gives everyone the same seed and neighbours, and only matchi
   const forged = await pocket.submit({ mode: 'pleito', install_id: install(1), colonia: 'doctores', daily: true, day: a.day,
     recording: recording(a.seed, {}, 900) });
   assert.equal(forged.reason, 'daily_mismatch', 'dropping the hard neighbours does not rank');
+  const narrowed = await pocket.submit({ mode: 'pleito', install_id: install(1), colonia: 'doctores', daily: true, day: a.day,
+    recording: { ...recording(a.seed, structuredClone(a.ghosts), 950), locked: ['broker'] } });
+  assert.equal(narrowed.reason, 'daily_mismatch', 'a daily run always has the whole market');
   const ranked = await pocket.submit({ mode: 'pleito', install_id: install(1), colonia: 'doctores', daily: true, day: a.day,
     recording: recording(a.seed, structuredClone(a.ghosts), 400) });
   assert.deepEqual([ranked.status, ranked.ranked, ranked.board.mine], ['verified', true, { rank: 1, score: 400 }]);

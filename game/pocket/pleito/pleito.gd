@@ -96,7 +96,8 @@ func begin(daily: bool) -> void:
 		_notice("The neighborhood didn't answer", "Today's chamba needs a connection. Try again in a bit.")
 
 func start(seed: int, ghosts: Dictionary = {}, meta: Dictionary = {}) -> void:
-	run = Run.new(seed, ghosts)
+	# Today's chamba always has everyone, so the board stays fair.
+	run = Run.new(seed, ghosts, [] if meta.get("daily", false) else hub.depa.locked())
 	online = meta
 	arena.run = run
 	arena.finish()
@@ -509,7 +510,7 @@ func _show_end() -> void:
 	var best := false
 	if not reported:
 		reported = true
-		best = hub.report_finish(MODE, match_id, run.won, run.score(), run.recording())
+		best = hub.report_finish(MODE, match_id, run.won, run.score(), run.recording(), online.get("daily", false))
 	hub.cue("result-win" if run.won else "result-loss")
 	var body := Kit.sheet(self, false, true)
 	body.add_child(Kit.picture(hub.art.texture("prop_cdmx_cibeles" if run.won else Canon.data().ages[0].art.stage), Vector2(0, 130), false, true))
@@ -518,6 +519,7 @@ func _show_end() -> void:
 	body.add_child(Kit.label(tr("Score %d · rounds won %d of %d") % [run.score(), run.wins, Run.ROUNDS], 17, Kit.CREAM))
 	if best:
 		body.add_child(Kit.label("New best on this device", 15, Kit.GREEN))
+	_reward_lines(body)
 	if not online.is_empty():
 		var status := Kit.paragraph("Checking your run with the neighborhood…", 14, Kit.MUTED)
 		status.name = "Checked"
@@ -550,6 +552,21 @@ func _show_end() -> void:
 	var home := Kit.button("Back to the hub")
 	home.pressed.connect(hub.show_home)
 	body.add_child(home)
+
+## What the match did for the apartment.
+func _reward_lines(body: Control) -> void:
+	var reward: Dictionary = hub.last_reward
+	if reward.is_empty():
+		return
+	var line := Kit.label(tr("+%d city experience for your place") % int(reward.xp), 15, Kit.GOLD)
+	line.name = "Reward"
+	body.add_child(line)
+	if reward.stage_up:
+		body.add_child(Kit.paragraph(tr("You moved! Now: %s.") % tr(hub.depa.STAGES[int(reward.stage)].name), 15, Kit.GREEN))
+	if not reward.met.is_empty():
+		body.add_child(Kit.paragraph(tr("New people at the market: %s") % ", ".join(reward.met.map(func(id: String) -> String: return tr(Canon.archetype(id).name))), 14, Kit.CREAM))
+	if not reward.items.is_empty():
+		body.add_child(Kit.paragraph(tr("New in your collection: %s") % ", ".join(reward.items.map(func(id: String) -> String: return hub.item_name(hub.depa.item(id)))), 14, Kit.CREAM))
 
 func _show_person(id: String, star: int, boss_id: String = "") -> void:
 	var who := Canon.archetype(id)
