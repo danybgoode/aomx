@@ -115,6 +115,16 @@ function collectJson(file) {
   visit(JSON.parse(readFileSync(file, 'utf8')));
 }
 for (const f of ['content/campaign.v1.json', 'content/wonder.v1.json', 'content/skirmish.v1.json', 'content/geography/cdmx.v1.json']) collectJson(join(game, f));
+// Canon copy: names, both lines of every rule and everything anyone says, even one-word lines.
+{
+  const CANON_FIELDS = new Set(['name', 'joke', 'plain', 'select', 'order', 'ability', 'defeat']);
+  const visit = (v, key) => {
+    if (Array.isArray(v)) v.forEach((x) => visit(x, key));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) visit(x, k);
+    else if (typeof v === 'string' && CANON_FIELDS.has(key)) add(v, `content/canon.v1.json (${key})`, false);
+  };
+  visit(JSON.parse(readFileSync(join(game, 'content/canon.v1.json'), 'utf8')));
+}
 for (const f of readdirSync(join(game, 'content/maps'))) collectJson(join(game, 'content/maps', f));
 
 const sorted = [...entries.entries()].sort((a, b) => [...a[1].refs][0].localeCompare([...b[1].refs][0], 'en') || a[0].localeCompare(b[0], 'en'));
@@ -128,7 +138,7 @@ const esc = (s) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, 
 let pot = 'msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n"Content-Transfer-Encoding: 8bit\\n"\n"X-Generator: scripts/i18n-extract.mjs\\n"\n';
 for (const [id, e] of sorted) {
   pot += `\n#: ${[...e.refs].slice(0, 4).join(' ')}\n`;
-  if (/%[-+0 #]*\d*(\.\d+)?[sdfcxXo]/.test(id)) pot += '#, c-format\n';
+  if (/%[-+0#]*\d*(\.\d+)?[sdfcxXo]/.test(id)) pot += '#, c-format\n';
   pot += `msgid "${esc(id)}"\nmsgstr ""\n`;
 }
 const potPath = join(i18n, 'messages.pot');

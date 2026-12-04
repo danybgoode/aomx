@@ -1,0 +1,186 @@
+class_name Canon
+extends RefCounted
+## The one place every mode reads its lore from: archetypes, traits, city events,
+## ages, rivals and bosses. No mode hard-codes any of them.
+##
+## Numbers are whole: health and damage in points, time in milliseconds, speed and
+## radius in thousandths of a tile. English strings are message ids; translate them
+## with tr() or GameText where they are shown.
+
+const PATH := "res://content/canon.v1.json"
+const CLASSES := ["foraneo", "godin", "activista", "hipster", "mirrey"]
+const FACTIONS := ["regios", "poblanos", "oaxaquenos", "veracruzanos"]
+const AGES := ["foranea", "universitaria", "godin", "gentrificacion"]
+const MODES := ["pleito", "hora_pico", "bronca", "turnos", "rts"]
+const ROLES := ["tank", "raider", "skirmisher", "finisher", "ranged", "control", "healer", "splash", "economy", "aura", "siege"]
+const RTS_ROLES := ["worker", "scout", "melee", "ranged", "armored", "siege", "support", "none"]
+const BARKS := ["select", "order", "ability", "defeat"]
+const ABILITIES := {"none": [], "thick_skin": ["armor"], "shortcut": [], "hunt_weakest": [], "opening_stun": ["ms"],
+	"brew": ["heal"], "splash": ["percent", "radius"], "payday": ["varos"], "live": ["percent"],
+	"rent_due": ["every_ms", "damage"], "demolition": ["every_ms", "damage", "radius"]}
+const EFFECTS := {"scale": ["stat", "percent", "target"], "add": ["stat", "amount", "target"], "armor": ["amount", "target"],
+	"periodic_stun": ["every_ms", "ms"], "opening_slow": ["percent", "ms"], "opening_hold": ["ms"], "regen": ["per_second"],
+	"win_varos": ["varos"], "on_ally_fall_heal": ["amount"], "varos": ["amount"], "rent": ["amount"], "free_reroll": ["amount"]}
+const STATS := ["health", "damage", "attack_speed", "move", "range", "healing"]
+const TARGETS := ["all", "ranged", "melee"]
+
+static var _data: Dictionary = {}
+static var _index: Dictionary = {}
+
+static func data() -> Dictionary:
+	if _data.is_empty():
+		var loaded := load_path(PATH)
+		assert(loaded.ok, "Canon is invalid: " + str(loaded.get("reason", "")))
+		_data = loaded.data
+		for section in ["archetypes", "traits", "events", "ages", "rivals", "bosses"]:
+			for entry in _data[section]:
+				_index["%s/%s" % [section, entry.id]] = entry
+	return _data
+
+static func load_path(path: String) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var problem := validate(parsed)
+	return {"ok": problem.is_empty(), "reason": problem, "data": parsed}
+
+static func archetype(id: String) -> Dictionary:
+	return _entry("archetypes", id)
+
+static func trait_of(id: String) -> Dictionary:
+	return _entry("traits", id)
+
+static func event(id: String) -> Dictionary:
+	return _entry("events", id)
+
+static func age(id: String) -> Dictionary:
+	return _entry("ages", id)
+
+static func boss(id: String) -> Dictionary:
+	return _entry("bosses", id)
+
+static func rival(id: String) -> Dictionary:
+	return _entry("rivals", id)
+
+static func has(section: String, id: String) -> bool:
+	data()
+	return _index.has("%s/%s" % [section, id])
+
+static func ids(section: String) -> Array[String]:
+	var out: Array[String] = []
+	for entry in data()[section]:
+		out.append(str(entry.id))
+	return out
+
+## The archetype that fills an RTS role, for example "worker" -> foraneo.
+static func for_rts(role: String) -> Dictionary:
+	for entry in data().archetypes:
+		if entry.rts_role == role:
+			return entry
+	return {}
+
+## One translated line of what someone says. The caller owns the variety: pass any
+## growing number and lines rotate without repeating back to back.
+static func bark(source: Dictionary, moment: String, turn: int) -> String:
+	var lines: Array = source.get("barks", {}).get(moment, [])
+	return "" if lines.is_empty() else String(TranslationServer.translate(str(lines[posmod(turn, lines.size())])))
+
+static func _entry(section: String, id: String) -> Dictionary:
+	data()
+	assert(_index.has("%s/%s" % [section, id]), "Unknown canon %s: %s" % [section, id])
+	return _index["%s/%s" % [section, id]]
+
+## Empty when the canon is sound, otherwise the first problem found.
+static func validate(value: Variant) -> String:
+	if not value is Dictionary or value.get("schema_version") != 1.0 or not value.get("canon_id") is String:
+		return "canon_schema"
+	var d: Dictionary = value
+	var seen := {}
+	for rule in [["archetypes", 12], ["traits", 9], ["events", 12], ["ages", 4], ["rivals", 24], ["bosses", 2]]:
+		if not d.get(rule[0]) is Array or d[rule[0]].size() < rule[1]:
+			return "too_few_" + rule[0]
+		for entry in d[rule[0]]:
+			if not entry is Dictionary or not _text(entry.get("id")) or not _text(entry.get("name")) or seen.has("%s/%s" % [rule[0], entry.id]):
+				return "entry_%s_%s" % [rule[0], entry.get("id", "?") if entry is Dictionary else "?"]
+			seen["%s/%s" % [rule[0], entry.id]] = true
+			# A joke never stands alone: the plain rule sits beside it.
+			if rule[0] != "rivals" and (not _text(entry.get("joke")) or not _text(entry.get("plain")) or entry.joke == entry.plain):
+				return "missing_plain_rule_%s" % entry.id
+	if not d.get("star_percent") is Array or d.star_percent.size() != 3:
+		return "star_percent"
+	var members := {}
+	for a in d.archetypes:
+		if a.get("class") not in CLASSES or a.get("faction") not in FACTIONS or a.get("role") not in ROLES or a.get("rts_role") not in RTS_ROLES or a.get("unlock_age") not in AGES:
+			return "archetype_reference_" + a.id
+		if not _whole(a.get("cost"), 1) or not a.get("stats") is Dictionary:
+			return "archetype_stats_" + a.id
+		for stat in ["health", "damage", "range", "attack_ms", "move"]:
+			if not _whole(a.stats.get(stat), 1):
+				return "archetype_stats_" + a.id
+		if not _whole(a.stats.get("armor"), 0) or not _ability(a.get("ability")):
+			return "archetype_ability_" + a.id
+		if not _barks(a.get("barks"), 2):
+			return "archetype_barks_" + a.id
+		if not a.get("art") is Dictionary or not _text(a.art.get("portrait")) or not _text(a.art.get("sprite")):
+			return "archetype_art_" + a.id
+		for group in [a["class"], a.faction]:
+			members[group] = int(members.get(group, 0)) + 1
+	for t in d.traits:
+		if t.get("kind") not in ["class", "faction"] or t.id not in (CLASSES if t.kind == "class" else FACTIONS):
+			return "trait_reference_" + t.id
+		if not _whole(t.get("needs"), 1) or int(members.get(t.id, 0)) < int(t.needs) or not _effects(t.get("effects"), seen) or t.effects.is_empty():
+			return "trait_rules_" + t.id
+	for group in CLASSES + FACTIONS:
+		if not seen.has("traits/" + group):
+			return "trait_missing_" + group
+	for e in d.events:
+		if not _whole(e.get("weight"), 1) or not e.get("modes") is Dictionary:
+			return "event_rules_" + e.id
+		for mode in MODES:
+			if not _effects(e.modes.get(mode), seen) or e.modes[mode].is_empty():
+				return "event_effects_%s_%s" % [e.id, mode]
+	var rent := -1
+	for i in AGES.size():
+		var age_entry: Dictionary = d.ages[i]
+		if age_entry.id != AGES[i] or not _whole(age_entry.get("rent"), 0) or int(age_entry.rent) <= rent or not _whole(age_entry.get("max_cost"), 1) or not age_entry.get("rounds") is Array:
+			return "age_rules_" + str(age_entry.id)
+		rent = int(age_entry.rent)
+	for b in d.bosses:
+		if not seen.has("archetypes/" + str(b.get("archetype"))) or not _whole(b.get("health_percent"), 100) or not _whole(b.get("damage_percent"), 100) or not _ability(b.get("ability")) or not _barks(b.get("barks"), 1):
+			return "boss_rules_" + b.id
+	return ""
+
+static func _ability(value: Variant) -> bool:
+	if not value is Dictionary or not ABILITIES.has(value.get("id")):
+		return false
+	return ABILITIES[value.id].all(func(key: String) -> bool: return _whole(value.get(key), 1))
+
+static func _barks(value: Variant, least: int) -> bool:
+	return value is Dictionary and BARKS.all(func(moment: String) -> bool:
+		return value.get(moment) is Array and value[moment].size() >= least and value[moment].all(_text))
+
+static func _effects(value: Variant, seen: Dictionary) -> bool:
+	if not value is Array:
+		return false
+	for effect in value:
+		if not effect is Dictionary or not EFFECTS.has(effect.get("kind")):
+			return false
+		for key in EFFECTS[effect.kind]:
+			if not effect.has(key):
+				return false
+			if key == "stat":
+				if effect.stat not in STATS:
+					return false
+			elif key == "target":
+				if effect.target not in TARGETS and not (str(effect.target).begins_with("class:") and str(effect.target).trim_prefix("class:") in CLASSES):
+					return false
+			elif not _whole(effect[key], -100):
+				return false
+		for id in effect.get("except", []):
+			if not seen.has("archetypes/" + str(id)):
+				return false
+	return true
+
+static func _text(value: Variant) -> bool:
+	return value is String and not value.strip_edges().is_empty()
+
+static func _whole(value: Variant, least: int) -> bool:
+	return (value is int or value is float) and float(value) == float(int(value)) and int(value) >= least

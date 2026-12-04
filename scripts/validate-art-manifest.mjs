@@ -115,6 +115,20 @@ for (const asset of board.assets ?? []) {
     }
   }
 }
+const canonPack = JSON.parse(fs.readFileSync(path.join(root, "game/assets/canon-pack.json"), "utf8"));
+for (const asset of canonPack.assets ?? []) {
+  if (ids.has(asset.id)) errors.push("duplicate ID " + asset.id);
+  ids.add(asset.id);
+  if (asset.rights !== "owner-confirmed-commercial-2026-10-16") errors.push(asset.id + ": rights missing");
+  const hash = file => fs.existsSync(file) ? crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex") : "";
+  for (const [source, expectedHash] of Object.entries(asset.sources))
+    if (hash(path.join(root, "game", source.slice("res://".length))) !== expectedHash) errors.push(`${asset.id}: source changed ${source}`);
+  const file = path.join(root, "game", asset.path.slice("res://".length));
+  if (hash(file) !== asset.export_sha256) { errors.push(asset.id + ": export_sha256 mismatch"); continue; }
+  const png = fs.readFileSync(file), width = asset.canvas[0] * (asset.frames?.length ?? 1);
+  if (png.readUInt32BE(16) !== width || png.readUInt32BE(20) !== asset.canvas[1] || png[25] !== 6) errors.push(asset.id + ": canvas/RGBA mismatch");
+  if (asset.category === "unit" && asset.frames?.join() !== "idle,walk_a,walk_b,attack") errors.push(asset.id + ": frames missing");
+}
 for (const resource of ["comida", "materiales", "varos", "terrenos"])
   if (!ids.has(`prop_site_${resource}`)) errors.push(`resource site ${resource} missing`);
 if (boardPixels * 4 > 8 * 1024 * 1024) errors.push("board textures exceed 8 MiB uncompressed RGBA budget");

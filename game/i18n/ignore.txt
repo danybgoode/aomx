@@ -34,3 +34,5 @@ Unknown art asset:
 # Fragments the game searches for internally, never shown on their own
 could not
 not accepted
+Canon is invalid: 
+Unknown canon %s: %s

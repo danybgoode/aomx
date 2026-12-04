@@ -1,0 +1,682 @@
+{
+  "schema_version": 1,
+  "canon_id": "la-roma-canon-1",
+  "units": {"health": "points", "move": "thousandths of a tile per second", "range": "tiles", "radius": "thousandths of a tile"},
+  "star_percent": [100, 180, 320],
+  "archetypes": [
+    {
+      "id": "foraneo",
+      "name": "Foráneo",
+      "class": "foraneo",
+      "faction": "oaxaquenos",
+      "role": "tank",
+      "rts_role": "worker",
+      "cost": 1,
+      "unlock_age": "foranea",
+      "stats": {"health": 260, "damage": 30, "range": 1, "attack_ms": 1000, "move": 1100, "armor": 0},
+      "ability": {"id": "thick_skin", "armor": 10},
+      "big": false,
+      "joke": "Moved here with one suitcase and a phone full of listings that were already taken.",
+      "plain": "Sturdy front-line fighter. Takes less damage from every hit.",
+      "barks": {
+        "select": ["Is this still Roma?", "I'm five minutes away."],
+        "order": ["On it. Which way is north?", "I can walk it. I think."],
+        "ability": ["I've carried a water jug up six floors.", "This is nothing. I've seen deposits."],
+        "defeat": ["Tell my mom I'm eating well.", "At least I have a roommate."]
+      },
+      "art": {"portrait": "card_foraneo", "sprite": "unit_canon_foraneo"}
+    },
+    {
+      "id": "bicitaxista",
+      "name": "Bicitaxista",
+      "class": "foraneo",
+      "faction": "veracruzanos",
+      "role": "raider",
+      "rts_role": "scout",
+      "cost": 1,
+      "unlock_age": "foranea",
+      "stats": {"health": 150, "damage": 40, "range": 1, "attack_ms": 800, "move": 1800, "armor": 0},
+      "ability": {"id": "shortcut"},
+      "big": false,
+      "joke": "Knows a street that doesn't exist on any app.",
+      "plain": "Fast raider. Starts the fight behind the enemy's back line.",
+      "barks": {
+        "select": ["Where to, boss?", "Hop on, it's all downhill."],
+        "order": ["I know a shortcut.", "Through the market, then."],
+        "ability": ["Coming through the back!", "Traffic is for cars."],
+        "defeat": ["Flat tire. Every time.", "I'll still charge you the ride."]
+      },
+      "art": {"portrait": "card_bicitaxista", "sprite": "unit_canon_bicitaxista"}
+    },
+    {
+      "id": "ciclista",
+      "name": "Ciclista de Reforma",
+      "class": "activista",
+      "faction": "poblanos",
+      "role": "skirmisher",
+      "rts_role": "none",
+      "cost": 1,
+      "unlock_age": "foranea",
+      "stats": {"health": 160, "damage": 30, "range": 1, "attack_ms": 830, "move": 1600, "armor": 0},
+      "ability": {"id": "none"},
+      "big": false,
+      "joke": "Will tell you about the bike lane. You didn't ask.",
+      "plain": "Quick and cheap melee fighter.",
+      "barks": {
+        "select": ["Bike lane's that way.", "Helmet on."],
+        "order": ["Ringing the bell first.", "Faster than your car."],
+        "ability": ["That's a bike lane, not a parking spot!", "On your left!"],
+        "defeat": ["A double-parked van. Of course.", "Save the bike."]
+      },
+      "art": {"portrait": "card_ciclista", "sprite": "unit_canon_ciclista"}
+    },
+    {
+      "id": "repartidor",
+      "name": "Repartidor",
+      "class": "foraneo",
+      "faction": "veracruzanos",
+      "role": "finisher",
+      "rts_role": "none",
+      "cost": 2,
+      "unlock_age": "foranea",
+      "stats": {"health": 150, "damage": 50, "range": 1, "attack_ms": 900, "move": 1700, "armor": 0},
+      "ability": {"id": "hunt_weakest"},
+      "big": false,
+      "joke": "Four apps, one motorcycle, zero benefits.",
+      "plain": "Always goes for the enemy with the least health.",
+      "barks": {
+        "select": ["Order for Roma?", "I'm downstairs."],
+        "order": ["Two minutes, according to the app.", "Please rate the service."],
+        "ability": ["Delivery for whoever's limping!", "Sign here."],
+        "defeat": ["They canceled the order.", "No tip, either."]
+      },
+      "art": {"portrait": "card_repartidor", "sprite": "unit_canon_repartidor"}
+    },
+    {
+      "id": "godin",
+      "name": "Godín de Excel",
+      "class": "godin",
+      "faction": "poblanos",
+      "role": "ranged",
+      "rts_role": "ranged",
+      "cost": 2,
+      "unlock_age": "foranea",
+      "stats": {"health": 140, "damage": 50, "range": 3, "attack_ms": 1110, "move": 1000, "armor": 0},
+      "ability": {"id": "none"},
+      "big": false,
+      "joke": "final_v7_FINAL_ok.pptx is a weapon. Ask anyone.",
+      "plain": "Attacks from a distance. Keep someone sturdy in front.",
+      "barks": {
+        "select": ["I have a hard stop at six.", "Per my last email…"],
+        "order": ["Adding it to the backlog.", "Can we align first?"],
+        "ability": ["See attached.", "Let me share my screen."],
+        "defeat": ["Home office request denied.", "I had vacation days left."]
+      },
+      "art": {"portrait": "card_godin", "sprite": "unit_canon_godin"}
+    },
+    {
+      "id": "asambleista",
+      "name": "Asambleísta de CU",
+      "class": "activista",
+      "faction": "oaxaquenos",
+      "role": "control",
+      "rts_role": "melee",
+      "cost": 2,
+      "unlock_age": "foranea",
+      "stats": {"health": 220, "damage": 30, "range": 1, "attack_ms": 1000, "move": 1100, "armor": 0},
+      "ability": {"id": "opening_stun", "ms": 1500},
+      "big": false,
+      "joke": "The assembly began in March. There is still no quorum.",
+      "plain": "Melee fighter. Their first hit stuns the target for 1.5 seconds.",
+      "barks": {
+        "select": ["Point of order, comrade.", "Is this being minuted?"],
+        "order": ["Put it to a vote.", "The march leaves now."],
+        "ability": ["Nobody moves until we vote!", "Street's closed!"],
+        "defeat": ["The assembly continues without me.", "Note my dissent."]
+      },
+      "art": {"portrait": "card_asambleista", "sprite": "unit_canon_asambleista"}
+    },
+    {
+      "id": "barista",
+      "name": "Barista",
+      "class": "hipster",
+      "faction": "veracruzanos",
+      "role": "healer",
+      "rts_role": "support",
+      "cost": 2,
+      "unlock_age": "foranea",
+      "stats": {"health": 130, "damage": 20, "range": 3, "attack_ms": 1110, "move": 1000, "armor": 0},
+      "ability": {"id": "brew", "heal": 40},
+      "big": false,
+      "joke": "The beans have a biography. The barista has three jobs.",
+      "plain": "Attacks from a distance. Every attack heals the most hurt ally.",
+      "barks": {
+        "select": ["We only do oat milk.", "Name for the cup?"],
+        "order": ["Dialing it in.", "Four minutes. It's a pour-over."],
+        "ability": ["Notes of cacao and recovery.", "This one's on the house."],
+        "defeat": ["Close the grinder for me.", "It was single origin…"]
+      },
+      "art": {"portrait": "card_barista", "sprite": "unit_canon_barista"}
+    },
+    {
+      "id": "taquero",
+      "name": "Taquero",
+      "class": "foraneo",
+      "faction": "poblanos",
+      "role": "splash",
+      "rts_role": "none",
+      "cost": 2,
+      "unlock_age": "foranea",
+      "stats": {"health": 200, "damage": 50, "range": 1, "attack_ms": 1110, "move": 1000, "armor": 0},
+      "ability": {"id": "splash", "percent": 40, "radius": 1000},
+      "big": false,
+      "joke": "Open when you leave the party. That's a public service.",
+      "plain": "Each hit also damages enemies next to the target.",
+      "barks": {
+        "select": ["With everything?", "How many, young friend?"],
+        "order": ["Coming right up.", "With pineapple?"],
+        "ability": ["Al pastor, all around!", "Careful, that salsa bites."],
+        "defeat": ["Turn off the spit.", "You still owe me two."]
+      },
+      "art": {"portrait": "card_taquero", "sprite": "unit_canon_taquero"}
+    },
+    {
+      "id": "contadora",
+      "name": "Contadora",
+      "class": "godin",
+      "faction": "oaxaquenos",
+      "role": "economy",
+      "rts_role": "none",
+      "cost": 3,
+      "unlock_age": "universitaria",
+      "stats": {"health": 160, "damage": 50, "range": 3, "attack_ms": 1000, "move": 1000, "armor": 0},
+      "ability": {"id": "payday", "varos": 1},
+      "big": false,
+      "joke": "Knows what you spent on brunch. Has a folder.",
+      "plain": "Attacks from a distance. Earns 1 extra Varo after every round.",
+      "barks": {
+        "select": ["Do you have the invoice?", "Annual return is due."],
+        "order": ["I'll need a receipt.", "Filed."],
+        "ability": ["This is deductible.", "Payday, everyone."],
+        "defeat": ["Keep the receipts five years.", "The numbers didn't add up."]
+      },
+      "art": {"portrait": "card_contadora", "sprite": "unit_canon_contadora"}
+    },
+    {
+      "id": "mirrey",
+      "name": "Mirrey",
+      "class": "mirrey",
+      "faction": "regios",
+      "role": "tank",
+      "rts_role": "armored",
+      "cost": 3,
+      "unlock_age": "universitaria",
+      "stats": {"health": 380, "damage": 60, "range": 1, "attack_ms": 1180, "move": 1000, "armor": 0},
+      "ability": {"id": "none"},
+      "big": true,
+      "joke": "Asked for valet parking. For his tank.",
+      "plain": "Very tough front-line fighter.",
+      "barks": {
+        "select": ["Do you know who my dad is?", "Put it on the card."],
+        "order": ["My driver's on it.", "Bro. Sure."],
+        "ability": ["Double-parked? It's fine.", "Bottle service!"],
+        "defeat": ["I'm calling my lawyer.", "The card was declined."]
+      },
+      "art": {"portrait": "card_mirrey", "sprite": "unit_canon_mirrey"}
+    },
+    {
+      "id": "influencer",
+      "name": "Influencer",
+      "class": "hipster",
+      "faction": "regios",
+      "role": "aura",
+      "rts_role": "none",
+      "cost": 3,
+      "unlock_age": "universitaria",
+      "stats": {"health": 140, "damage": 40, "range": 3, "attack_ms": 1000, "move": 1000, "armor": 0},
+      "ability": {"id": "live", "percent": 120},
+      "big": false,
+      "joke": "The ring light has its own room. The room is yours.",
+      "plain": "Attacks from a distance. Allies deal 20% more damage while they stand.",
+      "barks": {
+        "select": ["Wait, I'm live.", "Is there good light here?"],
+        "order": ["One more take.", "Link in bio."],
+        "ability": ["Say hi to the stream!", "This block is so authentic."],
+        "defeat": ["I'll make an apology video.", "I lost signal."]
+      },
+      "art": {"portrait": "card_influencer", "sprite": "unit_canon_influencer"}
+    },
+    {
+      "id": "broker",
+      "name": "Broker",
+      "class": "mirrey",
+      "faction": "regios",
+      "role": "siege",
+      "rts_role": "siege",
+      "cost": 4,
+      "unlock_age": "godin",
+      "stats": {"health": 260, "damage": 90, "range": 4, "attack_ms": 1430, "move": 900, "armor": 0},
+      "ability": {"id": "splash", "percent": 60, "radius": 1300},
+      "big": true,
+      "joke": "Already has a mixed-use render of your kitchen.",
+      "plain": "Long range. Hits a wide area around the target.",
+      "barks": {
+        "select": ["The area is about to explode. In value.", "Cash or credit?"],
+        "order": ["I'll schedule a viewing.", "It's basically Condesa."],
+        "ability": ["Picture a rooftop here.", "Pre-sale starts now!"],
+        "defeat": ["The market is correcting.", "You'll regret not buying."]
+      },
+      "art": {"portrait": "card_broker", "sprite": "unit_canon_broker"}
+    }
+  ],
+  "traits": [
+    {
+      "id": "foraneo",
+      "kind": "class",
+      "name": "Foráneos",
+      "needs": 2,
+      "effects": [{"kind": "scale", "stat": "health", "percent": 135, "target": "class:foraneo"}],
+      "joke": "Nobody survives a shared fridge and comes out weak.",
+      "plain": "With 2 different ones, Foráneos have 35% more health.",
+      "art": {"icon": "trait_foraneo"}
+    },
+    {
+      "id": "godin",
+      "kind": "class",
+      "name": "Godínez",
+      "needs": 2,
+      "effects": [{"kind": "periodic_stun", "every_ms": 4000, "ms": 1500}],
+      "joke": "This could have been an email.",
+      "plain": "With 2 different ones, a random enemy is stunned for 1.5 seconds every 4 seconds.",
+      "art": {"icon": "trait_godin"}
+    },
+    {
+      "id": "activista",
+      "kind": "class",
+      "name": "Activistas",
+      "needs": 2,
+      "effects": [{"kind": "opening_slow", "percent": 70, "ms": 6000}],
+      "joke": "The march was announced. You just didn't read the group chat.",
+      "plain": "With 2 different ones, enemies are 30% slower for the first 6 seconds.",
+      "art": {"icon": "trait_activista"}
+    },
+    {
+      "id": "hipster",
+      "kind": "class",
+      "name": "Hipsters",
+      "needs": 2,
+      "effects": [{"kind": "regen", "per_second": 15}],
+      "joke": "Extraction method: patience.",
+      "plain": "With 2 different ones, the whole crew recovers health every second.",
+      "art": {"icon": "trait_hipster"}
+    },
+    {
+      "id": "mirrey",
+      "kind": "class",
+      "name": "Mirreyes",
+      "needs": 2,
+      "effects": [{"kind": "scale", "stat": "damage", "percent": 130, "target": "class:mirrey"}, {"kind": "win_varos", "varos": 3}],
+      "joke": "They split the bill. With your card.",
+      "plain": "With 2 different ones, Mirreyes deal 30% more damage and a win pays 3 extra Varos.",
+      "art": {"icon": "trait_mirrey"}
+    },
+    {
+      "id": "regios",
+      "kind": "faction",
+      "name": "Regios",
+      "needs": 2,
+      "effects": [{"kind": "scale", "stat": "damage", "percent": 120, "target": "all"}],
+      "joke": "The grill was lit before the plan existed.",
+      "plain": "With 2 different ones, the whole crew deals 20% more damage.",
+      "art": {"icon": "trait_regios"}
+    },
+    {
+      "id": "poblanos",
+      "kind": "faction",
+      "name": "Poblanos",
+      "needs": 2,
+      "effects": [{"kind": "armor", "amount": 20, "target": "all"}],
+      "joke": "Walls in blue and white. They match the plates.",
+      "plain": "With 2 different ones, every hit on the crew does less damage.",
+      "art": {"icon": "trait_poblanos"}
+    },
+    {
+      "id": "oaxaquenos",
+      "kind": "faction",
+      "name": "Oaxaqueños",
+      "needs": 2,
+      "effects": [{"kind": "on_ally_fall_heal", "amount": 50}],
+      "joke": "Nobody carries it alone. That's the whole system.",
+      "plain": "With 2 different ones, when an ally falls the rest recover health.",
+      "art": {"icon": "trait_oaxaquenos"}
+    },
+    {
+      "id": "veracruzanos",
+      "kind": "faction",
+      "name": "Veracruzanos",
+      "needs": 2,
+      "effects": [{"kind": "scale", "stat": "attack_speed", "percent": 130, "target": "all"}],
+      "joke": "The speakers arrived before the furniture.",
+      "plain": "With 2 different ones, the whole crew attacks 30% faster.",
+      "art": {"icon": "trait_veracruzanos"}
+    }
+  ],
+  "events": [
+    {
+      "id": "hora_pico",
+      "name": "Rush hour",
+      "weight": 10,
+      "joke": "Insurgentes is a parking lot with ambition.",
+      "plain": "Everyone moves 40% slower, except Bicitaxistas.",
+      "modes": {
+        "pleito": [{"kind": "scale", "stat": "move", "percent": 60, "target": "all", "except": ["bicitaxista"]}],
+        "hora_pico": [{"kind": "scale", "stat": "move", "percent": 60, "target": "all", "except": ["bicitaxista"]}],
+        "bronca": [{"kind": "scale", "stat": "move", "percent": 60, "target": "all", "except": ["bicitaxista"]}],
+        "turnos": [{"kind": "scale", "stat": "move", "percent": 60, "target": "all", "except": ["bicitaxista"]}],
+        "rts": [{"kind": "scale", "stat": "move", "percent": 60, "target": "all", "except": ["bicitaxista"]}]
+      },
+      "art": {"icon": "event_hora_pico"}
+    },
+    {
+      "id": "quincena",
+      "name": "Payday",
+      "weight": 10,
+      "joke": "It arrived. It's already gone.",
+      "plain": "You get 3 Varos right away.",
+      "modes": {
+        "pleito": [{"kind": "varos", "amount": 3}],
+        "hora_pico": [{"kind": "varos", "amount": 3}],
+        "bronca": [{"kind": "varos", "amount": 3}],
+        "turnos": [{"kind": "varos", "amount": 3}],
+        "rts": [{"kind": "varos", "amount": 3}]
+      },
+      "art": {"icon": "event_quincena"}
+    },
+    {
+      "id": "se_fue_la_luz",
+      "name": "Power's out",
+      "weight": 10,
+      "joke": "The whole building discovers it has neighbors.",
+      "plain": "Godínez deal half damage.",
+      "modes": {
+        "pleito": [{"kind": "scale", "stat": "damage", "percent": 50, "target": "class:godin"}],
+        "hora_pico": [{"kind": "scale", "stat": "damage", "percent": 50, "target": "class:godin"}],
+        "bronca": [{"kind": "scale", "stat": "damage", "percent": 50, "target": "class:godin"}],
+        "turnos": [{"kind": "scale", "stat": "damage", "percent": 50, "target": "class:godin"}],
+        "rts": [{"kind": "scale", "stat": "damage", "percent": 50, "target": "class:godin"}]
+      },
+      "art": {"icon": "event_se_fue_la_luz"}
+    },
+    {
+      "id": "marcha",
+      "name": "March on Reforma",
+      "weight": 10,
+      "joke": "Today the avenue belongs to the people on foot.",
+      "plain": "Activistas deal 50% more damage.",
+      "modes": {
+        "pleito": [{"kind": "scale", "stat": "damage", "percent": 150, "target": "class:activista"}],
+        "hora_pico": [{"kind": "scale", "stat": "damage", "percent": 150, "target": "class:activista"}],
+        "bronca": [{"kind": "scale", "stat": "damage", "percent": 150, "target": "class:activista"}],
+        "turnos": [{"kind": "scale", "stat": "damage", "percent": 150, "target": "class:activista"}],
+        "rts": [{"kind": "scale", "stat": "damage", "percent": 150, "target": "class:activista"}]
+      },
+      "art": {"icon": "event_marcha"}
+    },
+    {
+      "id": "lluvia",
+      "name": "Five o'clock rain",
+      "weight": 10,
+      "joke": "Punctual. Unlike everyone it soaks.",
+      "plain": "Units that attack from a distance reach one tile less.",
+      "modes": {
+        "pleito": [{"kind": "add", "stat": "range", "amount": -1, "target": "ranged"}],
+        "hora_pico": [{"kind": "add", "stat": "range", "amount": -1, "target": "ranged"}],
+        "bronca": [{"kind": "add", "stat": "range", "amount": -1, "target": "ranged"}],
+        "turnos": [{"kind": "add", "stat": "range", "amount": -1, "target": "ranged"}],
+        "rts": [{"kind": "add", "stat": "range", "amount": -1, "target": "ranged"}]
+      },
+      "art": {"icon": "event_lluvia"}
+    },
+    {
+      "id": "aguas_locas",
+      "name": "Aguas locas",
+      "weight": 10,
+      "joke": "Nobody knows what's in the bucket. Everyone knows how it ends.",
+      "plain": "Everyone attacks 25% faster.",
+      "modes": {
+        "pleito": [{"kind": "scale", "stat": "attack_speed", "percent": 125, "target": "all"}],
+        "hora_pico": [{"kind": "scale", "stat": "attack_speed", "percent": 125, "target": "all"}],
+        "bronca": [{"kind": "scale", "stat": "attack_speed", "percent": 125, "target": "all"}],
+        "turnos": [{"kind": "scale", "stat": "attack_speed", "percent": 125, "target": "all"}],
+        "rts": [{"kind": "scale", "stat": "attack_speed", "percent": 125, "target": "all"}]
+      },
+      "art": {"icon": "event_aguas_locas"}
+    },
+    {
+      "id": "subio_la_renta",
+      "name": "The rent went up",
+      "weight": 10,
+      "joke": "\"It's the market,\" says the only person setting the price.",
+      "plain": "Rent costs 1 extra Varo this round.",
+      "modes": {
+        "pleito": [{"kind": "rent", "amount": 1}],
+        "hora_pico": [{"kind": "rent", "amount": 1}],
+        "bronca": [{"kind": "rent", "amount": 1}],
+        "turnos": [{"kind": "rent", "amount": 1}],
+        "rts": [{"kind": "rent", "amount": 1}]
+      },
+      "art": {"icon": "event_subio_la_renta"}
+    },
+    {
+      "id": "tianguis",
+      "name": "Market day",
+      "weight": 10,
+      "joke": "Everything's on sale and nothing has a price tag.",
+      "plain": "The first re-roll is free.",
+      "modes": {
+        "pleito": [{"kind": "free_reroll", "amount": 1}],
+        "hora_pico": [{"kind": "free_reroll", "amount": 1}],
+        "bronca": [{"kind": "free_reroll", "amount": 1}],
+        "turnos": [{"kind": "free_reroll", "amount": 1}],
+        "rts": [{"kind": "free_reroll", "amount": 1}]
+      },
+      "art": {"icon": "event_tianguis"}
+    },
+    {
+      "id": "obra_eterna",
+      "name": "Eternal roadworks",
+      "weight": 10,
+      "joke": "Estimated completion: yes.",
+      "plain": "Everyone moves 25% slower but takes less damage.",
+      "modes": {
+        "pleito": [{"kind": "scale", "stat": "move", "percent": 75, "target": "all"}, {"kind": "armor", "amount": 10, "target": "all"}],
+        "hora_pico": [{"kind": "scale", "stat": "move", "percent": 75, "target": "all"}, {"kind": "armor", "amount": 10, "target": "all"}],
+        "bronca": [{"kind": "scale", "stat": "move", "percent": 75, "target": "all"}, {"kind": "armor", "amount": 10, "target": "all"}],
+        "turnos": [{"kind": "scale", "stat": "move", "percent": 75, "target": "all"}, {"kind": "armor", "amount": 10, "target": "all"}],
+        "rts": [{"kind": "scale", "stat": "move", "percent": 75, "target": "all"}, {"kind": "armor", "amount": 10, "target": "all"}]
+      },
+      "art": {"icon": "event_obra_eterna"}
+    },
+    {
+      "id": "simulacro",
+      "name": "Earthquake drill",
+      "weight": 10,
+      "joke": "Everyone outside. Nobody brought keys.",
+      "plain": "Nobody attacks for the first 2 seconds.",
+      "modes": {
+        "pleito": [{"kind": "opening_hold", "ms": 2000}],
+        "hora_pico": [{"kind": "opening_hold", "ms": 2000}],
+        "bronca": [{"kind": "opening_hold", "ms": 2000}],
+        "turnos": [{"kind": "opening_hold", "ms": 2000}],
+        "rts": [{"kind": "opening_hold", "ms": 2000}]
+      },
+      "art": {"icon": "event_simulacro"}
+    },
+    {
+      "id": "contingencia",
+      "name": "Smog alert",
+      "weight": 10,
+      "joke": "Your car stays home today. The smoke doesn't.",
+      "plain": "Everyone has 15% less health.",
+      "modes": {
+        "pleito": [{"kind": "scale", "stat": "health", "percent": 85, "target": "all"}],
+        "hora_pico": [{"kind": "scale", "stat": "health", "percent": 85, "target": "all"}],
+        "bronca": [{"kind": "scale", "stat": "health", "percent": 85, "target": "all"}],
+        "turnos": [{"kind": "scale", "stat": "health", "percent": 85, "target": "all"}],
+        "rts": [{"kind": "scale", "stat": "health", "percent": 85, "target": "all"}]
+      },
+      "art": {"icon": "event_contingencia"}
+    },
+    {
+      "id": "partido",
+      "name": "Match day",
+      "weight": 10,
+      "joke": "The whole block screams at the same second. Except the streaming one.",
+      "plain": "Melee fighters deal 25% more damage.",
+      "modes": {
+        "pleito": [{"kind": "scale", "stat": "damage", "percent": 125, "target": "melee"}],
+        "hora_pico": [{"kind": "scale", "stat": "damage", "percent": 125, "target": "melee"}],
+        "bronca": [{"kind": "scale", "stat": "damage", "percent": 125, "target": "melee"}],
+        "turnos": [{"kind": "scale", "stat": "damage", "percent": 125, "target": "melee"}],
+        "rts": [{"kind": "scale", "stat": "damage", "percent": 125, "target": "melee"}]
+      },
+      "art": {"icon": "event_partido"}
+    },
+    {
+      "id": "se_fue_el_agua",
+      "name": "No water",
+      "weight": 10,
+      "joke": "Someone is showering with a bucket and dignity.",
+      "plain": "Healing works at half strength.",
+      "modes": {
+        "pleito": [{"kind": "scale", "stat": "healing", "percent": 50, "target": "all"}],
+        "hora_pico": [{"kind": "scale", "stat": "healing", "percent": 50, "target": "all"}],
+        "bronca": [{"kind": "scale", "stat": "healing", "percent": 50, "target": "all"}],
+        "turnos": [{"kind": "scale", "stat": "healing", "percent": 50, "target": "all"}],
+        "rts": [{"kind": "scale", "stat": "healing", "percent": 50, "target": "all"}]
+      },
+      "art": {"icon": "event_se_fue_el_agua"}
+    },
+    {
+      "id": "puente",
+      "name": "Long weekend",
+      "weight": 10,
+      "joke": "Half the city is in Acapulco. The other half can finally park.",
+      "plain": "Everyone moves 30% faster.",
+      "modes": {
+        "pleito": [{"kind": "scale", "stat": "move", "percent": 130, "target": "all"}],
+        "hora_pico": [{"kind": "scale", "stat": "move", "percent": 130, "target": "all"}],
+        "bronca": [{"kind": "scale", "stat": "move", "percent": 130, "target": "all"}],
+        "turnos": [{"kind": "scale", "stat": "move", "percent": 130, "target": "all"}],
+        "rts": [{"kind": "scale", "stat": "move", "percent": 130, "target": "all"}]
+      },
+      "art": {"icon": "event_puente"}
+    }
+  ],
+  "ages": [
+    {
+      "id": "foranea",
+      "name": "Out-of-Towner Age",
+      "rounds": [1, 2],
+      "rent": 0,
+      "max_cost": 2,
+      "joke": "Rooftop room, shared bathroom, infinite plans.",
+      "plain": "No rent yet. Only cheap people for hire.",
+      "art": {"stage": "stage_1"}
+    },
+    {
+      "id": "universitaria",
+      "name": "University Age",
+      "rounds": [3, 4],
+      "rent": 1,
+      "max_cost": 3,
+      "joke": "Four roommates, one set of keys.",
+      "plain": "Rent is 1 Varo a round. People who cost 3 appear.",
+      "art": {"stage": "stage_2"}
+    },
+    {
+      "id": "godin",
+      "name": "Godín Age",
+      "rounds": [5],
+      "rent": 2,
+      "max_cost": 4,
+      "joke": "You have a badge now. It opens a turnstile.",
+      "plain": "Rent is 2 Varos a round. Everyone is for hire.",
+      "art": {"stage": "stage_3"}
+    },
+    {
+      "id": "gentrificacion",
+      "name": "Gentrification Age",
+      "rounds": [6],
+      "rent": 3,
+      "max_cost": 4,
+      "joke": "You complained about the new café. You were sitting in it.",
+      "plain": "Rent is 3 Varos a round, and the boss arrives.",
+      "art": {"stage": "stage_4"}
+    }
+  ],
+  "rivals": [
+    {"id": "rival_01", "name": "The roommates across the hall"},
+    {"id": "rival_02", "name": "The CCH crew"},
+    {"id": "rival_03", "name": "The Assembly brigade"},
+    {"id": "rival_04", "name": "Godínez of Reforma 222"},
+    {"id": "rival_05", "name": "The Juárez hipsters"},
+    {"id": "rival_06", "name": "Third-floor tenants' group"},
+    {"id": "rival_07", "name": "The building WhatsApp"},
+    {"id": "rival_08", "name": "Night shift at the pharmacy"},
+    {"id": "rival_09", "name": "Sunday bike ride"},
+    {"id": "rival_10", "name": "Línea 1 at 8 a. m."},
+    {"id": "rival_11", "name": "The Doctores five-a-side"},
+    {"id": "rival_12", "name": "Doña Lupe and nephews"},
+    {"id": "rival_13", "name": "Coworking with free beer"},
+    {"id": "rival_14", "name": "The dog park committee"},
+    {"id": "rival_15", "name": "Tamales at the corner"},
+    {"id": "rival_16", "name": "The salsa class upstairs"},
+    {"id": "rival_17", "name": "Parking attendants' union"},
+    {"id": "rival_18", "name": "Thesis students, year nine"},
+    {"id": "rival_19", "name": "The vinyl collectors"},
+    {"id": "rival_20", "name": "The gym at 6 a. m."},
+    {"id": "rival_21", "name": "Remote workers on mute"},
+    {"id": "rival_22", "name": "The flea market regulars"},
+    {"id": "rival_23", "name": "Cousins from out of town"},
+    {"id": "rival_24", "name": "The band in the garage"},
+    {"id": "rival_25", "name": "Mezcal tasting, table two"},
+    {"id": "rival_26", "name": "The laundromat at midnight"}
+  ],
+  "bosses": [
+    {
+      "id": "casero",
+      "name": "The Landlord",
+      "archetype": "mirrey",
+      "health_percent": 260,
+      "damage_percent": 130,
+      "ability": {"id": "rent_due", "every_ms": 5000, "damage": 40},
+      "joke": "\"The leak is part of the charm.\"",
+      "plain": "Boss. Every 5 seconds he damages your whole crew.",
+      "barks": {
+        "select": ["I'm just here to check the meter."],
+        "order": ["The contract says otherwise."],
+        "ability": ["Rent's due!", "And the deposit stays."],
+        "defeat": ["I'll sell the building."]
+      },
+      "art": {"portrait": "card_casero", "sprite": "unit_canon_mirrey"}
+    },
+    {
+      "id": "desarrollador",
+      "name": "The Developer",
+      "archetype": "broker",
+      "health_percent": 300,
+      "damage_percent": 120,
+      "ability": {"id": "demolition", "every_ms": 6000, "damage": 120, "radius": 1500},
+      "joke": "\"We're going to honor the neighborhood's essence.\" The essence is now a lobby.",
+      "plain": "Final boss. Every 6 seconds he hits the biggest group of your crew.",
+      "barks": {
+        "select": ["Picture forty floors."],
+        "order": ["The permits are in process."],
+        "ability": ["Make way for progress!", "This wall was not load-bearing."],
+        "defeat": ["I'll be back with investors."]
+      },
+      "art": {"portrait": "card_desarrollador", "sprite": "unit_canon_broker"}
+    }
+  ]
+}
