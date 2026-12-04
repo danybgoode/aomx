@@ -95,7 +95,7 @@ export class PocketService {
     if (error) return error;
     const base = { ok: true, mode: body.mode, rules: mode.rules, alias: aliasFor(hash) };
     if (body.daily === true) return { ...base, daily: true, ...(await this.daily(body.mode, pocketDay(this.now()))) };
-    const seed = randomBytes(4).readUInt32BE() % 2147483646 + 1;
+    const seed = randomInt(1, 2147483647);
     return { ...base, daily: false, day: null, seed, ghosts: await this.#ghosts(body.mode, { exclude: hash }) };
   }
 
