@@ -24,6 +24,11 @@ func _initialize() -> void:
 						break
 			if added == 38:
 				break
+	# Keep the benchmark roster fixed: one post, one worker and 38 fighters a side.
+	for id in game.entities.keys():
+		if game.entities[id].kind == "bicitaxi" or game.entities[id].kind == "worker" and id != game._find(game.entities[id].side, "worker"):
+			game.entities.erase(id)
+	game.rebuild_navigation()
 	if game.entities.size() != TARGET_UNITS:
 		printerr("Performance roster incomplete: ", game.entities.size())
 		quit(1)

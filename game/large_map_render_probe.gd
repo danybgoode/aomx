@@ -33,9 +33,9 @@ func _run() -> void:
 					client.sim._add_entity(side, "melee" if added % 2 == 0 else "ranged", tile)
 					added += 1
 					per_side_added += 1
-					if per_side_added == 37:
+					if per_side_added == 35:
 						break
-			if per_side_added == 37:
+			if per_side_added == 35:
 				break
 	if client.sim.entities.size() != 80:
 		printerr("Rendered roster incomplete: ", client.sim.entities.size())
