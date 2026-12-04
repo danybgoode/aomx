@@ -80,7 +80,14 @@ butler push dist/pocket/la-roma-$V-web.zip danybgoode/la-roma-pocket:html5-pocke
 npm run pocket:verify
 ```
 
-The itch page must exist first, and only a person signed in to itch.io can create it: kind **HTML**, "This file will be played in the browser", viewport 390×844, **Mobile friendly** with portrait orientation, fullscreen button on. Set `AOMX_POCKET_ITCH` if its address differs. The Pocket has no effect on the skirmish simulation hash, so it never forces a match-host update by itself; it needs one only when `src/pocket/` or its migrations change.
+The itch page exists since 2026-12-04: [danybgoode.itch.io/la-roma-pocket](https://danybgoode.itch.io/la-roma-pocket) (project 5516996, public). Set `AOMX_POCKET_ITCH` if its address ever changes. If it has to be recreated, a person signed in to itch.io does this:
+
+1. **Create new project** (`itch.io/game/new`): title *La Roma Pocket*, URL `la-roma-pocket`, kind **HTML**, release status *In development*, pricing **No payments**, genre Strategy. Copy the AI disclosure from the RTS page (generated graphics, same statement). Save it as **Draft**.
+2. `butler push` the Pocket ZIP to `html5-pocket` as shown above. Butler creates the channel.
+3. Open **Edit game** again. On the upload, tick **This file will be played in the browser**. Then set the embed to 390×844, **Mobile friendly** with **Portrait** orientation, and **Fullscreen button** on. itch drops the embed settings if they are saved before a browser-playable upload exists, so set them in this step.
+4. Set visibility to **Public**, save, and run `npm run pocket:verify` (it fails with 404 while the page is a draft).
+
+The Pocket has no effect on the skirmish simulation hash, so it never forces a match-host update by itself; it needs one only when `src/pocket/` or its migrations change.
 
 ## Rollback
 
