@@ -125,6 +125,16 @@ for (const f of ['content/campaign.v1.json', 'content/wonder.v1.json', 'content/
   };
   visit(JSON.parse(readFileSync(join(game, 'content/canon.v1.json'), 'utf8')));
 }
+// Hora Pico content: street, gentrifier and card names, the plain rule lines and jokes.
+{
+  const FIELDS = new Set(['name', 'joke', 'plain']);
+  const visit = (v, key) => {
+    if (Array.isArray(v)) v.forEach((x) => visit(x, key));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) visit(x, k);
+    else if (typeof v === 'string' && FIELDS.has(key)) add(v, `content/hora_pico.v1.json (${key})`, false);
+  };
+  visit(JSON.parse(readFileSync(join(game, 'content/hora_pico.v1.json'), 'utf8')));
+}
 for (const f of readdirSync(join(game, 'content/maps'))) collectJson(join(game, 'content/maps', f));
 
 const sorted = [...entries.entries()].sort((a, b) => [...a[1].refs][0].localeCompare([...b[1].refs][0], 'en') || a[0].localeCompare(b[0], 'en'));

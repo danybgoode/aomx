@@ -452,7 +452,7 @@ msgstr "Barista"
 msgid "Bicitaxista"
 msgstr "Bicitaxista"
 
-#: content/canon.v1.json (name)
+#: content/canon.v1.json (name) content/hora_pico.v1.json (name)
 msgid "Broker"
 msgstr "Broker"
 
@@ -548,7 +548,7 @@ msgstr "Match day"
 msgid "Mezcal tasting, table two"
 msgstr "Mezcal tasting, table two"
 
-#: content/canon.v1.json (name)
+#: content/canon.v1.json (name) content/hora_pico.v1.json (name)
 msgid "Mirrey"
 msgstr "Mirrey"
 
@@ -592,7 +592,7 @@ msgstr "Repartidor"
 msgid "Rush hour"
 msgstr "Rush hour"
 
-#: content/canon.v1.json (name)
+#: content/canon.v1.json (name) content/hora_pico.v1.json (name)
 msgid "Smog alert"
 msgstr "Smog alert"
 
@@ -1088,6 +1088,146 @@ msgstr "San Rafael"
 msgid "Santa María la Ribera"
 msgstr "Santa María la Ribera"
 
+#: content/hora_pico.v1.json (joke)
+msgid "Asked the march to move. It did not move."
+msgstr "Asked the march to move. It did not move."
+
+#: content/hora_pico.v1.json (joke)
+msgid "Brought a render of your building with a gym on top."
+msgstr "Brought a render of your building with a gym on top."
+
+#: content/hora_pico.v1.json (joke)
+msgid "He parked your car somewhere in Tlalpan."
+msgstr "He parked your car somewhere in Tlalpan."
+
+#: content/hora_pico.v1.json (joke)
+msgid "Self check-in, self check-out, self everything."
+msgstr "Self check-in, self check-out, self everything."
+
+#: content/hora_pico.v1.json (name)
+msgid "Aguas locas for everyone"
+msgstr "Aguas locas for everyone"
+
+#: content/hora_pico.v1.json (name)
+msgid "Airbnb host"
+msgstr "Airbnb host"
+
+#: content/hora_pico.v1.json (name)
+msgid "Call a march"
+msgstr "Call a march"
+
+#: content/hora_pico.v1.json (name)
+msgid "Cold brew"
+msgstr "Cold brew"
+
+#: content/hora_pico.v1.json (name)
+msgid "Doctores, behind the arena"
+msgstr "Doctores, behind the arena"
+
+#: content/hora_pico.v1.json (name)
+msgid "Home office"
+msgstr "Home office"
+
+#: content/hora_pico.v1.json (name)
+msgid "Megaphone"
+msgstr "Megaphone"
+
+#: content/hora_pico.v1.json (name)
+msgid "Narvarte, block by block"
+msgstr "Narvarte, block by block"
+
+#: content/hora_pico.v1.json (name)
+msgid "Organized neighbors"
+msgstr "Organized neighbors"
+
+#: content/hora_pico.v1.json (name)
+msgid "Roma Norte, along Álvaro Obregón"
+msgstr "Roma Norte, along Álvaro Obregón"
+
+#: content/hora_pico.v1.json (name)
+msgid "Salsa verde"
+msgstr "Salsa verde"
+
+#: content/hora_pico.v1.json (name)
+msgid "Surge pricing"
+msgstr "Surge pricing"
+
+#: content/hora_pico.v1.json (name)
+msgid "The tanda paid out"
+msgstr "The tanda paid out"
+
+#: content/hora_pico.v1.json (name)
+msgid "Tips"
+msgstr "Tips"
+
+#: content/hora_pico.v1.json (name)
+msgid "Valet parking"
+msgstr "Valet parking"
+
+#: content/hora_pico.v1.json (plain)
+msgid "1 more Varo for every gentrifier you send home."
+msgstr "1 more Varo for every gentrifier you send home."
+
+#: content/hora_pico.v1.json (plain)
+msgid "12 Varos right now."
+msgstr "12 Varos right now."
+
+#: content/hora_pico.v1.json (plain)
+msgid "4 more patience for your flat."
+msgstr "4 more patience for your flat."
+
+#: content/hora_pico.v1.json (plain)
+msgid "A march: everyone in reach slows down for a moment."
+msgstr "A march: everyone in reach slows down for a moment."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Bicitaxistas strike 30% faster."
+msgstr "Bicitaxistas strike 30% faster."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Cheap and quick. Double damage on anyone in a hurry."
+msgstr "Cheap and quick. Double damage on anyone in a hurry."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Godínes reach one block farther."
+msgstr "Godínes reach one block farther."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Hits the first in line and splashes everyone around them."
+msgstr "Hits the first in line and splashes everyone around them."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Marches slow people down even more."
+msgstr "Marches slow people down even more."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Neighbors next to the Barista work 25% faster."
+msgstr "Neighbors next to the Barista work 25% faster."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Next wave: Aguas locas."
+msgstr "Next wave: Aguas locas."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Next wave: Environmental contingency."
+msgstr "Next wave: Environmental contingency."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Next wave: March on Reforma."
+msgstr "Next wave: March on Reforma."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Reaches three blocks away from the office window."
+msgstr "Reaches three blocks away from the office window."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Taqueros hit 30% harder."
+msgstr "Taqueros hit 30% harder."
+
+#: content/hora_pico.v1.json (plain)
+msgid "The Barista's boost grows by 20 points."
+msgstr "The Barista's boost grows by 20 points."
+
 #: funnel_outbox.gd
 #, c-format
 msgid "%d event(s) need attention: %s. %s; local copy retained. %d later event(s) pending sync."
@@ -1576,6 +1716,205 @@ msgstr "Your roommate rents out the sofa on weekends."
 msgid "Yours from the start"
 msgstr "Yours from the start"
 
+#: pocket/hora_pico/field.gd
+#, c-format
+msgid "♥ -%d"
+msgstr "♥ -%d"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "%d sent home · %d got through · +$%d"
+msgstr "%d sent home · %d got through · +$%d"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "%s %s"
+msgstr "%s %s"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "A normal afternoon"
+msgstr "A normal afternoon"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "After every wave, pick one card: a boost, Varos or a city event."
+msgstr "After every wave, pick one card: a boost, Varos or a city event."
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Another rush hour"
+msgstr "Another rush hour"
+
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+msgid "Back to the hub"
+msgstr "Back to the hub"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Defend your flat"
+msgstr "Defend your flat"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Everyone who reaches the flat costs patience. Hold ten waves."
+msgstr "Everyone who reaches the flat costs patience. Hold ten waves."
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Gentrifiers walk the street toward your flat. Your neighbors send them home."
+msgstr "Gentrifiers walk the street toward your flat. Your neighbors send them home."
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Here they come: wave %d"
+msgstr "Here they come: wave %d"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Hold the corner"
+msgstr "Hold the corner"
+
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+msgid "Keep playing"
+msgstr "Keep playing"
+
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+msgid "Leave"
+msgstr "Leave"
+
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+msgid "Leave this run?"
+msgstr "Leave this run?"
+
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+msgid "New best on this device"
+msgstr "New best on this device"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Nothing special. Just the usual gentrifiers."
+msgstr "Nothing special. Just the usual gentrifiers."
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Pick one card."
+msgstr "Pick one card."
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Put someone on a corner first."
+msgstr "Put someone on a corner first."
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Rush hour. Hold the corners."
+msgstr "Rush hour. Hold the corners."
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Score %d · waves held %d of %d"
+msgstr "Score %d · waves held %d of %d"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Send home · +$%d"
+msgstr "Send home · +$%d"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Speed ×%d"
+msgstr "Speed ×%d"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Tap a glowing corner and pick a neighbor to hold it. Tap them again to upgrade."
+msgstr "Tap a glowing corner and pick a neighbor to hold it. Tap them again to upgrade."
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Tap a glowing corner to put a neighbor there."
+msgstr "Tap a glowing corner to put a neighbor there."
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Ten waves, and the building is still a building."
+msgstr "Ten waves, and the building is still a building."
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "The gentlest"
+msgstr "The gentlest"
+
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+msgid "The run ends here and won't count as finished."
+msgstr "The run ends here and won't count as finished."
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "They got the keys"
+msgstr "They got the keys"
+
+#: pocket/hora_pico/hora_pico.gd pocket/pocket_main.gd
+msgid "Top level"
+msgstr "Top level"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Tougher"
+msgstr "Tougher"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Upgrade · $%d"
+msgstr "Upgrade · $%d"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Wave %d held"
+msgstr "Wave %d held"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Wave %d is coming. Get ready."
+msgstr "Wave %d is coming. Get ready."
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Wave %d of %d"
+msgstr "Wave %d of %d"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Which street do you defend?"
+msgstr "Which street do you defend?"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Who holds this corner?"
+msgstr "Who holds this corner?"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Your flat is still yours!"
+msgstr "Your flat is still yours!"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Your patience ran out before the gentrifiers did."
+msgstr "Your patience ran out before the gentrifiers did."
+
+#: pocket/hora_pico/run.gd
+msgid "Nobody can stand there."
+msgstr "Nobody can stand there."
+
+#: pocket/hora_pico/run.gd
+msgid "Nobody's there."
+msgstr "Nobody's there."
+
+#: pocket/hora_pico/run.gd
+msgid "Not enough Varos."
+msgstr "Not enough Varos."
+
+#: pocket/hora_pico/run.gd
+msgid "Not now."
+msgstr "Not now."
+
+#: pocket/hora_pico/run.gd
+msgid "Pick one of the cards."
+msgstr "Pick one of the cards."
+
+#: pocket/hora_pico/run.gd
+msgid "That's enough moves for one run."
+msgstr "That's enough moves for one run."
+
+#: pocket/hora_pico/run.gd
+msgid "They can't get any better."
+msgstr "They can't get any better."
+
+#: pocket/hora_pico/run.gd pocket/pleito/run.gd
+msgid "Unknown move."
+msgstr "Unknown move."
+
 #: pocket/pleito/arena.gd
 msgid "Meeting!"
 msgstr "Meeting!"
@@ -1615,21 +1954,12 @@ msgid "%s: %s"
 msgstr "%s: %s"
 
 #: pocket/pleito/pleito.gd
-#, c-format
-msgid "+%d city experience for your place"
-msgstr "+%d city experience for your place"
-
-#: pocket/pleito/pleito.gd
 msgid "Another round of neighbors"
 msgstr "Another round of neighbors"
 
 #: pocket/pleito/pleito.gd
 msgid "Asking the neighborhood…"
 msgstr "Asking the neighborhood…"
-
-#: pocket/pleito/pleito.gd
-msgid "Back to the hub"
-msgstr "Back to the hub"
 
 #: pocket/pleito/pleito.gd
 #, c-format
@@ -1719,18 +2049,6 @@ msgid "How the block works"
 msgstr "How the block works"
 
 #: pocket/pleito/pleito.gd
-msgid "Keep playing"
-msgstr "Keep playing"
-
-#: pocket/pleito/pleito.gd
-msgid "Leave"
-msgstr "Leave"
-
-#: pocket/pleito/pleito.gd
-msgid "Leave this run?"
-msgstr "Leave this run?"
-
-#: pocket/pleito/pleito.gd
 msgid "Let's go"
 msgstr "Let's go"
 
@@ -1750,20 +2068,6 @@ msgstr "Neighbor: %s"
 #: pocket/pleito/pleito.gd
 msgid "Neighborhood board"
 msgstr "Neighborhood board"
-
-#: pocket/pleito/pleito.gd
-msgid "New best on this device"
-msgstr "New best on this device"
-
-#: pocket/pleito/pleito.gd
-#, c-format
-msgid "New in your collection: %s"
-msgstr "New in your collection: %s"
-
-#: pocket/pleito/pleito.gd
-#, c-format
-msgid "New people at the market: %s"
-msgstr "New people at the market: %s"
 
 #: pocket/pleito/pleito.gd
 msgid "New stalls"
@@ -1852,10 +2156,6 @@ msgid "The neighborhood didn't answer"
 msgstr "The neighborhood didn't answer"
 
 #: pocket/pleito/pleito.gd
-msgid "The run ends here and won't count as finished."
-msgstr "The run ends here and won't count as finished."
-
-#: pocket/pleito/pleito.gd
 msgid "There goes the deposit"
 msgstr "There goes the deposit"
 
@@ -1920,11 +2220,6 @@ msgstr "You lose %d from your deposit: 1, plus 1 for each rival still standing."
 #: pocket/pleito/pleito.gd
 msgid "You made it to the Developer. He still has the permits."
 msgstr "You made it to the Developer. He still has the permits."
-
-#: pocket/pleito/pleito.gd
-#, c-format
-msgid "You moved! Now: %s."
-msgstr "You moved! Now: %s."
 
 #: pocket/pleito/pleito.gd
 #, c-format
@@ -2004,10 +2299,6 @@ msgid "Too many moves in one run."
 msgstr "Too many moves in one run."
 
 #: pocket/pleito/run.gd
-msgid "Unknown move."
-msgstr "Unknown move."
-
-#: pocket/pleito/run.gd
 msgid "Wait for the next round."
 msgstr "Wait for the next round."
 
@@ -2051,6 +2342,11 @@ msgstr "%s · best %d"
 #, c-format
 msgid "%s · level %d"
 msgstr "%s · level %d"
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "+%d city experience for your place"
+msgstr "+%d city experience for your place"
 
 #: pocket/pocket_main.gd
 msgid "12 min"
@@ -2206,6 +2502,16 @@ msgid "Moving days: %d"
 msgstr "Moving days: %d"
 
 #: pocket/pocket_main.gd
+#, c-format
+msgid "New in your collection: %s"
+msgstr "New in your collection: %s"
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "New people at the market: %s"
+msgstr "New people at the market: %s"
+
+#: pocket/pocket_main.gd
 msgid "Next quincena chest on Monday"
 msgstr "Next quincena chest on Monday"
 
@@ -2350,10 +2656,6 @@ msgid "Today's chamba is waiting"
 msgstr "Today's chamba is waiting"
 
 #: pocket/pocket_main.gd
-msgid "Top level"
-msgstr "Top level"
-
-#: pocket/pocket_main.gd
 #, c-format
 msgid "Upgrade · %d"
 msgstr "Upgrade · %d"
@@ -2375,6 +2677,11 @@ msgstr "You go back to a rooftop room with a moving-day badge. You keep your col
 #, c-format
 msgid "You have %d apartment Varos. Your rooms make %d an hour and fill up after 8 hours (%.1f hours so far). They never count inside a run."
 msgstr "You have %d apartment Varos. Your rooms make %d an hour and fill up after 8 hours (%.1f hours so far). They never count inside a run."
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "You moved! Now: %s."
+msgstr "You moved! Now: %s."
 
 #: pocket/pocket_main.gd
 msgid "Your place"

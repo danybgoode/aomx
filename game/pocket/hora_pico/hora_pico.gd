@@ -1,0 +1,409 @@
+extends Control
+## Hora Pico on screen: pick a street, hold the corners, watch the wave, take a card.
+
+const Kit = preload("res://pocket/kit.gd")
+const Run = preload("res://pocket/hora_pico/run.gd")
+const Field = preload("res://pocket/hora_pico/field.gd")
+const MODE := "hora_pico"
+const TICK := 0.1
+
+var hub: Control
+var run: Run
+var match_id := ""
+var wave: RefCounted
+var wave_clock := 0.0
+var reported := false
+var ending := false
+
+var wave_label: Label
+var street_label: Label
+var lives_label: Label
+var varos_label: Label
+var event_icon: TextureRect
+var event_name: Label
+var event_rule: Label
+var field: Field
+var hint: Label
+var go_button: Button
+
+func _ready() -> void:
+	_build()
+	pick_street()
+	if not hub.profile.data.modes[MODE].seen_help:
+		show_help()
+
+static func random_seed() -> int:
+	return int(Crypto.new().generate_random_bytes(4).decode_u32(0) % 2147483645) + 1
+
+func start(seed: int, map_id: String) -> void:
+	run = Run.new(seed, map_id)
+	field.set_run(run)
+	field.finish()
+	wave = null
+	reported = false
+	ending = false
+	match_id = hub.report_start(MODE)
+	say(tr("Tap a glowing corner to put a neighbor there."))
+	refresh()
+
+func _build() -> void:
+	var page := Kit.column(6)
+	page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	page.offset_left = 8
+	page.offset_right = -8
+	page.offset_top = 8
+	page.offset_bottom = -10
+	add_child(page)
+	var top := Kit.row(8)
+	page.add_child(top)
+	var back := Kit.button("‹", "plain", 24)
+	back.custom_minimum_size = Vector2(46, 46)
+	back.pressed.connect(_leave)
+	top.add_child(back)
+	var where := Kit.column(-3)
+	where.alignment = BoxContainer.ALIGNMENT_CENTER
+	top.add_child(where)
+	wave_label = Kit.label("", 17, Kit.GOLD, true)
+	wave_label.clip_text = true
+	wave_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	where.add_child(wave_label)
+	street_label = Kit.label("", 13, Kit.MUTED)
+	street_label.clip_text = true
+	street_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	street_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	street_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	where.add_child(street_label)
+	lives_label = _counter(top, "♥", Kit.CHILI)
+	varos_label = _counter(top, "$", Kit.GOLD)
+	var event_panel := Kit.panel(Kit.PANEL, Color(Kit.GOLD, 0.5), 12, 6)
+	page.add_child(event_panel)
+	var event_line := Kit.row(8)
+	event_panel.add_child(event_line)
+	event_icon = Kit.picture(null, Vector2(38, 38))
+	event_line.add_child(event_icon)
+	var event_text := Kit.column(-2)
+	event_line.add_child(event_text)
+	event_name = Kit.label("", 15, Kit.GOLD, true)
+	event_text.add_child(event_name)
+	event_rule = Kit.paragraph("", 13)
+	event_text.add_child(event_rule)
+	field = Field.new()
+	field.name = "Field"
+	field.hub = hub
+	field.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	field.custom_minimum_size.y = 360
+	field.slot_tapped.connect(_tap_slot)
+	page.add_child(field)
+	hint = Kit.label("", 14, Kit.CREAM)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size.y = 22
+	page.add_child(hint)
+	go_button = Kit.button("", "go", 22)
+	go_button.name = "Go"
+	go_button.custom_minimum_size.y = 56
+	go_button.pressed.connect(_go)
+	page.add_child(go_button)
+
+func _counter(parent: Control, mark: String, color: Color) -> Label:
+	var badge := Kit.panel(Kit.PANEL, Kit.LINE, 12, 6)
+	badge.custom_minimum_size = Vector2(62, 44)
+	var line := Kit.row(5)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	badge.add_child(line)
+	line.add_child(Kit.label(mark, 19, color, mark == "$"))
+	var value := Kit.label("0", 20, Kit.CREAM, true)
+	line.add_child(value)
+	parent.add_child(badge)
+	return value
+
+func say(text: String) -> void:
+	hint.text = text
+
+func refresh() -> void:
+	if run == null:
+		return
+	wave_label.text = tr("Wave %d of %d") % [run.wave, run.waves()]
+	street_label.text = tr(run.street().name)
+	lives_label.text = str(run.lives)
+	varos_label.text = str(run.varos)
+	if run.event_id.is_empty():
+		event_icon.texture = hub.art.texture("event_hora_pico")
+		event_name.text = tr("A normal afternoon")
+		event_rule.text = tr("Nothing special. Just the usual gentrifiers.")
+	else:
+		var entry := Canon.event(run.event_id)
+		event_icon.texture = hub.art.texture(entry.art.icon)
+		event_name.text = tr(entry.name)
+		event_rule.text = tr(entry.plain)
+	if wave != null:
+		go_button.text = tr("Speed ×%d") % int(hub.profile.data.settings.speed)
+	elif run.phase == "build":
+		go_button.text = tr("Here they come: wave %d") % run.wave
+	go_button.disabled = wave == null and run.phase != "build"
+	field.queue_redraw()
+
+func _tap_slot(slot: int) -> void:
+	if run.phase != "build" or wave != null:
+		return
+	field.selected = slot
+	hub.cue("order-confirm")
+	if run.towers.has(slot):
+		_show_post(slot)
+	else:
+		_show_hire(slot)
+
+## Who can stand on this corner, with what they do and what they cost.
+func _show_hire(slot: int) -> void:
+	var body := Kit.sheet(self)
+	body.get_meta("sheet").tree_exited.connect(func() -> void: field.selected = -1)
+	body.add_child(Kit.label("Who holds this corner?", 22, Kit.CREAM, true))
+	for entry in Run.content().defenders:
+		var who := Canon.archetype(entry.id)
+		var price := int(entry.price)
+		var pick := Button.new()
+		pick.name = "Hire_" + str(entry.id)
+		pick.custom_minimum_size.y = 64
+		pick.focus_mode = Control.FOCUS_NONE
+		pick.disabled = run.varos < price
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			pick.add_theme_stylebox_override(state, Kit.box(Kit.RAISED if state == "pressed" else Kit.PANEL, Kit.LINE if state != "disabled" else Color(Kit.LINE, 0.4), 12, 1, 0))
+		var line := Kit.row(10)
+		line.set_anchors_preset(Control.PRESET_FULL_RECT)
+		line.offset_left = 6
+		line.offset_right = -10
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pick.add_child(line)
+		var face := Kit.picture(hub.art.texture(who.art.portrait), Vector2(48, 0), true)
+		face.modulate = Color.WHITE if not pick.disabled else Color(0.45, 0.5, 0.58)
+		line.add_child(face)
+		var text := Kit.column(0)
+		text.alignment = BoxContainer.ALIGNMENT_CENTER
+		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_child(text)
+		text.add_child(Kit.label(who.name, 16, Kit.CREAM, true))
+		var plain := Kit.label(entry.plain, 12, Kit.MUTED)
+		plain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		plain.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.add_child(plain)
+		line.add_child(Kit.label("$%d" % price, 18, Kit.GOLD, true))
+		pick.pressed.connect(func() -> void:
+			Kit.close_sheet(body)
+			_do({"a": "build", "slot": slot, "id": entry.id}, "construction"))
+		body.add_child(pick)
+
+func _show_post(slot: int) -> void:
+	var tower: Dictionary = run.towers[slot]
+	var who := Canon.archetype(tower.id)
+	var body := Kit.sheet(self)
+	body.get_meta("sheet").tree_exited.connect(func() -> void: field.selected = -1)
+	var top := Kit.row(12)
+	top.add_child(Kit.picture(hub.art.texture(who.art.portrait), Vector2(84, 112), true))
+	var text := Kit.column(2)
+	top.add_child(text)
+	text.add_child(Kit.label(tr("%s %s") % [tr(who.name), "★".repeat(int(tower.star))], 22, Kit.CREAM, true))
+	text.add_child(Kit.paragraph(Run.defender(tower.id).plain, 14))
+	text.add_child(Kit.paragraph(who.joke, 13, Kit.MUTED))
+	body.add_child(top)
+	var line := Kit.row()
+	var up := Kit.button(tr("Upgrade · $%d") % run.upgrade_cost(slot) if int(tower.star) < 3 else "Top level", "gold", 16)
+	up.name = "Upgrade"
+	up.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	up.disabled = int(tower.star) >= 3 or run.varos < run.upgrade_cost(slot)
+	up.pressed.connect(func() -> void:
+		Kit.close_sheet(body)
+		_do({"a": "up", "slot": slot}, "objective"))
+	line.add_child(up)
+	var sell := Kit.button(tr("Send home · +$%d") % run.refund(slot), "plain", 15)
+	sell.name = "Sell"
+	sell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sell.pressed.connect(func() -> void:
+		Kit.close_sheet(body)
+		_do({"a": "sell", "slot": slot}, "economy"))
+	line.add_child(sell)
+	body.add_child(line)
+
+func _do(action: Dictionary, cue: String) -> void:
+	var problem := run.act(action)
+	field.selected = -1
+	if problem.is_empty():
+		hub.cue(cue)
+		say("")
+	else:
+		hub.cue("order-reject")
+		say(tr(problem))
+	refresh()
+
+func _go() -> void:
+	if wave != null:
+		hub.profile.set_setting("speed", 2 if int(hub.profile.data.settings.speed) == 1 else 1)
+		refresh()
+		return
+	if run.towers.is_empty():
+		say(tr("Put someone on a corner first."))
+		hub.cue("order-reject")
+		return
+	# The result is settled by the rules; the screen replays the same wave.
+	var replay := run.make_wave()
+	var problem := run.act({"a": "wave"})
+	if not problem.is_empty():
+		say(tr(problem))
+		return
+	wave = replay
+	wave_clock = 0.0
+	ending = false
+	field.begin(wave)
+	hub.cue("threat")
+	say(tr("Rush hour. Hold the corners."))
+	refresh()
+
+func _process(delta: float) -> void:
+	if wave == null or ending:
+		return
+	wave_clock += delta * float(hub.profile.data.settings.speed) * 1.5
+	while wave_clock >= TICK and not wave.done:
+		wave_clock -= TICK
+		field.remember()
+		wave.step()
+		field.show_events()
+		if wave.events.any(func(event: Dictionary) -> bool: return event.kind == "leak"):
+			hub.cue("order-reject")
+	field.blend = clampf(wave_clock / TICK, 0.0, 1.0)
+	if wave.done:
+		ending = true
+		get_tree().create_timer(0.7).timeout.connect(_after_wave)
+
+func _after_wave() -> void:
+	if wave == null:
+		return
+	wave = null
+	field.finish()
+	refresh()
+	if run.phase == "over":
+		_show_end()
+	else:
+		_show_cards()
+
+## After every wave: how it went, then one card of three.
+func _show_cards() -> void:
+	var body := Kit.sheet(self, false, true)
+	var report: Dictionary = run.report
+	body.add_child(Kit.label(tr("Wave %d held") % int(report.wave), 27, Kit.GREEN, true))
+	var tally := tr("%d sent home · %d got through · +$%d") % [int(report.evicted), int(report.leaked), int(report.earned)]
+	body.add_child(Kit.label(tally, 15, Kit.CREAM))
+	body.add_child(Kit.paragraph("Pick one card.", 15, Kit.MUTED))
+	for i in run.offer.size():
+		var entry := Run.card(run.offer[i])
+		var pick := Button.new()
+		pick.name = "Card%d" % i
+		pick.custom_minimum_size.y = 70
+		pick.focus_mode = Control.FOCUS_NONE
+		for state in ["normal", "hover", "pressed"]:
+			pick.add_theme_stylebox_override(state, Kit.box(Kit.RAISED if state == "pressed" else Kit.PANEL, Kit.GOLD, 12, 2, 0))
+		var text := Kit.column(0)
+		text.set_anchors_preset(Control.PRESET_FULL_RECT)
+		text.offset_left = 12
+		text.offset_right = -12
+		text.alignment = BoxContainer.ALIGNMENT_CENTER
+		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pick.add_child(text)
+		text.add_child(Kit.label(entry.name, 18, Kit.GOLD, true))
+		var plain := Kit.label(entry.plain, 13, Kit.CREAM)
+		plain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.add_child(plain)
+		pick.pressed.connect(func() -> void:
+			Kit.close_sheet(body)
+			_do({"a": "card", "i": i}, "objective")
+			say(tr("Wave %d is coming. Get ready.") % run.wave))
+		body.add_child(pick)
+
+func _show_end() -> void:
+	var best := false
+	if not reported:
+		reported = true
+		best = hub.report_finish(MODE, match_id, run.won, run.score(), run.recording())
+	hub.cue("result-win" if run.won else "result-loss")
+	var body := Kit.sheet(self, false, true)
+	body.add_child(Kit.picture(hub.art.texture("building_cdmx_housing" if run.won else "prop_barricade"), Vector2(0, 120), false, true))
+	body.add_child(Kit.label("Your flat is still yours!" if run.won else "They got the keys", 30, Kit.GOLD if run.won else Kit.CHILI, true))
+	body.add_child(Kit.paragraph("Ten waves, and the building is still a building." if run.won else "Your patience ran out before the gentrifiers did.", 16, Kit.MUTED))
+	body.add_child(Kit.label(tr("Score %d · waves held %d of %d") % [run.score(), run.cleared, run.waves()], 17, Kit.CREAM))
+	if best:
+		body.add_child(Kit.label("New best on this device", 15, Kit.GREEN))
+	hub.reward_lines(body)
+	var again := Kit.button("Another rush hour", "go", 20)
+	again.name = "Again"
+	again.pressed.connect(func() -> void:
+		Kit.close_sheet(body)
+		pick_street())
+	body.add_child(again)
+	var home := Kit.button("Back to the hub")
+	home.pressed.connect(hub.show_home)
+	body.add_child(home)
+
+## The three streets. The first is the gentlest.
+func pick_street() -> void:
+	var body := Kit.sheet(self, false, true)
+	body.add_child(Kit.label("Which street do you defend?", 24, Kit.CREAM, true))
+	var tough := ["The gentlest", "Tougher", "Tougher"]
+	var maps: Array = Run.content().maps
+	for i in maps.size():
+		var entry: Dictionary = maps[i]
+		var pick := Kit.button("", "plain", 16)
+		pick.name = "Street_" + str(entry.id)
+		pick.custom_minimum_size.y = 62
+		var text := Kit.column(-2)
+		text.set_anchors_preset(Control.PRESET_FULL_RECT)
+		text.offset_left = 14
+		text.offset_right = -14
+		text.alignment = BoxContainer.ALIGNMENT_CENTER
+		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pick.add_child(text)
+		var name_label := Kit.label(entry.name, 17, Kit.CREAM, true)
+		name_label.clip_text = true
+		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		text.add_child(name_label)
+		text.add_child(Kit.label(tough[i] if i < tough.size() else "Tougher", 13, Kit.GREEN if i == 0 else Kit.GOLD))
+		pick.pressed.connect(func() -> void:
+			Kit.close_sheet(body)
+			start(random_seed(), str(entry.id)))
+		body.add_child(pick)
+	var home := Kit.button("Back to the hub")
+	home.pressed.connect(hub.show_home)
+	body.add_child(home)
+
+func show_help() -> void:
+	var body := Kit.sheet(self, false, true)
+	body.add_child(Kit.label("Defend your flat", 27, Kit.GOLD, true))
+	for step in [["☝", "Tap a glowing corner and pick a neighbor to hold it. Tap them again to upgrade."],
+		["▼", "Gentrifiers walk the street toward your flat. Your neighbors send them home."],
+		["♥", "Everyone who reaches the flat costs patience. Hold ten waves."],
+		["$", "After every wave, pick one card: a boost, Varos or a city event."]]:
+		var line := Kit.row(12)
+		var mark := Kit.label(step[0], 24, Kit.CHILI, step[0] == "$")
+		mark.custom_minimum_size.x = 26
+		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.add_child(mark)
+		line.add_child(Kit.paragraph(step[1], 16))
+		body.add_child(line)
+	var ok := Kit.button("Hold the corner", "go", 20)
+	ok.name = "HelpDone"
+	ok.pressed.connect(func() -> void:
+		hub.profile.data.modes[MODE].seen_help = true
+		hub.profile.save()
+		Kit.close_sheet(body))
+	body.add_child(ok)
+
+func _leave() -> void:
+	if run == null or run.phase == "over" or run.actions.is_empty():
+		hub.show_home()
+		return
+	var body := Kit.sheet(self, true, true)
+	body.add_child(Kit.label("Leave this run?", 25, Kit.CREAM, true))
+	body.add_child(Kit.paragraph("The run ends here and won't count as finished.", 15, Kit.MUTED))
+	var leave := Kit.button("Leave", "go", 18)
+	leave.pressed.connect(hub.show_home)
+	body.add_child(leave)
+	var stay := Kit.button("Keep playing")
+	stay.pressed.connect(func() -> void: Kit.close_sheet(body))
+	body.add_child(stay)

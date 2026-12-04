@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "rules": "hora-pico-1",
+  "note": "Maps are authored, stylized blocks inspired by real colonias; content/geography holds names only, no street geometry.",
+  "cols": 7,
+  "rows": 11,
+  "waves": 10,
+  "start": {"varos": 22, "lives": 20},
+  "wave_bonus": 6,
+  "budget": {"base": 6, "per_wave": 7},
+  "health_per_wave": 16,
+  "defenders": [
+    {"id": "taquero", "price": 10, "verb": "splash", "plain": "Hits the first in line and splashes everyone around them."},
+    {"id": "asambleista", "price": 8, "verb": "slow", "plain": "A march: everyone in reach slows down for a moment."},
+    {"id": "bicitaxista", "price": 6, "verb": "intercept", "plain": "Cheap and quick. Double damage on anyone in a hurry."},
+    {"id": "godin", "price": 9, "verb": "ranged", "plain": "Reaches three blocks away from the office window."},
+    {"id": "barista", "price": 9, "verb": "buff", "plain": "Neighbors next to the Barista work 25% faster."}
+  ],
+  "enemies": [
+    {"id": "airbnb", "name": "Airbnb host", "sprite": "unit_canon_influencer", "health": 135, "move": 1300, "armor": 0, "reward": 1, "lives": 1, "cost": 1, "from_wave": 1, "joke": "Self check-in, self check-out, self everything."},
+    {"id": "valet", "name": "Valet parking", "sprite": "unit_canon_repartidor", "health": 100, "move": 2000, "armor": 0, "reward": 1, "lives": 1, "cost": 1, "from_wave": 2, "joke": "He parked your car somewhere in Tlalpan."},
+    {"id": "mirrey", "name": "Mirrey", "sprite": "unit_canon_mirrey", "health": 460, "move": 900, "armor": 8, "reward": 3, "lives": 2, "cost": 3, "from_wave": 3, "joke": "Asked the march to move. It did not move."},
+    {"id": "broker", "name": "Broker", "sprite": "unit_canon_broker", "health": 720, "move": 700, "armor": 4, "reward": 4, "lives": 3, "cost": 5, "from_wave": 6, "joke": "Brought a render of your building with a gym on top."}
+  ],
+  "bosses": [
+    {"wave": 5, "id": "casero", "sprite": "unit_canon_mirrey", "health": 2700, "move": 650, "armor": 6, "reward": 10, "lives": 10},
+    {"wave": 10, "id": "desarrollador", "sprite": "unit_canon_broker", "health": 6500, "move": 600, "armor": 10, "reward": 0, "lives": 20}
+  ],
+  "maps": [
+    {"id": "roma", "colonia": "roma_norte", "name": "Roma Norte, along Álvaro Obregón", "block": "prop_block_romanorte",
+      "path": [[1, -1], [1, 2], [5, 2], [5, 5], [1, 5], [1, 8], [4, 8], [4, 10]],
+      "slots": [[2, 1], [4, 3], [6, 4], [3, 4], [2, 6], [0, 7], [3, 7], [5, 9]]},
+    {"id": "doctores", "colonia": "doctores", "name": "Doctores, behind the arena", "block": "prop_block_centro",
+      "path": [[5, -1], [5, 3], [1, 3], [1, 6], [5, 6], [5, 10]],
+      "slots": [[4, 1], [6, 2], [3, 2], [2, 4], [0, 5], [3, 5], [4, 7], [6, 8], [4, 9]]},
+    {"id": "narvarte", "colonia": "narvarte", "name": "Narvarte, block by block", "block": "prop_block_delvalle",
+      "path": [[-1, 1], [5, 1], [5, 4], [2, 4], [2, 7], [5, 7], [5, 9], [3, 9], [3, 10]],
+      "slots": [[2, 0], [4, 2], [6, 3], [3, 5], [1, 6], [4, 6], [6, 8], [4, 8], [2, 9]]}
+  ],
+  "cards": [
+    {"id": "salsa_verde", "name": "Salsa verde", "plain": "Taqueros hit 30% harder.", "effects": [{"kind": "scale", "stat": "damage", "percent": 130, "target": "id:taquero"}]},
+    {"id": "megafono", "name": "Megaphone", "plain": "Marches slow people down even more.", "effects": [{"kind": "slow", "percent": 15}]},
+    {"id": "tarifa_dinamica", "name": "Surge pricing", "plain": "Bicitaxistas strike 30% faster.", "effects": [{"kind": "scale", "stat": "attack_speed", "percent": 130, "target": "id:bicitaxista"}]},
+    {"id": "home_office", "name": "Home office", "plain": "Godínes reach one block farther.", "effects": [{"kind": "add", "stat": "range", "amount": 1, "target": "id:godin"}]},
+    {"id": "cold_brew", "name": "Cold brew", "plain": "The Barista's boost grows by 20 points.", "effects": [{"kind": "buff", "percent": 20}]},
+    {"id": "tanda", "name": "The tanda paid out", "plain": "12 Varos right now.", "effects": [{"kind": "varos", "amount": 12}]},
+    {"id": "vecinos", "name": "Organized neighbors", "plain": "4 more patience for your flat.", "effects": [{"kind": "lives", "amount": 4}]},
+    {"id": "propinas", "name": "Tips", "plain": "1 more Varo for every gentrifier you send home.", "effects": [{"kind": "bounty", "amount": 1}]},
+    {"id": "llamar_marcha", "name": "Call a march", "plain": "Next wave: March on Reforma.", "effects": [{"kind": "event", "event": "marcha"}]},
+    {"id": "llamar_contingencia", "name": "Smog alert", "plain": "Next wave: Environmental contingency.", "effects": [{"kind": "event", "event": "contingencia"}]},
+    {"id": "llamar_aguas_locas", "name": "Aguas locas for everyone", "plain": "Next wave: Aguas locas.", "effects": [{"kind": "event", "event": "aguas_locas"}]}
+  ]
+}

@@ -1,0 +1,213 @@
+extends RefCounted
+## One wave of Hora Pico. Whole numbers and a fixed 100 ms tick, so the same street,
+## defenders, wave and effects always end the same way on any machine.
+##
+## Positions are thousandths of a tile. Gentrifiers walk the street's path from its
+## first point to the flat at its last; defenders stand on build slots beside it.
+
+const TICK_MS := 100
+const TILE := 1000
+const MAX_TICKS := 3000
+const MIN_DAMAGE := 5
+const SPAWN_GAP := 8 # ticks between arrivals
+const SPLASH_RADIUS := 1000
+const BARISTA_REACH := 1500
+const SLOW_TICKS := 15
+const HURRY := 1500 # a gentrifier this fast takes double damage from a Bicitaxista
+
+var points: Array[Vector2i] = []
+var lengths: Array[int] = []
+var length := 0
+var towers: Array[Dictionary] = []
+var enemies: Array[Dictionary] = []
+var queue: Array = []
+var tick := 0
+var hold_ticks := 0
+var leaked := 0 # patience lost
+var earned := 0
+var evicted := 0
+var done := false
+var events: Array[Dictionary] = [] # what happened during the last tick, for the view
+var slow_percent := 60
+var buff_percent := 25
+var bounty := 0
+var move_percent := 100
+var health_percent := 100
+var extra_armor := 0
+
+## path: [[col,row]...]; towers: [{"slot", "col", "row", "id", "star"}];
+## spawns: [{"id", "health", "move", "armor", "reward", "lives", "boss"?, "sprite"}];
+## effects: the wave's event effects plus every card taken so far.
+func _init(path: Array, placed: Array, spawns: Array, effects: Array) -> void:
+	for point in path:
+		points.append(Vector2i(int(point[0]) * TILE + TILE / 2, int(point[1]) * TILE + TILE / 2))
+	for i in range(1, points.size()):
+		var step: int = absi(points[i].x - points[i - 1].x) + absi(points[i].y - points[i - 1].y)
+		lengths.append(step)
+		length += step
+	for effect in effects:
+		match str(effect.kind):
+			"scale":
+				if effect.stat == "move":
+					move_percent = move_percent * int(effect.percent) / 100
+				elif effect.stat == "health":
+					health_percent = health_percent * int(effect.percent) / 100
+			"armor":
+				extra_armor += int(effect.amount)
+			"opening_hold":
+				hold_ticks = int(effect.ms) / TICK_MS
+			"slow":
+				slow_percent = maxi(20, slow_percent - int(effect.percent))
+			"buff":
+				buff_percent += int(effect.percent)
+			"bounty":
+				bounty += int(effect.amount)
+	for spot in placed:
+		towers.append(_post(spot, effects))
+	towers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.slot < b.slot)
+	for tower in towers:
+		if tower.id == "barista":
+			for other in towers:
+				if other != tower and _near(other.at, tower.at, BARISTA_REACH):
+					other.boost += buff_percent
+	for i in spawns.size():
+		queue.append(spawns[i].duplicate())
+		queue[-1].at = hold_ticks + i * SPAWN_GAP
+
+static func matches(target: String, id: String) -> bool:
+	var who := Canon.archetype(id)
+	if target == "all":
+		return true
+	if target.begins_with("id:"):
+		return target.trim_prefix("id:") == id
+	if target.begins_with("class:"):
+		return target.trim_prefix("class:") == who["class"]
+	if target == "melee":
+		return int(who.stats.range) <= 1
+	if target == "ranged":
+		return int(who.stats.range) >= 3
+	return false
+
+func _post(spot: Dictionary, effects: Array) -> Dictionary:
+	var who := Canon.archetype(spot.id)
+	var damage := int(who.stats.damage) * int(Canon.data().star_percent[int(spot.star) - 1]) / 100
+	var speed := 100
+	var reach := int(who.stats.range)
+	for effect in effects:
+		if not effect.has("target") or not matches(str(effect.target), spot.id):
+			continue
+		if effect.kind == "scale" and effect.stat == "damage":
+			damage = damage * int(effect.percent) / 100
+		elif effect.kind == "scale" and effect.stat == "attack_speed":
+			speed = speed * int(effect.percent) / 100
+		elif effect.kind == "add" and effect.stat == "range":
+			reach += int(effect.amount)
+	return {"slot": int(spot.slot), "id": str(spot.id), "star": int(spot.star),
+		"at": Vector2i(int(spot.col) * TILE + TILE / 2, int(spot.row) * TILE + TILE / 2),
+		"damage": damage, "speed": speed, "boost": 0, "reach": maxi(1, reach) * TILE + TILE / 2,
+		"cool": 0, "attack_ms": int(who.stats.attack_ms), "verb": _verb(spot.id)}
+
+static func _verb(id: String) -> String:
+	return {"taquero": "splash", "asambleista": "slow", "bicitaxista": "intercept", "godin": "ranged", "barista": "buff"}.get(id, "ranged")
+
+static func _near(a: Vector2i, b: Vector2i, reach: int) -> bool:
+	var d := a - b
+	return d.x * d.x + d.y * d.y <= reach * reach
+
+## Where along the street a gentrifier `d` thousandths of a tile in stands.
+func position(d: int) -> Vector2i:
+	var left := clampi(d, 0, length)
+	for i in lengths.size():
+		if left <= lengths[i]:
+			var from := points[i]
+			var to := points[i + 1]
+			return from + Vector2i(signi(to.x - from.x), signi(to.y - from.y)) * left
+		left -= lengths[i]
+	return points[-1]
+
+func run() -> void:
+	while not done:
+		step()
+
+func step() -> void:
+	events.clear()
+	if done:
+		return
+	tick += 1
+	_arrive()
+	_walk()
+	_defend()
+	if queue.is_empty() and enemies.all(func(e: Dictionary) -> bool: return not e.alive):
+		done = true
+	elif tick >= MAX_TICKS:
+		# Nobody stands in a queue forever: whoever is left walks in.
+		for e in enemies:
+			if e.alive:
+				_leak(e)
+		leaked += queue.reduce(func(sum: int, e: Dictionary) -> int: return sum + int(e.lives), 0)
+		queue.clear()
+		done = true
+
+func _arrive() -> void:
+	while not queue.is_empty() and int(queue[0].at) <= tick:
+		var e: Dictionary = queue.pop_front()
+		var health := int(e.health) * health_percent / 100
+		enemies.append({"uid": enemies.size(), "id": str(e.id), "sprite": str(e.get("sprite", "")), "boss": bool(e.get("boss", false)),
+			"d": 0, "health": health, "max": health, "move": int(e.move) * move_percent / 100, "armor": int(e.armor) + extra_armor,
+			"reward": int(e.reward), "lives": int(e.lives), "slow": 0, "alive": true})
+
+func _walk() -> void:
+	for e in enemies:
+		if not e.alive:
+			continue
+		var pace: int = int(e.move) * (slow_percent if int(e.slow) > 0 else 100) / 100
+		e.d = int(e.d) + pace * TICK_MS / 1000
+		e.slow = maxi(0, int(e.slow) - 1)
+		if int(e.d) >= length:
+			_leak(e)
+
+func _leak(e: Dictionary) -> void:
+	e.alive = false
+	leaked += int(e.lives)
+	events.append({"kind": "leak", "uid": e.uid})
+
+func _defend() -> void:
+	for tower in towers:
+		if tower.cool > 0:
+			tower.cool -= 1
+			continue
+		var target := _first_in_reach(tower)
+		if target.is_empty():
+			continue
+		tower.cool = maxi(1, int(tower.attack_ms) * 10000 / (TICK_MS * int(tower.speed) * (100 + int(tower.boost))))
+		events.append({"kind": "shot", "slot": tower.slot, "uid": target.uid, "verb": tower.verb})
+		var hit: int = tower.damage
+		if tower.verb == "intercept" and int(target.move) >= HURRY:
+			hit *= 2
+		_hurt(target, hit)
+		if tower.verb == "splash":
+			for other in enemies:
+				if other.alive and other != target and _near(position(other.d), position(target.d), SPLASH_RADIUS):
+					_hurt(other, hit * 40 / 100)
+		elif tower.verb == "slow":
+			for other in enemies:
+				if other.alive and _near(position(other.d), tower.at, tower.reach):
+					other.slow = SLOW_TICKS
+
+## The gentrifier closest to the flat that this defender can reach.
+func _first_in_reach(tower: Dictionary) -> Dictionary:
+	var best: Dictionary = {}
+	for e in enemies:
+		if e.alive and _near(position(e.d), tower.at, tower.reach) and (best.is_empty() or int(e.d) > int(best.d)):
+			best = e
+	return best
+
+func _hurt(e: Dictionary, amount: int) -> void:
+	var taken := maxi(MIN_DAMAGE, amount - int(e.armor))
+	e.health = int(e.health) - taken
+	events.append({"kind": "hurt", "uid": e.uid, "amount": taken})
+	if int(e.health) <= 0 and e.alive:
+		e.alive = false
+		evicted += 1
+		earned += int(e.reward) + bounty
+		events.append({"kind": "evicted", "uid": e.uid})

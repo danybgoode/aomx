@@ -1,6 +1,6 @@
 ---
-status: scaffolded
-phase: Shaping
+status: in-progress
+phase: Building
 slug: hora-pico-td
 title: "Hora Pico: defend your flat (roguelite tower defense)"
 area: 04-pocket-la-roma
@@ -29,6 +29,12 @@ Streets and traffic make natural tower-defense paths. Gentrification arrives in 
 ## Notes
 
 Needs #26 and #27. Map paths come from the existing CDMX geography data. Branch: `feat/hora-pico-td` (add `-sN` per sprint if useful). The builder may re-cut later sprints once an earlier one ships; record the re-cut here.
+
+**Re-cut (2026-12-04):** `content/geography` holds names and authored-map references only, with no street geometry, so the three streets are authored, stylized blocks in `game/content/hora_pico.v1.json`. Each one points to a listed colonia (Roma Norte, Doctores, Narvarte). Sprint 1 also chose these defaults:
+
+- You build between waves, and each wave then plays out. That keeps it one-thumb and makes every run replayable and checkable, like Pleito.
+- City events come from the canon's `hora_pico` effects. Events that change nothing on the street (healing, free rerolls) don't come up.
+- Balance: the plain mixing bot holds Roma Norte about 75% of the time and the other two about 65%. A bot that only hires the cheapest neighbor never wins. `hora_pico_test.gd` keeps every street between 35% and 90%.
 
 ## Done means
 
