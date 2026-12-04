@@ -68,3 +68,26 @@ It is affectionate with a bite: ironic, warm, specific, and never cruel to the p
 | Win condition | Controlar Cibeles / el centro | Hold Cibeles / the center |
 
 The glossary is the single term base for the landing and the game. Changes here must land in both locale files.
+
+## The cast and the satire rule (canon)
+
+`game/content/canon.v1.json` holds everyone and everything the modes share: 12 archetypes, 9 traits, 14 city events, 4 ages, 26 rivals and 2 bosses. Every entry carries a **joke** and a **plain** line. The plain line states the rule with its number, and a test fails if it is missing, so nobody has to get the joke to play.
+
+**Satire targets roles and situations, never origins.** An archetype is something anyone can be on a Tuesday: new in town, on a delivery app, in a meeting. Factions are play styles that borrow a region's name with affection; none of their copy describes people from there. When a line only works by laughing at an accent, a body, a job someone needs or where someone was born, cut it.
+
+| Archetype | es-MX | English | What the joke is about |
+|---|---|---|---|
+| foraneo | Foráneo | Foráneo | Rent listings and distances |
+| bicitaxista | Bicitaxista | Bicitaxista | Knowing the city better than the app |
+| ciclista | Ciclista de Reforma | Ciclista de Reforma | Bike-lane evangelism |
+| repartidor | Repartidor | Repartidor | The apps, never the person riding |
+| godin | Godín de Excel | Godín de Excel | Meetings, versions, the hard stop at six |
+| asambleista | Asambleísta de CU | Asambleísta de CU | Quorum |
+| barista | Barista | Barista | Coffee with a biography, wages without one |
+| taquero | Taquero | Taquero | Public service at 3 a. m. |
+| contadora | Contadora | Contadora | Receipts |
+| mirrey | Mirrey | Mirrey | Money as a personality |
+| influencer | Influencer | Influencer | The ring light |
+| broker | Broker | Broker | Renders of other people's kitchens |
+
+Barks are text first (D10): two lines each for select, order, ability and defeat, one breath long. **Owner read-through pending** (D3): the copy ships in builds for review, and the owner's pass on this roster and its barks is still the gate to call the canon approved.

@@ -52,6 +52,1010 @@ msgstr "La batalla por La Roma"
 msgid "Foothold in Narvarte"
 msgstr "Pie en Narvarte"
 
+#: content/canon.v1.json (ability)
+msgid "Al pastor, all around!"
+msgstr "¡Pastor para todos!"
+
+#: content/canon.v1.json (ability)
+msgid "And the deposit stays."
+msgstr "Y el depósito se queda."
+
+#: content/canon.v1.json (ability)
+msgid "Bottle service!"
+msgstr "¡Botella!"
+
+#: content/canon.v1.json (ability)
+msgid "Careful, that salsa bites."
+msgstr "Aguas, esa salsa sí pica."
+
+#: content/canon.v1.json (ability)
+msgid "Coming through the back!"
+msgstr "¡Ahí les voy por atrás!"
+
+#: content/canon.v1.json (ability)
+msgid "Delivery for whoever's limping!"
+msgstr "¡Pedido para el que va cojeando!"
+
+#: content/canon.v1.json (ability)
+msgid "Double-parked? It's fine."
+msgstr "¿Doble fila? Equis."
+
+#: content/canon.v1.json (ability)
+msgid "I've carried a water jug up six floors."
+msgstr "Yo he subido garrafones seis pisos."
+
+#: content/canon.v1.json (ability)
+msgid "Let me share my screen."
+msgstr "Les comparto pantalla."
+
+#: content/canon.v1.json (ability)
+msgid "Make way for progress!"
+msgstr "¡Abran paso al progreso!"
+
+#: content/canon.v1.json (ability)
+msgid "Nobody moves until we vote!"
+msgstr "¡Nadie se mueve hasta que se vote!"
+
+#: content/canon.v1.json (ability)
+msgid "Notes of cacao and recovery."
+msgstr "Notas de cacao y recuperación."
+
+#: content/canon.v1.json (ability)
+msgid "On your left!"
+msgstr "¡Por la izquierda!"
+
+#: content/canon.v1.json (ability)
+msgid "Payday, everyone."
+msgstr "Cayó la quincena."
+
+#: content/canon.v1.json (ability)
+msgid "Picture a rooftop here."
+msgstr "Imagínate aquí un rooftop."
+
+#: content/canon.v1.json (ability)
+msgid "Pre-sale starts now!"
+msgstr "¡Arranca la preventa!"
+
+#: content/canon.v1.json (ability)
+msgid "Rent's due!"
+msgstr "¡Ya es día de pago!"
+
+#: content/canon.v1.json (ability)
+msgid "Say hi to the stream!"
+msgstr "¡Saluden al live!"
+
+#: content/canon.v1.json (ability)
+msgid "See attached."
+msgstr "Va adjunto."
+
+#: content/canon.v1.json (ability)
+msgid "Sign here."
+msgstr "Firme aquí."
+
+#: content/canon.v1.json (ability)
+msgid "Street's closed!"
+msgstr "¡Calle cerrada!"
+
+#: content/canon.v1.json (ability)
+msgid "That's a bike lane, not a parking spot!"
+msgstr "¡Es ciclovía, no estacionamiento!"
+
+#: content/canon.v1.json (ability)
+msgid "This block is so authentic."
+msgstr "Esta cuadra es súper auténtica."
+
+#: content/canon.v1.json (ability)
+msgid "This is deductible."
+msgstr "Esto es deducible."
+
+#: content/canon.v1.json (ability)
+msgid "This is nothing. I've seen deposits."
+msgstr "Esto no es nada. Yo ya vi depósitos."
+
+#: content/canon.v1.json (ability)
+msgid "This one's on the house."
+msgstr "Este va por la casa."
+
+#: content/canon.v1.json (ability)
+msgid "This wall was not load-bearing."
+msgstr "Ese muro no era de carga."
+
+#: content/canon.v1.json (ability)
+msgid "Traffic is for cars."
+msgstr "El tráfico es para los coches."
+
+#: content/canon.v1.json (defeat)
+msgid "A double-parked van. Of course."
+msgstr "Una camioneta en doble fila. Obvio."
+
+#: content/canon.v1.json (defeat)
+msgid "At least I have a roommate."
+msgstr "Cuando menos tengo roomie."
+
+#: content/canon.v1.json (defeat)
+msgid "Close the grinder for me."
+msgstr "Apágame el molino."
+
+#: content/canon.v1.json (defeat)
+msgid "Flat tire. Every time."
+msgstr "Se ponchó. Siempre."
+
+#: content/canon.v1.json (defeat)
+msgid "Home office request denied."
+msgstr "Me negaron el home office."
+
+#: content/canon.v1.json (defeat)
+msgid "I had vacation days left."
+msgstr "Me quedaban vacaciones."
+
+#: content/canon.v1.json (defeat)
+msgid "I lost signal."
+msgstr "Se me fue la señal."
+
+#: content/canon.v1.json (defeat)
+msgid "I'll be back with investors."
+msgstr "Voy a volver con inversionistas."
+
+#: content/canon.v1.json (defeat)
+msgid "I'll make an apology video."
+msgstr "Voy a subir un video de disculpa."
+
+#: content/canon.v1.json (defeat)
+msgid "I'll sell the building."
+msgstr "Voy a vender el edificio."
+
+#: content/canon.v1.json (defeat)
+msgid "I'll still charge you the ride."
+msgstr "De todos modos le cobro la dejada."
+
+#: content/canon.v1.json (defeat)
+msgid "I'm calling my lawyer."
+msgstr "Le voy a hablar a mi abogado."
+
+#: content/canon.v1.json (defeat)
+msgid "It was single origin…"
+msgstr "Era de un solo origen…"
+
+#: content/canon.v1.json (defeat)
+msgid "Keep the receipts five years."
+msgstr "Guarden los recibos cinco años."
+
+#: content/canon.v1.json (defeat)
+msgid "No tip, either."
+msgstr "Y ni propina."
+
+#: content/canon.v1.json (defeat)
+msgid "Note my dissent."
+msgstr "Que conste mi inconformidad."
+
+#: content/canon.v1.json (defeat)
+msgid "Save the bike."
+msgstr "Salven la bici."
+
+#: content/canon.v1.json (defeat)
+msgid "Tell my mom I'm eating well."
+msgstr "Díganle a mi mamá que sí estoy comiendo."
+
+#: content/canon.v1.json (defeat)
+msgid "The assembly continues without me."
+msgstr "La asamblea sigue sin mí."
+
+#: content/canon.v1.json (defeat)
+msgid "The card was declined."
+msgstr "Me rebotó la tarjeta."
+
+#: content/canon.v1.json (defeat)
+msgid "The market is correcting."
+msgstr "El mercado está corrigiendo."
+
+#: content/canon.v1.json (defeat)
+msgid "The numbers didn't add up."
+msgstr "No me cuadró."
+
+#: content/canon.v1.json (defeat)
+msgid "They canceled the order."
+msgstr "Me cancelaron el pedido."
+
+#: content/canon.v1.json (defeat)
+msgid "Turn off the spit."
+msgstr "Apaguen el trompo."
+
+#: content/canon.v1.json (defeat)
+msgid "You still owe me two."
+msgstr "Me quedaron a deber dos."
+
+#: content/canon.v1.json (defeat)
+msgid "You'll regret not buying."
+msgstr "Te vas a arrepentir de no comprar."
+
+#: content/canon.v1.json (joke)
+msgid "\"It's the market,\" says the only person setting the price."
+msgstr "«Es el mercado», dice la única persona que pone el precio."
+
+#: content/canon.v1.json (joke)
+msgid "\"The leak is part of the charm.\""
+msgstr "«La gotera es parte del encanto»."
+
+#: content/canon.v1.json (joke)
+msgid "\"We're going to honor the neighborhood's essence.\" The essence is now a lobby."
+msgstr "«Vamos a respetar la esencia del barrio». La esencia ahora es un lobby."
+
+#: content/canon.v1.json (joke)
+msgid "Already has a mixed-use render of your kitchen."
+msgstr "Ya tiene un render de usos mixtos de tu cocina."
+
+#: content/canon.v1.json (joke)
+msgid "Asked for valet parking. For his tank."
+msgstr "Pidió valet. Para su tanque."
+
+#: content/canon.v1.json (joke)
+msgid "Estimated completion: yes."
+msgstr "Fecha de entrega: sí."
+
+#: content/canon.v1.json (joke)
+msgid "Everyone outside. Nobody brought keys."
+msgstr "Todos afuera. Nadie trae llaves."
+
+#: content/canon.v1.json (joke)
+msgid "Everything's on sale and nothing has a price tag."
+msgstr "Todo está en oferta y nada tiene precio."
+
+#: content/canon.v1.json (joke)
+msgid "Extraction method: patience."
+msgstr "Método de extracción: paciencia."
+
+#: content/canon.v1.json (joke)
+msgid "final_v7_FINAL_ok.pptx is a weapon. Ask anyone."
+msgstr "final_v7_FINAL_ok.pptx es un arma. Pregúntale a quien quieras."
+
+#: content/canon.v1.json (joke)
+msgid "Four apps, one motorcycle, zero benefits."
+msgstr "Cuatro apps, una moto, cero prestaciones."
+
+#: content/canon.v1.json (joke)
+msgid "Four roommates, one set of keys."
+msgstr "Cuatro roomies, un juego de llaves."
+
+#: content/canon.v1.json (joke)
+msgid "Half the city is in Acapulco. The other half can finally park."
+msgstr "Media ciudad está en Acapulco. La otra media por fin encontró lugar."
+
+#: content/canon.v1.json (joke)
+msgid "Insurgentes is a parking lot with ambition."
+msgstr "Insurgentes es un estacionamiento con aspiraciones."
+
+#: content/canon.v1.json (joke)
+msgid "It arrived. It's already gone."
+msgstr "Cayó. Ya se fue."
+
+#: content/canon.v1.json (joke)
+msgid "Knows a street that doesn't exist on any app."
+msgstr "Conoce una calle que no sale en ninguna app."
+
+#: content/canon.v1.json (joke)
+msgid "Knows what you spent on brunch. Has a folder."
+msgstr "Sabe cuánto gastaste en brunch. Tiene una carpeta."
+
+#: content/canon.v1.json (joke)
+msgid "Moved here with one suitcase and a phone full of listings that were already taken."
+msgstr "Llegó con una maleta y veinte departamentos guardados que ya estaban rentados."
+
+#: content/canon.v1.json (joke)
+msgid "Nobody carries it alone. That's the whole system."
+msgstr "Nadie carga solo. Ese es todo el sistema."
+
+#: content/canon.v1.json (joke)
+msgid "Nobody knows what's in the bucket. Everyone knows how it ends."
+msgstr "Nadie sabe qué trae la cubeta. Todos saben cómo termina."
+
+#: content/canon.v1.json (joke)
+msgid "Nobody survives a shared fridge and comes out weak."
+msgstr "Nadie sobrevive a un refri compartido y sale débil."
+
+#: content/canon.v1.json (joke)
+msgid "Open when you leave the party. That's a public service."
+msgstr "Abre cuando sales de la fiesta. Eso es servicio público."
+
+#: content/canon.v1.json (joke)
+msgid "Punctual. Unlike everyone it soaks."
+msgstr "Puntual. No como la gente que moja."
+
+#: content/canon.v1.json (joke)
+msgid "Rooftop room, shared bathroom, infinite plans."
+msgstr "Cuarto de azotea, baño compartido, planes infinitos."
+
+#: content/canon.v1.json (joke)
+msgid "Someone is showering with a bucket and dignity."
+msgstr "Alguien se está bañando a jicarazos y con dignidad."
+
+#: content/canon.v1.json (joke)
+msgid "The assembly began in March. There is still no quorum."
+msgstr "La asamblea empezó en marzo. Todavía no hay quórum."
+
+#: content/canon.v1.json (joke)
+msgid "The beans have a biography. The barista has three jobs."
+msgstr "El grano tiene biografía. Quien lo sirve tiene tres trabajos."
+
+#: content/canon.v1.json (joke)
+msgid "The grill was lit before the plan existed."
+msgstr "El asador se prendió antes de tener plan."
+
+#: content/canon.v1.json (joke)
+msgid "The march was announced. You just didn't read the group chat."
+msgstr "La marcha se avisó. Nomás no leíste el grupo."
+
+#: content/canon.v1.json (joke)
+msgid "The ring light has its own room. The room is yours."
+msgstr "El aro de luz tiene su propio cuarto. Es el tuyo."
+
+#: content/canon.v1.json (joke)
+msgid "The speakers arrived before the furniture."
+msgstr "Las bocinas llegaron antes que los muebles."
+
+#: content/canon.v1.json (joke)
+msgid "The whole block screams at the same second. Except the streaming one."
+msgstr "Toda la cuadra grita al mismo segundo. Menos quien lo ve por streaming."
+
+#: content/canon.v1.json (joke)
+msgid "The whole building discovers it has neighbors."
+msgstr "Todo el edificio descubre que tiene vecinos."
+
+#: content/canon.v1.json (joke)
+msgid "They split the bill. With your card."
+msgstr "Dividieron la cuenta. Con tu tarjeta."
+
+#: content/canon.v1.json (joke)
+msgid "This could have been an email."
+msgstr "Esto pudo ser un correo."
+
+#: content/canon.v1.json (joke)
+msgid "Today the avenue belongs to the people on foot."
+msgstr "Hoy la avenida es de quien va a pie."
+
+#: content/canon.v1.json (joke)
+msgid "Walls in blue and white. They match the plates."
+msgstr "Murallas en azul y blanco. Combinan con los platos."
+
+#: content/canon.v1.json (joke)
+msgid "Will tell you about the bike lane. You didn't ask."
+msgstr "Te va a platicar de la ciclovía. No preguntaste."
+
+#: content/canon.v1.json (joke)
+msgid "You complained about the new café. You were sitting in it."
+msgstr "Te quejaste de la cafetería nueva. Desde adentro."
+
+#: content/canon.v1.json (joke)
+msgid "You have a badge now. It opens a turnstile."
+msgstr "Ya tienes gafete. Abre un torniquete."
+
+#: content/canon.v1.json (joke)
+msgid "Your car stays home today. The smoke doesn't."
+msgstr "Hoy no circulas. El humo sí."
+
+#: content/canon.v1.json (name)
+msgid "Activistas"
+msgstr "Activistas"
+
+#: content/canon.v1.json (name)
+msgid "Aguas locas"
+msgstr "Aguas locas"
+
+#: content/canon.v1.json (name)
+msgid "Asambleísta de CU"
+msgstr "Asambleísta de CU"
+
+#: content/canon.v1.json (name)
+msgid "Barista"
+msgstr "Barista"
+
+#: content/canon.v1.json (name)
+msgid "Bicitaxista"
+msgstr "Bicitaxista"
+
+#: content/canon.v1.json (name)
+msgid "Broker"
+msgstr "Broker"
+
+#: content/canon.v1.json (name)
+msgid "Ciclista de Reforma"
+msgstr "Ciclista de Reforma"
+
+#: content/canon.v1.json (name)
+msgid "Contadora"
+msgstr "Contadora"
+
+#: content/canon.v1.json (name)
+msgid "Cousins from out of town"
+msgstr "Los primos que vienen de visita"
+
+#: content/canon.v1.json (name)
+msgid "Coworking with free beer"
+msgstr "Coworking con cerveza gratis"
+
+#: content/canon.v1.json (name)
+msgid "Doña Lupe and nephews"
+msgstr "Doña Lupe y sobrinos"
+
+#: content/canon.v1.json (name)
+msgid "Earthquake drill"
+msgstr "Simulacro"
+
+#: content/canon.v1.json (name)
+msgid "Eternal roadworks"
+msgstr "Obra eterna"
+
+#: content/canon.v1.json (name)
+msgid "Five o'clock rain"
+msgstr "Lluvia de las 5"
+
+#: content/canon.v1.json (name)
+msgid "Foráneo"
+msgstr "Foráneo"
+
+#: content/canon.v1.json (name)
+msgid "Foráneos"
+msgstr "Foráneos"
+
+#: content/canon.v1.json (name)
+msgid "Gentrification Age"
+msgstr "Edad de la Gentrificación"
+
+#: content/canon.v1.json (name)
+msgid "Godín Age"
+msgstr "Edad Godín"
+
+#: content/canon.v1.json (name)
+msgid "Godín de Excel"
+msgstr "Godín de Excel"
+
+#: content/canon.v1.json (name)
+msgid "Godínez"
+msgstr "Godínez"
+
+#: content/canon.v1.json (name)
+msgid "Godínez of Reforma 222"
+msgstr "Godínez de Reforma 222"
+
+#: content/canon.v1.json (name)
+msgid "Hipsters"
+msgstr "Hipsters"
+
+#: content/canon.v1.json (name)
+msgid "Influencer"
+msgstr "Influencer"
+
+#: content/canon.v1.json (name)
+msgid "Línea 1 at 8 a. m."
+msgstr "Línea 1 a las 8 a. m."
+
+#: content/canon.v1.json (name)
+msgid "Long weekend"
+msgstr "Puente"
+
+#: content/canon.v1.json (name)
+msgid "March on Reforma"
+msgstr "Marcha en Reforma"
+
+#: content/canon.v1.json (name)
+msgid "Market day"
+msgstr "Día de tianguis"
+
+#: content/canon.v1.json (name)
+msgid "Match day"
+msgstr "Día de partido"
+
+#: content/canon.v1.json (name)
+msgid "Mezcal tasting, table two"
+msgstr "Cata de mezcal, mesa dos"
+
+#: content/canon.v1.json (name)
+msgid "Mirrey"
+msgstr "Mirrey"
+
+#: content/canon.v1.json (name)
+msgid "Mirreyes"
+msgstr "Mirreyes"
+
+#: content/canon.v1.json (name)
+msgid "Night shift at the pharmacy"
+msgstr "Turno nocturno de la farmacia"
+
+#: content/canon.v1.json (name)
+msgid "No water"
+msgstr "Se fue el agua"
+
+#: content/canon.v1.json (name)
+msgid "Out-of-Towner Age"
+msgstr "Edad Foránea"
+
+#: content/canon.v1.json (name)
+msgid "Parking attendants' union"
+msgstr "Sindicato del viene-viene"
+
+#: content/canon.v1.json (name)
+msgid "Payday"
+msgstr "Quincena"
+
+#: content/canon.v1.json (name)
+msgid "Power's out"
+msgstr "Se fue la luz"
+
+#: content/canon.v1.json (name)
+msgid "Remote workers on mute"
+msgstr "Home office en mute"
+
+#: content/canon.v1.json (name)
+msgid "Repartidor"
+msgstr "Repartidor"
+
+#: content/canon.v1.json (name)
+msgid "Rush hour"
+msgstr "Hora pico"
+
+#: content/canon.v1.json (name)
+msgid "Smog alert"
+msgstr "Contingencia"
+
+#: content/canon.v1.json (name)
+msgid "Sunday bike ride"
+msgstr "Paseo dominical en bici"
+
+#: content/canon.v1.json (name)
+msgid "Tamales at the corner"
+msgstr "Los tamales de la esquina"
+
+#: content/canon.v1.json (name)
+msgid "Taquero"
+msgstr "Taquero"
+
+#: content/canon.v1.json (name)
+msgid "The Assembly brigade"
+msgstr "Brigada de la Asamblea"
+
+#: content/canon.v1.json (name)
+msgid "The band in the garage"
+msgstr "La banda de la cochera"
+
+#: content/canon.v1.json (name)
+msgid "The building WhatsApp"
+msgstr "El WhatsApp del edificio"
+
+#: content/canon.v1.json (name)
+msgid "The CCH crew"
+msgstr "La banda del CCH"
+
+#: content/canon.v1.json (name)
+msgid "The Developer"
+msgstr "El Desarrollador"
+
+#: content/canon.v1.json (name)
+msgid "The Doctores five-a-side"
+msgstr "Fut cinco de la Doctores"
+
+#: content/canon.v1.json (name)
+msgid "The dog park committee"
+msgstr "Comité del parque canino"
+
+#: content/canon.v1.json (name)
+msgid "The flea market regulars"
+msgstr "Los de siempre del tianguis"
+
+#: content/canon.v1.json (name)
+msgid "The gym at 6 a. m."
+msgstr "El gimnasio de las 6 a. m."
+
+#: content/canon.v1.json (name)
+msgid "The Juárez hipsters"
+msgstr "Hipsters de la Juárez"
+
+#: content/canon.v1.json (name)
+msgid "The Landlord"
+msgstr "El Casero"
+
+#: content/canon.v1.json (name)
+msgid "The laundromat at midnight"
+msgstr "La lavandería a medianoche"
+
+#: content/canon.v1.json (name)
+msgid "The rent went up"
+msgstr "Subió la renta"
+
+#: content/canon.v1.json (name)
+msgid "The roommates across the hall"
+msgstr "Los roomies de enfrente"
+
+#: content/canon.v1.json (name)
+msgid "The salsa class upstairs"
+msgstr "La clase de salsa de arriba"
+
+#: content/canon.v1.json (name)
+msgid "The vinyl collectors"
+msgstr "Coleccionistas de vinil"
+
+#: content/canon.v1.json (name)
+msgid "Thesis students, year nine"
+msgstr "Tesistas de noveno año"
+
+#: content/canon.v1.json (name)
+msgid "Third-floor tenants' group"
+msgstr "Los del tercer piso"
+
+#: content/canon.v1.json (name)
+msgid "University Age"
+msgstr "Edad Universitaria"
+
+#: content/canon.v1.json (order)
+msgid "Adding it to the backlog."
+msgstr "Lo subo al backlog."
+
+#: content/canon.v1.json (order)
+msgid "Bro. Sure."
+msgstr "Papá. Va."
+
+#: content/canon.v1.json (order)
+msgid "Can we align first?"
+msgstr "¿Lo alineamos primero?"
+
+#: content/canon.v1.json (order)
+msgid "Coming right up."
+msgstr "Salen."
+
+#: content/canon.v1.json (order)
+msgid "Dialing it in."
+msgstr "Lo estoy calibrando."
+
+#: content/canon.v1.json (order)
+msgid "Faster than your car."
+msgstr "Más rápido que tu coche."
+
+#: content/canon.v1.json (order)
+msgid "Filed."
+msgstr "Presentado."
+
+#: content/canon.v1.json (order)
+msgid "Four minutes. It's a pour-over."
+msgstr "Cuatro minutos. Es método."
+
+#: content/canon.v1.json (order)
+msgid "I can walk it. I think."
+msgstr "Me voy caminando. Creo."
+
+#: content/canon.v1.json (order)
+msgid "I know a shortcut."
+msgstr "Me sé un atajo."
+
+#: content/canon.v1.json (order)
+msgid "I'll need a receipt."
+msgstr "Voy a necesitar comprobante."
+
+#: content/canon.v1.json (order)
+msgid "I'll schedule a viewing."
+msgstr "Agendo la visita."
+
+#: content/canon.v1.json (order)
+msgid "It's basically Condesa."
+msgstr "Es prácticamente la Condesa."
+
+#: content/canon.v1.json (order)
+msgid "Link in bio."
+msgstr "Link en la bio."
+
+#: content/canon.v1.json (order)
+msgid "My driver's on it."
+msgstr "Ya va mi chofer."
+
+#: content/canon.v1.json (order)
+msgid "On it. Which way is north?"
+msgstr "Va. ¿Para dónde es el norte?"
+
+#: content/canon.v1.json (order)
+msgid "One more take."
+msgstr "Otra toma."
+
+#: content/canon.v1.json (order)
+msgid "Please rate the service."
+msgstr "Me califica, por favor."
+
+#: content/canon.v1.json (order)
+msgid "Put it to a vote."
+msgstr "Que se vote."
+
+#: content/canon.v1.json (order)
+msgid "Ringing the bell first."
+msgstr "Primero toco el timbre."
+
+#: content/canon.v1.json (order)
+msgid "The contract says otherwise."
+msgstr "El contrato dice otra cosa."
+
+#: content/canon.v1.json (order)
+msgid "The march leaves now."
+msgstr "La marcha sale ya."
+
+#: content/canon.v1.json (order)
+msgid "The permits are in process."
+msgstr "Los permisos están en trámite."
+
+#: content/canon.v1.json (order)
+msgid "Through the market, then."
+msgstr "Por el mercado, entonces."
+
+#: content/canon.v1.json (order)
+msgid "Two minutes, according to the app."
+msgstr "Dos minutos, según la app."
+
+#: content/canon.v1.json (order)
+msgid "With pineapple?"
+msgstr "¿Con piña?"
+
+#: content/canon.v1.json (plain)
+msgid "Activistas deal 50% more damage."
+msgstr "Los Activistas pegan 50% más."
+
+#: content/canon.v1.json (plain)
+msgid "Always goes for the enemy with the least health."
+msgstr "Siempre va por el rival con menos vida."
+
+#: content/canon.v1.json (plain)
+msgid "Attacks from a distance. Allies deal 20% more damage while they stand."
+msgstr "Ataca a distancia. Mientras siga en pie, la banda pega 20% más."
+
+#: content/canon.v1.json (plain)
+msgid "Attacks from a distance. Earns 1 extra Varo after every round."
+msgstr "Ataca a distancia. Da 1 Varo extra después de cada ronda."
+
+#: content/canon.v1.json (plain)
+msgid "Attacks from a distance. Every attack heals the most hurt ally."
+msgstr "Ataca a distancia. Cada ataque cura a quien esté más herido."
+
+#: content/canon.v1.json (plain)
+msgid "Attacks from a distance. Keep someone sturdy in front."
+msgstr "Ataca a distancia. Ponle a alguien que aguante enfrente."
+
+#: content/canon.v1.json (plain)
+msgid "Boss. Every 5 seconds he damages your whole crew."
+msgstr "Jefe. Cada 5 segundos daña a toda tu banda."
+
+#: content/canon.v1.json (plain)
+msgid "Each hit also damages enemies next to the target."
+msgstr "Cada golpe también daña a los rivales junto al objetivo."
+
+#: content/canon.v1.json (plain)
+msgid "Everyone attacks 25% faster."
+msgstr "Todos atacan 25% más rápido."
+
+#: content/canon.v1.json (plain)
+msgid "Everyone has 15% less health."
+msgstr "Todos tienen 15% menos vida."
+
+#: content/canon.v1.json (plain)
+msgid "Everyone moves 25% slower but takes less damage."
+msgstr "Todos se mueven 25% más lento, pero cada golpe daña menos."
+
+#: content/canon.v1.json (plain)
+msgid "Everyone moves 30% faster."
+msgstr "Todos se mueven 30% más rápido."
+
+#: content/canon.v1.json (plain)
+msgid "Everyone moves 40% slower, except Bicitaxistas."
+msgstr "Todos se mueven 40% más lento, menos los Bicitaxistas."
+
+#: content/canon.v1.json (plain)
+msgid "Fast raider. Starts the fight behind the enemy's back line."
+msgstr "Rápido. Empieza la pelea detrás de la última fila rival."
+
+#: content/canon.v1.json (plain)
+msgid "Final boss. Every 6 seconds he hits the biggest group of your crew."
+msgstr "Jefe final. Cada 6 segundos golpea al grupo más grande de tu banda."
+
+#: content/canon.v1.json (plain)
+msgid "Godínez deal half damage."
+msgstr "Los Godínez pegan la mitad."
+
+#: content/canon.v1.json (plain)
+msgid "Healing works at half strength."
+msgstr "Curar sirve la mitad."
+
+#: content/canon.v1.json (plain)
+msgid "Long range. Hits a wide area around the target."
+msgstr "Largo alcance. Daña un área grande alrededor del objetivo."
+
+#: content/canon.v1.json (plain)
+msgid "Melee fighter. Their first hit stuns the target for 1.5 seconds."
+msgstr "Cuerpo a cuerpo. Su primer golpe aturde 1.5 segundos."
+
+#: content/canon.v1.json (plain)
+msgid "Melee fighters deal 25% more damage."
+msgstr "Quienes pelean cuerpo a cuerpo pegan 25% más."
+
+#: content/canon.v1.json (plain)
+msgid "No rent yet. Only cheap people for hire."
+msgstr "Todavía no pagas renta. Solo contratas gente barata."
+
+#: content/canon.v1.json (plain)
+msgid "Nobody attacks for the first 2 seconds."
+msgstr "Nadie ataca los primeros 2 segundos."
+
+#: content/canon.v1.json (plain)
+msgid "Quick and cheap melee fighter."
+msgstr "Peleador cuerpo a cuerpo, rápido y barato."
+
+#: content/canon.v1.json (plain)
+msgid "Rent costs 1 extra Varo this round."
+msgstr "Esta ronda la renta cuesta 1 Varo más."
+
+#: content/canon.v1.json (plain)
+msgid "Rent is 1 Varo a round. People who cost 3 appear."
+msgstr "La renta es de 1 Varo por ronda. Llega gente de 3 Varos."
+
+#: content/canon.v1.json (plain)
+msgid "Rent is 2 Varos a round. Everyone is for hire."
+msgstr "La renta es de 2 Varos por ronda. Ya contratas a quien sea."
+
+#: content/canon.v1.json (plain)
+msgid "Rent is 3 Varos a round, and the boss arrives."
+msgstr "La renta es de 3 Varos por ronda y llega el jefe."
+
+#: content/canon.v1.json (plain)
+msgid "Sturdy front-line fighter. Takes less damage from every hit."
+msgstr "Aguanta al frente. Cada golpe le hace menos daño."
+
+#: content/canon.v1.json (plain)
+msgid "The first re-roll is free."
+msgstr "El primer cambio de puestos es gratis."
+
+#: content/canon.v1.json (plain)
+msgid "Units that attack from a distance reach one tile less."
+msgstr "Quienes atacan a distancia alcanzan una casilla menos."
+
+#: content/canon.v1.json (plain)
+msgid "Very tough front-line fighter."
+msgstr "Aguanta muchísimo al frente."
+
+#: content/canon.v1.json (plain)
+msgid "With 2 different ones, a random enemy is stunned for 1.5 seconds every 4 seconds."
+msgstr "Con 2 distintos, cada 4 segundos un rival al azar queda aturdido 1.5 segundos."
+
+#: content/canon.v1.json (plain)
+msgid "With 2 different ones, enemies are 30% slower for the first 6 seconds."
+msgstr "Con 2 distintos, los rivales van 30% más lentos los primeros 6 segundos."
+
+#: content/canon.v1.json (plain)
+msgid "With 2 different ones, every hit on the crew does less damage."
+msgstr "Con 2 distintos, cada golpe a la banda hace menos daño."
+
+#: content/canon.v1.json (plain)
+msgid "With 2 different ones, Foráneos have 35% more health."
+msgstr "Con 2 distintos, los Foráneos tienen 35% más vida."
+
+#: content/canon.v1.json (plain)
+msgid "With 2 different ones, Mirreyes deal 30% more damage and a win pays 3 extra Varos."
+msgstr "Con 2 distintos, los Mirreyes pegan 30% más y ganar da 3 Varos extra."
+
+#: content/canon.v1.json (plain)
+msgid "With 2 different ones, the whole crew attacks 30% faster."
+msgstr "Con 2 distintos, toda la banda ataca 30% más rápido."
+
+#: content/canon.v1.json (plain)
+msgid "With 2 different ones, the whole crew deals 20% more damage."
+msgstr "Con 2 distintos, toda la banda pega 20% más."
+
+#: content/canon.v1.json (plain)
+msgid "With 2 different ones, the whole crew recovers health every second."
+msgstr "Con 2 distintos, toda la banda recupera vida cada segundo."
+
+#: content/canon.v1.json (plain)
+msgid "With 2 different ones, when an ally falls the rest recover health."
+msgstr "Con 2 distintos, cuando cae alguien el resto recupera vida."
+
+#: content/canon.v1.json (plain)
+msgid "You get 3 Varos right away."
+msgstr "Recibes 3 Varos de inmediato."
+
+#: content/canon.v1.json (select)
+msgid "Annual return is due."
+msgstr "Ya toca la anual."
+
+#: content/canon.v1.json (select)
+msgid "Bike lane's that way."
+msgstr "La ciclovía es por allá."
+
+#: content/canon.v1.json (select)
+msgid "Cash or credit?"
+msgstr "¿De contado o a crédito?"
+
+#: content/canon.v1.json (select)
+msgid "Do you have the invoice?"
+msgstr "¿Tienes la factura?"
+
+#: content/canon.v1.json (select)
+msgid "Do you know who my dad is?"
+msgstr "¿Sabes quién es mi papá?"
+
+#: content/canon.v1.json (select)
+msgid "Helmet on."
+msgstr "Casco puesto."
+
+#: content/canon.v1.json (select)
+msgid "Hop on, it's all downhill."
+msgstr "Súbale, es pura bajada."
+
+#: content/canon.v1.json (select)
+msgid "How many, young friend?"
+msgstr "¿Cuántos van a ser?"
+
+#: content/canon.v1.json (select)
+msgid "I have a hard stop at six."
+msgstr "Tengo un compromiso a las seis."
+
+#: content/canon.v1.json (select)
+msgid "I'm downstairs."
+msgstr "Estoy abajo."
+
+#: content/canon.v1.json (select)
+msgid "I'm five minutes away."
+msgstr "Estoy a cinco minutos."
+
+#: content/canon.v1.json (select)
+msgid "I'm just here to check the meter."
+msgstr "Nomás vengo a ver el medidor."
+
+#: content/canon.v1.json (select)
+msgid "Is there good light here?"
+msgstr "¿Aquí hay buena luz?"
+
+#: content/canon.v1.json (select)
+msgid "Is this being minuted?"
+msgstr "¿Esto queda en el acta?"
+
+#: content/canon.v1.json (select)
+msgid "Is this still Roma?"
+msgstr "¿Aquí sigue siendo la Roma?"
+
+#: content/canon.v1.json (select)
+msgid "Name for the cup?"
+msgstr "¿A nombre de quién?"
+
+#: content/canon.v1.json (select)
+msgid "Order for Roma?"
+msgstr "¿Pedido para la Roma?"
+
+#: content/canon.v1.json (select)
+msgid "Per my last email…"
+msgstr "Como te comentaba en mi correo…"
+
+#: content/canon.v1.json (select)
+msgid "Picture forty floors."
+msgstr "Imagínate cuarenta pisos."
+
+#: content/canon.v1.json (select)
+msgid "Point of order, comrade."
+msgstr "Moción de orden, compa."
+
+#: content/canon.v1.json (select)
+msgid "Put it on the card."
+msgstr "A la tarjeta."
+
+#: content/canon.v1.json (select)
+msgid "The area is about to explode. In value."
+msgstr "La zona está por explotar. En plusvalía."
+
+#: content/canon.v1.json (select)
+msgid "Wait, I'm live."
+msgstr "Espérate, estoy en vivo."
+
+#: content/canon.v1.json (select)
+msgid "We only do oat milk."
+msgstr "Solo manejamos leche de avena."
+
+#: content/canon.v1.json (select)
+msgid "Where to, boss?"
+msgstr "¿A dónde, jefe?"
+
+#: content/canon.v1.json (select)
+msgid "With everything?"
+msgstr "¿Con todo?"
+
 #: funnel_outbox.gd
 #, c-format
 msgid "%d event(s) need attention: %s. %s; local copy retained. %d later event(s) pending sync."
@@ -235,7 +1239,7 @@ msgstr "Ninguno"
 msgid "Not open yet"
 msgstr "Todavía no abre"
 
-#: i18n/game_text.gd skirmish_main.gd
+#: i18n/game_text.gd skirmish_main.gd content/canon.v1.json (name)
 msgid "Oaxaqueños"
 msgstr "Oaxaqueños"
 
@@ -247,7 +1251,7 @@ msgstr "Perforante"
 msgid "Planting"
 msgstr "Sembrando"
 
-#: i18n/game_text.gd skirmish_main.gd
+#: i18n/game_text.gd skirmish_main.gd content/canon.v1.json (name)
 msgid "Poblanos"
 msgstr "Poblanos"
 
@@ -259,7 +1263,7 @@ msgstr "Tirador"
 msgid "Recruitment post"
 msgstr "Puesto de reclutamiento"
 
-#: i18n/game_text.gd skirmish_main.gd
+#: i18n/game_text.gd skirmish_main.gd content/canon.v1.json (name)
 msgid "Regios"
 msgstr "Regios"
 
@@ -307,7 +1311,7 @@ msgstr "Universitaria"
 msgid "Varos"
 msgstr "Varos"
 
-#: i18n/game_text.gd skirmish_main.gd
+#: i18n/game_text.gd skirmish_main.gd content/canon.v1.json (name)
 msgid "Veracruzanos"
 msgstr "Veracruzanos"
 

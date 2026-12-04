@@ -1,6 +1,6 @@
 ---
-status: scaffolded
-phase: Shaping
+status: in-progress
+phase: Building
 slug: la-roma-canon
 title: "The La Roma canon: archetypes, traits, events and voice"
 area: 02-civilizations-and-world

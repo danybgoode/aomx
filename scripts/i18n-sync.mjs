@@ -38,7 +38,7 @@ function parsePo(text) {
 }
 
 const esc = (s) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\t/g, '\\t');
-const placeholders = (s) => (s.match(/%[-+0 #]*\d*(\.\d+)?[sdfcxXo%]/g) ?? []).filter((p) => p !== '%%').join(' '); // order matters: Godot fills placeholders positionally
+const placeholders = (s) => (s.match(/%[-+0#]*\d*(\.\d+)?[sdfcxXo%]/g) ?? []).filter((p) => p !== '%%').join(' '); // order matters: Godot fills placeholders positionally
 
 const pot = parsePo(readFileSync(join(dir, 'messages.pot'), 'utf8')).filter((e) => e.msgid !== '');
 const problems = [];

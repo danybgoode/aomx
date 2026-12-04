@@ -3,6 +3,7 @@ extends RefCounted
 const MANIFEST_PATH := "res://assets/manifest.v0.1.json"
 const CDMX_MANIFEST_PATH := "res://assets/cdmx-pack.json"
 const BOARD_MANIFEST_PATH := "res://assets/board-pack.json"
+const CANON_MANIFEST_PATH := "res://assets/canon-pack.json"
 
 var records: Dictionary = {}
 var textures: Dictionary = {}
@@ -14,7 +15,7 @@ func load_manifest(include_pilot: bool = false) -> void:
 	textures.clear()
 	hit_images.clear()
 	tops.clear()
-	for manifest_path in [MANIFEST_PATH, CDMX_MANIFEST_PATH, BOARD_MANIFEST_PATH]:
+	for manifest_path in [MANIFEST_PATH, CDMX_MANIFEST_PATH, BOARD_MANIFEST_PATH, CANON_MANIFEST_PATH]:
 		var source := FileAccess.get_file_as_string(manifest_path)
 		assert(not source.is_empty(), "Art manifest is missing: " + manifest_path)
 		var data: Variant = JSON.parse_string(source)
@@ -27,12 +28,29 @@ func load_manifest(include_pilot: bool = false) -> void:
 			records[id] = record
 			var texture: Resource = ResourceLoader.load(record.path)
 			assert(texture is Texture2D, "Missing art texture: " + record.path)
+			if record.has("frames"):
+				# A strip: the first frame stands for the sprite, the rest answer frame().
+				var strip: Image = (texture as Texture2D).get_image()
+				var size := Vector2i(int(record.canvas[0]), int(record.canvas[1]))
+				for index in record.frames.size():
+					var pose := strip.get_region(Rect2i(Vector2i(size.x * index, 0), size))
+					textures["%s/%s" % [id, record.frames[index]]] = ImageTexture.create_from_image(pose)
+					if index == 0:
+						hit_images[id] = pose
+				textures[id] = textures["%s/%s" % [id, record.frames[0]]]
+				continue
 			textures[id] = texture
 			hit_images[id] = (texture as Texture2D).get_image()
 
 func texture(id: String) -> Texture2D:
 	assert(textures.has(id), "Unknown art asset: " + id)
 	return textures[id] as Texture2D
+
+func frame(id: String, pose: String) -> Texture2D:
+	return textures.get("%s/%s" % [id, pose], textures.get(id)) as Texture2D
+
+func faces_left(id: String) -> bool:
+	return records[id].get("faces", "right") == "left"
 
 func pivot(id: String) -> Vector2:
 	assert(records.has(id), "Unknown art asset: " + id)
