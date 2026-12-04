@@ -37,6 +37,8 @@ Needs #27. Rewards from the RTS arrive through the profile on Web; native RTS bu
 - The quincena chest opens once a week, Monday to Monday in Mexico City, from the Narvarte flat (stage III) on, as in the prototype. Each chest holds one item you don't own yet.
 - Moving out from the rooftop bar resets the stage only. You keep your collection, a moving-day ring and everyone you've met.
 
+**Both sprints released 2026-12-04** as `pocket-c35a71a0555b` with host `c35a71a`, recorded in [the apartment release record](../../../docs/release/apartment-release-2026-12-04.md). Owner read-through and a phone check remain.
+
 ## Done means
 
 Merged to `main`; shipped in every client it touches (Pocket Web, and the RTS builds where noted) from the merged commit and verified live; host redeployed when the server changed; ES and EN; owner read-through. Then set `status: shipped` here and sync the board.
