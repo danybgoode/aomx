@@ -48,6 +48,7 @@ func _initialize() -> void:
 				var hold = Skirmish.new(faction, {}, 41, level, map_id, opponent)
 				hold.ai_enabled = false
 				hold._add_entity(Skirmish.HUMAN, "melee", Vector2i(int(hold.content.map.district_min[0]) + 1, int(hold.content.map.district_min[1]) + 1))
+				hold.tick_number = hold.hold_unlock_tick()
 				hold.district_side = Skirmish.HUMAN
 				hold.district_progress = int(hold.content.objectives.district_hold_ticks) - 1
 				hold.tick()

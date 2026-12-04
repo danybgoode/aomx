@@ -1,225 +1,28 @@
 {
   "schema_version": 3,
-  "content_id": "la-roma-world-6",
+  "content_id": "la-roma-world-7",
   "tick_ms": 100,
   "map": {
     "width": 28,
     "height": 28,
-    "blocked_tiles": [
-      [
-        10,
-        0
-      ],
-      [
-        10,
-        1
-      ],
-      [
-        10,
-        2
-      ],
-      [
-        10,
-        3
-      ],
-      [
-        10,
-        4
-      ],
-      [
-        10,
-        5
-      ],
-      [
-        10,
-        6
-      ],
-      [
-        10,
-        7
-      ],
-      [
-        10,
-        8
-      ],
-      [
-        10,
-        12
-      ],
-      [
-        10,
-        13
-      ],
-      [
-        10,
-        14
-      ],
-      [
-        10,
-        15
-      ],
-      [
-        10,
-        16
-      ],
-      [
-        10,
-        17
-      ],
-      [
-        10,
-        18
-      ],
-      [
-        10,
-        19
-      ],
-      [
-        14,
-        15
-      ],
-      [
-        16,
-        15
-      ],
-      [
-        15,
-        14
-      ],
-      [
-        15,
-        16
-      ]
-    ],
-    "district_min": [
-      8,
-      8
-    ],
-    "district_max": [
-      11,
-      11
-    ],
-    "resource_positions": [
-      [
-        8,
-        2
-      ],
-      [
-        18,
-        18
-      ]
-    ],
+    "blocked_tiles": [[10, 0], [10, 1], [10, 2], [10, 3], [10, 4], [10, 5], [10, 6], [10, 7], [10, 8], [10, 12], [10, 13], [10, 14], [10, 15], [10, 16], [10, 17], [10, 18], [10, 19], [14, 15], [16, 15], [15, 14], [15, 16]],
+    "district_min": [8, 8],
+    "district_max": [11, 11],
+    "resource_positions": [[8, 2], [18, 18]],
     "resource_amount": 60,
-    "command_posts": [
-      [
-        2,
-        2
-      ],
-      [
-        16,
-        16
-      ]
-    ],
-    "workers": [
-      [
-        4,
-        2
-      ],
-      [
-        15,
-        17
-      ]
-    ],
-    "barracks_positions": [
-      [
-        5,
-        6
-      ],
-      [
-        13,
-        11
-      ]
-    ],
-    "ai_district_target": [
-      11,
-      10
-    ],
-    "elevated_tiles": [
-      [
-        6,
-        9
-      ],
-      [
-        6,
-        10
-      ],
-      [
-        6,
-        11
-      ],
-      [
-        7,
-        9
-      ],
-      [
-        7,
-        10
-      ],
-      [
-        7,
-        11
-      ],
-      [
-        8,
-        9
-      ],
-      [
-        8,
-        10
-      ],
-      [
-        8,
-        11
-      ]
-    ],
-    "cliff_tiles": [
-      [
-        8,
-        16
-      ],
-      [
-        8,
-        17
-      ],
-      [
-        8,
-        18
-      ],
-      [
-        9,
-        18
-      ],
-      [
-        11,
-        17
-      ],
-      [
-        12,
-        17
-      ]
-    ]
+    "command_posts": [[2, 2], [16, 16]],
+    "workers": [[4, 2], [15, 17]],
+    "barracks_positions": [[5, 6], [13, 11]],
+    "ai_district_target": [11, 10],
+    "elevated_tiles": [[6, 9], [6, 10], [6, 11], [7, 9], [7, 10], [7, 11], [8, 9], [8, 10], [8, 11]],
+    "cliff_tiles": [[8, 16], [8, 17], [8, 18], [9, 18], [11, 17], [12, 17]]
   },
   "units": {
     "worker": {
       "health": 8,
-      "cost": 4,
+      "cost": 8,
       "train_ticks": 40,
-      "costs": {
-        "comida": 2,
-        "materiales": 0,
-        "varos": 4,
-        "terrenos": 0
-      },
+      "costs": {"comida": 8, "materiales": 0, "varos": 8, "terrenos": 0},
       "min_age": "foranea",
       "armor": 0,
       "attack_class": "none",
@@ -228,49 +31,35 @@
     },
     "melee": {
       "health": 14,
-      "cost": 3,
+      "cost": 7,
       "train_ticks": 45,
       "damage": 3,
       "range": 1,
       "cooldown_ticks": 10,
-      "costs": {
-        "comida": 2,
-        "materiales": 2,
-        "varos": 3,
-        "terrenos": 0
-      },
+      "costs": {"comida": 6, "materiales": 5, "varos": 7, "terrenos": 0},
       "min_age": "foranea",
       "armor": 1,
       "attack_class": "blunt",
-      "bonuses": {
-        "siege": 3
-      },
+      "bonuses": {"siege": 3},
       "projectile_ticks": 0
     },
     "ranged": {
       "health": 8,
-      "cost": 4,
+      "cost": 8,
       "train_ticks": 55,
       "damage": 2,
       "range": 3,
       "cooldown_ticks": 14,
-      "costs": {
-        "comida": 2,
-        "materiales": 2,
-        "varos": 4,
-        "terrenos": 0
-      },
+      "costs": {"comida": 6, "materiales": 6, "varos": 8, "terrenos": 0},
       "min_age": "foranea",
       "armor": 0,
       "attack_class": "piercing",
-      "bonuses": {
-        "armored": 3
-      },
+      "bonuses": {"armored": 5},
       "projectile_ticks": 3
     },
     "armored": {
       "health": 22,
-      "cost": 7,
+      "cost": 16,
       "train_ticks": 70,
       "damage": 2,
       "range": 1,
@@ -278,50 +67,44 @@
       "armor": 3,
       "attack_class": "blunt",
       "bonuses": {},
-      "costs": {
-        "comida": 4,
-        "materiales": 6,
-        "varos": 7,
-        "terrenos": 1
-      },
+      "costs": {"comida": 10, "materiales": 14, "varos": 16, "terrenos": 2},
       "min_age": "universitaria",
       "projectile_ticks": 0
     },
     "siege": {
       "health": 12,
-      "cost": 10,
+      "cost": 22,
       "train_ticks": 90,
       "damage": 7,
       "range": 5,
       "cooldown_ticks": 30,
       "armor": 0,
       "attack_class": "siege",
-      "bonuses": {
-        "structure": 10
-      },
+      "bonuses": {"structure": 10},
       "projectile_ticks": 5,
-      "costs": {
-        "comida": 2,
-        "materiales": 10,
-        "varos": 10,
-        "terrenos": 3
-      },
+      "costs": {"comida": 6, "materiales": 22, "varos": 22, "terrenos": 6},
       "min_age": "godin"
+    },
+    "bicitaxi": {
+      "health": 6,
+      "cost": 0,
+      "train_ticks": 1,
+      "costs": {"comida": 0, "materiales": 0, "varos": 0, "terrenos": 0},
+      "min_age": "foranea",
+      "armor": 0,
+      "attack_class": "none",
+      "bonuses": {},
+      "projectile_ticks": 0,
+      "sight": 7,
+      "move_ticks": 2
     }
   },
   "buildings": {
     "command_post": {
       "health": 50,
-      "trains": [
-        "worker"
-      ],
+      "trains": ["worker"],
       "cost": 0,
-      "costs": {
-        "comida": 0,
-        "materiales": 0,
-        "varos": 0,
-        "terrenos": 0
-      },
+      "costs": {"comida": 0, "materiales": 0, "varos": 0, "terrenos": 0},
       "build_ticks": 1,
       "min_age": "foranea",
       "population_bonus": 0,
@@ -329,33 +112,18 @@
     },
     "barracks": {
       "health": 30,
-      "cost": 6,
+      "cost": 14,
       "build_ticks": 40,
-      "trains": [
-        "melee",
-        "ranged",
-        "armored",
-        "siege"
-      ],
-      "costs": {
-        "comida": 0,
-        "materiales": 4,
-        "varos": 6,
-        "terrenos": 0
-      },
+      "trains": ["melee", "ranged", "armored", "siege"],
+      "costs": {"comida": 0, "materiales": 14, "varos": 14, "terrenos": 0},
       "min_age": "foranea",
       "population_bonus": 0,
       "armor": 1
     },
     "depot": {
       "health": 24,
-      "cost": 4,
-      "costs": {
-        "comida": 0,
-        "materiales": 3,
-        "varos": 4,
-        "terrenos": 0
-      },
+      "cost": 8,
+      "costs": {"comida": 0, "materiales": 10, "varos": 8, "terrenos": 0},
       "build_ticks": 30,
       "trains": [],
       "min_age": "foranea",
@@ -364,13 +132,8 @@
     },
     "housing": {
       "health": 24,
-      "cost": 3,
-      "costs": {
-        "comida": 0,
-        "materiales": 4,
-        "varos": 3,
-        "terrenos": 0
-      },
+      "cost": 8,
+      "costs": {"comida": 0, "materiales": 12, "varos": 8, "terrenos": 0},
       "build_ticks": 30,
       "trains": [],
       "min_age": "foranea",
@@ -379,13 +142,8 @@
     },
     "registry": {
       "health": 28,
-      "cost": 5,
-      "costs": {
-        "comida": 0,
-        "materiales": 5,
-        "varos": 5,
-        "terrenos": 3
-      },
+      "cost": 12,
+      "costs": {"comida": 0, "materiales": 14, "varos": 12, "terrenos": 6},
       "build_ticks": 45,
       "trains": [],
       "min_age": "universitaria",
@@ -394,39 +152,12 @@
     }
   },
   "factions": {
-    "regios": {
-      "carry_limit": 5,
-      "combat_cost_extra": 1,
-      "building_health_percent": 100,
-      "gather_ticks": 3,
-      "move_ticks": 3
-    },
-    "poblanos": {
-      "carry_limit": 4,
-      "combat_cost_extra": 0,
-      "building_health_percent": 120,
-      "gather_ticks": 3,
-      "move_ticks": 3
-    },
-    "oaxaquenos": {
-      "carry_limit": 4,
-      "combat_cost_extra": 0,
-      "building_health_percent": 90,
-      "gather_ticks": 2,
-      "move_ticks": 3
-    },
-    "veracruzanos": {
-      "carry_limit": 4,
-      "combat_cost_extra": 1,
-      "building_health_percent": 85,
-      "gather_ticks": 3,
-      "move_ticks": 2
-    }
+    "regios": {"carry_limit": 5, "combat_cost_extra": 1, "building_health_percent": 100, "gather_ticks": 8, "move_ticks": 3},
+    "poblanos": {"carry_limit": 4, "combat_cost_extra": 0, "building_health_percent": 120, "gather_ticks": 8, "move_ticks": 3},
+    "oaxaquenos": {"carry_limit": 4, "combat_cost_extra": 0, "building_health_percent": 90, "gather_ticks": 6, "move_ticks": 3},
+    "veracruzanos": {"carry_limit": 4, "combat_cost_extra": 1, "building_health_percent": 85, "gather_ticks": 8, "move_ticks": 2}
   },
-  "objectives": {
-    "draw_tick": 9000,
-    "district_hold_ticks": 750
-  },
+  "objectives": {"draw_tick": 9000, "district_hold_ticks": 750, "hold_unlock_ticks": {"learner": 3600, "standard": 3600, "challenger": 2700}},
   "ai": {
     "step_ticks": 20,
     "district_tick": 2400,
@@ -436,242 +167,113 @@
       "learner": {
         "step_ticks": 40,
         "scout_tick": 1400,
-        "district_tick": 3100,
-        "attack_tick": 3600,
+        "district_tick": 4200,
+        "attack_tick": 5400,
         "army_cap": 4,
-        "workers": 3,
+        "workers": 4,
         "counter": false,
-        "memory_ticks": 400
+        "memory_ticks": 400,
+        "raid_tick": 1900,
+        "raid_ticks": 150,
+        "raid_size": 1
       },
       "standard": {
         "step_ticks": 20,
         "scout_tick": 900,
-        "district_tick": 2400,
-        "attack_tick": 2600,
+        "district_tick": 3600,
+        "attack_tick": 4500,
         "army_cap": 6,
-        "workers": 3,
+        "workers": 5,
         "counter": true,
-        "memory_ticks": 600
+        "memory_ticks": 600,
+        "raid_tick": 1700,
+        "raid_ticks": 160,
+        "raid_size": 2
       },
       "challenger": {
         "step_ticks": 10,
         "scout_tick": 600,
-        "district_tick": 1800,
-        "attack_tick": 2100,
+        "district_tick": 2700,
+        "attack_tick": 3600,
         "army_cap": 8,
-        "workers": 3,
+        "workers": 6,
         "counter": true,
-        "memory_ticks": 800
+        "memory_ticks": 800,
+        "raid_tick": 1400,
+        "raid_ticks": 240,
+        "raid_size": 3
       }
     }
   },
   "resources": {
-    "comida": {
-      "source_positions": [
-        [
-          5,
-          3
-        ],
-        [
-          14,
-          18
-        ]
-      ],
-      "amount": 80,
-      "refresh_amount": 12,
-      "refresh_ticks": 200,
-      "refresh_count": 4
-    },
-    "materiales": {
-      "source_positions": [
-        [
-          2,
-          8
-        ],
-        [
-          11,
-          21
-        ]
-      ],
-      "amount": 80,
-      "refresh_amount": 12,
-      "refresh_ticks": 200,
-      "refresh_count": 4
-    },
-    "varos": {
-      "source_positions": [
-        [
-          8,
-          2
-        ],
-        [
-          18,
-          18
-        ]
-      ],
-      "amount": 80,
-      "refresh_amount": 12,
-      "refresh_ticks": 200,
-      "refresh_count": 4
-    },
-    "terrenos": {
-      "source_positions": [
-        [
-          7,
-          7
-        ],
-        [
-          12,
-          12
-        ]
-      ],
-      "amount": 70,
-      "refresh_amount": 10,
-      "refresh_ticks": 250,
-      "refresh_count": 4
-    }
+    "comida": {"source_positions": [[5, 3], [14, 18]], "amount": 160, "refresh_amount": 40, "refresh_ticks": 200, "refresh_count": 6},
+    "materiales": {"source_positions": [[2, 8], [11, 21]], "amount": 160, "refresh_amount": 40, "refresh_ticks": 200, "refresh_count": 6},
+    "varos": {"source_positions": [[8, 2], [18, 18]], "amount": 160, "refresh_amount": 40, "refresh_ticks": 200, "refresh_count": 6},
+    "terrenos": {"source_positions": [[7, 7], [12, 12]], "amount": 120, "refresh_amount": 30, "refresh_ticks": 250, "refresh_count": 6}
   },
-  "population": {
-    "base_cap": 4,
-    "max_cap": 24,
-    "housing_bonus": 4
-  },
+  "population": {"base_cap": 6, "max_cap": 24, "housing_bonus": 4},
   "ages": {
-    "order": [
-      "foranea",
-      "universitaria",
-      "godin",
-      "gentrificacion"
-    ],
+    "order": ["foranea", "universitaria", "godin", "gentrificacion"],
     "transitions": {
       "universitaria": {
-        "costs": {
-          "comida": 8,
-          "materiales": 10,
-          "varos": 10,
-          "terrenos": 4
-        },
+        "costs": {"comida": 20, "materiales": 24, "varos": 24, "terrenos": 8},
         "duration_ticks": 80,
-        "requires_buildings": [
-          "depot",
-          "housing"
-        ],
+        "requires_buildings": ["depot", "housing"],
         "requires_techs": []
       },
       "godin": {
-        "costs": {
-          "comida": 12,
-          "materiales": 12,
-          "varos": 12,
-          "terrenos": 8
-        },
+        "costs": {"comida": 30, "materiales": 32, "varos": 32, "terrenos": 18},
         "duration_ticks": 120,
-        "requires_buildings": [
-          "registry"
-        ],
-        "requires_techs": [
-          "carry_capacity_i"
-        ]
+        "requires_buildings": ["registry"],
+        "requires_techs": ["carry_capacity_i"]
       },
       "gentrificacion": {
-        "costs": {
-          "comida": 16,
-          "materiales": 16,
-          "varos": 16,
-          "terrenos": 12
-        },
+        "costs": {"comida": 42, "materiales": 44, "varos": 44, "terrenos": 28},
         "duration_ticks": 160,
-        "requires_buildings": [
-          "barracks"
-        ],
-        "requires_techs": [
-          "construction_rate_i"
-        ]
+        "requires_buildings": ["barracks"],
+        "requires_techs": ["construction_rate_i"]
       }
     }
   },
   "techs": {
     "carry_capacity_i": {
       "age": "universitaria",
-      "costs": {
-        "comida": 4,
-        "materiales": 3,
-        "varos": 3,
-        "terrenos": 2
-      },
+      "costs": {"comida": 8, "materiales": 6, "varos": 6, "terrenos": 4},
       "duration_ticks": 50,
       "requires_techs": [],
-      "effect": {
-        "kind": "carry_capacity",
-        "amount": 1
-      }
+      "effect": {"kind": "carry_capacity", "amount": 1}
     },
     "construction_rate_i": {
       "age": "godin",
-      "costs": {
-        "comida": 5,
-        "materiales": 5,
-        "varos": 5,
-        "terrenos": 3
-      },
+      "costs": {"comida": 10, "materiales": 10, "varos": 10, "terrenos": 6},
       "duration_ticks": 60,
-      "requires_techs": [
-        "carry_capacity_i"
-      ],
-      "effect": {
-        "kind": "construction_rate",
-        "amount": 1
-      }
+      "requires_techs": ["carry_capacity_i"],
+      "effect": {"kind": "construction_rate", "amount": 1}
     },
     "combat_training_i": {
       "age": "gentrificacion",
-      "costs": {
-        "comida": 6,
-        "materiales": 6,
-        "varos": 6,
-        "terrenos": 4
-      },
+      "costs": {"comida": 12, "materiales": 12, "varos": 12, "terrenos": 8},
       "duration_ticks": 70,
-      "requires_techs": [
-        "construction_rate_i"
-      ],
-      "effect": {
-        "kind": "combat_training",
-        "amount": 1
-      }
+      "requires_techs": ["construction_rate_i"],
+      "effect": {"kind": "combat_training", "amount": 1}
     },
     "cooperative_build_i": {
       "age": "universitaria",
-      "costs": {
-        "comida": 4,
-        "materiales": 4,
-        "varos": 3,
-        "terrenos": 1
-      },
+      "costs": {"comida": 8, "materiales": 8, "varos": 6, "terrenos": 2},
       "duration_ticks": 50,
       "requires_techs": [],
       "requires_faction": "oaxaquenos",
-      "effect": {
-        "kind": "construction_rate",
-        "amount": 1
-      }
+      "effect": {"kind": "construction_rate", "amount": 1}
     },
     "street_exchange_i": {
       "age": "universitaria",
-      "costs": {
-        "comida": 4,
-        "materiales": 3,
-        "varos": 4,
-        "terrenos": 1
-      },
+      "costs": {"comida": 8, "materiales": 6, "varos": 8, "terrenos": 2},
       "duration_ticks": 50,
       "requires_techs": [],
       "requires_faction": "veracruzanos",
-      "effect": {
-        "kind": "trade_bonus",
-        "amount": 1
-      }
+      "effect": {"kind": "trade_bonus", "amount": 1}
     }
   },
-  "map_id": "la_roma"
+  "map_id": "la_roma",
+  "start": {"workers": 3, "scouts": 1, "stockpile": {"comida": 10, "materiales": 16, "varos": 16, "terrenos": 0}}
 }

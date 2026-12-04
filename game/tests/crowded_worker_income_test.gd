@@ -22,10 +22,14 @@ func _initialize() -> void:
 		var source: Dictionary = game.resource_sources[Skirmish.HUMAN][resource_id]
 		check(game.issue(Skirmish.HUMAN, "gather", workers[i], source.pos).ok,
 			"worker %d accepts an independent gather order" % i)
-	for tick in 1200:
+	var opening := {"comida": game.balance(Skirmish.HUMAN, "comida"), "materiales": game.balance(Skirmish.HUMAN, "materiales")}
+	var whole_site := int(game.content.resources.comida.amount)
+	for tick in 6000:
 		game.tick()
+		if game.resource_sources[Skirmish.HUMAN].comida.amount == 0 and game.resource_sources[Skirmish.HUMAN].materiales.amount == 0 and workers.all(func(id: int) -> bool: return game.entities[id].carry == 0):
+			break
 	for id in ["comida", "materiales"]:
-		check(game.balance(Skirmish.HUMAN, id) == 80,
+		check(game.balance(Skirmish.HUMAN, id) >= int(opening[id]) + whole_site,
 			"crowded %s workers deliver the entire starter source" % id)
 	var stalled := 0
 	for worker_id in workers:

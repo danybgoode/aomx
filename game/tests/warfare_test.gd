@@ -79,6 +79,7 @@ func _initialize() -> void:
 	for tile in cargo_wait._perimeter(Vector2i(2, 2)):
 		if cargo_wait._walkable(tile) and cargo_wait._unit_at(tile) == -1:
 			var blocker := cargo_wait._add_entity(Skirmish.HUMAN, "melee", tile)
+			cargo_wait.entities[blocker].job = "hold"
 			if freeable == -1:
 				freeable = blocker
 	for i in 100:

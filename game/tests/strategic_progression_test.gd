@@ -44,7 +44,7 @@ func _initialize() -> void:
 		"carry research queues after the registry unlocks")
 	check(game.issue(Skirmish.HUMAN, "cancel", registry, 0).ok,
 		"queued research can be canceled")
-	check(game.balance(Skirmish.HUMAN, "comida") == before_tech - 2,
+	check(game.balance(Skirmish.HUMAN, "comida") == before_tech - int(game.content.techs.carry_capacity_i.costs.comida) / 2,
 		"active research cancellation refunds half its Comida cost")
 	check(game.issue(Skirmish.HUMAN, "research", registry, "carry_capacity_i").ok,
 		"canceled research can be queued again")

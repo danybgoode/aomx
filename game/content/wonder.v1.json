@@ -3,8 +3,8 @@
   "map_id": "la_roma",
   "building": {
     "health": 80,
-    "cost": 20,
-    "costs": {"comida": 16, "materiales": 20, "varos": 20, "terrenos": 12},
+    "cost": 40,
+    "costs": {"comida": 32, "materiales": 40, "varos": 40, "terrenos": 24},
     "build_ticks": 180,
     "trains": [],
     "min_age": "godin",

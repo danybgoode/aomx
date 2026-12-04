@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Skirmish = preload("res://skirmish.gd")
+const Bare = preload("res://tests/support/bare_start.gd")
 const Save = preload("res://skirmish_persistence.gd")
 const Replay = preload("res://skirmish_replay.gd")
 var failed := false
@@ -29,6 +30,7 @@ func _initialize() -> void:
 	var hidden = Skirmish.new()
 	var baseline = Skirmish.new()
 	hidden._add_entity(Skirmish.HUMAN, "siege", Vector2i(1, 25))
+	baseline.next_id = hidden.next_id
 	check(hidden._ai_observed_enemies().is_empty(), "far enemy starts hidden")
 	for i in 120:
 		hidden.tick()
@@ -37,7 +39,7 @@ func _initialize() -> void:
 	var baseline_orders: Array = baseline.command_log.filter(func(c: Dictionary) -> bool: return c.side == Skirmish.COMPUTER)
 	check(hidden_orders == baseline_orders, "hidden enemy alone cannot change AI commands")
 	var observed = Skirmish.new()
-	var armored := observed._add_entity(Skirmish.HUMAN, "armored", Vector2i(19, 16))
+	var armored: int = observed._add_entity(Skirmish.HUMAN, "armored", Vector2i(19, 16))
 	observed._refresh_visibility()
 	check(observed._ai_counter_role(observed._ai_observed_enemies()) == "ranged", "visible armor drives a legal ranged counter")
 	observed.tick_number = 100
@@ -47,16 +49,17 @@ func _initialize() -> void:
 	observed._refresh_visibility()
 	check(observed.last_seen[Skirmish.COMPUTER][armored] == memory and memory.kind == "armored" and memory.tick == 100,
 		"last-seen memory retains position, kind and age without live hidden updates")
-	var depleted = Skirmish.new()
+	var depleted = Bare.strip(Skirmish.new())
 	depleted.resource_sources[Skirmish.COMPUTER].varos.amount = 0
 	depleted.tick_number = 19
 	depleted.tick()
-	var worker := depleted._find(Skirmish.COMPUTER, "worker")
+	var worker: int = depleted._find(Skirmish.COMPUTER, "worker")
 	check(depleted.entities[worker].job == "gather" and depleted.entities[worker].source_resource != "varos",
 		"worker redirects to available resource when needed source is depleted")
-	var dead_end = Skirmish.new()
+	var dead_end = Bare.strip(Skirmish.new())
 	dead_end.resource_sources[Skirmish.COMPUTER].varos.amount = 0
 	dead_end.resource_sources[Skirmish.COMPUTER].varos.refreshes_left = 0
+	dead_end._add_balance(Skirmish.COMPUTER, "comida", 40)
 	dead_end.tick_number = 19
 	dead_end.tick()
 	check(dead_end.ai_stall_reason == "needed_resource_exhausted" and dead_end.entities[dead_end._find(Skirmish.COMPUTER, "worker")].job == "gather",
@@ -68,9 +71,9 @@ func _initialize() -> void:
 	check(standard._ai_goal().id == "housing" and seed_two._ai_goal().id == "depot",
 		"two deterministic openings choose different legal construction order")
 	var conquest = Skirmish.new()
-	var post := conquest._find(Skirmish.HUMAN, "command_post")
+	var post: int = conquest._find(Skirmish.HUMAN, "command_post")
 	conquest.entities[post].hp = 1
-	var attacker := conquest._add_entity(Skirmish.COMPUTER, "melee", Vector2i(4, 3))
+	var attacker: int = conquest._add_entity(Skirmish.COMPUTER, "melee", Vector2i(4, 3))
 	conquest.age_index[Skirmish.COMPUTER] = 3
 	conquest.tick_number = int(conquest._ai_profile().attack_tick) - 1
 	conquest._refresh_visibility()

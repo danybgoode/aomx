@@ -212,7 +212,7 @@ func _run() -> void:
 		"selection panel follows the active board actor")
 	check(client.command_buttons["gather"].visible and client.command_buttons["plant"].visible and client.command_buttons["move"].visible and not client.command_buttons["attack"].visible,
 		"worker sees only relevant commands")
-	check(client.hud_ui.resource_labels.size() == 4 and client.hud_ui.age_label.text == "AGE · OUT-OF-TOWNER" and client.hud_ui.population_label.text == "1/4",
+	check(client.hud_ui.resource_labels.size() == 4 and client.hud_ui.age_label.text == "AGE · OUT-OF-TOWNER" and client.hud_ui.population_label.text == "4/6",
 		"HUD shows four resource counters, age and population")
 	var before_hud: String = client.sim.state_hash()
 	client._update_hud()
@@ -265,6 +265,8 @@ func _run() -> void:
 		"accepted gather has visible target feedback")
 	var rejected: Dictionary = client._issue_order("build", {"kind": "depot", "pos": Vector2i(10, 2)}, Vector2i(10, 2))
 	check(not rejected.ok and not client.order_flash_ok and client.sim.feedback != "", "rejected build has distinct readable feedback")
+	for resource_id in Skirmish.RESOURCE_IDS:
+		client.sim._add_balance(Skirmish.HUMAN, resource_id, -client.sim.balance(Skirmish.HUMAN, resource_id))
 	client._activate_command("build")
 	check(client.hud_ui.choice_panel.visible and client._building_reason("depot").contains("Need"),
 		"build chooser shows the resource shortfall")
@@ -350,6 +352,9 @@ func _run() -> void:
 		"attack button targets a visible enemy through the existing order path")
 	var wing_id: int = client.sim._add_entity(Skirmish.HUMAN, "melee", Vector2i(4, 3))
 	var group_center: Vector2 = Vector2(640, 305) + (client._tile_to_screen(Vector2i(4, 2)) - Vector2(640, 305)) * client.board_zoom + client._board_view_offset()
+	for extra in client.sim.entities.keys():
+		if extra not in [fighter_id, wing_id] and client.sim.entities[extra].side == Skirmish.HUMAN and client.sim.entities[extra].kind in client.sim.content.units:
+			client.sim.entities[extra].pos = Vector2i(1, 20)
 	client._select_drag(Rect2(group_center - Vector2(40, 25), Vector2(80, 70)), false)
 	check(client.selected_ids.size() == 2 and client.selection_title.text.contains("2 UNITS") and client.hud_ui.group_grid.visible,
 		"drag selection builds a clickable portrait group")

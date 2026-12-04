@@ -13,9 +13,9 @@ func _initialize() -> void:
 		"invalid second-human order rejected")
 	check(game.state_hash() == first_hash, "rejected second-human order leaves canonical state unchanged")
 	var worker: int = game._find(Skirmish.HUMAN, "worker")
-	check(gather_to(game, worker, "materiales", 6), "materials gathered")
-	check(gather_to(game, worker, "varos", 12), "cash gathered")
-	check(gather_to(game, worker, "comida", 2), "food gathered")
+	check(gather_to(game, worker, "materiales", 20), "materials gathered")
+	check(gather_to(game, worker, "varos", 26), "cash gathered")
+	check(gather_to(game, worker, "comida", 10), "food gathered")
 	check(game.issue(Skirmish.HUMAN, "build", worker,
 		{"kind": "barracks", "pos": Skirmish.BARRACKS_POS[Skirmish.HUMAN]}).ok, "barracks ordered")
 	var barracks: int = game._find(Skirmish.HUMAN, "barracks")
@@ -33,7 +33,7 @@ func _initialize() -> void:
 		game.tick()
 	check(fighter != -1, "fighter trained")
 	check(game.issue(Skirmish.HUMAN, "move", fighter, Vector2i(9, 10)).ok, "fighter moves to center")
-	for i in 1800:
+	for i in 5000:
 		game.tick()
 		if game.result != "":
 			break
@@ -84,7 +84,7 @@ func gather_to(game: RefCounted, worker: int, resource_id: String, amount: int) 
 	var source: Dictionary = game.resource_sources[Skirmish.HUMAN][resource_id]
 	if not game.issue(Skirmish.HUMAN, "gather", worker, source.pos).ok:
 		return false
-	for i in 300:
+	for i in 900:
 		if game.balance(Skirmish.HUMAN, resource_id) >= amount:
 			return true
 		game.tick()

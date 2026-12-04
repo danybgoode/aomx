@@ -1,11 +1,12 @@
 extends SceneTree
 
 const Skirmish = preload("res://skirmish.gd")
+const Bare = preload("res://tests/support/bare_start.gd")
 var failed := false
 
 func _initialize() -> void:
 	for resource_id in Skirmish.RESOURCE_IDS:
-		var game = Skirmish.new()
+		var game = Bare.strip(Skirmish.new())
 		game.ai_enabled = false
 		var worker: int = game._find(Skirmish.HUMAN, "worker")
 		var source: Dictionary = game.resource_sources[Skirmish.HUMAN][resource_id]
@@ -26,7 +27,7 @@ func _initialize() -> void:
 			if other_id != resource_id:
 				check(game.balance(Skirmish.HUMAN, other_id) == 0,
 					"%s delivery does not credit %s" % [resource_id, other_id])
-	var refresh = Skirmish.new()
+	var refresh = Bare.strip(Skirmish.new())
 	refresh.ai_enabled = false
 	var lot: Dictionary = refresh.resource_sources[Skirmish.HUMAN].terrenos
 	lot.amount = 1
@@ -48,7 +49,7 @@ func _initialize() -> void:
 	for i in int(refresh.content.resources.terrenos.refresh_ticks) * 2:
 		refresh.tick()
 	check(lot.amount == 0, "exhausted refresh budget does not create infinite packets")
-	var reroute = Skirmish.new()
+	var reroute = Bare.strip(Skirmish.new())
 	reroute.ai_enabled = false
 	var reroute_worker: int = reroute._find(Skirmish.HUMAN, "worker")
 	var post: int = reroute._find(Skirmish.HUMAN, "command_post")
@@ -67,7 +68,7 @@ func _initialize() -> void:
 	check(reroute.balance(Skirmish.HUMAN, "comida") == 2 and reroute.entities[reroute_worker].carry == 0,
 		"lost depot reroutes cargo to surviving command post")
 	check(reroute.entities.has(post), "drop-off recovery keeps the match alive")
-	var build = Skirmish.new()
+	var build = Bare.strip(Skirmish.new())
 	build.ai_enabled = false
 	build._add_balance(Skirmish.HUMAN, "materiales", 30)
 	build._add_balance(Skirmish.HUMAN, "varos", 30)
@@ -85,7 +86,7 @@ func _initialize() -> void:
 	check(build.entities[house].progress >= 20, "two workers contribute shared progress")
 	for i in 20:
 		build.tick()
-	check(build.entities[house].complete and build._population_cap(Skirmish.HUMAN) == 8,
+	check(build.entities[house].complete and build._population_cap(Skirmish.HUMAN) == 10,
 		"completed housing raises population capacity")
 	build.entities[house].hp -= 6
 	var before_repair: int = build.balance(Skirmish.HUMAN, "materiales")
@@ -94,11 +95,11 @@ func _initialize() -> void:
 		build.tick()
 	check(build.entities[house].hp == build._starting_health(Skirmish.HUMAN, "housing") and build.balance(Skirmish.HUMAN, "materiales") < before_repair,
 		"repair restores health and consumes Materiales")
-	var cap = Skirmish.new()
+	var cap = Bare.strip(Skirmish.new())
 	cap.ai_enabled = false
 	cap._add_balance(Skirmish.HUMAN, "comida", 20)
 	cap._add_balance(Skirmish.HUMAN, "varos", 20)
-	for i in 3:
+	for i in 5:
 		cap._add_entity(Skirmish.HUMAN, "worker", Vector2i(4 + i, 3))
 	var cap_post: int = cap._find(Skirmish.HUMAN, "command_post")
 	check(cap._population_used(Skirmish.HUMAN) == cap._population_cap(Skirmish.HUMAN),
@@ -108,7 +109,7 @@ func _initialize() -> void:
 	cap._add_entity(Skirmish.HUMAN, "housing", Vector2i(5, 8))
 	check(cap.issue(Skirmish.HUMAN, "train", cap_post, "worker").ok,
 		"housing permits recruitment")
-	var cancel = Skirmish.new()
+	var cancel = Bare.strip(Skirmish.new())
 	cancel.ai_enabled = false
 	cancel._add_balance(Skirmish.HUMAN, "materiales", 10)
 	cancel._add_balance(Skirmish.HUMAN, "varos", 10)
@@ -118,9 +119,9 @@ func _initialize() -> void:
 	var cancel_depot: int = cancel._find(Skirmish.HUMAN, "depot")
 	check(cancel.issue(Skirmish.HUMAN, "cancel", cancel_worker, cancel_depot).ok,
 		"unfinished construction can be canceled")
-	check(cancel._find(Skirmish.HUMAN, "depot") == -1 and cancel.balance(Skirmish.HUMAN, "varos") == 8 and cancel.balance(Skirmish.HUMAN, "materiales") == 8,
+	check(cancel._find(Skirmish.HUMAN, "depot") == -1 and cancel.balance(Skirmish.HUMAN, "varos") == 6 and cancel.balance(Skirmish.HUMAN, "materiales") == 5,
 		"construction cancellation refunds half of each paid resource")
-	var changing_route = Skirmish.new()
+	var changing_route = Bare.strip(Skirmish.new())
 	changing_route.ai_enabled = false
 	changing_route._add_balance(Skirmish.HUMAN, "materiales", 20)
 	changing_route._add_balance(Skirmish.HUMAN, "varos", 20)

@@ -10,7 +10,7 @@
       "tutorial": true,
       "description": "Gather resources, build a recruitment post, and train a fighter. Each task uses the normal match rules.",
       "steps": [
-        {"id": "gather", "label": "Collect 4 Varos", "kind": "balance_gte", "resource": "varos", "amount": 4},
+        {"id": "gather", "label": "Save up 24 Varos", "kind": "balance_gte", "resource": "varos", "amount": 24},
         {"id": "build", "label": "Build a recruitment post", "kind": "building_exists", "building": "barracks"},
         {"id": "recruit", "label": "Train a melee fighter", "kind": "unit_exists", "unit": "melee"}
       ]

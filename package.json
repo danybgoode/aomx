@@ -11,6 +11,7 @@
     "funnel:publish": "node scripts/funnel-publish.mjs",
     "funnel:evaluations": "node scripts/funnel-evaluations.mjs",
     "skirmish:contract": "node scripts/skirmish-contract-check.mjs",
+    "skirmish:pin-hash": "node scripts/pin-simulation-hash.mjs",
     "multiplayer:integration": "node scripts/multiplayer-integration.mjs",
     "multiplayer:public-room-integration": "node scripts/public-room-integration.mjs",
     "multiplayer:replay-integration": "node scripts/multiplayer-replay-integration.mjs",
