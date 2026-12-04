@@ -5,6 +5,9 @@ import { PostgresMatchStore } from '../src/multiplayer/store.mjs';
 import { MatchSession } from '../src/multiplayer/session.mjs';
 import { PublicRoomHub } from '../src/multiplayer/rooms.mjs';
 import { serveMatch } from '../src/multiplayer/http.mjs';
+import { PocketService } from '../src/pocket/service.mjs';
+import { PostgresPocketStore } from '../src/pocket/store.mjs';
+import { GodotPocketVerifier } from '../src/pocket/verifier.mjs';
 
 const databaseUrl = process.env.AOMX_MATCH_DATABASE_URL;
 const godotBin = process.env.AOMX_GODOT_BIN;
@@ -31,10 +34,23 @@ const privateSession = new MatchSession({ store, evaluateAdmission, workerFactor
 const session = process.env.AOMX_PUBLIC_ROOMS_ENABLED === '1'
   ? new PublicRoomHub({ legacySession: privateSession, records: store, workerFactory })
   : privateSession;
-const server = serveMatch(session, { host: '0.0.0.0', port: Number(process.env.AOMX_MATCH_PORT ?? 8790),
+// Each pocket mode answers only while its `pocket.<mode>_enabled` flag serves true (default off).
+// Without migration 007 the pocket routes stay closed instead of failing the match host.
+let pocket = null;
+const pocketStore = new PostgresPocketStore(databaseUrl);
+try {
+  await pocketStore.health();
+  pocket = new PocketService({ store: pocketStore, verifier: new GodotPocketVerifier({ godotBin, gamePath }),
+    isEnabled: (mode, installHash) => Boolean(provider?.resolveBooleanEvaluation(
+      `pocket.${mode}_enabled`, false, { targetingKey: installHash }).value) });
+} catch (error) {
+  process.stderr.write(`pocket store unavailable (${error.code ?? error.name}); pocket routes closed\n`);
+  await pocketStore.close();
+}
+const server = serveMatch(session, { pocket, host: '0.0.0.0', port: Number(process.env.AOMX_MATCH_PORT ?? 8790),
   trustProxyClientIp: process.env.AOMX_TRUST_PROXY_CLIENT_IP === '1',
   allowedWebOrigin: process.env.AOMX_MATCH_WEB_ORIGIN ?? '' });
 server.on('listening', () => process.stdout.write(`aomx match listening on ${server.address().port}\n`));
-async function stop() { server.close(); session.close(); provider?.shutdown(); await store.close(); }
+async function stop() { server.close(); session.close(); provider?.shutdown(); await store.close(); if (pocket) await pocketStore.close(); }
 process.once('SIGINT', stop);
 process.once('SIGTERM', stop);

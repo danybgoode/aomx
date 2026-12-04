@@ -17,6 +17,7 @@ RUN case "$TARGETARCH" in \
   && chmod 755 /usr/local/bin/godot \
   && rm /tmp/godot.zip
 COPY src/multiplayer ./src/multiplayer
+COPY src/pocket ./src/pocket
 COPY scripts/multiplayer-server.mjs ./scripts/multiplayer-server.mjs
 COPY game ./game
 ENV AOMX_GODOT_BIN=/usr/local/bin/godot AOMX_GAME_PATH=/app/game HOME=/tmp

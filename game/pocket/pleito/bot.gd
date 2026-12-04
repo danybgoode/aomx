@@ -4,8 +4,8 @@ extends RefCounted
 
 const Run = preload("res://pocket/pleito/run.gd")
 
-static func play(seed: int, skill: int = 2) -> Run:
-	var run := Run.new(seed)
+static func play(seed: int, skill: int = 2, ghosts: Dictionary = {}) -> Run:
+	var run := Run.new(seed, ghosts)
 	while run.phase != "over":
 		if run.phase == "report":
 			run.act({"a": "next"})

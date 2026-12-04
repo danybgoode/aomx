@@ -12,12 +12,12 @@ function send(res, status, body) {
   res.end(bytes);
 }
 
-async function readJson(req) {
+async function readJson(req, limit = MAX_BODY) {
   if (!req.headers['content-type']?.startsWith('application/json')) throw Object.assign(new Error('json_required'), { statusCode: 415 });
   let text = '';
   for await (const chunk of req) {
     text += chunk;
-    if (Buffer.byteLength(text) > MAX_BODY) throw Object.assign(new Error('body_too_large'), { statusCode: 413 });
+    if (Buffer.byteLength(text) > limit) throw Object.assign(new Error('body_too_large'), { statusCode: 413 });
   }
   try {
     const data = JSON.parse(text);
@@ -27,7 +27,7 @@ async function readJson(req) {
 }
 
 export function serveMatch(session, { host = '127.0.0.1', port = 8790,
-  trustProxyClientIp = false, allowedWebOrigin = '' } = {}) {
+  trustProxyClientIp = false, allowedWebOrigin = '', pocket = null } = {}) {
   if (allowedWebOrigin && (new URL(allowedWebOrigin).origin !== allowedWebOrigin ||
     !['http:', 'https:'].includes(new URL(allowedWebOrigin).protocol))) {
     throw new Error('allowedWebOrigin must be one exact HTTP(S) origin');
@@ -48,6 +48,7 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
           '/v1/match/create': 'POST', '/v1/match/join': 'POST', '/v1/match/state': 'GET',
           '/v1/match/order': 'POST', '/v1/match/replay': 'POST',
           '/v1/match/replay/frame': 'POST',
+          '/v1/match/pocket/start': 'POST', '/v1/match/pocket/submit': 'POST', '/v1/match/pocket/board': 'POST',
         };
         const requestedHeaders = (req.headers['access-control-request-headers'] ?? '').toLowerCase()
           .split(',').map(header => header.trim()).filter(Boolean);
@@ -125,6 +126,18 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
         const body = await readJson(req);
         const answer = await session.replayFrame(token, body.frame_index);
         return send(res, answer.statusCode ?? (answer.ok ? 200 : 400), answer);
+      }
+      // La Roma Pocket: ghost boards, the daily run and verified leaderboards (#27 S2).
+      const pocketRoutes = { '/v1/match/pocket/start': ['start', 60, MAX_BODY], '/v1/match/pocket/submit': ['submit', 20, 81920],
+        '/v1/match/pocket/board': ['board', 60, MAX_BODY] };
+      if (pocket && req.method === 'POST' && pocketRoutes[path]) {
+        const [method, limit, bodyLimit] = pocketRoutes[path];
+        if (limitedSource(limit * 5)) return send(res, 429, { ok: false, reason: 'rate_limited' });
+        const body = await readJson(req, bodyLimit);
+        if (limited(body.install_id, limit)) return send(res, 429, { ok: false, reason: 'rate_limited' });
+        const answer = await pocket[method](body);
+        const { statusCode, ...rest } = answer;
+        return send(res, statusCode ?? (answer.ok ? 200 : 400), rest);
       }
       return send(res, 404, { ok: false, reason: 'not_found' });
     } catch (error) {

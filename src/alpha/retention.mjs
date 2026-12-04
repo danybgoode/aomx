@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { installHash } from '../pocket/identity.mjs';
 
 const DAYS = 30;
 const PLAYER = /^[A-Za-z0-9_-]{8,100}$/;
@@ -11,13 +12,18 @@ export async function retention(client, { now = new Date(), playerId = null, app
   const auditFilter = playerId === null ? 'received_at < $1' : 'player_id = $1';
   const parameter = playerId === null ? cutoff : playerId;
   const matchParameter = playerId === null ? cutoff : JSON.stringify([{ player_id: playerId }]);
+  // Pocket runs and their ghosts (deleted with them) follow the same 30 days; a
+  // deletion request names the device's install id.
+  const pocketFilter = playerId === null ? 'created_at < $1' : 'install_hash = $1';
+  const pocketParameter = playerId === null ? cutoff : installHash(playerId);
   const count = async (table, where, value) => Number((await client.query(
     `select count(*)::int as count from alpha_private.${table} where ${where}`, [value])).rows[0].count);
   const planned = {
     match_records: await count('match_records', matchFilter, matchParameter),
     audit_events: await count('audit_events', auditFilter, parameter),
     invite_tokens: await count('invite_tokens', playerId === null ? 'created_at < $1' : 'player_id = $1', parameter),
-    player_deletions: playerId === null ? await count('player_deletions', 'deleted_at < $1', cutoff) : 0
+    player_deletions: playerId === null ? await count('player_deletions', 'deleted_at < $1', cutoff) : 0,
+    pocket_runs: await count('pocket_runs', pocketFilter, pocketParameter)
   };
   if (!apply) return { ok: true, applied: false, cutoff: cutoff.toISOString(), planned };
   await client.query('begin');
@@ -36,7 +42,8 @@ export async function retention(client, { now = new Date(), playerId = null, app
       audit_events: (await client.query(`delete from alpha_private.audit_events where ${auditFilter}`, [parameter])).rowCount,
       invite_tokens: (await client.query(`delete from alpha_private.invite_tokens where ${playerId === null ? 'created_at < $1' : 'player_id = $1'}`, [parameter])).rowCount,
       player_deletions: playerId === null ? (await client.query(
-        'delete from alpha_private.player_deletions where deleted_at < $1', [cutoff])).rowCount : 0
+        'delete from alpha_private.player_deletions where deleted_at < $1', [cutoff])).rowCount : 0,
+      pocket_runs: (await client.query(`delete from alpha_private.pocket_runs where ${pocketFilter}`, [pocketParameter])).rowCount
     };
     await client.query('commit');
     return { ok: true, applied: true, cutoff: cutoff.toISOString(), deleted };

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "note": "Preset colonias for La Roma Pocket boards (D4). Players pick one; there is no free text.",
+  "colonias": [
+    {"id": "roma_norte", "name": "Roma Norte", "color": "#e4572e"},
+    {"id": "roma_sur", "name": "Roma Sur", "color": "#f3a712"},
+    {"id": "condesa", "name": "Condesa", "color": "#29bf12"},
+    {"id": "juarez", "name": "Juárez", "color": "#3e92cc"},
+    {"id": "doctores", "name": "Doctores", "color": "#a4036f"},
+    {"id": "santa_maria", "name": "Santa María la Ribera", "color": "#16db93"},
+    {"id": "narvarte", "name": "Narvarte", "color": "#ff7f11"},
+    {"id": "del_valle", "name": "Del Valle", "color": "#5c80bc"},
+    {"id": "escandon", "name": "Escandón", "color": "#d81159"},
+    {"id": "san_rafael", "name": "San Rafael", "color": "#8f2d56"},
+    {"id": "centro", "name": "Centro", "color": "#ffbc42"},
+    {"id": "obrera", "name": "Obrera", "color": "#218380"},
+    {"id": "coyoacan", "name": "Coyoacán", "color": "#73d2de"},
+    {"id": "tlatelolco", "name": "Tlatelolco", "color": "#b388eb"},
+    {"id": "iztapalapa", "name": "Iztapalapa", "color": "#f7aef8"},
+    {"id": "otra_cdmx", "name": "Elsewhere in CDMX", "color": "#9aa5b1"},
+    {"id": "otra_ciudad", "name": "Another city", "color": "#c8b8a6"},
+    {"id": "fuera", "name": "Outside Mexico", "color": "#6c757d"}
+  ]
+}
