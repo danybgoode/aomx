@@ -34,8 +34,10 @@ Needs #26 and #27. Map paths come from the existing CDMX geography data. Branch:
 
 - You build between waves, and each wave then plays out. That keeps it one-thumb and makes every run replayable and checkable, like Pleito.
 - City events come from the canon's `hora_pico` effects. Events that change nothing on the street (healing, free rerolls) don't come up.
-- Balance: the plain mixing bot holds Roma Norte about 75% of the time and the other two about 65%. A bot that only hires the cheapest neighbor never wins. `hora_pico_test.gd` keeps every street between 35% and 90%.
+- Balance: the plain mixing bot holds tier I streets 70–87% of the time, tier II 60–65% and Santa Fe (tier III) about 30%. A bot that only hires the cheapest neighbor never wins. `hora_pico_test.gd` keeps each tier inside its own band: 50–92%, 30–80% and 15–65%.
 
 ## Done means
+
+**Both sprints released 2026-12-04** as `pocket-90f4a783d972` with host `90f4a78`, recorded in [the Hora Pico release record](../../../docs/release/hora-pico-release-2026-12-04.md). Owner read-through and a phone check remain.
 
 Merged to `main`; La Roma Pocket Web built from the merged commit, uploaded and verified live on iPhone Safari and Android Chrome; the match host redeployed when `src/pocket/` or migrations changed; ES and EN; every run emits `match_started` / `match_completed` with its `mode`; owner read-through (D3). Then set `status: shipped` here and sync the board.
