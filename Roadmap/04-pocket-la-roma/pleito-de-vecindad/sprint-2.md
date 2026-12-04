@@ -26,4 +26,4 @@ As the owner, I see that no trait dominates: a bot balance report over 1,000 sim
 ## Build notes
 
 - S2.1 and S2.2 ship with #27 S2 (the same pocket service). On opening Pleito with a colonia chosen, the run asks the host for neighbours. If the host doesn't answer within 6 s, or the flag is off, the preset rivals play. After the run, the end screen offers "Today's chamba" and the "Neighborhood board", and every online run is sent to be checked.
-- S2.3 (balance report and sharing) is next.
+- S2.1 and S2.2 released 2026-12-04 ([release record](../../../docs/release/pocket-services-release-2026-12-04.md)). S2.3 (balance report and sharing) is next.
