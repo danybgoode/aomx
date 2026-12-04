@@ -1133,7 +1133,7 @@ msgid "Cold brew"
 msgstr ""
 
 #: content/hora_pico.v1.json (name)
-msgid "Doctores, behind the arena"
+msgid "Doctores · Dr. Lavista"
 msgstr ""
 
 #: content/hora_pico.v1.json (name)
@@ -1149,7 +1149,7 @@ msgid "Megaphone"
 msgstr ""
 
 #: content/hora_pico.v1.json (name)
-msgid "Narvarte, block by block"
+msgid "Narvarte · Petén"
 msgstr ""
 
 #: content/hora_pico.v1.json (name)
@@ -1157,11 +1157,11 @@ msgid "Organized neighbors"
 msgstr ""
 
 #: content/hora_pico.v1.json (name)
-msgid "Polanco, down Masaryk"
+msgid "Polanco · Masarych"
 msgstr ""
 
 #: content/hora_pico.v1.json (name)
-msgid "Roma Norte, along Álvaro Obregón"
+msgid "Roma Norte · Álvaro Hipstersson"
 msgstr ""
 
 #: content/hora_pico.v1.json (name)
@@ -1169,7 +1169,7 @@ msgid "Salsa verde"
 msgstr ""
 
 #: content/hora_pico.v1.json (name)
-msgid "Santa Fe, past the towers"
+msgid "Santa Fe · Vasca de Quiroga"
 msgstr ""
 
 #: content/hora_pico.v1.json (name)
@@ -1177,7 +1177,7 @@ msgid "Surge pricing"
 msgstr ""
 
 #: content/hora_pico.v1.json (name)
-msgid "Tepito, between the stalls"
+msgid "Tepito · Tenochtitianguis"
 msgstr ""
 
 #: content/hora_pico.v1.json (name)
@@ -1925,7 +1925,7 @@ msgid "Pick one card."
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
-msgid "Pick one chachivache. It helps for the whole run."
+msgid "Pick one trique, odds and ends from your last move. It helps for the whole run."
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd

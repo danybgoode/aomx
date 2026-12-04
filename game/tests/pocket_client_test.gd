@@ -107,10 +107,10 @@ func _hora_pico_flow() -> void:
 	_check_targets("hora pico streets")
 	view.find_child("Street_roma", true, false).pressed.emit()
 	await process_frame
-	check(view.run != null and view.run.map_id == "roma" and hub.profile.data.modes.hora_pico.started == 1 and view.run.phase == "pick", "picking a street starts a run with a chachivache to choose")
+	check(view.run != null and view.run.map_id == "roma" and hub.profile.data.modes.hora_pico.started == 1 and view.run.phase == "pick", "picking a street starts a run with a trique to choose")
 	view.find_child("Kit0", true, false).pressed.emit()
 	await process_frame
-	check(view.run.phase == "build" and view.run.chachivache == view.run.kit[0], "a tap picks the chachivache")
+	check(view.run.phase == "build" and view.run.trique == view.run.kit[0], "a tap picks the trique")
 	view.find_child("Go", true, false).pressed.emit()
 	check(view.wave == null and view.run.wave == 1, "a wave won't start with nobody on the corners")
 	view.field.slot_tapped.emit(0)
