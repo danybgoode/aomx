@@ -36,11 +36,11 @@ func _initialize() -> void:
 		check(game.issue(Skirmish.HUMAN, "build", worker, target).reason == "age_required", faction + " must reach godin")
 		game.age_index[Skirmish.HUMAN] = 2
 		for resource_id in Skirmish.RESOURCE_IDS:
-			game._add_balance(Skirmish.HUMAN, resource_id, 50)
+			game._add_balance(Skirmish.HUMAN, resource_id, 100)
 		var before := game.balance(Skirmish.HUMAN, "materiales")
 		var placed := game.issue(Skirmish.HUMAN, "build", worker, target)
 		check(placed.ok, faction + " pays and places Wonder")
-		check(game.balance(Skirmish.HUMAN, "materiales") == before - 20, faction + " pays material cost")
+		check(game.balance(Skirmish.HUMAN, "materiales") == before - 40, faction + " pays material cost")
 		check(game.issue(Skirmish.HUMAN, "build", worker, {"kind": "wonder", "pos": Vector2i(7, 7)}).reason == "wonder_already_active", "one active Wonder per side")
 		var wonder := game._find(Skirmish.HUMAN, "wonder")
 		game.entities[worker].pos = Vector2i(5, 7)
@@ -67,7 +67,7 @@ func _initialize() -> void:
 		check(game.wonder_progress[Skirmish.HUMAN] == 0 and game.result == "", "destroyed Wonder resets timer")
 		var rebuild_balance := game.balance(Skirmish.HUMAN, "materiales")
 		check(game.issue(Skirmish.HUMAN, "build", worker, target).ok, "destroyed Wonder can be rebuilt")
-		check(game.balance(Skirmish.HUMAN, "materiales") == rebuild_balance - 20 and game.wonder_progress[Skirmish.HUMAN] == 0,
+		check(game.balance(Skirmish.HUMAN, "materiales") == rebuild_balance - 40 and game.wonder_progress[Skirmish.HUMAN] == 0,
 			"rebuild pays again and never inherits old countdown")
 		var replay_game = Skirmish.new(faction, {}, 4, "standard", "la_roma", "", "", "wonder")
 		for i in 30:

@@ -71,7 +71,7 @@ func _initialize() -> void:
 	var district_win = Skirmish.new(Skirmish.POBLANOS, {}, 44, "standard", "la_roma_large")
 	district_win.ai_enabled = false
 	district_win._add_entity(Skirmish.HUMAN, "melee", Vector2i(46, 46))
-	for i in int(district_win.content.objectives.district_hold_ticks):
+	for i in district_win.hold_unlock_tick() + int(district_win.content.objectives.district_hold_ticks):
 		district_win.tick()
 	check(district_win.result == "win" and district_win.result_reason == "district", "large map resolves uncontested district hold")
 	var obstacles: Dictionary = {}

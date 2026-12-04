@@ -2,7 +2,7 @@ extends SceneTree
 
 const Skirmish = preload("res://skirmish.gd")
 const Replay = preload("res://skirmish_replay.gd")
-const MAX_TICKS := 4200
+const MAX_TICKS := 9000
 
 func _initialize() -> void:
 	var rows: Array[Dictionary] = []
@@ -28,6 +28,9 @@ func _initialize() -> void:
 		if row.result == "unfinished" or not row.replay_ok or row.ai_rejections > 0:
 			printerr("Opponent scenario failed: ", row.faction, " ", row.level, " seed ", row.scenario_seed)
 			failed = true
+		if row.first_fight_tick == -1 or row.first_fight_tick >= row.hold_unlock_tick:
+			printerr("No fight before the center opens: ", row.faction, " ", row.level, " seed ", row.scenario_seed)
+			failed = true
 	quit(1 if failed else 0)
 
 func _run_case(faction: String, level: String, seed: int) -> Dictionary:
@@ -36,12 +39,15 @@ func _run_case(faction: String, level: String, seed: int) -> Dictionary:
 	var plans := {}
 	var stalls := {}
 	var trajectory: Array[Dictionary] = []
+	var first_fight := -1
 	for step in MAX_TICKS:
 		if game.result != "":
 			break
 		var started := Time.get_ticks_usec()
 		game.tick()
 		times.append(Time.get_ticks_usec() - started)
+		if first_fight == -1 and _any_unit_hurt(game):
+			first_fight = game.tick_number
 		plans[game.ai_plan] = int(plans.get(game.ai_plan, 0)) + 1
 		if not game.ai_stall_reason.is_empty():
 			stalls[game.ai_stall_reason] = int(stalls.get(game.ai_stall_reason, 0)) + 1
@@ -60,11 +66,21 @@ func _run_case(faction: String, level: String, seed: int) -> Dictionary:
 	var replay_ok: bool = Replay.verify(Replay.record(game)).ok
 	return {"faction": faction, "level": level, "scenario_seed": seed,
 		"opening": game.ai_opening, "result": game.result if not game.result.is_empty() else "unfinished",
-		"reason": game.result_reason, "ticks": game.tick_number, "ai_age": game.age_index[Skirmish.COMPUTER],
+		"reason": game.result_reason, "ticks": game.tick_number, "first_fight_tick": first_fight,
+		"hold_unlock_tick": game.hold_unlock_tick(), "ai_age": game.age_index[Skirmish.COMPUTER],
 		"ai_commands": command_counts, "ai_rejections": game.ai_rejections,
 		"ai_last_rejection": game.ai_last_rejection, "stall_ticks": stalls, "plans": plans,
 		"trajectory": trajectory, "tick_p95_us": _percentile(times, 95), "tick_max_us": _percentile(times, 100),
 		"replay_ok": replay_ok, "state_hash": game.state_hash()}
+
+func _any_unit_hurt(game: RefCounted) -> bool:
+	for id in game.next_id:
+		if id > 0 and not game.entities.has(id):
+			return true
+	for entity in game.entities.values():
+		if entity.kind in game.content.units and entity.hp < game._starting_health(entity.side, entity.kind):
+			return true
+	return false
 
 func _count(game: RefCounted, kind: String) -> int:
 	var count := 0

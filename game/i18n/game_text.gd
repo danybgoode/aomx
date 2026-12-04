@@ -38,7 +38,7 @@ const NAMES := {
 	"blunt": "Blunt", "piercing": "Piercing", "none": "None",
 	# Center states
 	"human_hold": "Your hold", "computer_hold": "Enemy hold", "contested": "Contested", "reset": "Reset",
-	"terminal": "Finished", "neutral": "Neutral", "empty": "Empty",
+	"terminal": "Finished", "locked": "Not open yet", "neutral": "Neutral", "empty": "Empty",
 	# Opponent levels
 	"learner": "Learner", "standard": "Standard", "challenger": "Challenger",
 	# Results

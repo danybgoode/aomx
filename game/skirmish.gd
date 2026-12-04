@@ -34,13 +34,14 @@ const FIELD_COST := {"materiales": 4, "varos": 2}
 const FIELD_BUILD_TICKS := 24
 const FIELD_YIELD := 80
 const FIELD_LIMIT := 40
+const GUARD_TILES := 4
 const AI_ATTACK_TICK := 2600
 const AI_DISTRICT_TICK := 2400
 const DISTRICT_MIN := Vector2i(8, 8)
 const DISTRICT_MAX := Vector2i(11, 11)
 const HOLD_TICKS := 750
-const GAME_VERSION := "godot-4.7.2-skirmish-12"
-const CONTENT_VERSION := "la-roma-world-6"
+const GAME_VERSION := "godot-4.7.2-skirmish-13"
+const CONTENT_VERSION := "la-roma-world-7"
 const COMMAND_SCHEMA_VERSION := 3
 const STATE_SCHEMA_VERSION := 8
 const AI_LEVELS := ["learner", "standard", "challenger"]
@@ -186,9 +187,14 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 	_init_discovery_sources()
 	for side in _sides():
 		_add_entity(side, "command_post", _team_start_point(content.map.command_posts, side))
-		_add_entity(side, "worker", _team_start_point(content.map.workers, side))
-		if map_id in RulesContent.EXPANSION_MAP_IDS:
-			_add_entity(side, "bicitaxi", _team_start_point(content.map.scouts, side))
+		var first_worker := _team_start_point(content.map.workers, side)
+		_add_entity(side, "worker", first_worker)
+		for extra in int(content.start.workers) - 1:
+			_add_entity(side, "worker", _free_start_tile(side, first_worker))
+		if int(content.start.scouts) > 0:
+			_add_entity(side, "bicitaxi", _team_start_point(content.map.scouts, side) if content.map.has("scouts") else _free_start_tile(side, first_worker))
+		for resource_id in RESOURCE_IDS:
+			_add_balance(side, resource_id, int(content.start.stockpile[resource_id]))
 	_refresh_visibility()
 
 func _sides() -> Array:
@@ -197,6 +203,19 @@ func _sides() -> Array:
 func _team_start_point(points: Array, side: int) -> Vector2i:
 	var point := _point(points[side if side < 2 else side - 2])
 	return Vector2i(map_width - 1 - point.x, point.y) if side >= 2 else point
+
+func _free_start_tile(side: int, near: Vector2i) -> Vector2i:
+	# The opening crew lines up around its own post, closest to the authored
+	# worker first, and never on a tile another unit already holds.
+	var tiles := _perimeter(entities[_find(side, "command_post")].pos)
+	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da := _distance(a, near)
+		var db := _distance(b, near)
+		return da < db or da == db and (a.x < b.x or a.x == b.x and a.y < b.y))
+	for tile in tiles:
+		if _walkable(tile) and _unit_at(tile) == -1:
+			return tile
+	return near
 
 func _team(side: int) -> int:
 	return 0 if side in [HUMAN, ALLY] else 1
@@ -609,19 +628,27 @@ func tick() -> void:
 			entity.target_id = -1
 			if entity.side == HUMAN:
 				feedback = "Target lost from sight. Scout before attacking again."
-		if entity.job in ["attack_move", "hold"] and _tick_auto_attack(entity, damages):
+		if entity.job in ["attack_move", "hold", "idle"] and _tick_auto_attack(entity, damages):
 			continue
+		if entity.job == "idle" and entity.kind in COMBAT_KINDS and tick_number % 5 == 0:
+			_guard_nearby(entity)
+		if entity.job == "attack" and not entity.path.is_empty() and _distance_to_entity(entity.pos, entities[entity.target_id]) <= int(content.units[entity.kind].range):
+			# Two fighters closing on each other would otherwise wait for the
+			# tile between them instead of striking.
+			entity.path.clear()
+			entity.blocked_ticks = 0
 		if not entity.path.is_empty():
 			var movement_interval := int(content.units[entity.kind].move_ticks) if entity.kind == "bicitaxi" else int(content.factions[factions[entity.side]].move_ticks)
 			if tick_number % movement_interval == 0:
 				if moved_ids.has(id):
 					continue
 				var occupied_by := int(occupied.get(entity.path[0], -1))
-				if occupied_by != -1 and occupied_by != id and entities[occupied_by].side == entity.side and not moved_ids.has(occupied_by) and not entities[occupied_by].path.is_empty() and entities[occupied_by].path[0] == entity.pos:
+				if occupied_by != -1 and occupied_by != id and entities[occupied_by].side == entity.side and not moved_ids.has(occupied_by) and _can_trade_places(entity, entities[occupied_by]):
 					var old_pos: Vector2i = entity.pos
 					entity.pos = entity.path.pop_front()
 					entities[occupied_by].pos = old_pos
-					entities[occupied_by].path.pop_front()
+					if not entities[occupied_by].path.is_empty():
+						entities[occupied_by].path.pop_front()
 					occupied[entity.pos] = _unit_at(entity.pos) if stacked_tiles.has(entity.pos) else id
 					occupied[old_pos] = _unit_at(old_pos) if stacked_tiles.has(old_pos) else occupied_by
 					entity.blocked_ticks = 0
@@ -748,11 +775,39 @@ func _reroute_occupied(entity: Dictionary) -> void:
 				var reach := int(content.units[entity.kind].range) if entity.job == "attack" else 1
 				if reach > 1 or _has_free_approach(target.pos, target.kind in content.buildings):
 					route = _route_until(entity.pos, func(tile: Vector2i) -> bool: return _distance_to_entity(tile, target) <= reach, true)
+	if route.is_empty() and entity.blocked_ticks >= 90:
+		# No free detour exists, so two columns may be facing off in a one-tile
+		# gap. Take the direct route again; facing units then trade places.
+		route = _direct_route(entity)
 	if not route.is_empty():
 		entity.path = route
 		entity.blocked_ticks = 0
 	elif entity.side == HUMAN and entity.blocked_ticks == 30:
 		feedback = "Crowded route; unit looking for a free tile."
+
+func _direct_route(entity: Dictionary) -> Array[Vector2i]:
+	var none: Array[Vector2i] = []
+	match entity.job:
+		"move", "attack_move":
+			return _route_until(entity.pos, func(tile: Vector2i) -> bool: return tile == entity.order_pos) if _walkable(entity.order_pos) and _unit_at(entity.order_pos) == -1 else none
+		"gather", "plant":
+			if entity.source_resource in RESOURCE_IDS:
+				var source: Dictionary = _ordered_source(entity)
+				if not source.is_empty():
+					return _route_until(entity.pos, func(tile: Vector2i) -> bool: return _distance(tile, source.pos) == 1)
+		"deliver", "build", "repair", "attack":
+			if entities.has(entity.target_id):
+				var target: Dictionary = entities[entity.target_id]
+				var reach := int(content.units[entity.kind].range) if entity.job == "attack" else 1
+				return _route_until(entity.pos, func(tile: Vector2i) -> bool: return _distance_to_entity(tile, target) <= reach)
+	return none
+
+func _can_trade_places(mover: Dictionary, other: Dictionary) -> bool:
+	if not other.path.is_empty():
+		return other.path[0] == mover.pos
+	# A parked friend gives way once the mover has really been held up. Holding,
+	# fighting and working units keep their tile.
+	return mover.blocked_ticks >= 15 and other.job == "idle" and other.cooldown == 0
 
 func _free_move_destination(actor: Dictionary, requested: Vector2i) -> Vector2i:
 	var occupant := _unit_at(requested)
@@ -826,11 +881,22 @@ func _has_free_approach(target: Vector2i, is_building: bool) -> bool:
 			return true
 	return false
 
+func hold_unlock_tick() -> int:
+	# Guided lessons teach the hold itself, so they open the center at once.
+	if mission_definition.get("tutorial", false):
+		return 0
+	return int(content.objectives.hold_unlock_ticks[ai_difficulty])
+
 func _tick_district() -> void:
 	var present := {HUMAN: false, COMPUTER: false}
 	for e in entities.values():
 		if e.hp > 0 and e.kind in COMBAT_KINDS and _in_district(e.pos):
 			present[_team(e.side)] = true
+	if tick_number < hold_unlock_tick():
+		district_state = "locked"
+		district_side = -1
+		district_progress = 0
+		return
 	if present[HUMAN] and present[COMPUTER]:
 		district_state = "contested"
 		district_side = -1
@@ -1249,6 +1315,9 @@ func _tick_auto_attack(e: Dictionary, damages: Dictionary) -> bool:
 	ids.sort()
 	for id in ids:
 		var target: Dictionary = entities[id]
+		# Idle fighters answer units only; tearing down a building takes an order.
+		if e.job == "idle" and target.kind in content.buildings:
+			continue
 		if _is_enemy(e.side, target.side) and target.hp > 0 and is_entity_visible(e.side, target) and _distance_to_entity(e.pos, target) <= int(content.units[e.kind].range):
 			target_id = id
 			break
@@ -1261,6 +1330,36 @@ func _tick_auto_attack(e: Dictionary, damages: Dictionary) -> bool:
 	e.target_id = old_target
 	e.job = old_job
 	return true
+
+func _guard_nearby(e: Dictionary) -> void:
+	# An idle fighter answers a threat it can see close by. It stays put inside
+	# the center district, where leaving would give up the hold.
+	if _in_district(e.pos):
+		return
+	var target := _nearest_enemy_unit(e, GUARD_TILES)
+	if target == -1:
+		return
+	var reach := int(content.units[e.kind].range)
+	var route := _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance_to_entity(tile, entities[target]) <= reach)
+	if not route.is_empty():
+		e.path = route
+		e.job = "attack"
+		e.target_id = target
+
+func _nearest_enemy_unit(e: Dictionary, within: int) -> int:
+	var best := -1
+	var best_distance := within + 1
+	var ids: Array = entities.keys()
+	ids.sort()
+	for id in ids:
+		var other: Dictionary = entities[id]
+		if other.hp <= 0 or other.kind not in content.units or not _is_enemy(e.side, other.side):
+			continue
+		var distance := _distance(e.pos, other.pos)
+		if distance < best_distance and is_entity_visible(e.side, other):
+			best = id
+			best_distance = distance
+	return best
 
 func _attack_damage(attacker: Dictionary, target: Dictionary) -> int:
 	var rule: Dictionary = content.units[attacker.kind]
@@ -1316,7 +1415,7 @@ func _ai_goal(observed: Array[Dictionary] = [], side: int = COMPUTER) -> Diction
 	for entity in entities.values():
 		if entity.side == side and entity.hp > 0 and entity.kind == "worker":
 			workers += 1
-	if workers + _count_queued_role(side, "worker") < int(profile.workers):
+	if workers + _count_queued_role(side, "worker") < int(profile.workers) and _population_used(side) < _population_cap(side):
 		return {"kind": "train", "id": "worker", "costs": _costs(side, "worker")}
 	var opening_buildings := ["housing", "depot", "barracks"] if ai_opening == 1 else ["depot", "housing", "barracks"]
 	for building_kind in opening_buildings:
@@ -1441,10 +1540,23 @@ func _ai_try_build(side: int, kind: String, worker_id: int, at: Vector2i) -> boo
 	var routes_open := _build_preserves_worker_routes(side)
 	var worker: Dictionary = entities[worker_id]
 	var route := _route_until(worker.pos, func(tile: Vector2i) -> bool: return _distance_to_footprint(tile, at) == 1)
+	if routes_open:
+		routes_open = _ai_sites_stay_reachable(side)
 	pending_footprint = Vector2i(-1, -1)
 	if not routes_open or route.is_empty() and _distance_to_footprint(worker.pos, at) != 1:
 		return false
 	return issue(side, "build", worker_id, {"kind": kind, "pos": at}).ok
+
+func _ai_sites_stay_reachable(side: int) -> bool:
+	# Every worker must still reach every starter site around the new footprint.
+	for other in entities.values():
+		if other.side != side or other.kind != "worker" or other.hp <= 0:
+			continue
+		for resource_id in RESOURCE_IDS:
+			var site: Vector2i = resource_sources[side][resource_id].pos
+			if _distance(other.pos, site) != 1 and _route_until(other.pos, func(tile: Vector2i) -> bool: return _distance(tile, site) == 1).is_empty():
+				return false
+	return true
 
 func _ai_issue_waypoint(actor_id: int, preferred: Vector2i, side: int = COMPUTER) -> bool:
 	for offset in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN,
@@ -1601,13 +1713,15 @@ func _ai_step(side: int = COMPUTER) -> void:
 				if issue(side, "gather", id, source.pos).ok:
 					assigned_to_needed = true
 					reassigned = true
+	if _ai_raid(side, ids):
+		return
 	var fighters := _count_fighters(side)
 	# Copilco's narrow approach also serves the Terrenos source. Early Wonder
 	# scouting can park fighters there and prevent workers from reaching Godín.
 	if fighters > 0 and age_index[side] >= 1 and tick_number >= int(profile.scout_tick) and tick_number < int(profile.district_tick) and not (objective_id == "wonder" and map_id == "copilco"):
 		for id in ids:
 			if entities.has(id) and entities[id].side == side and entities[id].kind in COMBAT_KINDS and entities[id].job == "idle":
-				if _ai_issue_waypoint(id, Vector2i(map_width / 2, map_height / 2) if team_mode else Vector2i(12, 12), side):
+				if _ai_issue_waypoint(id, Vector2i(map_width / 2, map_height / 2) if team_mode else _point(content.map.district_max) + Vector2i(2, 2), side):
 					ai_plan = "scout"
 				break
 	var human_post := -1
@@ -1628,7 +1742,7 @@ func _ai_step(side: int = COMPUTER) -> void:
 			if enemy.kind in COMBAT_KINDS and (_distance(enemy.pos, entities[own_post].pos) <= 6 or own_wonder != -1 and _distance(enemy.pos, entities[own_wonder].pos) <= 6):
 				nearby_threat = enemy.id
 				break
-	if tick_number < int(profile.attack_tick if objective_id in ["conquest", "wonder"] else profile.district_tick) or age_index[side] < (2 if objective_id in ["conquest", "wonder"] else 3):
+	if tick_number < int(profile.attack_tick if objective_id in ["conquest", "wonder"] else profile.district_tick) or age_index[side] < (2 if objective_id in ["conquest", "wonder"] else 1):
 		var early_target := human_district if human_district != -1 else nearby_threat
 		if early_target != -1:
 			for id in ids:
@@ -1662,6 +1776,47 @@ func _ai_step(side: int = COMPUTER) -> void:
 		elif objective_id == "la_roma" and unit.job == "idle" and not _in_district(unit.pos):
 			if issue(side, "move", id, _point(content.map.ai_district_target)).ok:
 				ai_plan = "district"
+
+func _ai_raid(side: int, ids: Array) -> bool:
+	# One short early raid on the rival's Varos stall, so the first fight happens
+	# while both sides are still small. The window follows from the content and
+	# the map alone, which keeps saves and replays free of extra AI state.
+	if mission_definition.get("tutorial", false):
+		return false
+	var profile := _ai_profile()
+	var target := _team_start_point(content.resources.varos.source_positions, _ai_target_side(side))
+	var home := _team_start_point(content.map.barracks_positions, side)
+	var ends := int(profile.raid_tick) + int(profile.raid_ticks) + 3 * _distance(home, target)
+	if tick_number < int(profile.raid_tick) or tick_number >= ends + 10 * int(profile.step_ticks):
+		return false
+	var raiders := 0
+	for id in ids:
+		if not entities.has(id) or entities[id].side != side or entities[id].kind not in COMBAT_KINDS:
+			continue
+		var unit: Dictionary = entities[id]
+		if tick_number >= ends:
+			if _distance(unit.pos, target) < _distance(unit.pos, home) and unit.job != "move":
+				_ai_issue_move(side, id, home)
+			continue
+		if raiders >= int(profile.raid_size):
+			break
+		raiders += 1
+		var prey := _nearest_enemy_unit(unit, 5)
+		if prey != -1:
+			if (unit.job != "attack" or unit.target_id != prey) and issue(side, "attack", id, prey).ok:
+				ai_plan = "raid"
+		elif unit.job != "move" and _distance(unit.pos, target) > 2:
+			# Plain movement: advancing would stop the raid to batter the post.
+			_ai_issue_move(side, id, target)
+			ai_plan = "raid"
+	return raiders > 0
+
+func _ai_issue_move(side: int, actor_id: int, preferred: Vector2i) -> void:
+	for offset in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i(-2, 0), Vector2i(0, -2), Vector2i(2, 0), Vector2i(0, 2)]:
+		var at: Vector2i = preferred + offset
+		if _walkable(at) and _unit_at(at) == -1 and not _route_until(entities[actor_id].pos, func(tile: Vector2i) -> bool: return tile == at, true).is_empty():
+			issue(side, "move", actor_id, at)
+			return
 
 func _other_computer_fighter_in_district(except_id: int, side: int = COMPUTER) -> bool:
 	for id in entities:

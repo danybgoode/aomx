@@ -34,7 +34,7 @@ func _initialize() -> void:
 	check(not ordinary.snapshot().has("mission_id"), "ordinary skirmish snapshot unchanged")
 	var game = Skirmish.new(Skirmish.REGIOS, {}, 1, "learner", "copilco", "", "arrival_copilco")
 	game.ai_enabled = false
-	game.stockpile[Skirmish.HUMAN] = 4
+	game.stockpile[Skirmish.HUMAN] = 24
 	game.tick()
 	check(game.mission_steps == ["gather"] and game.mission_result == "", "gather goal advances once")
 	var post := game._add_entity(Skirmish.HUMAN, "barracks", Vector2i(5, 6))
@@ -62,9 +62,9 @@ func _initialize() -> void:
 	check(Save.restore(bad).reason == "state_mission_invalid", "out-of-order mission progress rejected")
 	var played = Skirmish.new(Skirmish.POBLANOS, {}, 1, "learner", "copilco", "", "arrival_copilco")
 	var worker: int = played._find(Skirmish.HUMAN, "worker")
-	check(gather_to(played, worker, "materiales", 6), "real material gathering")
-	check(gather_to(played, worker, "varos", 9), "real cash gathering")
-	check(gather_to(played, worker, "comida", 2), "real food gathering")
+	check(gather_to(played, worker, "materiales", 20), "real material gathering")
+	check(gather_to(played, worker, "varos", 26), "real cash gathering")
+	check(gather_to(played, worker, "comida", 10), "real food gathering")
 	var build_pos: Vector2i = played._point(played.content.map.barracks_positions[Skirmish.HUMAN])
 	check(played.issue(Skirmish.HUMAN, "build", worker, {"kind": "barracks", "pos": build_pos}).ok, "real construction order")
 	var barracks: int = played._find(Skirmish.HUMAN, "barracks")
@@ -102,7 +102,7 @@ func gather_to(game: RefCounted, worker: int, resource_id: String, amount: int) 
 	var source: Dictionary = game.resource_sources[Skirmish.HUMAN][resource_id]
 	if not game.issue(Skirmish.HUMAN, "gather", worker, source.pos).ok:
 		return false
-	for i in 250:
+	for i in 900:
 		if game.balance(Skirmish.HUMAN, resource_id) >= amount:
 			return true
 		game.tick()

@@ -25,6 +25,10 @@ func _initialize() -> void:
 						break
 			if added == FIGHTERS_PER_SIDE:
 				break
+	for id in game.entities.keys():
+		if game.entities[id].kind == "worker" and id != game._find(game.entities[id].side, "worker"):
+			game.entities.erase(id)
+	game.rebuild_navigation()
 	if game.entities.size() != UNITS - 2:
 		printerr("Large-map roster incomplete: ", game.entities.size())
 		quit(1)

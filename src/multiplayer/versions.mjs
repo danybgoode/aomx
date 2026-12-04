@@ -10,8 +10,8 @@ const contentHash = createHash('sha256')
 
 export const SkirmishVersions = {
   protocol: 1,
-  game: 'godot-4.7.2-skirmish-12',
-  content: 'la-roma-world-6',
+  game: 'godot-4.7.2-skirmish-13',
+  content: 'la-roma-world-7',
   commandSchema: 3,
   stateSchema: 8,
   simulationHash,

@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "pack": "la-roma-board-art-v1",
+  "tile_ground_size": [
+    48,
+    24
+  ],
+  "assets": [
+    {
+      "id": "prop_site_comida",
+      "category": "prop",
+      "path": "res://assets/render/board/prop_site_comida.png",
+      "source": "res://assets/source/board/prop_site_comida.png",
+      "canvas": [
+        56,
+        56
+      ],
+      "pivot": [
+        28,
+        51
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "anchor": "ground_center",
+      "states": [
+        "static"
+      ],
+      "directions": [],
+      "frame_ms": 0,
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "cut_from": "references/newArtWork/BUILDINGS.jpg 94x100+1044+680",
+      "source_sha256": "3fe028cc1d35ec1ff3859c3b60e5921552cf3ad207a346b9e6b16107bad4d8bc",
+      "export_sha256": "a1e181629f9c6c620925d35c50b0a999080f003a096643b055fb61359f963c51",
+      "export_recipe": "scripts/export-board-art.mjs:prop_site_comida"
+    },
+    {
+      "id": "prop_site_materiales",
+      "category": "prop",
+      "path": "res://assets/render/board/prop_site_materiales.png",
+      "source": "res://assets/source/board/prop_site_materiales.png",
+      "canvas": [
+        56,
+        56
+      ],
+      "pivot": [
+        28,
+        51
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "anchor": "ground_center",
+      "states": [
+        "static"
+      ],
+      "directions": [],
+      "frame_ms": 0,
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "cut_from": "references/newArtWork/props.jpg 88x74+1364+34",
+      "source_sha256": "011012a684193a4f7eb56e205fa2a34b9bab7426374c06e971decb7eda622910",
+      "export_sha256": "6867068b17888ff131f60986fcb8cfd42456f9a4b1abcbbb587e59166288d2af",
+      "export_recipe": "scripts/export-board-art.mjs:prop_site_materiales"
+    },
+    {
+      "id": "prop_site_varos",
+      "category": "prop",
+      "path": "res://assets/render/board/prop_site_varos.png",
+      "source": "res://assets/source/board/prop_site_varos.png",
+      "canvas": [
+        56,
+        56
+      ],
+      "pivot": [
+        28,
+        51
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "anchor": "ground_center",
+      "states": [
+        "static"
+      ],
+      "directions": [],
+      "frame_ms": 0,
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "cut_from": "references/newArtWork/props.jpg 44x86+556+136",
+      "source_sha256": "7958746c87d051471894641935239d385932d5ad50ee6731b8e584e9f88aaed8",
+      "export_sha256": "46571fce0444a06accc69b90ac7cc4dc241b9e4af12fa91f3c4f7a903d89ca23",
+      "export_recipe": "scripts/export-board-art.mjs:prop_site_varos"
+    },
+    {
+      "id": "prop_site_terrenos",
+      "category": "prop",
+      "path": "res://assets/render/board/prop_site_terrenos.png",
+      "source": "res://assets/source/board/prop_site_terrenos.png",
+      "canvas": [
+        56,
+        56
+      ],
+      "pivot": [
+        28,
+        51
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "anchor": "ground_center",
+      "states": [
+        "static"
+      ],
+      "directions": [],
+      "frame_ms": 0,
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "cut_from": "references/newArtWork/BUILDINGS.jpg 128x104+1394+676",
+      "source_sha256": "94233613f92eefd63e6b296762a0bf6b32d63e79c9bb36fd6c6afa2c18e3b486",
+      "export_sha256": "1d9ea1b0e62b39ed96d7a917caf5c8c2177b75c86c4f87d06154f61eb6386c66",
+      "export_recipe": "scripts/export-board-art.mjs:prop_site_terrenos"
+    },
+    {
+      "id": "prop_block_centro",
+      "category": "prop",
+      "path": "res://assets/render/board/prop_block_centro.png",
+      "source": "res://assets/source/board/prop_block_centro.png",
+      "canvas": [
+        96,
+        124
+      ],
+      "pivot": [
+        48,
+        110
+      ],
+      "footprint": [
+        2,
+        2
+      ],
+      "anchor": "ground_center",
+      "states": [
+        "static"
+      ],
+      "directions": [],
+      "frame_ms": 0,
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "cut_from": "references/newArtWork/BUILDINGS.jpg 112x128+1180+470",
+      "source_sha256": "3f568217f24f95a6113277a1c800d4a343e6877562033fb73ce1cec8e403ee5a",
+      "export_sha256": "0e77241fedbcf21d1b47281b3d525243d37170f9112e3025a67446a239d36bd2",
+      "export_recipe": "scripts/export-board-art.mjs:prop_block_centro"
+    },
+    {
+      "id": "prop_block_condesa",
+      "category": "prop",
+      "path": "res://assets/render/board/prop_block_condesa.png",
+      "source": "res://assets/source/board/prop_block_condesa.png",
+      "canvas": [
+        96,
+        124
+      ],
+      "pivot": [
+        48,
+        110
+      ],
+      "footprint": [
+        2,
+        2
+      ],
+      "anchor": "ground_center",
+      "states": [
+        "static"
+      ],
+      "directions": [],
+      "frame_ms": 0,
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "cut_from": "references/newArtWork/BUILDINGS.jpg 106x124+404+344",
+      "source_sha256": "caaa5dc04510318fbcc3a32cc0e137b1e972423c5010b67a5003f38c50c0c29a",
+      "export_sha256": "49d5590758cfc9895f9d728693acfd42c572100d4a03d7a1533c66a74deacc52",
+      "export_recipe": "scripts/export-board-art.mjs:prop_block_condesa"
+    },
+    {
+      "id": "prop_block_coyoacan",
+      "category": "prop",
+      "path": "res://assets/render/board/prop_block_coyoacan.png",
+      "source": "res://assets/source/board/prop_block_coyoacan.png",
+      "canvas": [
+        96,
+        124
+      ],
+      "pivot": [
+        48,
+        110
+      ],
+      "footprint": [
+        2,
+        2
+      ],
+      "anchor": "ground_center",
+      "states": [
+        "static"
+      ],
+      "directions": [],
+      "frame_ms": 0,
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "cut_from": "references/newArtWork/BUILDINGS.jpg 100x116+608+356",
+      "source_sha256": "ca516e4482244abd0b2158bd74ed495cdcc6d86e26d3cc9bea2287cc5ad58212",
+      "export_sha256": "d836ce29e125921096ce6a0fe227fb70415a7e88b3769d27b2a8538ef5718482",
+      "export_recipe": "scripts/export-board-art.mjs:prop_block_coyoacan"
+    },
+    {
+      "id": "prop_block_delvalle",
+      "category": "prop",
+      "path": "res://assets/render/board/prop_block_delvalle.png",
+      "source": "res://assets/source/board/prop_block_delvalle.png",
+      "canvas": [
+        96,
+        124
+      ],
+      "pivot": [
+        48,
+        110
+      ],
+      "footprint": [
+        2,
+        2
+      ],
+      "anchor": "ground_center",
+      "states": [
+        "static"
+      ],
+      "directions": [],
+      "frame_ms": 0,
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "cut_from": "references/newArtWork/BUILDINGS.jpg 98x124+508+344",
+      "source_sha256": "f79e444b499a6288a99560c279d50a76b41d4a83c6a52c907b5c71e02125704e",
+      "export_sha256": "302a2dd90389506f2046252c4cc0f1f50ab1b6b54dda8613cb7c84dbd43b9c7e",
+      "export_recipe": "scripts/export-board-art.mjs:prop_block_delvalle"
+    },
+    {
+      "id": "prop_block_offices",
+      "category": "prop",
+      "path": "res://assets/render/board/prop_block_offices.png",
+      "source": "res://assets/source/board/prop_block_offices.png",
+      "canvas": [
+        96,
+        124
+      ],
+      "pivot": [
+        48,
+        110
+      ],
+      "footprint": [
+        2,
+        2
+      ],
+      "anchor": "ground_center",
+      "states": [
+        "static"
+      ],
+      "directions": [],
+      "frame_ms": 0,
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "cut_from": "references/newArtWork/BUILDINGS.jpg 112x126+1300+470",
+      "source_sha256": "d79bd1fd34706d9072f7343161c34bbdab1165aee2e61768f4a50fe8223d8195",
+      "export_sha256": "07f105a8d611cdac2dcd4e4d2c5c057d3270242d423a0a35c79d9bf16b1e2fcc",
+      "export_recipe": "scripts/export-board-art.mjs:prop_block_offices"
+    },
+    {
+      "id": "prop_block_polanco",
+      "category": "prop",
+      "path": "res://assets/render/board/prop_block_polanco.png",
+      "source": "res://assets/source/board/prop_block_polanco.png",
+      "canvas": [
+        96,
+        124
+      ],
+      "pivot": [
+        48,
+        110
+      ],
+      "footprint": [
+        2,
+        2
+      ],
+      "anchor": "ground_center",
+      "states": [
+        "static"
+      ],
+      "directions": [],
+      "frame_ms": 0,
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "cut_from": "references/newArtWork/BUILDINGS.jpg 110x124+812+344",
+      "source_sha256": "e2e7a9dcd3cd9ef55471d8718156534270996f5133809269cce930ec6bd5e578",
+      "export_sha256": "f811f7a68c7a43ea7c7fe4b5f21161e15968e1f7e24ad41599d1f3e1cb6a34e2",
+      "export_recipe": "scripts/export-board-art.mjs:prop_block_polanco"
+    },
+    {
+      "id": "prop_block_romanorte",
+      "category": "prop",
+      "path": "res://assets/render/board/prop_block_romanorte.png",
+      "source": "res://assets/source/board/prop_block_romanorte.png",
+      "canvas": [
+        96,
+        124
+      ],
+      "pivot": [
+        48,
+        110
+      ],
+      "footprint": [
+        2,
+        2
+      ],
+      "anchor": "ground_center",
+      "states": [
+        "static"
+      ],
+      "directions": [],
+      "frame_ms": 0,
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "cut_from": "references/newArtWork/BUILDINGS.jpg 100x122+302+346",
+      "source_sha256": "b1e4c72d79043e0c7487fe418f249e317712aa8015166be1322a3298e9a96314",
+      "export_sha256": "7f845661a98dfe8954413ae8c7454070041ff893297d0f42b97a10acbbb4231d",
+      "export_recipe": "scripts/export-board-art.mjs:prop_block_romanorte"
+    },
+    {
+      "id": "prop_block_santafe",
+      "category": "prop",
+      "path": "res://assets/render/board/prop_block_santafe.png",
+      "source": "res://assets/source/board/prop_block_santafe.png",
+      "canvas": [
+        96,
+        124
+      ],
+      "pivot": [
+        48,
+        110
+      ],
+      "footprint": [
+        2,
+        2
+      ],
+      "anchor": "ground_center",
+      "states": [
+        "static"
+      ],
+      "directions": [],
+      "frame_ms": 0,
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "cut_from": "references/newArtWork/BUILDINGS.jpg 94x144+928+326",
+      "source_sha256": "32ab4a15f3eb635dd58e2d148ae79c4ab38ce64cda54ca86afcfbf14fb5b56a4",
+      "export_sha256": "ffbfc5be1bc1b941422a4b771def19840e040a09a2b3645d6ad2126a1feeab90",
+      "export_recipe": "scripts/export-board-art.mjs:prop_block_santafe"
+    },
+    {
+      "id": "prop_block_tepito",
+      "category": "prop",
+      "path": "res://assets/render/board/prop_block_tepito.png",
+      "source": "res://assets/source/board/prop_block_tepito.png",
+      "canvas": [
+        96,
+        124
+      ],
+      "pivot": [
+        48,
+        110
+      ],
+      "footprint": [
+        2,
+        2
+      ],
+      "anchor": "ground_center",
+      "states": [
+        "static"
+      ],
+      "directions": [],
+      "frame_ms": 0,
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "cut_from": "references/newArtWork/BUILDINGS.jpg 106x124+706+344",
+      "source_sha256": "2a0e9c5112f94c9474ffd381225c0580a983ad02584dc39a2030c13f8b1272e8",
+      "export_sha256": "d562c7e91b0c20f0b12e0d7f298b67ba30d8677341274bbc74c2211d2b221699",
+      "export_recipe": "scripts/export-board-art.mjs:prop_block_tepito"
+    }
+  ]
+}

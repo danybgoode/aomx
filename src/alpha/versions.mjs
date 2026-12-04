@@ -1,14 +1,17 @@
-export const gameVersion = 'godot-4.7.2-skirmish-12';
-export const currentContentVersion = 'la-roma-world-6';
+export const gameVersion = 'godot-4.7.2-skirmish-13';
+export const currentContentVersion = 'la-roma-world-7';
+export const previousGameVersion = 'godot-4.7.2-skirmish-12';
+export const previousContentVersion = 'la-roma-world-6';
 export const wonderContentVersions = ['la-roma-wonder-1', 'narvarte-wonder-1', 'copilco-wonder-1', 'la-roma-medium-wonder-1', 'la-roma-large-wonder-1'];
 export const legacyWonderContentVersions = wonderContentVersions.filter(content => content !== 'la-roma-medium-wonder-1');
 export const legacyGameVersion = 'godot-4.7.2-skirmish-7';
 export const legacyContentVersion = 'la-roma-world-5';
 export const pilotGameVersion = gameVersion;
 export const pilotContentVersion = currentContentVersion;
-export const objectiveVersions = [legacyGameVersion, gameVersion];
+export const objectiveVersions = [legacyGameVersion, previousGameVersion, gameVersion];
 export const campaignVersions = [
   { game: legacyGameVersion, content: legacyContentVersion },
+  { game: previousGameVersion, content: previousContentVersion },
   { game: gameVersion, content: currentContentVersion }
 ];
 export const supportedVersions = [
@@ -21,6 +24,8 @@ export const supportedVersions = [
   { game: 'godot-4.7.2-skirmish-6', content: legacyContentVersion },
   { game: legacyGameVersion, content: legacyContentVersion },
   ...legacyWonderContentVersions.map(content => ({ game: legacyGameVersion, content })),
+  { game: previousGameVersion, content: previousContentVersion },
+  ...wonderContentVersions.map(content => ({ game: previousGameVersion, content })),
   { game: gameVersion, content: currentContentVersion },
   ...wonderContentVersions.map(content => ({ game: gameVersion, content })),
 ];

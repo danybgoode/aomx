@@ -7,9 +7,9 @@ var failed := false
 func _initialize() -> void:
 	var game = Skirmish.new(Skirmish.POBLANOS)
 	var worker: int = game._find(Skirmish.HUMAN, "worker")
-	check(gather_to(game, worker, "materiales", 6), "materials gathered for construction and training")
-	check(gather_to(game, worker, "varos", 9), "cash gathered for construction and training")
-	check(gather_to(game, worker, "comida", 2), "food gathered for training")
+	check(gather_to(game, worker, "materiales", 20), "materials gathered for construction and training")
+	check(gather_to(game, worker, "varos", 26), "cash gathered for construction and training")
+	check(gather_to(game, worker, "comida", 10), "food gathered for training")
 	check(game.issue(Skirmish.HUMAN, "build", worker,
 		{"kind": "barracks", "pos": Skirmish.BARRACKS_POS[Skirmish.HUMAN]}).ok,
 		"typed construction command accepted")
@@ -83,7 +83,7 @@ func gather_to(game: RefCounted, worker: int, resource_id: String, amount: int) 
 	var source: Dictionary = game.resource_sources[Skirmish.HUMAN][resource_id]
 	if not game.issue(Skirmish.HUMAN, "gather", worker, source.pos).ok:
 		return false
-	for i in 250:
+	for i in 900:
 		if game.balance(Skirmish.HUMAN, resource_id) >= amount:
 			return true
 		game.tick()

@@ -9,13 +9,25 @@ var view_span := Vector2(20, 20)
 var terrain_classifier: Callable
 var terrain_texture: ImageTexture
 var cached_game_id := -1
-var cached_tick := -1
+var fog_texture: Texture2D
+var ping_tile := Vector2i(-1, -1)
+var ping_seconds := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	custom_minimum_size = Vector2.ZERO
 	tooltip_text = "LA ROMA MAP • click to center view"
+
+func ping(tile: Vector2i, seconds: float = 6.0) -> void:
+	ping_tile = tile
+	ping_seconds = seconds
+	queue_redraw()
+
+func _process(delta: float) -> void:
+	if ping_seconds > 0.0:
+		ping_seconds = maxf(0.0, ping_seconds - delta)
+		queue_redraw()
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), HudSkin.INK)
@@ -24,25 +36,18 @@ func _draw() -> void:
 	var width: int = sim.map_width if sim != null else Skirmish.WIDTH
 	var height: int = sim.map_height if sim != null else Skirmish.HEIGHT
 	var game_id: int = sim.get_instance_id() if sim != null else 0
-	var current_tick: int = sim.tick_number if sim != null else 0
-	if terrain_texture == null or cached_game_id != game_id or cached_tick != current_tick:
+	if terrain_texture == null or cached_game_id != game_id:
+		# The ground is fixed for a match; only the shared fog texture changes.
 		var pixels := Image.create_empty(width, height, false, Image.FORMAT_RGBA8)
 		for x in width:
 			for y in height:
-				var tile := Vector2i(x, y)
-				var terrain: String = terrain_classifier.call(tile) if terrain_classifier.is_valid() else "terrain_grass_0"
-				var color := Color("454945") if terrain.contains("asphalt") else Color("777368") if terrain.contains("sidewalk") else Color("4e624b")
-				if terrain.contains("plaza"):
-					color = HudSkin.BRONZE
-				if sim != null and not sim.is_explored(Skirmish.HUMAN, tile):
-					color = Color("141a21")
-				elif sim != null and not sim.is_visible(Skirmish.HUMAN, tile):
-					color = color.darkened(0.65)
-				pixels.set_pixel(x, y, color)
+				var terrain: String = terrain_classifier.call(Vector2i(x, y)) if terrain_classifier.is_valid() else "terrain_grass_0"
+				pixels.set_pixel(x, y, HudSkin.BRONZE if terrain.contains("plaza") else Color("454945") if terrain.contains("asphalt") else Color("777368") if terrain.contains("sidewalk") else Color("4e624b"))
 		terrain_texture = ImageTexture.create_from_image(pixels)
 		cached_game_id = game_id
-		cached_tick = current_tick
 	draw_texture_rect(terrain_texture, inner, false)
+	if fog_texture != null and fog_texture.get_size() == Vector2(width, height):
+		draw_texture_rect(fog_texture, inner, false)
 	if sim != null:
 		var resource_colors := {"comida": Color("93d38b"), "materiales": Color("c4c8d2"), "varos": Color("f3c666"), "terrenos": Color("b9a4e8")}
 		for side in sim._sides():
@@ -76,6 +81,14 @@ func _draw() -> void:
 	var camera_rect := Rect2(camera_p - view_size * 0.5, view_size).intersection(inner)
 	draw_rect(camera_rect, HudSkin.TEXT, false, 1.5)
 	draw_rect(Rect2(Vector2.ZERO, size), HudSkin.BRONZE, false, 2)
+	if sim != null and sim.objective_id == "la_roma":
+		var low := Vector2i(int(sim.content.map.district_min[0]), int(sim.content.map.district_min[1]))
+		var high := Vector2i(int(sim.content.map.district_max[0]), int(sim.content.map.district_max[1]))
+		var corner := _point(inner, low)
+		draw_rect(Rect2(corner, _point(inner, high) - corner).grow(3.0), HudSkin.GOLD, false, 1.5)
+	if ping_seconds > 0.0 and ping_tile.x >= 0:
+		var phase := fmod(ping_seconds, 1.0)
+		draw_arc(_point(inner, ping_tile), 6.0 + 16.0 * (1.0 - phase), 0, TAU, 28, Color(HudSkin.RED, 0.35 + 0.65 * phase), 3.0)
 
 func _draw_resource_marker(at: Vector2, id: String, tint: Color, depleted: bool) -> void:
 	match id:

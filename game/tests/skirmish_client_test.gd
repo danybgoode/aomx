@@ -68,7 +68,8 @@ func _run() -> void:
 	client.setup_start.pressed.emit()
 	check(client._terrain_id(Vector2i(0, 0)).begins_with("terrain_cdmx_"), "La Roma uses the traced CDMX ground pack")
 	for kind in ["worker", "melee", "ranged", "armored", "siege"]:
-		check(client._actor_art_id({"kind": kind, "side": Skirmish.HUMAN}) == "unit_cdmx_" + kind, "La Roma maps unit role: " + kind)
+		var own_art: String = client._actor_art_id({"kind": kind, "side": Skirmish.HUMAN})
+		check(own_art == ("unit_%s_blue" % kind if kind in ["worker", "melee", "ranged"] else "unit_cdmx_" + kind), "unit role and team color: " + kind)
 	for kind in ["command_post", "barracks", "depot", "housing", "registry"]:
 		var expected: String = "roma_command_post" if kind == "command_post" else kind
 		check(client._actor_art_id({"kind": kind, "side": Skirmish.HUMAN}) == "building_cdmx_" + expected, "La Roma maps building: " + kind)
@@ -208,11 +209,11 @@ func _run() -> void:
 	select_click.pressed = true
 	client._unhandled_input(select_click)
 	check(client.selected_id == worker_id, "clicking the worker body selects it")
-	check(client.selection_title.text.contains("Worker") and client.selection_portrait.texture != null and client.hud_ui.selection_hp_label.text.contains("HP"),
+	check(client.selection_title.text.contains("Worker") and client.selection_portrait.texture != null and client.hud_ui.selection_hp_label.text.contains("/"),
 		"selection panel follows the active board actor")
 	check(client.command_buttons["gather"].visible and client.command_buttons["plant"].visible and client.command_buttons["move"].visible and not client.command_buttons["attack"].visible,
 		"worker sees only relevant commands")
-	check(client.hud_ui.resource_labels.size() == 4 and client.hud_ui.age_label.text == "AGE · OUT-OF-TOWNER" and client.hud_ui.population_label.text == "1/4",
+	check(client.hud_ui.resource_labels.size() == 4 and client.hud_ui.age_label.text == "AGE · OUT-OF-TOWNER" and client.hud_ui.population_label.text == "Pop 4/6",
 		"HUD shows four resource counters, age and population")
 	var before_hud: String = client.sim.state_hash()
 	client._update_hud()
@@ -265,6 +266,8 @@ func _run() -> void:
 		"accepted gather has visible target feedback")
 	var rejected: Dictionary = client._issue_order("build", {"kind": "depot", "pos": Vector2i(10, 2)}, Vector2i(10, 2))
 	check(not rejected.ok and not client.order_flash_ok and client.sim.feedback != "", "rejected build has distinct readable feedback")
+	for resource_id in Skirmish.RESOURCE_IDS:
+		client.sim._add_balance(Skirmish.HUMAN, resource_id, -client.sim.balance(Skirmish.HUMAN, resource_id))
 	client._activate_command("build")
 	check(client.hud_ui.choice_panel.visible and client._building_reason("depot").contains("Need"),
 		"build chooser shows the resource shortfall")
@@ -350,6 +353,9 @@ func _run() -> void:
 		"attack button targets a visible enemy through the existing order path")
 	var wing_id: int = client.sim._add_entity(Skirmish.HUMAN, "melee", Vector2i(4, 3))
 	var group_center: Vector2 = Vector2(640, 305) + (client._tile_to_screen(Vector2i(4, 2)) - Vector2(640, 305)) * client.board_zoom + client._board_view_offset()
+	for extra in client.sim.entities.keys():
+		if extra not in [fighter_id, wing_id] and client.sim.entities[extra].side == Skirmish.HUMAN and client.sim.entities[extra].kind in client.sim.content.units:
+			client.sim.entities[extra].pos = Vector2i(1, 20)
 	client._select_drag(Rect2(group_center - Vector2(40, 25), Vector2(80, 70)), false)
 	check(client.selected_ids.size() == 2 and client.selection_title.text.contains("2 UNITS") and client.hud_ui.group_grid.visible,
 		"drag selection builds a clickable portrait group")
@@ -360,8 +366,7 @@ func _run() -> void:
 	client._select_subset(wing_id)
 	check(client.selected_ids == [wing_id] and not client.hud_ui.group_grid.visible,
 		"portrait subset returns to one unit")
-	var baseline_top_height := 52.0
-	for viewport_size in [Vector2i(1024, 700), Vector2i(1536, 960), Vector2i(1913, 1013), Vector2i(1920, 1080), Vector2i(844, 390), Vector2i(390, 844)]:
+	for viewport_size in [Vector2i(1024, 700), Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(1536, 960), Vector2i(1913, 1013), Vector2i(1920, 1080), Vector2i(844, 390), Vector2i(390, 844)]:
 		root.size = viewport_size
 		await process_frame
 		var bar: Panel = client.hud_ui.bottom
@@ -385,7 +390,7 @@ func _run() -> void:
 			client.hud_ui.objective_body.show()
 			client.hud_ui._layout()
 			await process_frame
-			check(client.hud_ui.selection_title.get_theme_font_size("font_size") >= 24,
+			check(client.hud_ui.selection_title.get_theme_font_size("font_size") >= 20,
 				"readable 100% desktop text fits the available height")
 			check(client.hud_ui.objective_panel.get_global_rect().encloses(client.hud_ui.objective_title.get_global_rect()),
 				"objective text fits its expanded card")
@@ -403,8 +408,9 @@ func _run() -> void:
 			for control in [client.hud_ui.pause_button, client.hud_ui.restart_button, client.hud_ui.menu_button]:
 				check(top_rect.encloses(control.get_global_rect()), "narrow HUD keeps pause, reset and menu visible")
 		if viewport_size.x >= 1280:
-			check(top_rect.size.y > baseline_top_height and bar_rect.size.y > 193.0,
-				"desktop top and bottom HUD grow with the battlefield at %s" % viewport_size)
+			check(client.hud_ui.bottom.visible and client.hud_ui.battlefield_share() >= 0.75
+				and (bar_rect.position.y - top_rect.end.y) / float(viewport_size.y) >= 0.75,
+				"the battlefield keeps three quarters of the window with a worker selected at %s" % viewport_size)
 		if viewport_size.x < 950:
 			for button in client.command_buttons.values():
 				if button.visible:

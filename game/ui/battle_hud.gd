@@ -15,6 +15,7 @@ signal reduced_motion_changed(value: bool)
 signal reduced_effects_changed(value: bool)
 signal new_match_requested
 signal language_changed(locale: String)
+signal look_requested(tile: Vector2i)
 
 const HudSkin = preload("res://ui/hud_skin.gd")
 const CommandButton = preload("res://ui/command_button.gd")
@@ -117,6 +118,11 @@ var secondary_toggle: Button
 var mobile_secondary_open := false
 var paused := false
 var last_notification := ""
+var notification_tile := Vector2i(-1, -1)
+var notification_look: Button
+var objective_brief := ""
+var choice_grid: GridContainer
+var result_tip: Label
 var choice_panel: Panel
 var choice_title: Label
 var choice_list: VBoxContainer
@@ -149,7 +155,33 @@ func _resize_for_viewport() -> void:
 func _desired_scale(view: Vector2) -> float:
 	# Fit type to both viewport dimensions so short desktop windows retain the
 	# commands and selection details at the player's 100% preference.
+	if not _is_stacked(view):
+		return user_scale * clampf(minf(view.x / 1440.0, view.y / 900.0), 1.0, 1.6)
 	return user_scale * clampf(minf(view.x / 850.0, view.y / 700.0), 1.0, 1.55)
+
+func _is_stacked(view: Vector2) -> bool:
+	# Narrow and short windows keep the scrolling touch layout.
+	return view.x < 1200.0 * user_scale or view.y < 700.0
+
+func is_compact() -> bool:
+	return _is_stacked(size)
+
+func play_bottom() -> float:
+	# Where the battlefield ends for camera framing. The desktop action bar
+	# floats, so this stays put when a selection opens or closes it.
+	return bottom.position.y if is_compact() else size.y - 130.0 * _desired_scale(size)
+
+func battlefield_share() -> float:
+	# Part of the window that no match HUD panel covers.
+	var covered := 0.0
+	for panel: Control in [top, bottom, objective_panel, minimap]:
+		if panel.is_visible_in_tree():
+			covered += panel.size.x * panel.size.y
+	return 1.0 - covered / (size.x * size.y)
+
+func _font(label: Control, value: int) -> void:
+	label.set_meta("base_font_size", value)
+	label.add_theme_font_size_override("font_size", value)
 
 func _refresh_text_scale() -> void:
 	var boost := _desired_scale(get_viewport().get_visible_rect().size) / scale.x
@@ -211,7 +243,7 @@ func set_menu_alert(alert: bool) -> void:
 
 func set_objective_caption(wonder: bool) -> void:
 	objective_wonder = wonder
-	(objective_button as CommandButton).caption = "WONDER" if wonder else "GOALS" if size.x < 1200 else "OBJECTIVES"
+	(objective_button as CommandButton).caption = objective_brief if not is_compact() and not objective_brief.is_empty() else "WONDER" if wonder else "GOALS" if is_compact() else "OBJECTIVES"
 
 func _build() -> void:
 	top = _panel(self, 5, true)
@@ -290,10 +322,18 @@ func _build() -> void:
 	choice_scroll = ScrollContainer.new()
 	choice_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	choice_panel.add_child(choice_scroll)
+	var choice_column := VBoxContainer.new()
+	choice_column.add_theme_constant_override("separation", 8)
+	choice_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	choice_scroll.add_child(choice_column)
+	choice_grid = GridContainer.new()
+	choice_grid.add_theme_constant_override("h_separation", 8)
+	choice_grid.add_theme_constant_override("v_separation", 8)
+	choice_column.add_child(choice_grid)
 	choice_list = VBoxContainer.new()
 	choice_list.add_theme_constant_override("separation", 6)
 	choice_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	choice_scroll.add_child(choice_list)
+	choice_column.add_child(choice_list)
 	choice_panel.hide()
 
 	bottom = _panel(self, 7, true)
@@ -400,6 +440,10 @@ func _build() -> void:
 	self.add_child(minimap)
 	notification_panel = _panel(self, 7)
 	notification_label = _label(notification_panel, "", 16, HudSkin.TEXT)
+	notification_look = _button(notification_panel, "LOOK")
+	notification_look.tooltip_text = "Move the camera there"
+	notification_look.pressed.connect(func() -> void: look_requested.emit(notification_tile))
+	notification_look.hide()
 	notification_panel.hide()
 
 	diagnostics = _panel(self, 14, true)
@@ -501,6 +545,8 @@ func _build() -> void:
 	result_title = _label(result_column, "VICTORY", 28, HudSkin.GOLD)
 	result_reason = _label(result_column, "", 18)
 	result_reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	result_tip = _label(result_column, "", 16, HudSkin.GOLD)
+	result_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var new_match := _button(result_column, "Choose a new match")
 	new_match.pressed.connect(func() -> void: new_match_requested.emit())
 	result_panel.hide()
@@ -527,6 +573,9 @@ func _build() -> void:
 		restart_requested.emit())
 	restart_scrim.hide()
 
+func top_row_node() -> HBoxContainer:
+	return top.get_node("TopRow")
+
 func cancel_restart() -> void:
 	restart_scrim.hide()
 
@@ -536,7 +585,22 @@ func _layout() -> void:
 	var w := size.x
 	var h := size.y
 	var text_scale := _desired_scale(size)
-	var stacked := w < 1200 or h < 720 or (text_scale > 2.2 and w < 1750)
+	var stacked := _is_stacked(size)
+	if not stacked:
+		_layout_desktop()
+		_layout_dialogs()
+		_refresh_text_scale()
+		return
+	bottom.show()
+	for label in resource_labels.values():
+		_font(label, 16)
+	_font(selection_title, 18)
+	_font(selection_hp_label, 16)
+	_font(selection_details, 16)
+	_font(selection_stats, 16)
+	_font(command_help, 16)
+	_font(notification_label, 16)
+	(top_row_node()).position = Vector2(10, 6)
 	var narrow_top := w < 620
 	var compact_top := w < 1750 or text_scale > 1.6
 	var tight_landscape := w >= 620 and w < 1000 and h < 500
@@ -595,6 +659,9 @@ func _layout() -> void:
 	var right_w := clampf(available * 0.25, 300.0, 450.0)
 	var gap := 10.0
 	var center_w := available - left_w - right_w - 2.0 * gap
+	command_panel.show()
+	command_panel.add_theme_stylebox_override("panel", HudSkin.panel(7))
+	command_panel.get_node("Heading").show()
 	if stacked:
 		selection_panel.position = Vector2(8, 8)
 		selection_panel.size = Vector2(available, selection_h)
@@ -663,10 +730,28 @@ func _layout() -> void:
 	objective_content.size = objective_panel.size - Vector2(12, 10)
 	objective_title.clip_text = false
 	notification_label.position = Vector2(7, 5)
-	notification_panel.position = Vector2((w - minf(700.0, w - 2.0 * margin)) * 0.5, bottom.position.y - 72)
-	notification_panel.size = Vector2(minf(700.0, w - 2.0 * margin), 60)
-	notification_label.size = notification_panel.size - Vector2(14, 10)
+	var notice_y := minimap.position.y + minimap.size.y + 8.0
+	_place_notice(Vector2(margin, notice_y), Vector2(w - 2.0 * margin, 60))
+	_layout_dialogs()
+	_refresh_text_scale()
+
+func _place_notice(at: Vector2, area: Vector2) -> void:
+	notification_panel.position = at
+	notification_panel.size = area
+	notification_look.visible = notification_tile.x >= 0
+	var look_w := 92.0 if notification_look.visible else 0.0
+	notification_look.position = Vector2(area.x - look_w - 5.0, 5.0)
+	notification_look.size = Vector2(look_w, area.y - 10.0)
+	notification_label.position = Vector2(12, 5)
+	notification_label.size = Vector2(area.x - look_w - 24.0, area.y - 10.0)
+	notification_label.clip_text = true
+	notification_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	notification_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func _layout_dialogs() -> void:
+	var w := size.x
+	var h := size.y
+	var text_scale := _desired_scale(size)
 	diagnostics.size = Vector2(minf(950.0, w - 24.0), minf(720.0, h - 24.0))
 	diagnostics.position = (size - diagnostics.size) * 0.5
 	var diag_scroll: ScrollContainer = diagnostics.get_child(0)
@@ -692,18 +777,179 @@ func _layout() -> void:
 	reset_cancel.size = Vector2(minf(190.0, (restart_dialog.size.x - 42.0) * 0.45), 48 if text_scale > 1.3 else 36)
 	restart_confirm.position = Vector2(reset_cancel.position.x + reset_cancel.size.x + 8, reset_cancel.position.y)
 	restart_confirm.size = Vector2(restart_dialog.size.x - restart_confirm.position.x - 14, reset_cancel.size.y)
-	choice_panel.size = Vector2(minf(620.0, w - 24.0), minf(500.0, h - 90.0))
+	var cards := choice_grid.get_child_count()
+	var card_w := 156.0 * text_scale
+	choice_grid.columns = maxi(1, mini(cards, int((w - 60.0) / (card_w + 8.0))))
+	choice_grid.visible = cards > 0
+	var card_rows := ceili(float(cards) / float(choice_grid.columns))
+	choice_panel.size = Vector2(minf(620.0, w - 24.0), minf(500.0, h - 90.0)) if cards == 0 else Vector2(
+		minf(w - 24.0, maxf(360.0, float(choice_grid.columns) * (card_w + 8.0) + 34.0)), minf(h - 24.0, float(card_rows) * (212.0 * text_scale + 8.0) + 134.0))
 	choice_panel.position = (size - choice_panel.size) * 0.5
 	choice_title.position = Vector2(12, 8)
 	choice_title.size = Vector2(choice_panel.size.x - 24, 46)
 	choice_scroll.position = Vector2(12, 59)
 	choice_scroll.size = Vector2(choice_panel.size.x - 24, choice_panel.size.y - 71)
-	result_panel.size = Vector2(minf(650.0, w - 24.0), 260.0 if text_scale > 1.3 else 185.0)
+	result_panel.size = Vector2(minf(650.0, w - 24.0), 340.0 if text_scale > 1.3 else 265.0)
 	result_panel.position = (size - result_panel.size) * 0.5
 	var result_column: VBoxContainer = result_panel.get_child(0)
 	result_column.position = Vector2(15, 15)
 	result_column.size = result_panel.size - Vector2(30, 30)
-	_refresh_text_scale()
+
+func _layout_desktop() -> void:
+	# A thin strip on top, a floating bar for the selection, and the city
+	# everywhere else.
+	var w := size.x
+	var h := size.y
+	var k := _desired_scale(size)
+	var bar_h := 46.0 * k
+	top.position = Vector2.ZERO
+	top.size = Vector2(w, bar_h)
+	var top_row := top_row_node()
+	if resource_row.get_parent() != top_row:
+		resource_row.reparent(top_row)
+		top_row.move_child(resource_row, 1)
+	for control in [timer_label, pause_button, restart_button, menu_button]:
+		if control.get_parent() != top_row:
+			control.reparent(top_row)
+	top_actions.hide()
+	top_divider.hide()
+	top_row.position = Vector2(8, 3)
+	top_row.size = Vector2(w - 16.0, bar_h - 6.0)
+	top_row.add_theme_constant_override("separation", 14)
+	resource_row.columns = 4
+	resource_row.add_theme_constant_override("h_separation", roundi(16.0 * k))
+	resource_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	faction_badge.custom_minimum_size.x = 0
+	age_badge.custom_minimum_size.x = 0
+	for badge_label in [faction_label, age_label]:
+		_font(badge_label, 12)
+		badge_label.clip_text = false
+	faction_icon.custom_minimum_size = Vector2(30, 22) * k
+	age_icon.custom_minimum_size = Vector2(30, 22) * k
+	for label in resource_labels.values():
+		_font(label, 16)
+	_font(population_label, 16)
+	_font(timer_label, 16)
+	for button: Button in [pause_button, restart_button, menu_button]:
+		button.custom_minimum_size = Vector2(74, 36) * k
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var gap := 8.0
+	var map_size := Vector2(184, 150) * k
+	minimap.position = Vector2(w - map_size.x - gap, bar_h + gap)
+	minimap.size = map_size
+	if not objective_panel.has_meta("initially_collapsed"):
+		objective_body.hide()
+		objective_panel.set_meta("initially_collapsed", true)
+	objective_button.custom_minimum_size = Vector2(0, 34.0 * k)
+	objective_button.size_flags_horizontal = Control.SIZE_FILL
+	objective_panel.position = Vector2(gap, bar_h + gap)
+	objective_panel.size = Vector2(330.0 * k, (150.0 if objective_body.visible else 44.0) * k)
+	var objective_content: VBoxContainer = objective_panel.get_child(0)
+	objective_content.position = Vector2(5, 5)
+	objective_content.size = objective_panel.size - Vector2(10, 10)
+	set_objective_caption(objective_wonder)
+	var notice_w := minf(560.0 * k, w - 2.0 * (maxf(objective_panel.size.x, map_size.x) + 3.0 * gap))
+	_place_notice(Vector2((w - notice_w) * 0.5, bar_h + gap), Vector2(notice_w, 50.0 * k))
+	_font(notification_label, 14)
+	secondary_toggle.hide()
+	mobile_secondary_open = false
+	_layout_action_bar()
+
+func _visible_actions() -> Array[String]:
+	var visible: Array[String] = []
+	for action: String in ACTIONS:
+		if command_buttons[action].visible:
+			visible.append(action)
+	return visible
+
+func _layout_action_bar() -> void:
+	var k := _desired_scale(size)
+	var bar_h := 122.0 * k
+	var pad := 6.0
+	var inner := bar_h - pad * 2.0
+	var actions := _visible_actions()
+	var rows := 1 if actions.size() <= 6 else 2
+	var columns := ceili(float(actions.size()) / float(rows))
+	var item := Vector2(92.0 * k, inner) if rows == 1 else Vector2(88.0 * k, (inner - 4.0) * 0.5)
+	for index in actions.size():
+		var button: Button = command_buttons[actions[index]]
+		button.custom_minimum_size = Vector2.ZERO
+		button.position = Vector2(float(index % maxi(1, columns)) * (item.x + 4.0), float(index / maxi(1, columns)) * (item.y + 4.0))
+		button.size = item
+	var commands_w := maxf(0.0, float(columns) * (item.x + 4.0) - 4.0)
+	command_strip.custom_minimum_size = Vector2(commands_w, inner)
+	command_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	command_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var queue_w := 3.0 * 62.0 * k + 16.0 if queue_title.visible else 0.0
+	var select_w := 292.0 * k
+	var total := pad * 2.0 + select_w + (commands_w + pad if commands_w > 0.0 else 0.0) + (queue_w + pad if queue_w > 0.0 else 0.0)
+	bottom.size = Vector2(minf(total, size.x - 12.0), bar_h)
+	bottom.position = Vector2((size.x - bottom.size.x) * 0.5, size.y - bar_h - 6.0)
+	selection_panel.position = Vector2(pad, pad)
+	selection_panel.size = Vector2(select_w, inner)
+	command_panel.position = Vector2(pad * 2.0 + select_w, pad)
+	command_panel.size = Vector2(commands_w, inner)
+	command_panel.visible = commands_w > 0.0
+	command_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	command_panel.get_node("Heading").hide()
+	command_scroll.position = Vector2.ZERO
+	command_scroll.size = command_panel.size
+	command_empty.hide()
+	_font(command_help, 15)
+	command_help.position = Vector2(0, -34.0 * k)
+	command_help.size = Vector2(maxf(commands_w, 420.0 * k), 26.0 * k)
+	command_help.clip_text = false
+	command_help.add_theme_constant_override("outline_size", 6)
+	command_help.add_theme_color_override("font_outline_color", HudSkin.INK)
+	command_help.visible = not command_help.text.is_empty()
+	secondary_panel.position = Vector2(pad * 2.0 + select_w + (commands_w + pad if commands_w > 0.0 else 0.0), pad)
+	secondary_panel.size = Vector2(queue_w, inner)
+	secondary_panel.visible = queue_w > 0.0
+	for hidden: Control in [secondary_title, secondary_status, secondary_reason, secondary_details, secondary_scroll]:
+		hidden.hide()
+	queue_title.position = Vector2(8, 4)
+	queue_title.size = Vector2(queue_w - 16.0, 24.0 * k)
+	for i in 3:
+		queue_slots[i].position = Vector2(8.0 + float(i) * 62.0 * k, 34.0 * k)
+		queue_slots[i].size = Vector2(58, 62) * k
+		queue_slots[i].visible = queue_w > 0.0
+		var slot_label: Label = queue_slots[i].get_child(0)
+		slot_label.position = Vector2(2, 8)
+		slot_label.size = queue_slots[i].size - Vector2(4, 12)
+	# Selection card: portrait, name and health on one glance, details below.
+	var portrait := 76.0 * k
+	selection_portrait.position = Vector2(6, 6)
+	selection_portrait.size = Vector2(portrait, inner - 12.0)
+	group_grid.columns = 3
+	group_grid.position = Vector2(5, 6)
+	var x := (150.0 if group_grid.visible else portrait + 14.0)
+	var text_w := select_w - x - 8.0
+	_font(selection_title, 18)
+	_font(selection_hp_label, 12)
+	_font(selection_details, 13)
+	_font(selection_stats, 12)
+	selection_title.position = Vector2(x, 4)
+	selection_title.size = Vector2(text_w, 24.0 * k)
+	selection_title.clip_text = true
+	selection_faction.hide()
+	selection_hp.position = Vector2(x, 31.0 * k)
+	selection_hp.size = Vector2(text_w - 58.0 * k, 9.0 * k)
+	selection_hp_label.position = Vector2(x + text_w - 54.0 * k, 25.0 * k)
+	selection_hp_label.size = Vector2(54.0 * k, 18.0 * k)
+	selection_details.position = Vector2(x, 44.0 * k)
+	selection_details.size = Vector2(text_w, 20.0 * k)
+	selection_details.clip_text = true
+	selection_details.show()
+	selection_stats.position = Vector2(x, 64.0 * k)
+	selection_stats.size = Vector2(text_w, inner - 68.0 * k)
+	selection_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	selection_stats.clip_text = true
+	selection_stats.show()
+	compact_details.hide()
+
+func set_bar_visible(value: bool) -> void:
+	if not is_compact():
+		bottom.visible = value
 
 func _layout_selection(stacked: bool) -> void:
 	var s := selection_panel.size
@@ -766,7 +1012,7 @@ func _layout_commands(stacked: bool) -> void:
 	command_empty.size = Vector2(s.x - 16, 40)
 	reflow_commands()
 
-func set_action(action: String, state: Dictionary, cost: int, active: bool) -> void:
+func set_action(action: String, state: Dictionary, costs: Dictionary, missing: Array, active: bool, icon: Texture2D = null) -> void:
 	var b: Button = command_buttons[action]
 	b.visible = state.visible
 	b.disabled = not state.enabled
@@ -774,14 +1020,24 @@ func set_action(action: String, state: Dictionary, cost: int, active: bool) -> v
 	var meta: Dictionary = ACTIONS[action]
 	b.set("caption", meta.name)
 	var tip := "%s\n%s" % [tr(meta.name), tr(meta.description)]
-	if cost > 0:
-		tip += tr("\nCost: %d varos") % cost
+	b.set("costs", costs)
+	b.set("missing", missing)
+	b.set("art", icon)
+	if not costs.is_empty():
+		tip += tr("\nCost: %s") % cost_line(costs)
 	if not state.reason.is_empty():
 		tip += tr("\nUnavailable: %s") % tr(state.reason)
 	else:
 		if not meta.key.is_empty():
 			tip += tr("\nShortcut: %s") % meta.key
 	b.tooltip_text = tip
+
+func cost_line(costs: Dictionary) -> String:
+	var parts: Array[String] = []
+	for id in RESOURCE_TINTS:
+		if int(costs.get(id, 0)) > 0:
+			parts.append("%s %d" % [GameText.name(id), int(costs[id])])
+	return ", ".join(parts)
 
 func set_economy(stockpiles: Dictionary, age_name: String, population: int, capacity: int, source_notes: Dictionary) -> void:
 	for id in resource_labels:
@@ -790,15 +1046,21 @@ func set_economy(stockpiles: Dictionary, age_name: String, population: int, capa
 		label.tooltip_text = tr("%s: %d in stockpile. %s") % [GameText.name(id), int(stockpiles.get(id, 0)), str(source_notes.get(id, ""))]
 	age_label.text = tr("AGE · %s") % age_name.to_upper()
 	age_label.tooltip_text = tr("Current age: %s") % age_name
-	population_label.text = "%d/%d" % [population, capacity]
+	population_label.text = tr("Pop %d/%d") % [population, capacity]
 	population_label.tooltip_text = tr("Population used / capacity: %d / %d") % [population, capacity]
 
 func show_choices(title: String, entries: Array[Dictionary]) -> void:
 	choice_title.text = title
+	for child in choice_grid.get_children():
+		choice_grid.remove_child(child)
+		child.queue_free()
 	for child in choice_list.get_children():
 		child.queue_free()
 	for entry in entries:
 		var id := str(entry.get("id", ""))
+		if entry.has("texture"):
+			_choice_card(id, entry)
+			continue
 		var b := _button(choice_list, str(entry.get("label", id)))
 		b.custom_minimum_size.y = 48
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -810,14 +1072,35 @@ func show_choices(title: String, entries: Array[Dictionary]) -> void:
 	cancel.custom_minimum_size.y = 44
 	cancel.pressed.connect(func() -> void: choice_panel.hide())
 	choice_panel.show()
+	_layout_dialogs()
 	_refresh_text_scale()
+
+func _choice_card(id: String, entry: Dictionary) -> void:
+	var k := _desired_scale(size)
+	var card := CommandButton.new()
+	card.custom_minimum_size = Vector2(156, 212) * k
+	card.card_text = str(entry.get("text", ""))
+	card.card_reason = str(entry.get("reason", ""))
+	card.art = entry.texture
+	card.costs = entry.get("costs", {})
+	card.missing = entry.get("missing", [])
+	card.caption = str(entry.get("name", id))
+	card.caption_scale = k
+	card.disabled = not bool(entry.get("enabled", false))
+	card.tooltip_text = card.card_reason
+	card.pressed.connect(_choose_entry.bind(id))
+	choice_grid.add_child(card)
+	card.custom_minimum_size = Vector2(156, 212) * k
 
 func _choose_entry(id: String) -> void:
 	choice_panel.hide()
 	command.emit(id)
 
 func reflow_commands() -> void:
-	var stacked := size.x < 1200 or size.y < 720 or (_desired_scale(size) > 2.2 and size.x < 1750)
+	var stacked := is_compact()
+	if not stacked:
+		_layout_action_bar()
+		return
 	var item_w := 112.0 if stacked else minf(128.0, (command_scroll.size.x - 20.0) / 4.0)
 	var item_h := (72.0 if size.x < 620 else (44.0 if size.x < 1000 and size.y < 500 else 82.0)) if stacked else 64.0
 	var i := 0
@@ -841,7 +1124,7 @@ func set_selection(portrait: Texture2D, title: String, faction: String, hp: int,
 	selection_hp.max_value = max_hp
 	selection_hp.value = hp
 	selection_hp.visible = max_hp > 0
-	selection_hp_label.text = tr("%d / %d HP") % [hp, max_hp] if max_hp > 0 else ""
+	selection_hp_label.text = (tr("%d / %d HP") if is_compact() else "%d/%d") % [hp, max_hp] if max_hp > 0 else ""
 	selection_details.text = activity
 	selection_details.tooltip_text = activity
 	selection_stats.text = stats
@@ -865,9 +1148,11 @@ func set_secondary(title: String, cards: Array[Dictionary]) -> void:
 	secondary_title.text = title
 	for child in secondary_cards.get_children():
 		child.queue_free()
-	secondary_status.visible = cards.is_empty()
-	secondary_reason.visible = not cards.is_empty()
-	secondary_details.visible = not cards.is_empty() and size.x >= 950
+	secondary_status.visible = cards.is_empty() and is_compact()
+	secondary_reason.visible = not cards.is_empty() and is_compact()
+	secondary_details.visible = not cards.is_empty() and size.x >= 950 and is_compact()
+	secondary_title.visible = is_compact()
+	secondary_scroll.visible = is_compact()
 	secondary_reason.text = ""
 	for card in cards:
 		var b := Button.new()
@@ -892,7 +1177,7 @@ func set_secondary(title: String, cards: Array[Dictionary]) -> void:
 
 func set_queue(entries: Array) -> void:
 	var show_queue := not entries.is_empty() or secondary_title.text in ["PRODUCTION", "RESEARCH"]
-	queue_title.visible = show_queue and size.x >= 950
+	queue_title.visible = show_queue and size.x >= 950 and (is_compact() or not entries.is_empty())
 	queue_title.text = tr("QUEUE  %d / 3") % entries.size()
 	for i in 3:
 		var slot: Panel = queue_slots[i]
@@ -906,19 +1191,27 @@ func set_queue(entries: Array) -> void:
 		secondary_reason.text = tr("Queue %d / 3") % entries.size()
 	_layout()
 
-func show_notice(message: String, important: bool = false) -> void:
+func show_notice(message: String, important: bool = false, look_at: Vector2i = Vector2i(-1, -1)) -> void:
 	if message.is_empty() or message == last_notification:
 		return
+	# An alert that offers a camera jump stays up; small talk never replaces it.
+	if notification_tile.x >= 0 and notification_age > 0.0 and not important:
+		return
 	last_notification = message
+	notification_tile = look_at
+	_place_notice(notification_panel.position, notification_panel.size)
 	notification_label.text = ("! " if important else "* ") + message
 	notification_panel.show()
+	log_event(message)
+	notification_age = 9.0 if look_at.x >= 0 else 5.0 if important else 3.0
+
+func log_event(message: String) -> void:
 	event_log.push_front(message)
 	if event_log.size() > 8:
 		event_log.pop_back()
 	event_log_label.text = tr("EVENTS\n") + "\n".join(event_log)
-	notification_age = 5.0 if important else 3.0
 
-func show_result(outcome: String, reason: String) -> void:
+func show_result(outcome: String, reason: String, tip: String = "") -> void:
 	result_panel.visible = not outcome.is_empty()
 	if outcome.is_empty():
 		return
@@ -930,10 +1223,13 @@ func show_result(outcome: String, reason: String) -> void:
 		"time_limit": "The match reached its time limit."
 	}.get(reason, reason.replace("_", " ").capitalize() + ".")
 	result_reason.text = tr("%s Choose a new match when ready.") % tr(cause)
+	result_tip.text = tr("Tip: %s") % tr(tip) if not tip.is_empty() else ""
+	result_tip.visible = not tip.is_empty()
 
 func _process(delta: float) -> void:
 	if notification_age > 0:
 		notification_age -= delta
 		if notification_age <= 0:
 			notification_panel.hide()
+			notification_tile = Vector2i(-1, -1)
 			last_notification = ""

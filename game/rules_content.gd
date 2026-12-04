@@ -166,7 +166,7 @@ static func validate(value: Variant) -> Dictionary:
 			var tile := Vector2i(int(point[0]), int(point[1]))
 			if not map_check.reachable.has(tile) or source_tiles.has(tile) or occupied_anchors.has(tile):
 				return _bad("map_scouts_invalid")
-	if not _known_keys(d.units, UNIT_IDS + ([SCOUT_ID] if d.map_id in EXPANSION_MAP_IDS else [])):
+	if not _known_keys(d.units, UNIT_IDS + [SCOUT_ID]):
 		return _bad("unit_ids_invalid")
 	for id in d.units:
 		var u: Dictionary = d.units[id]
@@ -225,11 +225,20 @@ static func validate(value: Variant) -> Dictionary:
 	for key in ["draw_tick", "district_hold_ticks"]:
 		if not _whole(d.objectives.get(key), 1):
 			return _bad("invalid_objective_" + key)
+	if not d.objectives.get("hold_unlock_ticks") is Dictionary or d.objectives.hold_unlock_ticks.size() != AI_LEVELS.size():
+		return _bad("invalid_objective_hold_unlock_ticks")
+	for level in AI_LEVELS:
+		if not _whole(d.objectives.hold_unlock_ticks.get(level), 0):
+			return _bad("invalid_objective_hold_unlock_ticks")
+	if not d.get("start") is Dictionary or not _whole(d.start.get("workers"), 1) or not _whole(d.start.get("scouts"), 0) or int(d.start.scouts) > 1 or not _costs(d.start.get("stockpile")):
+		return _bad("invalid_start")
+	if int(d.start.workers) + int(d.start.scouts) > int(d.population.base_cap):
+		return _bad("start_exceeds_population")
 	if is_wonder:
 		if not _whole(d.objectives.get("wonder_hold_ticks"), 1) or int(d.objectives.wonder_hold_ticks) != 900 or d.buildings.wonder.min_age != "godin" or int(d.buildings.wonder.build_ticks) != 180:
 			return _bad("wonder_rules_invalid")
 		for resource_id in RESOURCE_IDS:
-			var approved := {"comida": 16, "materiales": 20, "varos": 20, "terrenos": 12}
+			var approved := {"comida": 32, "materiales": 40, "varos": 40, "terrenos": 24}
 			if int(d.buildings.wonder.costs[resource_id]) != approved[resource_id]:
 				return _bad("wonder_rules_invalid")
 	elif d.objectives.has("wonder_hold_ticks"):
@@ -241,7 +250,7 @@ static func validate(value: Variant) -> Dictionary:
 		return _bad("invalid_ai_levels")
 	for level in AI_LEVELS:
 		var profile: Dictionary = d.ai.levels[level]
-		for key in ["step_ticks", "scout_tick", "district_tick", "attack_tick", "army_cap", "workers", "memory_ticks"]:
+		for key in ["step_ticks", "scout_tick", "district_tick", "attack_tick", "army_cap", "workers", "memory_ticks", "raid_tick", "raid_ticks", "raid_size"]:
 			if not _whole(profile.get(key), 1):
 				return _bad("invalid_ai_%s_%s" % [level, key])
 		if not profile.get("counter") is bool or int(profile.scout_tick) > int(profile.district_tick) or int(profile.district_tick) > int(profile.attack_tick):

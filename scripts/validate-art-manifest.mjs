@@ -98,6 +98,26 @@ for (const asset of cdmx.assets ?? []) {
   }
   if (asset.export_recipe !== `scripts/export-cdmx-art.mjs:${asset.id}`) errors.push(asset.id + ": export recipe missing");
 }
+const board = JSON.parse(fs.readFileSync(path.join(root, "game/assets/board-pack.json"), "utf8"));
+let boardPixels = 0;
+for (const asset of board.assets ?? []) {
+  if (ids.has(asset.id)) errors.push("duplicate ID " + asset.id);
+  ids.add(asset.id);
+  if (asset.rights !== "owner-confirmed-commercial-2026-10-16" || !asset.cut_from?.startsWith("references/newArtWork/")) errors.push(asset.id + ": board trace missing");
+  for (const [key, hashKey] of [["source", "source_sha256"], ["path", "export_sha256"]]) {
+    const file = path.join(root, "game", String(asset[key]).slice("res://".length));
+    if (!fs.existsSync(file)) { errors.push(asset.id + ": missing " + key); continue; }
+    const png = fs.readFileSync(file);
+    if (crypto.createHash("sha256").update(png).digest("hex") !== asset[hashKey]) errors.push(asset.id + ": " + hashKey + " mismatch");
+    if (key === "path") {
+      if ([png.readUInt32BE(16), png.readUInt32BE(20)].join("x") !== asset.canvas.join("x") || png[25] !== 6) errors.push(asset.id + ": canvas/RGBA mismatch");
+      boardPixels += asset.canvas[0] * asset.canvas[1];
+    }
+  }
+}
+for (const resource of ["comida", "materiales", "varos", "terrenos"])
+  if (!ids.has(`prop_site_${resource}`)) errors.push(`resource site ${resource} missing`);
+if (boardPixels * 4 > 8 * 1024 * 1024) errors.push("board textures exceed 8 MiB uncompressed RGBA budget");
 for (const kind of ["grass", "sidewalk", "asphalt", "plaza"])
   for (let variant = 0; variant < 4; variant++)
     if (!ids.has(`terrain_cdmx_${kind}_${variant}`)) errors.push(`CDMX terrain ${kind}/${variant} missing`);

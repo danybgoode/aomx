@@ -7,6 +7,9 @@ const TARGET_UNITS := 80
 func _initialize() -> void:
 	var game = Skirmish.new()
 	game.ai_enabled = false
+	# This measures crowds for ten minutes, so the center never ends the match.
+	for level in game.content.objectives.hold_unlock_ticks:
+		game.content.objectives.hold_unlock_ticks[level] = TARGET_TICKS + 1
 	var fighters: Array[int] = []
 	for side in [Skirmish.HUMAN, Skirmish.COMPUTER]:
 		var center := Vector2i(9, 9) if side == Skirmish.HUMAN else Vector2i(11, 11)
@@ -24,6 +27,11 @@ func _initialize() -> void:
 						break
 			if added == 38:
 				break
+	# Keep the benchmark roster fixed: one post, one worker and 38 fighters a side.
+	for id in game.entities.keys():
+		if game.entities[id].kind == "bicitaxi" or game.entities[id].kind == "worker" and id != game._find(game.entities[id].side, "worker"):
+			game.entities.erase(id)
+	game.rebuild_navigation()
 	if game.entities.size() != TARGET_UNITS:
 		printerr("Performance roster incomplete: ", game.entities.size())
 		quit(1)

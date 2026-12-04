@@ -25,11 +25,11 @@ msgid "Build a resource depot"
 msgstr ""
 
 #: content/campaign.v1.json (label)
-msgid "Collect 4 Varos"
+msgid "Hold the center for 10 seconds"
 msgstr ""
 
 #: content/campaign.v1.json (label)
-msgid "Hold the center for 10 seconds"
+msgid "Save up 24 Varos"
 msgstr ""
 
 #: content/campaign.v1.json (label)
@@ -229,6 +229,10 @@ msgstr ""
 
 #: i18n/game_text.gd
 msgid "None"
+msgstr ""
+
+#: i18n/game_text.gd
+msgid "Not open yet"
 msgstr ""
 
 #: i18n/game_text.gd skirmish_main.gd
@@ -482,7 +486,17 @@ msgstr ""
 
 #: skirmish_main.gd
 #, c-format
+msgid "%s is open. A fighter inside for %d seconds wins the match."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
 msgid "%s map • click to center view"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "%s opens in %s"
 msgstr ""
 
 #: skirmish_main.gd
@@ -693,6 +707,10 @@ msgid "Build and defend a Wonder for 90 seconds."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Build and defend the project"
+msgstr ""
+
+#: skirmish_main.gd
 #, c-format
 msgid "building %d%%"
 msgstr ""
@@ -759,15 +777,6 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Center"
-msgstr ""
-
-#: skirmish_main.gd
-#, c-format
-msgid "Center captured • hold for %d seconds"
-msgstr ""
-
-#: skirmish_main.gd
-msgid "Center contested"
 msgstr ""
 
 #: skirmish_main.gd
@@ -957,6 +966,10 @@ msgid "Creating room…"
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Defend it for 90 seconds to win."
+msgstr ""
+
+#: skirmish_main.gd
 #, c-format
 msgid "Delivering cargo, then gathering %s."
 msgstr ""
@@ -980,6 +993,10 @@ msgid "Destroy enemy post or hold the center for %ds."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Destroy the enemy post"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Destroy the opposing command post or hold Cibeles for 75 seconds."
 msgstr ""
 
@@ -997,7 +1014,8 @@ msgid "Enemy hold %d / %d seconds — contest it"
 msgstr ""
 
 #: skirmish_main.gd
-msgid "Enemy holds center • contest it"
+#, c-format
+msgid "Enemy holds %s: %s left"
 msgstr ""
 
 #: skirmish_main.gd
@@ -1048,6 +1066,16 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "FIELD ORDERS"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Fight at %s"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Fight at %s. Nobody's hold counts."
 msgstr ""
 
 #: skirmish_main.gd
@@ -1117,6 +1145,16 @@ msgid "HOLD"
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "Hold %s with fighters"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Hold %s: %s to win"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Holding this position."
 msgstr ""
 
@@ -1150,6 +1188,14 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Joining room…"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Keep fighters next to the project while it counts."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Keep two fighters near your post. Idle fighters defend what they can see."
 msgstr ""
 
 #: skirmish_main.gd
@@ -1190,6 +1236,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Learner: Builds at a measured pace so you can practice counters."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Leave a fighter at home when you attack."
 msgstr ""
 
 #: skirmish_main.gd
@@ -1279,6 +1329,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Move and engage visible enemies"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Move up an age and attack before minute 10."
 msgstr ""
 
 #: skirmish_main.gd
@@ -1376,6 +1430,10 @@ msgid "Online match · host runs the game · right-click to order · R returns t
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Only fighters hold the center. One fighter of yours inside resets their count."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Only solo matches can be exported."
 msgstr ""
 
@@ -1389,6 +1447,11 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Open the campaign chapter."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Opens in %s. Then a fighter inside for %d seconds wins."
 msgstr ""
 
 #: skirmish_main.gd
@@ -1632,6 +1695,10 @@ msgid "Research started: %s."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Research upgrades. Workers also drop Land here."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Resource site"
 msgstr ""
 
@@ -1661,6 +1728,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Room code from a friend"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Room for 4 more units."
 msgstr ""
 
 #: skirmish_main.gd
@@ -1709,6 +1780,10 @@ msgstr ""
 #: skirmish_main.gd
 #, c-format
 msgid "Scout • sight %d • fast movement"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Scout for the rival project and attack it while it counts down."
 msgstr ""
 
 #: skirmish_main.gd
@@ -1762,6 +1837,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Siege targets structures"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Siege units finish a post much faster."
 msgstr ""
 
 #: skirmish_main.gd
@@ -1829,6 +1908,15 @@ msgid "The 60-second reconnect window expired. No result was recorded."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "the center"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "The enemy is holding %s! Send a fighter within %d seconds or you lose."
+msgstr ""
+
+#: skirmish_main.gd
 #, c-format
 msgid "The match host ended this match (%s). No result was recorded."
 msgstr ""
@@ -1854,11 +1942,11 @@ msgid "This resource site is depleted. Check its refresh status."
 msgstr ""
 
 #: skirmish_main.gd
-msgid "Two teams, four independent economies. Destroy both opposing command posts to win."
+msgid "Trains fighters. Build it before your first fight."
 msgstr ""
 
 #: skirmish_main.gd
-msgid "Unit under attack"
+msgid "Two teams, four independent economies. Destroy both opposing command posts to win."
 msgstr ""
 
 #: skirmish_main.gd
@@ -1920,8 +2008,21 @@ msgid "Wonder: build at Godín, defend for 90 seconds, or destroy the enemy post
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Workers drop Food, Materials and Varos here, so trips get shorter."
+msgstr ""
+
+#: skirmish_main.gd
 #, c-format
 msgid "YOU · %s"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "You can also win by destroying the rival post."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "You hold %s. Keep a fighter there for %d seconds to win."
 msgstr ""
 
 #: skirmish_main.gd
@@ -1941,6 +2042,10 @@ msgstr ""
 #: skirmish_main.gd
 #, c-format
 msgid "Your hold %d / %d seconds"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Your people are under attack"
 msgstr ""
 
 #: skirmish.gd
@@ -2038,7 +2143,7 @@ msgstr ""
 
 #: ui/battle_hud.gd
 #, c-format
-msgid "\nCost: %d varos"
+msgid "\nCost: %s"
 msgstr ""
 
 #: ui/battle_hud.gd
@@ -2251,6 +2356,10 @@ msgid "Leave target mode or choose a paid order to cancel with its shown refund.
 msgstr ""
 
 #: ui/battle_hud.gd
+msgid "LOOK"
+msgstr ""
+
+#: ui/battle_hud.gd
 msgid "MENU"
 msgstr ""
 
@@ -2264,6 +2373,10 @@ msgstr ""
 
 #: ui/battle_hud.gd
 msgid "Move and engage visible enemies in range."
+msgstr ""
+
+#: ui/battle_hud.gd
+msgid "Move the camera there"
 msgstr ""
 
 #: ui/battle_hud.gd
@@ -2296,6 +2409,11 @@ msgstr ""
 
 #: ui/battle_hud.gd
 msgid "PLAY"
+msgstr ""
+
+#: ui/battle_hud.gd
+#, c-format
+msgid "Pop %d/%d"
 msgstr ""
 
 #: ui/battle_hud.gd
@@ -2436,6 +2554,11 @@ msgstr ""
 
 #: ui/battle_hud.gd
 msgid "The match reached its time limit."
+msgstr ""
+
+#: ui/battle_hud.gd
+#, c-format
+msgid "Tip: %s"
 msgstr ""
 
 #: ui/battle_hud.gd

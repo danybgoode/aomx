@@ -1,0 +1,11 @@
+{
+    "cases": {
+        "oaxaquenos_normal_match": "5501c39eb035e6b9c19766bacc2618f453b4f1b44e43543a4423874f9b2e9a08",
+        "poblanos_normal_match": "3cfb81ffe52f5a93ef5e691ba99f328ce63c9af19abd4000097228eb0e3f3792",
+        "regios_normal_match": "ae97fa4011b62943ed155bc4ed4b9690c7ea864910b2acb7b35609391707bbe7",
+        "veracruzanos_normal_match": "3e66a014aec764628dab85a51e5a5c6e12db6a005274eb13b6ee475cd7fd278c"
+    },
+    "content_version": "la-roma-wonder-1",
+    "game_version": "godot-4.7.2-skirmish-13",
+    "schema_version": 4
+}
