@@ -28,3 +28,11 @@ This release puts real neighbours, a daily run and checked boards live in [La Ro
 - A physical phone.
 - Host load with many submissions. Verification runs one at a time, a few hundred milliseconds each.
 - The VM's `/opt/aomx/repo` checkout is still older than this code, so the retention timer does not delete Pocket rows yet. Moving the release symlink stays the reviewed manual step in `deploy/alpha/README.md`.
+
+## Update: balance and sharing (#28 S2.3), same day
+
+[PR #134](https://github.com/danybgoode/aomx/pull/134) shipped the same afternoon: the host moved to `8d27d81`, and Pocket `pocket-1c1c254e8eca` was replaced by `pocket-8d27d81ca1fc`. That is html5-pocket build `#2594003`, ZIP SHA-256 `92687e1672f06d610226f7b6671fb70f25328e023de1ea974121705893557f34`. `pocket:verify` passed 7/7.
+
+- On the live host, a bot run met the earlier test run's streets as ghosts in rounds 1, 2, 3 and 5, and was verified. Its share page (`/v1/match/pocket/run/<id>`) returned 200 as Spanish HTML. It is the third test entry in the live data.
+- The balance report is in [docs/pocket/pleito-balance.md](../pocket/pleito-balance.md). CI checks it on every PR.
+- The GIF clip on Web is re-cut to a later sprint.
