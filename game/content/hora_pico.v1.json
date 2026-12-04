@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "rules": "hora-pico-2",
-  "note": "Maps are authored, stylized blocks inspired by real colonias; content/geography holds names only, no street geometry.",
+  "note": "Maps are authored, stylized blocks inspired by real colonias; content/geography holds names only, no street geometry. Street names mix real ones (Dr. Lavista, Petén) with spoofed ones, approved by the owner on 2026-12-04.",
   "cols": 7,
   "rows": 11,
   "waves": 10,
@@ -32,26 +32,26 @@
     {"wave": 10, "id": "desarrollador", "sprite": "unit_canon_broker", "health": 6500, "move": 600, "armor": 10, "reward": 0, "lives": 20}
   ],
   "maps": [
-    {"id": "roma", "colonia": "roma_norte", "name": "Roma Norte, along Álvaro Obregón", "block": "prop_block_romanorte",
+    {"id": "roma", "colonia": "roma_norte", "name": "Roma Norte · Álvaro Hipstersson", "block": "prop_block_romanorte",
       "path": [[1, -1], [1, 2], [5, 2], [5, 5], [1, 5], [1, 8], [4, 8], [4, 10]],
       "slots": [[2, 1], [4, 3], [6, 4], [3, 4], [2, 6], [0, 7], [3, 7], [5, 9]]},
-    {"id": "doctores", "colonia": "doctores", "name": "Doctores, behind the arena", "block": "prop_block_centro",
+    {"id": "doctores", "colonia": "doctores", "name": "Doctores · Dr. Lavista", "block": "prop_block_centro",
       "path": [[5, -1], [5, 3], [1, 3], [1, 6], [5, 6], [5, 10]],
       "slots": [[4, 1], [6, 2], [3, 2], [2, 4], [0, 5], [3, 5], [4, 7], [6, 8], [4, 9]]},
-    {"id": "narvarte", "colonia": "narvarte", "name": "Narvarte, block by block", "block": "prop_block_delvalle",
+    {"id": "narvarte", "colonia": "narvarte", "name": "Narvarte · Petén", "block": "prop_block_delvalle",
       "path": [[-1, 1], [5, 1], [5, 4], [2, 4], [2, 7], [5, 7], [5, 9], [3, 9], [3, 10]],
       "slots": [[2, 0], [4, 2], [6, 3], [3, 5], [1, 6], [4, 6], [6, 8], [4, 8], [2, 9]]},
-    {"id": "tepito", "tier": 2, "district": "Tepito", "name": "Tepito, between the stalls", "decor": "prop_gold_cart", "ground": ["9a7f62", "927a5e"],
+    {"id": "tepito", "tier": 2, "district": "Tepito", "name": "Tepito · Tenochtitianguis", "decor": "prop_gold_cart", "ground": ["9a7f62", "927a5e"],
       "path": [[3, -1], [3, 2], [0, 2], [0, 5], [6, 5], [6, 8], [2, 8], [2, 10]],
       "slots": [[2, 1], [4, 1], [1, 3], [1, 4], [3, 4], [5, 4], [5, 6], [3, 7], [3, 9]]},
-    {"id": "polanco", "tier": 2, "district": "Polanco", "name": "Polanco, down Masaryk", "decor": "prop_jacaranda", "ground": ["9c9a8f", "959387"],
+    {"id": "polanco", "tier": 2, "district": "Polanco", "name": "Polanco · Masarych", "decor": "prop_jacaranda", "ground": ["9c9a8f", "959387"],
       "path": [[-1, 1], [5, 1], [5, 4], [1, 4], [1, 7], [5, 7], [5, 10]],
       "slots": [[1, 0], [3, 2], [6, 2], [2, 3], [4, 5], [0, 5], [2, 6], [4, 8], [6, 9]]},
-    {"id": "santa_fe", "tier": 3, "district": "Santa Fe", "name": "Santa Fe, past the towers", "decor": "prop_barricade", "ground": ["7f8a93", "78838c"],
+    {"id": "santa_fe", "tier": 3, "district": "Santa Fe", "name": "Santa Fe · Vasca de Quiroga", "decor": "prop_barricade", "ground": ["7f8a93", "78838c"],
       "path": [[6, -1], [6, 1], [1, 1], [1, 4], [5, 4], [5, 7], [1, 7], [1, 10]],
       "slots": [[5, 0], [3, 2], [0, 3], [2, 3], [4, 5], [6, 6], [3, 6], [2, 8], [0, 9]]}
   ],
-  "chachivaches": [
+  "triques": [
     {"id": "tupper", "name": "Grandma's Tupperware", "plain": "5 more patience. It was never returned.", "effects": [{"kind": "lives", "amount": 5}]},
     {"id": "diablito", "name": "A hand truck", "plain": "Start with 10 more Varos.", "effects": [{"kind": "varos", "amount": 10}]},
     {"id": "bocina", "name": "Bluetooth speaker", "plain": "Marches slow people down more.", "effects": [{"kind": "slow", "percent": 15}]},

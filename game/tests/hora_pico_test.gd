@@ -54,10 +54,10 @@ func _initialize() -> void:
 	moved.map = "roma"
 	check(not Run.verify(moved).ok, "a run can't claim another street")
 	var fresh := Run.new(9, "roma")
-	check(fresh.phase == "pick" and not fresh.act({"a": "wave"}).is_empty() and fresh.kit.size() == 2 and fresh.kit[0] != fresh.kit[1], "a run starts by choosing one of two chachivaches")
+	check(fresh.phase == "pick" and not fresh.act({"a": "wave"}).is_empty() and fresh.kit.size() == 2 and fresh.kit[0] != fresh.kit[1], "a run starts by choosing one of two triques")
 	var tupper := Run.new(9, "roma")
 	tupper.kit = ["tupper", "diablito"]
-	check(tupper.act({"a": "pick", "i": 0}).is_empty() and tupper.lives == int(content.start.lives) + 5 and tupper.phase == "build", "a chachivache does what it says")
+	check(tupper.act({"a": "pick", "i": 0}).is_empty() and tupper.lives == int(content.start.lives) + 5 and tupper.phase == "build", "a trique does what it says")
 	fresh.act({"a": "pick", "i": 1}) if fresh.kit[1] != "diablito" else fresh.act({"a": "pick", "i": 0})
 	check(not fresh.act({"a": "build", "slot": 99, "id": "taquero"}).is_empty() and not fresh.act({"a": "build", "slot": 0, "id": "broker"}).is_empty(), "only listed neighbors, only on corners")
 	check(fresh.act({"a": "build", "slot": 0, "id": "taquero"}).is_empty() and not fresh.act({"a": "build", "slot": 0, "id": "godin"}).is_empty(), "one neighbor per corner")
@@ -69,7 +69,7 @@ func _initialize() -> void:
 	var empty := Run.new(5, "roma")
 	empty.act({"a": "pick", "i": 0})
 	empty.act({"a": "wave"})
-	check(empty.report.evicted == 0 and empty.lives == int(content.start.lives) + (5 if empty.chachivache == "tupper" else 0) - int(empty.report.leaked) and empty.report.leaked == empty.spawns().size(), "with nobody on the corners every gentrifier walks in")
+	check(empty.report.evicted == 0 and empty.lives == int(content.start.lives) + (5 if empty.trique == "tupper" else 0) - int(empty.report.leaked) and empty.report.leaked == empty.spawns().size(), "with nobody on the corners every gentrifier walks in")
 	var lone := Wave.new(content.maps[0].path, [], [{"id": "airbnb", "health": 10, "move": 1, "armor": 0, "reward": 1, "lives": 1}], [])
 	lone.run()
 	check(lone.done and lone.tick <= Wave.MAX_TICKS and lone.leaked == 1, "a wave that drags on ends at the time limit")

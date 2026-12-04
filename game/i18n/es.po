@@ -1133,8 +1133,8 @@ msgid "Cold brew"
 msgstr "Cold brew"
 
 #: content/hora_pico.v1.json (name)
-msgid "Doctores, behind the arena"
-msgstr "Doctores, atrás de la Arena"
+msgid "Doctores · Dr. Lavista"
+msgstr "Doctores · Dr. Lavista"
 
 #: content/hora_pico.v1.json (name)
 msgid "Grandma's Tupperware"
@@ -1149,36 +1149,36 @@ msgid "Megaphone"
 msgstr "Megáfono"
 
 #: content/hora_pico.v1.json (name)
-msgid "Narvarte, block by block"
-msgstr "Narvarte, cuadra por cuadra"
+msgid "Narvarte · Petén"
+msgstr "Narvarte · Petén"
 
 #: content/hora_pico.v1.json (name)
 msgid "Organized neighbors"
 msgstr "Vecinos organizados"
 
 #: content/hora_pico.v1.json (name)
-msgid "Polanco, down Masaryk"
-msgstr "Polanco, sobre Masaryk"
+msgid "Polanco · Masarych"
+msgstr "Polanco · Masarych"
 
 #: content/hora_pico.v1.json (name)
-msgid "Roma Norte, along Álvaro Obregón"
-msgstr "Roma Norte, sobre Álvaro Obregón"
+msgid "Roma Norte · Álvaro Hipstersson"
+msgstr "Roma Norte · Álvaro Hipstersson"
 
 #: content/hora_pico.v1.json (name)
 msgid "Salsa verde"
 msgstr "Salsa verde"
 
 #: content/hora_pico.v1.json (name)
-msgid "Santa Fe, past the towers"
-msgstr "Santa Fe, pasando las torres"
+msgid "Santa Fe · Vasca de Quiroga"
+msgstr "Santa Fe · Vasca de Quiroga"
 
 #: content/hora_pico.v1.json (name)
 msgid "Surge pricing"
 msgstr "Tarifa dinámica"
 
 #: content/hora_pico.v1.json (name)
-msgid "Tepito, between the stalls"
-msgstr "Tepito, entre los puestos"
+msgid "Tepito · Tenochtitianguis"
+msgstr "Tepito · Tenochtitianguis"
 
 #: content/hora_pico.v1.json (name)
 msgid "The good water jug"
@@ -1925,8 +1925,8 @@ msgid "Pick one card."
 msgstr "Elige una carta."
 
 #: pocket/hora_pico/hora_pico.gd
-msgid "Pick one chachivache. It helps for the whole run."
-msgstr "Elige un chachivache. Te ayuda toda la partida."
+msgid "Pick one trique, odds and ends from your last move. It helps for the whole run."
+msgstr "Elige un trique de tu última mudanza. Te ayuda toda la partida."
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Put someone on a corner first."

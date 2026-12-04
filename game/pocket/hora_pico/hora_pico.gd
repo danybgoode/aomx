@@ -53,13 +53,13 @@ func start(seed: int, map_id: String, meta: Dictionary = {}) -> void:
 	match_id = hub.report_start(MODE)
 	say(tr("Tap a glowing corner to put a neighbor there."))
 	refresh()
-	_pick_chachivache()
+	_pick_trique()
 
 ## Before the first wave: one of two things you brought from the last move.
-func _pick_chachivache() -> void:
+func _pick_trique() -> void:
 	var body := Kit.sheet(self, false, true)
 	body.add_child(Kit.label("What did you bring?", 25, Kit.GOLD, true))
-	body.add_child(Kit.paragraph("Pick one chachivache. It helps for the whole run.", 14, Kit.MUTED))
+	body.add_child(Kit.paragraph("Pick one trique, odds and ends from your last move. It helps for the whole run.", 14, Kit.MUTED))
 	for i in run.kit.size():
 		var entry := Run.card(run.kit[i])
 		var pick := _card_button(entry, "Kit%d" % i)
@@ -88,7 +88,7 @@ func _card_button(entry: Dictionary, name: String) -> Button:
 	text.add_child(plain)
 	return pick
 
-## Today's rush hour: the same street, seed and chachivaches for everyone, ranked by colonia.
+## Today's rush hour: the same street, seed and triques for everyone, ranked by colonia.
 func begin_daily() -> void:
 	if Neighborhood.colonia(hub).is_empty():
 		Neighborhood.pick_colonia(self, hub, begin_daily)
