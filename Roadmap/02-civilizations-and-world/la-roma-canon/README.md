@@ -30,6 +30,8 @@ Every mode in this wave, the RTS and all five pocket games, tells the same jokes
 
 Prerequisite for #28 onward. The art sprint can start once the S1.1 roster is frozen. Branch: `feat/la-roma-canon` (add `-sN` per sprint if useful). The builder may re-cut later sprints once an earlier one ships; record the re-cut here.
 
+**Released 2026-12-04** in the RTS as `public-3d99f465659a`, recorded in [the wave release record](../../../docs/release/reimagined-wave-release-2026-12-04.md). The Pocket build loads it too but is not published yet (no itch page). Still open before `shipped`: the owner read-through of the roster and barks (D3).
+
 ## Done means
 
 Merged to `main`; canon validator in `npm test`; the RTS and the Pocket shell both load the canon in a released build (#25 or #27, whichever ships first); ES and EN; owner cultural read-through of the roster and barks (D3). Then set `status: shipped` here and sync the board.
