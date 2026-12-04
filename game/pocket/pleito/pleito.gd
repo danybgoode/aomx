@@ -39,12 +39,16 @@ var hold_action := Callable()
 var neighbors: Neighbors
 ## Set when the run came from the pocket service: {"daily", "day"}. Empty offline.
 var online: Dictionary = {}
+## Set by the hub when you came from the apartment's "Today's chamba".
+var wants_daily := false
 
 func _ready() -> void:
 	_build()
 	neighbors = Neighbors.new()
 	add_child(neighbors)
-	if run_seed > 0 or colonia().is_empty() or not neighbors.available():
+	if wants_daily and neighbors.available():
+		begin(true)
+	elif run_seed > 0 or colonia().is_empty() or not neighbors.available():
 		start(run_seed if run_seed > 0 else random_seed())
 	else:
 		begin(false)

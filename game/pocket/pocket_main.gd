@@ -8,6 +8,7 @@ const Depa = preload("res://pocket/depa.gd")
 const Outbox = preload("res://funnel_outbox.gd")
 const ArtCatalog = preload("res://art_catalog.gd")
 const AlphaConfig = preload("res://alpha_config.gd")
+const Neighbors = preload("res://pocket/neighbors.gd")
 const BASE := Vector2i(390, 760)
 const MAX_WIDTH := 520.0
 const GAME_VERSION := "godot-4.7.2-pocket-1"
@@ -44,6 +45,7 @@ func _ready() -> void:
 	if profile == null:
 		profile = Profile.new()
 	depa = Depa.new(profile)
+	depa.start_clock(now())
 	if outbox == null:
 		outbox = Outbox.new("user://pocket-outbox.json")
 	outbox.game_version = GAME_VERSION
@@ -78,11 +80,14 @@ func _open(next: Control) -> void:
 func mode_enabled(mode: Dictionary) -> bool:
 	return not str(mode.scene).is_empty()
 
-func open_mode(id: String) -> void:
+## `daily` opens straight into today's chamba, for modes that have one.
+func open_mode(id: String, daily: bool = false) -> void:
 	for mode in MODES:
 		if mode.id == id and mode_enabled(mode):
 			var next: Control = load(mode.scene).new()
 			next.hub = self
+			if daily and "wants_daily" in next:
+				next.wants_daily = true
 			_open(next)
 
 ## Every mode reports the same way, so modes can be compared.
@@ -95,11 +100,33 @@ func report_start(mode: String) -> String:
 func report_finish(mode: String, match_id: String, won: bool, score: int, recording: Dictionary, daily: bool = false) -> bool:
 	outbox.queue("match_completed", match_id, "win" if won else "loss", false, mode)
 	var best := profile.finished(mode, won, score, recording)
-	last_reward = depa.finished(won, daily)
+	last_reward = depa.finished(won, daily, now())
 	return best
 
+## Tests move the clock to check the rooms; zero means the real one.
+var clock_override := 0
+
 func now() -> int:
-	return int(Time.get_unix_time_from_system())
+	return clock_override if clock_override > 0 else int(Time.get_unix_time_from_system())
+
+## Whether this build can reach the pocket service (the daily needs it).
+func online() -> bool:
+	var probe := Neighbors.new()
+	var ok := probe.available()
+	probe.free()
+	return ok
+
+## The one line the apartment tile uses to call you back, most useful first.
+func depa_nudge() -> Array:
+	if depa.full(now()):
+		return ["Your rooms are full. Collect your Varos", Kit.GREEN]
+	if depa.chest_ready(now()):
+		return ["Quincena chest ready", Kit.GREEN]
+	if online() and not depa.daily_done(now()):
+		return ["Today's chamba is waiting", Kit.GOLD]
+	if depa.pending(now()) > 0:
+		return [tr("%d Varos waiting in your rooms") % depa.pending(now()), Kit.MUTED]
+	return ["Every match moves you up", Kit.MUTED]
 
 func cue(kind: String) -> void:
 	if not profile.data.settings.sound:
@@ -311,7 +338,12 @@ func _depa_tile() -> Control:
 	name_label.clip_text = true
 	text.add_child(name_label)
 	text.add_child(_bar(depa.progress()))
-	text.add_child(Kit.label("Quincena chest ready" if depa.chest_ready(now()) else "Every match moves you up", 13, Kit.GREEN if depa.chest_ready(now()) else Kit.MUTED))
+	var nudge := depa_nudge()
+	var call := Kit.label(nudge[0], 13, nudge[1])
+	call.name = "Nudge"
+	call.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	call.clip_text = true
+	text.add_child(call)
 	return tile
 
 ## The apartment: where you live now, who you've met, the chest and moving out.
@@ -340,6 +372,7 @@ func show_depa() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
 	body.add_child(top)
+	_check_in(body)
 	var at := depa.stage()
 	var room := Kit.panel(Kit.PANEL, Kit.GOLD, 14, 0)
 	room.clip_contents = true
@@ -364,6 +397,7 @@ func show_depa() -> void:
 	body.add_child(Kit.paragraph("Every finished match in any mode counts: 10, plus 10 for a win and 5 for today's chamba. Your place unlocks people and looks, never strength.", 13, Kit.MUTED))
 	if int(depa.state.moves) > 0:
 		body.add_child(Kit.label(tr("Moving days: %d") % int(depa.state.moves), 15, Kit.JACARANDA))
+	_rooms(body)
 	body.add_child(Kit.label("People you've met", 18, Kit.CREAM, true))
 	var people := GridContainer.new()
 	people.columns = 4
@@ -549,3 +583,78 @@ func _preview(entry: Dictionary, have: bool) -> Control:
 				swatch.draw_arc(Vector2.ZERO, 30.0 - ring * 5.0, 0, TAU, 32, Color(entry.color) * shade, 3.0)
 			swatch.draw_set_transform(Vector2.ZERO))
 	return swatch
+
+## The one-minute visit: collect, then straight into today's chamba.
+func _check_in(body: Control) -> void:
+	var waiting := depa.pending(now())
+	var line := Kit.row()
+	var collect := Kit.button(tr("Collect %d Varos") % waiting if waiting > 0 else "Nothing yet", "gold", 16)
+	collect.name = "Collect"
+	collect.disabled = waiting <= 0
+	collect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	collect.pressed.connect(func() -> void:
+		var paid := depa.collect(now())
+		show_depa()
+		if paid.rent > 0:
+			_rent_notice(paid))
+	collect.clip_text = true
+	collect.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	collect.custom_minimum_size.x = 0
+	line.add_child(collect)
+	if online():
+		var chamba := Kit.button("Played today" if depa.daily_done(now()) else "Today's chamba", "go" if not depa.daily_done(now()) else "plain", 16)
+		chamba.name = "Chamba"
+		chamba.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chamba.clip_text = true
+		chamba.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		chamba.custom_minimum_size.x = 0
+		chamba.pressed.connect(func() -> void: open_mode("pleito", true))
+		line.add_child(chamba)
+	body.add_child(line)
+	var hours := float(depa.away(now())) / 3600.0
+	body.add_child(Kit.paragraph(tr("You have %d apartment Varos. Your rooms make %d an hour and fill up after 8 hours (%.1f hours so far). They never count inside a run.") % [int(depa.state.varos), depa.per_hour(), hours], 13, Kit.MUTED))
+
+func _rent_notice(paid: Dictionary) -> void:
+	var body := Kit.sheet(self, true, true)
+	body.add_child(Kit.label("Rent day", 28, Kit.CHILI, true))
+	var text := tr("The landlord came by and took %d Varos.") % int(paid.rent)
+	if int(paid.rent) < int(paid.rent_due):
+		text += " " + tr("It was all you had. He'll be back next week.")
+	body.add_child(Kit.paragraph(text, 15, Kit.CREAM))
+	var done := Kit.button("Fair enough", "go", 18)
+	done.pressed.connect(func() -> void: Kit.close_sheet(body))
+	body.add_child(done)
+
+func _rooms(body: Control) -> void:
+	body.add_child(Kit.label("Rooms", 18, Kit.CREAM, true))
+	body.add_child(Kit.paragraph(tr("Upgrades cost apartment Varos and count %d toward moving up. Rent this week: %d, charged at the first collection of each week.") % [Depa.UPGRADE_XP, int(Depa.RENT[depa.stage()])], 13, Kit.MUTED))
+	for entry in Depa.ROOMS:
+		var card := Kit.panel()
+		var line := Kit.row(10)
+		card.add_child(line)
+		var text := Kit.column(2)
+		line.add_child(text)
+		var level := int(depa.state.rooms[entry.id])
+		var open := depa.room_open(str(entry.id))
+		text.add_child(Kit.label(tr("%s · level %d") % [tr(entry.name), level] if open else tr(entry.name), 16, Kit.CREAM if open else Kit.MUTED, true))
+		text.add_child(Kit.paragraph(entry.line, 13, Kit.MUTED))
+		if open and level > 0:
+			text.add_child(Kit.label(tr("%d an hour") % (int(entry.rate) * level), 13, Kit.GOLD))
+		var button := Kit.button("", "plain", 14)
+		button.name = "Upgrade_" + str(entry.id)
+		button.custom_minimum_size.x = 112
+		if not open:
+			button.text = tr("Stage %s") % ROMAN[int(entry.stage)]
+			button.disabled = true
+		elif level >= Depa.MAX_LEVEL:
+			button.text = "Top level"
+			button.disabled = true
+		else:
+			var cost := depa.upgrade_cost(str(entry.id))
+			button.text = (tr("Open · %d") if level == 0 else tr("Upgrade · %d")) % cost
+			button.disabled = int(depa.state.varos) + depa.pending(now()) < cost
+			button.pressed.connect(func() -> void:
+				depa.upgrade(str(entry.id), now())
+				show_depa())
+		line.add_child(button)
+		body.add_child(card)

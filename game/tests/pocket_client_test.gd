@@ -99,6 +99,22 @@ func _depa_screens() -> void:
 	hub.find_child("Depa", true, false).pressed.emit()
 	await process_frame
 	check(hub.screen.name == "DepaView" and hub.find_child("Chest", true, false).disabled, "your place opens, and the chest waits for the Narvarte flat")
+	hub.clock_override = hub.now() + 9 * 3600
+	hub.show_home()
+	await process_frame
+	check(hub.find_child("Nudge", true, false).text.contains("full") or hub.find_child("Nudge", true, false).text.contains("llen"), "the hub calls you back when the rooms are full")
+	hub.show_depa()
+	await process_frame
+	var collect: Button = hub.find_child("Collect", true, false)
+	check(not collect.disabled and hub.find_child("Chamba", true, false) != null, "the check-in offers to collect and today's chamba")
+	collect.pressed.emit()
+	await process_frame
+	check(int(hub.depa.state.varos) == 32 and hub.find_child("Collect", true, false).disabled, "a tap collects what the rooms made")
+	hub.find_child("Upgrade_cocina", true, false).pressed.emit()
+	await process_frame
+	check(int(hub.depa.state.rooms.cocina) == 2, "a tap upgrades the kitchen")
+	for shade in hub.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+		shade.free()
 	_check_targets("apartment")
 	hub.find_child("Collection", true, false).pressed.emit()
 	await process_frame

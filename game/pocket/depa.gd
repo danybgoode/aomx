@@ -34,6 +34,19 @@ const ITEMS := [
 	{"id": "decor_jacaranda", "kind": "decor", "name": "Potted jacaranda", "how": "Comes in a quincena chest", "art": "prop_jacaranda"},
 	{"id": "decor_barricada", "kind": "decor", "name": "Road-works barrier", "how": "Comes in a quincena chest", "art": "prop_barricade"},
 ]
+## Rooms that earn apartment Varos while you're away. Never spendable inside a run.
+const ROOMS := [
+	{"id": "cocina", "name": "Kitchen", "stage": 0, "rate": 4, "line": "Tamales to order. The neighbors pay in cash."},
+	{"id": "sala", "name": "Living room", "stage": 1, "rate": 6, "line": "Your roommate rents out the sofa on weekends."},
+	{"id": "azotea", "name": "Rooftop", "stage": 2, "rate": 10, "line": "The neighbors' clothesline, at a fair price."},
+]
+const MAX_LEVEL := 5
+## Rooms stop filling after 8 hours away.
+const CAP_SECONDS := 8 * 3600
+## Each upgrade also counts toward moving up.
+const UPGRADE_XP := 15
+## Charged at the first collection of each Mexico City week; it grows with the stage.
+const RENT := [0, 10, 25, 50]
 const STAGE_GIFTS := [[], ["skin_adoquin", "frame_jacaranda"], ["skin_banqueta", "decor_carrito"], ["skin_parque", "frame_oro"]]
 const CHEST_ITEMS := ["frame_talavera", "decor_jacaranda", "decor_barricada"]
 
@@ -47,12 +60,20 @@ func _init(owner: RefCounted) -> void:
 
 ## Whatever a save holds, only well-formed apartment state survives.
 static func clean(value: Variant) -> Dictionary:
-	var out := {"xp": 0, "best_stage": 0, "moves": 0, "owned": ["skin_asfalto", "frame_sencillo"], "skin": "skin_asfalto", "frame": "frame_sencillo", "wall": [], "chest_week": -1}
+	var out := {"xp": 0, "best_stage": 0, "moves": 0, "owned": ["skin_asfalto", "frame_sencillo"], "skin": "skin_asfalto", "frame": "frame_sencillo", "wall": [], "chest_week": -1,
+		"varos": 0, "rooms": {"cocina": 1, "sala": 0, "azotea": 0}, "collected_at": 0, "rent_week": -1, "daily_day": ""}
 	if not value is Dictionary:
 		return out
-	for key in ["xp", "moves", "chest_week"]:
+	for key in ["xp", "moves", "chest_week", "varos", "collected_at", "rent_week"]:
 		if value.get(key) is float or value.get(key) is int:
-			out[key] = maxi(-1 if key == "chest_week" else 0, int(value[key]))
+			out[key] = maxi(-1 if key in ["chest_week", "rent_week"] else 0, int(value[key]))
+	if value.get("rooms") is Dictionary:
+		for room in ROOMS:
+			var level: Variant = value.rooms.get(room.id)
+			if level is float or level is int:
+				out.rooms[room.id] = clampi(int(level), 1 if room.id == "cocina" else 0, MAX_LEVEL)
+	if value.get("daily_day") is String and value.daily_day.length() == 10:
+		out.daily_day = value.daily_day
 	if value.get("best_stage") is float or value.get("best_stage") is int:
 		out.best_stage = clampi(int(value.best_stage), 0, STAGES.size() - 1)
 	if value.get("owned") is Array:
@@ -130,12 +151,17 @@ func owns(id: String) -> bool:
 	return id in state.owned
 
 ## Records a finished match in any mode. Returns what changed, for the result screen.
-func finished(won: bool, daily: bool = false) -> Dictionary:
+func finished(won: bool, daily: bool = false, unix: int = 0) -> Dictionary:
+	if daily and unix > 0:
+		state.daily_day = cdmx_day(unix)
+	return _gain(XP_FINISHED + (XP_WON if won else 0) + (XP_DAILY if daily else 0), won, true)
+
+func _gain(gained: int, won: bool, from_match: bool) -> Dictionary:
 	var before := stage()
-	var gained := XP_FINISHED + (XP_WON if won else 0) + (XP_DAILY if daily else 0)
 	state.xp = int(state.xp) + gained
 	var items: Array = []
-	_give("decor_medallon", items)
+	if from_match:
+		_give("decor_medallon", items)
 	if won:
 		_give("frame_chile", items)
 	var now := stage()
@@ -223,3 +249,75 @@ func move_out() -> bool:
 	_give("frame_mudanza", [])
 	profile.save()
 	return true
+
+## The calendar day in Mexico City, as the daily run counts it.
+static func cdmx_day(unix: int) -> String:
+	return Time.get_date_string_from_unix_time(unix + CDMX_OFFSET)
+
+func daily_done(unix: int) -> bool:
+	return state.daily_day == cdmx_day(unix)
+
+static func room(id: String) -> Dictionary:
+	for entry in ROOMS:
+		if entry.id == id:
+			return entry
+	return {}
+
+func room_open(id: String) -> bool:
+	return int(state.best_stage) >= int(room(id).stage)
+
+## Apartment Varos an hour, from every open room.
+func per_hour() -> int:
+	var total := 0
+	for entry in ROOMS:
+		if room_open(entry.id):
+			total += int(entry.rate) * int(state.rooms[entry.id])
+	return total
+
+## The rooms start working the first time the apartment is opened on a clock.
+func start_clock(unix: int) -> void:
+	if int(state.collected_at) == 0:
+		state.collected_at = unix
+		state.rent_week = week(unix)
+		profile.save()
+
+func away(unix: int) -> int:
+	return clampi(unix - int(state.collected_at), 0, CAP_SECONDS) if int(state.collected_at) > 0 else 0
+
+func pending(unix: int) -> int:
+	return per_hour() * away(unix) / 3600
+
+func full(unix: int) -> bool:
+	return int(state.collected_at) > 0 and unix - int(state.collected_at) >= CAP_SECONDS
+
+## Banks what the rooms made and, once a week, pays the rent. A clock that went
+## backwards restarts the rooms without paying anything.
+func collect(unix: int) -> Dictionary:
+	start_clock(unix)
+	var got := pending(unix) if unix >= int(state.collected_at) else 0
+	state.varos = int(state.varos) + got
+	state.collected_at = unix
+	var rent := 0
+	if week(unix) != int(state.rent_week):
+		state.rent_week = week(unix)
+		rent = mini(int(RENT[stage()]), int(state.varos))
+		state.varos = int(state.varos) - rent
+	profile.save()
+	return {"got": got, "rent": rent, "rent_due": int(RENT[stage()])}
+
+func upgrade_cost(id: String) -> int:
+	var level := int(state.rooms[id])
+	return int(room(id).rate) * 6 * maxi(1, level)
+
+## Upgrades a room with apartment Varos. What the room made so far is banked first,
+## at the old rate. Returns what changed for the apartment, or {} when it can't.
+func upgrade(id: String, unix: int) -> Dictionary:
+	if room(id).is_empty() or not room_open(id) or int(state.rooms[id]) >= MAX_LEVEL:
+		return {}
+	collect(unix)
+	var cost := upgrade_cost(id)
+	if int(state.varos) < cost:
+		return {}
+	state.varos = int(state.varos) - cost
+	state.rooms[id] = int(state.rooms[id]) + 1
+	return _gain(UPGRADE_XP, false, false)

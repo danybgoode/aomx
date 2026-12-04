@@ -1461,6 +1461,14 @@ msgid "Jacaranda ring"
 msgstr "Jacaranda ring"
 
 #: pocket/depa.gd
+msgid "Kitchen"
+msgstr "Kitchen"
+
+#: pocket/depa.gd
+msgid "Living room"
+msgstr "Living room"
+
+#: pocket/depa.gd
 msgid "Move into the flat with roommates"
 msgstr "Move into the flat with roommates"
 
@@ -1525,6 +1533,10 @@ msgid "Roma cobblestones"
 msgstr "Roma cobblestones"
 
 #: pocket/depa.gd
+msgid "Rooftop"
+msgstr "Rooftop"
+
+#: pocket/depa.gd
 msgid "Rooftop bar, reservations only"
 msgstr "Rooftop bar, reservations only"
 
@@ -1541,12 +1553,24 @@ msgid "Tamale cart"
 msgstr "Tamale cart"
 
 #: pocket/depa.gd
+msgid "Tamales to order. The neighbors pay in cash."
+msgstr "Tamales to order. The neighbors pay in cash."
+
+#: pocket/depa.gd
+msgid "The neighbors' clothesline, at a fair price."
+msgstr "The neighbors' clothesline, at a fair price."
+
+#: pocket/depa.gd
 msgid "Win your first match"
 msgstr "Win your first match"
 
 #: pocket/depa.gd
 msgid "Worn asphalt"
 msgstr "Worn asphalt"
+
+#: pocket/depa.gd
+msgid "Your roommate rents out the sofa on weekends."
+msgstr "Your roommate rents out the sofa on weekends."
 
 #: pocket/depa.gd
 msgid "Yours from the start"
@@ -1843,7 +1867,7 @@ msgstr "They ran you off the block"
 msgid "This run couldn't be checked, so it won't rank."
 msgstr "This run couldn't be checked, so it won't rank."
 
-#: pocket/pleito/pleito.gd
+#: pocket/pleito/pleito.gd pocket/pocket_main.gd
 msgid "Today's chamba"
 msgstr "Today's chamba"
 
@@ -2005,13 +2029,28 @@ msgstr "‹ Your place"
 
 #: pocket/pocket_main.gd
 #, c-format
+msgid "%d an hour"
+msgstr "%d an hour"
+
+#: pocket/pocket_main.gd
+#, c-format
 msgid "%d of %d. Nothing here is for sale."
 msgstr "%d of %d. Nothing here is for sale."
 
 #: pocket/pocket_main.gd
 #, c-format
+msgid "%d Varos waiting in your rooms"
+msgstr "%d Varos waiting in your rooms"
+
+#: pocket/pocket_main.gd
+#, c-format
 msgid "%s · best %d"
 msgstr "%s · best %d"
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "%s · level %d"
+msgstr "%s · level %d"
 
 #: pocket/pocket_main.gd
 msgid "12 min"
@@ -2046,6 +2085,11 @@ msgstr "City experience %d of %d. Next: %s."
 #, c-format
 msgid "City experience %d. You made it to the top floor."
 msgstr "City experience %d. You made it to the top floor."
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "Collect %d Varos"
+msgstr "Collect %d Varos"
 
 #: pocket/pocket_main.gd
 msgid "Collection"
@@ -2085,6 +2129,10 @@ msgid "Everything you own has to fit in the truck."
 msgstr "Everything you own has to fit in the truck."
 
 #: pocket/pocket_main.gd
+msgid "Fair enough"
+msgstr "Fair enough"
+
+#: pocket/pocket_main.gd
 msgid "Hire neighbors, pair them up, watch the fight."
 msgstr "Hire neighbors, pair them up, watch the fight."
 
@@ -2107,6 +2155,10 @@ msgstr "III"
 #: pocket/pocket_main.gd
 msgid "In use"
 msgstr "In use"
+
+#: pocket/pocket_main.gd
+msgid "It was all you had. He'll be back next week."
+msgstr "It was all you had. He'll be back next week."
 
 #: pocket/pocket_main.gd
 msgid "It's in your collection."
@@ -2166,6 +2218,15 @@ msgid "No account. Your progress lives on this device."
 msgstr "No account. Your progress lives on this device."
 
 #: pocket/pocket_main.gd
+msgid "Nothing yet"
+msgstr "Nothing yet"
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "Open · %d"
+msgstr "Open · %d"
+
+#: pocket/pocket_main.gd
 msgid "Open the quincena chest"
 msgstr "Open the quincena chest"
 
@@ -2190,6 +2251,10 @@ msgid "People you've met"
 msgstr "People you've met"
 
 #: pocket/pocket_main.gd
+msgid "Played today"
+msgstr "Played today"
+
+#: pocket/pocket_main.gd
 msgid "Pleito de Vecindad"
 msgstr "Pleito de Vecindad"
 
@@ -2202,12 +2267,20 @@ msgid "Quincena!"
 msgstr "Quincena!"
 
 #: pocket/pocket_main.gd
+msgid "Rent day"
+msgstr "Rent day"
+
+#: pocket/pocket_main.gd
 msgid "Replace progress"
 msgstr "Replace progress"
 
 #: pocket/pocket_main.gd
 msgid "Rings"
 msgstr "Rings"
+
+#: pocket/pocket_main.gd
+msgid "Rooms"
+msgstr "Rooms"
 
 #: pocket/pocket_main.gd
 msgid "Settings"
@@ -2220,6 +2293,11 @@ msgstr "Soon"
 #: pocket/pocket_main.gd
 msgid "Sound"
 msgstr "Sound"
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "Stage %s"
+msgstr "Stage %s"
 
 #: pocket/pocket_main.gd
 #, c-format
@@ -2255,12 +2333,35 @@ msgid "The ground your Pleito fights happen on."
 msgstr "The ground your Pleito fights happen on."
 
 #: pocket/pocket_main.gd
+#, c-format
+msgid "The landlord came by and took %d Varos."
+msgstr "The landlord came by and took %d Varos."
+
+#: pocket/pocket_main.gd
 msgid "The quincena chest arrives with the Narvarte flat"
 msgstr "The quincena chest arrives with the Narvarte flat"
 
 #: pocket/pocket_main.gd
 msgid "The ring under your people on the street."
 msgstr "The ring under your people on the street."
+
+#: pocket/pocket_main.gd
+msgid "Today's chamba is waiting"
+msgstr "Today's chamba is waiting"
+
+#: pocket/pocket_main.gd
+msgid "Top level"
+msgstr "Top level"
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "Upgrade · %d"
+msgstr "Upgrade · %d"
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "Upgrades cost apartment Varos and count %d toward moving up. Rent this week: %d, charged at the first collection of each week."
+msgstr "Upgrades cost apartment Varos and count %d toward moving up. Rent this week: %d, charged at the first collection of each week."
 
 #: pocket/pocket_main.gd
 msgid "Wall"
@@ -2271,6 +2372,11 @@ msgid "You go back to a rooftop room with a moving-day badge. You keep your coll
 msgstr "You go back to a rooftop room with a moving-day badge. You keep your collection and everyone you've met. Your wall gets smaller."
 
 #: pocket/pocket_main.gd
+#, c-format
+msgid "You have %d apartment Varos. Your rooms make %d an hour and fill up after 8 hours (%.1f hours so far). They never count inside a run."
+msgstr "You have %d apartment Varos. Your rooms make %d an hour and fill up after 8 hours (%.1f hours so far). They never count inside a run."
+
+#: pocket/pocket_main.gd
 msgid "Your place"
 msgstr "Your place"
 
@@ -2278,6 +2384,10 @@ msgstr "Your place"
 #, c-format
 msgid "Your place · %s"
 msgstr "Your place · %s"
+
+#: pocket/pocket_main.gd
+msgid "Your rooms are full. Collect your Varos"
+msgstr "Your rooms are full. Collect your Varos"
 
 #: pocket/profile.gd
 msgid "Progress could not be saved. Check this device's storage."
