@@ -7,6 +7,9 @@ const TARGET_UNITS := 80
 func _initialize() -> void:
 	var game = Skirmish.new()
 	game.ai_enabled = false
+	# This measures crowds for ten minutes, so the center never ends the match.
+	for level in game.content.objectives.hold_unlock_ticks:
+		game.content.objectives.hold_unlock_ticks[level] = TARGET_TICKS + 1
 	var fighters: Array[int] = []
 	for side in [Skirmish.HUMAN, Skirmish.COMPUTER]:
 		var center := Vector2i(9, 9) if side == Skirmish.HUMAN else Vector2i(11, 11)

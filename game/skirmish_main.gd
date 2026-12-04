@@ -29,7 +29,9 @@ const UNIT_ART_SCALE := 0.75
 const PICK_RADIUS := 22.0
 const EDGE_TILES := 16
 const CITY_BLOCKS := ["centro", "condesa", "coyoacan", "delvalle", "offices", "polanco", "romanorte", "santafe", "tepito"]
-const UNEXPLORED_TINT := Color(0.3, 0.34, 0.44)
+const FOG_UNSEEN := Color(0.04, 0.06, 0.12, 0.74)
+const FOG_EXPLORED := Color(0.05, 0.07, 0.11, 0.5)
+const TERRAIN_MARGIN := 7
 const BUILDING_LINES := {"depot": "Workers drop Food, Materials and Varos here, so trips get shorter.", "housing": "Room for 4 more units.", "barracks": "Trains fighters. Build it before your first fight.", "registry": "Research upgrades. Workers also drop Land here.", "wonder": "Defend it for 90 seconds to win."}
 const RESULT_TIPS := {
 	"district_loss": "Only fighters hold the center. One fighter of yours inside resets their count.",
@@ -188,6 +190,14 @@ var cue_streams: Dictionary = {}
 var cue_voices: Array[AudioStreamPlayer] = []
 var cue_voice_priority: Array[int] = []
 var cue_effects: Array[Dictionary] = []
+var terrain_layer: Node2D
+var terrain_region := Rect2i()
+var terrain_sim := 0
+var fog_layer: Node2D
+var fog_image: Image
+var fog_texture: ImageTexture
+var fog_key := ""
+var fog_sim := 0
 var income_floats: Array[Dictionary] = []
 var cue_serial := 0
 var pending_online_cues: Array[Dictionary] = []
@@ -244,6 +254,16 @@ func _ready() -> void:
 	retry_timer.autostart = true
 	retry_timer.timeout.connect(_send_next)
 	add_child(retry_timer)
+	RenderingServer.set_default_clear_color(Color("17212a"))
+	terrain_layer = Node2D.new()
+	terrain_layer.show_behind_parent = true
+	terrain_layer.draw.connect(_draw_terrain)
+	add_child(terrain_layer)
+	fog_layer = Node2D.new()
+	fog_layer.show_behind_parent = true
+	fog_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	fog_layer.draw.connect(_draw_fog)
+	add_child(fog_layer)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_build_match_hud(layer)
@@ -3070,26 +3090,6 @@ func _playfield_screen_rect() -> Rect2:
 	var bottom_edge: float = hud_ui.play_bottom()
 	return Rect2(Vector2(0, top_edge), Vector2(view.x, maxf(0.0, bottom_edge - top_edge)))
 
-func _visible_tile_bounds() -> Rect2i:
-	# Panels float over the city, so draw to the window edges.
-	var playfield := Rect2(Vector2.ZERO, get_viewport_rect().size).grow(24)
-	var corners := [_screen_to_tile(playfield.position), _screen_to_tile(Vector2(playfield.end.x, playfield.position.y)),
-		_screen_to_tile(Vector2(playfield.position.x, playfield.end.y)), _screen_to_tile(playfield.end)]
-	var low_x := sim.map_width
-	var low_y := sim.map_height
-	var high_x := 0
-	var high_y := 0
-	for tile in corners:
-		low_x = mini(low_x, tile.x)
-		low_y = mini(low_y, tile.y)
-		high_x = maxi(high_x, tile.x)
-		high_y = maxi(high_y, tile.y)
-	low_x = clampi(low_x - 2, 0, sim.map_width)
-	low_y = clampi(low_y - 2, 0, sim.map_height)
-	high_x = clampi(high_x + 2, 0, sim.map_width - 1)
-	high_y = clampi(high_y + 2, 0, sim.map_height - 1)
-	return Rect2i(low_x, low_y, maxi(0, high_x - low_x + 1), maxi(0, high_y - low_y + 1))
-
 func _sorted_entity_ids() -> Array:
 	var ids: Array = sim.entities.keys()
 	ids.sort_custom(func(a: int, b: int) -> bool:
@@ -3350,7 +3350,7 @@ func _draw_city_edge(visible_board: Rect2, front: bool) -> void:
 			var fade := clampf(1.0 - float(depth - 1) / float(EDGE_TILES - 1), 0.0, 1.0)
 			var street := posmod(x, 4) == 0 or posmod(y, 4) == 0
 			if visible_board.grow(30).has_point(center):
-				draw_texture(art.texture("terrain_asphalt_0" if street else "terrain_sidewalk_0"), center - Vector2(24, 12), Color(0.34, 0.38, 0.48, fade))
+				terrain_layer.draw_texture(art.texture("terrain_asphalt_0" if street else "terrain_sidewalk_0"), center - Vector2(24, 12), Color(0.34, 0.38, 0.48, fade))
 			if posmod(x, 4) == 1 and posmod(y, 4) == 1 and depth >= (8 if front else 2):
 				blocks.append(Vector3i(x, y, depth))
 	blocks.sort_custom(func(a: Vector3i, b: Vector3i) -> bool: return a.x + a.y < b.x + b.y if a.x + a.y != b.x + b.y else a.x < b.x)
@@ -3359,7 +3359,7 @@ func _draw_city_edge(visible_board: Rect2, front: bool) -> void:
 		var foot := _tile_to_screen(Vector2i(block.x + 1, block.y + 1)) + Vector2(0, 12)
 		if visible_board.grow(130).has_point(foot):
 			var fade := clampf(1.15 - float(block.z) / float(EDGE_TILES), 0.0, 1.0)
-			draw_texture(art.texture(id), foot - Vector2(48, 123), Color(0.5, 0.54, 0.66, fade))
+			terrain_layer.draw_texture(art.texture(id), foot - Vector2(48, 123), Color(0.5, 0.54, 0.66, fade))
 
 func _scenery_tint(tile: Vector2i) -> Color:
 	return Color.WHITE if sim.is_visible(Skirmish.HUMAN, tile) else Color(0.55, 0.58, 0.66) if sim.is_explored(Skirmish.HUMAN, tile) else Color(0.36, 0.4, 0.5)
@@ -3369,39 +3369,99 @@ func _board_to_tile(point: Vector2) -> Vector2i:
 	var dy := (point.y - ORIGIN.y) / (TILE_H * 0.5)
 	return Vector2i(roundi((dx + dy) * 0.5), roundi((dy - dx) * 0.5))
 
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color("17212a"))
-	draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset(), 0.0, Vector2.ONE * board_zoom)
-	var playfield := Rect2(Vector2.ZERO, get_viewport_rect().size).grow(24)
-	var visible_board := Rect2(_screen_to_board(playfield.position), _screen_to_board(playfield.end) - _screen_to_board(playfield.position))
-	var tile_bounds := _visible_tile_bounds()
-	_draw_city_edge(visible_board, false)
-	# Decorative props underlay actors so selectable units stay visible at their ground contact.
-	for y in range(tile_bounds.position.y, tile_bounds.end.y):
-		for x in range(tile_bounds.position.x, tile_bounds.end.x):
+func _refresh_ground(view_origin: Vector2) -> void:
+	# Terrain never changes during a match, so it is drawn once per region and
+	# then only moved with the camera. Fog is a single small texture.
+	for ground_layer: Node2D in [terrain_layer, fog_layer]:
+		ground_layer.position = view_origin
+		ground_layer.scale = Vector2.ONE * board_zoom
+	var bounds := _view_tile_bounds()
+	if terrain_sim != sim.get_instance_id() or not terrain_region.encloses(bounds):
+		terrain_sim = sim.get_instance_id()
+		terrain_region = bounds.grow(TERRAIN_MARGIN)
+		terrain_layer.queue_redraw()
+	var key := "%d:%d:%s" % [sim.get_instance_id(), sim.tick_number, bounds]
+	if key != fog_key:
+		fog_key = key
+		_update_fog(bounds)
+		fog_layer.queue_redraw()
+
+func _view_tile_bounds() -> Rect2i:
+	var view := Rect2(Vector2.ZERO, get_viewport_rect().size)
+	var low := Vector2i(1 << 20, 1 << 20)
+	var high := -low
+	for corner in [view.position, Vector2(view.end.x, 0), Vector2(0, view.end.y), view.end]:
+		var tile := _screen_to_tile(corner)
+		low = low.min(tile)
+		high = high.max(tile)
+	return Rect2i(low, high - low + Vector2i.ONE)
+
+func _update_fog(bounds: Rect2i) -> void:
+	# What is on screen updates every tick. The rest only shows on the minimap,
+	# so it refreshes a fifth at a time.
+	var whole := Rect2i(0, 0, sim.map_width, sim.map_height)
+	if fog_image == null or fog_sim != sim.get_instance_id() or fog_image.get_size() != whole.size:
+		fog_sim = sim.get_instance_id()
+		fog_image = Image.create_empty(whole.size.x, whole.size.y, false, Image.FORMAT_RGBA8)
+		_paint_fog(whole)
+		fog_texture = ImageTexture.create_from_image(fog_image)
+		hud_ui.minimap.fog_texture = fog_texture
+	else:
+		_paint_fog(bounds.grow(1).intersection(whole))
+		var band := ceili(float(whole.size.y) / 5.0)
+		_paint_fog(Rect2i(0, posmod(sim.tick_number, 5) * band, whole.size.x, band).intersection(whole))
+		fog_texture.update(fog_image)
+	hud_ui.minimap.queue_redraw()
+
+func _paint_fog(area: Rect2i) -> void:
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			var tile := Vector2i(x, y)
+			fog_image.set_pixel(x, y, Color.TRANSPARENT if sim.is_visible(Skirmish.HUMAN, tile) else FOG_EXPLORED if sim.is_explored(Skirmish.HUMAN, tile) else FOG_UNSEEN)
+
+func _draw_fog() -> void:
+	if fog_texture == null:
+		return
+	var last := Vector2i(sim.map_width - 1, sim.map_height - 1)
+	fog_layer.draw_polygon(PackedVector2Array([_tile_to_screen(Vector2i.ZERO) + Vector2(0, -12), _tile_to_screen(Vector2i(last.x, 0)) + Vector2(24, 0),
+		_tile_to_screen(last) + Vector2(0, 12), _tile_to_screen(Vector2i(0, last.y)) + Vector2(-24, 0)]), PackedColorArray([Color.WHITE]),
+		PackedVector2Array([Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]), fog_texture)
+
+func _draw_terrain() -> void:
+	var view := Rect2(Vector2.ZERO, get_viewport_rect().size)
+	var margin := float(TERRAIN_MARGIN) * TILE_W * 0.5
+	var area := Rect2(_screen_to_board(view.position), view.size / board_zoom).grow(margin)
+	_draw_city_edge(area, false)
+	var tiles := terrain_region.intersection(Rect2i(0, 0, sim.map_width, sim.map_height))
+	for y in range(tiles.position.y, tiles.end.y):
+		for x in range(tiles.position.x, tiles.end.x):
 			var tile := Vector2i(x, y)
 			var center := _tile_to_screen(tile)
-			if not visible_board.has_point(center):
+			if not area.has_point(center):
 				continue
-			if not sim.is_explored(Skirmish.HUMAN, tile):
-				# The city is there before you scout it; only what moves is hidden.
-				draw_texture(art.texture(_terrain_id(tile)), center - Vector2(24, 12), UNEXPLORED_TINT)
-				continue
-			draw_texture(art.texture(_terrain_id(tile)), center - Vector2(24, 12))
+			terrain_layer.draw_texture(art.texture(_terrain_id(tile)), center - Vector2(24, 12))
 			if sim.elevated_tiles.has(tile):
-				draw_colored_polygon(_diamond(center), Color(0.9, 0.79, 0.42, 0.25))
-			if sim._in_district(tile):
-				var tint := _district_color()
-				tint.a = 0.27 if sim.district_state in ["neutral", "reset"] else 0.45
-				draw_colored_polygon(_diamond(center), tint)
-			if tile == marker:
-				draw_polyline(_diamond(center) + PackedVector2Array([_diamond(center)[0]]), Color("a7dbf2"), 2.0)
+				terrain_layer.draw_colored_polygon(_diamond(center), Color(0.9, 0.79, 0.42, 0.25))
 			if sim._wall(tile):
-				var wall_id := "prop_barricade"
-				draw_texture(art.texture(wall_id), center - art.pivot(wall_id))
-			if not sim.is_visible(Skirmish.HUMAN, tile):
-				draw_colored_polygon(_diamond(center), Color(0.05, 0.07, 0.1, 0.64))
-	_draw_city_edge(visible_board, true)
+				terrain_layer.draw_texture(art.texture("prop_barricade"), center - art.pivot("prop_barricade"))
+	_draw_city_edge(area, true)
+
+func _draw() -> void:
+	var view_origin := BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset()
+	_refresh_ground(view_origin)
+	draw_set_transform(view_origin, 0.0, Vector2.ONE * board_zoom)
+	var playfield := Rect2(Vector2.ZERO, get_viewport_rect().size).grow(24)
+	var visible_board := Rect2(_screen_to_board(playfield.position), _screen_to_board(playfield.end) - _screen_to_board(playfield.position))
+	var district_tint := _district_color()
+	district_tint.a = 0.27 if sim.district_state in ["locked", "neutral", "reset"] else 0.45
+	for y in range(int(sim.content.map.district_min[1]), int(sim.content.map.district_max[1]) + 1):
+		for x in range(int(sim.content.map.district_min[0]), int(sim.content.map.district_max[0]) + 1):
+			var tile := Vector2i(x, y)
+			if sim.is_explored(Skirmish.HUMAN, tile):
+				draw_colored_polygon(_diamond(_tile_to_screen(tile)), district_tint)
+	if marker.x >= 0:
+		var marked := _diamond(_tile_to_screen(marker))
+		draw_polyline(marked + PackedVector2Array([marked[0]]), Color("a7dbf2"), 2.0)
 	if sim.map_id == "la_roma":
 		for tile in [Vector2i(2, 13), Vector2i(17, 5)]:
 			var tree_id := "prop_jacaranda"
