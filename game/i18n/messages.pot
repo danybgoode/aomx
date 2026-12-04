@@ -1391,6 +1391,447 @@ msgstr ""
 msgid "This build needs an updated match host. Solo play is available."
 msgstr ""
 
+#: pocket/pleito/arena.gd
+msgid "Meeting!"
+msgstr ""
+
+#: pocket/pleito/arena.gd
+msgid "Stunned"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "«%s»"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "%s  $%d"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "%s · %d of %d"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "%s %d/%d"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "%s is now %s"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "%s: %s"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Another round of neighbors"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Back to the hub"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "Boss: %s"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Cibeles is yours!"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "City events change every round and treat both sides the same."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Classic. Nobody has ever gotten one back."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Deposit: lose it all and the run ends"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "FIGHT!"
+msgstr ""
+
+#: pocket/pleito/pleito.gd skirmish_main.gd
+msgid "free"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Got it"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "Health %d · Damage %d · Range %d"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Here we go. You just watch."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Hire people at the stalls below. Three of the same become one stronger person."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Hire two or three people, then tap a spot on the street."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "How the block works"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Keep playing"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Leave"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Leave this run?"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Let's go"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "Neighbor: %s"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "New best on this device"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "New stalls"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "New stalls · %s"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Next round"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Nobody on their side is still standing."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Open the market"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Press and hold anyone to read who they are."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "Rival: %s"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "Score %d · rounds won %d of %d"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Sell"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "Sell +%d"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "SPEED x%d"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "Street: %d of %d people"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Tap someone, then tap a spot on the blue half. Sturdy people in front, ranged ones behind."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "The block is yours!"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "The run ends here and won't count as finished."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "There goes the deposit"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "They ran you off the block"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Two different people from the same group switch on that group's bonus."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Varos for next round"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Varos to spend"
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Win six rounds. Losing costs you part of your deposit."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "You beat the Developer. The building stays a building."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "You lose %d from your deposit: 1, plus 1 for each rival still standing."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "You made it to the Developer. He still has the permits."
+msgstr ""
+
+#: pocket/pleito/pleito.gd
+msgid "Your people stay on the blue half."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "Base pay"
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "Contadora's payday"
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "Fight first."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "Mirreyes put it on the card"
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "Not enough Varos. Save up or sell someone."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "Pick someone first."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "Pick someone to sell."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "Put at least one person on the street."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "Rent"
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "Tanda: 1 for every 5 saved"
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "That stall is empty."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "The bench is full. Place or sell someone."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "The street is full this round."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "This run is over."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "Too many moves in one run."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "Unknown move."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "Wait for the next round."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "You need 1 Varo to change the stalls."
+msgstr ""
+
+#: pocket/pleito/run.gd
+msgid "You won the round"
+msgstr ""
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "%s · best %d"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "12 min"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "3 min"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "6 min"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "8 min"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Bring progress"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Bronca en la Glorieta"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Copied"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Copy my progress"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Defend your flat from the 6 p. m. wave."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Done"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Everything you own has to fit in the truck."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Hire neighbors, pair them up, watch the fight."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Hora Pico"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "La Mudanza"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "La Roma en 30 Turnos"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "LA ROMA POCKET"
+msgstr ""
+
+#: pocket/pocket_main.gd skirmish_main.gd ui/battle_hud.gd
+msgid "Language"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Less motion"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Live street duel around Cibeles."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "No account. Your progress lives on this device."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Paste what you copied on your other device. It replaces the progress here."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Pleito de Vecindad"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Replace progress"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Settings"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Soon"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Sound"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Take the neighborhood, one turn at a time."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "The fight for the neighborhood, in the time it takes the bus to arrive."
+msgstr ""
+
+#: pocket/profile.gd
+msgid "Progress could not be saved. Check this device's storage."
+msgstr ""
+
+#: pocket/profile.gd
+msgid "This is not a La Roma Pocket save."
+msgstr ""
+
+#: pocket/profile.gd
+msgid "This save is damaged."
+msgstr ""
+
+#: pocket/profile.gd
+msgid "Your saved progress could not be read. A copy was kept on this device."
+msgstr ""
+
 #: skirmish_main.gd
 #, c-format
 msgid "  •  %s source"
@@ -2107,10 +2548,6 @@ msgid "Food field"
 msgstr ""
 
 #: skirmish_main.gd
-msgid "free"
-msgstr ""
-
-#: skirmish_main.gd
 msgid "Friendly unit lost"
 msgstr ""
 
@@ -2232,10 +2669,6 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "La Roma Small"
-msgstr ""
-
-#: skirmish_main.gd ui/battle_hud.gd
-msgid "Language"
 msgstr ""
 
 #: skirmish_main.gd

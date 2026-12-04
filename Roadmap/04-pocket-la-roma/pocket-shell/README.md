@@ -1,6 +1,6 @@
 ---
-status: scaffolded
-phase: Shaping
+status: in-progress
+phase: Building
 slug: pocket-shell
 title: "La Roma Pocket: the shell and its services"
 area: 04-pocket-la-roma

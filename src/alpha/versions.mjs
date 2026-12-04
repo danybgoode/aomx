@@ -14,7 +14,11 @@ export const campaignVersions = [
   { game: previousGameVersion, content: previousContentVersion },
   { game: gameVersion, content: currentContentVersion }
 ];
+// La Roma Pocket shares the canon, not the skirmish rules.
+export const pocketModes = ['pleito', 'hora_pico', 'bronca', 'turnos', 'mudanza'];
+export const pocketVersions = [{ game: 'godot-4.7.2-pocket-1', content: 'la-roma-canon-1' }];
 export const supportedVersions = [
+  ...pocketVersions,
   { game: 'godot-4.7.2-skirmish-1', content: 'original-skirmish-map-1' },
   { game: 'godot-4.7.2-skirmish-1', content: 'la-roma-prototype-1' },
   { game: 'godot-4.7.2-skirmish-2', content: 'la-roma-strategy-2' },

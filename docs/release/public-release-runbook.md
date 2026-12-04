@@ -67,6 +67,21 @@ By hand: open the itch-served Web build in a browser and start a match. The scri
 - Add a dated release record next to the feature's docs. Include the commit, both butler build numbers, ZIP hashes, which checks ran, the host image if it changed, and what was **not** verified (for example a physical phone or a full downloaded match).
 - Update the epic's Definition of Done and run the [roadmap sync](../../Roadmap/WAYS-OF-WORKING.md#golden-frijoles-roadmap-sync).
 
+## La Roma Pocket
+
+Pocket is a second product from the same commit: portrait, its own save folder, its own itch page (D6, `danybgoode/la-roma-pocket`, channel `html5-pocket`).
+
+```sh
+GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot \
+AOMX_PUBLIC_MATCH_URL=<public match origin> npm run pocket:export     # dist/pocket/
+npm run pocket:verify -- --before-upload
+V=pocket-<sha>
+butler push dist/pocket/la-roma-$V-web.zip danybgoode/la-roma-pocket:html5-pocket --userversion $V
+npm run pocket:verify
+```
+
+The itch page must exist first, and only a person signed in to itch.io can create it: kind **HTML**, "This file will be played in the browser", viewport 390×844, **Mobile friendly** with portrait orientation, fullscreen button on. Set `AOMX_POCKET_ITCH` if its address differs. The Pocket has no effect on the skirmish simulation hash, so it never forces a match-host update by itself; it needs one only when `src/pocket/` or its migrations change.
+
 ## Rollback
 
 Keep the previous release's ZIPs in `dist/public/`. Push them back to both channels with their original `--userversion`. If the host image changed, roll it back too with `deploy/alpha/deploy.sh <previous-sha>`.

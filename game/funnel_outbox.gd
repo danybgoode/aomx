@@ -6,6 +6,7 @@ const WonderFlagCache = preload("res://wonder_flag_cache.gd")
 const SCHEMA_VERSION := 1
 const GAME_VERSION := "godot-4.7.2-skirmish-1"
 const CONTENT_VERSION := "la-roma-prototype-1"
+const POCKET_MODES := ["pleito", "hora_pico", "bronca", "turnos", "mudanza"]
 
 var filename: String
 var state: Dictionary
@@ -44,7 +45,7 @@ func queue_open_for_launch() -> Dictionary:
 func queue(type: String, match_id: String = "", result: String = "", new_session: bool = false, mode: String = "solo", mission_id: String = "", objective_id: String = "la_roma", wonder_flag_version: int = -1, wonder_exposure_proof: String = "") -> Dictionary:
 	if state.is_empty() or type not in ["game_opened", "match_started", "match_completed", "campaign_mission_completed", "wonder_match_completed"]:
 		return {"ok": false, "reason": "outbox_unavailable"}
-	if mode not in ["solo", "multiplayer", "campaign"]:
+	if mode not in ["solo", "multiplayer", "campaign"] + POCKET_MODES:
 		return {"ok": false, "reason": "invalid_mode"}
 	if mode == "campaign":
 		if mission_id not in CampaignMissions.MISSION_IDS or type == "game_opened" or (type != "campaign_mission_completed" and mission_id != "battle_la_roma"):
