@@ -42,4 +42,6 @@ Needs #26 and #27. Reuses the geography data and the private-room codes on the m
 
 ## Done means
 
+**Sprint 1 released 2026-12-04** as `pocket-f0af10891fda`, recorded in [the 30 Turnos release record](../../../docs/release/turnos-s1-release-2026-12-04.md). Sprint 2 (pass-and-play and async rooms), the owner read-through and a phone check remain.
+
 Merged to `main`; La Roma Pocket Web built from the merged commit, uploaded and verified live on iPhone Safari and Android Chrome; the match host redeployed when `src/pocket/` or migrations changed; ES and EN; every run emits `match_started` / `match_completed` with its `mode`; owner read-through (D3). Then set `status: shipped` here and sync the board.
