@@ -1296,6 +1296,134 @@ msgstr ""
 msgid "The Barista's boost grows by 20 points."
 msgstr ""
 
+#: content/turnos.v1.json (name)
+msgid "Building site"
+msgstr ""
+
+#: content/turnos.v1.json (name)
+msgid "Colonia"
+msgstr ""
+
+#: content/turnos.v1.json (name)
+msgid "Empty lot"
+msgstr ""
+
+#: content/turnos.v1.json (name)
+msgid "Market"
+msgstr ""
+
+#: content/turnos.v1.json (name)
+msgid "Offices"
+msgstr ""
+
+#: content/turnos.v1.json (name)
+msgid "Park"
+msgstr ""
+
+#: content/turnos.v1.json (name)
+msgid "Periférico"
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "All your people hit 20% harder."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Armored. Every hit on him does 10 less damage."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Every colonia makes 1 more Varo. Buy free colonias instead of fighting for them."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Every hit on your people does 10 less damage."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Every hit splashes onto the enemies next to the target."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Grows, ages up and comes for you."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Hits from two hexes away and heals the neighbors next to them every turn."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Hits from two hexes away, where nobody up close can hit back."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Hits from two hexes away. 2 more Varos a turn while she's around."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Hits from two hexes away. Double damage on colonias."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Hits from two hexes away. Neighbors next to her hit 20% harder."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Move one more hex and trade 2 for 1. Hiring costs 1 more Varo."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Moves two hexes a turn."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Moves two hexes a turn. Cheap and quick."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Moves two hexes. Hits 50% harder on anyone below half health."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Plans ahead, trades, focuses its hits and gets a little extra every turn."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Sturdy. Every hit on them does 10 less damage."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Takes its time and makes a bit less each turn. Good for a first game."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Tequio: growing a colonia costs 30% less Comida."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Tougher colonias that hit back harder. Growing costs half the Materiales."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Whoever they hit can't move on their next turn."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Your Foráneos get 35% more health."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Your Mirreyes hit 30% harder, and every colonia you take pays 3 Varos."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Your people attack faster: 25% more damage."
+msgstr ""
+
+#: content/turnos.v1.json (plain)
+msgid "Your people heal 15% more every turn."
+msgstr ""
+
 #: funnel_outbox.gd
 #, c-format
 msgid "%d event(s) need attention: %s. %s; local copy retained. %d later event(s) pending sync."
@@ -1367,7 +1495,7 @@ msgstr ""
 msgid "Carry capacity"
 msgstr ""
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Challenger"
 msgstr ""
 
@@ -1375,7 +1503,7 @@ msgstr ""
 msgid "Combat training"
 msgstr ""
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Comida"
 msgstr ""
 
@@ -1451,11 +1579,11 @@ msgstr ""
 msgid "Idle"
 msgstr ""
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Learner"
 msgstr ""
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Materiales"
 msgstr ""
 
@@ -1527,7 +1655,7 @@ msgstr ""
 msgid "Siege unit"
 msgstr ""
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Standard"
 msgstr ""
 
@@ -1535,7 +1663,7 @@ msgstr ""
 msgid "Street exchange"
 msgstr ""
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Terrenos"
 msgstr ""
 
@@ -1547,7 +1675,7 @@ msgstr ""
 msgid "Universitaria"
 msgstr ""
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Varos"
 msgstr ""
 
@@ -1811,7 +1939,7 @@ msgstr ""
 msgid "Another rush hour"
 msgstr ""
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "Back to the hub"
 msgstr ""
 
@@ -1883,7 +2011,7 @@ msgstr ""
 msgid "III"
 msgstr ""
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "Keep playing"
 msgstr ""
 
@@ -1892,7 +2020,7 @@ msgstr ""
 msgid "Kit%d"
 msgstr ""
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "Leave"
 msgstr ""
 
@@ -1904,7 +2032,7 @@ msgstr ""
 msgid "Neighborhood board"
 msgstr ""
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "New best on this device"
 msgstr ""
 
@@ -2058,15 +2186,15 @@ msgstr ""
 msgid "Nobody's there."
 msgstr ""
 
-#: pocket/hora_pico/run.gd
+#: pocket/hora_pico/run.gd pocket/turnos/game.gd
 msgid "Not enough Varos."
 msgstr ""
 
-#: pocket/hora_pico/run.gd
+#: pocket/hora_pico/run.gd pocket/turnos/game.gd
 msgid "Not now."
 msgstr ""
 
-#: pocket/hora_pico/run.gd
+#: pocket/hora_pico/run.gd pocket/turnos/game.gd
 msgid "Pick one of the cards."
 msgstr ""
 
@@ -2082,7 +2210,7 @@ msgstr ""
 msgid "They can't get any better."
 msgstr ""
 
-#: pocket/hora_pico/run.gd pocket/pleito/run.gd
+#: pocket/hora_pico/run.gd pocket/pleito/run.gd pocket/turnos/game.gd
 msgid "Unknown move."
 msgstr ""
 
@@ -2228,7 +2356,7 @@ msgstr ""
 msgid "How the block works"
 msgstr ""
 
-#: pocket/pleito/pleito.gd
+#: pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "Let's go"
 msgstr ""
 
@@ -2845,6 +2973,375 @@ msgstr ""
 
 #: pocket/profile.gd
 msgid "Your saved progress could not be read. A copy was kept on this device."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "Get one of your people next to it first."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "No colonia there."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "No room for more people. Take another colonia."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "Nobody by that name."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "Nobody to hit there."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "Not enough to age up."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "Not enough to grow it."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "Not enough to pay them."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "Not enough to trade."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "Only the Regios buy colonias, and only free ones."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "Pick a card first."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "That trade doesn't work."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "That's enough moves for one game."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "That's not your colonia."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "There's no room around this colonia."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "They can't get there."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "They don't come to this side of town yet. Age up first."
+msgstr ""
+
+#: pocket/turnos/game.gd pocket/turnos/turnos.gd
+msgid "This colonia already did something this turn."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "This colonia can't get any bigger."
+msgstr ""
+
+#: pocket/turnos/game.gd
+msgid "You're as gentrified as it gets."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%d %s"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%d colonias"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s · %d points"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s · %d/%d · %s"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s · %s · %d/%d"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s is out of the game."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s reached the %s."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s took %s."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s took your colonia %s."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s's %s · %d/%d"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "★ People from your own state get 20% more health."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "1 colonia"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "A free colonia. Regios don't fight for it: they buy it."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "After 30 turns the highest score wins. Take every capital to win early."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Age up"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Another game"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "As big as it gets"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Buy it · %d Varos"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Comes with a later age."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Done for this turn."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "End turn"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Every capital is in one pair of hands."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Every colonia makes Comida, Materiales, Varos and Terrenos each turn. Bigger colonias make more."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Free colonia"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Get one"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Give"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Give %d of one thing for 1 of another."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Grow to size %d"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Held by %s"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Hire · %d of %d people"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "How good are they?"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Knock a colonia down and walk in to take it. Age up for new people, a card and points."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Leave this game?"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Level"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Meanwhile, before turn %d"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "New people to hire, one age-up card, and 25 points. %s"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "No rent yet."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Nobody gets through"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Pick one age-up card. It lasts the whole game."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Rent: %d Varos per colonia each turn."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Rent: 1 Varo per colonia each turn."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Rivals"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Size %d · health %d/%d · makes %s a turn"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Someone's in reach. Tap a red hex to hit them."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Start"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Take the neighborhood"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Tap one of your people to move them, or your colonia to grow it or hire."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Tap your people to walk or hit. Tap your colonia to grow it or hire someone. One order per colonia per turn."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "The game ends here and won't count as finished."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "The neighborhood is yours!"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "The neighborhood went to someone else"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "They don't come"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Thirty turns are up. Highest score wins."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "This turn: %s. %s"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Top age"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Trade at the tianguis"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Traded %d %s for 1 %s."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Turn %d of %d · %d points"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Turn %d. Your move."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Welcome to the %s"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Whose side are you on?"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "You"
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "You lost %d of your people."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "You lost one of your people."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "You lost your last colonia."
+msgstr ""
+
+#: pocket/turnos/turnos.gd
+msgid "Your move"
 msgstr ""
 
 #: skirmish_main.gd

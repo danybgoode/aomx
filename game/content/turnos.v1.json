@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "rules": "turnos-1",
+  "note": "La Roma en 30 Turnos: a seeded hex map of authored colonias, not real geometry. Colonia names come from colonias.v1.json; archetypes, ages, events and age-up cards come from the canon.",
+  "turns": 30,
+  "cols": 7,
+  "rows": 9,
+  "start": {"comida": 6, "materiales": 6, "varos": 6, "terrenos": 0},
+  "catch_up": {"comida": 4, "materiales": 4, "varos": 4},
+  "resources": [
+    {"id": "comida", "name": "Comida", "icon": "prop_cdmx_resource_comida"},
+    {"id": "materiales", "name": "Materiales", "icon": "prop_cdmx_resource_materiales"},
+    {"id": "varos", "name": "Varos", "icon": "prop_cdmx_resource_varos"},
+    {"id": "terrenos", "name": "Terrenos", "icon": "prop_cdmx_resource_terrenos"}
+  ],
+  "terrain": [
+    {"id": "parque", "name": "Park", "yield": {"comida": 2}, "weight": 3, "color": "7d9e68", "prop": "prop_jacaranda"},
+    {"id": "mercado", "name": "Market", "yield": {"comida": 1, "varos": 1}, "weight": 2, "color": "c4a26c", "prop": "prop_gold_cart"},
+    {"id": "obra", "name": "Building site", "yield": {"materiales": 2}, "weight": 3, "color": "a98a69", "prop": "prop_site_materiales"},
+    {"id": "oficinas", "name": "Offices", "yield": {"varos": 2}, "weight": 3, "color": "8b96a3", "prop": "prop_block_offices"},
+    {"id": "baldio", "name": "Empty lot", "yield": {"terrenos": 1, "materiales": 1}, "weight": 1, "color": "a3977a", "prop": "prop_site_terrenos"},
+    {"id": "periferico", "name": "Periférico", "yield": {}, "weight": 1, "blocked": true, "color": "4d5660", "prop": ""},
+    {"id": "plaza", "name": "Colonia", "yield": {}, "weight": 0, "color": "d8c9a8", "prop": ""}
+  ],
+  "capital_ring": ["parque", "obra", "oficinas", "mercado", "baldio", "parque"],
+  "seats": {
+    "2": [[3, 7], [3, 1]],
+    "3": [[1, 4], [5, 1], [5, 7]],
+    "4": [[1, 7], [5, 1], [5, 7], [1, 1]]
+  },
+  "neutrals": {"2": [[2, 1], [3, 2], [4, 1]], "3": [[2, 1], [2, 2]], "4": [[2, 1], [2, 2]]},
+  "city": {"base_yield": {"comida": 1, "materiales": 1, "varos": 1, "terrenos": 1}, "max_size": 6, "health": 100, "health_per_size": 50, "strike": 20, "strike_per_size": 8, "heal": 25, "grow": {"comida": 4, "materiales": 3}},
+  "recruit": {"comida": 2, "comida_base": 1, "materiales": 2, "materiales_base": 0, "varos": 1, "varos_base": 1},
+  "unit": {"strike_percent": 200, "home_health": 120, "heal_percent": 10, "home_heal_percent": 25, "cap_base": 2, "cap_per_city": 2, "min_damage": 10, "hit_back_percent": 50, "splash_percent": 40},
+  "trade": 3,
+  "ages": [
+    {"id": "foranea"},
+    {"id": "universitaria", "cost": {"comida": 14, "materiales": 12, "varos": 10, "terrenos": 5}},
+    {"id": "godin", "cost": {"comida": 22, "materiales": 20, "varos": 18, "terrenos": 12}},
+    {"id": "gentrificacion", "cost": {"comida": 32, "materiales": 28, "varos": 26, "terrenos": 20}}
+  ],
+  "score": {"city": 20, "size": 5, "capital": 15, "age": 25, "unit": 3, "stock_per_point": 10},
+  "factions": [
+    {"id": "regios", "verb": "buy", "plain": "Every colonia makes 1 more Varo. Buy free colonias instead of fighting for them."},
+    {"id": "poblanos", "verb": "walls", "plain": "Tougher colonias that hit back harder. Growing costs half the Materiales."},
+    {"id": "oaxaquenos", "verb": "tequio", "plain": "Tequio: growing a colonia costs 30% less Comida."},
+    {"id": "veracruzanos", "verb": "quick", "plain": "Move one more hex and trade 2 for 1. Hiring costs 1 more Varo."}
+  ],
+  "people": {
+    "foraneo": {"tags": ["tough"], "plain": "Sturdy. Every hit on them does 10 less damage."},
+    "bicitaxista": {"tags": ["fast"], "plain": "Moves two hexes a turn."},
+    "ciclista": {"tags": ["fast"], "plain": "Moves two hexes a turn. Cheap and quick."},
+    "repartidor": {"tags": ["fast", "finisher"], "plain": "Moves two hexes. Hits 50% harder on anyone below half health."},
+    "godin": {"tags": ["ranged"], "plain": "Hits from two hexes away, where nobody up close can hit back."},
+    "asambleista": {"tags": ["pin"], "plain": "Whoever they hit can't move on their next turn."},
+    "barista": {"tags": ["ranged", "heal"], "plain": "Hits from two hexes away and heals the neighbors next to them every turn."},
+    "taquero": {"tags": ["splash"], "plain": "Every hit splashes onto the enemies next to the target."},
+    "contadora": {"tags": ["ranged", "economy"], "plain": "Hits from two hexes away. 2 more Varos a turn while she's around."},
+    "mirrey": {"tags": ["tough"], "plain": "Armored. Every hit on him does 10 less damage."},
+    "influencer": {"tags": ["ranged", "aura"], "plain": "Hits from two hexes away. Neighbors next to her hit 20% harder."},
+    "broker": {"tags": ["ranged", "siege"], "plain": "Hits from two hexes away. Double damage on colonias."}
+  },
+  "cards": [
+    {"trait": "foraneo", "plain": "Your Foráneos get 35% more health.", "effects": [{"kind": "health", "percent": 135, "target": "class:foraneo"}]},
+    {"trait": "mirrey", "plain": "Your Mirreyes hit 30% harder, and every colonia you take pays 3 Varos.", "effects": [{"kind": "damage", "percent": 130, "target": "class:mirrey"}, {"kind": "capture_varos", "amount": 3}]},
+    {"trait": "hipster", "plain": "Your people heal 15% more every turn.", "effects": [{"kind": "heal", "percent": 15}]},
+    {"trait": "regios", "plain": "All your people hit 20% harder.", "effects": [{"kind": "damage", "percent": 120, "target": "all"}]},
+    {"trait": "poblanos", "plain": "Every hit on your people does 10 less damage.", "effects": [{"kind": "armor", "amount": 10, "target": "all"}]},
+    {"trait": "veracruzanos", "plain": "Your people attack faster: 25% more damage.", "effects": [{"kind": "damage", "percent": 125, "target": "all"}]}
+  ],
+  "levels": [
+    {"id": "learner", "name": "Learner", "plain": "Takes its time and makes a bit less each turn. Good for a first game.", "income": 80, "bonus": {}},
+    {"id": "standard", "name": "Standard", "plain": "Grows, ages up and comes for you.", "income": 100, "bonus": {}},
+    {"id": "challenger", "name": "Challenger", "plain": "Plans ahead, trades, focuses its hits and gets a little extra every turn.", "income": 100, "bonus": {"comida": 2, "materiales": 2, "varos": 2, "terrenos": 1}}
+  ]
+}

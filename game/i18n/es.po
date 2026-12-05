@@ -1296,6 +1296,134 @@ msgstr "Los taqueros pegan 30% más fuerte."
 msgid "The Barista's boost grows by 20 points."
 msgstr "El impulso de la Barista sube 20 puntos."
 
+#: content/turnos.v1.json (name)
+msgid "Building site"
+msgstr "Obra"
+
+#: content/turnos.v1.json (name)
+msgid "Colonia"
+msgstr "Colonia"
+
+#: content/turnos.v1.json (name)
+msgid "Empty lot"
+msgstr "Baldío"
+
+#: content/turnos.v1.json (name)
+msgid "Market"
+msgstr "Mercado"
+
+#: content/turnos.v1.json (name)
+msgid "Offices"
+msgstr "Oficinas"
+
+#: content/turnos.v1.json (name)
+msgid "Park"
+msgstr "Parque"
+
+#: content/turnos.v1.json (name)
+msgid "Periférico"
+msgstr "Periférico"
+
+#: content/turnos.v1.json (plain)
+msgid "All your people hit 20% harder."
+msgstr "Toda tu gente pega 20% más fuerte."
+
+#: content/turnos.v1.json (plain)
+msgid "Armored. Every hit on him does 10 less damage."
+msgstr "Blindado. Cada golpe le hace 10 menos de daño."
+
+#: content/turnos.v1.json (plain)
+msgid "Every colonia makes 1 more Varo. Buy free colonias instead of fighting for them."
+msgstr "Cada colonia da 1 Varo más. Compran colonias libres en vez de pelearlas."
+
+#: content/turnos.v1.json (plain)
+msgid "Every hit on your people does 10 less damage."
+msgstr "Cada golpe a tu gente hace 10 menos de daño."
+
+#: content/turnos.v1.json (plain)
+msgid "Every hit splashes onto the enemies next to the target."
+msgstr "Cada golpe salpica a los rivales junto al objetivo."
+
+#: content/turnos.v1.json (plain)
+msgid "Grows, ages up and comes for you."
+msgstr "Crece, sube de era y va por ti."
+
+#: content/turnos.v1.json (plain)
+msgid "Hits from two hexes away and heals the neighbors next to them every turn."
+msgstr "Pega a dos hexágonos y cura a los vecinos de al lado cada turno."
+
+#: content/turnos.v1.json (plain)
+msgid "Hits from two hexes away, where nobody up close can hit back."
+msgstr "Pega a dos hexágonos, donde nadie de cerca le regresa el golpe."
+
+#: content/turnos.v1.json (plain)
+msgid "Hits from two hexes away. 2 more Varos a turn while she's around."
+msgstr "Pega a dos hexágonos. 2 Varos más por turno mientras esté."
+
+#: content/turnos.v1.json (plain)
+msgid "Hits from two hexes away. Double damage on colonias."
+msgstr "Pega a dos hexágonos. Doble daño a colonias."
+
+#: content/turnos.v1.json (plain)
+msgid "Hits from two hexes away. Neighbors next to her hit 20% harder."
+msgstr "Pega a dos hexágonos. Los vecinos de al lado pegan 20% más fuerte."
+
+#: content/turnos.v1.json (plain)
+msgid "Move one more hex and trade 2 for 1. Hiring costs 1 more Varo."
+msgstr "Avanzan un hexágono más y cambian 2 por 1. Contratar cuesta 1 Varo más."
+
+#: content/turnos.v1.json (plain)
+msgid "Moves two hexes a turn."
+msgstr "Avanza dos hexágonos por turno."
+
+#: content/turnos.v1.json (plain)
+msgid "Moves two hexes a turn. Cheap and quick."
+msgstr "Avanza dos hexágonos por turno. Barato y rápido."
+
+#: content/turnos.v1.json (plain)
+msgid "Moves two hexes. Hits 50% harder on anyone below half health."
+msgstr "Avanza dos hexágonos. Pega 50% más fuerte a quien tenga menos de media vida."
+
+#: content/turnos.v1.json (plain)
+msgid "Plans ahead, trades, focuses its hits and gets a little extra every turn."
+msgstr "Planea, comercia, concentra sus golpes y recibe un extra cada turno."
+
+#: content/turnos.v1.json (plain)
+msgid "Sturdy. Every hit on them does 10 less damage."
+msgstr "Aguantador. Cada golpe le hace 10 menos de daño."
+
+#: content/turnos.v1.json (plain)
+msgid "Takes its time and makes a bit less each turn. Good for a first game."
+msgstr "Se toma su tiempo y produce un poco menos. Ideal para la primera partida."
+
+#: content/turnos.v1.json (plain)
+msgid "Tequio: growing a colonia costs 30% less Comida."
+msgstr "Tequio: hacer crecer una colonia cuesta 30% menos Comida."
+
+#: content/turnos.v1.json (plain)
+msgid "Tougher colonias that hit back harder. Growing costs half the Materiales."
+msgstr "Colonias más duras que regresan más fuerte el golpe. Crecer cuesta la mitad de Materiales."
+
+#: content/turnos.v1.json (plain)
+msgid "Whoever they hit can't move on their next turn."
+msgstr "A quien golpea no se puede mover en su siguiente turno."
+
+#: content/turnos.v1.json (plain)
+msgid "Your Foráneos get 35% more health."
+msgstr "Tus Foráneos tienen 35% más vida."
+
+#: content/turnos.v1.json (plain)
+msgid "Your Mirreyes hit 30% harder, and every colonia you take pays 3 Varos."
+msgstr "Tus Mirreyes pegan 30% más fuerte y cada colonia que tomas paga 3 Varos."
+
+#: content/turnos.v1.json (plain)
+msgid "Your people attack faster: 25% more damage."
+msgstr "Tu gente ataca más rápido: 25% más daño."
+
+#: content/turnos.v1.json (plain)
+msgid "Your people heal 15% more every turn."
+msgstr "Tu gente se cura 15% más cada turno."
+
 #: funnel_outbox.gd
 #, c-format
 msgid "%d event(s) need attention: %s. %s; local copy retained. %d later event(s) pending sync."
@@ -1367,7 +1495,7 @@ msgstr "Construyendo"
 msgid "Carry capacity"
 msgstr "Capacidad de carga"
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Challenger"
 msgstr "Retador"
 
@@ -1375,7 +1503,7 @@ msgstr "Retador"
 msgid "Combat training"
 msgstr "Entrenamiento de combate"
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Comida"
 msgstr "Comida"
 
@@ -1451,11 +1579,11 @@ msgstr "Vivienda"
 msgid "Idle"
 msgstr "Sin hacer nada"
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Learner"
 msgstr "Aprendiz"
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Materiales"
 msgstr "Materiales"
 
@@ -1527,7 +1655,7 @@ msgstr "Explorador"
 msgid "Siege unit"
 msgstr "Ariete"
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Standard"
 msgstr "Estándar"
 
@@ -1535,7 +1663,7 @@ msgstr "Estándar"
 msgid "Street exchange"
 msgstr "Trueque callejero"
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Terrenos"
 msgstr "Terrenos"
 
@@ -1547,7 +1675,7 @@ msgstr "Entrenando"
 msgid "Universitaria"
 msgstr "Universitaria"
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Varos"
 msgstr "Varos"
 
@@ -1811,7 +1939,7 @@ msgstr "Después de cada oleada, elige una carta: un impulso, Varos o un evento 
 msgid "Another rush hour"
 msgstr "Otra hora pico"
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "Back to the hub"
 msgstr "Volver al inicio"
 
@@ -1883,7 +2011,7 @@ msgstr "II"
 msgid "III"
 msgstr "III"
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "Keep playing"
 msgstr "Seguir jugando"
 
@@ -1892,7 +2020,7 @@ msgstr "Seguir jugando"
 msgid "Kit%d"
 msgstr "Kit%d"
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "Leave"
 msgstr "Salir"
 
@@ -1904,7 +2032,7 @@ msgstr "¿Dejar esta partida?"
 msgid "Neighborhood board"
 msgstr "Tabla de la cuadra"
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "New best on this device"
 msgstr "Nueva marca en este dispositivo"
 
@@ -2058,15 +2186,15 @@ msgstr "Ahí no se puede parar nadie."
 msgid "Nobody's there."
 msgstr "Ahí no hay nadie."
 
-#: pocket/hora_pico/run.gd
+#: pocket/hora_pico/run.gd pocket/turnos/game.gd
 msgid "Not enough Varos."
 msgstr "No alcanzan los Varos."
 
-#: pocket/hora_pico/run.gd
+#: pocket/hora_pico/run.gd pocket/turnos/game.gd
 msgid "Not now."
 msgstr "Ahorita no."
 
-#: pocket/hora_pico/run.gd
+#: pocket/hora_pico/run.gd pocket/turnos/game.gd
 msgid "Pick one of the cards."
 msgstr "Elige una de las cartas."
 
@@ -2082,7 +2210,7 @@ msgstr "Ya son demasiadas jugadas para una partida."
 msgid "They can't get any better."
 msgstr "Ya no pueden mejorar."
 
-#: pocket/hora_pico/run.gd pocket/pleito/run.gd
+#: pocket/hora_pico/run.gd pocket/pleito/run.gd pocket/turnos/game.gd
 msgid "Unknown move."
 msgstr "Movimiento desconocido."
 
@@ -2228,7 +2356,7 @@ msgstr "Contrata a dos o tres y luego toca un lugar en la calle."
 msgid "How the block works"
 msgstr "Cómo funciona la cuadra"
 
-#: pocket/pleito/pleito.gd
+#: pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "Let's go"
 msgstr "Vamos"
 
@@ -2846,6 +2974,375 @@ msgstr "Este progreso está dañado."
 #: pocket/profile.gd
 msgid "Your saved progress could not be read. A copy was kept on this device."
 msgstr "No se pudo leer tu progreso. Se guardó una copia en este dispositivo."
+
+#: pocket/turnos/game.gd
+msgid "Get one of your people next to it first."
+msgstr "Primero pon a alguien de tu gente junto a ella."
+
+#: pocket/turnos/game.gd
+msgid "No colonia there."
+msgstr "Ahí no hay colonia."
+
+#: pocket/turnos/game.gd
+msgid "No room for more people. Take another colonia."
+msgstr "Ya no cabe más gente. Toma otra colonia."
+
+#: pocket/turnos/game.gd
+msgid "Nobody by that name."
+msgstr "Nadie se llama así."
+
+#: pocket/turnos/game.gd
+msgid "Nobody to hit there."
+msgstr "Ahí no hay a quién pegarle."
+
+#: pocket/turnos/game.gd
+msgid "Not enough to age up."
+msgstr "No alcanza para subir de era."
+
+#: pocket/turnos/game.gd
+msgid "Not enough to grow it."
+msgstr "No alcanza para hacerla crecer."
+
+#: pocket/turnos/game.gd
+msgid "Not enough to pay them."
+msgstr "No alcanza para pagarle."
+
+#: pocket/turnos/game.gd
+msgid "Not enough to trade."
+msgstr "No alcanza para el cambio."
+
+#: pocket/turnos/game.gd
+msgid "Only the Regios buy colonias, and only free ones."
+msgstr "Solo los Regios compran colonias, y solo las libres."
+
+#: pocket/turnos/game.gd
+msgid "Pick a card first."
+msgstr "Primero elige una carta."
+
+#: pocket/turnos/game.gd
+msgid "That trade doesn't work."
+msgstr "Ese cambio no se puede."
+
+#: pocket/turnos/game.gd
+msgid "That's enough moves for one game."
+msgstr "Ya fueron muchas jugadas para una partida."
+
+#: pocket/turnos/game.gd
+msgid "That's not your colonia."
+msgstr "Esa no es tu colonia."
+
+#: pocket/turnos/game.gd
+msgid "There's no room around this colonia."
+msgstr "No hay espacio alrededor de esta colonia."
+
+#: pocket/turnos/game.gd
+msgid "They can't get there."
+msgstr "No pueden llegar ahí."
+
+#: pocket/turnos/game.gd
+msgid "They don't come to this side of town yet. Age up first."
+msgstr "Todavía no vienen a este lado de la ciudad. Primero sube de era."
+
+#: pocket/turnos/game.gd pocket/turnos/turnos.gd
+msgid "This colonia already did something this turn."
+msgstr "Esta colonia ya hizo algo este turno."
+
+#: pocket/turnos/game.gd
+msgid "This colonia can't get any bigger."
+msgstr "Esta colonia ya no puede crecer más."
+
+#: pocket/turnos/game.gd
+msgid "You're as gentrified as it gets."
+msgstr "Más gentrificado ya no se puede."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%d %s"
+msgstr "%d %s"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%d colonias"
+msgstr "%d colonias"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s · %d points"
+msgstr "%s · %d puntos"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s · %d/%d · %s"
+msgstr "%s · %d/%d · %s"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s · %s · %d/%d"
+msgstr "%s · %s · %d/%d"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s is out of the game."
+msgstr "%s quedó fuera de la partida."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s reached the %s."
+msgstr "%s llegó a la %s."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s took %s."
+msgstr "%s tomó %s."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s took your colonia %s."
+msgstr "%s tomó tu colonia %s."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "%s's %s · %d/%d"
+msgstr "%s: %s · %d/%d"
+
+#: pocket/turnos/turnos.gd
+msgid "★ People from your own state get 20% more health."
+msgstr "★ La gente de tu propio estado tiene 20% más vida."
+
+#: pocket/turnos/turnos.gd
+msgid "1 colonia"
+msgstr "1 colonia"
+
+#: pocket/turnos/turnos.gd
+msgid "A free colonia. Regios don't fight for it: they buy it."
+msgstr "Una colonia libre. Los Regios no la pelean: la compran."
+
+#: pocket/turnos/turnos.gd
+msgid "After 30 turns the highest score wins. Take every capital to win early."
+msgstr "Tras 30 turnos gana el puntaje más alto. Toma todas las capitales para ganar antes."
+
+#: pocket/turnos/turnos.gd
+msgid "Age up"
+msgstr "Subir de era"
+
+#: pocket/turnos/turnos.gd
+msgid "Another game"
+msgstr "Otra partida"
+
+#: pocket/turnos/turnos.gd
+msgid "As big as it gets"
+msgstr "Ya no crece más"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Buy it · %d Varos"
+msgstr "Comprarla · %d Varos"
+
+#: pocket/turnos/turnos.gd
+msgid "Comes with a later age."
+msgstr "Llega en una era más adelante."
+
+#: pocket/turnos/turnos.gd
+msgid "Done for this turn."
+msgstr "Ya terminó este turno."
+
+#: pocket/turnos/turnos.gd
+msgid "End turn"
+msgstr "Terminar turno"
+
+#: pocket/turnos/turnos.gd
+msgid "Every capital is in one pair of hands."
+msgstr "Todas las capitales quedaron en las mismas manos."
+
+#: pocket/turnos/turnos.gd
+msgid "Every colonia makes Comida, Materiales, Varos and Terrenos each turn. Bigger colonias make more."
+msgstr "Cada colonia produce Comida, Materiales, Varos y Terrenos cada turno. Las más grandes producen más."
+
+#: pocket/turnos/turnos.gd
+msgid "Free colonia"
+msgstr "Colonia libre"
+
+#: pocket/turnos/turnos.gd
+msgid "Get one"
+msgstr "Recibe uno"
+
+#: pocket/turnos/turnos.gd
+msgid "Give"
+msgstr "Das"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Give %d of one thing for 1 of another."
+msgstr "Da %d de una cosa por 1 de otra."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Grow to size %d"
+msgstr "Crecer a tamaño %d"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Held by %s"
+msgstr "La tienen: %s"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Hire · %d of %d people"
+msgstr "Contratar · %d de %d personas"
+
+#: pocket/turnos/turnos.gd
+msgid "How good are they?"
+msgstr "¿Qué tan buenos son?"
+
+#: pocket/turnos/turnos.gd
+msgid "Knock a colonia down and walk in to take it. Age up for new people, a card and points."
+msgstr "Tumba una colonia y entra para tomarla. Sube de era para tener gente nueva, una carta y puntos."
+
+#: pocket/turnos/turnos.gd
+msgid "Leave this game?"
+msgstr "¿Dejar esta partida?"
+
+#: pocket/turnos/turnos.gd
+msgid "Level"
+msgstr "Nivel"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Meanwhile, before turn %d"
+msgstr "Mientras tanto, antes del turno %d"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "New people to hire, one age-up card, and 25 points. %s"
+msgstr "Gente nueva para contratar, una carta de era y 25 puntos. %s"
+
+#: pocket/turnos/turnos.gd
+msgid "No rent yet."
+msgstr "Todavía no hay renta."
+
+#: pocket/turnos/turnos.gd
+msgid "Nobody gets through"
+msgstr "Nadie pasa"
+
+#: pocket/turnos/turnos.gd
+msgid "Pick one age-up card. It lasts the whole game."
+msgstr "Elige una carta de era. Dura toda la partida."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Rent: %d Varos per colonia each turn."
+msgstr "Renta: %d Varos por colonia cada turno."
+
+#: pocket/turnos/turnos.gd
+msgid "Rent: 1 Varo per colonia each turn."
+msgstr "Renta: 1 Varo por colonia cada turno."
+
+#: pocket/turnos/turnos.gd
+msgid "Rivals"
+msgstr "Rivales"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Size %d · health %d/%d · makes %s a turn"
+msgstr "Tamaño %d · vida %d/%d · produce %s por turno"
+
+#: pocket/turnos/turnos.gd
+msgid "Someone's in reach. Tap a red hex to hit them."
+msgstr "Hay alguien a tu alcance. Toca un hexágono rojo para pegarle."
+
+#: pocket/turnos/turnos.gd
+msgid "Start"
+msgstr "Empezar"
+
+#: pocket/turnos/turnos.gd
+msgid "Take the neighborhood"
+msgstr "Quédate con el barrio"
+
+#: pocket/turnos/turnos.gd
+msgid "Tap one of your people to move them, or your colonia to grow it or hire."
+msgstr "Toca a alguien de tu gente para moverlo, o tu colonia para crecerla o contratar."
+
+#: pocket/turnos/turnos.gd
+msgid "Tap your people to walk or hit. Tap your colonia to grow it or hire someone. One order per colonia per turn."
+msgstr "Toca a tu gente para caminar o pegar. Toca tu colonia para crecerla o contratar. Una orden por colonia por turno."
+
+#: pocket/turnos/turnos.gd
+msgid "The game ends here and won't count as finished."
+msgstr "La partida termina aquí y no cuenta como terminada."
+
+#: pocket/turnos/turnos.gd
+msgid "The neighborhood is yours!"
+msgstr "¡El barrio es tuyo!"
+
+#: pocket/turnos/turnos.gd
+msgid "The neighborhood went to someone else"
+msgstr "El barrio se lo quedó alguien más"
+
+#: pocket/turnos/turnos.gd
+msgid "They don't come"
+msgstr "No vienen"
+
+#: pocket/turnos/turnos.gd
+msgid "Thirty turns are up. Highest score wins."
+msgstr "Se acabaron los treinta turnos. Gana el puntaje más alto."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "This turn: %s. %s"
+msgstr "Este turno: %s. %s"
+
+#: pocket/turnos/turnos.gd
+msgid "Top age"
+msgstr "Era máxima"
+
+#: pocket/turnos/turnos.gd
+msgid "Trade at the tianguis"
+msgstr "Cambia en el tianguis"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Traded %d %s for 1 %s."
+msgstr "Cambiaste %d de %s por 1 de %s."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Turn %d of %d · %d points"
+msgstr "Turno %d de %d · %d puntos"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Turn %d. Your move."
+msgstr "Turno %d. Te toca."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Welcome to the %s"
+msgstr "Bienvenido a la %s"
+
+#: pocket/turnos/turnos.gd
+msgid "Whose side are you on?"
+msgstr "¿De qué lado estás?"
+
+#: pocket/turnos/turnos.gd
+msgid "You"
+msgstr "Tú"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "You lost %d of your people."
+msgstr "Perdiste a %d de tu gente."
+
+#: pocket/turnos/turnos.gd
+msgid "You lost one of your people."
+msgstr "Perdiste a alguien de tu gente."
+
+#: pocket/turnos/turnos.gd
+msgid "You lost your last colonia."
+msgstr "Perdiste tu última colonia."
+
+#: pocket/turnos/turnos.gd
+msgid "Your move"
+msgstr "Te toca"
 
 #: skirmish_main.gd
 #, c-format
