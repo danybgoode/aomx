@@ -91,6 +91,48 @@ func _initialize() -> void:
 	cut.actions = cut.actions.slice(0, cut.actions.size() / 2)
 	check(not Game.verify(cut).ok, "half a game doesn't check out")
 
+	# Tables of people: passing the phone and rooms.
+	var table := Game.make_table("poblanos", 3)
+	check(table.size() == 3 and table.all(func(e: Dictionary) -> bool: return int(e.ai) == Game.HUMAN) and table[0].faction == "poblanos" and Game.seats_valid(table), "a table of three people starts with the chosen side")
+	var shared := Game.new(31, Game.make_table("regios", 2))
+	check(shared.act({"a": "end"}).is_empty() and shared.seat == 1 and shared.turn == 1, "on one phone the turn passes to the next person, not a computer")
+	check(shared.act({"a": "end"}).is_empty() and shared.seat == 0 and shared.turn == 2, "and back to the first for turn 2")
+	var room_seats := [{"faction": "regios", "ai": Game.HUMAN}, {"faction": "poblanos", "ai": Game.HUMAN}, {"faction": "oaxaquenos", "ai": 1}]
+	var ref := Game.new(55, room_seats)
+	var first_turn: Array = []
+	while ref.seat == 0 and first_turn.size() < 200:
+		var move := Ai.next(ref, 0, 1)
+		if not ref.act(move).is_empty():
+			move = {"a": "end"}
+			ref.act(move)
+		first_turn.append(move)
+		if move.a == "end":
+			break
+	var base := {"mode": "turnos", "check": "turn", "rules": Game.rules(), "canon": Canon.data().canon_id, "seed": 55, "seats": room_seats, "done": [], "seat": 0}
+	var good := base.duplicate(true)
+	good.turn = first_turn
+	var verdict := Game.check_turn(JSON.parse_string(JSON.stringify(good)))
+	check(verdict.ok and int(verdict.seat) == 1 and verdict.phase == "play", "a whole first turn checks out and hands the move to the second person, after the computer seat plays only when its turn comes")
+	var unfinished := base.duplicate(true)
+	unfinished.turn = first_turn.slice(0, first_turn.size() - 1) if first_turn.size() > 1 else [{"a": "grow", "city": 0}]
+	check(Game.check_turn(unfinished).reason == "turn_unfinished", "a turn has to end")
+	var too_long := base.duplicate(true)
+	too_long.turn = first_turn + [{"a": "end"}]
+	check(Game.check_turn(too_long).reason == "turn_too_long", "nobody plays into the next turn")
+	var wrong := base.duplicate(true)
+	wrong.seat = 1
+	wrong.turn = [{"a": "end"}]
+	check(Game.check_turn(wrong).reason == "not_your_turn", "only the seat whose turn it is can play")
+	var second := base.duplicate(true)
+	second.done = first_turn
+	second.seat = 1
+	second.turn = [{"a": "move", "u": 1, "to": [0, 0]}, {"a": "end"}]
+	check(Game.check_turn(second).reason == "illegal_action", "nobody moves someone else's people")
+	var bad_history := base.duplicate(true)
+	bad_history.done = [{"a": "fly"}]
+	bad_history.turn = [{"a": "end"}]
+	check(Game.check_turn(bad_history).reason == "history_invalid", "a broken history is caught")
+
 	# The three levels in order against the same plain player.
 	var rates: Array = []
 	for level in 3:

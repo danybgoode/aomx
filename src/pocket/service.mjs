@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { installHash } from './identity.mjs';
 import { renderRunPage, pickLanguage } from './page.mjs';
+import { TurnosRooms } from './rooms.mjs';
 
 export { installHash };
 
@@ -61,7 +62,14 @@ export class PocketService {
   constructor({ store, verifier, isEnabled = () => false, now = () => new Date() }) {
     Object.assign(this, { store, verifier, isEnabled, now });
     this.dailyCache = new Map();
+    this.rooms = new TurnosRooms({ store, verifier, isEnabled, now });
   }
+
+  roomCreate(body) { return this.rooms.create(body); }
+  roomJoin(body) { return this.rooms.join(body); }
+  roomState(body) { return this.rooms.state(body); }
+  roomTurn(body) { return this.rooms.turn(body); }
+  roomMine(body) { return this.rooms.mine(body); }
 
   #check(body, { needsColonia = true } = {}) {
     const mode = POCKET_MODES[body?.mode];

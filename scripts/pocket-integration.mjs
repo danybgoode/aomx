@@ -102,6 +102,26 @@ try {
   const forgedRushAnswer = await post('/v1/match/pocket/submit', { mode: 'hora_pico', install_id: install(8), colonia: 'narvarte', recording: forgedRush });
   check(forgedRushAnswer.status === 'quarantined', 'a Hora Pico run with a changed score is quarantined');
 
+  // 30 Turnos rooms: two people and a computer rival; every turn is replayed by the headless game.
+  const seats = [{ faction: 'regios', ai: -1 }, { faction: 'poblanos', ai: -1 }, { faction: 'oaxaquenos', ai: 1 }];
+  const made = await post('/v1/match/pocket/room/create', { install_id: install(9), seats });
+  const joined = await post('/v1/match/pocket/room/join', { install_id: install(10), code: made.code });
+  check(made.ok && joined.me === 1 && joined.joined.every(Boolean), `a room is made and a friend joins with its code (${made.code})`);
+  let view = made;
+  for (const [who, me] of [[9, 0], [10, 1], [9, 0]]) {
+    const turn = play({ mode: 'turnos', seed: view.seed, seats, actions: view.actions, me }).actions;
+    const answer = await post('/v1/match/pocket/room/turn', { install_id: install(who), code: made.code, version: view.version, actions: turn });
+    check(answer.ok && answer.seat === (me + 1) % 2 && answer.actions.length === view.actions.length + turn.length,
+      `seat ${me}'s turn is checked and the move passes on (version ${answer.version})`);
+    view = answer;
+  }
+  const next = play({ mode: 'turnos', seed: view.seed, seats, actions: view.actions, me: 1 }).actions;
+  const cheat = await post('/v1/match/pocket/room/turn', { install_id: install(10), code: made.code, version: view.version,
+    actions: [{ a: 'trade', give: 'comida', get: 'varos', n: 20 }, { a: 'end' }] });
+  check(!cheat.ok && cheat.reason === 'illegal_action', 'a turn with a move the game refuses is turned away');
+  const greedy = await post('/v1/match/pocket/room/turn', { install_id: install(10), code: made.code, version: view.version, actions: [...next, { a: 'end' }] });
+  check(!greedy.ok && greedy.reason === 'turn_too_long', "nobody plays into the next person's turn");
+
   flags.open = false;
   const closed = await post('/v1/match/pocket/start', { mode: 'pleito', install_id: install(6), colonia: 'centro' });
   check(closed.ok === false && closed.reason === 'closed', 'with the flag off the mode is closed and the game plays offline');

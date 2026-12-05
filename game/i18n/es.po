@@ -1547,7 +1547,7 @@ msgstr "Vacío"
 msgid "Enemy hold"
 msgstr "Lo tiene el rival"
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd pocket/turnos/turnos.gd
 msgid "Finished"
 msgstr "Terminado"
 
@@ -2044,7 +2044,7 @@ msgstr "Nadie ha jugado la hora pico del día. Puedes ser el primero."
 msgid "Nothing special. Just the usual gentrifiers."
 msgstr "Nada especial. Los gentrificadores de siempre."
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "OK"
 msgstr "Va"
 
@@ -2226,7 +2226,7 @@ msgstr "Cambiar de colonia"
 msgid "Colonias (their three best)"
 msgstr "Colonias (sus tres mejores)"
 
-#: pocket/neighborhood.gd
+#: pocket/neighborhood.gd pocket/turnos/turnos.gd
 msgid "Couldn't reach the neighborhood. Try again in a bit."
 msgstr "No hubo conexión con la cuadra. Inténtalo en un rato."
 
@@ -2666,7 +2666,7 @@ msgstr "Cobrar %d Varos"
 msgid "Collection"
 msgstr "Colección"
 
-#: pocket/pocket_main.gd
+#: pocket/pocket_main.gd pocket/turnos/turnos.gd
 msgid "Copied"
 msgstr "Copiado"
 
@@ -2947,6 +2947,15 @@ msgid "You moved! Now: %s."
 msgstr "¡Te mudaste! Ahora: %s."
 
 #: pocket/pocket_main.gd
+#, c-format
+msgid "Your move in %d friends' games"
+msgstr "Te toca en %d partidas con amigos"
+
+#: pocket/pocket_main.gd
+msgid "Your move in a friend's game"
+msgstr "Te toca en una partida con amigos"
+
+#: pocket/pocket_main.gd
 msgid "Your place"
 msgstr "Tu depa"
 
@@ -3082,6 +3091,11 @@ msgstr "%s · %s · %d/%d"
 
 #: pocket/turnos/turnos.gd
 #, c-format
+msgid "%s · %s · %s"
+msgstr "%s · %s · %s"
+
+#: pocket/turnos/turnos.gd
+#, c-format
 msgid "%s is out of the game."
 msgstr "%s quedó fuera de la partida."
 
@@ -3122,6 +3136,10 @@ msgid "After 30 turns the highest score wins. Take every capital to win early."
 msgstr "Tras 30 turnos gana el puntaje más alto. Toma todas las capitales para ganar antes."
 
 #: pocket/turnos/turnos.gd
+msgid "Against the computer"
+msgstr "Contra la computadora"
+
+#: pocket/turnos/turnos.gd
 msgid "Age up"
 msgstr "Subir de era"
 
@@ -3134,13 +3152,42 @@ msgid "As big as it gets"
 msgstr "Ya no crece más"
 
 #: pocket/turnos/turnos.gd
+msgid "Back"
+msgstr "Atrás"
+
+#: pocket/turnos/turnos.gd
 #, c-format
 msgid "Buy it · %d Varos"
 msgstr "Comprarla · %d Varos"
 
 #: pocket/turnos/turnos.gd
+msgid "Check for moves"
+msgstr "Ver si ya jugaron"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Checking room %s…"
+msgstr "Revisando la sala %s…"
+
+#: pocket/turnos/turnos.gd
 msgid "Comes with a later age."
 msgstr "Llega en una era más adelante."
+
+#: pocket/turnos/turnos.gd
+msgid "Copy the code"
+msgstr "Copiar el código"
+
+#: pocket/turnos/turnos.gd
+msgid "Couldn't reach the neighborhood."
+msgstr "No se pudo conectar con el barrio."
+
+#: pocket/turnos/turnos.gd
+msgid "Couldn't reach the room. Try again in a bit."
+msgstr "No se pudo abrir la sala. Intenta en un rato."
+
+#: pocket/turnos/turnos.gd
+msgid "Couldn't send your turn. Tap to try again."
+msgstr "No se pudo mandar tu turno. Toca para intentar de nuevo."
 
 #: pocket/turnos/turnos.gd
 msgid "Done for this turn."
@@ -3157,6 +3204,10 @@ msgstr "Todas las capitales quedaron en las mismas manos."
 #: pocket/turnos/turnos.gd
 msgid "Every colonia makes Comida, Materiales, Varos and Terrenos each turn. Bigger colonias make more."
 msgstr "Cada colonia produce Comida, Materiales, Varos y Terrenos cada turno. Las más grandes producen más."
+
+#: pocket/turnos/turnos.gd
+msgid "Every person at the table is out."
+msgstr "Toda la gente en la mesa quedó fuera."
 
 #: pocket/turnos/turnos.gd
 msgid "Free colonia"
@@ -3191,8 +3242,25 @@ msgid "Hire · %d of %d people"
 msgstr "Contratar · %d de %d personas"
 
 #: pocket/turnos/turnos.gd
+msgid "How do you want to play?"
+msgstr "¿Cómo quieres jugar?"
+
+#: pocket/turnos/turnos.gd
 msgid "How good are they?"
 msgstr "¿Qué tan buenos son?"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "I'm the %s. Go"
+msgstr "Soy de los %s. Va"
+
+#: pocket/turnos/turnos.gd
+msgid "Join"
+msgstr "Entrar"
+
+#: pocket/turnos/turnos.gd
+msgid "Join with a code"
+msgstr "Entrar con código"
 
 #: pocket/turnos/turnos.gd
 msgid "Knock a colonia down and walk in to take it. Age up for new people, a card and points."
@@ -3207,9 +3275,25 @@ msgid "Level"
 msgstr "Nivel"
 
 #: pocket/turnos/turnos.gd
+msgid "Looking for your games…"
+msgstr "Buscando tus partidas…"
+
+#: pocket/turnos/turnos.gd
+msgid "Make a room"
+msgstr "Hacer una sala"
+
+#: pocket/turnos/turnos.gd
+msgid "Making a room…"
+msgstr "Haciendo la sala…"
+
+#: pocket/turnos/turnos.gd
 #, c-format
 msgid "Meanwhile, before turn %d"
 msgstr "Mientras tanto, antes del turno %d"
+
+#: pocket/turnos/turnos.gd
+msgid "Needs a connection."
+msgstr "Necesita conexión."
 
 #: pocket/turnos/turnos.gd
 #, c-format
@@ -3217,16 +3301,53 @@ msgid "New people to hire, one age-up card, and 25 points. %s"
 msgstr "Gente nueva para contratar, una carta de era y 25 puntos. %s"
 
 #: pocket/turnos/turnos.gd
+msgid "No games yet. Make a room or join one."
+msgstr "Todavía no hay partidas. Haz una sala o entra a una."
+
+#: pocket/turnos/turnos.gd
 msgid "No rent yet."
 msgstr "Todavía no hay renta."
+
+#: pocket/turnos/turnos.gd
+msgid "No room has that code."
+msgstr "Ninguna sala tiene ese código."
 
 #: pocket/turnos/turnos.gd
 msgid "Nobody gets through"
 msgstr "Nadie pasa"
 
 #: pocket/turnos/turnos.gd
+msgid "One to three rivals, at your pace."
+msgstr "De uno a tres rivales, a tu ritmo."
+
+#: pocket/turnos/turnos.gd
+msgid "Online with friends"
+msgstr "En línea con amigos"
+
+#: pocket/turnos/turnos.gd
+msgid "Pass the phone"
+msgstr "Pásense el teléfono"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Pass the phone to the %s"
+msgstr "Pásale el teléfono a los %s"
+
+#: pocket/turnos/turnos.gd
+msgid "People"
+msgstr "Personas"
+
+#: pocket/turnos/turnos.gd
 msgid "Pick one age-up card. It lasts the whole game."
 msgstr "Elige una carta de era. Dura toda la partida."
+
+#: pocket/turnos/turnos.gd
+msgid "Play my turn"
+msgstr "Jugar mi turno"
+
+#: pocket/turnos/turnos.gd
+msgid "Players"
+msgstr "Jugadores"
 
 #: pocket/turnos/turnos.gd
 #, c-format
@@ -3242,9 +3363,37 @@ msgid "Rivals"
 msgstr "Rivales"
 
 #: pocket/turnos/turnos.gd
+msgid "Rooms are closed right now."
+msgstr "Las salas están cerradas por ahora."
+
+#: pocket/turnos/turnos.gd
+msgid "Send this code to your friends. They open 30 Turnos, pick Online with friends and join with it."
+msgstr "Mándale este código a tus amigos. Abren 30 Turnos, eligen En línea con amigos y entran con él."
+
+#: pocket/turnos/turnos.gd
+msgid "Send your turn"
+msgstr "Mandar tu turno"
+
+#: pocket/turnos/turnos.gd
+msgid "Sending your turn…"
+msgstr "Mandando tu turno…"
+
+#: pocket/turnos/turnos.gd
+msgid "Share a code and play your turns when you can."
+msgstr "Comparte un código y juega tus turnos cuando puedas."
+
+#: pocket/turnos/turnos.gd
+msgid "Six letters and numbers, from the friend who made the room."
+msgstr "Seis letras y números, de quien hizo la sala."
+
+#: pocket/turnos/turnos.gd
 #, c-format
 msgid "Size %d · health %d/%d · makes %s a turn"
 msgstr "Tamaño %d · vida %d/%d · produce %s por turno"
+
+#: pocket/turnos/turnos.gd
+msgid "Someone moved first. This is the room as it is now."
+msgstr "Alguien jugó primero. Así va la sala ahora."
 
 #: pocket/turnos/turnos.gd
 msgid "Someone's in reach. Tap a red hex to hit them."
@@ -3267,6 +3416,19 @@ msgid "Tap your people to walk or hit. Tap your colonia to grow it or hire someo
 msgstr "Toca a tu gente para caminar o pegar. Toca tu colonia para crecerla o contratar. Una orden por colonia por turno."
 
 #: pocket/turnos/turnos.gd
+msgid "That game is already over."
+msgstr "Esa partida ya terminó."
+
+#: pocket/turnos/turnos.gd
+msgid "That room is full."
+msgstr "Esa sala ya está llena."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "The %s take the neighborhood!"
+msgstr "¡Los %s se quedan con el barrio!"
+
+#: pocket/turnos/turnos.gd
 msgid "The game ends here and won't count as finished."
 msgstr "La partida termina aquí y no cuenta como terminada."
 
@@ -3277,6 +3439,14 @@ msgstr "¡El barrio es tuyo!"
 #: pocket/turnos/turnos.gd
 msgid "The neighborhood went to someone else"
 msgstr "El barrio se lo quedó alguien más"
+
+#: pocket/turnos/turnos.gd
+msgid "The other sides follow in order: Regios, Poblanos, Oaxaqueños, Veracruzanos."
+msgstr "Los demás bandos siguen en orden: Regios, Poblanos, Oaxaqueños, Veracruzanos."
+
+#: pocket/turnos/turnos.gd
+msgid "The room didn't open"
+msgstr "La sala no abrió"
 
 #: pocket/turnos/turnos.gd
 msgid "They don't come"
@@ -3306,8 +3476,18 @@ msgstr "Cambiaste %d de %s por 1 de %s."
 
 #: pocket/turnos/turnos.gd
 #, c-format
+msgid "Turn %d"
+msgstr "Turno %d"
+
+#: pocket/turnos/turnos.gd
+#, c-format
 msgid "Turn %d of %d · %d points"
 msgstr "Turno %d de %d · %d puntos"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Turn %d of %d."
+msgstr "Turno %d de %d."
 
 #: pocket/turnos/turnos.gd
 #, c-format
@@ -3315,9 +3495,35 @@ msgid "Turn %d. Your move."
 msgstr "Turno %d. Te toca."
 
 #: pocket/turnos/turnos.gd
+msgid "Turn sent."
+msgstr "Turno enviado."
+
+#: pocket/turnos/turnos.gd
+msgid "Two to four of you, one phone, taking turns."
+msgstr "De dos a cuatro, un teléfono, por turnos."
+
+#: pocket/turnos/turnos.gd
+msgid "Waiting"
+msgstr "Esperando"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Waiting for a friend to join with code %s."
+msgstr "Esperando a que alguien entre con el código %s."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Waiting for the %s to play turn %d."
+msgstr "Esperando a que los %s jueguen el turno %d."
+
+#: pocket/turnos/turnos.gd
 #, c-format
 msgid "Welcome to the %s"
 msgstr "Bienvenido a la %s"
+
+#: pocket/turnos/turnos.gd
+msgid "Which side goes first?"
+msgstr "¿Qué bando va primero?"
 
 #: pocket/turnos/turnos.gd
 msgid "Whose side are you on?"
@@ -3341,8 +3547,30 @@ msgid "You lost your last colonia."
 msgstr "Perdiste tu última colonia."
 
 #: pocket/turnos/turnos.gd
+msgid "You're in a lot of rooms. Finish one first."
+msgstr "Ya estás en muchas salas. Termina una primero."
+
+#: pocket/turnos/turnos.gd
+msgid "Your games"
+msgstr "Tus partidas"
+
+#: pocket/turnos/turnos.gd
 msgid "Your move"
 msgstr "Te toca"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Your move in room %s."
+msgstr "Te toca en la sala %s."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Your move, %s."
+msgstr "Te toca, %s."
+
+#: pocket/turnos/turnos.gd
+msgid "Your room is ready"
+msgstr "Tu sala está lista"
 
 #: skirmish_main.gd
 #, c-format

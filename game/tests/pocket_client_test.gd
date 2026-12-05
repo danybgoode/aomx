@@ -16,6 +16,7 @@ func _run() -> void:
 	var stamp := Time.get_ticks_usec()
 	hub = load("res://pocket/pocket.tscn").instantiate()
 	hub.profile = Profile.new("user://pocket-test-%d.json" % stamp)
+	hub.room_nudges = false
 	hub.outbox = Outbox.new("user://pocket-outbox-test-%d.json" % stamp)
 	root.add_child(hub)
 	await process_frame
@@ -170,6 +171,29 @@ func _turnos_flow() -> void:
 	var view: Control = hub.screen
 	view.find_child("HelpDone", true, false).pressed.emit()
 	await process_frame
+	_check_targets("turnos play kinds")
+	# Passing one phone: a curtain names who plays next.
+	view.find_child("Play_pass", true, false).pressed.emit()
+	await process_frame
+	view.find_child("Faction_poblanos", true, false).pressed.emit()
+	view.find_child("People0", true, false).pressed.emit()
+	view.find_child("Start", true, false).pressed.emit()
+	await process_frame
+	check(view.kind == "pass" and view.game.seats.size() == 2 and view.game.seats.all(func(e: Dictionary) -> bool: return int(e.ai) == -1), "passing the phone seats two people")
+	check(view.find_child("PassReady", true, false) != null, "a curtain says whose turn it is before anyone sees the board")
+	view.find_child("PassReady", true, false).pressed.emit()
+	await process_frame
+	view.find_child("EndTurn", true, false).pressed.emit()
+	await process_frame
+	check(view.game.seat == 1 and view.me() == 1 and view.find_child("PassReady", true, false) != null, "ending a turn passes the phone to the next side")
+	view.find_child("PassReady", true, false).pressed.emit()
+	await process_frame
+	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+		shade.free()
+	view.show_setup()
+	await process_frame
+	view.find_child("Play_solo", true, false).pressed.emit()
+	await process_frame
 	_check_targets("turnos setup")
 	view.find_child("Faction_regios", true, false).pressed.emit()
 	view.find_child("Rivals0", true, false).pressed.emit()
@@ -177,7 +201,7 @@ func _turnos_flow() -> void:
 	view.find_child("Start", true, false).pressed.emit()
 	await process_frame
 	var game: TurnosGame = view.game
-	check(game != null and game.seats.size() == 2 and game.faction(0) == "regios" and int(game.seats[1].ai) == 0 and hub.profile.data.modes.turnos.started == 1, "the setup starts a game with the side, rivals and level picked")
+	check(game != null and game.seats.size() == 2 and game.faction(0) == "regios" and int(game.seats[1].ai) == 0 and hub.profile.data.modes.turnos.started == 2, "the setup starts a game with the side, rivals and level picked")
 	check(hub.profile.data.extra.turnos_setup.faction == "regios", "the setup is remembered for next time")
 	var home: Vector2i = game.cities[game.owned(0)[0]].at
 	view.board.hex_tapped.emit(home)
@@ -208,6 +232,7 @@ func _turnos_flow() -> void:
 	view._show_end()
 	await process_frame
 	check(hub.profile.data.modes.turnos.finished == 1 and hub.profile.data.runs[0].mode == "turnos", "a finished game is remembered")
+	check(hub.profile.data.modes.turnos.started == 2, "the shared-phone game and the solo game both count as started")
 	check(TurnosGame.verify(JSON.parse_string(JSON.stringify(hub.profile.data.runs[0].recording))).ok, "the saved recording proves the result, taps included")
 	var types: Array = hub.outbox.state.events.map(func(item: Dictionary) -> String: return "%s/%s" % [item.event.type, item.event.mode])
 	check("match_started/turnos" in types and "match_completed/turnos" in types, "30 Turnos reports with its mode")

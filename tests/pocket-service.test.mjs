@@ -183,3 +183,64 @@ test('Hora Pico: the daily puts everyone on one street, ranks only that street a
   const pleito = await pocket.board({ mode: 'pleito', install_id: install(1) });
   assert.equal(pleito.players, 0, 'each mode has its own board');
 });
+
+test('30 Turnos rooms: a code, a seat each, server-checked turns in order and a list with whose move it is', async () => {
+  const store = new MemoryPocketStore();
+  const checked = [];
+  // Accepts a turn ending in "end" and hands the move to the next seat; anything else is illegal.
+  const verifier = { async verify(record) {
+    checked.push(record);
+    if (record.check !== 'turn' || record.turn.at(-1).a !== 'end') return { ok: false, reason: 'turn_unfinished' };
+    return { ok: true, seat: (record.seat + 1) % record.seats.length, turn: 1 + Math.floor((record.done.length + record.turn.length) / 2), phase: 'play', winner: -1 };
+  } };
+  let open = true;
+  const pocket = new PocketService({ store, verifier, isEnabled: mode => open && mode === 'turnos' });
+  const seats = [{ faction: 'regios', ai: -1 }, { faction: 'poblanos', ai: -1 }, { faction: 'oaxaquenos', ai: 1 }];
+  assert.equal((await pocket.roomCreate({ install_id: install(1), seats: seats.slice(0, 1) })).reason, 'seats_invalid');
+  assert.equal((await pocket.roomCreate({ install_id: install(1), seats: [seats[0], { faction: 'poblanos', ai: 1 }] })).reason, 'seats_invalid',
+    'a room needs at least two people');
+  assert.equal((await pocket.roomCreate({ install_id: install(1), seats: [seats[0], { ...seats[1], faction: 'regios' }] })).reason, 'seats_invalid');
+  const made = await pocket.roomCreate({ install_id: install(1), seats });
+  assert.equal(made.ok, true);
+  assert.match(made.code, /^[A-HJ-NP-Z2-9]{6}$/);
+  assert.deepEqual([made.me, made.seat, made.version, made.joined], [0, 0, 0, [true, false, true]]);
+  assert.equal((await pocket.roomState({ install_id: install(2), code: made.code })).reason, 'room_unknown', 'outsiders see nothing');
+  assert.equal((await pocket.roomJoin({ install_id: install(2), code: 'ZZZZZZ' })).reason, 'room_unknown');
+  const joined = await pocket.roomJoin({ install_id: install(2), code: made.code });
+  assert.deepEqual([joined.me, joined.joined], [1, [true, true, true]]);
+  assert.equal((await pocket.roomJoin({ install_id: install(2), code: made.code })).me, 1, 'joining again shows the same seat');
+  assert.equal((await pocket.roomJoin({ install_id: install(3), code: made.code })).reason, 'room_full');
+  assert.equal((await pocket.roomTurn({ install_id: install(2), code: made.code, version: 0, actions: [{ a: 'end' }] })).reason, 'not_your_turn');
+  assert.equal((await pocket.roomTurn({ install_id: install(1), code: made.code, version: 0, actions: [{ a: 'grow', city: 0 }] })).reason, 'turn_unfinished');
+  assert.equal((await pocket.roomTurn({ install_id: install(1), code: made.code, version: 0, actions: 'end' })).reason, 'turn_invalid');
+  const first = await pocket.roomTurn({ install_id: install(1), code: made.code, version: 0, actions: [{ a: 'grow', city: 0 }, { a: 'end' }] });
+  assert.deepEqual([first.ok, first.version, first.seat, first.actions.length], [true, 1, 1, 2]);
+  assert.deepEqual(checked.at(-1).done, [], 'the host checks the new turn on top of everything before it');
+  const stale = await pocket.roomTurn({ install_id: install(2), code: made.code, version: 0, actions: [{ a: 'end' }] });
+  assert.deepEqual([stale.ok, stale.reason, stale.version], [false, 'stale', 1], 'a turn on an old version gets the room as it is');
+  const mine = await pocket.roomMine({ install_id: install(2) });
+  assert.deepEqual(mine.rooms.map(room => [room.code, room.me, room.your_move]), [[made.code, 1, true]]);
+  assert.equal((await pocket.roomMine({ install_id: install(1) })).rooms[0].your_move, false);
+  const second = await pocket.roomTurn({ install_id: install(2), code: made.code, version: 1, actions: [{ a: 'end' }] });
+  assert.deepEqual([second.version, second.seat, checked.at(-1).done.length, checked.at(-1).seat], [2, 2, 2, 1]);
+  open = false;
+  assert.equal((await pocket.roomState({ install_id: install(1), code: made.code })).reason, 'closed', 'rooms close with the flag');
+});
+
+test('the match host serves the room routes', async () => {
+  const store = new MemoryPocketStore();
+  const verifier = { async verify() { return { ok: true, seat: 1, turn: 1, phase: 'play', winner: -1 }; } };
+  const pocket = new PocketService({ store, verifier, isEnabled: () => true });
+  const server = serveMatch({ status: 'idle' }, { port: 0, pocket });
+  await new Promise(done => server.once('listening', done));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const post = async (path, body) => (await fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).json();
+  try {
+    const made = await post('/v1/match/pocket/room/create', { install_id: install(4), seats: [{ faction: 'regios', ai: -1 }, { faction: 'poblanos', ai: -1 }] });
+    assert.equal(made.ok, true);
+    assert.equal((await post('/v1/match/pocket/room/join', { install_id: install(5), code: made.code })).me, 1);
+    assert.equal((await post('/v1/match/pocket/room/turn', { install_id: install(4), code: made.code, version: 0, actions: [{ a: 'end' }] })).seat, 1);
+    assert.equal((await post('/v1/match/pocket/room/mine', { install_id: install(5) })).rooms[0].your_move, true);
+    assert.equal((await post('/v1/match/pocket/room/state', { install_id: install(5), code: made.code })).version, 1);
+  } finally { server.close(); }
+});

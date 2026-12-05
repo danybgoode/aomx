@@ -13,6 +13,7 @@ func _capture() -> void:
 	var mode := OS.get_environment("POCKET_CAPTURE")
 	var hub: Control = load("res://pocket/pocket.tscn").instantiate()
 	hub.profile = load("res://pocket/profile.gd").new("user://capture-profile-%d.json" % Time.get_ticks_usec())
+	hub.room_nudges = OS.has_environment("AOMX_POCKET_ENDPOINT")
 	hub.outbox = load("res://funnel_outbox.gd").new("user://capture-outbox-%d.json" % Time.get_ticks_usec())
 	hub.profile.data.modes.pleito.seen_help = mode != "help"
 	root.add_child(hub)
@@ -145,6 +146,29 @@ func _turnos(hub: Control, mode: String) -> void:
 	var view: Control = hub.screen
 	await process_frame
 	if mode in ["tt_setup", "tt_help"]:
+		return
+	if mode in ["tt_table", "tt_pass_table", "tt_online", "tt_join"]:
+		for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+			shade.free()
+		match mode:
+			"tt_table": view.show_table("solo")
+			"tt_pass_table": view.show_table("pass")
+			"tt_online": view.show_online()
+			"tt_join": view.show_join()
+		for i in 60:
+			await process_frame
+		return
+	if mode in ["tt_pass", "tt_code", "tt_wait"]:
+		for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+			shade.free()
+		if mode == "tt_pass":
+			view.start(77, Game.make_table("poblanos", 3), "pass")
+		else:
+			var table := Game.make_table("regios", 2)
+			var view_room := {"ok": true, "code": "K7M2QP", "seed": 77, "seats": table, "me": 0 if mode == "tt_code" else 1, "version": 0, "actions": [], "joined": [true, mode == "tt_wait"]}
+			view._load_room(view_room)
+			if mode == "tt_code":
+				view.show_code()
 		return
 	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
 		shade.free()

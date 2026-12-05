@@ -63,6 +63,16 @@ test('Postgres keeps a stable receipt across service restart and hides operator 
   await admin.query(fs.readFileSync(new URL('../db/006_invite_rotation.sql', import.meta.url), 'utf8'));
   await admin.query(fs.readFileSync(new URL('../db/007_pocket.sql', import.meta.url), 'utf8'));
   await admin.query(fs.readFileSync(new URL('../db/007_pocket.sql', import.meta.url), 'utf8'));
+  await admin.query(fs.readFileSync(new URL('../db/008_pocket_rooms.sql', import.meta.url), 'utf8'));
+  await admin.query(fs.readFileSync(new URL('../db/008_pocket_rooms.sql', import.meta.url), 'utf8'));
+  const roomGrants = await admin.query(`select
+    has_table_privilege('aomx_match','alpha_private.pocket_rooms','INSERT') as room_insert,
+    has_column_privilege('aomx_match','alpha_private.pocket_rooms','actions','UPDATE') as actions_update,
+    has_column_privilege('aomx_match','alpha_private.pocket_rooms','seed','UPDATE') as seed_update,
+    has_table_privilege('aomx_match','alpha_private.pocket_rooms','DELETE') as room_delete,
+    has_table_privilege('aomx_retention','alpha_private.pocket_rooms','DELETE') as retention_delete`);
+  assert.deepEqual(roomGrants.rows[0], { room_insert: true, actions_update: true, seed_update: false, room_delete: false,
+    retention_delete: true }, 'migration 008 applies twice and lets the host play rooms without rewriting their seed');
   const pocketGrants = await admin.query(`select
     has_table_privilege('aomx_match','alpha_private.pocket_runs','INSERT') as run_insert,
     has_column_privilege('aomx_match','alpha_private.pocket_runs','status','UPDATE') as status_update,
@@ -197,17 +207,22 @@ test('30-day retention and verified player deletion remove only matching live re
     await pocketRun('old_pocket', installHash('0'.repeat(32)), '2026-09-01T00:00:00Z');
     await pocketRun('recent_pocket', installHash('0'.repeat(32)), '2026-10-19T00:00:00Z');
     await pocketRun('deleted_pocket', installHash('ab'.repeat(16)), '2026-10-19T00:00:00Z');
+    const pocketRoom = (code, members, at) => client.query(`insert into alpha_private.pocket_rooms
+      (code, updated_at, rules, seed, seats, members) values ($1,$2,'turnos-1',7,'[]',$3)`, [code, at, JSON.stringify(members)]);
+    await pocketRoom('OLDRM2', [installHash('0'.repeat(32)), null], '2026-09-01T00:00:00Z');
+    await pocketRoom('NEWRM2', [installHash('0'.repeat(32)), installHash('ab'.repeat(16))], '2026-10-19T00:00:00Z');
     const planned = (await retention(client, { now })).planned;
     assert.deepEqual(planned, { match_records: 1, audit_events: 1,
-      invite_tokens: 1, player_deletions: 0, pocket_runs: 1 });
+      invite_tokens: 1, player_deletions: 0, pocket_runs: 1, pocket_rooms: 1 });
     assert.equal((await client.query(`select count(*)::int as n from alpha_private.match_records`)).rows[0].n, 3);
     assert.deepEqual((await retention(client, { now, apply: true })).deleted,
-      { match_records: 1, audit_events: 1, invite_tokens: 1, player_deletions: 0, pocket_runs: 1 });
-    assert.equal((await retention(client, { now, playerId: 'ab'.repeat(16), apply: true })).deleted.pocket_runs, 1,
-      'a deletion request with the install id removes that device\'s pocket runs');
+      { match_records: 1, audit_events: 1, invite_tokens: 1, player_deletions: 0, pocket_runs: 1, pocket_rooms: 1 });
+    const byDevice = (await retention(client, { now, playerId: 'ab'.repeat(16), apply: true })).deleted;
+    assert.equal(byDevice.pocket_runs, 1, 'a deletion request with the install id removes that device\'s pocket runs');
+    assert.equal(byDevice.pocket_rooms, 1, 'and the rooms it played in');
     const removal = await retention(client, { now, playerId: 'player_beta_0001', apply: true });
     assert.deepEqual(removal.deleted, { match_records: 1, audit_events: 4,
-      invite_tokens: 1, player_deletions: 0, pocket_runs: 0 });
+      invite_tokens: 1, player_deletions: 0, pocket_runs: 0, pocket_rooms: 0 });
     assert.deepEqual((await client.query(`select match_id from alpha_private.match_records`)).rows,
       [{ match_id: 'recent_match' }]);
     const store = new PostgresMatchStore(url);
@@ -249,5 +264,18 @@ test('Postgres pocket store keeps one run per recording, pools ghosts and ranks 
     assert.equal((await store.ghostPool({ mode: 'pleito', rules: 'pleito-1', round: 1, beforeDay: '2026-12-04', exclude: null, limit: 10 })).length, 0,
       "a day's own boards are not its neighbours");
     assert.equal((await store.ghostPool({ mode: 'pleito', rules: 'pleito-1', round: 1, beforeDay: null, exclude: a, limit: 10 })).length, 0);
+    const room = { code: 'ROOM22', rules: 'turnos-1', seed: 9, seats: [{ faction: 'regios', ai: -1 }, { faction: 'poblanos', ai: -1 }],
+      members: [a, null], actions: [], version: 0, seat: 0, turn: 1, phase: 'play', winner: -1 };
+    assert.equal(await store.insertRoom(room), true);
+    assert.equal(await store.insertRoom(room), false, 'a room code is used once');
+    assert.equal(await store.claimSeat('ROOM22', 1, a), false, 'a device takes one seat per room');
+    assert.equal(await store.claimSeat('ROOM22', 1, b), true);
+    assert.equal(await store.claimSeat('ROOM22', 1, installHash('3'.repeat(32))), false, 'a taken seat stays taken');
+    assert.equal(await store.updateRoom('ROOM22', 0, { actions: [{ a: 'end' }], version: 1, seat: 1, turn: 1, phase: 'play', winner: -1 }), true);
+    assert.equal(await store.updateRoom('ROOM22', 0, { actions: [], version: 1, seat: 0, turn: 1, phase: 'play', winner: -1 }), false,
+      'a turn on an old version is refused');
+    const saved = await store.getRoom('ROOM22');
+    assert.deepEqual([saved.members, saved.actions, saved.version, saved.seat, saved.seed], [[a, b], [{ a: 'end' }], 1, 1, 9]);
+    assert.deepEqual((await store.roomsFor(b)).map(row => row.code), ['ROOM22']);
   } finally { await store.close(); }
 });

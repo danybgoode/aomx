@@ -38,7 +38,7 @@ Needs #26 and #27. Reuses the geography data and the private-room codes on the m
 - **Ages and cards from the canon.** The four canon ages with their rent and hiring limits; every age-up offers two of six cards taken from the canon's class and faction traits.
 - **Rival levels.** Learner plays cautiously on 80% income; Standard grows, ages up on a schedule and attacks; Challenger also trades toward the next age, focuses hits and picks cards, and gets a small bonus every turn. The setup screen says so.
 - **Balance (bot runs, 160 games per row).** Seat 0's win rate against equal rivals: 46% with one rival, 28% with two, 36% with three (fair shares 50/33/25). Each faction wins 20–40% of the games it's in, except Veracruzanos one-on-one at about 65%. `turnos_test.gd` keeps the three rival levels in order (Standard player against two of each: about 75%, 33%, 5%).
-- **Sprint 2 needs the host.** Sprint 1 is offline and needs no host deploy. Pass-and-play and async rooms come next; the rules already take any number of human seats, and `verify_cli.gd` can check a 30 Turnos recording.
+- **Sprint 2 needs the host.** Sprint 1 is offline and needs no host deploy. Sprint 2 adds pass-the-phone and rooms on the match host, behind `pocket.turnos_enabled`, with migration 008 (see [sprint 2](sprint-2.md)).
 
 ## Done means
 

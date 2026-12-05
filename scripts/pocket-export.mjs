@@ -53,6 +53,7 @@ func need(ok: bool, what: String) -> void:
     quit(1)
 func verify() -> void:
   var hub = load("res://pocket/pocket.tscn").instantiate()
+  hub.room_nudges = false
   root.add_child(hub)
   await process_frame
   need(hub.find_children("Mode_*", "Button", true, false).size() == 5, "hub lists the modes")
