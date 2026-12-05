@@ -80,6 +80,16 @@ static func make_seats(faction: String, rivals: int, level: int) -> Array:
 			out.append({"faction": str(entry.id), "ai": clampi(level, 0, 2)})
 	return out
 
+## A table of people only, for passing the phone or a room: the first side, then the rest in order.
+static func make_table(faction: String, people: int) -> Array:
+	var out: Array = [{"faction": faction, "ai": HUMAN}]
+	for entry in content().factions:
+		if out.size() >= clampi(people, 2, 4):
+			break
+		if entry.id != faction:
+			out.append({"faction": str(entry.id), "ai": HUMAN})
+	return out
+
 static func seats_valid(value: Variant) -> bool:
 	if not value is Array or value.size() < 2 or value.size() > 4:
 		return false
@@ -868,3 +878,28 @@ static func verify(record: Variant) -> Dictionary:
 	if game.state_hash() != record.result.get("hash") or game.score(0) != int(record.result.get("score", -1)):
 		return {"ok": false, "reason": "result_mismatch"}
 	return {"ok": true, "won": game.won, "score": game.score(0), "turn": game.turn}
+
+## Checks one member's turn in a room: everything before replays, and the new moves are
+## one whole turn by `seat` that hands over with "end" (or finishes the game).
+static func check_turn(record: Variant) -> Dictionary:
+	if not record is Dictionary or record.get("rules") != rules() or record.get("canon") != Canon.data().canon_id:
+		return {"ok": false, "reason": "version_mismatch"}
+	if not (record.get("seed") is int or record.get("seed") is float) or not seats_valid(record.get("seats")) or not record.get("done") is Array or not record.get("turn") is Array or record.turn.is_empty() or not (record.get("seat") is int or record.get("seat") is float) or record.done.size() + record.turn.size() > MAX_ACTIONS:
+		return {"ok": false, "reason": "recording_invalid"}
+	var game = new(int(record.seed), record.seats)
+	for entry in record.done:
+		if not entry is Dictionary or not game.act(entry).is_empty():
+			return {"ok": false, "reason": "history_invalid"}
+	if game.phase == "over":
+		return {"ok": false, "reason": "room_over"}
+	if game.seat != int(record.seat):
+		return {"ok": false, "reason": "not_your_turn"}
+	for i in record.turn.size():
+		var entry: Variant = record.turn[i]
+		if i > 0 and record.turn[i - 1].get("a") == "end":
+			return {"ok": false, "reason": "turn_too_long", "index": i}
+		if not entry is Dictionary or not game.act(entry).is_empty():
+			return {"ok": false, "reason": "illegal_action", "index": i}
+	if game.phase != "over" and record.turn[-1].get("a") != "end":
+		return {"ok": false, "reason": "turn_unfinished"}
+	return {"ok": true, "seat": game.seat, "turn": game.turn, "phase": game.phase, "winner": game.winner}

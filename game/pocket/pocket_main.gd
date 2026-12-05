@@ -103,6 +103,9 @@ func report_finish(mode: String, match_id: String, won: bool, score: int, record
 	last_reward = depa.finished(won, daily, now())
 	return best
 
+## Tests and captures turn this off so the hub never calls the real host.
+var room_nudges := true
+
 ## Tests move the clock to check the rooms; zero means the real one.
 var clock_override := 0
 
@@ -191,6 +194,22 @@ func show_home() -> void:
 	var settings := Kit.button("Settings")
 	settings.pressed.connect(show_settings)
 	body.add_child(settings)
+	if online() and room_nudges:
+		_room_nudge()
+
+## The 30 Turnos tile says when a friend's room is waiting on your move.
+func _room_nudge() -> void:
+	var probe := Neighbors.new()
+	add_child(probe)
+	var answer: Dictionary = await probe.post("/v1/match/pocket/room/mine", {"install_id": profile.data.install_id})
+	probe.queue_free()
+	if answer.get("ok") != true or not answer.get("rooms") is Array:
+		return
+	var count: int = answer.rooms.filter(func(entry: Variant) -> bool: return entry is Dictionary and entry.get("your_move") == true).size()
+	var stat: Label = find_child("Stat_turnos", true, false)
+	if count > 0 and is_instance_valid(stat):
+		stat.text = tr("Your move in a friend's game") if count == 1 else tr("Your move in %d friends' games") % count
+		stat.add_theme_color_override("font_color", Kit.GREEN)
 
 func _mode_tile(mode: Dictionary) -> Control:
 	var open := mode_enabled(mode)
@@ -226,7 +245,9 @@ func _mode_tile(mode: Dictionary) -> Control:
 	if open:
 		var record: Dictionary = profile.data.modes[mode.id]
 		var stat := tr("%s · best %d") % [mode.time, int(record.best)] if int(record.best) > 0 else str(mode.time)
-		text.add_child(Kit.label(stat, 13, Kit.GOLD))
+		var stat_label := Kit.label(stat, 13, Kit.GOLD)
+		stat_label.name = "Stat_" + str(mode.id)
+		text.add_child(stat_label)
 	else:
 		line.add_child(Kit.label("Soon", 13, Kit.MUTED))
 	return tile

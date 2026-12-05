@@ -149,6 +149,8 @@ the pocket routes stay closed and the match service starts as before:
 ```sh
 docker compose -p aomx -f deploy/alpha/compose.yml exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U aomx_admin -d aomx < db/007_pocket.sql
+docker compose -p aomx -f deploy/alpha/compose.yml exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U aomx_admin -d aomx < db/008_pocket_rooms.sql
 deploy/alpha/deploy.sh REVIEWED_SHA
 ```
 

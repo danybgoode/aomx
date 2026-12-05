@@ -1,16 +1,24 @@
 extends Control
 ## La Roma en 30 Turnos on screen: pick your people, then take the neighborhood one
-## turn at a time against computer rivals.
+## turn at a time against computer rivals, passing one phone, or online with friends
+## in a room where the match host checks every turn.
 
 const Kit = preload("res://pocket/kit.gd")
 const Game = preload("res://pocket/turnos/game.gd")
 const Board = preload("res://pocket/turnos/board.gd")
+const Neighbors = preload("res://pocket/neighbors.gd")
+const Neighborhood = preload("res://pocket/neighborhood.gd")
 const MODE := "turnos"
 
 var hub: Control
 var game: Game
 var match_id := ""
 var reported := false
+## solo (computer rivals), pass (one phone) or online (a room on the match host).
+var kind := "solo"
+## The room when online: {"code", "me", "version", "sent"} where `sent` counts the moves the host has.
+var room: Dictionary = {}
+var neighbors: Neighbors
 
 var turn_label: Label
 var age_label: Label
@@ -23,6 +31,8 @@ var end_button: Button
 
 func _ready() -> void:
 	_build()
+	neighbors = Neighbors.new()
+	add_child(neighbors)
 	show_setup()
 	if not hub.profile.data.modes[MODE].seen_help:
 		show_help()
@@ -30,19 +40,42 @@ func _ready() -> void:
 static func random_seed() -> int:
 	return int(Crypto.new().generate_random_bytes(4).decode_u32(0) % 2147483645) + 1
 
-func start(seed: int, setup: Array) -> void:
+func start(seed: int, setup: Array, how: String = "solo") -> void:
 	game = Game.new(seed, setup)
 	game.log.clear()
+	kind = how
+	if kind != "online":
+		room = {}
 	board.game = game
 	board.select(-1)
 	reported = false
 	match_id = hub.report_start(MODE)
 	say(tr("Tap one of your people to move them, or your colonia to grow it or hire."))
 	refresh()
+	if kind == "pass":
+		_pass_to(game.seat)
+
+## Whose eyes the screen is: you, whoever holds the phone, or your seat in the room.
+func me() -> int:
+	if game == null:
+		return 0
+	if kind == "pass":
+		return game.seat
+	if kind == "online":
+		return int(room.get("me", 0))
+	return 0
+
+## Whether the person looking at the screen can move right now.
+func my_turn() -> bool:
+	return game != null and game.phase != "over" and game.seat == me()
+
+## Moves made on this phone that the room hasn't got yet.
+func pending() -> bool:
+	return kind == "online" and game != null and game.actions.size() > int(room.get("sent", 0))
 
 func setup_choice() -> Dictionary:
 	var saved: Variant = hub.profile.data.extra.get("turnos_setup", {})
-	var out := {"faction": "oaxaquenos", "rivals": 2, "level": 0}
+	var out := {"faction": "oaxaquenos", "rivals": 2, "level": 0, "people": 2}
 	if saved is Dictionary:
 		if saved.get("faction") is String and not Game.faction_of(saved.faction).is_empty():
 			out.faction = saved.faction
@@ -50,12 +83,15 @@ func setup_choice() -> Dictionary:
 			out.rivals = clampi(int(saved.rivals), 1, 3)
 		if saved.get("level") is float or saved.get("level") is int:
 			out.level = clampi(int(saved.level), 0, 2)
+		if saved.get("people") is float or saved.get("people") is int:
+			out.people = clampi(int(saved.people), 2, 4)
 	return out
 
 func seat_name(s: int) -> String:
-	if game.is_human(s):
-		return tr("You")
-	return tr(Canon.trait_of(game.faction(s)).name)
+	var side := tr(Canon.trait_of(game.faction(s)).name)
+	if kind == "pass":
+		return side
+	return tr("You") if s == me() else side
 
 # --- Layout ----------------------------------------------------------------------
 
@@ -147,11 +183,11 @@ func say(text: String) -> void:
 func refresh() -> void:
 	if game == null:
 		return
-	turn_label.text = tr("Turn %d of %d · %d points") % [game.turn, int(Game.content().turns), game.score(0)]
-	var age := game.age_of(0)
-	age_label.text = "%s · %s" % [tr(Canon.trait_of(game.faction(0)).name), tr(age.name)]
+	turn_label.text = tr("Turn %d of %d · %d points") % [game.turn, int(Game.content().turns), game.score(me())]
+	var age := game.age_of(me())
+	age_label.text = "%s · %s" % [tr(Canon.trait_of(game.faction(me())).name), tr(age.name)]
 	for key in stock_labels:
-		stock_labels[key].text = str(int(game.players[0].stock[key]))
+		stock_labels[key].text = str(int(game.players[me()].stock[key]))
 	if game.event_id.is_empty():
 		event_label.text = ""
 		event_label.visible = false
@@ -159,16 +195,24 @@ func refresh() -> void:
 		var entry := Canon.event(game.event_id)
 		event_label.text = tr("This turn: %s. %s") % [tr(entry.name), tr(entry.plain)]
 		event_label.visible = true
-	var cost := game.age_cost(0)
+	var cost := game.age_cost(me())
 	age_button.text = tr("Age up") if not cost.is_empty() else tr("Top age")
-	age_button.disabled = cost.is_empty() or game.phase != "play"
-	end_button.disabled = game.phase != "play"
+	age_button.disabled = cost.is_empty() or game.phase != "play" or not my_turn()
+	end_button.text = tr("End turn")
+	end_button.disabled = game.phase != "play" or not my_turn()
+	if pending():
+		end_button.text = tr("Send your turn")
+		end_button.disabled = false
+	elif kind == "online" and not my_turn() and game.phase != "over":
+		end_button.text = tr("Check for moves")
+		end_button.disabled = false
+	board.viewer = me()
 	board.select(board.selected)
 
 # --- Taps ------------------------------------------------------------------------
 
 func _tap(at: Vector2i) -> void:
-	if game == null or game.phase != "play":
+	if game == null or game.phase != "play" or not my_turn():
 		return
 	board.picked = Vector2i(-1, -1)
 	if board.selected >= 0:
@@ -185,7 +229,7 @@ func _tap(at: Vector2i) -> void:
 			return
 	var u := game.unit_at(at)
 	var c := game.city_at(at)
-	if u >= 0 and int(game.units[u].owner) == 0 and int(game.units[u].uid) != board.selected:
+	if u >= 0 and int(game.units[u].owner) == me() and int(game.units[u].uid) != board.selected:
 		var who: Dictionary = game.units[u]
 		board.select(int(who.uid))
 		hub.cue("order-confirm")
@@ -193,10 +237,10 @@ func _tap(at: Vector2i) -> void:
 		say("%s · %d/%d · %s" % [tr(Canon.archetype(who.id).name), int(who.hp), int(who.max), state])
 		return
 	board.select(-1)
-	if c >= 0 and int(game.cities[c].owner) == 0:
+	if c >= 0 and int(game.cities[c].owner) == me():
 		show_city(c)
 		return
-	if c >= 0 and int(game.cities[c].owner) == -1 and game.faction(0) == "regios":
+	if c >= 0 and int(game.cities[c].owner) == -1 and game.faction(me()) == "regios":
 		show_buy(c)
 		return
 	board.picked = at
@@ -234,6 +278,8 @@ func _do(action: Dictionary, cue: String) -> bool:
 	board.select(-1 if problem.is_empty() else board.selected)
 	refresh()
 	if game.phase == "over":
+		if pending():
+			_send_turn()
 		_show_end()
 	return problem.is_empty()
 
@@ -257,7 +303,7 @@ func _cost_row(cost: Dictionary, have: Dictionary, ink: Color = Kit.CREAM) -> HB
 
 func show_city(c: int) -> void:
 	var city: Dictionary = game.cities[c]
-	var stock: Dictionary = game.players[0].stock
+	var stock: Dictionary = game.players[me()].stock
 	var body := Kit.sheet(self)
 	var name_label := Kit.label(colonia_name(c), 24, Kit.CREAM, true)
 	name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -271,7 +317,7 @@ func show_city(c: int) -> void:
 	var grow := Kit.button("", "gold", 16)
 	grow.name = "Grow"
 	grow.custom_minimum_size.y = 52
-	grow.disabled = bool(city.busy) or int(city.size) >= int(Game.content().city.max_size) or not game.affordable(0, game.grow_cost(c))
+	grow.disabled = bool(city.busy) or int(city.size) >= int(Game.content().city.max_size) or not game.affordable(me(), game.grow_cost(c))
 	var grow_line := Kit.row(10)
 	grow_line.set_anchors_preset(Control.PRESET_FULL_RECT)
 	grow_line.offset_left = 14
@@ -288,7 +334,7 @@ func show_city(c: int) -> void:
 		Kit.close_sheet(body)
 		_do({"a": "grow", "city": c}, "construction"))
 	body.add_child(grow)
-	body.add_child(Kit.label(tr("Hire · %d of %d people") % [game.army(0).size(), game.unit_cap(0)], 16, Kit.GOLD, true))
+	body.add_child(Kit.label(tr("Hire · %d of %d people") % [game.army(me()).size(), game.unit_cap(me())], 16, Kit.GOLD, true))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.custom_minimum_size.y = minf(360.0, size.y * 0.45)
@@ -324,7 +370,7 @@ func show_city(c: int) -> void:
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.add_child(text)
-		var home := str(who.faction) == game.faction(0)
+		var home := str(who.faction) == game.faction(me())
 		var head := Kit.row(6)
 		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		text.add_child(head)
@@ -335,7 +381,7 @@ func show_city(c: int) -> void:
 		title.clip_text = true
 		head.add_child(title)
 		if not locked:
-			head.add_child(_cost_row(game.recruit_cost(id, 0), stock))
+			head.add_child(_cost_row(game.recruit_cost(id, me()), stock))
 		var plain := Kit.label(tr("Comes with a later age.") if locked else tr(Game.person(id).plain), 12, Kit.MUTED)
 		plain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		plain.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -369,7 +415,7 @@ func show_trade() -> void:
 		return
 	var body := Kit.sheet(self)
 	body.add_child(Kit.label("Trade at the tianguis", 22, Kit.CREAM, true))
-	var rate := game.trade_rate(0)
+	var rate := game.trade_rate(me())
 	body.add_child(Kit.paragraph(tr("Give %d of one thing for 1 of another.") % rate, 14, Kit.MUTED))
 	var picked := {"give": "materiales"}
 	var gives := Kit.row(6)
@@ -415,10 +461,10 @@ func show_trade() -> void:
 	body.add_child(gets)
 
 func show_age_up() -> void:
-	var cost := game.age_cost(0)
+	var cost := game.age_cost(me())
 	if cost.is_empty():
 		return
-	var next := Canon.age(str(Game.content().ages[int(game.players[0].age) + 1].id))
+	var next := Canon.age(str(Game.content().ages[int(game.players[me()].age) + 1].id))
 	var body := Kit.sheet(self)
 	var top := Kit.row(12)
 	top.add_child(Kit.picture(hub.art.texture(next.art.stage), Vector2(72, 72), false, true))
@@ -439,7 +485,7 @@ func show_age_up() -> void:
 	var go := Kit.button("", "go", 17)
 	go.name = "AgeConfirm"
 	go.custom_minimum_size.y = 54
-	go.disabled = not game.affordable(0, cost)
+	go.disabled = not game.affordable(me(), cost)
 	var line := Kit.row(10)
 	line.set_anchors_preset(Control.PRESET_FULL_RECT)
 	line.offset_left = 14
@@ -450,7 +496,7 @@ func show_age_up() -> void:
 	go_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	go_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(go_text)
-	line.add_child(_cost_row(cost, game.players[0].stock, Kit.CREAM))
+	line.add_child(_cost_row(cost, game.players[me()].stock, Kit.CREAM))
 	go.pressed.connect(func() -> void:
 		Kit.close_sheet(body)
 		if _do({"a": "age"}, "objective"):
@@ -459,7 +505,7 @@ func show_age_up() -> void:
 
 func _show_cards() -> void:
 	var body := Kit.sheet(self, false, true)
-	body.add_child(Kit.label(tr("Welcome to the %s") % tr(game.age_of(0).name), 22, Kit.GOLD, true))
+	body.add_child(Kit.label(tr("Welcome to the %s") % tr(game.age_of(me()).name), 22, Kit.GOLD, true))
 	body.add_child(Kit.paragraph("Pick one age-up card. It lasts the whole game.", 14, Kit.MUTED))
 	for k in game.offer.size():
 		var entry: Dictionary = Game.content().cards[int(game.offer[k])]
@@ -497,19 +543,249 @@ func _show_cards() -> void:
 		body.add_child(pick)
 
 func _end_turn() -> void:
-	if game == null or game.phase != "play":
+	if game == null:
 		return
-	var idle := game.army(0).filter(func(u: Dictionary) -> bool: return not bool(u.moved)).size()
+	if pending():
+		_send_turn()
+		return
+	if kind == "online" and not my_turn():
+		_reload_room()
+		return
+	if game.phase != "play":
+		return
 	game.log.clear()
 	if not _do({"a": "end"}, "order-confirm"):
 		return
 	if game.phase == "over":
 		return
+	if kind == "online":
+		_send_turn()
+		return
+	if kind == "pass":
+		_pass_to(game.seat)
+		return
 	var lines := _news()
 	if not lines.is_empty():
 		_show_news(lines)
 	else:
-		say(tr("Turn %d. Your move.") % game.turn if idle == 0 else tr("Turn %d. Your move.") % game.turn)
+		say(tr("Turn %d. Your move.") % game.turn)
+
+## Between people on one phone: a curtain that names who plays next.
+func _pass_to(s: int) -> void:
+	var side := Canon.trait_of(game.faction(s))
+	var body := Kit.sheet(self, false, true)
+	body.add_child(Kit.picture(hub.art.texture(side.art.icon), Vector2(0, 72), false, true))
+	var title := Kit.label(tr("Pass the phone to the %s") % tr(side.name), 24, Kit.GOLD, true)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	body.add_child(title)
+	var line := Kit.paragraph(tr("Turn %d of %d.") % [game.turn, int(Game.content().turns)], 15, Kit.MUTED)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	body.add_child(line)
+	var ready := Kit.button(tr("I'm the %s. Go") % tr(side.name), "go", 18)
+	ready.name = "PassReady"
+	ready.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	ready.pressed.connect(func() -> void:
+		Kit.close_sheet(body)
+		refresh()
+		say(tr("Your move, %s.") % tr(side.name)))
+	body.add_child(ready)
+
+# --- Rooms -----------------------------------------------------------------------
+
+func _install() -> String:
+	return str(hub.profile.data.install_id)
+
+func _create_room(seats: Array) -> void:
+	var wait := Kit.sheet(self, false, true)
+	wait.add_child(Kit.label("Making a room…", 22, Kit.CREAM, true))
+	var answer: Dictionary = await neighbors.post("/v1/match/pocket/room/create", {"install_id": _install(), "seats": seats})
+	Kit.close_sheet(wait)
+	if answer.get("ok") != true or not _load_room(answer):
+		_room_problem(answer)
+		return
+	show_code()
+
+## Rebuilds a room's game from every move the host has, then shows whose turn it is.
+func _load_room(view: Dictionary) -> bool:
+	if not (view.get("seed") is float or view.get("seed") is int) or not Game.seats_valid(view.get("seats")) or not view.get("actions") is Array or not view.get("code") is String:
+		return false
+	var fresh := Game.new(int(view.seed), view.seats)
+	for entry in view.actions:
+		if not entry is Dictionary or not fresh.act(entry).is_empty():
+			return false
+	var same: bool = room.get("code", "") == view.code
+	fresh.log.clear()
+	game = fresh
+	kind = "online"
+	room = {"code": view.code, "me": int(view.get("me", 0)), "version": int(view.get("version", 0)), "sent": view.actions.size(), "joined": view.get("joined", [])}
+	board.game = game
+	board.select(-1)
+	if not same:
+		reported = _room_done(view.code)
+		match_id = hub.report_start(MODE) if not reported else ""
+	refresh()
+	if game.phase == "over":
+		_show_end()
+	elif my_turn():
+		say(tr("Your move in room %s.") % view.code)
+	else:
+		say(_waiting_line())
+	return true
+
+func _waiting_line() -> String:
+	var joined: Array = room.get("joined", [])
+	if game.seat < joined.size() and not bool(joined[game.seat]):
+		return tr("Waiting for a friend to join with code %s.") % str(room.code)
+	return tr("Waiting for the %s to play turn %d.") % [tr(Canon.trait_of(game.faction(game.seat)).name), game.turn]
+
+func _reload_room() -> void:
+	say(tr("Checking room %s…") % str(room.code))
+	var answer: Dictionary = await neighbors.post("/v1/match/pocket/room/state", {"install_id": _install(), "code": room.code})
+	if answer.get("ok") != true or not _load_room(answer):
+		say(tr("Couldn't reach the room. Try again in a bit."))
+
+func _send_turn() -> void:
+	var moves: Array = game.actions.slice(int(room.sent))
+	end_button.disabled = true
+	say(tr("Sending your turn…"))
+	var answer: Dictionary = await neighbors.post("/v1/match/pocket/room/turn", {"install_id": _install(), "code": room.code, "version": int(room.version), "actions": moves})
+	if answer.get("ok") == true:
+		room.version = int(answer.version)
+		room.sent = (answer.actions as Array).size()
+		room.joined = answer.get("joined", room.joined)
+		say(tr("Turn sent.") + " " + _waiting_line() if game.phase != "over" else tr("Turn sent."))
+	elif answer.get("reason") == "stale" and answer.get("actions") is Array and _load_room(answer):
+		say(tr("Someone moved first. This is the room as it is now."))
+	else:
+		say(tr("Couldn't send your turn. Tap to try again."))
+	refresh()
+
+func _room_done(code: String) -> bool:
+	var done: Variant = hub.profile.data.extra.get("turnos_done", [])
+	return done is Array and code in done
+
+func _room_problem(answer: Dictionary) -> void:
+	var lines := {"room_unknown": "No room has that code.", "room_full": "That room is full.", "room_over": "That game is already over.",
+		"too_many_rooms": "You're in a lot of rooms. Finish one first.", "closed": "Rooms are closed right now."}
+	var body := Kit.sheet(self, true, true)
+	body.add_child(Kit.label("The room didn't open", 23, Kit.CREAM, true))
+	body.add_child(Kit.paragraph(lines.get(str(answer.get("reason", "")), "Couldn't reach the neighborhood. Try again in a bit."), 15, Kit.MUTED))
+	var ok := Kit.button("OK", "go", 18)
+	ok.pressed.connect(func() -> void:
+		Kit.close_sheet(body)
+		show_online())
+	body.add_child(ok)
+
+## The code to send your friends, after making a room.
+func show_code() -> void:
+	var body := Kit.sheet(self, true, true)
+	body.add_child(Kit.label("Your room is ready", 23, Kit.GOLD, true))
+	body.add_child(Kit.paragraph("Send this code to your friends. They open 30 Turnos, pick Online with friends and join with it.", 15, Kit.MUTED))
+	var code := Kit.label(str(room.code), 44, Kit.CREAM, true)
+	code.name = "RoomCode"
+	code.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	code.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	body.add_child(code)
+	var copy := Kit.button("Copy the code", "plain", 16)
+	copy.name = "CopyCode"
+	copy.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(str(room.code))
+		copy.text = tr("Copied"))
+	body.add_child(copy)
+	var play := Kit.button("Play my turn", "go", 18)
+	play.name = "PlayTurn"
+	play.pressed.connect(func() -> void: Kit.close_sheet(body))
+	body.add_child(play)
+
+## Make a room, join one with a code, or open one of your games.
+func show_online() -> void:
+	var body := Kit.sheet(self, false, true)
+	body.add_child(Kit.label("Online with friends", 23, Kit.CREAM, true))
+	var line := Kit.row(8)
+	var make := Kit.button("Make a room", "go", 16)
+	make.name = "MakeRoom"
+	make.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	make.pressed.connect(func() -> void:
+		Kit.close_sheet(body)
+		show_table("online"))
+	line.add_child(make)
+	var join := Kit.button("Join with a code", "gold", 16)
+	join.name = "JoinRoom"
+	join.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	join.pressed.connect(func() -> void:
+		Kit.close_sheet(body)
+		show_join())
+	line.add_child(join)
+	body.add_child(line)
+	body.add_child(Kit.label("Your games", 16, Kit.GOLD, true))
+	var list := Kit.column(6)
+	list.name = "RoomList"
+	body.add_child(list)
+	var loading := Kit.label("Looking for your games…", 14, Kit.MUTED)
+	list.add_child(loading)
+	var back := Kit.button("Back")
+	back.pressed.connect(func() -> void:
+		Kit.close_sheet(body)
+		show_setup())
+	body.add_child(back)
+	var answer: Dictionary = await neighbors.post("/v1/match/pocket/room/mine", {"install_id": _install()})
+	if not is_instance_valid(list):
+		return
+	loading.queue_free()
+	var rooms: Array = answer.get("rooms", []) if answer.get("ok") == true and answer.get("rooms") is Array else []
+	if answer.get("ok") != true:
+		list.add_child(Kit.paragraph("Couldn't reach the neighborhood.", 14, Kit.MUTED))
+	elif rooms.is_empty():
+		list.add_child(Kit.paragraph("No games yet. Make a room or join one.", 14, Kit.MUTED))
+	for entry in rooms.slice(0, 6):
+		if not entry is Dictionary or not entry.get("code") is String:
+			continue
+		var status := tr("Your move") if entry.get("your_move") == true else tr("Finished") if entry.get("phase") == "over" else tr("Waiting")
+		var pick := Kit.button("%s · %s · %s" % [entry.code, tr("Turn %d") % int(entry.get("turn", 1)), status], "gold" if entry.get("your_move") == true else "plain", 15)
+		pick.name = "Room_" + str(entry.code)
+		pick.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		var code: String = entry.code
+		pick.pressed.connect(func() -> void:
+			Kit.close_sheet(body)
+			_open_room(code))
+		list.add_child(pick)
+
+func _open_room(code: String) -> void:
+	var answer: Dictionary = await neighbors.post("/v1/match/pocket/room/state", {"install_id": _install(), "code": code})
+	if answer.get("ok") != true or not _load_room(answer):
+		_room_problem(answer)
+
+## Type a friend's code to take a seat in their room.
+func show_join() -> void:
+	var body := Kit.sheet(self, false, true)
+	body.add_child(Kit.label("Join with a code", 23, Kit.CREAM, true))
+	body.add_child(Kit.paragraph("Six letters and numbers, from the friend who made the room.", 14, Kit.MUTED))
+	var field := LineEdit.new()
+	field.name = "CodeField"
+	field.max_length = 6
+	field.custom_minimum_size.y = 56
+	field.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	field.placeholder_text = "ABC234"
+	field.add_theme_font_size_override("font_size", 28)
+	field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
+	body.add_child(field)
+	var go := Kit.button("Join", "go", 18)
+	go.name = "JoinGo"
+	go.pressed.connect(func() -> void:
+		var code := field.text.strip_edges().to_upper()
+		Kit.close_sheet(body)
+		var answer: Dictionary = await neighbors.post("/v1/match/pocket/room/join", {"install_id": _install(), "code": code})
+		if answer.get("ok") != true or not _load_room(answer):
+			_room_problem(answer))
+	body.add_child(go)
+	var back := Kit.button("Back")
+	back.pressed.connect(func() -> void:
+		Kit.close_sheet(body)
+		show_online())
+	body.add_child(back)
 
 ## What the rivals did that matters to you, in plain lines.
 func _news() -> Array:
@@ -519,7 +795,7 @@ func _news() -> Array:
 		match str(entry.kind):
 			"take":
 				var from := int(entry.from)
-				if from == 0:
+				if from == me():
 					lines.append(tr("%s took your colonia %s.") % [seat_name(int(entry.by)), colonia_name(int(entry.city))])
 				else:
 					lines.append(tr("%s took %s.") % [seat_name(int(entry.by)), colonia_name(int(entry.city))])
@@ -528,7 +804,7 @@ func _news() -> Array:
 			"age":
 				lines.append(tr("%s reached the %s.") % [seat_name(int(entry.by)), tr(Canon.age(str(entry.age)).name)])
 			"hit":
-				if int(entry.seat) == 0 and bool(entry.fell):
+				if int(entry.seat) == me() and bool(entry.fell):
 					fell += 1
 	if fell > 0:
 		lines.append(tr("You lost %d of your people.") % fell if fell > 1 else tr("You lost one of your people."))
@@ -548,18 +824,27 @@ func _show_news(lines: Array) -> void:
 
 func _show_end() -> void:
 	var best := false
+	# On one phone a person won if any person did; online, only your own side counts.
+	var won: bool = game.is_human(game.winner) if kind == "pass" else game.winner == me()
 	if not reported:
 		reported = true
-		best = hub.report_finish(MODE, match_id, game.won, game.score(0), game.recording())
-	hub.cue("result-win" if game.won else "result-loss")
+		best = hub.report_finish(MODE, match_id, won, game.score(me()), game.recording())
+		if kind == "online":
+			var done: Array = hub.profile.data.extra.get("turnos_done", []) if hub.profile.data.extra.get("turnos_done") is Array else []
+			hub.profile.data.extra.turnos_done = (done + [room.code]).slice(-40)
+			hub.profile.save()
+	hub.cue("result-win" if won else "result-loss")
 	var body := Kit.sheet(self, false, true)
-	body.add_child(Kit.picture(hub.art.texture("building_cdmx_roma_command_post" if game.won else "prop_barricade"), Vector2(0, 110), false, true))
-	var title := "The neighborhood is yours!" if game.won else "The neighborhood went to someone else"
-	var headline := Kit.label(title, 25, Kit.GOLD if game.won else Kit.CHILI, true)
+	body.add_child(Kit.picture(hub.art.texture("building_cdmx_roma_command_post" if won else "prop_barricade"), Vector2(0, 110), false, true))
+	var title := tr("The neighborhood is yours!") if won else tr("The neighborhood went to someone else")
+	if kind == "pass":
+		title = tr("The %s take the neighborhood!") % tr(Canon.trait_of(game.faction(game.winner)).name)
+	var headline := Kit.label(title, 25, Kit.GOLD if won else Kit.CHILI, true)
+	headline.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	headline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(headline)
-	var how := {"score": "Thirty turns are up. Highest score wins.", "conquest": "Every capital is in one pair of hands.", "out": "You lost your last colonia."}
+	var how := {"score": "Thirty turns are up. Highest score wins.", "conquest": "Every capital is in one pair of hands.", "out": "You lost your last colonia." if kind == "solo" else "Every person at the table is out."}
 	body.add_child(Kit.paragraph(how.get(game.ended_by, ""), 15, Kit.MUTED))
 	var order: Array = range(game.seats.size())
 	order.sort_custom(func(a: int, b: int) -> bool: return game.score(a) > game.score(b) if game.score(a) != game.score(b) else a < b)
@@ -570,7 +855,7 @@ func _show_end() -> void:
 		dot.custom_minimum_size = Vector2(14, 14)
 		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		line.add_child(dot)
-		var who := Kit.label(seat_name(s), 16, Kit.CREAM, s == 0)
+		var who := Kit.label(seat_name(s), 16, Kit.CREAM, s == me())
 		who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		who.clip_text = true
 		who.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -594,11 +879,45 @@ func _show_end() -> void:
 	home.pressed.connect(hub.show_home)
 	body.add_child(home)
 
-## Pick your people, how many rivals and how good they are.
+## How to play: against the computer, passing one phone, or online with friends.
 func show_setup() -> void:
+	var body := Kit.sheet(self, false, true)
+	body.add_child(Kit.label("How do you want to play?", 23, Kit.CREAM, true))
+	for option in [["solo", "Against the computer", "One to three rivals, at your pace."],
+		["pass", "Pass the phone", "Two to four of you, one phone, taking turns."],
+		["online", "Online with friends", "Share a code and play your turns when you can."]]:
+		var pick := Kit.button("", "plain", 16)
+		pick.name = "Play_" + option[0]
+		pick.custom_minimum_size.y = 72
+		pick.disabled = option[0] == "online" and not hub.online()
+		var text := Kit.column(0)
+		text.set_anchors_preset(Control.PRESET_FULL_RECT)
+		text.offset_left = 16
+		text.offset_right = -16
+		text.alignment = BoxContainer.ALIGNMENT_CENTER
+		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pick.add_child(text)
+		text.add_child(Kit.label(option[1], 18, Kit.CREAM if not pick.disabled else Kit.MUTED, true))
+		var line := Kit.label(option[2] if not pick.disabled else "Needs a connection.", 13, Kit.MUTED)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.add_child(line)
+		var kind: String = option[0]
+		pick.pressed.connect(func() -> void:
+			Kit.close_sheet(body)
+			if kind == "online":
+				show_online()
+			else:
+				show_table(kind))
+		body.add_child(pick)
+	var home := Kit.button("Back to the hub")
+	home.pressed.connect(hub.show_home)
+	body.add_child(home)
+
+## Pick your side and who else sits at the table.
+func show_table(kind: String) -> void:
 	var choice := setup_choice()
 	var body := Kit.sheet(self, false, true)
-	body.add_child(Kit.label("Whose side are you on?", 23, Kit.CREAM, true))
+	body.add_child(Kit.label("Whose side are you on?" if kind == "solo" else "Which side goes first?", 23, Kit.CREAM, true))
 	var buttons: Array = []
 	for entry in Game.content().factions:
 		var lore := Canon.trait_of(entry.id)
@@ -639,23 +958,35 @@ func show_setup() -> void:
 			for other in buttons:
 				other.button_pressed = other == pick)
 		body.add_child(pick)
-	body.add_child(Kit.label("Rivals", 14, Kit.MUTED))
-	body.add_child(_choices(["1", "2", "3"], choice.rivals - 1, "Rivals", func(i: int) -> void: choice.rivals = i + 1))
-	body.add_child(Kit.label("How good are they?", 14, Kit.MUTED))
-	var levels: Array = Game.content().levels.map(func(entry: Dictionary) -> String: return str(entry.name))
-	body.add_child(_choices(levels, choice.level, "Level", func(i: int) -> void: choice.level = i))
-	var go := Kit.button("Start", "go", 20)
+	if kind == "solo":
+		body.add_child(Kit.label("Rivals", 14, Kit.MUTED))
+		body.add_child(_choices(["1", "2", "3"], choice.rivals - 1, "Rivals", func(i: int) -> void: choice.rivals = i + 1))
+		body.add_child(Kit.label("How good are they?", 14, Kit.MUTED))
+		var levels: Array = Game.content().levels.map(func(entry: Dictionary) -> String: return str(entry.name))
+		body.add_child(_choices(levels, choice.level, "Level", func(i: int) -> void: choice.level = i))
+	else:
+		body.add_child(Kit.label("Players", 14, Kit.MUTED))
+		body.add_child(_choices(["2", "3", "4"], choice.people - 2, "People", func(i: int) -> void: choice.people = i + 2))
+		body.add_child(Kit.paragraph("The other sides follow in order: Regios, Poblanos, Oaxaqueños, Veracruzanos.", 12, Kit.MUTED))
+	var go := Kit.button("Start" if kind != "online" else "Make a room", "go", 20)
 	go.name = "Start"
 	go.custom_minimum_size.y = 54
 	go.pressed.connect(func() -> void:
 		hub.profile.data.extra.turnos_setup = choice.duplicate()
 		hub.profile.save()
 		Kit.close_sheet(body)
-		start(random_seed(), Game.make_seats(choice.faction, choice.rivals, choice.level)))
+		if kind == "solo":
+			start(random_seed(), Game.make_seats(choice.faction, choice.rivals, choice.level))
+		elif kind == "pass":
+			start(random_seed(), Game.make_table(choice.faction, choice.people), "pass")
+		else:
+			_create_room(Game.make_table(choice.faction, choice.people)))
 	body.add_child(go)
-	var home := Kit.button("Back to the hub")
-	home.pressed.connect(hub.show_home)
-	body.add_child(home)
+	var back := Kit.button("Back")
+	back.pressed.connect(func() -> void:
+		Kit.close_sheet(body)
+		show_setup())
+	body.add_child(back)
 
 func _choices(names: Array, current: int, prefix: String, chosen: Callable) -> HBoxContainer:
 	var line := Kit.row(6)

@@ -19,6 +19,8 @@ func _initialize() -> void:
 				answer = Run.verify(record)
 			elif record is Dictionary and record.get("mode") == "hora_pico":
 				answer = HoraPico.verify(record)
+			elif record is Dictionary and record.get("mode") == "turnos" and record.get("check") == "turn":
+				answer = Turnos.check_turn(record)
 			elif record is Dictionary and record.get("mode") == "turnos":
 				answer = Turnos.verify(record)
 			elif record is Dictionary:

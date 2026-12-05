@@ -26,6 +26,29 @@ export class MemoryPocketStore {
     }
     return [...best.values()].map(({ install_hash, alias, colonia, score, won, at }) => ({ install_hash, alias, colonia, score, won, at }));
   }
+  async insertRoom(room) {
+    this.rooms ??= new Map();
+    if (this.rooms.has(room.code)) return false;
+    this.rooms.set(room.code, structuredClone({ ...room, updated_at: Date.now() + this.rooms.size }));
+    return true;
+  }
+  async getRoom(code) { const room = this.rooms?.get(code); return room ? structuredClone(room) : null; }
+  async claimSeat(code, seat, hash) {
+    const room = this.rooms?.get(code);
+    if (!room || room.members[seat] !== null || room.members.includes(hash)) return false;
+    room.members[seat] = hash;
+    return true;
+  }
+  async updateRoom(code, version, patch) {
+    const room = this.rooms?.get(code);
+    if (!room || room.version !== version) return false;
+    Object.assign(room, structuredClone(patch), { updated_at: Date.now() + this.rooms.size });
+    return true;
+  }
+  async roomsFor(hash) {
+    return [...(this.rooms?.values() ?? [])].filter(room => room.members.includes(hash))
+      .sort((a, b) => b.updated_at - a.updated_at).map(room => structuredClone(room));
+  }
   async close() {}
 }
 
@@ -82,6 +105,45 @@ export class PostgresPocketStore {
       where mode=$1 and rules=$2 and day=$3::date and status='verified'
       order by install_hash, score desc, created_at limit 5000`, [mode, rules, day]);
     return rows.map(row => ({ ...row, at: Number(row.at) }));
+  }
+
+  async insertRoom(room) {
+    const result = await this.pool.query(`insert into alpha_private.pocket_rooms
+      (code, rules, seed, seats, members, actions, version, seat, turn, phase, winner)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) on conflict (code) do nothing`,
+    [room.code, room.rules, room.seed, JSON.stringify(room.seats), JSON.stringify(room.members), JSON.stringify(room.actions),
+      room.version, room.seat, room.turn, room.phase, room.winner]);
+    return result.rowCount === 1;
+  }
+
+  async getRoom(code) {
+    const { rows } = await this.pool.query(`select code, rules, seed, seats, members, actions, version, seat, turn, phase, winner
+      from alpha_private.pocket_rooms where code=$1`, [code]);
+    return rows[0] ? { ...rows[0], seed: Number(rows[0].seed) } : null;
+  }
+
+  /** Puts a device in a free seat, unless someone got there first or it already has one. */
+  async claimSeat(code, seat, hash) {
+    const result = await this.pool.query(`update alpha_private.pocket_rooms
+      set members = jsonb_set(members, array[$2::text], to_jsonb($3::text)), updated_at = now()
+      where code=$1 and members->$2::int = 'null'::jsonb and not members @> jsonb_build_array($3::text)`,
+    [code, seat, hash]);
+    return result.rowCount === 1;
+  }
+
+  async updateRoom(code, version, patch) {
+    const result = await this.pool.query(`update alpha_private.pocket_rooms
+      set actions=$3, version=$4, seat=$5, turn=$6, phase=$7, winner=$8, updated_at=now()
+      where code=$1 and version=$2`,
+    [code, version, JSON.stringify(patch.actions), patch.version, patch.seat, patch.turn, patch.phase, patch.winner]);
+    return result.rowCount === 1;
+  }
+
+  async roomsFor(hash) {
+    const { rows } = await this.pool.query(`select code, rules, seed, seats, members, version, seat, turn, phase, winner
+      from alpha_private.pocket_rooms where members @> jsonb_build_array($1::text)
+      order by updated_at desc limit 40`, [hash]);
+    return rows.map(row => ({ ...row, seed: Number(row.seed) }));
   }
 
   async close() { await this.pool.end(); }

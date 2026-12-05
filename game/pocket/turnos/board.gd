@@ -16,6 +16,7 @@ var selected := -1 # uid of the selected person
 var walk: Dictionary = {}
 var hits: Array = []
 var picked := Vector2i(-1, -1) # a colonia or hex tapped for its details
+var viewer := 0 # whose people wear blue
 
 func _ready() -> void:
 	clip_contents = true
@@ -132,13 +133,13 @@ func _draw() -> void:
 		draw_set_transform(spot + Vector2(0, r * 0.42), 0.0, Vector2(1.0, 0.45))
 		draw_circle(Vector2.ZERO, r * 0.5, Color(color, 0.85))
 		draw_set_transform(Vector2.ZERO)
-		var sprite := "%s_%s" % [Canon.archetype(u.id).art.sprite, "blue" if int(u.owner) == 0 else "red"]
+		var sprite := "%s_%s" % [Canon.archetype(u.id).art.sprite, "blue" if int(u.owner) == viewer else "red"]
 		var spent: bool = int(u.owner) == game.seat and game.is_human(game.seat) and bool(u.moved) and bool(u.acted)
 		var tint := Color(0.6, 0.62, 0.68) if spent else Color.WHITE
 		var tex: Texture2D = hub.art.texture(sprite)
 		var tall := r * 1.25
 		var wide := tall * float(tex.get_width()) / float(tex.get_height())
-		var flip: bool = (int(u.owner) != 0) != hub.art.faces_left(sprite)
+		var flip: bool = (int(u.owner) != viewer) != hub.art.faces_left(sprite)
 		var rect := Rect2(spot + Vector2(-wide * 0.5, r * 0.45 - tall), Vector2(wide, tall))
 		if flip:
 			draw_set_transform(Vector2(rect.position.x * 2.0 + rect.size.x, 0), 0.0, Vector2(-1, 1))
