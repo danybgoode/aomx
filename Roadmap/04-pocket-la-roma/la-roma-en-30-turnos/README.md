@@ -1,5 +1,5 @@
 ---
-status: scaffolded
+status: in-progress
 phase: Shaping
 slug: la-roma-en-30-turnos
 title: "La Roma en 30 Turnos: the micro turn-based 4X"
@@ -29,6 +29,16 @@ This is the closest translation of the RTS for strategy fans on phones, and it s
 ## Notes
 
 Needs #26 and #27. Reuses the geography data and the private-room codes on the match host. Branch: `feat/la-roma-en-30-turnos` (add `-sN` per sprint if useful). The builder may re-cut later sprints once an earlier one ships; record the re-cut here.
+
+## Re-cut and decisions (2026-12-04)
+
+- **The map.** A 7 × 9 hex map, odd rows shifted half a hex. Terrain (park, market, building site, offices, empty lot, Periférico) gives the four RTS resources; colonia names come from `colonias.v1.json`. No real geometry, the same rule as the RTS map.
+- **Fair starts.** Every capital gets the same ring of terrain, and every seat gets its own free colonias at the same distances, nearer to it than to any rival. Moving first is still worth something, so each later seat starts with 6 more Comida, Materiales and Varos per seat after the first (`catch_up`).
+- **Factions keep their RTS verbs.** Regios: 1 more Varo per colonia and they can buy free colonias. Poblanos: tougher colonias that hit back harder and grow for half the Materiales. Oaxaqueños: tequio, growth costs 30% less Comida. Veracruzanos: one more hex of movement and 2-for-1 trades, at 1 more Varo per hire (their RTS combat cost).
+- **Ages and cards from the canon.** The four canon ages with their rent and hiring limits; every age-up offers two of six cards taken from the canon's class and faction traits.
+- **Rival levels.** Learner plays cautiously on 80% income; Standard grows, ages up on a schedule and attacks; Challenger also trades toward the next age, focuses hits and picks cards, and gets a small bonus every turn. The setup screen says so.
+- **Balance (bot runs, 160 games per row).** Seat 0's win rate against equal rivals: 46% with one rival, 28% with two, 36% with three (fair shares 50/33/25). Each faction wins 20–40% of the games it's in, except Veracruzanos one-on-one at about 65%. `turnos_test.gd` keeps the three rival levels in order (Standard player against two of each: about 75%, 33%, 5%).
+- **Sprint 2 needs the host.** Sprint 1 is offline and needs no host deploy. Pass-and-play and async rooms come next; the rules already take any number of human seats, and `verify_cli.gd` can check a 30 Turnos recording.
 
 ## Done means
 

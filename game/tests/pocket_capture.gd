@@ -28,6 +28,8 @@ func _capture() -> void:
 		await process_frame
 	if mode.begins_with("hp_"):
 		await _hora_pico(hub, mode)
+	elif mode.begins_with("tt_"):
+		await _turnos(hub, mode)
 	elif mode == "settings":
 		hub.show_settings()
 	elif mode == "depa":
@@ -131,3 +133,55 @@ func _hora_pico(hub: Control, mode: String) -> void:
 				view.run.act({"a": "wave"})
 			view.refresh()
 			view._show_end()
+
+## tt_setup | tt_help | tt_board | tt_select | tt_city | tt_age | tt_cards | tt_trade | tt_news | tt_end.
+## POCKET_ROUND plays that many turns with the Standard brain first; POCKET_RIVALS and
+## POCKET_FACTION set the table.
+func _turnos(hub: Control, mode: String) -> void:
+	const Game = preload("res://pocket/turnos/game.gd")
+	const Ai = preload("res://pocket/turnos/ai.gd")
+	hub.profile.data.modes.turnos.seen_help = mode != "tt_help"
+	hub.open_mode("turnos")
+	var view: Control = hub.screen
+	await process_frame
+	if mode in ["tt_setup", "tt_help"]:
+		return
+	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+		shade.free()
+	var faction := OS.get_environment("POCKET_FACTION") if OS.has_environment("POCKET_FACTION") else "oaxaquenos"
+	var rivals := int(OS.get_environment("POCKET_RIVALS")) if OS.has_environment("POCKET_RIVALS") else 2
+	view.start(77, Game.make_seats(faction, rivals, 1))
+	var target := int(OS.get_environment("POCKET_ROUND")) if OS.has_environment("POCKET_ROUND") else 1
+	var game = view.game
+	while game.phase != "over" and (game.turn < target or mode == "tt_end"):
+		var action: Dictionary = Ai.next(game, 0, 1)
+		if action.a == "end":
+			game.log.clear()
+		if not game.act(action).is_empty():
+			game.act({"a": "end"})
+	view.refresh()
+	match mode:
+		"tt_select":
+			var mine: Array = game.army(0)
+			if not mine.is_empty():
+				game.units[game.unit_by_uid(int(mine[0].uid))].moved = false
+				game.units[game.unit_by_uid(int(mine[0].uid))].acted = false
+				view._tap(mine[0].at)
+		"tt_city": view.show_city(game.owned(0)[0])
+		"tt_age":
+			for key in game.players[0].stock:
+				game.players[0].stock[key] = int(game.players[0].stock[key]) + 40
+			view.refresh()
+			view.show_age_up()
+		"tt_cards":
+			for key in game.players[0].stock:
+				game.players[0].stock[key] = int(game.players[0].stock[key]) + 40
+			game.act({"a": "age"})
+			view.refresh()
+			view._show_cards()
+		"tt_trade": view.show_trade()
+		"tt_news":
+			view._end_turn()
+			if view.get_children().filter(func(node: Node) -> bool: return node is ColorRect).is_empty():
+				view._show_news(["The Regios took Condesa.", "The Poblanos reached the University Age.", "You lost one of your people."])
+		"tt_end": view._show_end()

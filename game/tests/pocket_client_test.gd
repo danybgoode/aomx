@@ -83,6 +83,7 @@ func _run() -> void:
 	_profile_rules()
 	await _hora_pico_flow()
 	await _depa_screens()
+	await _turnos_flow()
 	for locale in ["es", "en"]:
 		GameText.apply(locale)
 		hub.show_home()
@@ -154,6 +155,63 @@ func _hora_pico_flow() -> void:
 	await process_frame
 	var locked: Button = view.find_child("Street_santa_fe", true, false)
 	check(locked != null and locked.disabled, "tier III stays closed until a tier II street is held")
+	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+		shade.free()
+
+## La Roma en 30 Turnos with taps: pick a side, hire in your colonia, walk, end the turn.
+func _turnos_flow() -> void:
+	const TurnosGame = preload("res://pocket/turnos/game.gd")
+	const TurnosAi = preload("res://pocket/turnos/ai.gd")
+	hub.show_home()
+	await process_frame
+	check(not hub.find_child("Mode_turnos", true, false).disabled, "30 Turnos is open from the hub")
+	hub.find_child("Mode_turnos", true, false).pressed.emit()
+	await process_frame
+	var view: Control = hub.screen
+	view.find_child("HelpDone", true, false).pressed.emit()
+	await process_frame
+	_check_targets("turnos setup")
+	view.find_child("Faction_regios", true, false).pressed.emit()
+	view.find_child("Rivals0", true, false).pressed.emit()
+	view.find_child("Level0", true, false).pressed.emit()
+	view.find_child("Start", true, false).pressed.emit()
+	await process_frame
+	var game: TurnosGame = view.game
+	check(game != null and game.seats.size() == 2 and game.faction(0) == "regios" and int(game.seats[1].ai) == 0 and hub.profile.data.modes.turnos.started == 1, "the setup starts a game with the side, rivals and level picked")
+	check(hub.profile.data.extra.turnos_setup.faction == "regios", "the setup is remembered for next time")
+	var home: Vector2i = game.cities[game.owned(0)[0]].at
+	view.board.hex_tapped.emit(home)
+	await process_frame
+	_check_targets("turnos colonia")
+	view.find_child("Hire_foraneo", true, false).pressed.emit()
+	await process_frame
+	check(game.army(0).size() == 1 and game.army(0)[0].id == "foraneo" and bool(game.cities[game.owned(0)[0]].busy), "two taps hire someone in your colonia")
+	view.find_child("EndTurn", true, false).pressed.emit()
+	await process_frame
+	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+		shade.free()
+	check(game.turn == 2 and game.seat == 0 and game.phase == "play", "ending the turn lets the rival play and comes back to you")
+	var mover: Dictionary = game.army(0)[0]
+	check(not bool(mover.moved), "people hired last turn can move now")
+	view.board.hex_tapped.emit(mover.at)
+	await process_frame
+	check(view.board.selected == int(mover.uid) and not view.board.walk.is_empty(), "a tap selects one of your people and shows where they can go")
+	var to: Vector2i = view.board.walk.keys()[0]
+	view.board.hex_tapped.emit(to)
+	await process_frame
+	check(game.unit_by_uid(int(mover.uid)) >= 0 and game.units[game.unit_by_uid(int(mover.uid))].at == to, "a second tap walks them there")
+	var guard := 0
+	while game.phase != "over" and guard < 3000:
+		guard += 1
+		if not game.act(TurnosAi.next(game, 0, 1)).is_empty():
+			game.act({"a": "end"})
+	view._show_end()
+	await process_frame
+	check(hub.profile.data.modes.turnos.finished == 1 and hub.profile.data.runs[0].mode == "turnos", "a finished game is remembered")
+	check(TurnosGame.verify(JSON.parse_string(JSON.stringify(hub.profile.data.runs[0].recording))).ok, "the saved recording proves the result, taps included")
+	var types: Array = hub.outbox.state.events.map(func(item: Dictionary) -> String: return "%s/%s" % [item.event.type, item.event.mode])
+	check("match_started/turnos" in types and "match_completed/turnos" in types, "30 Turnos reports with its mode")
+	check(view.find_child("Reward", true, false) != null, "30 Turnos feeds your place")
 	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
 		shade.free()
 
