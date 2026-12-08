@@ -1,0 +1,32 @@
+{
+  "schema": "gf-project/1",
+  "id": "laroma",
+  "name": "Battle for La Roma",
+  "summary": "",
+  "folder": "aomx",
+  "tenant": "aomx",
+  "recipe": null,
+  "urls": {
+    "public": [
+      {
+        "label": "Site",
+        "url": "https://battle-for-la-roma.pages.dev"
+      }
+    ],
+    "admin": []
+  },
+  "repos": [
+    {
+      "repo": "danybgoode/aomx",
+      "role": "app",
+      "url": "https://github.com/danybgoode/aomx"
+    }
+  ],
+  "contacts": [],
+  "env": [
+    {
+      "where": "GitHub Actions",
+      "note": "repository secrets and variables"
+    }
+  ]
+}
