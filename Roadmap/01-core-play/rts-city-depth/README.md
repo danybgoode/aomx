@@ -19,7 +19,7 @@ build_order: 32
 
 Each faction gets one verb and each archetype one ability, all of them things AoE2 can't have. The city fights back with events that have counterplay, and Cibeles becomes escalating control you fight over instead of a timer you sit on. This is where the RTS gets depth that belongs to La Roma.
 
-**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](../../00-ideas/sketches/mobile-reimagined/index.html) (open locally) · **Canon:** `game/content/canon.v1.json` (from #26)
+**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private) · **Canon:** `game/content/canon.v1.json` (from #26)
 
 ## Sprints
 

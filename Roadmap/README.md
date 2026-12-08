@@ -43,7 +43,7 @@ The solo skirmish, three campaign chapters and Wonder are publicly playable in t
 
 ## Wave 2026-11 · La Roma, reimagined
 
-After the [2026-11-25 player review](00-ideas/sketches/mobile-reimagined/index.html), the owner funded the whole [La Roma, reimagined plan](00-ideas/seeds/la-roma-reimagined.md): 13 light epics, #25 to #37, in [wave 2026-11](bets/wave-2026-11.md). The RTS track fixes the first match (#25), adds the shared canon (#26), then runs the lore pass (#30) and city depth (#32). La Roma Pocket adds a portrait shell (#27) and five games: Pleito de Vecindad (#28), Hora Pico (#31), Bronca en la Glorieta (#33), La Roma en 30 Turnos (#34) and La Mudanza (#35). The return loop is the apartment meta (#29), then seasons and colonias (#36), then the store launch (#37). Start with #25 and #26 in parallel.
+After the [2026-11-25 player review](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined), the owner funded the whole [La Roma, reimagined plan](00-ideas/seeds/la-roma-reimagined.md): 13 light epics, #25 to #37, in [wave 2026-11](bets/wave-2026-11.md). The RTS track fixes the first match (#25), adds the shared canon (#26), then runs the lore pass (#30) and city depth (#32). La Roma Pocket adds a portrait shell (#27) and five games: Pleito de Vecindad (#28), Hora Pico (#31), Bronca en la Glorieta (#33), La Roma en 30 Turnos (#34) and La Mudanza (#35). The return loop is the apartment meta (#29), then seasons and colonias (#36), then the store launch (#37). Start with #25 and #26 in parallel.
 
 ## Suggested next work · 2026-10-22
 

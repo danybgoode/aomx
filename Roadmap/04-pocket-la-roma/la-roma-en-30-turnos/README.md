@@ -19,7 +19,7 @@ build_order: 34
 
 This is the closest translation of the RTS for strategy fans on phones, and it stays playable on a bus. A hex map of CDMX where each colonia is a city, 30-turn games, and the four factions, ages and resources carried over almost as-is. It can be played pass-and-play or asynchronously with friends through room codes.
 
-**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](../../00-ideas/sketches/mobile-reimagined/index.html) (open locally) · **Canon:** `game/content/canon.v1.json` (from #26)
+**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private) · **Canon:** `game/content/canon.v1.json` (from #26)
 
 ## Sprints
 

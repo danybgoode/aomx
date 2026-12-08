@@ -19,7 +19,7 @@ build_order: 27
 
 Mobile can't be the desktop HUD shrunk. In the review, the battlefield got about 15% of a portrait phone screen. La Roma Pocket is a separate portrait shell in the same Godot project (D2). It's built for one thumb, it reads the shared canon, and it's backed by services that make async play fair: ghost boards, daily seeds and leaderboards that the server re-simulates before accepting.
 
-**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](../../00-ideas/sketches/mobile-reimagined/index.html) (open locally) · **Canon:** `game/content/canon.v1.json` (from #26)
+**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private) · **Canon:** `game/content/canon.v1.json` (from #26)
 
 ## Sprints
 

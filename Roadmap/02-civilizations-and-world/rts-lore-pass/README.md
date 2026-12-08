@@ -19,7 +19,7 @@ build_order: 30
 
 The review found the lore on the landing page and none of it in the rules. Units are 'Melee fighter' and 'Registry', the faction picker is a stat sheet, and the campaign is a tutorial checklist. This epic puts the canon on the battlefield: archetype units and barks, rent that rises every age, the quincena, rush hour and the Metro, age-up choice cards, and the four-act story you already wrote.
 
-**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](../../00-ideas/sketches/mobile-reimagined/index.html) (open locally) · **Canon:** `game/content/canon.v1.json` (from #26)
+**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private) · **Canon:** `game/content/canon.v1.json` (from #26)
 
 ## Sprints
 

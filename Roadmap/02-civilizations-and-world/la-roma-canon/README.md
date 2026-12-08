@@ -19,7 +19,7 @@ build_order: 26
 
 Every mode in this wave, the RTS and all five pocket games, tells the same jokes. One canon file holds the archetypes, traits, city events, ages, rent curve, rival names, barks and art, and every mode reads its rules from it. Without it, each mode reinvents the lore and they drift apart. The satire targets urban archetypes and the gentrification machine. Factions stay playful strategies and never become claims about real regional people.
 
-**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](../../00-ideas/sketches/mobile-reimagined/index.html) (open locally) · **Canon:** `game/content/canon.v1.json` (from #26)
+**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private) · **Canon:** `game/content/canon.v1.json` (from #26)
 
 ## Sprints
 

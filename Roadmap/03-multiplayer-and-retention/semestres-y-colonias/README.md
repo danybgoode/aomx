@@ -19,7 +19,7 @@ build_order: 36
 
 The top-grossing games run on seasons, and creators run on clips. A Semestre brings a new district, two archetypes and a free Pase de quincena. Colonias are clans with no free text, competing in a weekend fight for Cibeles across every mode. Replays from the RTS, Pleito and Bronca become shareable links.
 
-**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](../../00-ideas/sketches/mobile-reimagined/index.html) (open locally) · **Canon:** `game/content/canon.v1.json` (from #26)
+**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private) · **Canon:** `game/content/canon.v1.json` (from #26)
 
 ## Sprints
 
