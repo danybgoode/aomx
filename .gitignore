@@ -47,3 +47,5 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 *.tmp
+# the project card's private half (admin URLs, contacts)
+project.private.json
