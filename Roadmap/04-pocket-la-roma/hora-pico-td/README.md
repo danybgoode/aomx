@@ -19,7 +19,7 @@ build_order: 31
 
 Streets and traffic make natural tower-defense paths. Gentrification arrives in waves (Airbnb hosts, valets, brokers, El Desarrollador) down real CDMX streets, and you hold the intersections with taquerías, marches and bicitaxis. After each wave you pick one card. It's quick to build, plays with one thumb, and uses the shared canon and pocket services.
 
-**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](../../00-ideas/sketches/mobile-reimagined/index.html) (open locally) · **Canon:** `game/content/canon.v1.json` (from #26)
+**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private) · **Canon:** `game/content/canon.v1.json` (from #26)
 
 ## Sprints
 

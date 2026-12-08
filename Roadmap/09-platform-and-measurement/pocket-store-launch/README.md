@@ -19,7 +19,7 @@ build_order: 37
 
 This epic ships Pocket natively on Android and iOS with fair money: cosmetics and the pass only, with no stat power for sale. Public builds send eligible events, so the first measured cohort can finally read the North Star. Each owner gate (store accounts, iOS signing, pricing, privacy) is named, never assumed.
 
-**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](../../00-ideas/sketches/mobile-reimagined/index.html) (open locally) · **Canon:** `game/content/canon.v1.json` (from #26)
+**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private) · **Canon:** `game/content/canon.v1.json` (from #26)
 
 ## Sprints
 

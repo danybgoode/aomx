@@ -19,7 +19,7 @@ build_order: 28
 
 This is the hero pocket mode, and the format the review recommended. Buy urban archetypes at the tianguis, merge three copies to upgrade, place them, then watch the fight. Six rounds across four ages, a city event each round, rising rent, and a boss called El Desarrollador. An auto-battler mode drove Clash Royale's 2025 comeback. Traits make a natural home for the satire, and ghost boards avoid needing a live player base. The playable prototype is in the review sketch.
 
-**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](../../00-ideas/sketches/mobile-reimagined/index.html) (open locally) · **Canon:** `game/content/canon.v1.json` (from #26)
+**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private) · **Canon:** `game/content/canon.v1.json` (from #26)
 
 ## Sprints
 

@@ -19,7 +19,7 @@ build_order: 33
 
 This is the live PvP mode: three-minute duels with an eight-card deck of archetypes, Varos that regenerate like elixir, and each side's posts and Cibeles to take. It's the most demanding format (live opponents, netcode, ranked balance), so it comes after the async modes have proved the canon and services. It runs on the existing match host.
 
-**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](../../00-ideas/sketches/mobile-reimagined/index.html) (open locally) · **Canon:** `game/content/canon.v1.json` (from #26)
+**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private) · **Canon:** `game/content/canon.v1.json` (from #26)
 
 ## Sprints
 

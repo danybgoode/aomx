@@ -19,7 +19,7 @@ build_order: 35
 
 Puzzle is the biggest-earning category on phones, and moving house in this city is a puzzle already. You pack the moving boxes, then renovate the block with the stars you earn. The joke is that you're the gentrifier. It reaches the widest casual audience the canon can attract.
 
-**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](../../00-ideas/sketches/mobile-reimagined/index.html) (open locally) · **Canon:** `game/content/canon.v1.json` (from #26)
+**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private) · **Canon:** `game/content/canon.v1.json` (from #26)
 
 ## Sprints
 

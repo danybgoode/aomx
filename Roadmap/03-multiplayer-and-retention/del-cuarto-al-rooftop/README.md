@@ -19,7 +19,7 @@ build_order: 29
 
 Nothing in the game today brings a player back tomorrow, yet the North Star is returning commanders. Your own lore line already describes the progression: the character didn't change, their rent did. A persistent apartment moves from a rooftop room through a shared flat and a Narvarte flat to a rooftop bar with reservations. It's fed by every mode, it unlocks archetypes and cosmetics but never stat power, and it adds an idle tycoon layer for quick check-ins. This replaces a standalone 4X/tycoon game.
 
-**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](../../00-ideas/sketches/mobile-reimagined/index.html) (open locally) · **Canon:** `game/content/canon.v1.json` (from #26)
+**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private) · **Canon:** `game/content/canon.v1.json` (from #26)
 
 ## Sprints
 

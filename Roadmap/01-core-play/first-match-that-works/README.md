@@ -19,7 +19,7 @@ build_order: 25
 
 In the 2026-11-25 review, a newcomer lost the default La Roma match at 3:09 without seeing a fight. They started with one worker and nothing in stock, couldn't tell three identical resource stalls apart, and the AI took Cibeles with a 75-second hold it started at 1:55. Meanwhile the HUD covered more than half the screen. The first ten minutes decide whether anyone comes back, so they come first.
 
-**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](../../00-ideas/sketches/mobile-reimagined/index.html) (open locally) · **Canon:** `game/content/canon.v1.json` (from #26)
+**Plan:** [La Roma, reimagined](../../00-ideas/seeds/la-roma-reimagined.md) · **Design:** [review and pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private) · **Canon:** `game/content/canon.v1.json` (from #26)
 
 ## Sprints
 

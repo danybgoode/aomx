@@ -14,7 +14,7 @@ updated: 2026-11-26
 
 # La Roma, reimagined
 
-**Review and design:** [`00-ideas/sketches/mobile-reimagined/index.html`](../sketches/mobile-reimagined/index.html) (open locally). It holds the findings, the six formats scored, and the playable Pleito prototype.
+**Review and design:** [La Roma, reimagined: player review & pocket prototype](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-11-26-mobile-reimagined) (artifacts hub, private). It holds the findings, the six formats scored, and the playable Pleito prototype.
 
 ## Problem
 
