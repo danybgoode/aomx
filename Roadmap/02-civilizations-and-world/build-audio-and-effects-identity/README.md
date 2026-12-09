@@ -30,7 +30,7 @@ adopted_event: null
 retained_event: null
 retention_days: null
 satisfied_event: null
-build_order: 19
+build_order: 20
 destination: fight-for-la-roma
 ---
 

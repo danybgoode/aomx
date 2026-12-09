@@ -8,7 +8,7 @@ appetite: L
 underwritten_by: wave-2026-10
 risk: high
 epic: "01-core-play/expand-warfare-and-world"
-build_order: 11
+build_order: 12
 updated: 2026-10-18
 intent_ask: proxy
 hypothesis: "Today a classic RTS player can finish the local match, but its small exposed board and few combat roles offer little to discover on a return. A larger readable battlefield with scouting, counters and siege should give them fresh ways to win. We'll know when eligible players finish another match on a later day."

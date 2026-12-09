@@ -10,7 +10,7 @@ risk: medium
 sprints_total: 2
 stories_total: 5
 underwritten_by: wave-2026-11
-build_order: 34
+build_order: 35
 ---
 
 # La Roma en 30 Turnos: the micro turn-based 4X

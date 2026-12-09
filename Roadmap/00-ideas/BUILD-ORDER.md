@@ -5,7 +5,7 @@
 
 # Build order — the six stages
 
-> **Generated 2026-11-26 — do not hand-edit.** One stage per initiative, decided in one place
+> **Generated 2026-12-09 — do not hand-edit.** One stage per initiative, decided in one place
 > (`scripts/lib/stage.mjs`): Backlog · Refining · Ready · Building · QA · Shipped.
 > This committed file reads the docs alone, so **Building and QA are not here** — they are facts git
 > and GitHub hold. For the live board run `node scripts/build-order.mjs --live`, or open the Hub board.
@@ -22,44 +22,45 @@ _a pitch is waiting at the approval gate._
 
 _None._
 
-## Ready (35)
+## Ready (36)
 
 _scaffolded (or a fixed-scope seed), in build order — pull from the top._
 
-- [Deepen strategic play](../01-core-play/deepen-strategic-play/README.md) — #1 · 01 Core Play · 0/3 stories · risk: High · appetite L · _docs: status in-progress_
-- [Track the launch play funnel](../09-platform-and-measurement/track-launch-play-funnel/README.md) — #2 · 09 Platform And Measurement · 2/7 stories · risk: High · appetite L · _docs: status in-progress_
-- [Prove the RTS core](../01-core-play/prove-rts-core/README.md) — #3 · 01 Core Play · 4/4 stories · risk: Low · appetite M · _docs: status in-progress_
-- [Finish a solo skirmish](../01-core-play/finish-solo-skirmish/README.md) — #4 · 01 Core Play · 4/4 stories · risk: Low · appetite M · _docs: status in-progress_
-- [Enable a measured private alpha](../09-platform-and-measurement/enable-measured-private-alpha/README.md) — #5 · 09 Platform And Measurement · 0/7 stories · risk: High · appetite M · _docs: status in-progress_
-- [Prove the La Roma promise](../02-civilizations-and-world/prove-la-roma-promise/README.md) — #6 · 02 Civilizations And World · 3/4 stories · risk: Low · appetite M · _docs: status in-progress_
-- [La Roma battlefield art pack v0.1](../02-civilizations-and-world/la-roma-battlefield-art-pack/README.md) — #7 · 02 Civilizations And World · 5/6 stories · risk: Low · appetite L · _docs: status in-progress_
-- [Readable battlefield HUD](../02-civilizations-and-world/readable-battlefield-hud/README.md) — #9 · 02 Civilizations And World · 6/6 stories · risk: Low · appetite M · _docs: status in-progress_
-- [Integrate the owned art library](../02-civilizations-and-world/integrate-owned-art-library/README.md) — #10 · 02 Civilizations And World · 2/3 stories · risk: Low · appetite M · _docs: status in-progress_
-- [Expand warfare and world](../01-core-play/expand-warfare-and-world/README.md) — #11 · 01 Core Play · 0/6 stories · risk: High · appetite L · _docs: status in-progress_
-- [Build a strategic opponent](../01-core-play/build-strategic-opponent/README.md) — #12 · 01 Core Play · 0/6 stories · risk: High · appetite L · _docs: status in-progress_
-- [Expand civilizations and world](../02-civilizations-and-world/expand-civilizations-and-world/README.md) — #13 · 02 Civilizations And World · 0/8 stories · risk: High · appetite L · _docs: status in-progress_
-- [Produce cohesive CDMX game art](../02-civilizations-and-world/produce-cohesive-cdmx-art/README.md) — #15 · 02 Civilizations And World · 1/6 stories · risk: Low · appetite L · _docs: status in-progress_
-- [Establish CDMX geography and map data](../02-civilizations-and-world/establish-cdmx-geography-and-maps/README.md) — #16 · 02 Civilizations And World · 4/6 stories · risk: High · appetite M · _docs: status in-progress_
-- [Audit gameplay fidelity against a pinned RTS reference](../01-core-play/audit-gameplay-fidelity/README.md) — #17 · 01 Core Play · 3/3 stories · risk: Low · appetite M · _docs: status in-progress_
-- [Complete the game interfaces](../02-civilizations-and-world/complete-game-interfaces/README.md) — #18 · 02 Civilizations And World · 6/8 stories · risk: Low · appetite L · _docs: status in-progress_
-- [Build the audio and effects identity](../02-civilizations-and-world/build-audio-and-effects-identity/README.md) — #19 · 02 Civilizations And World · 4/6 stories · risk: Low · appetite M · _docs: status in-progress_
-- [Build a large La Roma battlefield](../01-core-play/build-large-la-roma-battlefield/README.md) — #20 · 01 Core Play · 0/3 stories · risk: High · appetite L · _docs: status in-progress_
-- [Create the first campaign chapter](../03-multiplayer-and-retention/create-campaigns-and-scenarios/README.md) — #21 · 03 Multiplayer And Retention · 1/7 stories · risk: High · appetite M · _docs: status in-progress_
-- [Prove cross-platform play](../09-platform-and-measurement/prove-cross-platform-play/README.md) — #22 · 09 Platform And Measurement · 0/7 stories · risk: High · appetite L · _docs: status in-progress_
-- [Add more ways to play](../03-multiplayer-and-retention/add-more-ways-to-play/README.md) — #24 · 03 Multiplayer And Retention · 4/5 stories · risk: High · appetite M · _docs: status in-progress_
-- [A first match that works](../01-core-play/first-match-that-works/README.md) — #25 · 01 Core Play · 0/4 stories · risk: Low · _docs: status scaffolded_
-- [The La Roma canon: archetypes, traits, events and voice](../02-civilizations-and-world/la-roma-canon/README.md) — #26 · 02 Civilizations And World · 0/5 stories · risk: Low · _docs: status scaffolded_
-- [La Roma Pocket: the shell and its services](../04-pocket-la-roma/pocket-shell/README.md) — #27 · 04 Pocket La Roma · 0/5 stories · risk: High · _docs: status scaffolded_
-- [Pleito de Vecindad: the auto-battler](../04-pocket-la-roma/pleito-de-vecindad/README.md) — #28 · 04 Pocket La Roma · 0/7 stories · risk: High · _docs: status scaffolded_
-- [Del cuarto de azotea al rooftop: the meta and the idle layer](../03-multiplayer-and-retention/del-cuarto-al-rooftop/README.md) — #29 · 03 Multiplayer And Retention · 0/5 stories · risk: Low · _docs: status scaffolded_
-- [RTS lore pass: archetypes, the city economy and the four-act campaign](../02-civilizations-and-world/rts-lore-pass/README.md) — #30 · 02 Civilizations And World · 0/7 stories · risk: High · _docs: status scaffolded_
-- [Hora Pico: defend your flat (roguelite tower defense)](../04-pocket-la-roma/hora-pico-td/README.md) — #31 · 04 Pocket La Roma · 0/5 stories · risk: Low · _docs: status scaffolded_
-- [RTS city depth: faction verbs, city events and a contested Cibeles](../01-core-play/rts-city-depth/README.md) — #32 · 01 Core Play · 0/4 stories · risk: High · _docs: status scaffolded_
-- [Bronca en la Glorieta: the real-time lane duel](../04-pocket-la-roma/bronca-en-la-glorieta/README.md) — #33 · 04 Pocket La Roma · 0/8 stories · risk: High · _docs: status scaffolded_
-- [La Roma en 30 Turnos: the micro turn-based 4X](../04-pocket-la-roma/la-roma-en-30-turnos/README.md) — #34 · 04 Pocket La Roma · 0/5 stories · risk: Low · _docs: status scaffolded_
-- [La Mudanza: the packing puzzle with a renovation meta](../04-pocket-la-roma/la-mudanza/README.md) — #35 · 04 Pocket La Roma · 0/5 stories · risk: Low · _docs: status scaffolded_
-- [Semestres y colonias: seasons, clans and sharing](../03-multiplayer-and-retention/semestres-y-colonias/README.md) — #36 · 03 Multiplayer And Retention · 0/6 stories · risk: High · _docs: status scaffolded_
-- [La Roma Pocket in the stores, measured and fair](../09-platform-and-measurement/pocket-store-launch/README.md) — #37 · 09 Platform And Measurement · 0/5 stories · risk: High · _docs: status scaffolded_
+- [Maqueta art in the RTS: the style shoot-out, live](../02-civilizations-and-world/maqueta-art-in-the-rts/README.md) — #1 · 02 Civilizations And World · 0/6 stories · risk: Low · appetite M · _docs: status in-progress_
+- [Deepen strategic play](../01-core-play/deepen-strategic-play/README.md) — #2 · 01 Core Play · 0/3 stories · risk: High · appetite L · _docs: status in-progress_
+- [Track the launch play funnel](../09-platform-and-measurement/track-launch-play-funnel/README.md) — #3 · 09 Platform And Measurement · 2/7 stories · risk: High · appetite L · _docs: status in-progress_
+- [Prove the RTS core](../01-core-play/prove-rts-core/README.md) — #4 · 01 Core Play · 4/4 stories · risk: Low · appetite M · _docs: status in-progress_
+- [Finish a solo skirmish](../01-core-play/finish-solo-skirmish/README.md) — #5 · 01 Core Play · 4/4 stories · risk: Low · appetite M · _docs: status in-progress_
+- [Enable a measured private alpha](../09-platform-and-measurement/enable-measured-private-alpha/README.md) — #6 · 09 Platform And Measurement · 0/7 stories · risk: High · appetite M · _docs: status in-progress_
+- [Prove the La Roma promise](../02-civilizations-and-world/prove-la-roma-promise/README.md) — #7 · 02 Civilizations And World · 3/4 stories · risk: Low · appetite M · _docs: status in-progress_
+- [La Roma battlefield art pack v0.1](../02-civilizations-and-world/la-roma-battlefield-art-pack/README.md) — #9 · 02 Civilizations And World · 5/6 stories · risk: Low · appetite L · _docs: status in-progress_
+- [Readable battlefield HUD](../02-civilizations-and-world/readable-battlefield-hud/README.md) — #10 · 02 Civilizations And World · 6/6 stories · risk: Low · appetite M · _docs: status in-progress_
+- [Integrate the owned art library](../02-civilizations-and-world/integrate-owned-art-library/README.md) — #11 · 02 Civilizations And World · 2/3 stories · risk: Low · appetite M · _docs: status in-progress_
+- [Expand warfare and world](../01-core-play/expand-warfare-and-world/README.md) — #12 · 01 Core Play · 0/6 stories · risk: High · appetite L · _docs: status in-progress_
+- [Build a strategic opponent](../01-core-play/build-strategic-opponent/README.md) — #13 · 01 Core Play · 0/6 stories · risk: High · appetite L · _docs: status in-progress_
+- [Expand civilizations and world](../02-civilizations-and-world/expand-civilizations-and-world/README.md) — #15 · 02 Civilizations And World · 0/8 stories · risk: High · appetite L · _docs: status in-progress_
+- [Produce cohesive CDMX game art](../02-civilizations-and-world/produce-cohesive-cdmx-art/README.md) — #16 · 02 Civilizations And World · 1/6 stories · risk: Low · appetite L · _docs: status in-progress_
+- [Establish CDMX geography and map data](../02-civilizations-and-world/establish-cdmx-geography-and-maps/README.md) — #17 · 02 Civilizations And World · 4/6 stories · risk: High · appetite M · _docs: status in-progress_
+- [Audit gameplay fidelity against a pinned RTS reference](../01-core-play/audit-gameplay-fidelity/README.md) — #18 · 01 Core Play · 3/3 stories · risk: Low · appetite M · _docs: status in-progress_
+- [Complete the game interfaces](../02-civilizations-and-world/complete-game-interfaces/README.md) — #19 · 02 Civilizations And World · 6/8 stories · risk: Low · appetite L · _docs: status in-progress_
+- [Build the audio and effects identity](../02-civilizations-and-world/build-audio-and-effects-identity/README.md) — #20 · 02 Civilizations And World · 4/6 stories · risk: Low · appetite M · _docs: status in-progress_
+- [Build a large La Roma battlefield](../01-core-play/build-large-la-roma-battlefield/README.md) — #21 · 01 Core Play · 0/3 stories · risk: High · appetite L · _docs: status in-progress_
+- [Create the first campaign chapter](../03-multiplayer-and-retention/create-campaigns-and-scenarios/README.md) — #22 · 03 Multiplayer And Retention · 1/7 stories · risk: High · appetite M · _docs: status in-progress_
+- [Prove cross-platform play](../09-platform-and-measurement/prove-cross-platform-play/README.md) — #24 · 09 Platform And Measurement · 0/7 stories · risk: High · appetite L · _docs: status in-progress_
+- [Add more ways to play](../03-multiplayer-and-retention/add-more-ways-to-play/README.md) — #25 · 03 Multiplayer And Retention · 4/5 stories · risk: High · appetite M · _docs: status in-progress_
+- [A first match that works](../01-core-play/first-match-that-works/README.md) — #26 · 01 Core Play · 4/4 stories · risk: Low · _docs: status in-progress_
+- [The La Roma canon: archetypes, traits, events and voice](../02-civilizations-and-world/la-roma-canon/README.md) — #27 · 02 Civilizations And World · 5/5 stories · risk: Low · _docs: status in-progress_
+- [La Roma Pocket: the shell and its services](../04-pocket-la-roma/pocket-shell/README.md) — #28 · 04 Pocket La Roma · 4/5 stories · risk: High · _docs: status in-progress_
+- [Pleito de Vecindad: the auto-battler](../04-pocket-la-roma/pleito-de-vecindad/README.md) — #29 · 04 Pocket La Roma · 7/7 stories · risk: High · _docs: status in-progress_
+- [Del cuarto de azotea al rooftop: the meta and the idle layer](../03-multiplayer-and-retention/del-cuarto-al-rooftop/README.md) — #30 · 03 Multiplayer And Retention · 5/5 stories · risk: Low · _docs: status in-progress_
+- [RTS lore pass: archetypes, the city economy and the four-act campaign](../02-civilizations-and-world/rts-lore-pass/README.md) — #31 · 02 Civilizations And World · 0/7 stories · risk: High · _docs: status scaffolded_
+- [Hora Pico: defend your flat (roguelite tower defense)](../04-pocket-la-roma/hora-pico-td/README.md) — #32 · 04 Pocket La Roma · 5/5 stories · risk: Low · _docs: status in-progress_
+- [RTS city depth: faction verbs, city events and a contested Cibeles](../01-core-play/rts-city-depth/README.md) — #33 · 01 Core Play · 0/4 stories · risk: High · _docs: status scaffolded_
+- [Bronca en la Glorieta: the real-time lane duel](../04-pocket-la-roma/bronca-en-la-glorieta/README.md) — #34 · 04 Pocket La Roma · 0/8 stories · risk: High · _docs: status scaffolded_
+- [La Roma en 30 Turnos: the micro turn-based 4X](../04-pocket-la-roma/la-roma-en-30-turnos/README.md) — #35 · 04 Pocket La Roma · 5/5 stories · risk: Low · _docs: status in-progress_
+- [La Mudanza: the packing puzzle with a renovation meta](../04-pocket-la-roma/la-mudanza/README.md) — #36 · 04 Pocket La Roma · 5/5 stories · risk: Low · _docs: status in-progress_
+- [Semestres y colonias: seasons, clans and sharing](../03-multiplayer-and-retention/semestres-y-colonias/README.md) — #37 · 03 Multiplayer And Retention · 0/6 stories · risk: High · _docs: status scaffolded_
+- [La Roma Pocket in the stores, measured and fair](../09-platform-and-measurement/pocket-store-launch/README.md) — #38 · 09 Platform And Measurement · 0/5 stories · risk: High · _docs: status scaffolded_
 - [Play the game in Spanish or English](../09-platform-and-measurement/game-localization/README.md) — 09 Platform And Measurement · 4/4 stories · risk: Low · _docs: status in-progress_
 
 ## Building — live only
@@ -78,4 +79,4 @@ _merged, deployed and closed._
 - [Harden the RTS simulation](../01-core-play/harden-rts-simulation/README.md) — #8 · 01 Core Play · 3/3 stories · risk: High · appetite L · _docs: status shipped_
 
 ---
-_38 initiatives on the board. Regenerate with `node scripts/build-order.mjs`._
+_39 initiatives on the board. Regenerate with `node scripts/build-order.mjs`._

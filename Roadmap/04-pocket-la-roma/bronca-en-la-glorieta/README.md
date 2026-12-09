@@ -10,7 +10,7 @@ risk: high
 sprints_total: 3
 stories_total: 8
 underwritten_by: wave-2026-11
-build_order: 33
+build_order: 34
 ---
 
 # Bronca en la Glorieta: the real-time lane duel

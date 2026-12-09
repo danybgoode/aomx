@@ -10,7 +10,7 @@ risk: high
 sprints_total: 2
 stories_total: 6
 underwritten_by: wave-2026-11
-build_order: 36
+build_order: 37
 ---
 
 # Semestres y colonias: seasons, clans and sharing
