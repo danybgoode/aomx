@@ -7,7 +7,7 @@ stories_total: 2
 
 # La Mudanza: the packing puzzle with a renovation meta · Sprint 2: Endless boxes
 
-**Status:** ⬜ Planned
+**Status:** 🟡 In progress (branch `feat/la-mudanza-s2`)
 
 ## Stories
 
