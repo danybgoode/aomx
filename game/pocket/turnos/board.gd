@@ -17,6 +17,8 @@ var walk: Dictionary = {}
 var hits: Array = []
 var picked := Vector2i(-1, -1) # a colonia or hex tapped for its details
 var viewer := 0 # whose people wear blue
+var hint_at := Vector2i(-1, -1) # the advisor's suggestion, pulsing gold
+var clock := 0.0
 
 func _ready() -> void:
 	clip_contents = true
@@ -24,6 +26,11 @@ func _ready() -> void:
 
 static func seat_color(s: int) -> Color:
 	return SEAT_COLORS[s] if s >= 0 and s < SEAT_COLORS.size() else FREE_COLOR
+
+func _process(delta: float) -> void:
+	if hint_at.x >= 0:
+		clock += delta
+		queue_redraw()
 
 func radius() -> float:
 	var across := size.x / (SQRT3 * (float(Game.cols()) + 0.5))
@@ -154,6 +161,11 @@ func _draw() -> void:
 		var ring := corners(at, 0.86)
 		ring.append(ring[0])
 		draw_polyline(ring, Kit.CHILI, 3.5)
+	if hint_at.x >= 0:
+		var pulse := 0.55 + 0.45 * sin(clock * 5.0)
+		var glow := corners(hint_at, 1.0)
+		glow.append(glow[0])
+		draw_polyline(glow, Color(Kit.GOLD, pulse), 5.0)
 	if picked.x >= 0:
 		var ring := corners(picked, 0.95)
 		ring.append(ring[0])

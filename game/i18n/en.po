@@ -4150,7 +4150,7 @@ msgstr "FIGHT!"
 msgid "free"
 msgstr "free"
 
-#: pocket/pleito/pleito.gd
+#: pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "Got it"
 msgstr "Got it"
 
@@ -5017,6 +5017,15 @@ msgid "A free colonia. Regios don't fight for it: they buy it."
 msgstr "A free colonia. Regios don't fight for it: they buy it."
 
 #: pocket/turnos/turnos.gd
+msgid "A rival's colonia has health. Hit it until it drops, then walk in. Taking a capital is worth extra, and taking all of them wins."
+msgstr "A rival's colonia has health. Hit it until it drops, then walk in. Taking a capital is worth extra, and taking all of them wins."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "After %d turns the most points win. Or take every capital and win right away."
+msgstr "After %d turns the most points win. Or take every capital and win right away."
+
+#: pocket/turnos/turnos.gd
 msgid "After 30 turns the highest score wins. Take every capital to win early."
 msgstr "After 30 turns the highest score wins. Take every capital to win early."
 
@@ -5027,6 +5036,14 @@ msgstr "Against the computer"
 #: pocket/turnos/turnos.gd
 msgid "Age up"
 msgstr "Age up"
+
+#: pocket/turnos/turnos.gd
+msgid "Age up: 25 points, new people to hire and a card."
+msgstr "Age up: 25 points, new people to hire and a card."
+
+#: pocket/turnos/turnos.gd
+msgid "Ages cost a lot but give points, stronger people and a card that changes your game. Aim for one every seven turns or so."
+msgstr "Ages cost a lot but give points, stronger people and a card that changes your game. Aim for one every seven turns or so."
 
 #: pocket/turnos/turnos.gd
 msgid "Another game"
@@ -5042,6 +5059,11 @@ msgstr "Back"
 
 #: pocket/turnos/turnos.gd
 #, c-format
+msgid "Buy %s with Varos: a colonia without a fight."
+msgstr "Buy %s with Varos: a colonia without a fight."
+
+#: pocket/turnos/turnos.gd
+#, c-format
 msgid "Buy it · %d Varos"
 msgstr "Buy it · %d Varos"
 
@@ -5053,6 +5075,15 @@ msgstr "Check for moves"
 #, c-format
 msgid "Checking room %s…"
 msgstr "Checking room %s…"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "colonias %d×%d · size %d×%d · capitals %d×%d · age %d×%d · people %d×%d · stock %d"
+msgstr "colonias %d×%d · size %d×%d · capitals %d×%d · age %d×%d · people %d×%d · stock %d"
+
+#: pocket/turnos/turnos.gd
+msgid "Colonias are your economy. Each one makes Comida, Materiales, Varos or Terrenos every turn, more as it grows. Growing early pays all game."
+msgstr "Colonias are your economy. Each one makes Comida, Materiales, Varos or Terrenos every turn, more as it grows. Growing early pays all game."
 
 #: pocket/turnos/turnos.gd
 msgid "Colonias make things"
@@ -5103,6 +5134,10 @@ msgid "Every person at the table is out."
 msgstr "Every person at the table is out."
 
 #: pocket/turnos/turnos.gd
+msgid "First game? Learn as you play"
+msgstr "First game? Learn as you play"
+
+#: pocket/turnos/turnos.gd
 msgid "Free colonia"
 msgstr "Free colonia"
 
@@ -5118,6 +5153,11 @@ msgstr "Give"
 #, c-format
 msgid "Give %d of one thing for 1 of another."
 msgstr "Give %d of one thing for 1 of another."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Grow %s: a bigger colonia makes more every turn and is worth more points."
+msgstr "Grow %s: a bigger colonia makes more every turn and is worth more points."
 
 #: pocket/turnos/turnos.gd
 msgid "Grow or hire"
@@ -5139,12 +5179,26 @@ msgid "Hire · %d of %d people"
 msgstr "Hire · %d of %d people"
 
 #: pocket/turnos/turnos.gd
+#, c-format
+msgid "Hire %s in %s. People take colonias, guard yours and are points."
+msgstr "Hire %s in %s. People take colonias, guard yours and are points."
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Hit with %s. Knock a colonia down to zero and walk in: it's yours."
+msgstr "Hit with %s. Knock a colonia down to zero and walk in: it's yours."
+
+#: pocket/turnos/turnos.gd
 msgid "How do you want to play?"
 msgstr "How do you want to play?"
 
 #: pocket/turnos/turnos.gd
 msgid "How good are they?"
 msgstr "How good are they?"
+
+#: pocket/turnos/turnos.gd
+msgid "How you win"
+msgstr "How you win"
 
 #: pocket/turnos/turnos.gd
 #, c-format
@@ -5166,6 +5220,11 @@ msgstr "Knock a colonia down and walk in to take it. Age up for new people, a ca
 #: pocket/turnos/turnos.gd
 msgid "Leave this game?"
 msgstr "Leave this game?"
+
+#: pocket/turnos/turnos.gd
+#, c-format
+msgid "Lesson %d of %d"
+msgstr "Lesson %d of %d"
 
 #: pocket/turnos/turnos.gd
 msgid "Level"
@@ -5214,6 +5273,14 @@ msgid "Nobody gets through"
 msgstr "Nobody gets through"
 
 #: pocket/turnos/turnos.gd
+msgid "Nothing more worth doing: end your turn and let the colonias produce."
+msgstr "Nothing more worth doing: end your turn and let the colonias produce."
+
+#: pocket/turnos/turnos.gd
+msgid "One gentle rival, a tip every turn and a lesson when something new comes up."
+msgstr "One gentle rival, a tip every turn and a lesson when something new comes up."
+
+#: pocket/turnos/turnos.gd
 msgid "One to three rivals, at your pace."
 msgstr "One to three rivals, at your pace."
 
@@ -5233,6 +5300,10 @@ msgstr "Pass the phone to the %s"
 #: pocket/turnos/turnos.gd
 msgid "People"
 msgstr "People"
+
+#: pocket/turnos/turnos.gd
+msgid "People do the work: they walk, take free colonias and defend yours. Your colonia hires; each one gives one order per turn."
+msgstr "People do the work: they walk, take free colonias and defend yours. Your colonia hires; each one gives one order per turn."
 
 #: pocket/turnos/turnos.gd
 msgid "Pick one age-up card. It lasts the whole game."
@@ -5286,6 +5357,14 @@ msgstr "Sending your turn…"
 #: pocket/turnos/turnos.gd
 msgid "Share a code and play your turns when you can."
 msgstr "Share a code and play your turns when you can."
+
+#: pocket/turnos/turnos.gd
+msgid "Short on one thing? Trade. Every side trades at its own rate; the Veracruzanos get the best deal."
+msgstr "Short on one thing? Trade. Every side trades at its own rate; the Veracruzanos get the best deal."
+
+#: pocket/turnos/turnos.gd
+msgid "Show me"
+msgstr "Show me"
 
 #: pocket/turnos/turnos.gd
 msgid "Six letters and numbers, from the friend who made the room."
@@ -5350,6 +5429,14 @@ msgid "The game ends here and won't count as finished."
 msgstr "The game ends here and won't count as finished."
 
 #: pocket/turnos/turnos.gd
+msgid "The glowing hex shows the move. Tap Tip any time to ask again."
+msgstr "The glowing hex shows the move. Tap Tip any time to ask again."
+
+#: pocket/turnos/turnos.gd
+msgid "The map has free colonias. Walk someone into one to take it. The closer ones are meant for you, so go get them."
+msgstr "The map has free colonias. Walk someone into one to take it. The closer ones are meant for you, so go get them."
+
+#: pocket/turnos/turnos.gd
 msgid "The neighborhood is yours!"
 msgstr "The neighborhood is yours!"
 
@@ -5379,12 +5466,20 @@ msgid "This turn: %s. %s"
 msgstr "This turn: %s. %s"
 
 #: pocket/turnos/turnos.gd
+msgid "Tip"
+msgstr "Tip"
+
+#: pocket/turnos/turnos.gd
 msgid "Top age"
 msgstr "Top age"
 
 #: pocket/turnos/turnos.gd
 msgid "Trade at the tianguis"
 msgstr "Trade at the tianguis"
+
+#: pocket/turnos/turnos.gd
+msgid "Trade what you have plenty of for what the next age needs."
+msgstr "Trade what you have plenty of for what the next age needs."
 
 #: pocket/turnos/turnos.gd
 #, c-format
@@ -5434,6 +5529,11 @@ msgid "Waiting for the %s to play turn %d."
 msgstr "Waiting for the %s to play turn %d."
 
 #: pocket/turnos/turnos.gd
+#, c-format
+msgid "Walk %s to the glowing hex: free colonias go to whoever gets there first."
+msgstr "Walk %s to the glowing hex: free colonias go to whoever gets there first."
+
+#: pocket/turnos/turnos.gd
 msgid "Walk, hit, take"
 msgstr "Walk, hit, take"
 
@@ -5441,6 +5541,14 @@ msgstr "Walk, hit, take"
 #, c-format
 msgid "Welcome to the %s"
 msgstr "Welcome to the %s"
+
+#: pocket/turnos/turnos.gd
+msgid "What would a good player do now?"
+msgstr "What would a good player do now?"
+
+#: pocket/turnos/turnos.gd
+msgid "When nothing is worth doing, end the turn. Your colonias produce, and the rivals move."
+msgstr "When nothing is worth doing, end the turn. Your colonias produce, and the rivals move."
 
 #: pocket/turnos/turnos.gd
 msgid "Which side goes first?"

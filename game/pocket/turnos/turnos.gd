@@ -4,10 +4,12 @@ extends Control
 ## in a room where the match host checks every turn.
 
 const Kit = preload("res://pocket/kit.gd")
+const SoundButton = preload("res://pocket/sound_button.gd")
 const HowTo = preload("res://pocket/howto.gd")
 const Tips = preload("res://pocket/tips.gd")
 const Game = preload("res://pocket/turnos/game.gd")
 const Board = preload("res://pocket/turnos/board.gd")
+const Ai = preload("res://pocket/turnos/ai.gd")
 const Neighbors = preload("res://pocket/neighbors.gd")
 const Neighborhood = preload("res://pocket/neighborhood.gd")
 const MODE := "turnos"
@@ -30,6 +32,10 @@ var board: Board
 var hint: Label
 var age_button: Button
 var end_button: Button
+var score_row: HBoxContainer
+var coach := false # the guided first game: the advisor speaks every turn, with a lesson
+var coached_turn := -1
+var lessons: Array = [] # lessons already given this game
 
 func _ready() -> void:
 	_build()
@@ -43,6 +49,7 @@ static func random_seed() -> int:
 	return int(Crypto.new().generate_random_bytes(4).decode_u32(0) % 2147483645) + 1
 
 func start(seed: int, setup: Array, how: String = "solo") -> void:
+	coach = false
 	game = Game.new(seed, setup)
 	game.log.clear()
 	kind = how
@@ -59,6 +66,16 @@ func start(seed: int, setup: Array, how: String = "solo") -> void:
 			Tips.once(self, hub, "tt_first", tr("Start with your capital ★: grow it or hire someone. Every colonia you hold is points at the end.")))
 	if kind == "pass":
 		_pass_to(game.seat)
+
+## The guided first game: you as the Oaxaqueños against one Learner, the advisor on.
+func start_guided() -> void:
+	start(random_seed(), Game.make_seats("oaxaquenos", 1, 0))
+	coach = true
+	lessons.clear()
+	coached_turn = -1
+	hub.profile.data.extra.turnos_guided = true
+	hub.profile.save()
+	refresh()
 
 ## Whose eyes the screen is: you, whoever holds the phone, or your seat in the room.
 func me() -> int:
@@ -126,10 +143,31 @@ func _build() -> void:
 	age_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	age_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	where.add_child(age_label)
+	var advice := Kit.button("Tip", "gold", 15)
+	advice.name = "Advice"
+	advice.custom_minimum_size = Vector2(52, 46)
+	advice.tooltip_text = "What would a good player do now?"
+	advice.pressed.connect(func() -> void: advise(true))
+	top.add_child(advice)
+	top.add_child(SoundButton.new(hub))
 	var help := Kit.button("?", "plain", 20)
 	help.custom_minimum_size = Vector2(46, 46)
 	help.pressed.connect(show_help)
 	top.add_child(help)
+	# Who's winning, always in sight: tap it for where the points come from.
+	var scores := Button.new()
+	scores.name = "Scores"
+	scores.focus_mode = Control.FOCUS_NONE
+	scores.custom_minimum_size.y = 44
+	for state in ["normal", "hover", "pressed"]:
+		scores.add_theme_stylebox_override(state, Kit.box(Kit.PANEL, Kit.LINE, 10, 1, 0))
+	scores.pressed.connect(show_score)
+	page.add_child(scores)
+	score_row = Kit.row(6)
+	score_row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	score_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	score_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scores.add_child(score_row)
 	var stock := Kit.button("", "plain", 14)
 	stock.name = "Stock"
 	stock.custom_minimum_size.y = 44
@@ -185,10 +223,128 @@ func _build() -> void:
 func say(text: String) -> void:
 	hint.text = text
 
+func _refresh_scores() -> void:
+	Kit.clear(score_row)
+	for s in game.players.size():
+		if not bool(game.players[s].alive):
+			continue
+		var icon := Kit.picture(hub.art.texture(Canon.trait_of(game.faction(s)).art.icon), Vector2(20, 20), false, true)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		score_row.add_child(icon)
+		var mine := s == me()
+		var value := Kit.label(("%s %d" % [tr("You"), game.score(s)]) if mine else str(game.score(s)), 15, Kit.GOLD if mine else Kit.CREAM, true)
+		value.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		value.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		score_row.add_child(value)
+
+## Where everyone's points come from, and the other way to win.
+func show_score() -> void:
+	if game == null:
+		return
+	var body := Kit.sheet(self, true, true)
+	body.add_child(Kit.label("How you win", 24, Kit.GOLD, true))
+	body.add_child(Kit.paragraph(tr("After %d turns the most points win. Or take every capital and win right away.") % int(Game.content().turns), 14, Kit.MUTED))
+	var points: Dictionary = Game.content().score
+	for s in game.players.size():
+		var cities: Array = game.owned(s)
+		var sizes := 0
+		var capitals := 0
+		for i in cities:
+			sizes += int(game.cities[i].size)
+			capitals += 1 if int(game.cities[i].capital) >= 0 else 0
+		var stock := 0
+		for key in game.players[s].stock:
+			stock += int(game.players[s].stock[key])
+		var line := tr("%s · %d points") % [seat_name(s), game.score(s)]
+		body.add_child(Kit.label(line, 16, Kit.GOLD if s == me() else Kit.CREAM, true))
+		var parts := tr("colonias %d×%d · size %d×%d · capitals %d×%d · age %d×%d · people %d×%d · stock %d") % [cities.size(), int(points.city), sizes, int(points.size), capitals, int(points.capital), int(game.players[s].age), int(points.age), game.army(s).size(), int(points.unit), stock / int(points.stock_per_point)]
+		var detail := Kit.paragraph(parts, 12, Kit.MUTED)
+		detail.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		body.add_child(detail)
+	var ok := Kit.button("Got it", "go", 18)
+	ok.pressed.connect(func() -> void: Kit.close_sheet(body))
+	body.add_child(ok)
+
+## The advisor: what the Challenger would do in your place, and why, glowing on the map.
+func advise(asked: bool) -> void:
+	if game == null or game.phase != "play" or not my_turn():
+		return
+	var move: Dictionary = Ai.next(game, me(), 2)
+	var why := ""
+	var at := Vector2i(-1, -1)
+	var lesson := ""
+	match str(move.get("a", "end")):
+		"attack":
+			var i: int = game.unit_by_uid(int(move.u))
+			at = Vector2i(int(move.to[0]), int(move.to[1]))
+			why = tr("Hit with %s. Knock a colonia down to zero and walk in: it's yours.") % tr(Canon.archetype(str(game.units[i].id)).name)
+			board.select(int(move.u))
+			lesson = "attack"
+		"move":
+			var i: int = game.unit_by_uid(int(move.u))
+			at = Vector2i(int(move.to[0]), int(move.to[1]))
+			why = tr("Walk %s to the glowing hex: free colonias go to whoever gets there first.") % tr(Canon.archetype(str(game.units[i].id)).name)
+			board.select(int(move.u))
+			lesson = "move"
+		"recruit":
+			at = game.cities[int(move.city)].at
+			why = tr("Hire %s in %s. People take colonias, guard yours and are points.") % [tr(Canon.archetype(str(move.id)).name), colonia_name(int(move.city))]
+			lesson = "recruit"
+		"grow":
+			at = game.cities[int(move.city)].at
+			why = tr("Grow %s: a bigger colonia makes more every turn and is worth more points.") % colonia_name(int(move.city))
+			lesson = "grow"
+		"buy":
+			at = game.cities[int(move.city)].at
+			why = tr("Buy %s with Varos: a colonia without a fight.") % colonia_name(int(move.city))
+			lesson = "grow"
+		"age":
+			why = tr("Age up: 25 points, new people to hire and a card.")
+			lesson = "age"
+		"trade":
+			why = tr("Trade what you have plenty of for what the next age needs.")
+			lesson = "trade"
+		_:
+			why = tr("Nothing more worth doing: end your turn and let the colonias produce.")
+			lesson = "end"
+	board.hint_at = at
+	board.queue_redraw()
+	say(why)
+	if asked:
+		hub.cue("tip")
+	if coach and lesson not in lessons:
+		lessons.append(lesson)
+		_lesson(lesson)
+
+## The guided first game's lessons, one per idea, the first time it comes up.
+func _lesson(id: String) -> void:
+	var text: String = {
+		"grow": "Colonias are your economy. Each one makes Comida, Materiales, Varos or Terrenos every turn, more as it grows. Growing early pays all game.",
+		"recruit": "People do the work: they walk, take free colonias and defend yours. Your colonia hires; each one gives one order per turn.",
+		"move": "The map has free colonias. Walk someone into one to take it. The closer ones are meant for you, so go get them.",
+		"attack": "A rival's colonia has health. Hit it until it drops, then walk in. Taking a capital is worth extra, and taking all of them wins.",
+		"age": "Ages cost a lot but give points, stronger people and a card that changes your game. Aim for one every seven turns or so.",
+		"trade": "Short on one thing? Trade. Every side trades at its own rate; the Veracruzanos get the best deal.",
+		"end": "When nothing is worth doing, end the turn. Your colonias produce, and the rivals move.",
+	}.get(id, "")
+	if text.is_empty():
+		return
+	var body := Kit.help_sheet(self, tr("Lesson %d of %d") % [lessons.size(), 7])
+	body.add_child(Kit.paragraph(text, 16))
+	body.add_child(Kit.paragraph("The glowing hex shows the move. Tap Tip any time to ask again.", 13, Kit.MUTED))
+	var ok := Kit.button("Show me", "go", 18)
+	ok.pressed.connect(func() -> void: Kit.close_sheet(body))
+	body.add_child(ok)
+
 func refresh() -> void:
 	if game == null:
 		return
 	turn_label.text = tr("Turn %d of %d · %d points") % [game.turn, int(Game.content().turns), game.score(me())]
+	_refresh_scores()
+	board.hint_at = Vector2i(-1, -1)
+	if coach and my_turn() and game.phase == "play" and coached_turn != game.turn:
+		coached_turn = game.turn
+		advise(false)
 	var age := game.age_of(me())
 	age_label.text = "%s · %s" % [tr(Canon.trait_of(game.faction(me())).name), tr(age.name)]
 	for key in stock_labels:
@@ -888,6 +1044,26 @@ func _show_end() -> void:
 func show_setup() -> void:
 	var body := Kit.sheet(self, false, true)
 	body.add_child(Kit.label("How do you want to play?", 23, Kit.CREAM, true))
+	var guided := Kit.button("", "gold", 16)
+	guided.name = "Play_guided"
+	guided.custom_minimum_size.y = 92
+	var words := Kit.column(0)
+	words.set_anchors_preset(Control.PRESET_FULL_RECT)
+	words.offset_left = 16
+	words.offset_right = -16
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	guided.add_child(words)
+	words.add_child(Kit.label("First game? Learn as you play", 18, Kit.NIGHT, true))
+	var sub := Kit.label("One gentle rival, a tip every turn and a lesson when something new comes up.", 13, Color(Kit.NIGHT, 0.8))
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(sub)
+	for node in words.get_children():
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	guided.pressed.connect(func() -> void:
+		Kit.close_sheet(body)
+		start_guided())
+	body.add_child(guided)
 	for option in [["solo", "Against the computer", "One to three rivals, at your pace."],
 		["pass", "Pass the phone", "Two to four of you, one phone, taking turns."],
 		["online", "Online with friends", "Share a code and play your turns when you can."]]:

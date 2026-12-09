@@ -145,6 +145,14 @@ func _initialize() -> void:
 	check(rates[0] >= 45 and rates[0] > rates[1] and rates[1] > rates[2], "Learner, Standard and Challenger rivals get harder in that order")
 	check(rates[1] >= 15 and rates[1] <= 55, "against equal rivals the player wins about their share")
 	check(rates[2] <= 30, "Challengers are a real challenge")
+	# The guided first game: the advisor's moves carry a newcomer to the end, and win most of the time.
+	var guided_wins := 0
+	for i in 8:
+		var guided := Bot.play(101 + i * 17, Game.make_seats("oaxaquenos", 1, 0), 2)
+		check(guided.phase == "over", "the guided first game plays to the end on the advisor's moves")
+		guided_wins += 1 if guided.winner == 0 else 0
+	print("30 Turnos guided game: the advisor wins %d of 8 against a Learner" % guided_wins)
+	check(guided_wins >= 5, "following the advisor beats the gentle rival more often than not")
 	if not failed:
 		print("30 Turnos checks passed")
 	quit(1 if failed else 0)
