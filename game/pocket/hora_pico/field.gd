@@ -390,8 +390,12 @@ func _draw_wave() -> void:
 			draw_arc(Vector2.ZERO, 14.0 * size_scale, 0, TAU, 20, Color(Kit.JACARANDA, 0.9), 2.5)
 			draw_set_transform(Vector2.ZERO)
 		var sprite: String = str(e.sprite) + "_red"
+		# Walkers face where the street takes them next: front going down, back going up, mirrored going left.
+		var ahead := spot(Vector2(wave.position(int(d) + 400))) - spot(Vector2(wave.position(int(d))))
+		var look: Dictionary = hub.art.facing(sprite, ahead)
+		sprite = look.id
 		var walk := "walk_a" if int(clock * 7.0 + e.uid) % 2 == 0 else "walk_b"
-		draw_set_transform(at, 0.0, Vector2(size_scale, size_scale))
+		draw_set_transform(at, 0.0, Vector2(-size_scale if look.flip else size_scale, size_scale))
 		draw_texture(hub.art.frame(sprite, walk), -hub.art.pivot(sprite))
 		draw_set_transform(Vector2.ZERO)
 		var wide := 26.0 * size_scale

@@ -55,3 +55,10 @@ Since 2026-12-09 epics from the La Roma, reimagined wave (next: #35 La Mudanza) 
 - **Deliverables:** a 6-turn scripted first match; an always-visible score strip by source; an advisor button with the top move and its reason.
 - **Acceptance:** tests pass; tutorial completes headlessly; live on itch.
 - **Status:** ✅ shipped 2026-12-09 · PR #154 · `pocket-15509446bab0`
+
+## Slice 8 — Maqueta walkers turn, and an Influencer you can spot
+- **Goal:** in Hora Pico the gentrifiers face where they walk, and the Influencer (the most common one, the Airbnb host) is readable from every side. Owner feedback on Maqueta in Pocket, 2026-12-09.
+- **Inputs:** the Maqueta engine (`art/maqueta`), `game/art_catalog.gd`, `game/pocket/hora_pico/field.gd`.
+- **Deliverables:** front and back views for the 12 red walkers; `ArtCatalog.facing()` picks front, back or a mirrored side view from the street ahead; the Influencer gets a high blond ponytail with pink tips, a pink bag and a selfie stick with a small glowing ring light from ★ on (the tripod light and drone stay for ★★ and ★★★).
+- **Acceptance:** `maqueta_pocket_test.gd` covers the facing picks and frame sizes; the full Godot suite passes from fresh settings; Hora Pico captures show walkers turning; live on itch.
+- **Status:** 🟨 building

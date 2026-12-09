@@ -108,10 +108,11 @@ function person(R,cx,cy,z0,team,o,t){
   const hz=tz+0.33;
   const hb=(x,y,z,w,d,h)=>bx(x,y,hz+z,w,d,h,hc);
   const hs=o.hair||'short';
-  if(hs!=='none'&&hs!=='buzz'){hb(-0.175,-0.175,0.1,0.07,0.35,0.22);hb(-0.175,-0.175,0.1,0.35,0.07,0.22);}
+  if(hs!=='none'&&hs!=='buzz'){const bh=hs==='hipony'?0.12:0.22,bz=hs==='hipony'?0.2:0.1;hb(-0.175,-0.175,bz,0.07,0.35,bh);hb(-0.175,-0.175,bz,0.35,0.07,bh);}
   if(hs==='long'){hb(-0.18,-0.18,-0.16,0.08,0.36,0.3);hb(-0.18,-0.18,-0.16,0.36,0.08,0.3);}
   if(hs==='ponytail'){hb(-0.27,-0.05,0.02,0.09,0.1,0.26);}
   if(hs==='bun'){hb(-0.27,-0.07,0.26,0.12,0.14,0.14);}
+  if(hs==='hipony'){hb(-0.26,-0.06,0.22,0.11,0.12,0.16);hb(-0.33,-0.06,0.04,0.09,0.11,0.22);bx(-0.335,-0.065,hz+0.0,0.1,0.12,0.07,o.tips||hc);}
   const head=bx(-0.16,-0.16,hz,0.32,0.32,0.3,skin);
   // face
   if(o.tired){R.both(head,0.47,0.33,0.68,0.39,mix(R.col(skin),'#5a3a6a',0.4));}
@@ -128,7 +129,7 @@ function person(R,cx,cy,z0,team,o,t){
   if(o.mustache){R.both(head,0.66,0.28,1,0.37,hc);}
   else R.both(head,0.82,0.2,1,0.25,o.mouth||'mouth');
   // hair top
-  if(hs==='short'||hs==='long'||hs==='ponytail'||hs==='bun'){hb(-0.175,-0.175,0.27,0.35,0.35,0.07);R.both(head,0.05,0.82,0.55,1,hc);}
+  if(hs==='short'||hs==='long'||hs==='ponytail'||hs==='bun'||hs==='hipony'){hb(-0.175,-0.175,0.27,0.35,0.35,0.07);R.both(head,0.05,0.82,0.55,1,hc);}
   else if(hs==='slick'){hb(-0.175,-0.175,0.27,0.35,0.35,0.1);hb(0.02,-0.05,0.33,0.16,0.18,0.06);R.both(head,0.05,0.84,0.4,1,hc);}
   else if(hs==='curly'){hb(-0.18,-0.18,0.25,0.36,0.36,0.08);[[-0.17,-0.17],[0.02,-0.17],[-0.17,0.02],[0.02,0.02]].forEach((p,i)=>hb(p[0],p[1],0.33,0.15,0.15,0.06+(i%2)*0.03));R.both(head,0.05,0.8,0.7,1,hc);}
   else if(hs==='messy'){hb(-0.175,-0.175,0.27,0.35,0.35,0.07);hb(-0.1,-0.02,0.33,0.07,0.07,0.07);hb(0.04,-0.12,0.33,0.07,0.07,0.05);hb(-0.12,0.08,0.33,0.06,0.06,0.06);R.both(head,0.05,0.8,0.6,1,hc);}
@@ -211,14 +212,18 @@ A.taquero={n:'Taquero',f:'poblanos',prop:'The trompo',joke:"Open when you leave 
    const c=R.box(cx+0.18,cy-0.5,0,0.3,1.0,0.42,'white');R.face(c,'x',0,0.55,1,0.75,'tarp');R.text(c,'x','TACOS',0.5,0.3,5,'tarp');R.box(cx+0.2,cy-0.3,0.42,0.24,0.34,0.03,'dark');steam(R,cx+0.32,cy-0.13,0.5,t,3);
    R.box(cx-0.56,cy-0.62,1.0,1.08,1.18,0.06,'tarp');if(!R.sil)for(let i=0;i<8;i++){const on=((t*3+i)|0)%2;R.dot(cx+0.5,cy-0.55+i*0.15,0.97,1.4,on?'gold':'neon');}}}};
 A.influencer={n:'Influencer',f:'regios',prop:'The ring light',joke:'The ring light has its own room. The room is yours.',
- quirks:['Bleached hair and constant blush','Always holding a phone at arm’s length','Sparkles appear whenever she’s filming'],
- tiers:[['Selfie','Arm up, phone out, angles found'],['Ring light','A tripod ring light that follows her around'],['En vivo','Ring light, a hovering drone and a LIVE badge']],
- draw(R,tr,cx,cy,team,t){const o={hair:'long',hairc:'blond',skin:'skin2',blush:true,phase:1.7,trim:tr===3?'gold':tr===2?'white':null,armR:'up',hat:tr>=2?'bucket':null,hatc:'white'};
+ quirks:['A high blond ponytail with pink tips and constant blush','A selfie stick with its own little ring light','Sparkles appear whenever she’s filming'],
+ tiers:[['Selfie','A selfie stick with a pocket ring light, angles found'],['Ring light','A tripod ring light that follows her around'],['En vivo','Ring light, a hovering drone and a LIVE badge']],
+ draw(R,tr,cx,cy,team,t){const o={hair:'hipony',hairc:'blond',tips:'tarp',skin:'skin2',blush:true,phase:1.7,trim:tr===3?'gold':tr===2?'white':null,armR:'up'};
   R.shadow(cx,cy,0.45);if(tr>=2)ringLight(R,cx-0.34,cy+0.24,1.1,t);
-  const p=person(R,cx,cy,0,team,o,t);R.box(p.HR[0]-0.01,cy-0.06,p.HR[2]+0.02,0.03,0.12,0.18,'dark');
+  const p=person(R,cx,cy,0,team,o,t);
+  R.box(p.HL[0]-0.06,p.HL[1]-0.02,p.HL[2]+0.04,0.12,0.07,0.12,'tarp');
+  // the selfie stick: phone and a pocket ring light up high, readable from any side
+  const top=p.HR[2]+0.24;R.box(p.HR[0]-0.015,cy-0.015,p.HR[2],0.03,0.03,0.24,'metal');R.box(p.HR[0]-0.02,cy-0.07,top,0.04,0.14,0.2,'dark');
+  if(!R.sil){const q=R.P(p.HR[0],cy,top+0.1),c=R.ctx,pulse=0.7+0.3*Math.sin(t*5);c.save();c.shadowColor='rgba(255,240,180,'+pulse+')';c.shadowBlur=8;c.strokeStyle='#fff6c8';c.lineWidth=2.4;c.beginPath();c.ellipse(q[0],q[1],5.5,6.5,0,0,7);c.stroke();c.restore();}
   if(!R.sil)for(let i=0;i<3;i++){const k=(t*1.3+i/3)%1;const s=R.P(cx+0.25,cy-0.1,0.9+k*0.6);R.ctx.save();R.ctx.globalAlpha=1-k;star2d(R.ctx,s[0]+i*5-5,s[1],2.6,'#fff6c8');R.ctx.restore();}
   if(tr===3){const dz=1.65+Math.sin(t*3)*0.06;R.box(cx+0.05,cy-0.4,dz,0.16,0.16,0.05,'dark');if(!R.sil){[[0,0],[0.16,0],[0,0.16],[0.16,0.16]].forEach(d=>{const s=R.P(cx+0.05+d[0],cy-0.4+d[1],dz+0.06);R.ctx.fillStyle='rgba(200,210,230,.6)';R.ctx.beginPath();R.ctx.ellipse(s[0],s[1],4,1.6,0,0,7);R.ctx.fill();});
-   const s=R.P(cx+0.13,cy-0.32,dz);if(((t*2)|0)%2)R.dot(cx+0.13,cy-0.32,dz-0.02,1.4,'#ff3b3b');const L=R.P(cx-0.1,cy+0.1,1.55);R.ctx.fillStyle='#ff3b3b';R.ctx.fillRect(L[0]-11,L[1]-5,22,10);R.ctx.fillStyle='#fff';R.ctx.font='900 7px Arial Black,sans-serif';R.ctx.textAlign='center';R.ctx.textBaseline='middle';R.ctx.fillText('LIVE',L[0],L[1]+0.5);}}}};
+   if(((t*2)|0)%2)R.dot(cx+0.13,cy-0.32,dz-0.02,1.4,'#ff3b3b');const L=R.P(cx-0.1,cy+0.1,1.55);R.ctx.fillStyle='#ff3b3b';R.ctx.fillRect(L[0]-11,L[1]-5,22,10);R.ctx.fillStyle='#fff';R.ctx.font='900 7px Arial Black,sans-serif';R.ctx.textAlign='center';R.ctx.textBaseline='middle';R.ctx.fillText('LIVE',L[0],L[1]+0.5);}}}};
 A.asambleista={n:'Asambleísta de CU',f:'oaxaquenos',prop:'The protest sign',joke:'The assembly began in March. There is still no quorum.',
  quirks:['Curly hair under a bandana','A tote bag covered in pins','Hands out flyers to anyone who stands still'],
  tiers:[['Volantes','A stack of flyers, one already in your hand'],['Pancarta','A handmade sign on a stick'],['Megáfono y manta','A megaphone and a full banner: LA ROMA NO SE VENDE']],

@@ -115,6 +115,15 @@ func tiered(id: String, star: int) -> String:
 		return "%s_t%d" % [base, mini(star, 3)]
 	return id
 
+## Which sprite to draw for a walker heading `direction` (screen space), and whether to mirror it.
+## Maqueta has front and back views for walking down and up; sprites face right, so left mirrors.
+func facing(id: String, direction: Vector2) -> Dictionary:
+	if absf(direction.y) > absf(direction.x) * 1.2:
+		var view := resolve(id + ("_front" if direction.y > 0.0 else "_back"))
+		if view.begins_with("mq_"):
+			return {"id": view, "flip": false}
+	return {"id": id, "flip": direction.x < -0.01}
+
 func is_maqueta(id: String) -> bool:
 	return resolve(id).begins_with("mq_")
 
