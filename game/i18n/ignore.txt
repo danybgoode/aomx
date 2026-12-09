@@ -38,3 +38,4 @@ Canon is invalid:
 Unknown canon %s: %s
 %s %d%% %s · %s
 Tip
+%s ×%s

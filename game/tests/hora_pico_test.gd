@@ -77,6 +77,53 @@ func _initialize() -> void:
 	for entry in Canon.data().events:
 		if Run.matters(entry):
 			check(not entry.modes.hora_pico.is_empty(), "%s does something on the street" % entry.id)
+	# hora-pico-3: levels, waves called early, the barrio director, surprise actors, more bosses.
+	for entry in content.mid_bosses.pool + content.finals:
+		check(art.records.has(entry.sprite + "_red") and not entry.arrive.is_empty(), "boss %s has art and something to say" % entry.id)
+	for map_entry in content.maps:
+		check(not map_entry.has("final") or content.finals.any(func(f: Dictionary) -> bool: return f.id == map_entry.final), "%s: its final boss exists" % map_entry.id)
+	var hard := Bot.play(4242, "roma")
+	var nightmare := Run.new(4242, "roma", 3)
+	check(nightmare.lives == int(content.levels[3].lives) and nightmare.spawns_for(4).reduce(func(sum: int, e: Dictionary) -> int: return sum + int(e.health), 0) > hard.spawns_for(4).reduce(func(sum: int, e: Dictionary) -> int: return sum + int(e.health), 0), "Pesadilla de Renta starts with less patience and tougher gentrifiers")
+	var easy := Run.new(77, "roma", 0)
+	var same := Run.new(77, "roma", 3)
+	for r in [easy, same]:
+		r.cleared = 4
+		r.lives = 10
+		r.varos = 20
+	check(same.score() == easy.score() * 2, "Pesadilla de Renta scores twice what Tranqui does for the same run")
+	var levelled: Dictionary = JSON.parse_string(JSON.stringify(Bot.play(31, "narvarte", 1, 2).recording()))
+	check(int(levelled.level) == 2 and Run.verify(levelled).ok, "a run on Chilango records its level and checks out")
+	var cheated: Dictionary = levelled.duplicate(true)
+	cheated.level = 9
+	check(Run.verify(cheated).reason == "recording_invalid", "a level that doesn't exist is refused")
+	var rush := Run.new(11, "roma")
+	rush.act({"a": "pick", "i": 0})
+	Bot.spend(rush, 1)
+	check(rush.can_call_early() and rush.act({"a": "wave", "early": true}).is_empty(), "the first two waves can come together")
+	check(rush.report.early and (rush.phase == "over" or (rush.wave == 2 and rush.cleared == 2 and rush.streak == 1)), "two waves at once count as two and start a streak")
+	var boss_eve := Run.new(11, "roma")
+	boss_eve.wave = 4
+	boss_eve.phase = "build"
+	check(not boss_eve.can_call_early() and not boss_eve.act({"a": "wave", "early": true}).is_empty(), "nobody calls a boss wave early")
+	var stacked := Run.new(5, "roma")
+	stacked.act({"a": "pick", "i": 0})
+	stacked.varos = 100
+	for slot in 3:
+		stacked.act({"a": "build", "slot": slot, "id": "taquero"})
+	stacked.act({"a": "wave"})
+	if stacked.phase == "card":
+		stacked.forced_event = ""
+		stacked.act({"a": "card", "i": 0 if not Run.card(stacked.offer[0]).effects.any(func(e: Dictionary) -> bool: return e.kind == "event") else 1})
+		check(stacked.twist == "inspeccion" or stacked.twist == "predial" or not stacked.event_id.is_empty(), "the director answers three Taqueros")
+	var crossing := Wave.new(content.maps[0].path, [], [{"id": "valet", "health": 300, "move": 1000, "armor": 0, "reward": 1, "lives": 1}], [{"kind": "actor", "actor": "gas", "does": "stop", "tick": 3, "ticks": 30, "target": "", "percent": 0, "amount": 0}])
+	for i in 10:
+		crossing.step()
+	check(crossing.enemies[0].d == 200 and crossing.tick == 10, "the gas truck stops the street: two steps, then nothing")
+	var dog := Wave.new(content.maps[0].path, [], [{"id": "valet", "health": 300, "move": 1000, "armor": 0, "reward": 1, "lives": 1}], [{"kind": "actor", "actor": "perro", "does": "hurt", "tick": 2, "ticks": 0, "target": "valet", "percent": 34, "amount": 0}])
+	dog.step()
+	dog.step()
+	check(dog.enemies[0].health == 300 - 102, "the street dog chases the Valet")
 	# Balance band: the plain mixing bot holds the gentlest street most of the time and
 	# the others about half the time; a bot that only hires Bicitaxistas never wins.
 	for map_entry in content.maps:

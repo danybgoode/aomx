@@ -29,6 +29,13 @@ var won := false
 var report: Dictionary = {}
 var actions: Array = []
 var cleared := 0
+var level := 1 # 0 Tranqui, 1 Normal, 2 Chilango, 3 Pesadilla de Renta
+var twist := "" # what the barrio director throws at the coming wave
+var used: Array = [] # twists already played this run
+var clean := 0 # waves in a row without a leak
+var streak := 0 # waves called early
+var actor := "" # who shows up on the street during the coming wave
+var actor_tick := 0
 
 static func content() -> Dictionary:
 	if _content.is_empty():
@@ -73,11 +80,16 @@ static func tier_of(map_id: String) -> Dictionary:
 			return entry
 	return content().tiers[0]
 
-func _init(run_seed: int, street: String) -> void:
+## A level of difficulty: its health, budget, patience and score multiplier.
+static func level_of(index: int) -> Dictionary:
+	return content().levels[clampi(index, 0, content().levels.size() - 1)]
+
+func _init(run_seed: int, street: String, run_level: int = 1) -> void:
 	seed = maxi(1, posmod(run_seed, 2147483647))
 	rng = seed
 	map_id = street if not map_of(street).is_empty() else str(content().maps[0].id)
-	lives = int(content().start.lives)
+	level = clampi(run_level, 0, content().levels.size() - 1)
+	lives = int(level_of(level).lives)
 	varos = int(content().start.varos)
 	# Two triques to choose from before the first wave, the same two for the same seed.
 	var pool: Array = content().triques.map(func(entry: Dictionary) -> String: return str(entry.id))
@@ -149,7 +161,10 @@ func _apply(action: Dictionary) -> String:
 		"wave":
 			if phase != "build":
 				return "Not now."
-			_play_wave()
+			var early := bool(action.get("early", false))
+			if early and not can_call_early():
+				return "Not this wave: a boss is coming."
+			_play_wave(early)
 		"card":
 			var i := int(action.get("i", -1))
 			if phase != "card" or i < 0 or i >= offer.size():
@@ -173,19 +188,61 @@ func placed() -> Array:
 
 func effects() -> Array:
 	var out: Array = []
-	if not event_id.is_empty():
+	if not twist.is_empty():
+		out.append_array(twist_of(twist).effects.filter(func(effect: Dictionary) -> bool: return effect.kind != "lives"))
+	elif not event_id.is_empty():
 		out.append_array(Canon.event(event_id).modes.hora_pico)
 	out.append_array(mods)
+	if not actor.is_empty():
+		var who := actor_of(actor)
+		out.append({"kind": "actor", "actor": actor, "does": str(who.kind), "tick": actor_tick, "ticks": int(who.get("ticks", 0)),
+			"target": str(who.get("target", "")), "percent": int(who.get("percent", 0)), "amount": int(who.get("amount", 0))})
 	return out
+
+static func twist_of(id: String) -> Dictionary:
+	for entry in content().twists:
+		if entry.id == id:
+			return entry
+	return {}
+
+static func actor_of(id: String) -> Dictionary:
+	for entry in content().actors:
+		if entry.id == id:
+			return entry
+	return {}
+
+## A boss of this street and wave, or {}: El Casero at 5, a rotating one at 3 and 8,
+## the street's own final boss at 10.
+func boss_for(w: int) -> Dictionary:
+	for boss in content().bosses:
+		if int(boss.wave) == w:
+			var final := str(street().get("final", ""))
+			if w == waves() and not final.is_empty():
+				for entry in content().finals:
+					if entry.id == final:
+						return entry
+			return boss
+	if w in content().mid_bosses.waves.map(func(n: Variant) -> int: return int(n)):
+		var pool: Array = content().mid_bosses.pool
+		return pool[posmod(seed + w, pool.size())]
+	return {}
+
+## Two waves at once for a bonus, never into a boss.
+func can_call_early() -> bool:
+	return phase == "build" and wave < waves() and boss_for(wave).is_empty() and boss_for(wave + 1).is_empty()
 
 ## Who's coming this wave: a budget of gentrifiers that grows every wave, then a boss.
 func spawns() -> Array:
+	return spawns_for(wave)
+
+func spawns_for(w: int) -> Array:
 	var out: Array = []
 	var tier := tier_of(map_id)
-	var budget := int(content().budget.base) + wave * int(content().budget.per_wave) + int(tier.budget)
-	var tougher := (100 + (wave - 1) * int(content().health_per_wave)) * int(tier.health) / 100
-	var pool: Array = content().enemies.filter(func(e: Dictionary) -> bool: return int(e.from_wave) <= wave)
-	var picker := posmod(seed * 131 + wave * 977, 2147483646) + 1
+	var hard := level_of(level)
+	var budget := maxi(2, int(content().budget.base) + w * int(content().budget.per_wave) + int(tier.budget) + int(hard.budget))
+	var tougher := (100 + (w - 1) * int(content().health_per_wave)) * int(tier.health) / 100 * int(hard.health) / 100
+	var pool: Array = content().enemies.filter(func(e: Dictionary) -> bool: return int(e.from_wave) <= w)
+	var picker := posmod(seed * 131 + w * 977, 2147483646) + 1
 	while budget > 0:
 		picker = picker * 48271 % 2147483647
 		var e: Dictionary = pool[picker % pool.size()]
@@ -193,30 +250,38 @@ func spawns() -> Array:
 			e = pool[0]
 		budget -= int(e.cost)
 		out.append({"id": e.id, "sprite": e.sprite, "health": int(e.health) * tougher / 100, "move": int(e.move), "armor": int(e.armor), "reward": int(e.reward), "lives": int(e.lives)})
-	for boss in content().bosses:
-		if int(boss.wave) == wave:
-			out.append({"id": boss.id, "sprite": boss.sprite, "health": int(boss.health), "move": int(boss.move), "armor": int(boss.armor), "reward": int(boss.reward), "lives": int(boss.lives), "boss": true})
+	var boss := boss_for(w)
+	if not boss.is_empty():
+		out.append({"id": boss.id, "sprite": boss.sprite, "health": int(boss.health) * int(hard.health) / 100, "move": int(boss.move), "armor": int(boss.armor), "reward": int(boss.reward), "lives": int(boss.lives), "boss": true})
 	return out
 
-func make_wave() -> RefCounted:
-	return Wave.new(street().path, placed(), spawns(), effects())
+func make_wave(early: bool = false) -> RefCounted:
+	return Wave.new(street().path, placed(), spawns_for(wave) + (spawns_for(wave + 1) if early else []), effects())
 
-func _play_wave() -> void:
+func _play_wave(early: bool = false) -> void:
 	var start_varos := varos
 	for effect in effects():
 		if effect.kind == "varos":
 			varos += int(effect.amount)
 		elif effect.kind == "rent":
 			varos = maxi(0, varos - int(effect.amount))
-	var fight := make_wave()
+		elif effect.kind == "tax":
+			varos -= varos * int(effect.percent) / 100
+	var fight := make_wave(early)
 	fight.run()
 	lives -= fight.leaked
 	varos += fight.earned
 	var held: bool = lives > 0
+	clean = clean + 1 if fight.leaked == 0 else 0
+	var first := wave
 	if held:
-		cleared += 1
-		varos += int(content().wave_bonus)
-	report = {"wave": wave, "evicted": fight.evicted, "leaked": fight.leaked, "earned": varos - start_varos, "ticks": fight.tick}
+		cleared += 2 if early else 1
+		varos += int(content().wave_bonus) * (2 if early else 1)
+		if early:
+			varos += int(content().early.varos)
+			streak += 1
+			wave += 1
+	report = {"wave": first, "to": wave, "early": early, "evicted": fight.evicted, "leaked": fight.leaked, "earned": varos - start_varos, "ticks": fight.tick}
 	if not held or wave >= waves():
 		lives = maxi(0, lives)
 		won = held
@@ -246,12 +311,29 @@ func _take(chosen: Dictionary) -> void:
 				mods.append(effect)
 
 func _roll_event() -> void:
+	twist = ""
+	actor = ""
+	# Surprise actors walk through from the second wave, four times in ten.
+	if wave >= 2 and _roll(100) < 40:
+		actor = str(content().actors[_roll(content().actors.size())].id)
+		actor_tick = 60 + _roll(120)
 	if not forced_event.is_empty():
 		event_id = forced_event
 		forced_event = ""
 		return
 	event_id = ""
 	if wave == 1:
+		return
+	# The barrio director answers how you're playing, each twist once a run.
+	var director := _director()
+	if not director.is_empty():
+		twist = director
+		used.append(director)
+		if director == "renta":
+			clean = 0
+		for effect in twist_of(director).effects:
+			if effect.kind == "lives":
+				lives += int(effect.amount)
 		return
 	var total := 0
 	var events: Array = Canon.data().events.filter(func(entry: Dictionary) -> bool: return matters(entry))
@@ -264,6 +346,22 @@ func _roll_event() -> void:
 			event_id = str(entry.id)
 			return
 
+func _director() -> String:
+	var count := func(id: String) -> int: return towers.values().filter(func(t: Dictionary) -> bool: return t.id == id).size()
+	for entry in content().twists:
+		if entry.id in used:
+			continue
+		var fits := false
+		match str(entry.when):
+			"stacked_taqueros": fits = count.call("taquero") >= 3
+			"stacked_marches": fits = count.call("asambleista") >= 2
+			"clean_streak": fits = clean >= 3
+			"struggling": fits = lives * 3 <= int(level_of(level).lives)
+			"hoarding": fits = varos >= 40
+		if fits:
+			return str(entry.id)
+	return ""
+
 ## Only city events that change something on this street come up here.
 static func matters(entry: Dictionary) -> bool:
 	return entry.modes.get("hora_pico", []).any(func(effect: Dictionary) -> bool:
@@ -273,15 +371,21 @@ func _roll(sides: int) -> int:
 	rng = rng * 48271 % 2147483647
 	return rng % maxi(1, sides)
 
+## Score: waves held, patience and Varos left, a bonus for winning; times the level's
+## multiplier and the bonus for every wave called early.
 func score() -> int:
-	return cleared * 100 + lives * 20 + varos + (300 if won else 0)
+	var base := cleared * 100 + lives * 20 + varos + (300 if won else 0)
+	return base * int(level_of(level).score) / 100 * (100 + punctual()) / 100
+
+func punctual() -> int:
+	return mini(int(content().early.max_percent), streak * int(content().early.streak_percent))
 
 func recording() -> Dictionary:
-	return {"mode": "hora_pico", "rules": rules(), "canon": Canon.data().canon_id, "seed": seed, "map": map_id,
+	return {"mode": "hora_pico", "rules": rules(), "canon": Canon.data().canon_id, "seed": seed, "map": map_id, "level": level,
 		"actions": actions.duplicate(true), "result": {"won": won, "wave": wave, "score": score(), "hash": state_hash()}}
 
 func state_hash() -> String:
-	return JSON.stringify([seed, rng, map_id, wave, lives, varos, placed(), mods, event_id, offer, phase, won, cleared, trique]).sha256_text()
+	return JSON.stringify([seed, rng, map_id, wave, lives, varos, placed(), mods, event_id, offer, phase, won, cleared, trique, level, twist, used, clean, streak, actor, actor_tick]).sha256_text()
 
 ## Rebuilds a recorded run and says whether its claimed result is true.
 static func verify(record: Variant) -> Dictionary:
@@ -289,7 +393,10 @@ static func verify(record: Variant) -> Dictionary:
 		return {"ok": false, "reason": "version_mismatch"}
 	if not (record.get("seed") is int or record.get("seed") is float) or not record.get("map") is String or map_of(record.map).is_empty() or not record.get("actions") is Array or record.actions.size() > MAX_ACTIONS or not record.get("result") is Dictionary:
 		return {"ok": false, "reason": "recording_invalid"}
-	var run = new(int(record.seed), record.map)
+	var chosen: Variant = record.get("level", 1)
+	if not (chosen is int or chosen is float) or int(chosen) < 0 or int(chosen) >= content().levels.size():
+		return {"ok": false, "reason": "recording_invalid"}
+	var run = new(int(record.seed), record.map, int(chosen))
 	for i in record.actions.size():
 		if not record.actions[i] is Dictionary or not run.act(record.actions[i]).is_empty():
 			return {"ok": false, "reason": "illegal_action", "index": i}

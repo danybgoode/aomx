@@ -130,7 +130,9 @@ export class PocketService {
       const issued = day && await this.daily(body.mode, day);
       // Everyone's market is whole on the daily, whatever their apartment has unlocked.
       if (!issued || issued.seed !== recording.seed || canonical(issued.ghosts) !== canonical(recording.ghosts ?? {}) ||
-        recording.locked !== undefined || (issued.map !== undefined && recording.map !== issued.map)) {
+        recording.locked !== undefined || (issued.map !== undefined && recording.map !== issued.map) ||
+        // Hora Pico's daily is always played at Normal, so the board compares like with like.
+        (body.mode === 'hora_pico' && recording.level !== undefined && recording.level !== 1)) {
         return { ok: false, reason: 'daily_mismatch', statusCode: 409 };
       }
     }

@@ -34,6 +34,8 @@ var bounty := 0
 var move_percent := 100
 var health_percent := 100
 var extra_armor := 0
+var actors: Array[Dictionary] = [] # surprise actors: {"actor", "does", "tick", ...}
+var stopped_until := 0 # the street is blocked until this tick
 
 ## path: [[col,row]...]; towers: [{"slot", "col", "row", "id", "star"}];
 ## spawns: [{"id", "health", "move", "armor", "reward", "lives", "boss"?, "sprite"}];
@@ -62,6 +64,8 @@ func _init(path: Array, placed: Array, spawns: Array, effects: Array) -> void:
 				buff_percent += int(effect.percent)
 			"bounty":
 				bounty += int(effect.amount)
+			"actor":
+				actors.append(effect)
 	for spot in placed:
 		towers.append(_post(spot, effects))
 	towers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.slot < b.slot)
@@ -134,6 +138,7 @@ func step() -> void:
 	if done:
 		return
 	tick += 1
+	_surprise()
 	_arrive()
 	_walk()
 	_defend()
@@ -156,7 +161,30 @@ func _arrive() -> void:
 			"d": 0, "health": health, "max": health, "move": int(e.move) * move_percent / 100, "armor": int(e.armor) + extra_armor,
 			"reward": int(e.reward), "lives": int(e.lives), "slow": 0, "alive": true})
 
+## Someone who isn't in either crew walks onto the street.
+func _surprise() -> void:
+	for who in actors:
+		if int(who.tick) != tick:
+			continue
+		events.append({"kind": "actor", "actor": str(who.actor)})
+		match str(who.does):
+			"stop":
+				stopped_until = tick + int(who.ticks)
+			"hurt":
+				for e in enemies:
+					if e.alive and e.id == str(who.target):
+						_hurt(e, int(e.max) * int(who.percent) / 100 + int(e.armor))
+			"push":
+				var first: Dictionary = {}
+				for e in enemies:
+					if e.alive and (first.is_empty() or int(e.d) > int(first.d)):
+						first = e
+				if not first.is_empty():
+					first.d = maxi(0, int(first.d) - int(who.amount))
+
 func _walk() -> void:
+	if tick < stopped_until:
+		return
 	for e in enemies:
 		if not e.alive:
 			continue

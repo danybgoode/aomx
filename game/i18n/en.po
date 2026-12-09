@@ -2256,6 +2256,78 @@ msgstr "San Rafael"
 msgid "Santa María la Ribera"
 msgstr "Santa María la Ribera"
 
+#: content/hora_pico.v1.json (arrive)
+msgid "Forty floors of amenities."
+msgstr "Forty floors of amenities."
+
+#: content/hora_pico.v1.json (arrive)
+msgid "I'm a Superhost, actually."
+msgstr "I'm a Superhost, actually."
+
+#: content/hora_pico.v1.json (arrive)
+msgid "Is this place pet friendly?"
+msgstr "Is this place pet friendly?"
+
+#: content/hora_pico.v1.json (arrive)
+msgid "Keys. All of them."
+msgstr "Keys. All of them."
+
+#: content/hora_pico.v1.json (arrive)
+msgid "Let's disrupt this block!"
+msgstr "Let's disrupt this block!"
+
+#: content/hora_pico.v1.json (arrive)
+msgid "Our returns need your rent."
+msgstr "Our returns need your rent."
+
+#: content/hora_pico.v1.json (arrive)
+msgid "Phase one: your street."
+msgstr "Phase one: your street."
+
+#: content/hora_pico.v1.json (arrive)
+msgid "Q4 starts with your building."
+msgstr "Q4 starts with your building."
+
+#: content/hora_pico.v1.json (arrive)
+msgid "Renders are legally binding, right?"
+msgstr "Renders are legally binding, right?"
+
+#: content/hora_pico.v1.json (arrive)
+msgid "Synergy, people!"
+msgstr "Synergy, people!"
+
+#: content/hora_pico.v1.json (arrive)
+msgid "Table for twelve, please."
+msgstr "Table for twelve, please."
+
+#: content/hora_pico.v1.json (arrive)
+msgid "The permit arrived before we did."
+msgstr "The permit arrived before we did."
+
+#: content/hora_pico.v1.json (arrive)
+msgid "The view is excellent. From up here."
+msgstr "The view is excellent. From up here."
+
+#: content/hora_pico.v1.json (arrive)
+msgid "This whole street is my parking lot."
+msgstr "This whole street is my parking lot."
+
+#: content/hora_pico.v1.json (arrive)
+msgid "We were never here."
+msgstr "We were never here."
+
+#: content/hora_pico.v1.json (arrive)
+msgid "Welcome! Shoes off, please."
+msgstr "Welcome! Shoes off, please."
+
+#: content/hora_pico.v1.json (joke)
+msgid "«¡El gaaas!»"
+msgstr "«¡El gaaas!»"
+
+#: content/hora_pico.v1.json (joke)
+msgid "«Ricos tamales oaxaqueños…»"
+msgstr "«Ricos tamales oaxaqueños…»"
+
 #: content/hora_pico.v1.json (joke)
 msgid "Asked the march to move. It did not move."
 msgstr "Asked the march to move. It did not move."
@@ -2265,12 +2337,72 @@ msgid "Brought a render of your building with a gym on top."
 msgstr "Brought a render of your building with a gym on top."
 
 #: content/hora_pico.v1.json (joke)
+msgid "Calls the eviction a pivot."
+msgstr "Calls the eviction a pivot."
+
+#: content/hora_pico.v1.json (joke)
+msgid "Green, red and one of rajas for you."
+msgstr "Green, red and one of rajas for you."
+
+#: content/hora_pico.v1.json (joke)
+msgid "He does not like valets."
+msgstr "He does not like valets."
+
+#: content/hora_pico.v1.json (joke)
+msgid "He knows exactly how much you saved."
+msgstr "He knows exactly how much you saved."
+
+#: content/hora_pico.v1.json (joke)
 msgid "He parked your car somewhere in Tlalpan."
 msgstr "He parked your car somewhere in Tlalpan."
 
 #: content/hora_pico.v1.json (joke)
+msgid "It barely moves. It doesn't have to."
+msgstr "It barely moves. It doesn't have to."
+
+#: content/hora_pico.v1.json (joke)
+msgid "It stops wherever it wants."
+msgstr "It stops wherever it wants."
+
+#: content/hora_pico.v1.json (joke)
+msgid "Mostly scaffolding. Tepito pushes back."
+msgstr "Mostly scaffolding. Tepito pushes back."
+
+#: content/hora_pico.v1.json (joke)
+msgid "No office, no phone, a permit for everything."
+msgstr "No office, no phone, a permit for everything."
+
+#: content/hora_pico.v1.json (joke)
+msgid "Owns every cone in the colonia."
+msgstr "Owns every cone in the colonia."
+
+#: content/hora_pico.v1.json (joke)
 msgid "Self check-in, self check-out, self everything."
 msgstr "Self check-in, self check-out, self everything."
+
+#: content/hora_pico.v1.json (joke)
+msgid "The building did nothing. The rent did plenty."
+msgstr "The building did nothing. The rent did plenty."
+
+#: content/hora_pico.v1.json (joke)
+msgid "The line is forty minutes. She's worth it, apparently."
+msgstr "The line is forty minutes. She's worth it, apparently."
+
+#: content/hora_pico.v1.json (joke)
+msgid "They do have a permit, right?"
+msgstr "They do have a permit, right?"
+
+#: content/hora_pico.v1.json (joke)
+msgid "Three lives, one per quarterly report."
+msgstr "Three lives, one per quarterly report."
+
+#: content/hora_pico.v1.json (joke)
+msgid "Twelve listings, zero neighbors."
+msgstr "Twelve listings, zero neighbors."
+
+#: content/hora_pico.v1.json (joke)
+msgid "Two minutes away. For forty minutes."
+msgstr "Two minutes away. For forty minutes."
 
 #: content/hora_pico.v1.json (leak)
 msgid "Bought the building, bro."
@@ -2329,6 +2461,14 @@ msgid "A Metro card"
 msgstr "A Metro card"
 
 #: content/hora_pico.v1.json (name)
+msgid "A microbús"
+msgstr "A microbús"
+
+#: content/hora_pico.v1.json (name)
+msgid "A street dog"
+msgstr "A street dog"
+
+#: content/hora_pico.v1.json (name)
 msgid "Aguas locas for everyone"
 msgstr "Aguas locas for everyone"
 
@@ -2345,6 +2485,10 @@ msgid "Call a march"
 msgstr "Call a march"
 
 #: content/hora_pico.v1.json (name)
+msgid "Chilango"
+msgstr "Chilango"
+
+#: content/hora_pico.v1.json (name)
 msgid "Cold brew"
 msgstr "Cold brew"
 
@@ -2357,28 +2501,76 @@ msgid "Doctores · Dr. Lavista"
 msgstr "Doctores · Dr. Lavista"
 
 #: content/hora_pico.v1.json (name)
+msgid "El Coach de Coworking"
+msgstr "El Coach de Coworking"
+
+#: content/hora_pico.v1.json (name)
+msgid "El Fondo de Inversión"
+msgstr "El Fondo de Inversión"
+
+#: content/hora_pico.v1.json (name)
+msgid "El Plan Maestro"
+msgstr "El Plan Maestro"
+
+#: content/hora_pico.v1.json (name)
 msgid "Grandma's Tupperware"
 msgstr "Grandma's Tupperware"
+
+#: content/hora_pico.v1.json (name)
+msgid "Health inspection"
+msgstr "Health inspection"
 
 #: content/hora_pico.v1.json (name)
 msgid "Home office"
 msgstr "Home office"
 
 #: content/hora_pico.v1.json (name)
+msgid "La del Brunch"
+msgstr "La del Brunch"
+
+#: content/hora_pico.v1.json (name)
+msgid "La Inmobiliaria Fantasma"
+msgstr "La Inmobiliaria Fantasma"
+
+#: content/hora_pico.v1.json (name)
+msgid "La Superhost"
+msgstr "La Superhost"
+
+#: content/hora_pico.v1.json (name)
+msgid "La Torre"
+msgstr "La Torre"
+
+#: content/hora_pico.v1.json (name)
 msgid "Megaphone"
 msgstr "Megaphone"
+
+#: content/hora_pico.v1.json (name)
+msgid "Moto delivery rush"
+msgstr "Moto delivery rush"
 
 #: content/hora_pico.v1.json (name)
 msgid "Narvarte · Petén"
 msgstr "Narvarte · Petén"
 
 #: content/hora_pico.v1.json (name)
+msgid "Normal"
+msgstr "Normal"
+
+#: content/hora_pico.v1.json (name)
 msgid "Organized neighbors"
 msgstr "Organized neighbors"
 
 #: content/hora_pico.v1.json (name)
+msgid "Pesadilla de Renta"
+msgstr "Pesadilla de Renta"
+
+#: content/hora_pico.v1.json (name)
 msgid "Polanco · Masarych"
 msgstr "Polanco · Masarych"
+
+#: content/hora_pico.v1.json (name)
+msgid "Rent went up"
+msgstr "Rent went up"
 
 #: content/hora_pico.v1.json (name)
 msgid "Roma Norte · Álvaro Hipstersson"
@@ -2405,8 +2597,24 @@ msgid "Tepito · Tenochtitianguis"
 msgstr "Tepito · Tenochtitianguis"
 
 #: content/hora_pico.v1.json (name)
+msgid "The gas truck"
+msgstr "The gas truck"
+
+#: content/hora_pico.v1.json (name)
 msgid "The good water jug"
 msgstr "The good water jug"
+
+#: content/hora_pico.v1.json (name)
+msgid "The neighbor brought tamales"
+msgstr "The neighbor brought tamales"
+
+#: content/hora_pico.v1.json (name)
+msgid "The property tax collector"
+msgstr "The property tax collector"
+
+#: content/hora_pico.v1.json (name)
+msgid "The tamalero"
+msgstr "The tamalero"
 
 #: content/hora_pico.v1.json (name)
 msgid "The tanda paid out"
@@ -2431,6 +2639,14 @@ msgstr "Tier III"
 #: content/hora_pico.v1.json (name)
 msgid "Tips"
 msgstr "Tips"
+
+#: content/hora_pico.v1.json (name)
+msgid "Tranqui"
+msgstr "Tranqui"
+
+#: content/hora_pico.v1.json (name)
+msgid "Valet King"
+msgstr "Valet King"
 
 #: content/hora_pico.v1.json (name)
 msgid "Valet parking"
@@ -2465,6 +2681,10 @@ msgid "Cheap and quick. Double damage on anyone in a hurry."
 msgstr "Cheap and quick. Double damage on anyone in a hurry."
 
 #: content/hora_pico.v1.json (plain)
+msgid "Everyone stops to buy tamales for 2 seconds, gentrifiers too."
+msgstr "Everyone stops to buy tamales for 2 seconds, gentrifiers too."
+
+#: content/hora_pico.v1.json (plain)
 msgid "Gentrifiers get lost in transfers: 10% slower."
 msgstr "Gentrifiers get lost in transfers: 10% slower."
 
@@ -2475,6 +2695,18 @@ msgstr "Godínes reach one block farther."
 #: content/hora_pico.v1.json (plain)
 msgid "Hits the first in line and splashes everyone around them."
 msgstr "Hits the first in line and splashes everyone around them."
+
+#: content/hora_pico.v1.json (plain)
+msgid "It chases the Valets: they lose a third of their health."
+msgstr "It chases the Valets: they lose a third of their health."
+
+#: content/hora_pico.v1.json (plain)
+msgid "It cuts in: the gentrifier closest to your flat goes back two blocks."
+msgstr "It cuts in: the gentrifier closest to your flat goes back two blocks."
+
+#: content/hora_pico.v1.json (plain)
+msgid "It parks in the middle of the street: everyone stops for 3 seconds."
+msgstr "It parks in the middle of the street: everyone stops for 3 seconds."
 
 #: content/hora_pico.v1.json (plain)
 msgid "Marches slow people down even more."
@@ -2505,6 +2737,14 @@ msgid "Reaches three blocks away from the office window."
 msgstr "Reaches three blocks away from the office window."
 
 #: content/hora_pico.v1.json (plain)
+msgid "Rent-nightmare mode. Score ×2."
+msgstr "Rent-nightmare mode. Score ×2."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Softer gentrifiers and more patience. Score ×1."
+msgstr "Softer gentrifiers and more patience. Score ×1."
+
+#: content/hora_pico.v1.json (plain)
 msgid "Start with 10 more Varos."
 msgstr "Start with 10 more Varos."
 
@@ -2520,21 +2760,77 @@ msgstr "Taqueros hit 30% harder."
 msgid "The Barista's boost grows by 20 points."
 msgstr "The Barista's boost grows by 20 points."
 
+#: content/hora_pico.v1.json (plain)
+msgid "The street as it is. Score ×1.25. Today's rush hour is always Normal."
+msgstr "The street as it is. Score ×1.25. Today's rush hour is always Normal."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Three waves without a leak: gentrifiers have 20% more health, and each one sent home pays 2 more Varos."
+msgstr "Three waves without a leak: gentrifiers have 20% more health, and each one sent home pays 2 more Varos."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Tougher and more of them, less patience. Score ×1.5."
+msgstr "Tougher and more of them, less patience. Score ×1.5."
+
+#: content/hora_pico.v1.json (plain)
+msgid "You put three or more Taqueros out: they deal half damage this wave."
+msgstr "You put three or more Taqueros out: they deal half damage this wave."
+
+#: content/hora_pico.v1.json (plain)
+msgid "You're sitting on 40 Varos or more: you pay a fifth of them before the wave."
+msgstr "You're sitting on 40 Varos or more: you pay a fifth of them before the wave."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Your marches got noticed: gentrifiers walk 30% faster this wave."
+msgstr "Your marches got noticed: gentrifiers walk 30% faster this wave."
+
+#: content/hora_pico.v1.json (plain)
+msgid "Your patience is low: +3 patience, once a run."
+msgstr "Your patience is low: +3 patience, once a run."
+
 #: content/hora_pico.v1.json (walk)
 msgid "Bro, this street has no valet."
 msgstr "Bro, this street has no valet."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Checkout is at 10, sharp."
+msgstr "Checkout is at 10, sharp."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Community input was a survey."
+msgstr "Community input was a survey."
 
 #: content/hora_pico.v1.json (walk)
 msgid "Cones are my business."
 msgstr "Cones are my business."
 
 #: content/hora_pico.v1.json (walk)
+msgid "Cones, coming through!"
+msgstr "Cones, coming through!"
+
+#: content/hora_pico.v1.json (walk)
 msgid "Does anyone know the wifi?"
 msgstr "Does anyone know the wifi?"
 
 #: content/hora_pico.v1.json (walk)
+msgid "Five stars or nothing."
+msgstr "Five stars or nothing."
+
+#: content/hora_pico.v1.json (walk)
 msgid "Five-star street."
 msgstr "Five-star street."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Grind now, brunch later."
+msgstr "Grind now, brunch later."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Helipad pending."
+msgstr "Helipad pending."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Hustle!"
+msgstr "Hustle!"
 
 #: content/hora_pico.v1.json (walk)
 msgid "I see a co-working."
@@ -2549,6 +2845,10 @@ msgid "Imagine a gym on that roof."
 msgstr "Imagine a gym on that roof."
 
 #: content/hora_pico.v1.json (walk)
+msgid "Is the avocado toast organic?"
+msgstr "Is the avocado toast organic?"
+
+#: content/hora_pico.v1.json (walk)
 msgid "Is there a VIP line?"
 msgstr "Is there a VIP line?"
 
@@ -2559,6 +2859,14 @@ msgstr "Is this the cute part?"
 #: content/hora_pico.v1.json (walk)
 msgid "Keys, please."
 msgstr "Keys, please."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Maximizing value. Yours, not so much."
+msgstr "Maximizing value. Yours, not so much."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Mixed use! Mostly use."
+msgstr "Mixed use! Mostly use."
 
 #: content/hora_pico.v1.json (walk)
 msgid "Move, I'm late for brunch."
@@ -2573,16 +2881,32 @@ msgid "No parking? No problem."
 msgstr "No parking? No problem."
 
 #: content/hora_pico.v1.json (walk)
+msgid "Our office is wherever you are."
+msgstr "Our office is wherever you are."
+
+#: content/hora_pico.v1.json (walk)
 msgid "Rents are only going up."
 msgstr "Rents are only going up."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Rooftop for owners only."
+msgstr "Rooftop for owners only."
 
 #: content/hora_pico.v1.json (walk)
 msgid "Self check-in, self everything."
 msgstr "Self check-in, self everything."
 
 #: content/hora_pico.v1.json (walk)
+msgid "Shareholders are watching."
+msgstr "Shareholders are watching."
+
+#: content/hora_pico.v1.json (walk)
 msgid "Sign here, here and here."
 msgstr "Sign here, here and here."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Sign here. Don't read it."
+msgstr "Sign here. Don't read it."
 
 #: content/hora_pico.v1.json (walk)
 msgid "Smells like tacos. Gross. I'm hungry."
@@ -2595,6 +2919,14 @@ msgstr "This block has potential."
 #: content/hora_pico.v1.json (walk)
 msgid "Tip goes in the hand."
 msgstr "Tip goes in the hand."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Tip's mandatory."
+msgstr "Tip's mandatory."
+
+#: content/hora_pico.v1.json (walk)
+msgid "We'll wait. We always wait."
+msgstr "We'll wait. We always wait."
 
 #: content/hora_pico.v1.json (walk)
 msgid "Where's the lockbox?"
@@ -3255,6 +3587,11 @@ msgstr "%d sent home · %d got through · +$%d"
 msgid "%s %s"
 msgstr "%s %s"
 
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "%s is open"
+msgstr "%s is open"
+
 #: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
 #, c-format
 msgid "%s: %s"
@@ -3325,6 +3662,11 @@ msgstr "Board"
 #: pocket/hora_pico/hora_pico.gd
 msgid "Bosses come at waves 5 and 10. Keep some patience for them."
 msgstr "Bosses come at waves 5 and 10. Keep some patience for them."
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Bring two waves!\n+$%d · score +%d%%"
+msgstr "Bring two waves!\n+$%d · score +%d%%"
 
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
@@ -3454,6 +3796,11 @@ msgstr "Nothing special. Just the usual gentrifiers."
 #: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "OK"
 msgstr "OK"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "on time +%d%%"
+msgstr "on time +%d%%"
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "One card per wave"
@@ -3594,6 +3941,11 @@ msgid "Wave %d of %d"
 msgstr "Wave %d of %d"
 
 #: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Waves %d and %d held"
+msgstr "Waves %d and %d held"
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "What did you bring?"
 msgstr "What did you bring?"
 
@@ -3608,6 +3960,11 @@ msgstr "Who holds this corner?"
 #: pocket/hora_pico/hora_pico.gd
 msgid "WHOLE RUN · ALL 10 WAVES"
 msgstr "WHOLE RUN · ALL 10 WAVES"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Win the level before it to open %s"
+msgstr "Win the level before it to open %s"
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "You can afford an upgrade. Tap one of your neighbors: ★★ hits much harder."
@@ -3640,6 +3997,10 @@ msgstr "Not enough Varos."
 #: pocket/hora_pico/run.gd pocket/turnos/game.gd
 msgid "Not now."
 msgstr "Not now."
+
+#: pocket/hora_pico/run.gd
+msgid "Not this wave: a boss is coming."
+msgstr "Not this wave: a boss is coming."
 
 #: pocket/hora_pico/run.gd pocket/turnos/game.gd
 msgid "Pick one of the cards."

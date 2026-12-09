@@ -178,6 +178,8 @@ test('Hora Pico: the daily puts everyone on one street, ranks only that street a
   const other = ['roma', 'doctores', 'narvarte'].find(id => id !== a.map);
   const elsewhere = await pocket.submit({ mode: 'hora_pico', install_id: install(1), colonia: 'doctores', daily: true, day: a.day, recording: run(other) });
   assert.equal(elsewhere.reason, 'daily_mismatch', 'a daily run on another street does not rank');
+  const harder = await pocket.submit({ mode: 'hora_pico', install_id: install(1), colonia: 'doctores', daily: true, day: a.day, recording: { ...run(a.map), level: 3 } });
+  assert.equal(harder.reason, 'daily_mismatch', 'the daily is played at Normal');
   const ranked = await pocket.submit({ mode: 'hora_pico', install_id: install(1), colonia: 'doctores', daily: true, day: a.day, recording: run(a.map) });
   assert.deepEqual([ranked.status, ranked.ranked, ranked.board.mine?.rank, ranked.run_id], ['verified', true, 1, undefined]);
   const pleito = await pocket.board({ mode: 'pleito', install_id: install(1) });

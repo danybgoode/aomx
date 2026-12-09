@@ -35,6 +35,7 @@ var event_rule: Label
 var field: Field
 var hint: Label
 var go_button: Button
+var early_button: Button
 var neighbors: Neighbors
 ## Set when the run is today's rush hour from the pocket service: {"daily", "day"}.
 var online: Dictionary = {}
@@ -51,7 +52,8 @@ static func random_seed() -> int:
 	return int(Crypto.new().generate_random_bytes(4).decode_u32(0) % 2147483645) + 1
 
 func start(seed: int, map_id: String, meta: Dictionary = {}) -> void:
-	run = Run.new(seed, map_id)
+	# Today's rush hour is always Normal, so everyone on the board played the same street.
+	run = Run.new(seed, map_id, 1 if meta.get("daily", false) else chosen_level())
 	online = meta
 	field.set_run(run)
 	field.finish()
@@ -217,6 +219,45 @@ func begin_daily() -> void:
 func show_board() -> void:
 	Neighborhood.show_board(self, hub, neighbors, MODE, "Today's rush hour · %d players. Only checked runs count.", "Nobody has played today's rush hour yet. You could be first.")
 
+## Difficulty: Tranqui and Normal are open; win Normal to open Chilango, win Chilango
+## to open Pesadilla de Renta. The choice is remembered.
+func levels_won() -> Array:
+	var value: Variant = hub.profile.data.extra.get("hora_pico_levels_won", [])
+	return value if value is Array else []
+
+func level_open(index: int) -> bool:
+	return index <= 1 or (index - 1) in levels_won().map(func(v: Variant) -> int: return int(v))
+
+func chosen_level() -> int:
+	var value := int(hub.profile.data.extra.get("hora_pico_level", 1))
+	return value if level_open(value) else 1
+
+func _level_row() -> Control:
+	var column := Kit.column(4)
+	var line := Kit.row(4)
+	column.add_child(line)
+	var about := Kit.paragraph(Run.level_of(chosen_level()).plain, 12, Kit.MUTED)
+	for i in Run.content().levels.size():
+		var entry: Dictionary = Run.level_of(i)
+		var chip := Kit.button(entry.name, "gold" if i == chosen_level() else "plain", 13)
+		chip.name = "Level_" + str(entry.id)
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip.custom_minimum_size.y = 44
+		chip.disabled = not level_open(i)
+		chip.tooltip_text = entry.plain if level_open(i) else tr("Win the level before it to open %s") % tr(entry.name)
+		chip.pressed.connect(func() -> void:
+			hub.profile.data.extra.hora_pico_level = i
+			hub.profile.save()
+			for other in line.get_children():
+				var mine: bool = other == chip
+				other.add_theme_stylebox_override("normal", Kit.box(Kit.GOLD if mine else Kit.RAISED, Color(1, 1, 1, 0.12)))
+				for state in ["font_color", "font_hover_color", "font_pressed_color"]:
+					other.add_theme_color_override(state, Kit.NIGHT if mine else Kit.CREAM)
+			about.text = tr(entry.plain))
+		line.add_child(chip)
+	column.add_child(about)
+	return column
+
 ## Streets you have held, which open the next tier.
 func held() -> Array:
 	var value: Variant = hub.profile.data.extra.get("hora_pico_held", [])
@@ -288,11 +329,21 @@ func _build() -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size.y = 22
 	page.add_child(hint)
+	var buttons := Kit.row(8)
+	page.add_child(buttons)
 	go_button = Kit.button("", "go", 22)
 	go_button.name = "Go"
 	go_button.custom_minimum_size.y = 56
+	go_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	go_button.size_flags_stretch_ratio = 1.6
 	go_button.pressed.connect(_go)
-	page.add_child(go_button)
+	buttons.add_child(go_button)
+	early_button = Kit.button("", "gold", 15)
+	early_button.name = "Early"
+	early_button.custom_minimum_size.y = 56
+	early_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	early_button.pressed.connect(func() -> void: _go(true))
+	buttons.add_child(early_button)
 
 func _counter(parent: Control, mark: String, color: Color) -> Label:
 	var badge := Kit.panel(Kit.PANEL, Kit.LINE, 12, 6)
@@ -318,7 +369,12 @@ func refresh() -> void:
 	if wave == null:
 		varos_label.text = str(run.varos)
 		patience.move_to(run.lives)
-	if run.event_id.is_empty():
+	if not run.twist.is_empty():
+		var twist := Run.twist_of(run.twist)
+		event_icon.texture = hub.art.texture(twist.icon)
+		event_name.text = tr(twist.name)
+		event_rule.text = tr(twist.plain)
+	elif run.event_id.is_empty():
 		event_icon.texture = hub.art.texture("event_hora_pico")
 		event_name.text = tr("A normal afternoon")
 		event_rule.text = tr("Nothing special. Just the usual gentrifiers.")
@@ -333,6 +389,8 @@ func refresh() -> void:
 		go_button.text = tr("Here they come: wave %d") % run.wave
 		_build_tips()
 	go_button.disabled = wave == null and run.phase != "build"
+	early_button.visible = wave == null and run.phase == "build" and run.can_call_early()
+	early_button.text = tr("Bring two waves!\n+$%d · score +%d%%") % [int(Run.content().early.varos), int(Run.content().early.streak_percent)]
 	field.queue_redraw()
 
 ## First-time tips between waves: a boss coming, an upgrade you can afford.
@@ -433,7 +491,7 @@ func _do(action: Dictionary, cue: String) -> void:
 		say(tr(problem))
 	refresh()
 
-func _go() -> void:
+func _go(early: bool = false) -> void:
 	if wave != null:
 		hub.profile.set_setting("speed", 2 if int(hub.profile.data.settings.speed) == 1 else 1)
 		refresh()
@@ -444,7 +502,7 @@ func _go() -> void:
 		return
 	# The result is settled by the rules; the screen replays the same wave, and the
 	# patience bar and Varos follow the replay hit by hit instead of jumping to the end.
-	var replay := run.make_wave()
+	var replay := run.make_wave(early)
 	wave_start_lives = run.lives
 	wave_start_varos = run.varos
 	for effect in run.effects():
@@ -452,7 +510,7 @@ func _go() -> void:
 			wave_start_varos += int(effect.amount)
 		elif effect.kind == "rent":
 			wave_start_varos = maxi(0, wave_start_varos - int(effect.amount))
-	var problem := run.act({"a": "wave"})
+	var problem := run.act({"a": "wave", "early": true} if early else {"a": "wave"})
 	if not problem.is_empty():
 		say(tr(problem))
 		return
@@ -502,7 +560,7 @@ func _after_wave() -> void:
 func _show_cards() -> void:
 	var body := Kit.sheet(self, false, true)
 	var report: Dictionary = run.report
-	body.add_child(Kit.label(tr("Wave %d held") % int(report.wave), 27, Kit.GREEN, true))
+	body.add_child(Kit.label(tr("Waves %d and %d held") % [int(report.wave), int(report.to)] if report.get("early", false) else tr("Wave %d held") % int(report.wave), 27, Kit.GREEN, true))
 	var tally := tr("%d sent home · %d got through · +$%d") % [int(report.evicted), int(report.leaked), int(report.earned)]
 	body.add_child(Kit.label(tally, 15, Kit.CREAM))
 	body.add_child(Kit.paragraph("Pick one card. Cards stack: each one stays for the rest of the run unless it says otherwise.", 14, Kit.MUTED))
@@ -526,6 +584,17 @@ func _show_end() -> void:
 	body.add_child(Kit.label("Your flat is still yours!" if run.won else "They got the keys", 30, Kit.GOLD if run.won else Kit.CHILI, true))
 	body.add_child(Kit.paragraph("Ten waves, and the building is still a building." if run.won else "Your patience ran out before the gentrifiers did.", 16, Kit.MUTED))
 	body.add_child(Kit.label(tr("Score %d · waves held %d of %d") % [run.score(), run.cleared, run.waves()], 17, Kit.CREAM))
+	var why := tr("%s ×%s") % [tr(Run.level_of(run.level).name), str(float(Run.level_of(run.level).score) / 100.0)]
+	if run.punctual() > 0:
+		why += " · " + tr("on time +%d%%") % run.punctual()
+	var multiplier := Kit.label(why, 14, Kit.GOLD)
+	multiplier.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	body.add_child(multiplier)
+	if run.won and run.level not in levels_won().map(func(v: Variant) -> int: return int(v)):
+		hub.profile.data.extra.hora_pico_levels_won = levels_won() + [run.level]
+		hub.profile.save()
+		if run.level + 1 < Run.content().levels.size():
+			body.add_child(Kit.label(tr("%s is open") % tr(Run.level_of(run.level + 1).name), 15, Kit.GREEN))
 	if best:
 		body.add_child(Kit.label("New best on this device", 15, Kit.GREEN))
 	if run.won and run.map_id not in held():
@@ -587,9 +656,10 @@ func pick_street() -> void:
 		board.pressed.connect(show_board)
 		links.add_child(board)
 		body.add_child(links)
+	body.add_child(_level_row())
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size.y = minf(430.0, size.y * 0.55)
+	scroll.custom_minimum_size.y = minf(380.0, size.y * 0.45)
 	var list := Kit.column(8)
 	scroll.add_child(list)
 	body.add_child(scroll)
