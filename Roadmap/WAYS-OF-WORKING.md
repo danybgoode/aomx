@@ -25,6 +25,10 @@ Since 2026-11-26, new work uses the light shape (as in horroroftoday), because e
 
 Older epics keep their full frontmatter; don't migrate them.
 
+## Slices (plan-lite), from 2026-12-08
+
+New work is planned in [`SLICES.md`](SLICES.md), the kit's `plan-lite` module (`golden-frijoles.config.json` → `menu`), with [`../PROGRESS.md`](../PROGRESS.md) as the handoff. One slice is one shippable piece: goal, inputs, deliverables, acceptance and a status line. There is no seed, epic scaffold or cross review for a slice: build it on a `feat/<slug>` branch, run the tests, merge, and ship it to production (the Pocket build on itch, and the match host when the rules change). Record the release in `docs/release/` and set the slice's status. The epics below stay as history.
+
 ## Betting & appetite
 
 Use a session-sized appetite when refining work:
@@ -79,11 +83,11 @@ From a checkout with the latest roadmap files, run the pinned provider tools hea
 
 ```sh
 npx -y @golden-frijoles/cli@1.5.1 whoami --json
-npx -y @golden-frijoles/kit@1.9.2 preflight
-npx -y @golden-frijoles/kit@1.9.2 roadmap-extract --live --require-live
+npx -y @golden-frijoles/kit@1.21.0 preflight
+npx -y @golden-frijoles/kit@1.21.0 roadmap-extract --live --require-live
 AOMX_ENV_FILE=/absolute/path/to/the/connected/checkout/.env.local
-npx -y @golden-frijoles/kit@1.9.2 roadmap-push --dry-run --env-file "$AOMX_ENV_FILE"
-npx -y @golden-frijoles/kit@1.9.2 roadmap-push --env-file "$AOMX_ENV_FILE"
+npx -y @golden-frijoles/kit@1.21.0 roadmap-push --dry-run --env-file "$AOMX_ENV_FILE"
+npx -y @golden-frijoles/kit@1.21.0 roadmap-push --env-file "$AOMX_ENV_FILE"
 ```
 
 The push requires this project's ignored ingest key (`GROWTH_ENGINE_API_KEY` or `SELF_PROJECT_API_KEY`) and reports an artifact version. It is a clean **skip** without a key, so an exit code of zero alone is not proof of sync. Check the output for `✓ roadmap pushed`. Kit 1.9.2 or later is required to carry Horizon declarations and epic destinations. The `setup` skill's `npx skills` install has no automatic build-view hook or verifier agent; run the live extract and sync deliberately after a change. If a headless connection fails, run `npx -y @golden-frijoles/cli@1.5.1 doctor --json` and report the failing check. Do not switch to a browser as a workaround.

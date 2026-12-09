@@ -1,0 +1,55 @@
+# Slices
+
+One slice = one shippable piece. Keep the status line current; the next agent starts here.
+When this outgrows a list (several agents, sprints, a board), upgrade: `frijoles-kit add plan-epics` turns each slice into a seed.
+
+Since 2026-12-08 new Pocket work is planned here (plan-lite), not as epics. The owner approved every recommendation in the [Pocket feedback review](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-12-08-pocket-feedback-review) (artifacts hub, private): reward calling waves early, difficulty ladder Tranqui · Normal · Chilango · Pesadilla de Renta (score ×1 to ×2), stock voices from an audition pack, music on at low volume with a mute in every match, build order 1 → 7. Accounts (review slice 8) wait. No cross review; every slice ships to production (a Pocket build on itch, and the match host when the rules change).
+
+## Slice 1 — Pocket polish
+- **Goal:** the frustrating bits stop: help you can't close, health that jumps after the wave, "what is a run?", no mute, the hidden merge rule.
+- **Inputs:** `game/pocket/**`, `game/content/hora_pico.v1.json`.
+- **Deliverables:** closable help sheets with ✕; a mute button in every match bar; live patience bar and Varos in Hora Pico (from replay `leak` / `evict` events) and a live deposit in Pleito; card and trique duration badges (whole run · next wave · right now) with portrait, stat chip and the run explained; "own 2 of 3" pips and a gold glow on Pleito market cards.
+- **Acceptance:** Godot tests pass; tapping outside or ✕ closes help; ♥ drops during the wave and ends equal to the rules' count; the Pocket build is live on itch and `pocket:verify` passes.
+- **Status:** not started
+
+## Slice 2 — Instructions you can see, and first-time tips
+- **Goal:** a new player understands each game from pictures, and gets one tip at the moment it matters.
+- **Inputs:** slice 1; canon sprites.
+- **Deliverables:** 3-panel sprite strips for Pleito, Hora Pico and Turnos help; one-time tips (first leak, first affordable ★2, boss next, own 2 of 3, group bonus one away, Turnos first turn) saved in the profile, reset from Settings; Pleito's "3 questions every round" card.
+- **Acceptance:** each tip fires once on a fresh profile; help opens from ❔; live on itch.
+- **Status:** not started
+
+## Slice 3 — Barks 2.0
+- **Goal:** speech bubbles stay fresh.
+- **Inputs:** `canon.v1.json` barks (96 lines, 2 per moment, picked by `turn % 2`).
+- **Deliverables:** 10+ lines per moment in ES and EN, new moments (merge, low health, boss, leak), rival exchanges; a shuffle bag saved in the profile so no line repeats until all have played; bubbles in Hora Pico.
+- **Acceptance:** canon validation and i18n checks pass; no line repeats within a bag; live on itch.
+- **Status:** not started
+
+## Slice 4 — Audio library v1
+- **Goal:** Pocket sounds like a place: effects, a music loop per game, voiced barks.
+- **Inputs:** local tools (Chatterbox Multilingual MIT, Piper, sox, ffmpeg, the project synth); licenses checked first.
+- **Deliverables:** an audio generation script with an `audio-rights.json` manifest; an audition pack in the artifacts hub; effects for hire, upgrade, hit, leak, coins, card, merge; a loop per game; Music and Effects switches.
+- **Acceptance:** every file has a rights line; mute silences everything; Web build stays within its size budget; live on itch.
+- **Status:** not started
+
+## Slice 5 — Hora Pico looks alive
+- **Goal:** the street and your flat tell the story without text.
+- **Inputs:** slice 1.
+- **Deliverables:** the flat in 4 states that follow patience; ★2/★3 looks (size, gold trim, aura); animated decor (stalls, petals, microbús); time-of-day tints; new streets starting with the Condesa · Ámsterdam oval.
+- **Acceptance:** tests pass, including map validity; live on itch.
+- **Status:** not started
+
+## Slice 6 — Hora Pico 3: director, call early, difficulty, bosses
+- **Goal:** runs stop going stale and difficulty has a ladder.
+- **Inputs:** slices 1 and 5; rules `hora-pico-2`.
+- **Deliverables:** rules `hora-pico-3`: a barrio director that reacts to your build, surprise actors, a call-early bonus with a streak multiplier, the four difficulty levels with score multipliers (dailies at Normal), new canon bosses (Pleito uses them too).
+- **Acceptance:** balance bands hold per difficulty; the verifier accepts new recordings and old ones stay readable; host deployed; live on itch.
+- **Status:** not started
+
+## Slice 7 — 30 Turnos onboarding
+- **Goal:** someone who has never played a 4X finishes a first game knowing what to do and why.
+- **Inputs:** `game/pocket/turnos/**`.
+- **Deliverables:** a 6-turn scripted first match; an always-visible score strip by source; an advisor button with the top move and its reason.
+- **Acceptance:** tests pass; tutorial completes headlessly; live on itch.
+- **Status:** not started
