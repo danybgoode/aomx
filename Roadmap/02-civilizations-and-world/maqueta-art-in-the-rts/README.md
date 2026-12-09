@@ -80,7 +80,7 @@ The art catalog (`game/art_catalog.gd`) already owns every sprite through manife
 | 2 | 2.3 The Rótulo HUD skin | low |
 
 ## Deploy order
-Clients only: the simulation, rules and content hash don't change, so the live match host stays compatible. Each sprint: merge → `public:export` → `public:verify --before-upload` → butler push Web and macOS → `public:verify`.
+Re-cut 2026-12-09: sprint 2 finished before sprint 1's CI did, so both sprints ship in one release (one PR, one public build). Clients only: the simulation, rules and content hash don't change, so the live match host stays compatible. Each sprint: merge → `public:export` → `public:verify --before-upload` → butler push Web and macOS → `public:verify`.
 
 ## Definition of Done (epic)
 - [ ] All sprints merged to `main` + smoke-tested (gaps stated — `node scripts/owed-ledger.mjs` counts what is still owed)
