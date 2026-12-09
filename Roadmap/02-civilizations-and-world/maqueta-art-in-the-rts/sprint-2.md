@@ -30,7 +30,7 @@ stories:
 ---
 # Maqueta art in the RTS — Sprint 2: Alive: damage, critters and the Rótulo HUD
 
-**Status:** ✅ built `2cb5b17` · releasing with sprint 1
+**Status:** ✅ built `2cb5b17` · live as `public-e6a2fa057138` (merge `e6a2fa0`)
 
 ## Stories
 

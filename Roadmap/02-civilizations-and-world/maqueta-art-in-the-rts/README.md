@@ -1,6 +1,6 @@
 ---
 status: in-progress   # AUTHORITATIVE epic status (SSOT) — scaffolded | in-progress | shipped | archived. Set shipped at epic close.
-phase: Building       # the executive ladder — Shaping | Locking architecture | Building | Verifying | In review | Shipped.
+phase: Verifying       # the executive ladder — Shaping | Locking architecture | Building | Verifying | In review | Shipped.
                      # WRITTEN at each cadence event, never inferred. Shipped = merged AND deployed.
 slug: maqueta-art-in-the-rts
 title: "Maqueta art in the RTS: the style shoot-out, live"
@@ -78,6 +78,9 @@ The art catalog (`game/art_catalog.gd`) already owns every sprite through manife
 | 2 | 2.1 Damage you can see: hit flash, health states, SE VENDE rubble | low |
 | 2 | 2.2 Critters on La Roma (view-only) | low |
 | 2 | 2.3 The Rótulo HUD skin | low |
+
+## Progress
+- 2026-12-09 · Both sprints live in one release: PR #161 (`e6a2fa0`), public `public-e6a2fa057138` (Web #2652972, macOS #2652973), no host deploy. [Release record](../../../docs/release/maqueta-art-in-the-rts-release-2026-12-09.md). To close: the owner's browser smoke (both sprints) and the uncoached "name that unit" read (target 4 of 5). Then `status: shipped`.
 
 ## Deploy order
 Re-cut 2026-12-09: sprint 2 finished before sprint 1's CI did, so both sprints ship in one release (one PR, one public build). Clients only: the simulation, rules and content hash don't change, so the live match host stays compatible. Each sprint: merge → `public:export` → `public:verify --before-upload` → butler push Web and macOS → `public:verify`.

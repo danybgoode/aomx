@@ -30,7 +30,7 @@ stories:
 ---
 # Maqueta art in the RTS — Sprint 1: The Maqueta block: pipeline, cast, buildings, terrain
 
-**Status:** ✅ built `75851e2` · releasing to the public builds
+**Status:** ✅ built `75851e2` · live as `public-e6a2fa057138` (merge `e6a2fa0`)
 
 ## Stories
 
