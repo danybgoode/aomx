@@ -30,6 +30,11 @@ Puzzle is the biggest-earning category on phones, and moving house in this city 
 
 Needs #26 and #27. Monetization follows D8 (default: no ads, no paid lives). Branch: `feat/la-mudanza` (add `-sN` per sprint if useful). The builder may re-cut later sprints once an earlier one ships; record the re-cut here.
 
+## Progress
+
+- 2026-12-09 · Sprint 1 live: PR #157 (`14c9811`), Pocket `pocket-14c981120acc` (itch build #2651179). [Release record](../../../docs/release/la-mudanza-s1-release-2026-12-09.md). Still open for sprint 1: phones and the owner read-through (D3).
+- Next: sprint 2 (curated levels and a weekly event, then boosters).
+
 ## Done means
 
 Merged to `main`; La Roma Pocket Web built from the merged commit, uploaded and verified live on iPhone Safari and Android Chrome; the match host redeployed when `src/pocket/` or migrations changed; ES and EN; every run emits `match_started` / `match_completed` with its `mode`; owner read-through (D3). Then set `status: shipped` here and sync the board.

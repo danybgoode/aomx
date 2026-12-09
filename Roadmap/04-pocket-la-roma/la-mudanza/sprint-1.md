@@ -7,7 +7,7 @@ stories_total: 3
 
 # La Mudanza: the packing puzzle with a renovation meta · Sprint 1: Pack and renovate
 
-**Status:** ✅ Built · PR #157 (branch `feat/la-mudanza`)
+**Status:** ✅ Shipped 2026-12-09 · PR #157 · `pocket-14c981120acc` ([release record](../../../docs/release/la-mudanza-s1-release-2026-12-09.md))
 
 ## Stories
 
