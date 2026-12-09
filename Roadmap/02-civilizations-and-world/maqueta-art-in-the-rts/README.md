@@ -5,6 +5,7 @@ phase: Building       # the executive ladder — Shaping | Locking architecture 
 slug: maqueta-art-in-the-rts
 title: "Maqueta art in the RTS: the style shoot-out, live"
 area: 02-civilizations-and-world
+destination: fight-for-la-roma
 risk: low
 type: feature
 sprints_total: 2
