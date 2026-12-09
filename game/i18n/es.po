@@ -1927,6 +1927,41 @@ msgstr "%d mandados a su casa · %d se colaron · +$%d"
 msgid "%s %s"
 msgstr "%s %s"
 
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+#, c-format
+msgid "%s: %s"
+msgstr "%s: %s"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "+%d block of %s · %s"
+msgstr "+%d cuadra de %s · %s"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "+%d patience for your flat"
+msgstr "+%d de paciencia para tu depa"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "+%d points of boost · Barista"
+msgstr "+%d puntos de impulso · Barista"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "+%d Varo for every gentrifier sent home"
+msgstr "+%d Varo por cada gentrificador que mandas a casa"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "+%d Varos"
+msgstr "+%d Varos"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "▲ %d%% more slowing · Asambleísta marches"
+msgstr "▲ %d%% más lentitud · marchas del Asambleísta"
+
 #: pocket/hora_pico/hora_pico.gd
 msgid "A normal afternoon"
 msgstr "Una tarde normal"
@@ -1936,8 +1971,16 @@ msgid "After every wave, pick one card: a boost, Varos or a city event."
 msgstr "Después de cada oleada, elige una carta: un impulso, Varos o un evento de la ciudad."
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "All your neighbors"
+msgstr "Todos tus vecinos"
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "Another rush hour"
 msgstr "Otra hora pico"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "attack speed"
+msgstr "velocidad de ataque"
 
 #: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "Back to the hub"
@@ -1966,6 +2009,10 @@ msgid "Couldn't reach the neighborhood. This run stays on this device."
 msgstr "No hubo conexión con la cuadra. Esta partida se queda en este dispositivo."
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "damage"
+msgstr "daño"
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "Defend your flat"
 msgstr "Defiende tu depa"
 
@@ -1978,8 +2025,16 @@ msgid "Everyone who reaches the flat costs patience. Hold ten waves."
 msgstr "Cada quien que llega al depa te cuesta paciencia. Aguanta diez oleadas."
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Gentrifiers"
+msgstr "Gentrificadores"
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "Gentrifiers walk the street toward your flat. Your neighbors send them home."
 msgstr "Los gentrificadores caminan por la calle hacia tu depa. Tus vecinos los mandan a su casa."
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "health"
+msgstr "vida"
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "held"
@@ -2037,6 +2092,10 @@ msgid "New best on this device"
 msgstr "Nueva marca en este dispositivo"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "NEXT WAVE ONLY"
+msgstr "SOLO LA SIGUIENTE OLEADA"
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "Nobody has played today's rush hour yet. You could be first."
 msgstr "Nadie ha jugado la hora pico del día. Puedes ser el primero."
 
@@ -2049,16 +2108,24 @@ msgid "OK"
 msgstr "Va"
 
 #: pocket/hora_pico/hora_pico.gd
-msgid "Pick one card."
-msgstr "Elige una carta."
+msgid "Pick one card. Cards stack: each one stays for the rest of the run unless it says otherwise."
+msgstr "Escoge una carta. Se acumulan: cada una se queda el resto de la partida, salvo que diga otra cosa."
 
 #: pocket/hora_pico/hora_pico.gd
-msgid "Pick one trique, odds and ends from your last move. It helps for the whole run."
-msgstr "Elige un trique de tu última mudanza. Te ayuda toda la partida."
+msgid "Pick one trique, odds and ends from your last move. A run is all ten waves on this street, and what you pick stays with you until the end."
+msgstr "Escoge un trique, de lo que sobró de tu última mudanza. Una partida son las diez oleadas en esta calle, y lo que escojas te dura hasta el final."
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Put someone on a corner first."
 msgstr "Primero pon a alguien en una esquina."
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "reach"
+msgstr "alcance"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "RIGHT NOW"
+msgstr "AHORITA"
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Rush hour. Hold the corners."
@@ -2144,6 +2211,10 @@ msgid "Upgrade · $%d"
 msgstr "Mejorar · $%d"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "walking speed"
+msgstr "velocidad al caminar"
+
+#: pocket/hora_pico/hora_pico.gd
 #, c-format
 msgid "Wave %d held"
 msgstr "Aguantaste la oleada %d"
@@ -2169,6 +2240,10 @@ msgstr "¿Qué calle defiendes?"
 #: pocket/hora_pico/hora_pico.gd
 msgid "Who holds this corner?"
 msgstr "¿Quién cuida esta esquina?"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "WHOLE RUN · ALL 10 WAVES"
+msgstr "TODA LA PARTIDA · LAS 10 OLEADAS"
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Your flat is still yours!"
@@ -2279,11 +2354,6 @@ msgstr "%s %d/%d"
 #, c-format
 msgid "%s is now %s"
 msgstr "%s sube a %s"
-
-#: pocket/pleito/pleito.gd
-#, c-format
-msgid "%s: %s"
-msgstr "%s: %s"
 
 #: pocket/pleito/pleito.gd
 msgid "Another round of neighbors"
@@ -2859,7 +2929,7 @@ msgstr "Ajustes"
 msgid "Soon"
 msgstr "Pronto"
 
-#: pocket/pocket_main.gd
+#: pocket/pocket_main.gd pocket/sound_button.gd
 msgid "Sound"
 msgstr "Sonido"
 

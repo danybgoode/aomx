@@ -1009,8 +1009,7 @@ func _choices(names: Array, current: int, prefix: String, chosen: Callable) -> H
 	return line
 
 func show_help() -> void:
-	var body := Kit.sheet(self, false, true)
-	body.add_child(Kit.label("Take the neighborhood", 26, Kit.GOLD, true))
+	var body := Kit.help_sheet(self, "Take the neighborhood", _help_seen)
 	for step in [["⬢", "Every colonia makes Comida, Materiales, Varos and Terrenos each turn. Bigger colonias make more."],
 		["☝", "Tap your people to walk or hit. Tap your colonia to grow it or hire someone. One order per colonia per turn."],
 		["⚑", "Knock a colonia down and walk in to take it. Age up for new people, a card and points."],
@@ -1024,11 +1023,12 @@ func show_help() -> void:
 		body.add_child(line)
 	var ok := Kit.button("Let's go", "go", 20)
 	ok.name = "HelpDone"
-	ok.pressed.connect(func() -> void:
-		hub.profile.data.modes[MODE].seen_help = true
-		hub.profile.save()
-		Kit.close_sheet(body))
+	ok.pressed.connect(func() -> void: Kit.close_sheet(body))
 	body.add_child(ok)
+
+func _help_seen() -> void:
+	hub.profile.data.modes[MODE].seen_help = true
+	hub.profile.save()
 
 func _leave() -> void:
 	if game == null or game.phase == "over" or game.actions.is_empty():

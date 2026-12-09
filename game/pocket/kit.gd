@@ -140,6 +140,27 @@ static func sheet(host: Control, closable: bool = true, centered: bool = false) 
 				shade.queue_free())
 	return body
 
+## How to play: closes by tapping outside, by ✕ or by its big button. `closed` runs
+## however it closes (remembering that the player has seen it, say).
+static func help_sheet(host: Control, title: String, closed: Callable = Callable()) -> VBoxContainer:
+	var body := sheet(host, true, true)
+	var shade: Control = body.get_meta("sheet")
+	if closed.is_valid():
+		shade.tree_exiting.connect(closed)
+	var head := row(8)
+	var name := label(title, 27, GOLD, true)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	head.add_child(name)
+	var x := button("×", "plain", 26)
+	x.name = "HelpClose"
+	x.custom_minimum_size = Vector2(TAP, TAP)
+	x.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	x.pressed.connect(func() -> void: close_sheet(body))
+	head.add_child(x)
+	body.add_child(head)
+	return body
+
 static func close_sheet(body: Control) -> void:
 	if is_instance_valid(body) and body.has_meta("sheet") and is_instance_valid(body.get_meta("sheet")):
 		body.get_meta("sheet").queue_free()
