@@ -33,7 +33,9 @@ Needs #26 and #27. Monetization follows D8 (default: no ads, no paid lives). Bra
 ## Progress
 
 - 2026-12-09 · Sprint 1 live: PR #157 (`14c9811`), Pocket `pocket-14c981120acc` (itch build #2651179). [Release record](../../../docs/release/la-mudanza-s1-release-2026-12-09.md). Still open for sprint 1: phones and the owner read-through (D3).
-- 2026-12-09 · Sprint 2 built: PR #159. 560 curated levels with a review tool, this week's move, earned boosters. Decision: no lives (D8 default: nothing paid, and unpaid lives only add waiting).
+- 2026-12-09 · Sprint 2 live: PR #159 (`c7ea8ab`), Pocket `pocket-c7ea8ab01c00` (itch build #2651644), [release record](../../../docs/release/la-mudanza-s2-release-2026-12-09.md). 560 curated levels with a review tool, this week's move, earned boosters. Decision: no lives (D8 default: nothing paid, and unpaid lives only add waiting).
+
+- Both sprints are live. To close the epic: physical iPhone and Android checks, and the owner read-through (D3). Then `status: shipped`.
 
 ## Done means
 
