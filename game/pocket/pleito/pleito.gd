@@ -2,6 +2,9 @@ extends Control
 ## Pleito de Vecindad on screen: market, bench, street and the fight you watch.
 
 const Kit = preload("res://pocket/kit.gd")
+const Meter = preload("res://pocket/meter.gd")
+const SoundButton = preload("res://pocket/sound_button.gd")
+const Pips = preload("res://pocket/pips.gd")
 const Run = preload("res://pocket/pleito/run.gd")
 const Battle = preload("res://pocket/pleito/battle.gd")
 const Arena = preload("res://pocket/pleito/arena.gd")
@@ -22,6 +25,8 @@ var ending := false
 
 var age_label: Label
 var lives_label: Label
+var deposit: Meter
+var fight_start_lives := 0
 var varos_label: Label
 var event_icon: TextureRect
 var event_name: Label
@@ -99,6 +104,7 @@ func start(seed: int, ghosts: Dictionary = {}, meta: Dictionary = {}) -> void:
 	online = meta
 	arena.run = run
 	arena.finish()
+	deposit.reset(run.lives)
 	fight = null
 	selected = ""
 	reported = false
@@ -132,8 +138,19 @@ func _build() -> void:
 	rival_label.clip_text = true
 	rival_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	where.add_child(rival_label)
-	lives_label = _counter(top, "♥", Kit.CHILI, "Deposit: lose it all and the run ends")
 	varos_label = _counter(top, "$", Kit.GOLD, "Varos to spend")
+	top.add_child(SoundButton.new(hub))
+	var help := Kit.button("?", "plain", 20)
+	help.name = "Help"
+	help.custom_minimum_size = Vector2(Kit.TAP, 46)
+	help.pressed.connect(show_help)
+	top.add_child(help)
+	deposit = Meter.new("♥", Kit.CHILI)
+	deposit.name = "Deposit"
+	deposit.tooltip_text = "Deposit: lose it all and the run ends"
+	deposit.calm = bool(hub.profile.data.settings.get("reduced_motion", false))
+	page.add_child(deposit)
+	lives_label = Label.new() # kept for older captures; the meter is what shows
 	var event_panel := Kit.panel(Kit.PANEL, Color(Kit.GOLD, 0.5), 12, 6)
 	page.add_child(event_panel)
 	var event_line := Kit.row(8)
@@ -213,6 +230,8 @@ func refresh() -> void:
 	rival_label.text = (tr("Boss: %s") if not str(run.rival.boss).is_empty() else tr("Neighbor: %s") if run.rival.ghost else tr("Rival: %s")) % tr(run.rival.name)
 	lives_label.text = str(run.lives)
 	varos_label.text = str(run.varos)
+	if not watching:
+		deposit.move_to(run.lives)
 	var event := Canon.event(run.event_id)
 	event_icon.texture = hub.art.texture(event.art.icon)
 	event_name.text = event.name
@@ -318,6 +337,33 @@ func _shop_card(index: int) -> Control:
 	price.add_theme_constant_override("outline_size", 7)
 	price.add_theme_color_override("font_outline_color", Kit.NIGHT)
 	out.add_child(price)
+	# How many of this person you already have: three of a kind join into one stronger person.
+	if pair >= 1:
+		var pips := Pips.new(mini(pair, 2))
+		pips.name = "Pips"
+		pips.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		pips.offset_left = -36
+		pips.offset_right = -3
+		pips.offset_top = 6
+		pips.offset_bottom = 18
+		out.add_child(pips)
+	if pair >= 2:
+		var join := Kit.panel(Kit.GOLD, Color.TRANSPARENT, 6, 1)
+		join.name = "JoinHint"
+		join.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		join.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		join.offset_left = 4
+		join.offset_right = -4
+		join.offset_top = 24
+		join.offset_bottom = 42
+		var words := Kit.label("+1 → ★★", 12, Kit.NIGHT, true)
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		words.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		join.add_child(words)
+		out.add_child(join)
+		var pulse := out.create_tween().set_loops()
+		pulse.tween_property(out, "self_modulate", Color(1.35, 1.25, 0.9), 0.45)
+		pulse.tween_property(out, "self_modulate", Color.WHITE, 0.45)
 	var groups := HBoxContainer.new()
 	groups.add_theme_constant_override("separation", 1)
 	groups.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -342,6 +388,32 @@ func _shop_card(index: int) -> Control:
 	out.add_child(name_label)
 	return out
 
+## Three of a kind just joined: their face jumps up with the new stars.
+func _celebrate(id: String, star: int) -> void:
+	var pop := Kit.column(0)
+	pop.name = "Merged"
+	pop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pop.z_index = 40
+	pop.alignment = BoxContainer.ALIGNMENT_CENTER
+	var face := Kit.picture(hub.art.texture(Canon.archetype(id).art.portrait), Vector2(96, 120), true)
+	pop.add_child(face)
+	var stars := Kit.label("★".repeat(star), 34, Kit.GOLD, true)
+	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stars.add_theme_constant_override("outline_size", 10)
+	stars.add_theme_color_override("font_outline_color", Kit.NIGHT)
+	pop.add_child(stars)
+	add_child(pop)
+	pop.size = Vector2(120, 170)
+	pop.position = arena.global_position - global_position + arena.size * 0.5 - pop.size * 0.5
+	pop.pivot_offset = pop.size * 0.5
+	pop.scale = Vector2(0.3, 0.3)
+	var calm := bool(hub.profile.data.settings.get("reduced_motion", false))
+	var tween := pop.create_tween()
+	tween.tween_property(pop, "scale", Vector2.ONE, 0.01 if calm else 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(0.7)
+	tween.tween_property(pop, "modulate:a", 0.0, 0.3)
+	tween.tween_callback(pop.queue_free)
+
 ## Press and hold anything with a face to read who it is.
 func _hold(target: Button, action: Callable) -> void:
 	target.button_down.connect(func() -> void:
@@ -365,6 +437,7 @@ func _do(action: Dictionary, cue: String) -> void:
 		run.last_events.clear()
 		hub.cue("construction")
 		say(tr("%s is now %s") % [tr(Canon.archetype(merged.id).name), "★".repeat(merged.star)])
+		_celebrate(merged.id, int(merged.star))
 	elif action.a == "buy":
 		var bought: Array = run.bench.filter(func(unit: Variant) -> bool: return unit != null)
 		if not bought.is_empty():
@@ -424,7 +497,13 @@ func _process(delta: float) -> void:
 	if fight.winner != -1:
 		ending = true
 		refresh()
-		get_tree().create_timer(0.9).timeout.connect(_after_fight)
+		# The rivals still standing take their cut of your deposit one at a time.
+		var lost := fight_start_lives - run.lives
+		for i in lost:
+			get_tree().create_timer(0.45 + 0.35 * i).timeout.connect(func() -> void:
+				deposit.move_to(fight_start_lives - i - 1)
+				hub.cue("order-reject"))
+		get_tree().create_timer(0.9 + 0.35 * lost).timeout.connect(_after_fight)
 
 func _fight() -> void:
 	if fight != null:
@@ -433,12 +512,14 @@ func _fight() -> void:
 		return
 	# The result is settled by the rules; the screen replays the same fight.
 	var replay := run.make_battle()
+	var before := int(run.lives)
 	var problem: String = run.act({"a": "fight"})
 	if not problem.is_empty():
 		hub.cue("order-reject")
 		say(tr(problem))
 		return
 	selected = ""
+	fight_start_lives = before
 	fight = replay
 	fight_clock = 0.0
 	ending = false
@@ -673,8 +754,7 @@ func show_board() -> void:
 	Neighborhood.show_board(self, hub, neighbors, MODE, "Today's chamba · %d players. Only checked runs count.", "Nobody has played today's chamba yet. You could be first.")
 
 func show_help() -> void:
-	var body := Kit.sheet(self, false, true)
-	body.add_child(Kit.label("How the block works", 27, Kit.GOLD, true))
+	var body := Kit.help_sheet(self, "How the block works", _help_seen)
 	for step in [["$", "Hire people at the stalls below. Three of the same become one stronger person."],
 		["☝", "Tap someone, then tap a spot on the blue half. Sturdy people in front, ranged ones behind."],
 		["2", "Two different people from the same group switch on that group's bonus."],
@@ -689,11 +769,12 @@ func show_help() -> void:
 	body.add_child(Kit.paragraph("Press and hold anyone to read who they are.", 14, Kit.MUTED))
 	var ok := Kit.button("Open the market", "go", 20)
 	ok.name = "HelpDone"
-	ok.pressed.connect(func() -> void:
-		hub.profile.data.modes[MODE].seen_help = true
-		hub.profile.save()
-		Kit.close_sheet(body))
+	ok.pressed.connect(func() -> void: Kit.close_sheet(body))
 	body.add_child(ok)
+
+func _help_seen() -> void:
+	hub.profile.data.modes[MODE].seen_help = true
+	hub.profile.save()
 
 func _leave() -> void:
 	if run.phase == "over" or run.actions.is_empty():

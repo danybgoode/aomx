@@ -4,6 +4,8 @@ extends Control
 const Kit = preload("res://pocket/kit.gd")
 const Run = preload("res://pocket/hora_pico/run.gd")
 const Field = preload("res://pocket/hora_pico/field.gd")
+const Meter = preload("res://pocket/meter.gd")
+const SoundButton = preload("res://pocket/sound_button.gd")
 const Neighbors = preload("res://pocket/neighbors.gd")
 const Neighborhood = preload("res://pocket/neighborhood.gd")
 const MODE := "hora_pico"
@@ -20,6 +22,10 @@ var ending := false
 var wave_label: Label
 var street_label: Label
 var lives_label: Label
+var patience: Meter
+var varos_shown := 0 # Varos on screen while a wave plays
+var wave_start_lives := 0
+var wave_start_varos := 0
 var varos_label: Label
 var event_icon: TextureRect
 var event_name: Label
@@ -47,6 +53,7 @@ func start(seed: int, map_id: String, meta: Dictionary = {}) -> void:
 	online = meta
 	field.set_run(run)
 	field.finish()
+	patience.reset(run.lives)
 	wave = null
 	reported = false
 	ending = false
@@ -59,7 +66,7 @@ func start(seed: int, map_id: String, meta: Dictionary = {}) -> void:
 func _pick_trique() -> void:
 	var body := Kit.sheet(self, false, true)
 	body.add_child(Kit.label("What did you bring?", 25, Kit.GOLD, true))
-	body.add_child(Kit.paragraph("Pick one trique, odds and ends from your last move. It helps for the whole run.", 14, Kit.MUTED))
+	body.add_child(Kit.paragraph("Pick one trique, odds and ends from your last move. A run is all ten waves on this street, and what you pick stays with you until the end.", 14, Kit.MUTED))
 	for i in run.kit.size():
 		var entry := Run.card(run.kit[i])
 		var pick := _card_button(entry, "Kit%d" % i)
@@ -71,22 +78,117 @@ func _pick_trique() -> void:
 func _card_button(entry: Dictionary, name: String) -> Button:
 	var pick := Button.new()
 	pick.name = name
-	pick.custom_minimum_size.y = 84
+	pick.custom_minimum_size.y = 96
 	pick.focus_mode = Control.FOCUS_NONE
 	for state in ["normal", "hover", "pressed"]:
 		pick.add_theme_stylebox_override(state, Kit.box(Kit.RAISED if state == "pressed" else Kit.PANEL, Kit.GOLD, 12, 2, 0))
-	var text := Kit.column(0)
-	text.set_anchors_preset(Control.PRESET_FULL_RECT)
-	text.offset_left = 12
-	text.offset_right = -12
+	var line := Kit.row(10)
+	line.set_anchors_preset(Control.PRESET_FULL_RECT)
+	line.offset_left = 10
+	line.offset_right = -10
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pick.add_child(line)
+	line.add_child(_card_face(entry))
+	var text := Kit.column(1)
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pick.add_child(text)
+	line.add_child(text)
+	var lasts := duration(entry)
+	var badge := Kit.label(tr(lasts[0]), 11, lasts[1], true)
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_child(badge)
 	text.add_child(Kit.label(entry.name, 18, Kit.GOLD, true))
-	var plain := Kit.label(entry.plain, 13, Kit.CREAM)
+	for effect in entry.effects:
+		var chip := Kit.label(effect_line(effect), 14, Kit.CREAM, false)
+		chip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		chip.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		text.add_child(chip)
+	var plain := Kit.label(entry.plain, 12, Kit.MUTED)
 	plain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_child(plain)
+	for node in text.get_children():
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A button doesn't size to what's inside it; grow with the wrapped text instead.
+	text.minimum_size_changed.connect(func() -> void:
+		pick.custom_minimum_size.y = maxf(96.0, text.get_combined_minimum_size().y + 16.0))
 	return pick
+
+## How long a card or trique works: [label, color].
+static func duration(entry: Dictionary) -> Array:
+	var kinds: Array = entry.effects.map(func(effect: Dictionary) -> String: return str(effect.kind))
+	if "event" in kinds:
+		return ["NEXT WAVE ONLY", Kit.SKY]
+	if kinds.all(func(kind: String) -> bool: return kind in ["varos", "lives"]):
+		return ["RIGHT NOW", Kit.GREEN]
+	return ["WHOLE RUN · ALL 10 WAVES", Kit.GOLD]
+
+## The face of a card: who it touches, so nobody has to read the rule to know.
+func _card_face(entry: Dictionary) -> Control:
+	var effect: Dictionary = entry.effects[0]
+	var texture: Texture2D = null
+	var mark := ""
+	match str(effect.kind):
+		"event": texture = hub.art.texture(Canon.event(str(effect.event)).art.icon)
+		"slow": texture = hub.art.texture(Canon.archetype("asambleista").art.portrait)
+		"buff": texture = hub.art.texture(Canon.archetype("barista").art.portrait)
+		"varos", "bounty": mark = "$"
+		"lives": mark = "♥"
+		_:
+			var target := str(effect.get("target", "all"))
+			texture = hub.art.texture(Canon.archetype(target.trim_prefix("id:")).art.portrait if target.begins_with("id:") else "card_influencer")
+	if texture != null:
+		var face := Kit.picture(texture, Vector2(62, 78), true)
+		face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		return face
+	var holder := Kit.panel(Kit.NIGHT, Kit.LINE, 10, 0)
+	holder.custom_minimum_size = Vector2(62, 78)
+	holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var big := Kit.label(mark, 38, Kit.GOLD if mark == "$" else Kit.CHILI, mark == "$")
+	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	big.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	holder.add_child(big)
+	return holder
+
+## One effect as a stat line that names who it touches: "▲ 30% damage · Taquero".
+func effect_line(effect: Dictionary) -> String:
+	match str(effect.kind):
+		"scale":
+			var change := int(effect.percent) - 100
+			return "%s %d%% %s · %s" % ["▲" if change > 0 else "▼", absi(change), _stat(str(effect.stat)), who(str(effect.get("target", "all")), str(effect.stat))]
+		"add":
+			return tr("+%d block of %s · %s") % [int(effect.amount), _stat(str(effect.stat)), who(str(effect.get("target", "all")), str(effect.stat))]
+		"slow":
+			return tr("▲ %d%% more slowing · Asambleísta marches") % int(effect.percent)
+		"buff":
+			return tr("+%d points of boost · Barista") % int(effect.percent)
+		"varos":
+			return tr("+%d Varos") % int(effect.amount)
+		"lives":
+			return tr("+%d patience for your flat") % int(effect.amount)
+		"bounty":
+			return tr("+%d Varo for every gentrifier sent home") % int(effect.amount)
+		"event":
+			var event := Canon.event(str(effect.event))
+			return "%s: %s" % [tr(event.name), tr(event.plain)]
+	return ""
+
+func _stat(stat: String) -> String:
+	match stat:
+		"damage": return tr("damage")
+		"attack_speed": return tr("attack speed")
+		"move": return tr("walking speed")
+		"health": return tr("health")
+		"range": return tr("reach")
+	return stat
+
+## Whom a target means, by name.
+func who(target: String, stat: String) -> String:
+	if target.begins_with("id:"):
+		return tr(Canon.archetype(target.trim_prefix("id:")).name)
+	if target.begins_with("class:"):
+		return tr(target.trim_prefix("class:").capitalize())
+	return tr("Gentrifiers") if stat in ["move", "health", "armor"] else tr("All your neighbors")
 
 ## Today's rush hour: the same street, seed and triques for everyone, ranked by colonia.
 func begin_daily() -> void:
@@ -148,8 +250,18 @@ func _build() -> void:
 	street_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	street_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	where.add_child(street_label)
-	lives_label = _counter(top, "♥", Kit.CHILI)
 	varos_label = _counter(top, "$", Kit.GOLD)
+	top.add_child(SoundButton.new(hub))
+	var help := Kit.button("?", "plain", 20)
+	help.name = "Help"
+	help.custom_minimum_size = Vector2(Kit.TAP, 46)
+	help.pressed.connect(show_help)
+	top.add_child(help)
+	patience = Meter.new("♥", Kit.CHILI)
+	patience.name = "Patience"
+	patience.calm = bool(hub.profile.data.settings.get("reduced_motion", false))
+	page.add_child(patience)
+	lives_label = Label.new() # kept for older captures; the meter is what shows
 	var event_panel := Kit.panel(Kit.PANEL, Color(Kit.GOLD, 0.5), 12, 6)
 	page.add_child(event_panel)
 	var event_line := Kit.row(8)
@@ -201,7 +313,9 @@ func refresh() -> void:
 	wave_label.text = tr("Wave %d of %d") % [run.wave, run.waves()]
 	street_label.text = tr(run.street().name)
 	lives_label.text = str(run.lives)
-	varos_label.text = str(run.varos)
+	if wave == null:
+		varos_label.text = str(run.varos)
+		patience.move_to(run.lives)
 	if run.event_id.is_empty():
 		event_icon.texture = hub.art.texture("event_hora_pico")
 		event_name.text = tr("A normal afternoon")
@@ -318,8 +432,16 @@ func _go() -> void:
 		say(tr("Put someone on a corner first."))
 		hub.cue("order-reject")
 		return
-	# The result is settled by the rules; the screen replays the same wave.
+	# The result is settled by the rules; the screen replays the same wave, and the
+	# patience bar and Varos follow the replay hit by hit instead of jumping to the end.
 	var replay := run.make_wave()
+	wave_start_lives = run.lives
+	wave_start_varos = run.varos
+	for effect in run.effects():
+		if effect.kind == "varos":
+			wave_start_varos += int(effect.amount)
+		elif effect.kind == "rent":
+			wave_start_varos = maxi(0, wave_start_varos - int(effect.amount))
 	var problem := run.act({"a": "wave"})
 	if not problem.is_empty():
 		say(tr(problem))
@@ -343,6 +465,9 @@ func _process(delta: float) -> void:
 		field.show_events()
 		if wave.events.any(func(event: Dictionary) -> bool: return event.kind == "leak"):
 			hub.cue("order-reject")
+			patience.move_to(wave_start_lives - int(wave.leaked))
+		if wave.events.any(func(event: Dictionary) -> bool: return event.kind == "evicted"):
+			varos_label.text = str(wave_start_varos + int(wave.earned))
 	field.blend = clampf(wave_clock / TICK, 0.0, 1.0)
 	if wave.done:
 		ending = true
@@ -366,7 +491,7 @@ func _show_cards() -> void:
 	body.add_child(Kit.label(tr("Wave %d held") % int(report.wave), 27, Kit.GREEN, true))
 	var tally := tr("%d sent home · %d got through · +$%d") % [int(report.evicted), int(report.leaked), int(report.earned)]
 	body.add_child(Kit.label(tally, 15, Kit.CREAM))
-	body.add_child(Kit.paragraph("Pick one card.", 15, Kit.MUTED))
+	body.add_child(Kit.paragraph("Pick one card. Cards stack: each one stays for the rest of the run unless it says otherwise.", 14, Kit.MUTED))
 	for i in run.offer.size():
 		var entry := Run.card(run.offer[i])
 		var pick := _card_button(entry, "Card%d" % i)
@@ -490,8 +615,7 @@ func pick_street() -> void:
 	body.add_child(home)
 
 func show_help() -> void:
-	var body := Kit.sheet(self, false, true)
-	body.add_child(Kit.label("Defend your flat", 27, Kit.GOLD, true))
+	var body := Kit.help_sheet(self, "Defend your flat", _help_seen)
 	for step in [["☝", "Tap a glowing corner and pick a neighbor to hold it. Tap them again to upgrade."],
 		["▼", "Gentrifiers walk the street toward your flat. Your neighbors send them home."],
 		["♥", "Everyone who reaches the flat costs patience. Hold ten waves."],
@@ -505,11 +629,12 @@ func show_help() -> void:
 		body.add_child(line)
 	var ok := Kit.button("Hold the corner", "go", 20)
 	ok.name = "HelpDone"
-	ok.pressed.connect(func() -> void:
-		hub.profile.data.modes[MODE].seen_help = true
-		hub.profile.save()
-		Kit.close_sheet(body))
+	ok.pressed.connect(func() -> void: Kit.close_sheet(body))
 	body.add_child(ok)
+
+func _help_seen() -> void:
+	hub.profile.data.modes[MODE].seen_help = true
+	hub.profile.save()
 
 func _leave() -> void:
 	if run == null or run.phase == "over" or run.actions.is_empty():

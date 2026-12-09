@@ -17,6 +17,7 @@ var clock := 0.0
 var shots: Array[Dictionary] = []
 var floats: Array[Dictionary] = []
 var path_tiles: Dictionary = {}
+var hurt := 0.0 # the flat flashes and shakes when someone gets in
 
 func _ready() -> void:
 	clip_contents = true
@@ -78,6 +79,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
+	hurt = maxf(0.0, hurt - delta)
 	for list in [shots, floats]:
 		for i in range(list.size() - 1, -1, -1):
 			list[i].left -= delta
@@ -95,6 +97,7 @@ func show_events() -> void:
 				var e: Dictionary = wave.enemies[event.uid]
 				floats.append({"at": Vector2(wave.position(e.d)), "text": "+$%d" % (int(e.reward) + int(wave.bounty)), "color": Kit.GOLD, "left": 0.8})
 			"leak":
+				hurt = 0.5
 				floats.append({"at": Vector2(wave.points[-1]), "text": "♥ -%d" % int(wave.enemies[event.uid].lives), "color": Kit.CHILI, "left": 1.0})
 
 func _draw() -> void:
@@ -133,7 +136,8 @@ func _draw() -> void:
 	draw_string_outline(ThemeDB.fallback_font, start + Vector2(-8, t * 0.9), "▼", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 5, Kit.NIGHT)
 	draw_string(ThemeDB.fallback_font, start + Vector2(-8, t * 0.9), "▼", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Kit.CHILI)
 	var flat := spot(Vector2(int(path[-1][0]) * 1000 + 500, int(path[-1][1]) * 1000 + 500))
-	draw_texture_rect(hub.art.texture("building_cdmx_housing"), Rect2(flat - Vector2(t * 0.8, t * 1.25), Vector2(t * 1.6, t * 1.6)), false)
+	var jolt := Vector2(sin(clock * 60.0) * 3.0 * hurt / 0.5, 0.0) if not bool(hub.profile.data.settings.get("reduced_motion", false)) else Vector2.ZERO
+	draw_texture_rect(hub.art.texture("building_cdmx_housing"), Rect2(flat - Vector2(t * 0.8, t * 1.25) + jolt, Vector2(t * 1.6, t * 1.6)), false, Color.WHITE.lerp(Color(1.0, 0.45, 0.45), hurt / 0.5))
 	var slots: Array = run.street().slots
 	for i in slots.size():
 		var at := spot(Vector2(int(slots[i][0]) * 1000 + 500, int(slots[i][1]) * 1000 + 500))
