@@ -1646,6 +1646,1536 @@
       "sha256": "0f679f5ba03f358e1be719dd3d8a78ddc53b54694e9e204c8ad2455b966d86a6",
       "source": "scripts/voice-pocket.py",
       "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-cda436bba11f",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/cda436bba11f.mp3",
+      "speaker": "taquero",
+      "line": "Ascendí a maestro taquero. Mismo sueldo.",
+      "sha256": "a8c0a8d2a6148290e14ee86c0126497a2b44ccd43e643f3d48fd7667a4744743",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-481c37ddc06b",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/481c37ddc06b.mp3",
+      "speaker": "taquero",
+      "line": "Bigger trompo.",
+      "sha256": "3cdc306143d4f098d643f1e4327842b252fb0aa962b9c1e28dbeaeb17e95e645",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-ab9f016d837e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/ab9f016d837e.mp3",
+      "speaker": "taquero",
+      "line": "Trompo más grande.",
+      "sha256": "8c0fd625c4f57cd8eeb54d6821dd0c98df569c3d72b4bc43fc610a284fda75d6",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-0d0cf9532517",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/0d0cf9532517.mp3",
+      "speaker": "taquero",
+      "line": "Turn off the spit.",
+      "sha256": "ce301ae0545e11796652d8f8aef16730b4cd10c6d6e82c3f34ccc5d1adf53bfb",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-6de13daf3fe9",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/6de13daf3fe9.mp3",
+      "speaker": "taquero",
+      "line": "Apaguen el trompo.",
+      "sha256": "4d861c0e26a82d39baeb7408223bba4dbe6207107a21c58dad5e0ef2a8e18e40",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-391f88f45a69",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/391f88f45a69.mp3",
+      "speaker": "taquero",
+      "line": "You still owe me two.",
+      "sha256": "1dfeda4d53c18f8857e4321f73f8e1c3343445fa04a746f24d238f5c1052789e",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-280c9dd86dc4",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/280c9dd86dc4.mp3",
+      "speaker": "taquero",
+      "line": "Me quedaron a deber dos.",
+      "sha256": "07177116ca3cb4c52ee63797faf02a7d4734852dfc39353c6523658068cf4011",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-88f2df759583",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/88f2df759583.mp3",
+      "speaker": "contadora",
+      "line": "Do you have the invoice?",
+      "sha256": "388dded7fb4094d4491cdb65bb039d1dc1bb0c841160b6a4302d6fbfca19c5e0",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-68129fa05eb5",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/68129fa05eb5.mp3",
+      "speaker": "contadora",
+      "line": "¿Tienes la factura?",
+      "sha256": "e41ec5eb733ede1fdb6f9d8958b82f74a99ff2f542ccbc9307c6dd531439bed0",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-6daab723787c",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/6daab723787c.mp3",
+      "speaker": "contadora",
+      "line": "Annual return is due.",
+      "sha256": "5435961b40ace50a10bf601f745b4cca4689567d78185c6eaa184f66276bb2d0",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-4688b46388c4",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/4688b46388c4.mp3",
+      "speaker": "contadora",
+      "line": "Ya toca la anual.",
+      "sha256": "f98f8da770b998194ccd36239d62fa69a0d81c9ac65a7ba78b0725a94dabd966",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-b5a0de73cd2d",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/b5a0de73cd2d.mp3",
+      "speaker": "contadora",
+      "line": "Do you have your receipts?",
+      "sha256": "aba973140f24bde103cd1f587fd682d357e49d5d9d2e5833b1a1a1519973e300",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-ab8e6d87e217",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/ab8e6d87e217.mp3",
+      "speaker": "contadora",
+      "line": "¿Tienes tus facturas?",
+      "sha256": "6f2e4b9e2bfb3f26c18872a699dade6166da9a29d98c3e7ab0875a06d3e6833b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-93b6e7b776f5",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/93b6e7b776f5.mp3",
+      "speaker": "contadora",
+      "line": "This is deductible.",
+      "sha256": "bbd37b89f391cfc051c7a1516ecac66ab3cdfba4bde2d46c9fe60dda56aa291d",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-2d11b63b02f6",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/2d11b63b02f6.mp3",
+      "speaker": "contadora",
+      "line": "Esto es deducible.",
+      "sha256": "85bcb0666dfe300756dd678cb061b92e49e1a5303832aa7882bcbdcf99a10434",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-b1adec438c8e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/b1adec438c8e.mp3",
+      "speaker": "contadora",
+      "line": "Payday, everyone.",
+      "sha256": "e7913a280d5b597532785757489855f34bd83a773f4467d0d239246a0111501b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-d0da620d6e04",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/d0da620d6e04.mp3",
+      "speaker": "contadora",
+      "line": "Cayó la quincena.",
+      "sha256": "f7c36e4ed94747a1435602c083d522a8e3b2930cba1b5d05e4bd8d70c6786de7",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-18c3ede8da64",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/18c3ede8da64.mp3",
+      "speaker": "contadora",
+      "line": "Audit!",
+      "sha256": "999b59368d14f0827fd995fe49af18b396bef461218a5e5d5f38bb433b9833fa",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-064b946237f0",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/064b946237f0.mp3",
+      "speaker": "contadora",
+      "line": "¡Auditoría!",
+      "sha256": "cf16259bf6fa3ba7dcd35609f67b7484d69db2e2017ef86fee15bf746ed8d751",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-bf376d1b3fc5",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/bf376d1b3fc5.mp3",
+      "speaker": "contadora",
+      "line": "Now it's a firm.",
+      "sha256": "4dd3c123fe45369e2429817a7be327700c805d9b0860f7acaa987ad5d9813601",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-35124c49c967",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/35124c49c967.mp3",
+      "speaker": "contadora",
+      "line": "Ahora es despacho.",
+      "sha256": "8a825e7ae71c0b7d20e6af34146bac4ad68c1c4f3b0872d784f9e9e2b0a7790e",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-ac19f6912989",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/ac19f6912989.mp3",
+      "speaker": "contadora",
+      "line": "Three ledgers, balanced.",
+      "sha256": "0e27532c3a30b0e09c8a1a9a3fbbce9329e277b0c9c1dd1cf9914e76491322a3",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-5dfd16bdc2c5",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/5dfd16bdc2c5.mp3",
+      "speaker": "contadora",
+      "line": "Tres libros, cuadrados.",
+      "sha256": "8a2b730549dea3d46881ac5e20a2f77f6ae5b2378cf1e024333f283f61525dd3",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-cd8475b0106a",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/cd8475b0106a.mp3",
+      "speaker": "contadora",
+      "line": "Keep the receipts five years.",
+      "sha256": "bd195b6a73de9ace6519574f9b8b67dc5fa23ce2f78dc4600d70c75d803182f7",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-4dceb1e6e6cb",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/4dceb1e6e6cb.mp3",
+      "speaker": "contadora",
+      "line": "Guarden los recibos cinco años.",
+      "sha256": "6b92a09d5ff510e6fb8c2d44fa70da79b19047e1d682e9a6fd47f04fe193db07",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-60354d0d1296",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/60354d0d1296.mp3",
+      "speaker": "contadora",
+      "line": "The numbers didn't add up.",
+      "sha256": "4385d15dec42f1cda283e76204726e3c04c9a2e87cc95011114c116c46d82299",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-b00c77a80546",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/b00c77a80546.mp3",
+      "speaker": "contadora",
+      "line": "No me cuadró.",
+      "sha256": "0de8c12702b74462165a88d122c5fb24b2c21bf9939b0f3f4e59733944ab0c5b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-0fff65848e7d",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/0fff65848e7d.mp3",
+      "speaker": "mirrey",
+      "line": "Do you know who my dad is?",
+      "sha256": "3c431ae2ba79ee71fc397b2b9e7f37c1bb2955969124f9f81cb66d76a1b0e026",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-7b30485e7515",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/7b30485e7515.mp3",
+      "speaker": "mirrey",
+      "line": "¿Sabes quién es mi papá?",
+      "sha256": "b6e86e6bbd0ebf4bb5780fc587e4e77b07a52670293aa397b7fbe19d83a9b3d2",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-bd514d620bed",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/bd514d620bed.mp3",
+      "speaker": "mirrey",
+      "line": "Put it on the card.",
+      "sha256": "5aef65f5c109bbea69253f39760747f5c1407689107e2908f7e2b2d36655873b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-7c024f4c253e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/7c024f4c253e.mp3",
+      "speaker": "mirrey",
+      "line": "A la tarjeta.",
+      "sha256": "840bc7e557f995a5b11dab708f3b072f066abd478614eeebd00270525c54b4b5",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-7f4e983d5bf6",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/7f4e983d5bf6.mp3",
+      "speaker": "mirrey",
+      "line": "Double-parked? It's fine.",
+      "sha256": "2fc457aadd7ed56865896127606c48f30a327e304338fee09ddd97e526539a45",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-49896d0fadef",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/49896d0fadef.mp3",
+      "speaker": "mirrey",
+      "line": "¿Doble fila? Equis.",
+      "sha256": "7641c86030cd41bb4b341cd3417bdf2bb2b63f0cd9d4ae77dee23d9475b7c66e",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-ebeef94ce7ac",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/ebeef94ce7ac.mp3",
+      "speaker": "mirrey",
+      "line": "Bottle service!",
+      "sha256": "19d85387afadc1812f2eda24b46ee7a35b2785f528989c5f58d52fb34bb53c21",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-b65faf255d5d",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/b65faf255d5d.mp3",
+      "speaker": "mirrey",
+      "line": "¡Botella!",
+      "sha256": "26a8375ce6be9bfdeffc6a41f33a5a2b5171c45d55f7932d04f86c80d3817e58",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-424584967e98",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/424584967e98.mp3",
+      "speaker": "mirrey",
+      "line": "Can't touch this jacket.",
+      "sha256": "172a6c4f0fde5bfa29423c75d9fa789096a4021adecb061e3f741d1d5c43314c",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-4f0c129343d8",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/4f0c129343d8.mp3",
+      "speaker": "mirrey",
+      "line": "Esta chamarra no se toca.",
+      "sha256": "52b5d193d9ce6b0b132c9adff0c7a084cea85086f0e9ed2d4da93a65ad437cd2",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-be713baec3c7",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/be713baec3c7.mp3",
+      "speaker": "mirrey",
+      "line": "Now with three cars.",
+      "sha256": "99440dfb96c280e68e6f72716da2d65e72297f01b9ba8a4e68db97933bb775a1",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-c191999ed27e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/c191999ed27e.mp3",
+      "speaker": "mirrey",
+      "line": "Ahora con tres coches.",
+      "sha256": "7d10e2b383907fe06a1667ef910acec06d7ad11112867a319327aebca2e53c29",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-1ed18ac50f16",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/1ed18ac50f16.mp3",
+      "speaker": "mirrey",
+      "line": "The whole table is VIP.",
+      "sha256": "eb80ca918699f674c21414d922904bead4c0c1b365cfb9b7a5459697d51a5d1b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-5883527f014e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/5883527f014e.mp3",
+      "speaker": "mirrey",
+      "line": "Toda la mesa es VIP.",
+      "sha256": "74e48a2b609c5a733b1a35f499f6ab13fe39b709a4b4bbe373a2c0a234023559",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-5fd2bdbae2cc",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/5fd2bdbae2cc.mp3",
+      "speaker": "mirrey",
+      "line": "I'm calling my lawyer.",
+      "sha256": "a025938b8b6ef4dd94a06b3cf7d76f4d5621f98a636f935fe83d0a7fb6796d25",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-5631fbe362e6",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/5631fbe362e6.mp3",
+      "speaker": "mirrey",
+      "line": "Le voy a hablar a mi abogado.",
+      "sha256": "6cd672ac37234ba6ad76d8c7b0d4dd880a9fa3e50a68735906237b1ad44e21c3",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-b44bded6abb6",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/b44bded6abb6.mp3",
+      "speaker": "mirrey",
+      "line": "The card was declined.",
+      "sha256": "e8c20aa039822174f7f442322a7d090de67896ce1d6289414ea2cccf03a87da0",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-c94bc8353f36",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/c94bc8353f36.mp3",
+      "speaker": "mirrey",
+      "line": "Me rebotó la tarjeta.",
+      "sha256": "a4382648fa55a739be538357973ae0a36e586b232946f22a172b0b7f62b53fc9",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-a4edf32b8920",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/a4edf32b8920.mp3",
+      "speaker": "influencer",
+      "line": "Wait, I'm live.",
+      "sha256": "3836d47db33f769b2e093845fd8582b783ea4dd7419fb289c3eb825688b94b0a",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-bb382de72a30",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/bb382de72a30.mp3",
+      "speaker": "influencer",
+      "line": "Espérate, estoy en vivo.",
+      "sha256": "d5d100111a396cc9b62b82676daec2207c3a7f939c4948c4f8422a645c54af0c",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-89dcdbddce7d",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/89dcdbddce7d.mp3",
+      "speaker": "influencer",
+      "line": "Is there good light here?",
+      "sha256": "081afd3418dc708555cf795e91422029f81b98c95cbf72e7baf073f23fc1e22e",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-21ef5e7b882f",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/21ef5e7b882f.mp3",
+      "speaker": "influencer",
+      "line": "¿Aquí hay buena luz?",
+      "sha256": "69da803391e2bd0104b0cf61515ac5e1d25089244cfc3af57fbeb0289cba6250",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-2c4cc9aed623",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/2c4cc9aed623.mp3",
+      "speaker": "influencer",
+      "line": "Link in bio.",
+      "sha256": "e01df90c7f5a48ff2d48d41d04097dedec765ae4fce14faa46bb447d40cae51a",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-d7da7e7addfc",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/d7da7e7addfc.mp3",
+      "speaker": "influencer",
+      "line": "Link en la bio.",
+      "sha256": "e37dd8e745ea46e143aed119300f2e19c26fb2823a9a4904e005487a50c8cf7a",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-c1e9dd3545a6",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/c1e9dd3545a6.mp3",
+      "speaker": "influencer",
+      "line": "Say hi to the stream!",
+      "sha256": "2b82c65c83cf1509c49eebb6b4d3b4a2a6595c7fec59d48a1ead7fecb402675e",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-b67057e40f76",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/b67057e40f76.mp3",
+      "speaker": "influencer",
+      "line": "¡Saluden al live!",
+      "sha256": "6ed347ec88af71cb08f7752f70bd87ec88ee93d3260e9d186da4a755aab826fa",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-062eaddb1fce",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/062eaddb1fce.mp3",
+      "speaker": "influencer",
+      "line": "This block is so authentic.",
+      "sha256": "26bb6f201b5be7592a6dbf6e7a1481596c5b7806a6490bc9e80d92bc4fbc366c",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-bbe6d35e1198",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/bbe6d35e1198.mp3",
+      "speaker": "influencer",
+      "line": "Esta cuadra es súper auténtica.",
+      "sha256": "b4ed3deb38d329d1cd2b8b521dcdb11765261b46be2e5085a27dd3dec1bf4b46",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-da6d1ce219c7",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/da6d1ce219c7.mp3",
+      "speaker": "influencer",
+      "line": "Like and share!",
+      "sha256": "136da6673084b9ff8d5679c93298fc17a510e96d469114108462d2caf11a4daa",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-68952e6b2226",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/68952e6b2226.mp3",
+      "speaker": "influencer",
+      "line": "¡Like y comparte!",
+      "sha256": "bd6cd54210f3450f53fc1e7b90beff52f5dd4ab94ce0b744c4c7d76b79de61ad",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-706bb08695e5",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/706bb08695e5.mp3",
+      "speaker": "influencer",
+      "line": "Verified!",
+      "sha256": "8684573e0fcfe4614ae86464291a1b68e328a3d1404d601f1ed2faa15ad66f02",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-90e9c6f5e897",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/90e9c6f5e897.mp3",
+      "speaker": "influencer",
+      "line": "¡Verificada!",
+      "sha256": "8c6b041065c5992e95b8d377a04341c1d6d40fbd4321df0ccdf51cbac5284e48",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-66438e15251b",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/66438e15251b.mp3",
+      "speaker": "influencer",
+      "line": "Brand deal signed.",
+      "sha256": "fa945041c1d7b0d281c97cd76ae31e47949623f30f4df370961e1eba95ad7df0",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-13154a336e67",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/13154a336e67.mp3",
+      "speaker": "influencer",
+      "line": "Firmé con una marca.",
+      "sha256": "05a20c886e6b5ddf61b96c10bd296a0e7cf147ed11406ecb588016fa00698c80",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-cff479488740",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/cff479488740.mp3",
+      "speaker": "influencer",
+      "line": "I'll make an apology video.",
+      "sha256": "81ac19623b5680f0826766b971eea72040468b3924b3f0cf94d47ba53f06f05a",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-60dd832984b2",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/60dd832984b2.mp3",
+      "speaker": "influencer",
+      "line": "Voy a subir un video de disculpa.",
+      "sha256": "46fd562c9bf01693be63d8c5deff6e759670686cfa6d7d410a23ac5a1a425722",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-78cd5005e01f",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/78cd5005e01f.mp3",
+      "speaker": "influencer",
+      "line": "I lost signal.",
+      "sha256": "f549b6e248a7227352b238bb50c031269987e0bd3f4608601f6c5ecdd8db8261",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-b5a6f873901e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/b5a6f873901e.mp3",
+      "speaker": "influencer",
+      "line": "Se me fue la señal.",
+      "sha256": "d0caa55517ab568cb927f2543a5dcc1774ad1e008230d088d6e0e14b1093a21a",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-c0a84636c3d3",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/c0a84636c3d3.mp3",
+      "speaker": "broker",
+      "line": "The area is about to explode. In value.",
+      "sha256": "7c1eda207d9d5ecb28951d85d28acf045dfb1bd991137336b955e154baae209c",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-e2936c7d00d8",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/e2936c7d00d8.mp3",
+      "speaker": "broker",
+      "line": "La zona está por explotar. En plusvalía.",
+      "sha256": "8d0b94cd27834ed24fe6f409ea077874d2b6b351519f7adc42303fb27864f145",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-1be7835364ae",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/1be7835364ae.mp3",
+      "speaker": "broker",
+      "line": "Cash or credit?",
+      "sha256": "81e974385935617f51858d65a989f182f348fef380070d5462a45c0d5be35a48",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-07da6a592855",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/07da6a592855.mp3",
+      "speaker": "broker",
+      "line": "¿De contado o a crédito?",
+      "sha256": "04de26aef951db38ede87bb576c2374022fd8b10858d3c18f4573dc0dbc4077b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-00508894d80f",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/00508894d80f.mp3",
+      "speaker": "broker",
+      "line": "This flat has so much potential… to triple.",
+      "sha256": "dae0e1e3ec4415aabcbc2f8524cfee47356b3cc851f9a62d464ace83c691d0b9",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-2a393f2c621b",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/2a393f2c621b.mp3",
+      "speaker": "broker",
+      "line": "Este depa tiene muchísimo potencial… para triplicarse.",
+      "sha256": "35111282cc64e18c4b3758bebb3e03e87df3fdf580d96633672563a981deeed1",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-30844a38b381",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/30844a38b381.mp3",
+      "speaker": "broker",
+      "line": "Picture a rooftop here.",
+      "sha256": "a2e363a2ca2ee59db0265ff12c5b494d9e1fd162de401259bf590d90db65c4d9",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-2d960d838dbd",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/2d960d838dbd.mp3",
+      "speaker": "broker",
+      "line": "Imagínate aquí un rooftop.",
+      "sha256": "a247055b5718fdd912e92e5793630987badc898056b03888da9fa8b782a4254b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-0e0ba5bedbc7",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/0e0ba5bedbc7.mp3",
+      "speaker": "broker",
+      "line": "Pre-sale starts now!",
+      "sha256": "7e9db12439708a8d0cf5c5b460432ece6d62c7693dede854de6caeb83f696889",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-1bf393b1b1c9",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/1bf393b1b1c9.mp3",
+      "speaker": "broker",
+      "line": "¡Arranca la preventa!",
+      "sha256": "7458816306757ce6a9bea09b83500411715a204862b64d53d6fc6ed9bc0519bb",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-66d824428d76",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/66d824428d76.mp3",
+      "speaker": "broker",
+      "line": "Rent went up!",
+      "sha256": "347bb252d809f16fc9b717d734565a9e09c8b10a00b0f4f9c2460750820c67e9",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-4ea51aa2572c",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/4ea51aa2572c.mp3",
+      "speaker": "broker",
+      "line": "¡Subió la renta!",
+      "sha256": "707a0f54b0d2532a62ce0a5004d816f48fca346b75730d331a0f03d6a0da189a",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-16124cde5c1f",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/16124cde5c1f.mp3",
+      "speaker": "broker",
+      "line": "Now I'm an agency.",
+      "sha256": "7bbd68ab3a10663f3fe4f48e5b81569ae972a61382fb86e4b877bed3417cdac4",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-55e85a3a1381",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/55e85a3a1381.mp3",
+      "speaker": "broker",
+      "line": "Ahora soy agencia.",
+      "sha256": "668450809b3568c6aba5dee2c8cbb74af74d8000f3c840c3f2341d629acbea54",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-49c5dd186487",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/49c5dd186487.mp3",
+      "speaker": "broker",
+      "line": "Three listings, one tower.",
+      "sha256": "28e092c65a51cd134b7a0f6d638b3d1b775b4d5c8b88566705e231d6cf881012",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-6d8eb52b7765",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/6d8eb52b7765.mp3",
+      "speaker": "broker",
+      "line": "Tres anuncios, una torre.",
+      "sha256": "ca408c1fceacd143cee21de1ce5cae42220bc9275c441c8b5c2b2b8dfa9af1ee",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-3feb16e8d6b9",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/3feb16e8d6b9.mp3",
+      "speaker": "broker",
+      "line": "The market is correcting.",
+      "sha256": "032174ff725af485853450234bdb9eed60b63b578e9d19fbfe26f12af92edafd",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-42710c3afc72",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/42710c3afc72.mp3",
+      "speaker": "broker",
+      "line": "El mercado está corrigiendo.",
+      "sha256": "87506cd74c6f04982cb28218f1a0286485673106b66e19b49e870e880532550e",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-3a6fed9431c7",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/3a6fed9431c7.mp3",
+      "speaker": "broker",
+      "line": "You'll regret not buying.",
+      "sha256": "a6e113c503732d55044f781a963f459ef8d6a60473c83a2cff8d395509ae32e8",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-00f00d67fe5c",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/00f00d67fe5c.mp3",
+      "speaker": "broker",
+      "line": "Te vas a arrepentir de no comprar.",
+      "sha256": "eb50515e2ffbedb4b6bc68b13b4098cbfe5a4957a9f3db145f80261bc9813e39",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-4d02bee785f3",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/4d02bee785f3.mp3",
+      "speaker": "casero",
+      "line": "I'm just here to check the meter.",
+      "sha256": "dbd9282eeb08db68e3a89bdf816f7bf8dc3ab720f4868571540487720c598cee",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-6e7dabcf6bc1",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/6e7dabcf6bc1.mp3",
+      "speaker": "casero",
+      "line": "Nomás vengo a ver el medidor.",
+      "sha256": "fb4e0953af7a25bb69747334be93c4e06e9ffafcce9b03f1c57662495f63f42b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-47ada49202e0",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/47ada49202e0.mp3",
+      "speaker": "casero",
+      "line": "I'll fix the leak next month.",
+      "sha256": "356df890b6f88cba082876e390b9ac19185ffd83165e68789683219ac1b1034b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-fb1fab220049",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/fb1fab220049.mp3",
+      "speaker": "casero",
+      "line": "El goterón lo arreglo el mes que entra.",
+      "sha256": "5330f48d9c6a521eed85c36c0741ee2db51ef8d16fd14edd3eb3354e681d0a50",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-b83685f0485a",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/b83685f0485a.mp3",
+      "speaker": "casero",
+      "line": "Did you see the new contract?",
+      "sha256": "df84909f998e432f1c35076622c0c68f0bc9d41081fdec21fdda9ec954db9703",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-a5ca118ebe85",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/a5ca118ebe85.mp3",
+      "speaker": "casero",
+      "line": "¿Ya viste el contrato nuevo?",
+      "sha256": "56906d66916b299b9262fee90ffa0934cff5d06f5e3b23874d3297d478f30c10",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-20fb7ac9f7b1",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/20fb7ac9f7b1.mp3",
+      "speaker": "casero",
+      "line": "Rent's due!",
+      "sha256": "dfa51e3ec53b588be37193f802769528df7d21546356c996fc5d9fa5204f8e47",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-6b9dc9b95dcf",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/6b9dc9b95dcf.mp3",
+      "speaker": "casero",
+      "line": "¡Ya es día de pago!",
+      "sha256": "f047205024de9fef97c26307eb10281b29b7f8f144b529044991837171c4f0bf",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-039e96efb974",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/039e96efb974.mp3",
+      "speaker": "casero",
+      "line": "And the deposit stays.",
+      "sha256": "9753d616e9a28e795d9a68f2388729c7995d7cce50663d9e5ec2cf1d8112293e",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-25ec09e5f4d1",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/25ec09e5f4d1.mp3",
+      "speaker": "casero",
+      "line": "Y el depósito se queda.",
+      "sha256": "5c9901b4fafc4c503c14e4d47a5a678ee2d38b536a196a6a05f920e87b66664e",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-f160b361d793",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/f160b361d793.mp3",
+      "speaker": "casero",
+      "line": "Late fee!",
+      "sha256": "646aea5a3fbb3435d97f449807dd2800db0a319a6d2d047120273d122b7806b6",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-29fabc6640ba",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/29fabc6640ba.mp3",
+      "speaker": "casero",
+      "line": "¡Recargo por atraso!",
+      "sha256": "235354bcd1703a37c0489293a523ed2d605ef6619df4620df6abfc63a3c661dd",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-e0195a458d88",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/e0195a458d88.mp3",
+      "speaker": "casero",
+      "line": "Inspection time!",
+      "sha256": "8fe54fb30f924ef6209c7037e71c506d41c91e2728a68cfb68d5d94e8c97a4f7",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-e5e5bba85a41",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/e5e5bba85a41.mp3",
+      "speaker": "casero",
+      "line": "¡Hora de la inspección!",
+      "sha256": "9ac05e55ac2f910477f708ec51dbe895c0bf4e04e70434a70815189f7c88e662",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-2f6c0d536fb5",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/2f6c0d536fb5.mp3",
+      "speaker": "desarrollador",
+      "line": "Picture forty floors.",
+      "sha256": "b19b7e607cd7892ab36a11be431015e64edcac5459424acfc69e759c88394826",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-eea37f3629f5",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/eea37f3629f5.mp3",
+      "speaker": "desarrollador",
+      "line": "Imagínate cuarenta pisos.",
+      "sha256": "5d442d68d99f102569d9ce8c609973d04555aabe72102033746a0e12d4c40422",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-d994d1e3021e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/d994d1e3021e.mp3",
+      "speaker": "desarrollador",
+      "line": "I already have the permits. Don't ask how.",
+      "sha256": "50398bc6b0167b66e6a84f45378f45b3e00257a1bdd71311cb9f73d473250fcb",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-bce5540d0a48",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/bce5540d0a48.mp3",
+      "speaker": "desarrollador",
+      "line": "Ya tengo los permisos. No preguntes cómo.",
+      "sha256": "915f0ad294ae91092326a3f1210ff4483c59f56b27631aa48240d2482e41cc06",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-b1d688ceb5da",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/b1d688ceb5da.mp3",
+      "speaker": "desarrollador",
+      "line": "Luxury lofts, coming soon.",
+      "sha256": "470b3cb55865cc1534da9ef3b946e4e786c249de344477d5ab07cb6c485dc174",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-5d826be96031",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/5d826be96031.mp3",
+      "speaker": "desarrollador",
+      "line": "Lofts de lujo, próximamente.",
+      "sha256": "6bba29485e9ed87e3d71ac739fe6b29bdd4b975dc895ec0cc3986517844a0e85",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-eba2c5565abd",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/eba2c5565abd.mp3",
+      "speaker": "desarrollador",
+      "line": "Make way for progress!",
+      "sha256": "b01c006fe8321fb66a2fd409ec2bda58f8938e4a6d2d5a298ef458a92fc74352",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-b04898e1402c",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/b04898e1402c.mp3",
+      "speaker": "desarrollador",
+      "line": "¡Abran paso al progreso!",
+      "sha256": "5b455a60a990642911bee480a24f2af65fd6f76d2ee5d6ac23d829f249ea7f01",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-ad273ae96585",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/ad273ae96585.mp3",
+      "speaker": "desarrollador",
+      "line": "This wall was not load-bearing.",
+      "sha256": "340ae9d9a1b4ba71d1367dcf0fcf9445e2974198dec479f789c26c75a0a1558d",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-47a32aa61746",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/47a32aa61746.mp3",
+      "speaker": "desarrollador",
+      "line": "Ese muro no era de carga.",
+      "sha256": "58c1b92ef678d312ed80d6e3e45b4f65964c6fa14eb9b24d40965e7bcb9be8ee",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-9eda451ea4a6",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/9eda451ea4a6.mp3",
+      "speaker": "desarrollador",
+      "line": "Another floor!",
+      "sha256": "e45cd1e228654d10bc83f3766700921a140f7a9f458e6b09ba381e41f51a8e19",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-9a9051dbcd88",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/9a9051dbcd88.mp3",
+      "speaker": "desarrollador",
+      "line": "¡Otro piso!",
+      "sha256": "583fe77548e63b558fc93dd962b1d5fb56392581b79033dc63f0ea085ac22264",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-766aba1f8f61",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/766aba1f8f61.mp3",
+      "speaker": "desarrollador",
+      "line": "Demolition approved!",
+      "sha256": "61f484d6b50f9f74f571e6d43233ddec33e14d001362abf348b820514bfa67de",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-3a78a7fd78a3",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/3a78a7fd78a3.mp3",
+      "speaker": "desarrollador",
+      "line": "¡Demolición aprobada!",
+      "sha256": "e52aafbcd64989e233f3d945a31651110bc0b4cae8321934d09edfae5705b50b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-6271ce27f5b2",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/6271ce27f5b2.mp3",
+      "speaker": "influencer",
+      "line": "Self check-in, self everything.",
+      "sha256": "d4abe9e545eb23c7fccfc91f9855009845758be1768c43697e5a98fd9f0b8e35",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-5039bfbef35a",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/5039bfbef35a.mp3",
+      "speaker": "influencer",
+      "line": "Check-in autónomo, autónomo todo.",
+      "sha256": "65985188ac21127ac053fc6c3dc9ac3995d13a7623e9972e36596984b082821d",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-ccc0c9095ebb",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/ccc0c9095ebb.mp3",
+      "speaker": "influencer",
+      "line": "Does anyone know the wifi?",
+      "sha256": "114e2b685014d035cc6ca8e21418213fc6ac4cbce88df94a6c614f0ebcd50906",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-942126106aa5",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/942126106aa5.mp3",
+      "speaker": "influencer",
+      "line": "¿Alguien sabe el wifi?",
+      "sha256": "321f47151681729649653f11cdfa3c800383d7ce75a5597526876143d1928e5b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-962d516e27ec",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/962d516e27ec.mp3",
+      "speaker": "influencer",
+      "line": "Five-star street.",
+      "sha256": "3e8258942e68890ca65e076301a1ec3621394a82f15c9a249ec985bffbcc03e5",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-e1b4aecef0b2",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/e1b4aecef0b2.mp3",
+      "speaker": "influencer",
+      "line": "Calle de cinco estrellas.",
+      "sha256": "a15238e280147757b6405e37217f5e2baec8a59291f1fb220e867d65fd8faa9b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-e6268d6968fe",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/e6268d6968fe.mp3",
+      "speaker": "influencer",
+      "line": "Checked in!",
+      "sha256": "edf2da763f51706bebb2f876307786acd0ebd27d42eca2f54ece7c6f6a6187f5",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-3715874739a8",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/3715874739a8.mp3",
+      "speaker": "influencer",
+      "line": "¡Check-in hecho!",
+      "sha256": "571657bbc97813cf75fc746fa80538d771b365f190f407db422a352d0ab331fa",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-db570bab7e76",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/db570bab7e76.mp3",
+      "speaker": "influencer",
+      "line": "Five stars for me!",
+      "sha256": "c7b68d00e5d9684379640e7d68a1cc07b0381b4618cb36474d51b7e159d32bdb",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-ebad727b359c",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/ebad727b359c.mp3",
+      "speaker": "influencer",
+      "line": "¡Cinco estrellas para mí!",
+      "sha256": "e380bf94eb985ae21c3d551e40808d0a8b96de29b07479261cd569dfe29b96b1",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-b95de7c1ae38",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/b95de7c1ae38.mp3",
+      "speaker": "repartidor",
+      "line": "I'll park it two blocks away. Or two colonias.",
+      "sha256": "01844b362a833c1edf471491b8c33c99a07247e5da8edef3a7b7c6f6213badfc",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-ff1e3d7d69d3",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/ff1e3d7d69d3.mp3",
+      "speaker": "repartidor",
+      "line": "Se lo dejo a dos cuadras. O a dos colonias.",
+      "sha256": "345c0198e1871778a0d511b6263271d6f97d2575a18ba4ff88b1d30480653307",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-afff6b4d08d2",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/afff6b4d08d2.mp3",
+      "speaker": "repartidor",
+      "line": "Keys, please.",
+      "sha256": "fbfff72a1bf55463c0b9ce0d9f2faa1ec57332e6978473750bf85c16532ed9ae",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-152c309e41de",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/152c309e41de.mp3",
+      "speaker": "repartidor",
+      "line": "Las llaves, por favor.",
+      "sha256": "2bd592585cc6b024067e78106abf95e90ae5546513c946472da4bb141abd9970",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-565769c9968b",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/565769c9968b.mp3",
+      "speaker": "repartidor",
+      "line": "No parking? No problem.",
+      "sha256": "16aa381fa6a4404b72dbffa476955ce19cc33899dcca8d0ba78d1e72e95b734c",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-51c510af1dc4",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/51c510af1dc4.mp3",
+      "speaker": "repartidor",
+      "line": "¿Prohibido estacionarse? Ni problema.",
+      "sha256": "4494d72edca4437433ff1a8b3a721937a7f0b3bbfdaf2891233b0fb24bc76e99",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-9761fba0a59e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/9761fba0a59e.mp3",
+      "speaker": "repartidor",
+      "line": "Parked in your entrance!",
+      "sha256": "fea2d5402c29463eb6ee021a80be6cf3cbc6fdba18c6ac6aedd61feb7a4f1fb1",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-ae75814bcc11",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/ae75814bcc11.mp3",
+      "speaker": "repartidor",
+      "line": "¡Me estacioné en tu entrada!",
+      "sha256": "9bf0a75bfc45b68241789f9d9f60ade3faf0dcedafc46d99cd679b79985e19ce",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-f6ac4135dfff",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/f6ac4135dfff.mp3",
+      "speaker": "repartidor",
+      "line": "Ticket's on the windshield.",
+      "sha256": "41b0210629df7cea4ee6c97eb2ec731d10e5bd6cd1879eb0045ef7d82915213b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-1d8cefb9725b",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/1d8cefb9725b.mp3",
+      "speaker": "repartidor",
+      "line": "El boleto está en el parabrisas.",
+      "sha256": "22e7e2eab54c8cd5d84cdca1a3384985d02b7714a0cb1105e12e641eea2a225a",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-9d5e00da83ce",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/9d5e00da83ce.mp3",
+      "speaker": "mirrey",
+      "line": "Move, I'm late for brunch.",
+      "sha256": "6317d624bb208f92b39cd29bf62cb84ee259b949b8d3c68fd37197fedcf291b2",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-0d55d4fd7877",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/0d55d4fd7877.mp3",
+      "speaker": "mirrey",
+      "line": "Quítate, voy tarde al brunch.",
+      "sha256": "3b10020e842daaca35f6fc17376c96e097b28aed17de614ea8e44d5b51a83fa2",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-7747e6f2365a",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/7747e6f2365a.mp3",
+      "speaker": "mirrey",
+      "line": "Is there a VIP line?",
+      "sha256": "f2760b7089a5c5838855c737387244f098602c6a17570e90dc1ac987eab3f145",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-8c3410c50b75",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/8c3410c50b75.mp3",
+      "speaker": "mirrey",
+      "line": "¿Hay fila VIP?",
+      "sha256": "2f24c1501ff346b48f6804436dede6858d85b823ba19bfb83be558133448752d",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-37b37245d96b",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/37b37245d96b.mp3",
+      "speaker": "mirrey",
+      "line": "Bro, this street has no valet.",
+      "sha256": "e74f743753dc36ad42e3b81376670a5855b88ad2ff16051e3718c30471eb2949",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-16a99440437e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/16a99440437e.mp3",
+      "speaker": "mirrey",
+      "line": "Wey, esta calle no tiene valet.",
+      "sha256": "d1b41f1c22aa7014bd0847317fbb7147ab54b34a3f3c9c5f0ba02c9520f74c62",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-211fbe65c9f7",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/211fbe65c9f7.mp3",
+      "speaker": "mirrey",
+      "line": "Bought the building, bro.",
+      "sha256": "5ee6fe632a5adc5ea90cec6fc21f63ed68183cec308a1a0c292223e2150fb821",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-c88b0f799543",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/c88b0f799543.mp3",
+      "speaker": "mirrey",
+      "line": "Compré el edificio, wey.",
+      "sha256": "733cd877d684815cba79adceb90a03b324cb8ff4a6c3d0e85b9901d406c61851",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-114d278ce20e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/114d278ce20e.mp3",
+      "speaker": "mirrey",
+      "line": "Rooftop party at your place!",
+      "sha256": "f6a65441d5527f253f1f389fd2432e8ffb4b0c332c4256672a38c3f41657e3e9",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-28eff36eff44",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/28eff36eff44.mp3",
+      "speaker": "mirrey",
+      "line": "¡Fiesta en tu azotea!",
+      "sha256": "1f3fa48a9e67355bf60a355366cf980f190b594bd9272a6f6260f9a2d8ecfe4d",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-a31f632d5e4b",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/a31f632d5e4b.mp3",
+      "speaker": "broker",
+      "line": "This block has potential.",
+      "sha256": "245b266355e63eeb46596230bf17a1af736119dd27a124249ca390fab2bc25e9",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-1d8a90705d33",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/1d8a90705d33.mp3",
+      "speaker": "broker",
+      "line": "Esta cuadra tiene potencial.",
+      "sha256": "68a694bdd99b522d08d5a12e82c675708e9c57192a67bdd17c4f84efbe67acc7",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-37abd7e425c3",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/37abd7e425c3.mp3",
+      "speaker": "broker",
+      "line": "Imagine a gym on that roof.",
+      "sha256": "37979d9a351d07920a62231a2f69f3772aab42bde12a1172ea718ff2c11a5f28",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-d737a9f41bff",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/d737a9f41bff.mp3",
+      "speaker": "broker",
+      "line": "Imagínate un gym en ese techo.",
+      "sha256": "5acffef135648ddc9a8039db16daf7a32feac2d805477e2f71a6c7815cf89129",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-b51403d8a434",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/b51403d8a434.mp3",
+      "speaker": "broker",
+      "line": "Rents are only going up.",
+      "sha256": "f926fef5a28045fb50aca7b35366aba4de27834674ed16154099fdbff99c1338",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-486f17d7b479",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/486f17d7b479.mp3",
+      "speaker": "broker",
+      "line": "Las rentas nomás van para arriba.",
+      "sha256": "284c933d3707f54510bc6fee94d5ba9c82e612f1362d844ac942524ea5967f49",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-b251418cbaf1",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/b251418cbaf1.mp3",
+      "speaker": "broker",
+      "line": "Rent's doubled!",
+      "sha256": "607043f9edaeb5ce720c70aa3ced2da85a8a69b9f5267d20a5d3ba3a7eeb0a41",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-fe1e828c27de",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/fe1e828c27de.mp3",
+      "speaker": "broker",
+      "line": "¡Se duplicó la renta!",
+      "sha256": "43de220839be8e888f797bbd267a3ce45166f81f93122981e15f19cc05ebb9a8",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-1ca93e39c3da",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/1ca93e39c3da.mp3",
+      "speaker": "broker",
+      "line": "Listing posted!",
+      "sha256": "f698d2435544faa1546bb532c7456cd0f4920f98898cb315da155eb10f4fe106",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-9e5f43286c20",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/9e5f43286c20.mp3",
+      "speaker": "broker",
+      "line": "¡Ya está publicado!",
+      "sha256": "bc6a7fdebadec066872cbbe2cf551fc0d537e7e4356d1bf25b3884031fdd6adb",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
     }
   ]
 }
