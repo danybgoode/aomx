@@ -131,9 +131,17 @@ static func sheet(host: Control, closable: bool = true, centered: bool = false) 
 	card.grow_vertical = Control.GROW_DIRECTION_BOTH if centered else Control.GROW_DIRECTION_BEGIN
 	card.offset_bottom = 0.0 if centered else -10.0
 	shade.add_child(card)
+	# Tall sheets scroll instead of running off the screen.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	card.add_child(scroll)
 	var body := column(12)
-	card.add_child(body)
+	scroll.add_child(body)
 	body.set_meta("sheet", shade)
+	var fit := func() -> void:
+		var room := maxf(200.0, host.size.y - 56.0)
+		scroll.custom_minimum_size.y = minf(body.get_combined_minimum_size().y, room)
+	body.minimum_size_changed.connect(fit)
 	if closable:
 		shade.gui_input.connect(func(event: InputEvent) -> void:
 			if event is InputEventMouseButton and event.pressed:

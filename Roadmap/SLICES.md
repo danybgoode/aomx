@@ -10,14 +10,14 @@ Since 2026-12-08 new Pocket work is planned here (plan-lite), not as epics. The 
 - **Inputs:** `game/pocket/**`, `game/content/hora_pico.v1.json`.
 - **Deliverables:** closable help sheets with ✕; a mute button in every match bar; live patience bar and Varos in Hora Pico (from replay `leak` / `evict` events) and a live deposit in Pleito; card and trique duration badges (whole run · next wave · right now) with portrait, stat chip and the run explained; "own 2 of 3" pips and a gold glow on Pleito market cards.
 - **Acceptance:** Godot tests pass; tapping outside or ✕ closes help; ♥ drops during the wave and ends equal to the rules' count; the Pocket build is live on itch and `pocket:verify` passes.
-- **Status:** not started
+- **Status:** ✅ shipped 2026-12-09 · PR #149 · `pocket-c11256db8d7b` ([release record](../docs/release/pocket-feedback-releases-2026-12.md))
 
 ## Slice 2 — Instructions you can see, and first-time tips
 - **Goal:** a new player understands each game from pictures, and gets one tip at the moment it matters.
 - **Inputs:** slice 1; canon sprites.
 - **Deliverables:** 3-panel sprite strips for Pleito, Hora Pico and Turnos help; one-time tips (first leak, first affordable ★2, boss next, own 2 of 3, group bonus one away, Turnos first turn) saved in the profile, reset from Settings; Pleito's "3 questions every round" card.
 - **Acceptance:** each tip fires once on a fresh profile; help opens from ❔; live on itch.
-- **Status:** not started
+- **Status:** 🏗 in review (feat/pocket-howto)
 
 ## Slice 3 — Barks 2.0
 - **Goal:** speech bubbles stay fresh.

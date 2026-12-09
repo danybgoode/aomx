@@ -2,6 +2,8 @@ extends Control
 ## Pleito de Vecindad on screen: market, bench, street and the fight you watch.
 
 const Kit = preload("res://pocket/kit.gd")
+const HowTo = preload("res://pocket/howto.gd")
+const Tips = preload("res://pocket/tips.gd")
 const Meter = preload("res://pocket/meter.gd")
 const SoundButton = preload("res://pocket/sound_button.gd")
 const Pips = preload("res://pocket/pips.gd")
@@ -232,6 +234,7 @@ func refresh() -> void:
 	varos_label.text = str(run.varos)
 	if not watching:
 		deposit.move_to(run.lives)
+		_shop_tips()
 	var event := Canon.event(run.event_id)
 	event_icon.texture = hub.art.texture(event.art.icon)
 	event_name.text = event.name
@@ -387,6 +390,21 @@ func _shop_card(index: int) -> Control:
 	name_label.add_theme_constant_override("line_spacing", -5)
 	out.add_child(name_label)
 	return out
+
+## First-time tips in the market: a pair waiting for a third, a group one person away.
+func _shop_tips() -> void:
+	if run.phase != "shop":
+		return
+	for id in run.shop:
+		if not str(id).is_empty() and run._places_with(str(id), 1).size() >= 2:
+			Tips.once(self, hub, "pl_pair", tr("You have two of %s. Hire one more and the three join into one stronger ★★.") % tr(Canon.archetype(str(id)).name), shop_row)
+			return
+	var counts: Dictionary = run.traits()
+	for group in counts:
+		var entry := Canon.trait_of(group)
+		if int(entry.needs) > 1 and int(counts[group]) == int(entry.needs) - 1:
+			Tips.once(self, hub, "pl_group", tr("One more of the %s on the street switches on their group bonus.") % tr(entry.name), trait_row)
+			return
 
 ## Three of a kind just joined: their face jumps up with the new stars.
 func _celebrate(id: String, star: int) -> void:
@@ -755,18 +773,29 @@ func show_board() -> void:
 
 func show_help() -> void:
 	var body := Kit.help_sheet(self, "How the block works", _help_seen)
-	for step in [["$", "Hire people at the stalls below. Three of the same become one stronger person."],
-		["☝", "Tap someone, then tap a spot on the blue half. Sturdy people in front, ranged ones behind."],
-		["2", "Two different people from the same group switch on that group's bonus."],
-		["♥", "Win six rounds. Losing costs you part of your deposit."]]:
-		var line := Kit.row(12)
-		var mark := Kit.label(step[0], 24, Kit.CHILI, step[0] != "☝")
-		mark.custom_minimum_size.x = 26
-		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var art: RefCounted = hub.art
+	var taquero: Texture2D = art.frame("unit_canon_taquero_blue", "idle")
+	body.add_child(HowTo.strip([
+		{"pics": [art.texture("card_taquero"), "$"], "title": "Hire at the stalls", "line": "Tap a face at the bottom to hire them. Varos come back every round."},
+		{"pics": ["3×", taquero, "→", "★★"], "title": "Three join into one", "line": "Three of the same person become one stronger ★★. Gold dots count how many you have."},
+		{"pics": [art.frame("unit_canon_mirrey_blue", "idle"), "↑", art.frame("unit_canon_godin_blue", "idle")], "title": "Place them on the blue half", "line": "Sturdy people in front, ranged people behind."},
+		{"pics": [art.texture("trait_activista"), "2", art.texture("trait_godin")], "title": "Groups give bonuses", "line": "Two different people from one group switch on its bonus. Win six rounds."}]))
+	body.add_child(Kit.label("Every round, ask yourself", 16, Kit.CREAM, true))
+	for question in [["1", "Buy or save? Three of a kind beats three strangers."],
+		["2", "Who goes in front? Look at the rival's front row before you place."],
+		["3", "Which group? Pick one and stick with it."]]:
+		var line := Kit.row(10)
+		var mark := Kit.label(question[0], 18, Kit.GOLD, true)
+		mark.custom_minimum_size.x = 18
+		mark.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		line.add_child(mark)
-		line.add_child(Kit.paragraph(step[1], 16))
+		line.add_child(Kit.paragraph(question[1], 14))
 		body.add_child(line)
-	body.add_child(Kit.paragraph("Press and hold anyone to read who they are.", 14, Kit.MUTED))
+	HowTo.more(body, ["Hire people at the stalls below. Three of the same become one stronger person.",
+		"Tap someone, then tap a spot on the blue half. Sturdy people in front, ranged ones behind.",
+		"Two different people from the same group switch on that group's bonus.",
+		"Win six rounds. Losing costs you part of your deposit.",
+		"Press and hold anyone to read who they are."])
 	var ok := Kit.button("Open the market", "go", 20)
 	ok.name = "HelpDone"
 	ok.pressed.connect(func() -> void: Kit.close_sheet(body))
