@@ -7,7 +7,7 @@ stories_total: 2
 
 # La Mudanza: the packing puzzle with a renovation meta · Sprint 2: Endless boxes
 
-**Status:** ✅ Built · PR #159 (branch `feat/la-mudanza-s2`)
+**Status:** ✅ Shipped 2026-12-09 · PR #159 · `pocket-c7ea8ab01c00` ([release record](../../../docs/release/la-mudanza-s2-release-2026-12-09.md))
 
 ## Stories
 
