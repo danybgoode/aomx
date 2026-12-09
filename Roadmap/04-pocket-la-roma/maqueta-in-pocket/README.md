@@ -69,6 +69,9 @@ Pocket draws through the same `ArtCatalog`, so the Maqueta style seam from the R
 | 1 | 1.1 The Pocket art set at the canon's sizes, with star tiers | low |
 | 1 | 1.2 The Maqueta switch in Pocket settings | low |
 
+## Progress
+- 2026-12-09 · Live: PR #163 (`b81bee6`), Pocket `pocket-b81bee69f14f` (itch build #2654734), [release record](../../../docs/release/maqueta-in-pocket-release-2026-12-09.md). To close: the owner's phone smoke. Then `status: shipped`.
+
 ## Deploy order
 Client only: Pocket Web through `pocket:export` → `pocket:verify --before-upload` → butler push → `pocket:verify`. The public RTS builds also carry the new sprites at their next release.
 

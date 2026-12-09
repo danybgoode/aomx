@@ -22,16 +22,16 @@ stories:
     status: done
 # Maqueta art in La Roma Pocket — Sprint 1: The Pocket cast, cards, icons and stages, with the switch
 
-**Status:** ✅ built · releasing to the Pocket itch page
+**Status:** ✅ built · live as `pocket-b81bee69f14f` (merge `b81bee6`)
 
 ## Stories
 
-### Story 1.1 — The Pocket art set at the canon's sizes, with star tiers ✅
+### Story 1.1 — The Pocket art set at the canon's sizes, with star tiers ✅ `b81bee6`
 **As** a Pocket player, **I want** the cast, cards, icons and apartment stages in Maqueta, with ★★ and ★★★ looks, **so that** Pocket and the RTS look like one world.
 **Acceptance:** 72 unit strips (12 archetypes × 2 colors × 3 tiers) at the canon's 64×64 frame and pivot, 14 cards, 23 icons, 4 stages and the tamale cart; Pleito and Hora Pico show the tier look for ★★ and ★★★; every canon id keeps its size and pivot.
 **Risk:** low
 
-### Story 1.2 — The Maqueta switch in Pocket settings ✅
+### Story 1.2 — The Maqueta switch in Pocket settings ✅ `b81bee6`
 **As** a Pocket player, **I want** a Maqueta art switch in Settings, on by default and saved, **so that** I can go back to Classic.
 **Acceptance:** Settings shows "Maqueta art (new look)"; switching redraws the hub in the chosen style; the choice survives a save and an import.
 **Risk:** low
