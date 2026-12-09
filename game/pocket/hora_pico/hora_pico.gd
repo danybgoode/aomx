@@ -2,6 +2,8 @@ extends Control
 ## Hora Pico on screen: pick a street, hold the corners, watch the wave, take a card.
 
 const Kit = preload("res://pocket/kit.gd")
+const HowTo = preload("res://pocket/howto.gd")
+const Tips = preload("res://pocket/tips.gd")
 const Run = preload("res://pocket/hora_pico/run.gd")
 const Field = preload("res://pocket/hora_pico/field.gd")
 const Meter = preload("res://pocket/meter.gd")
@@ -329,8 +331,16 @@ func refresh() -> void:
 		go_button.text = tr("Speed ×%d") % int(hub.profile.data.settings.speed)
 	elif run.phase == "build":
 		go_button.text = tr("Here they come: wave %d") % run.wave
+		_build_tips()
 	go_button.disabled = wave == null and run.phase != "build"
 	field.queue_redraw()
+
+## First-time tips between waves: a boss coming, an upgrade you can afford.
+func _build_tips() -> void:
+	if run.spawns().any(func(e: Dictionary) -> bool: return e.get("boss", false)):
+		Tips.once(self, hub, "hp_boss", tr("A boss comes this wave, with lots of health. Slow them down and hit hard."), go_button)
+	elif run.towers.keys().any(func(slot: int) -> bool: return int(run.towers[slot].star) == 1 and run.varos >= run.upgrade_cost(slot)):
+		Tips.once(self, hub, "hp_upgrade", tr("You can afford an upgrade. Tap one of your neighbors: ★★ hits much harder."), field)
 
 func _tap_slot(slot: int) -> void:
 	if run.phase != "build" or wave != null:
@@ -466,6 +476,7 @@ func _process(delta: float) -> void:
 		if wave.events.any(func(event: Dictionary) -> bool: return event.kind == "leak"):
 			hub.cue("order-reject")
 			patience.move_to(wave_start_lives - int(wave.leaked))
+			Tips.once(self, hub, "hp_leak", tr("That one got in: −1 patience. Put someone on a corner close to your flat."), patience)
 		if wave.events.any(func(event: Dictionary) -> bool: return event.kind == "evicted"):
 			varos_label.text = str(wave_start_varos + int(wave.earned))
 	field.blend = clampf(wave_clock / TICK, 0.0, 1.0)
@@ -616,17 +627,16 @@ func pick_street() -> void:
 
 func show_help() -> void:
 	var body := Kit.help_sheet(self, "Defend your flat", _help_seen)
-	for step in [["☝", "Tap a glowing corner and pick a neighbor to hold it. Tap them again to upgrade."],
-		["▼", "Gentrifiers walk the street toward your flat. Your neighbors send them home."],
-		["♥", "Everyone who reaches the flat costs patience. Hold ten waves."],
-		["$", "After every wave, pick one card: a boost, Varos or a city event."]]:
-		var line := Kit.row(12)
-		var mark := Kit.label(step[0], 24, Kit.CHILI, step[0] == "$")
-		mark.custom_minimum_size.x = 26
-		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		line.add_child(mark)
-		line.add_child(Kit.paragraph(step[1], 16))
-		body.add_child(line)
+	var art: RefCounted = hub.art
+	body.add_child(HowTo.strip([
+		{"pics": [art.frame("unit_canon_taquero_blue", "idle"), "+", "★"], "title": "Hold a corner", "line": "Tap a glowing corner and hire a neighbor. Tap them again to upgrade, up to ★★★."},
+		{"pics": [art.frame("unit_canon_influencer_red", "walk_a"), "→", art.texture("building_cdmx_housing")], "title": "They walk to your flat", "line": "Your neighbors send gentrifiers home. Each one who gets in costs ♥ patience."},
+		{"pics": [art.texture("card_taquero"), "×10"], "title": "One card per wave", "line": "Cards stack and last the whole run: all ten waves on this street."},
+		{"pics": [art.texture("card_casero"), art.texture("card_desarrollador")], "title": "Hold ten waves", "line": "Bosses come at waves 5 and 10. Keep some patience for them."}]))
+	HowTo.more(body, ["Tap a glowing corner and pick a neighbor to hold it. Tap them again to upgrade.",
+		"Gentrifiers walk the street toward your flat. Your neighbors send them home.",
+		"Everyone who reaches the flat costs patience. Hold ten waves.",
+		"After every wave, pick one card: a boost, Varos or a city event."])
 	var ok := Kit.button("Hold the corner", "go", 20)
 	ok.name = "HelpDone"
 	ok.pressed.connect(func() -> void: Kit.close_sheet(body))

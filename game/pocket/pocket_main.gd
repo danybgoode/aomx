@@ -3,6 +3,7 @@ extends Control
 ## screen to one mode at a time.
 
 const Kit = preload("res://pocket/kit.gd")
+const Tips = preload("res://pocket/tips.gd")
 const Profile = preload("res://pocket/profile.gd")
 const Depa = preload("res://pocket/depa.gd")
 const Outbox = preload("res://funnel_outbox.gd")
@@ -279,6 +280,12 @@ func show_settings() -> void:
 		toggle.button_pressed = profile.data.settings[option[0]]
 		toggle.toggled.connect(func(value: bool) -> void: profile.set_setting(option[0], value))
 		body.add_child(toggle)
+	var tips := Kit.button("Show the tips again", "plain", 15)
+	tips.name = "TipsAgain"
+	tips.pressed.connect(func() -> void:
+		Tips.reset(self)
+		tips.text = "Tips are back")
+	body.add_child(tips)
 	var saves := Kit.row()
 	var copy := Kit.button("Copy my progress", "plain", 15)
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL

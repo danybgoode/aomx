@@ -1963,6 +1963,10 @@ msgid "▲ %d%% more slowing · Asambleísta marches"
 msgstr "▲ %d%% more slowing · Asambleísta marches"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "A boss comes this wave, with lots of health. Slow them down and hit hard."
+msgstr "A boss comes this wave, with lots of health. Slow them down and hit hard."
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "A normal afternoon"
 msgstr "A normal afternoon"
 
@@ -1991,9 +1995,17 @@ msgid "Board"
 msgstr "Board"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Bosses come at waves 5 and 10. Keep some patience for them."
+msgstr "Bosses come at waves 5 and 10. Keep some patience for them."
+
+#: pocket/hora_pico/hora_pico.gd
 #, c-format
 msgid "Card%d"
 msgstr "Card%d"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Cards stack and last the whole run: all ten waves on this street."
+msgstr "Cards stack and last the whole run: all ten waves on this street."
 
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
@@ -2046,9 +2058,17 @@ msgid "Here they come: wave %d"
 msgstr "Here they come: wave %d"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Hold a corner"
+msgstr "Hold a corner"
+
+#: pocket/hora_pico/hora_pico.gd
 #, c-format
 msgid "Hold a tier %s street to open it"
 msgstr "Hold a tier %s street to open it"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Hold ten waves"
+msgstr "Hold ten waves"
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Hold the corner"
@@ -2108,6 +2128,10 @@ msgid "OK"
 msgstr "OK"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "One card per wave"
+msgstr "One card per wave"
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "Pick one card. Cards stack: each one stays for the rest of the run unless it says otherwise."
 msgstr "Pick one card. Cards stack: each one stays for the rest of the run unless it says otherwise."
 
@@ -2147,6 +2171,10 @@ msgid "Speed ×%d"
 msgstr "Speed ×%d"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Tap a glowing corner and hire a neighbor. Tap them again to upgrade, up to ★★★."
+msgstr "Tap a glowing corner and hire a neighbor. Tap them again to upgrade, up to ★★★."
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "Tap a glowing corner and pick a neighbor to hold it. Tap them again to upgrade."
 msgstr "Tap a glowing corner and pick a neighbor to hold it. Tap them again to upgrade."
 
@@ -2157,6 +2185,10 @@ msgstr "Tap a glowing corner to put a neighbor there."
 #: pocket/hora_pico/hora_pico.gd
 msgid "Ten waves, and the building is still a building."
 msgstr "Ten waves, and the building is still a building."
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "That one got in: −1 patience. Put someone on a corner close to your flat."
+msgstr "That one got in: −1 patience. Put someone on a corner close to your flat."
 
 #: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
 msgid "The neighborhood didn't answer"
@@ -2169,6 +2201,10 @@ msgstr "The run ends here and won't count as finished."
 #: pocket/hora_pico/hora_pico.gd
 msgid "They got the keys"
 msgstr "They got the keys"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "They walk to your flat"
+msgstr "They walk to your flat"
 
 #: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
 msgid "This run couldn't be checked, so it won't rank."
@@ -2246,8 +2282,16 @@ msgid "WHOLE RUN · ALL 10 WAVES"
 msgstr "WHOLE RUN · ALL 10 WAVES"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "You can afford an upgrade. Tap one of your neighbors: ★★ hits much harder."
+msgstr "You can afford an upgrade. Tap one of your neighbors: ★★ hits much harder."
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "Your flat is still yours!"
 msgstr "Your flat is still yours!"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Your neighbors send gentrifiers home. Each one who gets in costs ♥ patience."
+msgstr "Your neighbors send gentrifiers home. Each one who gets in costs ♥ patience."
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Your patience ran out before the gentrifiers did."
@@ -2288,6 +2332,14 @@ msgstr "They can't get any better."
 #: pocket/hora_pico/run.gd pocket/pleito/run.gd pocket/turnos/game.gd
 msgid "Unknown move."
 msgstr "Unknown move."
+
+#: pocket/howto.gd
+msgid "Less detail"
+msgstr "Less detail"
+
+#: pocket/howto.gd
+msgid "More detail"
+msgstr "More detail"
 
 #: pocket/neighborhood.gd
 msgid "Asking the neighborhood…"
@@ -2365,6 +2417,10 @@ msgid "Boss: %s"
 msgstr "Boss: %s"
 
 #: pocket/pleito/pleito.gd
+msgid "Buy or save? Three of a kind beats three strangers."
+msgstr "Buy or save? Three of a kind beats three strangers."
+
+#: pocket/pleito/pleito.gd
 #, c-format
 msgid "Checked. #%d of %d in today's chamba."
 msgstr "Checked. #%d of %d in today's chamba."
@@ -2390,6 +2446,10 @@ msgid "Deposit: lose it all and the run ends"
 msgstr "Deposit: lose it all and the run ends"
 
 #: pocket/pleito/pleito.gd
+msgid "Every round, ask yourself"
+msgstr "Every round, ask yourself"
+
+#: pocket/pleito/pleito.gd
 msgid "Everyone gets the same stalls and the same neighbors today. Your best score counts."
 msgstr "Everyone gets the same stalls and the same neighbors today. Your best score counts."
 
@@ -2406,6 +2466,10 @@ msgid "Got it"
 msgstr "Got it"
 
 #: pocket/pleito/pleito.gd
+msgid "Groups give bonuses"
+msgstr "Groups give bonuses"
+
+#: pocket/pleito/pleito.gd
 #, c-format
 msgid "Health %d · Damage %d · Range %d"
 msgstr "Health %d · Damage %d · Range %d"
@@ -2413,6 +2477,10 @@ msgstr "Health %d · Damage %d · Range %d"
 #: pocket/pleito/pleito.gd
 msgid "Here we go. You just watch."
 msgstr "Here we go. You just watch."
+
+#: pocket/pleito/pleito.gd
+msgid "Hire at the stalls"
+msgstr "Hire at the stalls"
 
 #: pocket/pleito/pleito.gd
 msgid "Hire people at the stalls below. Three of the same become one stronger person."
@@ -2469,8 +2537,17 @@ msgid "Offline: you'll face the regulars."
 msgstr "Offline: you'll face the regulars."
 
 #: pocket/pleito/pleito.gd
+#, c-format
+msgid "One more of the %s on the street switches on their group bonus."
+msgstr "One more of the %s on the street switches on their group bonus."
+
+#: pocket/pleito/pleito.gd
 msgid "Open the market"
 msgstr "Open the market"
+
+#: pocket/pleito/pleito.gd
+msgid "Place them on the blue half"
+msgstr "Place them on the blue half"
 
 #: pocket/pleito/pleito.gd
 msgid "Press and hold anyone to read who they are."
@@ -2510,6 +2587,14 @@ msgid "Street: %d of %d people"
 msgstr "Street: %d of %d people"
 
 #: pocket/pleito/pleito.gd
+msgid "Sturdy people in front, ranged people behind."
+msgstr "Sturdy people in front, ranged people behind."
+
+#: pocket/pleito/pleito.gd
+msgid "Tap a face at the bottom to hire them. Varos come back every round."
+msgstr "Tap a face at the bottom to hire them. Varos come back every round."
+
+#: pocket/pleito/pleito.gd
 msgid "Tap someone, then tap a spot on the blue half. Sturdy people in front, ranged ones behind."
 msgstr "Tap someone, then tap a spot on the blue half. Sturdy people in front, ranged ones behind."
 
@@ -2524,6 +2609,14 @@ msgstr "There goes the deposit"
 #: pocket/pleito/pleito.gd
 msgid "They ran you off the block"
 msgstr "They ran you off the block"
+
+#: pocket/pleito/pleito.gd
+msgid "Three join into one"
+msgstr "Three join into one"
+
+#: pocket/pleito/pleito.gd
+msgid "Three of the same person become one stronger ★★. Gold dots count how many you have."
+msgstr "Three of the same person become one stronger ★★. Gold dots count how many you have."
 
 #: pocket/pleito/pleito.gd pocket/pocket_main.gd
 msgid "Today's chamba"
@@ -2547,6 +2640,10 @@ msgid "Today's chamba. Same stalls for everyone."
 msgstr "Today's chamba. Same stalls for everyone."
 
 #: pocket/pleito/pleito.gd
+msgid "Two different people from one group switch on its bonus. Win six rounds."
+msgstr "Two different people from one group switch on its bonus. Win six rounds."
+
+#: pocket/pleito/pleito.gd
 msgid "Two different people from the same group switch on that group's bonus."
 msgstr "Two different people from the same group switch on that group's bonus."
 
@@ -2559,12 +2656,25 @@ msgid "Varos to spend"
 msgstr "Varos to spend"
 
 #: pocket/pleito/pleito.gd
+msgid "Which group? Pick one and stick with it."
+msgstr "Which group? Pick one and stick with it."
+
+#: pocket/pleito/pleito.gd
+msgid "Who goes in front? Look at the rival's front row before you place."
+msgstr "Who goes in front? Look at the rival's front row before you place."
+
+#: pocket/pleito/pleito.gd
 msgid "Win six rounds. Losing costs you part of your deposit."
 msgstr "Win six rounds. Losing costs you part of your deposit."
 
 #: pocket/pleito/pleito.gd
 msgid "You beat the Developer. The building stays a building."
 msgstr "You beat the Developer. The building stays a building."
+
+#: pocket/pleito/pleito.gd
+#, c-format
+msgid "You have two of %s. Hire one more and the three join into one stronger ★★."
+msgstr "You have two of %s. Hire one more and the three join into one stronger ★★."
 
 #: pocket/pleito/pleito.gd
 #, c-format
@@ -2926,6 +3036,10 @@ msgid "Settings"
 msgstr "Settings"
 
 #: pocket/pocket_main.gd
+msgid "Show the tips again"
+msgstr "Show the tips again"
+
+#: pocket/pocket_main.gd
 msgid "Soon"
 msgstr "Soon"
 
@@ -2983,6 +3097,10 @@ msgstr "The quincena chest arrives with the Narvarte flat"
 #: pocket/pocket_main.gd
 msgid "The ring under your people on the street."
 msgstr "The ring under your people on the street."
+
+#: pocket/pocket_main.gd
+msgid "Tips are back"
+msgstr "Tips are back"
 
 #: pocket/pocket_main.gd
 msgid "Today's chamba is waiting"
@@ -3053,6 +3171,10 @@ msgstr "This save is damaged."
 #: pocket/profile.gd
 msgid "Your saved progress could not be read. A copy was kept on this device."
 msgstr "Your saved progress could not be read. A copy was kept on this device."
+
+#: pocket/tips.gd
+msgid "TIP"
+msgstr "TIP"
 
 #: pocket/turnos/game.gd
 msgid "Get one of your people next to it first."
@@ -3240,6 +3362,10 @@ msgid "Checking room %s…"
 msgstr "Checking room %s…"
 
 #: pocket/turnos/turnos.gd
+msgid "Colonias make things"
+msgstr "Colonias make things"
+
+#: pocket/turnos/turnos.gd
 msgid "Comes with a later age."
 msgstr "Comes with a later age."
 
@@ -3276,6 +3402,10 @@ msgid "Every colonia makes Comida, Materiales, Varos and Terrenos each turn. Big
 msgstr "Every colonia makes Comida, Materiales, Varos and Terrenos each turn. Bigger colonias make more."
 
 #: pocket/turnos/turnos.gd
+msgid "Every colonia makes Comida, Materiales, Varos and Terrenos each turn. Bigger ones make more."
+msgstr "Every colonia makes Comida, Materiales, Varos and Terrenos each turn. Bigger ones make more."
+
+#: pocket/turnos/turnos.gd
 msgid "Every person at the table is out."
 msgstr "Every person at the table is out."
 
@@ -3295,6 +3425,10 @@ msgstr "Give"
 #, c-format
 msgid "Give %d of one thing for 1 of another."
 msgstr "Give %d of one thing for 1 of another."
+
+#: pocket/turnos/turnos.gd
+msgid "Grow or hire"
+msgstr "Grow or hire"
 
 #: pocket/turnos/turnos.gd
 #, c-format
@@ -3420,6 +3554,10 @@ msgid "Players"
 msgstr "Players"
 
 #: pocket/turnos/turnos.gd
+msgid "Points for colonias, their size, ages and people. Take every capital to win early."
+msgstr "Points for colonias, their size, ages and people. Take every capital to win early."
+
+#: pocket/turnos/turnos.gd
 #, c-format
 msgid "Rent: %d Varos per colonia each turn."
 msgstr "Rent: %d Varos per colonia each turn."
@@ -3435,6 +3573,10 @@ msgstr "Rivals"
 #: pocket/turnos/turnos.gd
 msgid "Rooms are closed right now."
 msgstr "Rooms are closed right now."
+
+#: pocket/turnos/turnos.gd
+msgid "Score after 30 turns"
+msgstr "Score after 30 turns"
 
 #: pocket/turnos/turnos.gd
 msgid "Send this code to your friends. They open 30 Turnos, pick Online with friends and join with it."
@@ -3474,12 +3616,24 @@ msgid "Start"
 msgstr "Start"
 
 #: pocket/turnos/turnos.gd
+msgid "Start with your capital ★: grow it or hire someone. Every colonia you hold is points at the end."
+msgstr "Start with your capital ★: grow it or hire someone. Every colonia you hold is points at the end."
+
+#: pocket/turnos/turnos.gd
 msgid "Take the neighborhood"
 msgstr "Take the neighborhood"
 
 #: pocket/turnos/turnos.gd
 msgid "Tap one of your people to move them, or your colonia to grow it or hire."
 msgstr "Tap one of your people to move them, or your colonia to grow it or hire."
+
+#: pocket/turnos/turnos.gd
+msgid "Tap your colonia to grow it or hire someone. One order per colonia per turn."
+msgstr "Tap your colonia to grow it or hire someone. One order per colonia per turn."
+
+#: pocket/turnos/turnos.gd
+msgid "Tap your people to walk or hit. Knock a colonia down and walk in to take it."
+msgstr "Tap your people to walk or hit. Knock a colonia down and walk in to take it."
 
 #: pocket/turnos/turnos.gd
 msgid "Tap your people to walk or hit. Tap your colonia to grow it or hire someone. One order per colonia per turn."
@@ -3585,6 +3739,10 @@ msgstr "Waiting for a friend to join with code %s."
 #, c-format
 msgid "Waiting for the %s to play turn %d."
 msgstr "Waiting for the %s to play turn %d."
+
+#: pocket/turnos/turnos.gd
+msgid "Walk, hit, take"
+msgstr "Walk, hit, take"
 
 #: pocket/turnos/turnos.gd
 #, c-format

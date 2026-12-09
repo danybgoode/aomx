@@ -4,6 +4,8 @@ extends Control
 ## in a room where the match host checks every turn.
 
 const Kit = preload("res://pocket/kit.gd")
+const HowTo = preload("res://pocket/howto.gd")
+const Tips = preload("res://pocket/tips.gd")
 const Game = preload("res://pocket/turnos/game.gd")
 const Board = preload("res://pocket/turnos/board.gd")
 const Neighbors = preload("res://pocket/neighbors.gd")
@@ -52,6 +54,9 @@ func start(seed: int, setup: Array, how: String = "solo") -> void:
 	match_id = hub.report_start(MODE)
 	say(tr("Tap one of your people to move them, or your colonia to grow it or hire."))
 	refresh()
+	get_tree().create_timer(0.6).timeout.connect(func() -> void:
+		if game != null and game.turn <= 1:
+			Tips.once(self, hub, "tt_first", tr("Start with your capital ★: grow it or hire someone. Every colonia you hold is points at the end.")))
 	if kind == "pass":
 		_pass_to(game.seat)
 
@@ -1010,17 +1015,16 @@ func _choices(names: Array, current: int, prefix: String, chosen: Callable) -> H
 
 func show_help() -> void:
 	var body := Kit.help_sheet(self, "Take the neighborhood", _help_seen)
-	for step in [["⬢", "Every colonia makes Comida, Materiales, Varos and Terrenos each turn. Bigger colonias make more."],
-		["☝", "Tap your people to walk or hit. Tap your colonia to grow it or hire someone. One order per colonia per turn."],
-		["⚑", "Knock a colonia down and walk in to take it. Age up for new people, a card and points."],
-		["★", "After 30 turns the highest score wins. Take every capital to win early."]]:
-		var line := Kit.row(12)
-		var mark := Kit.label(step[0], 22, Kit.CHILI)
-		mark.custom_minimum_size.x = 26
-		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		line.add_child(mark)
-		line.add_child(Kit.paragraph(step[1], 15))
-		body.add_child(line)
+	var art: RefCounted = hub.art
+	body.add_child(HowTo.strip([
+		{"pics": [art.texture("prop_cdmx_resource_comida"), art.texture("prop_cdmx_resource_materiales"), art.texture("prop_cdmx_resource_varos")], "title": "Colonias make things", "line": "Every colonia makes Comida, Materiales, Varos and Terrenos each turn. Bigger ones make more."},
+		{"pics": [art.frame("unit_canon_bicitaxista_blue", "idle"), "→", "⬢"], "title": "Walk, hit, take", "line": "Tap your people to walk or hit. Knock a colonia down and walk in to take it."},
+		{"pics": ["★", "+", art.frame("unit_canon_godin_blue", "idle")], "title": "Grow or hire", "line": "Tap your colonia to grow it or hire someone. One order per colonia per turn."},
+		{"pics": [art.texture("stage_2"), "30"], "title": "Score after 30 turns", "line": "Points for colonias, their size, ages and people. Take every capital to win early."}]))
+	HowTo.more(body, ["Every colonia makes Comida, Materiales, Varos and Terrenos each turn. Bigger colonias make more.",
+		"Tap your people to walk or hit. Tap your colonia to grow it or hire someone. One order per colonia per turn.",
+		"Knock a colonia down and walk in to take it. Age up for new people, a card and points.",
+		"After 30 turns the highest score wins. Take every capital to win early."])
 	var ok := Kit.button("Let's go", "go", 20)
 	ok.name = "HelpDone"
 	ok.pressed.connect(func() -> void: Kit.close_sheet(body))
