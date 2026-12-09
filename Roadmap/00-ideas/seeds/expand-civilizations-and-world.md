@@ -8,7 +8,7 @@ appetite: L
 underwritten_by: wave-2026-10
 risk: high
 epic: "02-civilizations-and-world/expand-civilizations-and-world"
-build_order: 15
+build_order: 16
 updated: 2026-10-19
 intent_ask: verbatim
 hypothesis: "Today players have two factions on one map, limiting reasons to replay. Two more counterable factions, two fair maps and original media give classic RTS players new strategies and settings. We'll check uncoached second-match choice, then eligible later-day completions when a real cohort exists."

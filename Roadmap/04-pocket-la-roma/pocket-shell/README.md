@@ -10,7 +10,7 @@ risk: high
 sprints_total: 2
 stories_total: 5
 underwritten_by: wave-2026-11
-build_order: 28
+build_order: 29
 ---
 
 # La Roma Pocket: the shell and its services

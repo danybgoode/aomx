@@ -23,6 +23,7 @@ const MODES := [
 ]
 
 var profile: Profile
+var classic_filter := -1
 var depa: Depa
 ## What the last finished match earned for the apartment, for the result screen.
 var last_reward: Dictionary = {}
@@ -54,6 +55,7 @@ func _ready() -> void:
 	outbox.test_account = true
 	outbox.queue_open_for_launch()
 	art.load_manifest()
+	apply_art_style()
 	_audio()
 	content = Control.new()
 	content.name = "Content"
@@ -186,6 +188,15 @@ func say_line(text: String) -> void:
 		speech.play()
 
 ## Each mode has its loop; the hub is quiet.
+## The owner-approved Maqueta art (2026-12-09) is on by default; Classic keeps the previous art.
+func apply_art_style() -> void:
+	var maqueta: bool = profile.data.settings.get("maqueta", true)
+	art.style = "maqueta" if maqueta else "classic"
+	art.aliases.clear()
+	if classic_filter < 0:
+		classic_filter = get_viewport().canvas_item_default_texture_filter
+	get_viewport().canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if maqueta else classic_filter as Viewport.DefaultCanvasItemTextureFilter
+
 func play_music(mode: String) -> void:
 	playing_music = MUSIC.get(mode, "")
 	sound_changed()
@@ -337,7 +348,7 @@ func show_settings() -> void:
 			show_settings())
 		language.add_child(pick)
 	body.add_child(language)
-	for option in [["sound", "Sound"], ["music", "Music"], ["reduced_motion", "Less motion"]]:
+	for option in [["sound", "Sound"], ["music", "Music"], ["reduced_motion", "Less motion"], ["maqueta", "Maqueta art (new look)"]]:
 		var toggle := CheckButton.new()
 		toggle.text = option[1]
 		toggle.custom_minimum_size.y = 48
@@ -346,7 +357,13 @@ func show_settings() -> void:
 		toggle.button_pressed = profile.data.settings.get(option[0], true)
 		toggle.toggled.connect(func(value: bool) -> void:
 			profile.set_setting(option[0], value)
-			sound_changed())
+			if option[0] == "maqueta":
+				apply_art_style()
+				Kit.close_sheet(body)
+				show_home()
+				show_settings()
+			else:
+				sound_changed())
 		body.add_child(toggle)
 	var tips := Kit.button("Show the tips again", "plain", 15)
 	tips.name = "TipsAgain"

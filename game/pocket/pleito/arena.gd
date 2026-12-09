@@ -31,7 +31,8 @@ var blocks := ["prop_block_romanorte", "prop_block_condesa", "prop_block_tepito"
 
 func _ready() -> void:
 	clip_contents = true
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# Maqueta art is drawn at 2x with mipmaps; Classic stays pixel-sharp.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if hub != null and hub.art.style == "maqueta" else CanvasItem.TEXTURE_FILTER_NEAREST
 
 func begin(fight: RefCounted) -> void:
 	battle = fight
@@ -227,6 +228,7 @@ func _draw_battle() -> void:
 
 func draw_unit(id: String, star: int, side: int, at: Vector2, pose: String, look_left: bool, tint: Color, boss: bool) -> void:
 	var sprite: String = "%s_%s" % [Canon.archetype(id).art.sprite, "blue" if side == 0 else "red"]
+	sprite = hub.art.tiered(sprite, star)
 	var scale := 1.0 if not boss else 1.45
 	draw_set_transform(at, 0.0, Vector2(1, 0.45))
 	draw_circle(Vector2.ZERO, 16.0 * scale, Color(0, 0, 0, 0.35))

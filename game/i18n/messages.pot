@@ -5150,6 +5150,10 @@ msgstr ""
 msgid "Live street duel around Cibeles."
 msgstr ""
 
+#: pocket/pocket_main.gd ui/battle_hud.gd
+msgid "Maqueta art (new look)"
+msgstr ""
+
 #: pocket/pocket_main.gd
 msgid "Move out and start again"
 msgstr ""
@@ -8089,10 +8093,6 @@ msgstr ""
 
 #: ui/battle_hud.gd
 msgid "LOOK"
-msgstr ""
-
-#: ui/battle_hud.gd
-msgid "Maqueta art (new look)"
 msgstr ""
 
 #: ui/battle_hud.gd

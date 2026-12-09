@@ -8,7 +8,7 @@ appetite: L
 underwritten_by: wave-2026-10
 risk: high
 epic: "01-core-play/deepen-strategic-play"
-build_order: 2
+build_order: 3
 updated: 2026-10-17
 intent_ask: proxy
 hypothesis: "We believe a complete four-resource, four-age economy for classic RTS players will make repeated La Roma matches worth mastering because resource routes, construction and research create choices the current gold-only match cannot; we'll look for later-day match completion after an eligible cohort exists."

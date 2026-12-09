@@ -1,0 +1,57 @@
+extends SceneTree
+
+# Maqueta art in La Roma Pocket: every canon id Pocket draws has a Maqueta version at the
+# classic size (so no layout moves), stars pick the tier looks, and the profile switch works.
+const ArtCatalog = preload("res://art_catalog.gd")
+const Profile = preload("res://pocket/profile.gd")
+var failed := false
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var classic = ArtCatalog.new()
+	classic.load_manifest()
+	var maqueta = ArtCatalog.new()
+	maqueta.load_manifest()
+	maqueta.style = "maqueta"
+	var canon: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/canon-pack.json"))
+	for record in canon.assets:
+		var id: String = record.id
+		check(maqueta.is_maqueta(id), "%s has a Maqueta version" % id)
+		check(maqueta.texture(id).get_size() == classic.texture(id).get_size(), "%s keeps its size" % id)
+		check(maqueta.pivot(id) == classic.pivot(id), "%s keeps its pivot" % id)
+		if record.has("frames"):
+			for pose in record.frames:
+				check(maqueta.frame(id, pose).get_size() == classic.frame(id, pose).get_size(), "%s/%s keeps its size" % [id, pose])
+	for id in ["prop_cdmx_resource_comida", "prop_cdmx_resource_varos", "prop_gold_cart", "prop_jacaranda", "prop_barricade", "prop_plaza_medallion", "building_cdmx_housing", "prop_block_tepito"]:
+		check(maqueta.is_maqueta(id), "%s has a Maqueta version" % id)
+	check(maqueta.tiered("unit_canon_taquero_blue", 1) == "unit_canon_taquero_blue", "a ★ unit uses the base look")
+	check(maqueta.tiered("unit_canon_taquero_blue", 2) == "mq_unit_canon_taquero_blue_t2", "★★ picks the upgraded look")
+	check(maqueta.tiered("unit_canon_taquero_red", 3) == "mq_unit_canon_taquero_red_t3", "★★★ picks the final form")
+	check(classic.tiered("unit_canon_taquero_blue", 3) == "unit_canon_taquero_blue", "Classic has one look per unit")
+	check(maqueta.texture("card_taquero").has_meta("maqueta") and not classic.texture("card_taquero").has_meta("maqueta"), "Maqueta textures are tagged for smooth filtering")
+
+	var stamp := Time.get_ticks_usec()
+	var hub = load("res://pocket/pocket.tscn").instantiate()
+	hub.profile = Profile.new("user://pocket-maqueta-%d.json" % stamp)
+	root.add_child(hub)
+	await process_frame
+	check(hub.profile.data.settings.maqueta and hub.art.style == "maqueta", "Pocket opens in Maqueta")
+	check(hub.get_viewport().canvas_item_default_texture_filter == Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "Maqueta filters smoothly")
+	hub.profile.set_setting("maqueta", false)
+	hub.apply_art_style()
+	check(hub.art.style == "classic" and not hub.art.is_maqueta("card_taquero"), "the switch brings back Classic")
+	check(Profile.check(hub.profile.data).data.settings.maqueta == false, "the choice survives a save")
+	hub.profile.set_setting("maqueta", true)
+	hub.apply_art_style()
+	check(hub.art.is_maqueta("card_taquero"), "and Maqueta again")
+	hub.queue_free()
+	print("Maqueta in Pocket: ", "FAIL" if failed else "PASS")
+	quit(1 if failed else 0)
+
+func check(ok: bool, label: String) -> void:
+	if not ok:
+		failed = true
+		push_error(label)
+		print("FAIL: ", label)

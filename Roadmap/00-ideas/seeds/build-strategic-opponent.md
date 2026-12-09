@@ -8,7 +8,7 @@ appetite: L
 underwritten_by: wave-2026-10
 risk: high
 epic: "01-core-play/build-strategic-opponent"
-build_order: 13
+build_order: 15
 updated: 2026-10-18
 intent_ask: verbatim
 hypothesis: "We believe a fair, legible difficulty ladder for solo RTS players will make a second La Roma match worth playing because each level asks for a stronger plan without changing the rules; we'll know when eligible first-match completers finish another match on a later day."

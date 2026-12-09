@@ -8,7 +8,7 @@ appetite: M
 underwritten_by: wave-2026-10
 risk: low
 epic: "01-core-play/audit-gameplay-fidelity"
-build_order: 18
+build_order: 19
 updated: 2026-10-22
 intent_ask: verbatim
 hypothesis: "A pinned, reproducible comparison will let the owner choose the most valuable RTS rule gaps before broader mechanics work; success is an accepted exception policy and ordered, evidence-backed follow-on list."

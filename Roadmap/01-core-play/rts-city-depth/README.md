@@ -10,7 +10,7 @@ risk: high
 sprints_total: 2
 stories_total: 4
 underwritten_by: wave-2026-11
-build_order: 33
+build_order: 34
 ---
 
 # RTS city depth: faction verbs, city events and a contested Cibeles

@@ -8,7 +8,7 @@ appetite: L
 underwritten_by: wave-2026-10
 risk: high
 epic: "09-platform-and-measurement/prove-cross-platform-play"
-build_order: 24
+build_order: 25
 updated: 2026-10-28
 intent_ask: proxy
 hypothesis: "Classic RTS players currently have only a Restricted macOS build. Playable desktop and browser builds, followed by honest touch-device proof, would let them choose a device without learning different game rules. We'll know when real-device full matches and portable saves pass the declared matrix."

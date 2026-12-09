@@ -5150,6 +5150,10 @@ msgstr "Less motion"
 msgid "Live street duel around Cibeles."
 msgstr "Live street duel around Cibeles."
 
+#: pocket/pocket_main.gd ui/battle_hud.gd
+msgid "Maqueta art (new look)"
+msgstr "Maqueta art (new look)"
+
 #: pocket/pocket_main.gd
 msgid "Move out and start again"
 msgstr "Move out and start again"
@@ -8090,10 +8094,6 @@ msgstr "Leave target mode or choose a paid order to cancel with its shown refund
 #: ui/battle_hud.gd
 msgid "LOOK"
 msgstr "LOOK"
-
-#: ui/battle_hud.gd
-msgid "Maqueta art (new look)"
-msgstr "Maqueta art (new look)"
 
 #: ui/battle_hud.gd
 msgid "MENU"
