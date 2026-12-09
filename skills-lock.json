@@ -1,35 +1,40 @@
 {
-  "version": 1,
   "skills": {
     "refine": {
-      "source": "golden-frijoles/skills",
-      "sourceType": "github",
+      "commit": "92d220a9293cb12035a6edc0b020953916f40581",
+      "computedHash": "3f156580c80f914b0f8137258419318167ad38b2385174a18d1d53ef70e484d4",
       "skillPath": "plugins/golden-frijoles/skills/refine/SKILL.md",
-      "computedHash": "fb09e7047a93a7619484241b823922aa6422bfc23aa54282bea29bba87e726e3"
+      "source": "golden-frijoles/skills",
+      "sourceType": "github"
     },
     "report": {
-      "source": "golden-frijoles/skills",
-      "sourceType": "github",
+      "commit": "92d220a9293cb12035a6edc0b020953916f40581",
+      "computedHash": "f7a0472321bb10d3578c073b4f7399d2357b97d5d395b5167e46fe0351132d83",
       "skillPath": "plugins/golden-frijoles/skills/report/SKILL.md",
-      "computedHash": "c3de08ae628323d56def088eb491a049259cf09d82d8119ec8b88180c57a1962"
+      "source": "golden-frijoles/skills",
+      "sourceType": "github"
     },
     "setup": {
-      "source": "golden-frijoles/skills",
-      "sourceType": "github",
+      "commit": "92d220a9293cb12035a6edc0b020953916f40581",
+      "computedHash": "45b4a56a7a30b7003dccdfe3332bd515a2dad75805b35eb3aa07e5e55c01f0c5",
       "skillPath": "plugins/golden-frijoles/skills/setup/SKILL.md",
-      "computedHash": "94602edc6b8bde8944ef4a3247d062d124d1e100c1bfbf2a87712343181516e3"
+      "source": "golden-frijoles/skills",
+      "sourceType": "github"
     },
     "smoke": {
-      "source": "golden-frijoles/skills",
-      "sourceType": "github",
+      "commit": "92d220a9293cb12035a6edc0b020953916f40581",
+      "computedHash": "d8ede5697f935e35983cf5b6770b9ecc94f6a30a5f878a4d0870e1622e50faa2",
       "skillPath": "plugins/golden-frijoles/skills/smoke/SKILL.md",
-      "computedHash": "4dcce2099991326c4fe45e823bd42344d5c68995cc0624a854e30a7a6550a26e"
+      "source": "golden-frijoles/skills",
+      "sourceType": "github"
     },
     "strategy": {
-      "source": "golden-frijoles/skills",
-      "sourceType": "github",
+      "commit": "92d220a9293cb12035a6edc0b020953916f40581",
+      "computedHash": "50a9ed45937bae04137658695391c73cf15462a09982f7444068a189752f373a",
       "skillPath": "plugins/golden-frijoles/skills/strategy/SKILL.md",
-      "computedHash": "787ff3aadde6e2d5680a027fd7ae5473b3484fc34bb091eb787b6a49594ebf43"
+      "source": "golden-frijoles/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

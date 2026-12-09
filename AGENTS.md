@@ -10,3 +10,9 @@ Battle for La Roma is a Godot RTS game with one public Web build and one public 
 - Never commit `.env.local`, API keys, tokens, or `.golden-frijoles/` local state. Commit shared config and `skills-lock.json`.
 - The default branch is `main` (renamed from `master` on 2026-11-26). A merge is not a game deployment; record the matching Web/macOS artifacts, host image and live verification separately.
 - Golden Frijoles recognizes work branches named `feat/<epic-slug>` (also `fix/`, `chore/`, `spike/`, `bug/`, `docs/`), optionally with `-sN`; `codex/` branches do not move the live board to Building. Follow [the roadmap sync runbook](Roadmap/WAYS-OF-WORKING.md#golden-frijoles-roadmap-sync) after changing status or PR state.
+
+## Read first
+| File | Why |
+|---|---|
+| `Roadmap/SLICES.md` | the current plan (plan-lite): one shippable slice at a time, with its status |
+| `PROGRESS.md` | where we are, what is next, what to watch out for |
