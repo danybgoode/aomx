@@ -31,6 +31,7 @@ export const CONFIG_FILENAME = 'golden-frijoles.config.json';
 
 export const SECTIONS = Object.freeze([
   'project',
+  'menu',
   'board',
   'verify',
   'roadmap',
@@ -46,6 +47,7 @@ export const SECTIONS = Object.freeze([
   'intent',
   'lint',
   'measure', // one-bet-wired D6: refine's Measure step (measure.signIn)
+  'artifacts', // artifacts-in-the-kit D3: artifacts.hub, artifacts.project
 ]);
 
 /**
