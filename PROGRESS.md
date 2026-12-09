@@ -4,7 +4,7 @@
 Battle for La Roma (RTS, Web and macOS) and La Roma Pocket (Pleito, Hora Pico, 30 Turnos, the apartment) are live. On 2026-12-08 the owner approved the Pocket feedback plan; the work is in [Roadmap/SLICES.md](Roadmap/SLICES.md), slices 1–7, accounts later.
 
 ## Next
-1. Ship slice 7 (#154), then refresh the voices: `HF_HOME=~/tts-lab/hf ~/tts-lab/.venv/bin/python -I scripts/voice-pocket.py` voices only lines that have no clip yet.
+1. Slices 1–7 are live (`pocket-5d8ccfb23d30`, host `0b14d5e`). New voice lines: `HF_HOME=~/tts-lab/hf ~/tts-lab/.venv/bin/python -I scripts/voice-pocket.py` voices only lines without a clip.
 2. Owner calls still open: recast any voice from the audition (artifacts hub `laroma/2026-12-08-pocket-voice-audition`), accounts (review slice 8), Pleito's new bosses.
 
 ## Watch out
