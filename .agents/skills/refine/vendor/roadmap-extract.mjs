@@ -59,7 +59,7 @@
 //   ⬜ Planned · 🏗 In progress · 🟦 In review · ✅ Shipped — that keeps this projection trivially reliable.
 //   Legacy freeform lines are still mapped best-effort below.
 
-import { readFileSync, readdirSync, existsSync, statSync, writeSync, realpathSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync, writeSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -75,11 +75,14 @@ import {
   RESULT_FIELDS,
   FLAG_KEY_RE,
   groundedValue,
+  isSegment,
   RESULT_NUMERIC_FIELDS,
   VERDICTS,
 } from './lib/roadmap-contract.mjs';
 import { isDay, isLate, readDateOf } from './lib/result-dates.mjs';
 import { pushRoadmap, reportPush } from './roadmap-push.mjs';
+import { destinationIds, HORIZON_FILE, readHorizon, unknownDestinations } from './lib/horizon.mjs';
+import { isMain } from './lib/is-main.mjs';
 
 const REPO = projectRoot(); // D2 — the CLI's default root; buildRows takes its own
 
@@ -183,14 +186,21 @@ export function flagFields(fm, readme) {
  * contract names a bad one). Defaults are the reader's (an absent window is 7 days), never written here.
  */
 export function betFields(fm) {
-  const token = (v) => (typeof v === 'string' && /^[A-Za-z0-9_.:$-]{1,200}$/.test(v.trim()) ? v.trim() : null);
+  const token = (v) =>
+    typeof v === 'string' && /^[A-Za-z0-9_.:$-]{1,200}$/.test(v.trim()) ? v.trim() : null;
   const days = Number(fm.retention_days);
+  const bar = Number(fm.satisfied_min_score);
   return {
-    target_segment: fm.target_segment === 'everyone' ? 'everyone' : null,
+    // funnel-truth D13 (verifier, #379): `everyone` or a segment key travels as written; a malformed one is null (the
+    // contract names it), never rewritten to everyone.
+    target_segment: isSegment(fm.target_segment) ? fm.target_segment : null,
     adopted_event: token(fm.adopted_event),
     retained_event: token(fm.retained_event),
     retention_days: Number.isInteger(days) && days >= 1 && days <= 90 ? days : null,
     satisfied_event: token(fm.satisfied_event),
+    // satisfied-ask D3 — null when absent or malformed (the contract names a bad one); the reader's default is 4.
+    satisfied_min_score:
+      fm.satisfied_min_score != null && Number.isInteger(bar) && bar >= 1 && bar <= 5 ? bar : null,
   };
 }
 
@@ -508,8 +518,15 @@ const GOAL_MAX = 600;
  * The first paragraph under the first of `headings` (`## Why`, `## Problem` …): whitespace collapsed, bold markers
  * dropped, clipped at a word to GOAL_MAX. null when none of the headings has a paragraph under it.
  */
+// The headings a doc's goal is read from, by kind — the Hub's goal and the build view's Why read the same section.
+export const EPIC_GOAL_HEADINGS = Object.freeze(['Why', 'Goal', 'Problem']);
+export const SEED_GOAL_HEADINGS = Object.freeze(['Problem', 'Why', 'Outcome & signal', 'The ask, as given']);
+
 export function firstParagraph(md, headings) {
-  const lines = String(md).split('\n');
+  // An HTML comment is a note to the writer, never the paragraph: a scaffolded README's `## Why` holds only the
+  // template's `<!-- One paragraph: … -->` until someone writes it (#398 verifier). Bullet markers are dropped so a
+  // listed Problem reads as text.
+  const lines = String(md).replace(/<!--[\s\S]*?-->/g, '').split('\n');
   for (const heading of headings) {
     const at = lines.findIndex((l) => l.trim().toLowerCase() === `## ${heading}`.toLowerCase());
     if (at === -1) continue;
@@ -520,7 +537,7 @@ export function firstParagraph(md, headings) {
         if (para.length) break;
         continue;
       }
-      para.push(line.trim());
+      para.push(line.trim().replace(/^[-*+]\s+/, ''));
     }
     if (!para.length) continue;
     const text = para.join(' ').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
@@ -570,6 +587,8 @@ export function buildRows({
 
   const rows = [];
   const epicDirs = listEpicDirs(ROADMAP);
+  // many-products D14 — the product's declared destinations; an epic may only name one of them.
+  const horizon = readHorizon(root);
 
   // Which initiative each branch and PR belongs to (D13): epic slugs and funnel-seed slugs are the names a branch can
   // carry; a seed that carries `epic:` names that epic.
@@ -627,6 +646,13 @@ export function buildRows({
     }
 
     const readme = readFileSync(join(e.path, 'README.md'), 'utf8');
+    const destinations = destinationIds(epicFm.destination);
+    const unknown = unknownDestinations(destinations, horizon);
+    if (unknown.length)
+      throw new Error(
+        `Roadmap/${epicKey}/README.md: epic "${e.slug}" names destination ${unknown.map((u) => `"${u}"`).join(', ')} ` +
+          `that ${HORIZON_FILE} does not declare${horizon ? ` (declared: ${horizon.map((d) => d.id).join(', ')})` : ' (no horizon file)'}`
+      );
     // Epic row
     rows.push({
       name: epicTitle(e.path, e.slug),
@@ -649,7 +675,7 @@ export function buildRows({
       build_order_num: buildOrderNum(buildOrder),
       doc_link: readmePath,
       epic_slug: null,
-      goal: firstParagraph(readme, ['Why', 'Goal', 'Problem']),
+      goal: firstParagraph(readme, EPIC_GOAL_HEADINGS),
       sprints: boardSprints.map((sp) => ({ n: sp.n, title: sp.title, done: sp.done, total: sp.total })),
       links: {
         readme: readmePath,
@@ -665,6 +691,8 @@ export function buildRows({
       ...flagFields(epicFm, readme),
       ...groundedFields(epicFm),
       ...betFields(epicFm),
+      // many-products D14 — absent, not empty, for an epic that lights nothing (older repos' rows stay byte-identical).
+      ...(destinations.length ? { destinations } : {}),
     });
 
     // Sprint rows (one per sprint-N.md), related to the Epic by slug. boardSprints already carries
@@ -714,12 +742,7 @@ export function buildRows({
       build_order_num: buildOrderNum(s.build_order),
       doc_link: s._file,
       epic_slug: null,
-      goal: firstParagraph(readFileSync(join(root, s._file), 'utf8'), [
-        'Problem',
-        'Why',
-        'Outcome & signal',
-        'The ask, as given',
-      ]),
+      goal: firstParagraph(readFileSync(join(root, s._file), 'utf8'), SEED_GOAL_HEADINGS),
       links: { readme: null, seed: s._file, sprints: [], retro: null },
       pr: prOf(pr),
       kickoff:
@@ -757,16 +780,7 @@ export function factsModeFrom(argv) {
 // Print the rows. writeSync to fd 1 is synchronous on a PIPE too — `console.log` then an exit truncates
 // piped stdout (the async write has not flushed), which crashed build-order.mjs's execFileSync with
 // "Unexpected end of JSON input". Synchronous write guarantees the full payload.
-// realpath, not resolve: on macOS a temp or symlinked path (/var → /private/var) never equals the module
-// URL, and a plain comparison makes the CLI a silent no-op.
-const isMain = (() => {
-  try {
-    return !!process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
-  } catch {
-    return false;
-  }
-})();
-if (isMain) {
+if (isMain(import.meta.url)) {
   const argv = process.argv.slice(2);
   const sink = sinkFrom(argv);
   if (sink !== null && !SINKS.includes(sink)) {
