@@ -17,8 +17,82 @@ static func state(hub: Control) -> Dictionary:
 		value.stars = {}
 	if not value.get("built") is Array:
 		value.built = []
+	if not value.get("boosters") is Dictionary:
+		# Everyone starts with one of each, so the first stuck truck teaches them.
+		value.boosters = {"undo": 1, "box": 1, "hammer": 1}
+	if not value.get("weeks") is Dictionary:
+		value.weeks = {}
+	if not value.get("weeks_paid") is Array:
+		value.weeks_paid = []
 	hub.profile.data.extra.mudanza = value
 	return value
+
+# ---- boosters: earned by playing, never sold (D8) ------------------------------------
+
+const BOOSTER_NAMES := {"undo": "Undo", "box": "Small box", "hammer": "Hammer"}
+const WEEKLY := 5 # levels in the week's move
+const WEEKLY_REWARD := 1 # of each booster for finishing the week's move
+
+static func boosters(hub: Control, kind: String) -> int:
+	return int(state(hub).boosters.get(kind, 0))
+
+static func any_boosters(hub: Control) -> bool:
+	return Puzzle.BOOSTERS.any(func(kind: String) -> bool: return boosters(hub, kind) > 0)
+
+static func spend(hub: Control, kind: String) -> bool:
+	if boosters(hub, kind) <= 0:
+		return false
+	state(hub).boosters[kind] = boosters(hub, kind) - 1
+	hub.profile.save()
+	return true
+
+static func give(hub: Control, kind: String, amount: int = 1) -> void:
+	state(hub).boosters[kind] = boosters(hub, kind) + amount
+	hub.profile.save()
+
+## The booster the first win of a level pays: they take turns.
+static func prize_for(level: int) -> String:
+	return Puzzle.BOOSTERS[level % Puzzle.BOOSTERS.size()]
+
+# ---- the week's move: five endless levels, the same for everyone that week --------------
+
+## Weeks start on Monday (UTC). 1970-01-05 was a Monday, day 4.
+static func week(unix: int) -> int:
+	return int(floor((float(unix) / 86400.0 - 4.0) / 7.0))
+
+static func week_levels(w: int) -> Array:
+	var pool := Puzzle.levels().size() - 60
+	if pool < WEEKLY:
+		return []
+	var out: Array = []
+	for i in WEEKLY:
+		out.append(61 + posmod(w * WEEKLY + i * 101, pool))
+	return out
+
+static func week_done(hub: Control, w: int) -> Array:
+	var value: Variant = state(hub).weeks.get(str(w), [])
+	return value.map(func(v: Variant) -> int: return int(v)) if value is Array else []
+
+## Marks a weekly level loaded. Returns true when that finished the week's move for the
+## first time (and pays the reward).
+static func week_mark(hub: Control, w: int, level: int) -> bool:
+	var done := week_done(hub, w)
+	if level not in week_levels(w) or level in done:
+		return false
+	done.append(level)
+	state(hub).weeks[str(w)] = done
+	# Only the last few weeks are worth keeping.
+	for key in state(hub).weeks.keys():
+		if int(key) < w - 4:
+			state(hub).weeks.erase(key)
+	var finished: bool = done.size() >= WEEKLY and str(w) not in state(hub).weeks_paid.map(func(v: Variant) -> String: return str(v))
+	if finished:
+		state(hub).weeks_paid.append(str(w))
+		state(hub).weeks_paid = state(hub).weeks_paid.slice(-8)
+		for kind in Puzzle.BOOSTERS:
+			give(hub, kind, WEEKLY_REWARD)
+	hub.profile.save()
+	return finished
 
 static func steps() -> Array:
 	return Puzzle.content().block.steps

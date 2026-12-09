@@ -83,7 +83,7 @@ func _capture() -> void:
 		await process_frame
 	_save(mode)
 
-## md_help | md_levels | md_play | md_drag | md_end | md_lost | md_block | md_landlord.
+## md_help | md_levels | md_week | md_play | md_drag | md_end | md_lost | md_block | md_landlord.
 ## POCKET_LEVEL picks the level (14 has a plant), POCKET_MOVES how many boxes the packer
 ## places first, POCKET_BUILT how many renovations are done.
 func _mudanza(hub: Control, mode: String) -> void:
@@ -102,6 +102,9 @@ func _mudanza(hub: Control, mode: String) -> void:
 	var view: Control = hub.screen
 	await process_frame
 	if mode in ["md_help", "md_levels"]:
+		return
+	if mode == "md_week":
+		view.show_week()
 		return
 	if mode in ["md_block", "md_landlord"]:
 		state.stars["1"] = 99

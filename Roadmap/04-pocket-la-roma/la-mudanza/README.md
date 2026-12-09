@@ -33,7 +33,7 @@ Needs #26 and #27. Monetization follows D8 (default: no ads, no paid lives). Bra
 ## Progress
 
 - 2026-12-09 · Sprint 1 live: PR #157 (`14c9811`), Pocket `pocket-14c981120acc` (itch build #2651179). [Release record](../../../docs/release/la-mudanza-s1-release-2026-12-09.md). Still open for sprint 1: phones and the owner read-through (D3).
-- Next: sprint 2 (curated levels and a weekly event, then boosters).
+- 2026-12-09 · Sprint 2 built: PR #159. 560 curated levels with a review tool, this week's move, earned boosters. Decision: no lives (D8 default: nothing paid, and unpaid lives only add waiting).
 
 ## Done means
 

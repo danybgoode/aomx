@@ -8,6 +8,8 @@ const Puzzle = preload("res://pocket/mudanza/puzzle.gd")
 const N := Puzzle.SIZE
 
 signal drop(slot: int, x: int, y: int)
+## A booster aimed at a cell: "box" or "hammer".
+signal boost(kind: String, x: int, y: int)
 
 const FLOOR := Color("273140")
 const SEAM := Color("313d4f")
@@ -24,6 +26,8 @@ var game: Puzzle
 var calm := false
 ## A box picked up by a tap, waiting for a tap on the truck. -1 when none.
 var selected := -1
+## A booster waiting for a tap on the truck: "", "box" or "hammer".
+var armed := ""
 var dragging := -1
 var drag_at := Vector2.ZERO
 var pressed_at := Vector2.ZERO
@@ -46,7 +50,7 @@ func set_game(next_game: Puzzle) -> void:
 	queue_redraw()
 
 func cell() -> float:
-	return floorf(minf((size.x - 12.0) / N, (size.y - 14.0) / (N + 2.7)))
+	return floorf(minf((size.x - 12.0) / N, (size.y - 14.0) / (N + 2.8)))
 
 func origin() -> Vector2:
 	return Vector2(floorf((size.x - cell() * N) * 0.5), 6.0)
@@ -87,9 +91,15 @@ func _slot_at(at: Vector2) -> int:
 	return -1
 
 func _gui_input(event: InputEvent) -> void:
-	if game == null or game.phase != "play":
+	if game == null or (game.phase != "play" and game.phase != "stuck"):
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed and not armed.is_empty():
+			if board_rect().has_point(event.position):
+				var spot: Vector2 = ((event.position - origin()) / cell()).floor()
+				boost.emit(armed, int(spot.x), int(spot.y))
+			accept_event()
+			return
 		if event.pressed:
 			var slot := _slot_at(event.position)
 			if slot >= 0:
@@ -153,6 +163,8 @@ func _draw() -> void:
 	# The truck: a metal box with a floor of planks.
 	draw_style_box(Kit.box(Color("1a222e"), Kit.LINE, 10, 2, 0), board.grow(6))
 	draw_rect(board, FLOOR)
+	if not armed.is_empty():
+		draw_style_box(Kit.box(Color.TRANSPARENT, Kit.GOLD, 10, 3, 0), board.grow(3))
 	for i in range(1, N):
 		draw_line(o + Vector2(0, i * c), o + Vector2(N * c, i * c), SEAM, 1.0)
 		draw_line(o + Vector2(i * c, 0), o + Vector2(i * c, N * c), SEAM, 1.0)
@@ -204,7 +216,7 @@ func _draw_preview() -> void:
 func _draw_tray() -> void:
 	for i in Puzzle.TRAY:
 		var area := slot_rect(i)
-		var pad := Rect2(area.position + Vector2(4, 0), Vector2(area.size.x - 8, minf(area.size.y - 4, cell() * 3.0)))
+		var pad := Rect2(area.position + Vector2(4, 0), Vector2(area.size.x - 8, minf(area.size.y - 4, cell() * 2.5)))
 		area = pad
 		if selected == i:
 			draw_style_box(Kit.box(Color(Kit.GOLD, 0.12), Kit.GOLD, 12, 2, 0), pad)

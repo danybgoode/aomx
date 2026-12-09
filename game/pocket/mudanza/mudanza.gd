@@ -11,6 +11,7 @@ const Truck = preload("res://pocket/mudanza/truck.gd")
 const Block = preload("res://pocket/mudanza/block.gd")
 const MODE := "mudanza"
 const COLUMNS := 5
+const PAGE := 40 # levels per page of the list
 
 var hub: Control
 var game: Puzzle
@@ -23,6 +24,12 @@ var lines_label: Label
 var plants_label: Label
 var boxes_label: Label
 var hint: Label
+## The week this level belongs to when it's part of the week's move, else -1.
+var event_week := -1
+var page_index := -1
+var booster_buttons: Dictionary = {}
+var give_up: Button
+var goals_row: Control # tips point here, so they never cover the tray or the boosters
 
 func _ready() -> void:
 	show_levels()
@@ -77,15 +84,49 @@ func show_levels() -> void:
 	var list := Kit.column(10)
 	scroll.add_child(list)
 	list.add_child(_block_card())
+	if not Block.week_levels(Block.week(hub.now())).is_empty():
+		list.add_child(_week_card())
 	var open := Block.open_up_to(hub)
 	list.add_child(Kit.paragraph(tr("%d ★ earned · level %d is next") % [Block.earned(hub), open], 14, Kit.MUTED))
+	var pages := int(ceil(float(Puzzle.levels().size()) / PAGE))
+	if page_index < 0:
+		page_index = (open - 1) / PAGE
+	page_index = clampi(page_index, 0, pages - 1)
+	var first := page_index * PAGE + 1
+	var last := mini(Puzzle.levels().size(), first + PAGE - 1)
+	if pages > 1:
+		var turn := Kit.row(8)
+		var back := Kit.button("‹", "plain", 22)
+		back.name = "PageBack"
+		back.custom_minimum_size.x = 56
+		back.disabled = page_index == 0
+		back.pressed.connect(func() -> void:
+			page_index -= 1
+			show_levels())
+		turn.add_child(back)
+		var label := Kit.label(tr("Levels %d–%d") % [first, last], 16, Kit.CREAM, true)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		turn.add_child(label)
+		var ahead := Kit.button("›", "plain", 22)
+		ahead.name = "PageNext"
+		ahead.custom_minimum_size.x = 56
+		ahead.disabled = page_index >= pages - 1
+		ahead.pressed.connect(func() -> void:
+			page_index += 1
+			show_levels())
+		turn.add_child(ahead)
+		list.add_child(turn)
+	if first > 60:
+		list.add_child(Kit.paragraph("Endless boxes: the hard half of the curve, over and over, never the same truck twice.", 13, Kit.MUTED))
 	var grid := GridContainer.new()
 	grid.name = "Levels"
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for n in range(1, Puzzle.levels().size() + 1):
+	for n in range(first, last + 1):
 		grid.add_child(_level_button(n, n <= open))
 	list.add_child(grid)
 
@@ -115,6 +156,57 @@ func _level_button(n: int, open: bool) -> Button:
 	inner.add_child(marks)
 	pick.pressed.connect(play.bind(n))
 	return pick
+
+## The week's move: five trucks, the same for everyone this week.
+func _week_card() -> Control:
+	var w := Block.week(hub.now())
+	var done := Block.week_done(hub, w).size()
+	var card := Kit.button("", "plain", 16)
+	card.name = "WeekCard"
+	card.custom_minimum_size.y = 76
+	for state in ["normal", "hover", "pressed"]:
+		card.add_theme_stylebox_override(state, Kit.box(Kit.PANEL if state != "pressed" else Kit.RAISED, Kit.JACARANDA, 14, 2, 0))
+	card.pressed.connect(show_week)
+	var text := Kit.column(0)
+	text.set_anchors_preset(Control.PRESET_FULL_RECT)
+	text.offset_left = 14
+	text.offset_right = -14
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(text)
+	text.add_child(Kit.label("This week's move", 19, Kit.CREAM, true))
+	var line := tr("%d of %d trucks loaded · one of each booster for all five") % [done, Block.WEEKLY] if done < Block.WEEKLY else tr("All five loaded. New trucks on Monday.")
+	var note := Kit.label(line, 13, Kit.JACARANDA if done < Block.WEEKLY else Kit.GREEN)
+	note.name = "WeekLine"
+	note.clip_text = true
+	note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	text.add_child(note)
+	return card
+
+func show_week() -> void:
+	game = null
+	var body := _page()
+	_top(body, "This week's move", show_levels)
+	var w := Block.week(hub.now())
+	var done := Block.week_done(hub, w)
+	body.add_child(Kit.paragraph("Five trucks, the same for everyone this week. Play them in any order; load all five for one of each booster.", 14, Kit.MUTED))
+	var list := Kit.column(8)
+	list.name = "WeekLevels"
+	body.add_child(list)
+	var i := 0
+	for n in Block.week_levels(w):
+		i += 1
+		var pick := Kit.button("", "go" if n not in done else "plain", 17)
+		pick.name = "Week_%d" % i
+		pick.custom_minimum_size.y = 56
+		var stars := Block.stars_of(hub, n)
+		pick.text = tr("Truck %d · level %d") % [i, n] + ("  " + "★".repeat(stars) + "☆".repeat(3 - stars) if n in done else "")
+		pick.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		pick.pressed.connect(play.bind(n, true))
+		list.add_child(pick)
+	var days := 7 - int(floor(float(hub.now()) / 86400.0 - 4.0)) % 7
+	body.add_child(Kit.paragraph(tr("New trucks in %d days.") % days if days > 1 else tr("New trucks tomorrow."), 13, Kit.MUTED))
 
 func _block_card() -> Control:
 	var card := Button.new()
@@ -156,13 +248,15 @@ func _block_view(least: Vector2) -> Block:
 	return view
 
 ## The level itself: what to load, the truck, the tray.
-func play(n: int) -> void:
+func play(n: int, weekly: bool = false) -> void:
 	game = Puzzle.new(n)
 	reported = false
+	page_index = -1
+	event_week = Block.week(hub.now()) if weekly else -1
 	var body := _page()
 	var top := _top(body, "", _leave)
 	level_label = top.get_child(1)
-	level_label.text = tr("Level %d") % n
+	level_label.text = tr("This week · level %d") % n if weekly else tr("Level %d") % n
 	var goals := Kit.row(6)
 	goals.name = "Goals"
 	lines_label = _chip(goals, "Lines")
@@ -170,13 +264,16 @@ func play(n: int) -> void:
 	plants_label.get_parent().get_parent().visible = game.plants_total > 0
 	boxes_label = _chip(goals, "Boxes")
 	body.add_child(goals)
+	goals_row = goals
 	truck = Truck.new()
 	truck.name = "Truck"
 	truck.calm = bool(hub.profile.data.settings.get("reduced_motion", false))
 	truck.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	truck.drop.connect(_drop)
+	truck.boost.connect(_aimed)
 	body.add_child(truck)
 	truck.set_game(game)
+	body.add_child(_booster_row())
 	hint = Kit.paragraph("", 14, Kit.CREAM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.custom_minimum_size.y = 40
@@ -212,6 +309,7 @@ func refresh() -> void:
 	plants_label.add_theme_color_override("font_color", Kit.GREEN if game.plants_loaded >= game.plants_total else Kit.CREAM)
 	boxes_label.text = str(game.left())
 	boxes_label.add_theme_color_override("font_color", Kit.CHILI if game.left() <= 3 else Kit.CREAM)
+	_refresh_boosters()
 	truck.queue_redraw()
 
 ## The truck asks to place tray slot `slot` at (x, y).
@@ -222,6 +320,10 @@ func _drop(slot: int, x: int, y: int) -> void:
 		hub.cue("order-reject")
 		truck.queue_redraw()
 		return
+	_changed()
+
+## After anything changes the truck: show what got loaded, then what's next.
+func _changed() -> void:
 	truck.placed()
 	var full: int = game.last.rows.size() + game.last.cols.size()
 	if not game.last.blasts.is_empty():
@@ -233,14 +335,95 @@ func _drop(slot: int, x: int, y: int) -> void:
 	elif full > 0:
 		hub.cue("upgrade3" if full > 1 else "upgrade")
 		hint.text = tr("Loaded %d lines at once!") % full if full > 1 else tr("Loaded! %d to go.") % maxi(0, game.goal_lines - game.lines) if game.lines < game.goal_lines else tr("Lines done.")
-		Tips.once(self, hub, "md_line", tr("A full row or column gets loaded and leaves the truck. Two at once score much more."), truck)
+		Tips.once(self, hub, "md_line", tr("A full row or column gets loaded and leaves the truck. Two at once score much more."), goals_row)
 	else:
 		hub.cue("hire")
 	refresh()
-	if game.phase != "play":
+	if game.phase == "stuck":
+		_stuck()
+	elif game.phase != "play":
 		_end.call_deferred()
 	else:
 		_tips()
+
+## Undo, a small box and the hammer, each with how many you have; give up when stuck.
+func _booster_row() -> Control:
+	var line := Kit.row(6)
+	line.name = "Boosters"
+	booster_buttons = {}
+	for kind in Puzzle.BOOSTERS:
+		var button := Kit.button("", "plain", 14)
+		button.name = "Boost_" + kind
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.x = 0
+		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		button.pressed.connect(_booster.bind(kind))
+		booster_buttons[kind] = button
+		line.add_child(button)
+	give_up = Kit.button("Give up", "go", 14)
+	give_up.name = "GiveUp"
+	give_up.visible = false
+	give_up.pressed.connect(func() -> void:
+		game.act(Puzzle.GIVE_UP, 0, 0)
+		refresh()
+		_end.call_deferred())
+	line.add_child(give_up)
+	return line
+
+func _refresh_boosters() -> void:
+	if booster_buttons.is_empty() or game == null:
+		return
+	var live := game.phase == "play" or game.phase == "stuck"
+	for kind in booster_buttons:
+		var button: Button = booster_buttons[kind]
+		var have := Block.boosters(hub, kind)
+		button.text = "%s · %d" % [tr(Block.BOOSTER_NAMES[kind]), have]
+		button.disabled = not live or have <= 0 or (kind == "undo" and game.actions.is_empty())
+		var on: bool = truck != null and truck.armed == kind
+		button.add_theme_stylebox_override("normal", Kit.box(Kit.GOLD.darkened(0.55) if on else Kit.RAISED, Kit.GOLD if on else Color(1, 1, 1, 0.12)))
+	give_up.visible = game.phase == "stuck"
+
+func _booster(kind: String) -> void:
+	if game == null or Block.boosters(hub, kind) <= 0:
+		return
+	if kind == "undo":
+		truck.armed = ""
+		if game.undo():
+			Block.spend(hub, "undo")
+			hub.cue("card")
+			truck.set_game(game)
+			hint.text = tr("Undone. That box is back in the tray.")
+			refresh()
+		return
+	truck.armed = "" if truck.armed == kind else kind
+	truck.selected = -1
+	hint.text = "" if truck.armed.is_empty() else tr("Tap a free spot for the small box.") if kind == "box" else tr("Tap a box to knock it out of the truck.")
+	refresh()
+
+## The truck says where the armed booster goes.
+func _aimed(kind: String, x: int, y: int) -> void:
+	var why := game.act(Puzzle.BOX_BOOST if kind == "box" else Puzzle.HAMMER, x, y)
+	if not why.is_empty():
+		hint.text = tr("Pick a box, not a gap or a plant.") if why == "no_box" else _why("no_room", -1)
+		hub.cue("order-reject")
+		return
+	Block.spend(hub, kind)
+	truck.armed = ""
+	if kind == "hammer":
+		hub.cue("hit")
+		hint.text = tr("Out it goes.")
+	_changed()
+
+## Nothing in the tray fits. With boosters, the player chooses; without, it's over.
+func _stuck() -> void:
+	if not Block.any_boosters(hub):
+		game.act(Puzzle.GIVE_UP, 0, 0)
+		refresh()
+		_end.call_deferred()
+		return
+	hub.cue("order-reject")
+	hint.text = tr("Nothing in the tray fits. Use a booster, or give up.")
+	Tips.once(self, hub, "md_stuck", tr("Stuck! Undo takes the last box back, the small box fills a gap, the hammer knocks a box out. You earn more by loading trucks."), goals_row)
 
 func _why(reason: String, slot: int) -> String:
 	if reason == "no_room" and slot >= 0 and slot < game.tray.size():
@@ -254,12 +437,12 @@ func _why(reason: String, slot: int) -> String:
 func _tips() -> void:
 	if game == null or game.phase != "play" or not is_instance_valid(truck):
 		return
-	if game.plants_total > game.plants_loaded and Tips.once(self, hub, "md_plant", tr("The plant is fragile: nothing goes right on top of it, so its column can't fill. Load it with its row."), truck):
+	if game.plants_total > game.plants_loaded and Tips.once(self, hub, "md_plant", tr("The plant is fragile: nothing goes right on top of it, so its column can't fill. Load it with its row."), goals_row):
 		return
-	if "garrafon" in game.tray and Tips.once(self, hub, "md_garrafon", tr("A garrafón! It's heavy, so it sits on the floor or on top of another box."), truck):
+	if "garrafon" in game.tray and Tips.once(self, hub, "md_garrafon", tr("A garrafón! It's heavy, so it sits on the floor or on top of another box."), goals_row):
 		return
 	if "bocina" in game.tray:
-		Tips.once(self, hub, "md_bocina", tr("A speaker! When its line is loaded, it blasts its whole row and column too."), truck)
+		Tips.once(self, hub, "md_bocina", tr("A speaker! When its line is loaded, it blasts its whole row and column too."), goals_row)
 
 func _end() -> void:
 	if reported:
@@ -267,7 +450,12 @@ func _end() -> void:
 	reported = true
 	var won := game.phase == "won"
 	var stars := game.stars()
+	var first_win := won and Block.stars_of(hub, game.number) == 0
 	var fresh := Block.record(hub, game.number, stars) if won else 0
+	var prize := Block.prize_for(game.number) if first_win else ""
+	if not prize.is_empty():
+		Block.give(hub, prize)
+	var week_finished := won and event_week >= 0 and Block.week_mark(hub, event_week, game.number)
 	var best: bool = hub.report_finish(MODE, match_id, won, game.score, game.recording())
 	hub.cue("result-win" if won else "result-loss")
 	var body := Kit.sheet(self, false, true)
@@ -285,6 +473,19 @@ func _end() -> void:
 			body.add_child(Kit.paragraph(tr("Finish with %d boxes to spare for ★★★.") % int(bands[1]), 13, Kit.MUTED))
 		if fresh > 0:
 			body.add_child(Kit.label(tr("+%d ★ for your block") % fresh, 15, Kit.GREEN))
+		if not prize.is_empty():
+			var got := Kit.label(tr("+1 %s for a tight spot") % tr(Block.BOOSTER_NAMES[prize]), 15, Kit.GREEN)
+			got.name = "Prize"
+			got.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			body.add_child(got)
+		if week_finished:
+			var week := Kit.label("This week's move is done: +1 of each booster", 15, Kit.JACARANDA)
+			week.name = "WeekDone"
+			body.add_child(week)
+		elif event_week >= 0:
+			var count := Kit.label(tr("%d of %d trucks in this week's move") % [Block.week_done(hub, event_week).size(), Block.WEEKLY], 15, Kit.JACARANDA)
+			count.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			body.add_child(count)
 	else:
 		body.add_child(Kit.picture(hub.art.texture("event_subio_la_renta"), Vector2(0, 96)))
 		body.add_child(Kit.label("No room in the truck" if game.lost_reason == "room" else "Out of boxes", 30, Kit.CHILI, true))
@@ -294,7 +495,12 @@ func _end() -> void:
 	hub.reward_lines(body)
 	var buttons := Kit.column(8)
 	body.add_child(buttons)
-	if won and game.number < Puzzle.levels().size():
+	if event_week >= 0:
+		var week := Kit.button("This week's move", "go" if won else "plain", 18)
+		week.name = "Week"
+		week.pressed.connect(show_week)
+		buttons.add_child(week)
+	elif won and game.number < Puzzle.levels().size():
 		var next := Kit.button(tr("Level %d") % (game.number + 1), "go", 20)
 		next.name = "Next"
 		var after := game.number + 1
@@ -306,9 +512,10 @@ func _end() -> void:
 		var again := Kit.button("Try again", "go", 20)
 		again.name = "Again"
 		var same := game.number
+		var weekly := event_week >= 0
 		again.pressed.connect(func() -> void:
 			Kit.close_sheet(body)
-			play(same))
+			play(same, weekly))
 		buttons.add_child(again)
 	if Block.can_build(hub):
 		var renovate := Kit.button(tr("Renovate your block · %d ★") % Block.available(hub), "gold", 16)
@@ -405,7 +612,9 @@ func show_help() -> void:
 		"The garrafón is heavy: it goes on the floor or on top of something.",
 		"The speaker: when its line is loaded, it blasts its whole row and column too.",
 		"The plant is fragile: nothing goes right on top of it. Load it with its row.",
-		"If nothing in the tray fits anywhere, the level ends. Finish with boxes to spare for more stars."])
+		"If nothing in the tray fits anywhere, use a booster or give up. Finish with boxes to spare for more stars.",
+		"Boosters are earned, never sold: one for each level you load the first time, and one of each for this week's move. Undo takes the last box back, the small box fills any gap, the hammer knocks one box out.",
+		"This week's move: five trucks, the same for everyone, new every Monday."])
 	var ok := Kit.button("Let's pack", "go", 20)
 	ok.name = "HelpDone"
 	ok.pressed.connect(func() -> void: Kit.close_sheet(body))
