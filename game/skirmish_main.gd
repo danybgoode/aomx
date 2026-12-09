@@ -211,6 +211,8 @@ var ui_scale := 1.0
 var chosen_locale := ""
 var setup_language: OptionButton
 var reduced_motion := false
+## The owner-approved Maqueta art (2026-12-09) is the default; Classic keeps the previous sprites.
+var art_style := "maqueta"
 var reduced_effects := false
 
 func _exit_tree() -> void:
@@ -339,6 +341,7 @@ func _build_match_hud(layer: CanvasLayer) -> void:
 	hud_ui.ui_scale_changed.connect(_set_ui_scale)
 	hud_ui.language_changed.connect(_set_locale)
 	hud_ui.reduced_motion_changed.connect(_set_reduced_motion)
+	hud_ui.art_style_changed.connect(_set_art_style)
 	hud_ui.reduced_effects_changed.connect(_set_reduced_effects)
 	hud_ui.new_match_requested.connect(_show_setup)
 	hud = hud_ui.diagnostics_label
@@ -374,6 +377,8 @@ func _load_ui_settings() -> void:
 			ui_scale = clampf(float(settings.scale) / 2.0, 1.0, 1.5) if legacy else float(settings.scale)
 		if settings is Dictionary and settings.get("reduced_motion") is bool:
 			reduced_motion = bool(settings.reduced_motion)
+		if settings is Dictionary and settings.get("art_style") in ["maqueta", "classic"]:
+			art_style = str(settings.art_style)
 		if settings is Dictionary and settings.get("reduced_effects") is bool:
 			reduced_effects = bool(settings.reduced_effects)
 		else:
@@ -381,6 +386,8 @@ func _load_ui_settings() -> void:
 	_set_ui_scale(ui_scale, false)
 	hud_ui.reduced_motion_choice.button_pressed = reduced_motion
 	hud_ui.reduced_effects_choice.button_pressed = reduced_effects
+	hud_ui.art_style_choice.set_pressed_no_signal(art_style == "maqueta")
+	_apply_art_style()
 	if legacy:
 		_save_ui_settings()
 
@@ -394,6 +401,21 @@ func _set_ui_scale(value: float, persist: bool = true) -> void:
 	_layout_setup()
 	if persist:
 		_save_ui_settings()
+
+func _set_art_style(maqueta: bool) -> void:
+	art_style = "maqueta" if maqueta else "classic"
+	_apply_art_style()
+	_save_ui_settings()
+
+func _apply_art_style() -> void:
+	art.style = art_style
+	art.aliases.clear()
+	# Maqueta sprites are 2x with mipmaps: filter them smoothly. Classic stays pixel-sharp.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if art_style == "maqueta" else CanvasItem.TEXTURE_FILTER_NEAREST
+	terrain_sim = 0
+	if terrain_layer != null:
+		terrain_layer.queue_redraw()
+	queue_redraw()
 
 func _set_reduced_motion(value: bool) -> void:
 	reduced_motion = value
@@ -411,7 +433,7 @@ func _set_reduced_effects(value: bool) -> void:
 func _save_ui_settings() -> void:
 	var file := FileAccess.open(ui_settings_path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "locale": chosen_locale}))
+		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "art_style": art_style, "locale": chosen_locale}))
 
 func _apply_saved_locale() -> void:
 	if FileAccess.file_exists(ui_settings_path):
@@ -3110,10 +3132,27 @@ func _actor_art_id(entity: Dictionary) -> String:
 	if kind in sim.content.buildings:
 		var building_id := "building_cdmx_" + ("roma_command_post" if kind == "command_post" else kind)
 		return building_id if art.records.has(building_id) else "building_cdmx_registry"
+	if art.style == "maqueta":
+		# The side's age picks the archetype's tier: ages 1-2 street, age 3 upgraded, age 4 final form.
+		var tier: int = [1, 1, 2, 3][clampi(int(sim.age_index[entity.side]), 0, 3)]
+		var maqueta_id := "mq_unit_%s_%s_t%d" % [kind, _faction_color(entity.side), tier]
+		if art.records.has(maqueta_id):
+			return maqueta_id
 	for id in ["unit_%s_%s" % [kind, _faction_color(entity.side)], "unit_cdmx_" + kind]:
 		if art.records.has(id):
 			return id
 	return "unit_melee_" + _faction_color(entity.side)
+
+## Maqueta units carry idle, walk and attack poses; Classic sprites have one pose.
+func _pose_texture(e: Dictionary, art_id: String, is_building: bool) -> Texture2D:
+	if is_building or not art.is_maqueta(art_id):
+		return art.texture(art_id)
+	var pose := "idle"
+	if e.job == "attack" and e.cooldown > Skirmish.COOLDOWN.get(e.kind, 1) - 2:
+		pose = "attack"
+	elif e.job in ["move", "attack", "gather", "deliver", "build"] and not reduced_motion:
+		pose = "walk_a" if (sim.tick_number / 2) % 2 == 0 else "walk_b"
+	return art.frame(art_id, pose)
 
 func _team_tint(side: int) -> Color:
 	return Color("4fa8e8") if sim._team(side) == 0 else Color("e8584a")
@@ -3359,7 +3398,8 @@ func _draw_city_edge(visible_board: Rect2, front: bool) -> void:
 		var foot := _tile_to_screen(Vector2i(block.x + 1, block.y + 1)) + Vector2(0, 12)
 		if visible_board.grow(130).has_point(foot):
 			var fade := clampf(1.15 - float(block.z) / float(EDGE_TILES), 0.0, 1.0)
-			terrain_layer.draw_texture(art.texture(id), foot - Vector2(48, 123), Color(0.5, 0.54, 0.66, fade))
+			var block_at := foot - art.pivot(id) if art.is_maqueta(id) else foot - Vector2(48, 123)
+			terrain_layer.draw_texture(art.texture(id), block_at, Color(0.5, 0.54, 0.66, fade))
 
 func _scenery_tint(tile: Vector2i) -> Color:
 	return Color.WHITE if sim.is_visible(Skirmish.HUMAN, tile) else Color(0.55, 0.58, 0.66) if sim.is_explored(Skirmish.HUMAN, tile) else Color(0.36, 0.4, 0.5)
@@ -3533,7 +3573,7 @@ func _draw() -> void:
 			draw_arc(ground + Vector2(0, 2), 16 if not is_building else 30, 0, TAU, 32, Color("f4d78e"), 2.5)
 		elif id == hovered_entity_id:
 			_draw_sprite_outline(art_id, sprite_rect, Color("ffe391"))
-		draw_texture_rect(art.texture(art_id), sprite_rect, false)
+		draw_texture_rect(_pose_texture(e, art_id, is_building), sprite_rect, false)
 		if is_building:
 			var pole := ground + Vector2(0, art.top(art_id) - art.pivot(art_id).y)
 			draw_line(pole + Vector2(0, 6), pole + Vector2(0, -16), Color("2a2320"), 2.0)
@@ -3561,7 +3601,7 @@ func _draw() -> void:
 		if is_building and e.hp <= 0:
 			draw_rect(Rect2(ground - art.pivot(art_id), art.texture(art_id).get_size()), Color(0.15, 0.1, 0.1, 0.6))
 		var max_hp: int = sim._starting_health(e.side, e.kind)
-		if sim.map_id == "la_roma" and is_building and e.hp > 0 and e.hp < max_hp / 2:
+		if sim.map_id == "la_roma" and is_building and e.hp > 0 and e.hp < max_hp / 2 and not art.is_maqueta(art_id):
 			draw_line(ground + Vector2(-30, -54), ground + Vector2(24, -18), Color("f0a275"), 2.0)
 			draw_line(ground + Vector2(24, -53), ground + Vector2(-14, -16), Color("f0a275"), 2.0)
 		if selected or id == hovered_entity_id or e.hp < max_hp or e.job == "attack":

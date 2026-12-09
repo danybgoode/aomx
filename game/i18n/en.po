@@ -8092,6 +8092,10 @@ msgid "LOOK"
 msgstr "LOOK"
 
 #: ui/battle_hud.gd
+msgid "Maqueta art (new look)"
+msgstr "Maqueta art (new look)"
+
+#: ui/battle_hud.gd
 msgid "MENU"
 msgstr "MENU"
 
