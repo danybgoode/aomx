@@ -7,7 +7,7 @@ stories_total: 3
 
 # La Mudanza: the packing puzzle with a renovation meta · Sprint 1: Pack and renovate
 
-**Status:** ⬜ Planned
+**Status:** 🟡 In progress (branch `feat/la-mudanza`)
 
 ## Stories
 

@@ -4,6 +4,7 @@
 Battle for La Roma (RTS, Web and macOS) and La Roma Pocket (Pleito, Hora Pico, 30 Turnos, the apartment) are live. On 2026-12-08 the owner approved the Pocket feedback plan; the work is in [Roadmap/SLICES.md](Roadmap/SLICES.md), slices 1–7, accounts later.
 
 ## Next
+0. **Building now: #35 La Mudanza** as a regular epic (`Roadmap/04-pocket-la-roma/la-mudanza/`, branch `feat/la-mudanza`). Since 2026-12-09 the owner's middle ground: whole epics from the wave stay epics (so the live board and the roadmap view track them); small feedback fixes can still be plan-lite slices in `Roadmap/SLICES.md`.
 1. Slices 1–7 are live (`pocket-5d8ccfb23d30`, host `0b14d5e`). New voice lines: `HF_HOME=~/tts-lab/hf ~/tts-lab/.venv/bin/python -I scripts/voice-pocket.py` voices only lines without a clip.
 2. Owner calls still open: recast any voice from the audition (artifacts hub `laroma/2026-12-08-pocket-voice-audition`), accounts (review slice 8), Pleito's new bosses.
 
