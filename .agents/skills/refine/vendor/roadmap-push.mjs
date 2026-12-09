@@ -10,7 +10,8 @@
 // no privileged internal path — if this script works, a customer's does too.
 //
 //   node scripts/roadmap-push.mjs                       # push to $GROWTH_ENGINE_URL
-//   node scripts/roadmap-push.mjs --dry-run             # print the envelope, send nothing
+//   node scripts/roadmap-push.mjs --docs-only           # the docs-only stages (automatic, with one line, when there is no origin)
+//   node scripts/roadmap-push.mjs --dry-run            # print the envelope, send nothing
 //   node scripts/roadmap-push.mjs --url http://localhost:3000
 //   node scripts/roadmap-push.mjs --env-file .env.local   # the key and URL `frijoles init --ingest` wrote
 //
@@ -24,6 +25,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getKey } from './lib/config.mjs';
 import { projectRoot } from './lib/project-root.mjs';
+import { readHorizon } from './lib/horizon.mjs';
+import { isMain } from './lib/is-main.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // The PROJECT, not this file's parent: installed from the kit, this file lives in node_modules (golden-frijoles-plugin D2).
@@ -46,7 +49,10 @@ function git(args, root = REPO_ROOT) {
  * touching the network — the envelope is the thing the server validates, so it is the thing worth
  * testing.
  */
-export function buildEnvelope(items, { commit, ref, generatedAt, board = null } = {}) {
+export function buildEnvelope(
+  items,
+  { commit, ref, generatedAt, board = null, horizon = null, owed = null } = {}
+) {
   return {
     schemaVersion: ROADMAP_SCHEMA_VERSION,
     generatedAt: generatedAt ?? new Date().toISOString(),
@@ -60,6 +66,11 @@ export function buildEnvelope(items, { commit, ref, generatedAt, board = null } 
     // board-sinks-and-scrumban D21 — optional and additive; absent rather than null when there is nothing in it,
     // so the server's unchanged-board check (D16) never sees a difference that carries no information.
     ...(board ? { board } : {}),
+    // many-products D14 — the product's declared destinations; absent when it has none, for the same reason as `board`.
+    ...(Array.isArray(horizon) && horizon.length ? { horizon } : {}),
+    // owed-on-screen D3 — the open owed checks, one top-level block (never per row: every `items` reader would carry
+    // it). Absent when the project keeps no ledger; an EMPTY array is sent, because "nothing owed" is a reading.
+    ...(Array.isArray(owed) ? { owed } : {}),
   };
 }
 
@@ -91,28 +102,65 @@ export function buildBoard({ wip, repo }) {
   return Object.keys(board).length ? board : null;
 }
 
+/** The last ~20 lines / 4 KB of a failed child's stderr — the REAL cause, not just its final line. */
+export function boundedStderr(stderr, { lines = 20, bytes = 4096 } = {}) {
+  let text = String(stderr || '')
+    .trim()
+    .split('\n')
+    .slice(-lines)
+    .join('\n');
+  if (text.length > bytes) text = `…${text.slice(-bytes)}`;
+  return text;
+}
+
+/** Does this checkout have an `origin` remote? False in a first-day repo — and when it is not a git repo at all. */
+export function hasOrigin(root = REPO_ROOT, gitFn = git) {
+  return !!gitFn(['remote', 'get-url', 'origin'], root);
+}
+
 /**
  * Rows from `roadmap-extract.mjs --live` — the ONE extractor (board-sinks-and-scrumban D15), with git and GitHub facts
  * gathered now, so the pushed stages are the ones the event that triggered this run produced. Dies loudly on empty
- * output (LEARNINGS: treat empty as failure).
+ * output (LEARNINGS: treat empty as failure). `docsOnly` asks for the docs-only stages instead (a first-day repo with
+ * no remote, or `roadmap-push --docs-only`): no git/GitHub facts are gathered, so there is nothing to require.
  */
-export function readExtract(run = spawnSync) {
+export function readExtract(run = spawnSync, { docsOnly = false } = {}) {
   // --require-live: a failed git/GitHub gather turns the run red rather than publishing a docs-only board.
-  const r = run('node', [resolve(__dirname, 'roadmap-extract.mjs'), '--live', '--require-live'], {
+  const flags = docsOnly ? ['--docs-only'] : ['--live', '--require-live'];
+  const r = run('node', [resolve(__dirname, 'roadmap-extract.mjs'), ...flags], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
   if (r.status !== 0) {
-    throw new Error(`roadmap-extract.mjs --live failed: ${(r.stderr || '').trim().split('\n').pop()}`);
+    throw new Error(
+      `roadmap-extract.mjs ${flags.join(' ')} failed (exit ${r.status}):\n${boundedStderr(r.stderr)}`
+    );
   }
   const out = (r.stdout || '').trim();
-  if (!out) throw new Error('roadmap-extract.mjs --live produced no output — treating empty as failure.');
+  if (!out)
+    throw new Error(`roadmap-extract.mjs ${flags.join(' ')} produced no output — treating empty as failure.`);
   const items = JSON.parse(out);
   if (!Array.isArray(items) || items.length === 0) {
     throw new Error('extract returned no rows — refusing to push an empty roadmap.');
   }
   return items;
+}
+
+/**
+ * Which stages to push: `--docs-only` asks for them; a checkout with no `origin` has no live facts to gather, so it gets
+ * the docs-only board and ONE line saying why. A repo WITH an origin whose gather fails still fails (--require-live).
+ */
+export function readExtractFor(
+  args,
+  { root = REPO_ROOT, run = spawnSync, gitFn = git, say = (l) => process.stderr.write(l) } = {}
+) {
+  let docsOnly = args.includes('--docs-only');
+  if (!docsOnly && !hasOrigin(root, gitFn)) {
+    docsOnly = true;
+    say('pushed docs-only stages because there is no remote (origin).\n');
+  }
+  return readExtract(run, { docsOnly });
 }
 
 /** The project's ingest key: `SELF_PROJECT_API_KEY` first, else the SDK's `GROWTH_ENGINE_API_KEY`. */
@@ -123,8 +171,11 @@ export function readExtract(run = spawnSync) {
 export const apiKeyFrom = (env = process.env) =>
   env.SELF_PROJECT_API_KEY || env.GROWTH_ENGINE_API_KEY || null;
 
-/** The envelope for `items` as pushed from the checkout at `root`: provenance, the WIP limits, the repo base. */
-export function envelopeFor(items, root = REPO_ROOT) {
+/**
+ * The envelope for `items` as pushed from the checkout at `root`: provenance, the WIP limits, the repo base, and the owed
+ * checks when the caller derived them (`owedFor`, below — async, so it is passed in rather than computed here).
+ */
+export function envelopeFor(items, root = REPO_ROOT, { owed = null } = {}) {
   const defaultBranch = (
     git(['symbolic-ref', '--short', 'refs/remotes/origin/HEAD'], root) || 'origin/main'
   ).replace(/^origin\//, '');
@@ -135,7 +186,25 @@ export function envelopeFor(items, root = REPO_ROOT) {
       wip: getKey('board.wip', { root }),
       repo: repoBlobBase(git(['remote', 'get-url', 'origin'], root), defaultBranch),
     }),
+    horizon: readHorizon(root),
+    owed,
   });
+}
+
+/**
+ * owed-on-screen D1 — the open owed checks for the push, or null. Never fails the push (the board must still update); a
+ * ledger that could not be derived says why on stderr.
+ *
+ * ⚠️ A DYNAMIC import, on purpose: `roadmap-extract.mjs` imports this file statically, and the build view's hook runs
+ * the extractor under a 5-second budget. Only the two push paths below need the ledger, so only they LOAD it (the hook's
+ * vendored bundle still carries it: `render-hook-vendor.mjs` follows dynamic imports too).
+ */
+export async function owedFor(items, root = REPO_ROOT, warn = (m) => process.stderr.write(`${m}\n`)) {
+  const { owedForPush } = await import('./owed-ledger.mjs');
+  const epicSlugs = items.filter((i) => i?.grain === 'Epic').map((i) => i.slug);
+  const { owed, note } = owedForPush({ root, epicSlugs });
+  if (note) warn(`roadmap-push: ${note}`);
+  return owed;
 }
 
 /**
@@ -152,12 +221,14 @@ export async function pushRoadmap(
   } = {}
 ) {
   if (!apiKey) return { ok: true, skipped: true, status: null, text: '' };
+  // Outside the fetch's try: a missing owed-ledger.mjs is a broken install, never "could not reach the engine".
+  const body = JSON.stringify(envelopeFor(items, root, { owed: await owedFor(items, root) }));
   let res;
   try {
     res = await fetchFn(`${String(baseUrl).replace(/\/$/, '')}/api/v1/roadmap/push`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify(envelopeFor(items, root)),
+      body,
       signal: AbortSignal.timeout(30_000),
     });
   } catch (err) {
@@ -232,16 +303,18 @@ async function main() {
     'http://localhost:3000';
   // A key in the file wins over the shell's, so the key and the URL come from the same place (verifier, #338).
   const apiKey = apiKeyFrom(fromFile) ?? apiKeyFrom(process.env);
-  const items = readExtract();
+  const items = readExtractFor(args);
   if (args.includes('--dry-run')) {
-    writeSync(1, `${JSON.stringify(envelopeFor(items), null, 2)}\n`);
+    writeSync(
+      1,
+      `${JSON.stringify(envelopeFor(items, REPO_ROOT, { owed: await owedFor(items) }), null, 2)}\n`
+    );
     return;
   }
   process.exitCode = reportPush(await pushRoadmap(items, { baseUrl, apiKey }), items.length);
 }
 
-const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+if (isMain(import.meta.url)) {
   main().catch((err) => {
     process.stderr.write(`✗ ${err.message}\n`);
     process.exit(1);
