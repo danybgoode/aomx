@@ -26,8 +26,13 @@ const text = match[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot
 if (text.startsWith('ERROR') || text === 'pending') throw new Error('render failed: ' + text.slice(0, 2000));
 const sprites = JSON.parse(text);
 
-fs.rmSync(out, { recursive: true, force: true });
+// Keep Godot's .import files (their uids) for sprites that still exist; drop only stale sprites.
 fs.mkdirSync(out, { recursive: true });
+const keep = new Set(sprites.map(s => s.id + '.png'));
+for (const file of fs.readdirSync(out)) {
+  const png = file.replace(/\.import$/, '');
+  if (!keep.has(png)) fs.rmSync(path.join(out, file));
+}
 const assets = [];
 let bytes = 0;
 for (const s of sprites) {

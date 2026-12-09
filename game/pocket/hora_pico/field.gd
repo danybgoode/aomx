@@ -24,7 +24,8 @@ var announced: Dictionary = {} # bosses that already said hello this wave
 
 func _ready() -> void:
 	clip_contents = true
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# Maqueta art is drawn at 2x with mipmaps; Classic stays pixel-sharp.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if hub != null and hub.art.style == "maqueta" else CanvasItem.TEXTURE_FILTER_NEAREST
 
 func set_run(next: Run) -> void:
 	run = next
@@ -347,6 +348,7 @@ func _attacking(slot: int) -> bool:
 
 func _draw_person(id: String, star: int, at: Vector2, attacking: bool) -> void:
 	var sprite: String = Canon.archetype(id).art.sprite + "_blue"
+	sprite = hub.art.tiered(sprite, star)
 	# Upgrades show: ★★ is bigger with a gold trim, ★★★ bigger still and on fire.
 	var scale: float = clampf(tile() / 52.0, 0.6, 1.1) * [1.0, 1.0, 1.18, 1.34][clampi(star, 1, 3)]
 	var frame: Texture2D = hub.art.frame(sprite, "attack" if attacking else "idle")

@@ -67,6 +67,7 @@ func _load_scaled(id: String, record: Dictionary, image: Image) -> void:
 		pose.generate_mipmaps()
 		var tex := ImageTexture.create_from_image(pose)
 		tex.set_size_override(size / scale)
+		tex.set_meta("maqueta", true)
 		var key: String = id if poses[index] == "" else "%s/%s" % [id, poses[index]]
 		textures[key] = tex
 		if index == 0:
@@ -96,8 +97,8 @@ func resolve(id: String) -> String:
 		found = "mq_building_barracks"
 	elif id.begins_with("prop_block_"):
 		found = "mq_prop_block_%d" % (absi(id.hash()) % MAQUETA_BLOCKS)
-	elif id == "prop_gold_cart":
-		found = "mq_prop_site_varos"
+	elif id.begins_with("prop_cdmx_resource_"):
+		found = "mq_prop_site_" + id.trim_prefix("prop_cdmx_resource_")
 	elif id.begins_with("terrain_"):
 		for kind in ["grass", "sidewalk", "asphalt", "plaza"]:
 			if id.contains(kind):
@@ -106,6 +107,13 @@ func resolve(id: String) -> String:
 		found = id
 	aliases[id] = found
 	return found
+
+## A unit sprite at its star tier (Pocket's merges): Maqueta has ★★ and ★★★ looks, Classic has one.
+func tiered(id: String, star: int) -> String:
+	var base := resolve(id)
+	if star > 1 and base.begins_with("mq_") and textures.has("%s_t%d" % [base, mini(star, 3)]):
+		return "%s_t%d" % [base, mini(star, 3)]
+	return id
 
 func is_maqueta(id: String) -> bool:
 	return resolve(id).begins_with("mq_")

@@ -22,7 +22,8 @@ var clock := 0.0
 
 func _ready() -> void:
 	clip_contents = true
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# Maqueta art is drawn at 2x with mipmaps; Classic stays pixel-sharp.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if hub != null and hub.art.style == "maqueta" else CanvasItem.TEXTURE_FILTER_NEAREST
 
 static func seat_color(s: int) -> Color:
 	return SEAT_COLORS[s] if s >= 0 and s < SEAT_COLORS.size() else FREE_COLOR

@@ -108,7 +108,7 @@ static func picture(texture: Texture2D, size: Vector2, cover: bool = false, pixe
 	out.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if cover else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	out.custom_minimum_size = size
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	out.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR
+	out.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if texture != null and texture.has_meta("maqueta") else CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR
 	return out
 
 ## A sheet that slides over the bottom of the screen. Tapping the dimmed area closes

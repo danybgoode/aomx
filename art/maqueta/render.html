@@ -6,7 +6,7 @@
 <script src="engine.js"></script>
 <script src="sprites.js"></script>
 <script>
-try { document.getElementById('out').textContent = JSON.stringify(spec()); }
+try { document.getElementById('out').textContent = JSON.stringify(spec().concat(pocketSpec())); }
 catch (e) { document.getElementById('out').textContent = 'ERROR ' + e.stack; }
 </script>
 </body>

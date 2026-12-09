@@ -171,7 +171,7 @@ let maquetaBytes = 0;
 for (const asset of maqueta.assets ?? []) {
   if (ids.has(asset.id)) errors.push("duplicate ID " + asset.id);
   ids.add(asset.id);
-  if (!asset.id.startsWith("mq_" + asset.category + "_")) errors.push(asset.id + ": ID/category mismatch");
+  if (!asset.id.startsWith("mq_" + asset.category + "_") && !(asset.category === "icon" && /^mq_(trait|event)_/.test(asset.id))) errors.push(asset.id + ": ID/category mismatch");
   if (asset.rights !== "project-original-procedural" || asset.runtime_use !== "match" || asset.scale !== 2) errors.push(asset.id + ": contract mismatch");
   if (asset.export_recipe !== `scripts/render-maqueta-art.mjs:${asset.id}`) errors.push(asset.id + ": export recipe missing");
   const file = path.join(root, "game", String(asset.path).slice("res://".length));
@@ -184,13 +184,19 @@ for (const asset of maqueta.assets ?? []) {
   if (asset.canvas.some(v => v % 2) || !Array.isArray(asset.pivot) || asset.pivot.some((v, i) => !Number.isInteger(v) || v < 0 || v >= asset.canvas[i] / 2)) errors.push(asset.id + ": invalid pivot or odd canvas");
   if (asset.category === "unit" && (asset.frames?.join() !== "idle,walk_a,walk_b,attack" || asset.faces !== "right")) errors.push(asset.id + ": frames missing");
 }
-if (maquetaBytes > 4 * 1024 * 1024) errors.push("Maqueta pack exceeds its 4 MB budget");
+if (maquetaBytes > 6 * 1024 * 1024) errors.push("Maqueta pack exceeds its 6 MB budget (RTS and Pocket)");
 for (const kind of ["worker", "melee", "ranged", "armored", "siege", "bicitaxi"]) for (const color of ["blue", "red"]) for (let tier = 1; tier <= 3; tier++)
   if (!ids.has(`mq_unit_${kind}_${color}_t${tier}`)) errors.push(`Maqueta unit ${kind}/${color}/t${tier} missing`);
 for (const kind of ["roma_command_post", "barracks", "depot", "housing", "registry"]) for (const state of ["", "_d1", "_d2"])
   if (!ids.has(`mq_building_${kind}${state}`)) errors.push(`Maqueta building ${kind}${state} missing`);
 for (const kind of ["grass", "sidewalk", "asphalt", "plaza"]) for (let variant = 0; variant < 4; variant++)
   if (!ids.has(`mq_terrain_${kind}_${variant}`)) errors.push(`Maqueta terrain ${kind}/${variant} missing`);
+for (const arch of ["foraneo", "bicitaxista", "ciclista", "repartidor", "godin", "asambleista", "barista", "taquero", "contadora", "mirrey", "influencer", "broker"]) {
+  for (const color of ["blue", "red"]) for (const tier of ["", "_t2", "_t3"]) if (!ids.has(`mq_unit_canon_${arch}_${color}${tier}`)) errors.push(`Maqueta Pocket unit ${arch}/${color}${tier} missing`);
+  if (!ids.has(`mq_card_${arch}`)) errors.push(`Maqueta card ${arch} missing`);
+}
+for (const id of canonPack.assets.filter(a => ["icon", "stage", "card"].includes(a.category)).map(a => "mq_" + a.id))
+  if (!ids.has(id)) errors.push("Maqueta Pocket art missing: " + id);
 for (const id of ["mq_critter_firulais", "mq_critter_tlacuache", "mq_critter_palomas", "mq_prop_cibeles", "mq_prop_plaza_medallion", "mq_prop_rubble", "mq_prop_jacaranda", "mq_prop_food_field", "mq_prop_barricade", "mq_prop_owned_flowers",
   ...["comida", "materiales", "varos", "terrenos"].map(r => "mq_prop_site_" + r)])
   if (!ids.has(id)) errors.push("Maqueta prop missing: " + id);
