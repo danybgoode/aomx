@@ -61,4 +61,4 @@ Since 2026-12-09 epics from the La Roma, reimagined wave (next: #35 La Mudanza) 
 - **Inputs:** the Maqueta engine (`art/maqueta`), `game/art_catalog.gd`, `game/pocket/hora_pico/field.gd`.
 - **Deliverables:** front and back views for the 12 red walkers; `ArtCatalog.facing()` picks front, back or a mirrored side view from the street ahead; the Influencer gets a high blond ponytail with pink tips, a pink bag and a selfie stick with a small glowing ring light from ★ on (the tripod light and drone stay for ★★ and ★★★).
 - **Acceptance:** `maqueta_pocket_test.gd` covers the facing picks and frame sizes; the full Godot suite passes from fresh settings; Hora Pico captures show walkers turning; live on itch.
-- **Status:** 🟨 building
+- **Status:** ✅ shipped 2026-12-09 · PR #165 (`a1b5ab3`) · `pocket-a1b5ab3e19b6` (itch #2656136), `pocket:verify` 7/7. Phones and the owner's look still owed.
