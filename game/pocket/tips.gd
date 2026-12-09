@@ -38,6 +38,7 @@ static func once(host: Control, hub: Control, id: String, text: String, near: Co
 	words.custom_minimum_size.x = wide - 20.0 # wrap at the bubble's width, not one letter wide
 	column.add_child(words)
 	host.add_child(bubble)
+	hub.cue("tip")
 	bubble.size = bubble.get_combined_minimum_size()
 	var y := host.size.y * 0.35
 	if near != null and is_instance_valid(near):
