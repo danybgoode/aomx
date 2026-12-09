@@ -8,6 +8,11 @@ extends RefCounted
 ## - garrafón: heavy. It sits on the floor or on top of something.
 ## - bocina: when its line is loaded it blasts its row and its column too.
 ## - planta: fragile. Nothing goes right on top of it; load it with its row.
+##
+## Boosters, earned by playing, are actions too: a small box anywhere [-1, x, y], the
+## hammer takes one box out [-2, x, y]. When nothing in the tray fits the truck is
+## "stuck": a booster can save it, or giving up [-3, 0, 0] ends it. Undo replays the
+## level without its last action, so a recording is always just what's in the truck.
 
 const SIZE := 8
 const TRAY := 3
@@ -21,6 +26,10 @@ const MAX_ACTIONS := 200
 const LINE_POINTS := 10
 const PLANT_POINTS := 25
 const LEFT_POINTS := 5
+const BOX_BOOST := -1
+const HAMMER := -2
+const GIVE_UP := -3
+const BOOSTERS := ["undo", "box", "hammer"]
 
 static var _content: Dictionary
 static var _pieces: Dictionary
@@ -76,16 +85,30 @@ var goal_lines := 0
 var plants_total := 0
 var plants_loaded := 0
 var score := 0
-var phase := "play" # play, won, lost
-var lost_reason := "" # room: nothing in the tray fits · boxes: the tray ran out
+var phase := "play" # play, stuck (nothing in the tray fits), won, lost
+var lost_reason := "" # room: gave up stuck · boxes: the tray ran out
 var placed := 0
+var boosted := 0 # boosters used, undo included
 ## What the last act did, for the view to animate: cells, rows, cols, blasts, plants, points.
 var last: Dictionary = {}
 
 ## `level` is a level number from the content, or a whole level definition (the generator's).
 func _init(level: Variant = 1) -> void:
 	def = level if level is Dictionary else level_of(int(level))
+	_reset()
+
+func _reset() -> void:
 	number = int(def.get("id", 0))
+	next = 0
+	actions = []
+	lines = 0
+	plants_loaded = 0
+	score = 0
+	phase = "play"
+	lost_reason = ""
+	placed = 0
+	last = {}
+	grid = PackedInt32Array()
 	grid.resize(SIZE * SIZE)
 	grid.fill(EMPTY)
 	for c in def.get("clutter", []):
@@ -203,11 +226,14 @@ func can_place(id: String) -> bool:
 				return true
 	return false
 
-## Places tray slot `slot` with its top-left cell at (x, y). Returns "" or why not.
+## Places tray slot `slot` with its top-left cell at (x, y), or plays a booster (a
+## negative slot). Returns "" or why not.
 func act(slot: int, x: int, y: int) -> String:
+	if slot < 0:
+		return _boost(slot, x, y)
 	if phase != "play":
 		return "over"
-	if slot < 0 or slot >= tray.size() or str(tray[slot]).is_empty():
+	if slot >= tray.size() or str(tray[slot]).is_empty():
 		return "slot"
 	var id: String = tray[slot]
 	var result := settle(grid, id, x, y)
@@ -226,20 +252,71 @@ func act(slot: int, x: int, y: int) -> String:
 	tray[slot] = ""
 	if tray.all(func(entry: String) -> bool: return entry.is_empty()):
 		_refill()
+	_after()
+	return ""
+
+func _after() -> void:
 	if goal_met():
 		phase = "won"
 		score += LEFT_POINTS * left()
 	elif left() == 0:
 		phase = "lost"
 		lost_reason = "boxes"
-	elif not tray.any(can_place):
+	else:
+		phase = "play" if tray.any(can_place) else "stuck"
+
+func _boost(kind: int, x: int, y: int) -> String:
+	if kind == GIVE_UP:
+		if phase != "stuck" and phase != "play":
+			return "over"
+		actions.append([GIVE_UP, 0, 0])
 		phase = "lost"
 		lost_reason = "room"
+		return ""
+	if phase != "play" and phase != "stuck":
+		return "over"
+	if x < 0 or y < 0 or x >= SIZE or y >= SIZE:
+		return "no_room"
+	if kind == BOX_BOOST:
+		var result := settle(grid, "c1", x, y)
+		if result.is_empty():
+			return "no_room"
+		grid = result.grid
+		var full: int = result.rows.size() + result.cols.size()
+		lines += full
+		plants_loaded += int(result.plants)
+		var points: int = 1 + LINE_POINTS * full * full + PLANT_POINTS * int(result.plants) + LINE_POINTS * result.blasts.size()
+		score += points
+		last = {"id": "c1", "cells": [Vector2i(x, y)], "rows": result.rows, "cols": result.cols, "blasts": result.blasts, "cleared": result.cleared, "plants": result.plants, "points": points}
+	elif kind == HAMMER:
+		var at := y * SIZE + x
+		if grid[at] == EMPTY or grid[at] == PLANTA:
+			return "no_box"
+		grid[at] = EMPTY
+		last = {"id": "hammer", "cells": [Vector2i(x, y)], "rows": [], "cols": [], "blasts": [], "cleared": [at], "plants": 0, "points": 0}
+	else:
+		return "slot"
+	actions.append([kind, x, y])
+	boosted += 1
+	_after()
 	return ""
+
+## Takes the last action back by replaying the level without it.
+func undo() -> bool:
+	if actions.is_empty() or phase == "won" or phase == "lost":
+		return false
+	var keep: Array = actions.slice(0, -1)
+	var used := boosted + 1
+	_reset()
+	for step in keep:
+		act(int(step[0]), int(step[1]), int(step[2]))
+	boosted = used
+	last = {}
+	return true
 
 func recording() -> Dictionary:
 	return {"mode": "mudanza", "rules": rules(), "level": number, "actions": actions.duplicate(true),
-		"result": {"won": phase == "won", "score": score, "stars": stars(), "left": left(), "lines": lines}}
+		"result": {"won": phase == "won", "score": score, "stars": stars(), "left": left(), "lines": lines, "boosted": boosted}}
 
 ## Rebuilds a recorded level and says whether its claimed result is true.
 static func verify(record: Variant) -> Dictionary:
@@ -255,7 +332,7 @@ static func verify(record: Variant) -> Dictionary:
 			return {"ok": false, "reason": "recording_invalid", "index": i}
 		if not game.act(int(step[0]), int(step[1]), int(step[2])).is_empty():
 			return {"ok": false, "reason": "illegal_action", "index": i}
-	if game.phase == "play":
+	if game.phase == "play" or game.phase == "stuck":
 		return {"ok": false, "reason": "unfinished"}
 	if game.score != int(record.result.get("score", -1)) or (game.phase == "won") != bool(record.result.get("won", false)):
 		return {"ok": false, "reason": "result_mismatch"}

@@ -312,6 +312,64 @@ func _mudanza_flow() -> void:
 	view.find_child("Build", true, false).pressed.emit()
 	await process_frame
 	check("paint" in Block.state(hub).built and Block.rent(hub) > rent_before and view.find_child("Landlord", true, false) != null, "a job raises the rent and the landlord writes")
+	# Boosters: earned, shown with their counts, spent by tapping.
+	check(Block.boosters(hub, "box") == 2 and Block.boosters(hub, "undo") == 1, "everyone starts with one of each, and loading level 1 earned a small box")
+	view.play(2)
+	await process_frame
+	await process_frame
+	_check_targets("mudanza boosters")
+	game = view.game
+	check(view.find_child("Boost_undo", true, false).disabled, "undo waits for a first box")
+	move = Packer.next(game)
+	view._drop(move[0], move[1], move[2])
+	var before_undo: Array = game.tray.duplicate()
+	view.find_child("Boost_undo", true, false).pressed.emit()
+	check(game.actions.is_empty() and Block.boosters(hub, "undo") == 0 and game.tray != before_undo, "undo takes the box back and costs one undo")
+	view.find_child("Boost_box", true, false).pressed.emit()
+	check(view.truck.armed == "box", "the small box waits for a tap on the truck")
+	_tap(view.truck, view.truck.origin() + Vector2(0.5, 0.5) * view.truck.cell())
+	check(game.grid[0] == Puzzle.BOX and Block.boosters(hub, "box") == 1 and view.truck.armed.is_empty(), "a tap drops the small box there")
+	view.find_child("Boost_hammer", true, false).pressed.emit()
+	_tap(view.truck, view.truck.origin() + Vector2(0.5, 0.5) * view.truck.cell())
+	check(game.grid[0] == Puzzle.EMPTY and Block.boosters(hub, "hammer") == 0, "the hammer knocks it back out")
+	# Stuck with a booster left: the player chooses; giving up ends it.
+	for at in Puzzle.SIZE * Puzzle.SIZE:
+		game.grid[at] = Puzzle.CLUTTER if (at % Puzzle.SIZE + at / Puzzle.SIZE) % 2 == 0 else Puzzle.EMPTY
+	game.tray = ["o2", "o2", "o2"]
+	game._after()
+	view._changed()
+	check(game.phase == "stuck" and view.find_child("GiveUp", true, false).visible, "a stuck truck offers boosters or giving up")
+	view.find_child("GiveUp", true, false).pressed.emit()
+	await process_frame
+	check(game.phase == "lost" and view.find_child("End", true, false) != null, "giving up ends the level")
+	# The week's move: five trucks, the same all week; all five pay one of each booster.
+	hub.clock_override = 1765152000 # Monday 2025-12-08
+	var w := Block.week(hub.now())
+	check(Block.week(hub.now() + 6 * 86400) == w and Block.week(hub.now() + 7 * 86400) == w + 1, "a week runs Monday to Sunday")
+	var weekly: Array = Block.week_levels(w)
+	var level_count: int = Puzzle.levels().size()
+	check(weekly.size() == 5 and weekly.all(func(n: int) -> bool: return n > 60 and n <= level_count) and Block.week_levels(w + 1) != weekly, "the week's move is five endless trucks, new each week")
+	view.show_levels()
+	await process_frame
+	check(view.find_child("WeekCard", true, false) != null and view.find_child("PageNext", true, false) != null, "the level list shows the week's move and turns pages")
+	view.find_child("WeekCard", true, false).pressed.emit()
+	await process_frame
+	_check_targets("mudanza week")
+	var boxes_before := Block.boosters(hub, "box")
+	for i in 5:
+		view.find_child("Week_%d" % (i + 1), true, false).pressed.emit()
+		await process_frame
+		check(view.event_week == w and view.game.number == weekly[i], "weekly truck %d opens its level" % (i + 1))
+		Packer.play(view.game)
+		view._end()
+		await process_frame
+		view.find_child("Week", true, false).pressed.emit()
+		await process_frame
+	check(Block.week_done(hub, w).size() == 5 and Block.boosters(hub, "box") >= boxes_before + 1, "loading all five pays one of each booster")
+	var paid := Block.boosters(hub, "undo")
+	Block.week_mark(hub, w, weekly[0])
+	check(Block.boosters(hub, "undo") == paid, "the week pays once")
+	hub.clock_override = 0
 	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
 		shade.free()
 

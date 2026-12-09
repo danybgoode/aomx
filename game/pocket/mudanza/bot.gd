@@ -103,4 +103,26 @@ static func play(game: Puzzle) -> Puzzle:
 		var move := next(game)
 		if move.is_empty() or not game.act(move[0], move[1], move[2]).is_empty():
 			break
+	if game.phase == "stuck":
+		game.act(Puzzle.GIVE_UP, 0, 0)
+	return game
+
+## A careless packer: every box goes in the first place it fits, in tray order. The
+## generator throws out late levels this one wins with stars to spare.
+static func first_fit(game: Puzzle) -> Puzzle:
+	while game.phase == "play":
+		var moved := false
+		for slot in game.tray.size():
+			var id := str(game.tray[slot])
+			if id.is_empty() or moved:
+				continue
+			for at in N * N:
+				if game.fits(id, at % N, at / N):
+					game.act(slot, at % N, at / N)
+					moved = true
+					break
+		if not moved:
+			break
+	if game.phase == "stuck":
+		game.act(Puzzle.GIVE_UP, 0, 0)
 	return game

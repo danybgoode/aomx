@@ -4163,8 +4163,20 @@ msgid "More detail"
 msgstr "Más detalle"
 
 #: pocket/mudanza/block.gd
+msgid "Hammer"
+msgstr "Martillo"
+
+#: pocket/mudanza/block.gd
 msgid "ROMA LOFTS"
 msgstr "ROMA LOFTS"
+
+#: pocket/mudanza/block.gd
+msgid "Small box"
+msgstr "Cajita"
+
+#: pocket/mudanza/block.gd
+msgid "Undo"
+msgstr "Deshacer"
 
 #: pocket/mudanza/mudanza.gd
 #, c-format
@@ -4183,8 +4195,28 @@ msgstr "%d de %d ★ para la siguiente obra"
 
 #: pocket/mudanza/mudanza.gd
 #, c-format
+msgid "%d of %d trucks in this week's move"
+msgstr "%d de %d camiones de la mudanza de la semana"
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "%d of %d trucks loaded · one of each booster for all five"
+msgstr "%d de %d camiones llenos · uno de cada ayuda por los cinco"
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "%s · %d"
+msgstr "%s · %d"
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
 msgid "+%d ★ for your block"
 msgstr "+%d ★ para tu cuadra"
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "+1 %s for a tight spot"
+msgstr "+1 %s para un apuro"
 
 #: pocket/mudanza/mudanza.gd
 msgid "A full row or column gets loaded and leaves the truck."
@@ -4207,8 +4239,16 @@ msgid "A speaker! When its line is loaded, it blasts its whole row and column to
 msgstr "¡Una bocina! Cuando se sube su línea, revienta toda su fila y su columna."
 
 #: pocket/mudanza/mudanza.gd
+msgid "All five loaded. New trucks on Monday."
+msgstr "Los cinco, llenos. El lunes llegan camiones nuevos."
+
+#: pocket/mudanza/mudanza.gd
 msgid "All levels"
 msgstr "Todos los niveles"
+
+#: pocket/mudanza/mudanza.gd
+msgid "Boosters are earned, never sold: one for each level you load the first time, and one of each for this week's move. Undo takes the last box back, the small box fills any gap, the hammer knocks one box out."
+msgstr "Las ayudas se ganan, no se venden: una por cada nivel que llenas la primera vez, y una de cada por la mudanza de la semana. Deshacer regresa la última caja, la cajita tapa cualquier hueco y el martillo saca una caja."
 
 #: pocket/mudanza/mudanza.gd
 msgid "Boxes"
@@ -4236,6 +4276,10 @@ msgid "Each level asks you to load a number of full lines (rows or columns) befo
 msgstr "Cada nivel te pide subir cierto número de líneas completas (filas o columnas) antes de que se acaben las cajas."
 
 #: pocket/mudanza/mudanza.gd
+msgid "Endless boxes: the hard half of the curve, over and over, never the same truck twice."
+msgstr "Cajas sin fin: la mitad difícil, una y otra vez, nunca el mismo camión."
+
+#: pocket/mudanza/mudanza.gd
 msgid "Every job is done. The block is beautiful, and nobody you knew lives here anymore."
 msgstr "Ya no hay obras pendientes. La cuadra está preciosa y ya no vive aquí nadie que conocías."
 
@@ -4249,12 +4293,20 @@ msgid "Finish with %d boxes to spare for ★★★."
 msgstr "Termina con %d cajas de sobra para ★★★."
 
 #: pocket/mudanza/mudanza.gd
+msgid "Five trucks, the same for everyone this week. Play them in any order; load all five for one of each booster."
+msgstr "Cinco camiones, los mismos para todos esta semana. Juégalos en el orden que quieras; llena los cinco y ganas una de cada ayuda."
+
+#: pocket/mudanza/mudanza.gd
 msgid "Garrafón: on the floor. Speaker: blasts. Plant: nothing on top."
 msgstr "Garrafón: al piso. Bocina: revienta. Planta: nada encima."
 
 #: pocket/mudanza/mudanza.gd
-msgid "If nothing in the tray fits anywhere, the level ends. Finish with boxes to spare for more stars."
-msgstr "Si nada de la charola cabe en ningún lado, se acaba el nivel. Termina con cajas de sobra para ganar más estrellas."
+msgid "Give up"
+msgstr "Me rindo"
+
+#: pocket/mudanza/mudanza.gd
+msgid "If nothing in the tray fits anywhere, use a booster or give up. Finish with boxes to spare for more stars."
+msgstr "Si nada de la charola cabe en ningún lado, usa una ayuda o ríndete. Termina con cajas de sobra para ganar más estrellas."
 
 #: pocket/mudanza/mudanza.gd
 msgid "It doesn't fit there."
@@ -4286,6 +4338,11 @@ msgid "Level %d"
 msgstr "Nivel %d"
 
 #: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Levels %d–%d"
+msgstr "Niveles %d–%d"
+
+#: pocket/mudanza/mudanza.gd
 msgid "Lines"
 msgstr "Líneas"
 
@@ -4312,6 +4369,15 @@ msgid "Mind the specials"
 msgstr "Ojo con los especiales"
 
 #: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "New trucks in %d days."
+msgstr "Camiones nuevos en %d días."
+
+#: pocket/mudanza/mudanza.gd
+msgid "New trucks tomorrow."
+msgstr "Camiones nuevos mañana."
+
+#: pocket/mudanza/mudanza.gd
 msgid "Next job"
 msgstr "Siguiente obra"
 
@@ -4324,8 +4390,16 @@ msgid "Nothing in the tray fits anywhere. Leave gaps a box can use."
 msgstr "Nada de la charola cabe en ningún lado. Deja huecos que una caja pueda usar."
 
 #: pocket/mudanza/mudanza.gd
+msgid "Nothing in the tray fits. Use a booster, or give up."
+msgstr "Nada de la charola cabe. Usa una ayuda o ríndete."
+
+#: pocket/mudanza/mudanza.gd
 msgid "Old boxes from the last tenant are already in the truck. They load like any other box."
 msgstr "Las cajas viejas del inquilino anterior ya están en el camión. Se suben como cualquier otra."
+
+#: pocket/mudanza/mudanza.gd
+msgid "Out it goes."
+msgstr "Fuera."
 
 #: pocket/mudanza/mudanza.gd
 msgid "Out of boxes"
@@ -4334,6 +4408,10 @@ msgstr "Se acabaron las cajas"
 #: pocket/mudanza/mudanza.gd pocket/pocket_main.gd
 msgid "Pack the truck"
 msgstr "Cargar la mudanza"
+
+#: pocket/mudanza/mudanza.gd
+msgid "Pick a box, not a gap or a plant."
+msgstr "Elige una caja, no un hueco ni una planta."
 
 #: pocket/mudanza/mudanza.gd content/mudanza.v1.json (name)
 msgid "Plant"
@@ -4397,6 +4475,18 @@ msgid "Spare boxes earn stars. Stars renovate your block, and the rent goes up."
 msgstr "Las cajas que sobran dan estrellas. Con estrellas remodelas tu cuadra, y la renta sube."
 
 #: pocket/mudanza/mudanza.gd
+msgid "Stuck! Undo takes the last box back, the small box fills a gap, the hammer knocks a box out. You earn more by loading trucks."
+msgstr "¡Atorado! Deshacer regresa la última caja, la cajita tapa un hueco y el martillo saca una caja. Ganas más llenando camiones."
+
+#: pocket/mudanza/mudanza.gd
+msgid "Tap a box to knock it out of the truck."
+msgstr "Toca una caja para sacarla del camión."
+
+#: pocket/mudanza/mudanza.gd
+msgid "Tap a free spot for the small box."
+msgstr "Toca un lugar libre para la cajita."
+
+#: pocket/mudanza/mudanza.gd
 msgid "The garrafón is heavy: it goes on the floor or on top of something."
 msgstr "El garrafón pesa: va en el piso o encima de algo."
 
@@ -4433,12 +4523,38 @@ msgid "The truck stays half-packed and the level won't count as finished."
 msgstr "El camión se queda a medias y el nivel no cuenta como terminado."
 
 #: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "This week · level %d"
+msgstr "Esta semana · nivel %d"
+
+#: pocket/mudanza/mudanza.gd
+msgid "This week's move"
+msgstr "La mudanza de la semana"
+
+#: pocket/mudanza/mudanza.gd
+msgid "This week's move is done: +1 of each booster"
+msgstr "Mudanza de la semana completa: +1 de cada ayuda"
+
+#: pocket/mudanza/mudanza.gd
+msgid "This week's move: five trucks, the same for everyone, new every Monday."
+msgstr "La mudanza de la semana: cinco camiones, los mismos para todos, nuevos cada lunes."
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Truck %d · level %d"
+msgstr "Camión %d · nivel %d"
+
+#: pocket/mudanza/mudanza.gd
 msgid "Truck loaded!"
 msgstr "¡Camión lleno!"
 
 #: pocket/mudanza/mudanza.gd
 msgid "Try again"
 msgstr "Otra vez"
+
+#: pocket/mudanza/mudanza.gd
+msgid "Undone. That box is back in the tray."
+msgstr "Listo, esa caja regresó a la charola."
 
 #: pocket/mudanza/mudanza.gd
 msgid "Worth it?"

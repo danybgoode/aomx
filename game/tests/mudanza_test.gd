@@ -12,6 +12,7 @@ func _initialize() -> void:
 	_content()
 	_rules()
 	_levels()
+	_boosters()
 	_verify()
 	if failed:
 		quit(1)
@@ -21,7 +22,7 @@ func _initialize() -> void:
 
 func _content() -> void:
 	var content := Puzzle.content()
-	check(Puzzle.rules() == "mudanza-1", "the rules version is mudanza-1")
+	check(Puzzle.rules() == "mudanza-2", "the rules version is mudanza-2")
 	var ids := {}
 	for entry in content.pieces:
 		check(not ids.has(entry.id), "piece %s is listed once" % entry.id)
@@ -36,7 +37,7 @@ func _content() -> void:
 		total += int(entry.cost)
 		rent += int(entry.rent)
 		check(not str(entry.name).is_empty() and not str(entry.note).is_empty(), "renovation %s has a name and a note" % entry.id)
-	check(total <= Puzzle.levels().size() * 2, "the whole block costs no more than two stars a level (%d)" % total)
+	check(total <= Generator.MAIN * 2, "the whole block costs no more than two stars a level of the climb (%d)" % total)
 	check(rent > int(content.block.rent_start), "renovating raises the rent")
 
 func _game(rows: Array, tray: Array) -> Puzzle:
@@ -93,7 +94,7 @@ func _rules() -> void:
 
 func _levels() -> void:
 	var all := Puzzle.levels()
-	check(all.size() == 60, "60 levels ship (%d)" % all.size())
+	check(all.size() >= 560, "560 levels ship: 60 to climb and 500 endless (%d)" % all.size())
 	var spare_before := 99
 	var goal_before := 0
 	for i in all.size():
@@ -108,17 +109,70 @@ func _levels() -> void:
 		check(g.phase == "won", "level %d: the shipped solution loads the truck" % (i + 1))
 		check(g.left() == int(level.stars[1]) and g.stars() == 3, "level %d: the solution earns three stars" % (i + 1))
 		var p := Generator.params(i + 1)
-		check(int(level.goal) >= goal_before, "level %d: the goal never drops" % (i + 1))
-		check(int(p.spare) <= spare_before, "level %d: the spare never grows" % (i + 1))
-		goal_before = int(level.goal)
-		spare_before = int(p.spare)
+		if i < Generator.MAIN:
+			check(int(level.goal) >= goal_before, "level %d: the goal never drops on the climb" % (i + 1))
+			check(int(p.spare) <= spare_before, "level %d: the spare never grows on the climb" % (i + 1))
+			goal_before = int(level.goal)
+			spare_before = int(p.spare)
+		else:
+			check(int(level.goal) >= 7 and int(p.spare) <= 5, "level %d: endless boxes stay in the hard half" % (i + 1))
+		if i + 1 >= Generator.CURATE_FROM:
+			var careless := Bot.first_fit(Puzzle.new(i + 1))
+			check(not (careless.phase == "won" and careless.left() >= int(level.stars[0])), "level %d: a careless packer can't win it with stars to spare" % (i + 1))
 		check(level.pieces.size() <= Generator.MAX_USED + 8, "level %d: short enough for a bus ride" % (i + 1))
-	check(all.filter(func(l: Dictionary) -> bool: return not l.plants.is_empty()).size() >= 10, "plants show up in at least ten levels")
+	check(all.filter(func(l: Dictionary) -> bool: return not l.plants.is_empty()).size() >= 100, "plants show up in at least a hundred levels")
+	var seen := {}
+	for level in all:
+		seen[JSON.stringify([level.pieces, level.clutter])] = true
+	check(seen.size() == all.size(), "no two levels are the same truck")
 	check(all.any(func(l: Dictionary) -> bool: return "bocina" in l.pieces) and all.any(func(l: Dictionary) -> bool: return "garrafon" in l.pieces), "garrafones and speakers show up")
 	check(not all.slice(0, 5).any(func(l: Dictionary) -> bool: return "garrafon" in l.pieces or "bocina" in l.pieces), "the first five levels are plain boxes")
 	# The generator is deterministic: the same number and seed make the same level.
 	var again := Generator.make(7, int(all[6].seed))
 	check(JSON.stringify(JSON.parse_string(JSON.stringify([again.pieces, again.clutter, again.solution]))) == JSON.stringify([all[6].pieces, all[6].clutter, all[6].solution]), "the generator makes level 7 the same way twice")
+
+func _boosters() -> void:
+	# The small box fills any gap and loads its line.
+	var g := _game(["........", "........", "........", "........", "........", "........", "........", "#######."], ["o3", "o3", "o3"])
+	check(g.act(Puzzle.BOX_BOOST, 7, 7).is_empty() and g.lines == 1 and g.boosted == 1, "the small box goes anywhere free and loads its line")
+	check(g.act(Puzzle.BOX_BOOST, 7, 7).is_empty(), "the small box can go where the line just left")
+	check(g.act(Puzzle.BOX_BOOST, 7, 7) == "no_room", "the small box needs a free spot")
+	# The hammer knocks out a box, never a plant or a gap.
+	var h := _game(["........", "........", "........", "........", "........", "........", "........", "P#......"], ["c1", "c1", "c1"])
+	check(h.act(Puzzle.HAMMER, 1, 7).is_empty() and h.grid[7 * N + 1] == Puzzle.EMPTY, "the hammer knocks a box out")
+	check(h.act(Puzzle.HAMMER, 0, 7) == "no_box" and h.act(Puzzle.HAMMER, 3, 3) == "no_box", "the hammer leaves plants and gaps alone")
+	# Stuck isn't lost: a booster can save it, or you give up.
+	var s := Puzzle.new({"id": 0, "goal": 9, "clutter": [], "plants": [], "pieces": ["o3", "o3", "o3", "o3"], "stars": [1, 2]})
+	for y in N:
+		for x in N:
+			if (x + y) % 2 == 0 and not (x < 3 and y < 3):
+				s.grid[y * N + x] = Puzzle.CLUTTER
+	for y in 3:
+		for x in 3:
+			s.grid[y * N + x] = Puzzle.CLUTTER if (x + y) % 2 == 0 else Puzzle.EMPTY
+	s._after()
+	check(s.phase == "stuck", "a tray that fits nowhere leaves the truck stuck, not lost")
+	for at in [Vector2i(0, 0), Vector2i(2, 0), Vector2i(1, 1), Vector2i(0, 2), Vector2i(2, 2)]:
+		s.act(Puzzle.HAMMER, at.x, at.y)
+	check(s.phase == "play", "the hammer can make room again")
+	check(s.act(Puzzle.GIVE_UP, 0, 0).is_empty() and s.phase == "lost" and s.stars() == 0, "giving up ends the level, no stars")
+	# Undo replays the level without the last action.
+	var u := Puzzle.new(5)
+	for i in 4:
+		var move := Bot.next(u)
+		u.act(move[0], move[1], move[2])
+	var before := [u.grid, u.tray.duplicate(), u.score, u.lines]
+	var move := Bot.next(u)
+	u.act(move[0], move[1], move[2])
+	check(u.undo() and u.actions.size() == 4 and [u.grid, u.tray, u.score, u.lines] == before and u.boosted == 1, "undo puts the truck back exactly as it was")
+	var empty := Puzzle.new(5)
+	check(not empty.undo(), "nothing to undo on an empty truck")
+	# A run with boosters verifies.
+	var b := Puzzle.new(9)
+	b.act(Puzzle.BOX_BOOST, 0, 0)
+	Bot.play(b)
+	var record: Dictionary = JSON.parse_string(JSON.stringify(b.recording()))
+	check(int(record.actions[0][0]) == Puzzle.BOX_BOOST and Puzzle.verify(record).ok, "a level played with a booster verifies")
 
 func _verify() -> void:
 	var g := Bot.play(Puzzle.new(3))
@@ -130,7 +184,7 @@ func _verify() -> void:
 	record.actions[0] = [0, 9, 9]
 	check(not Puzzle.verify(record).ok, "an impossible tap doesn't verify")
 	record = JSON.parse_string(JSON.stringify(g.recording()))
-	record.rules = "mudanza-0"
+	record.rules = "mudanza-1"
 	check(Puzzle.verify(record).reason == "version_mismatch", "another rules version is refused")
 	var lost := Puzzle.new({"id": 0, "goal": 50, "clutter": [], "plants": [], "pieces": ["o3", "o3", "o3", "o3", "o3", "o3", "o3", "o3"], "stars": [1, 2]})
 	Bot.play(lost)
