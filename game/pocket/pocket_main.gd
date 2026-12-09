@@ -32,7 +32,6 @@ var content: Control
 var screen: Control
 var locale_path := "user://ui-settings.v2.json"
 var sounds: Dictionary = {}
-var voice: AudioStreamPlayer
 
 func _ready() -> void:
 	var window := get_window()
@@ -55,8 +54,7 @@ func _ready() -> void:
 	outbox.test_account = true
 	outbox.queue_open_for_launch()
 	art.load_manifest()
-	voice = AudioStreamPlayer.new()
-	add_child(voice)
+	_audio()
 	content = Control.new()
 	content.name = "Content"
 	add_child(content)
@@ -90,6 +88,7 @@ func open_mode(id: String, daily: bool = false) -> void:
 			if daily and "wants_daily" in next:
 				next.wants_daily = true
 			_open(next)
+			play_music(id)
 
 ## Every mode reports the same way, so modes can be compared.
 func report_start(mode: String) -> String:
@@ -132,16 +131,83 @@ func depa_nudge() -> Array:
 		return [tr("%d Varos waiting in your rooms") % depa.pending(now()), Kit.MUTED]
 	return ["Every match moves you up", Kit.MUTED]
 
+## The RTS cue names the modes already use, played with Pocket's own sounds.
+const POCKET_CUES := {"construction": "hire", "economy": "coin", "objective": "card", "threat": "wave", "destruction": "hit", "result-win": "win"}
+const MUSIC := {"pleito": "pleito", "hora_pico": "hora_pico", "turnos": "turnos"}
+var players: Array[AudioStreamPlayer] = []
+var next_player := 0
+var music_player: AudioStreamPlayer
+var speech: AudioStreamPlayer
+var last_cue: Dictionary = {}
+var voices: Dictionary = {}
+var playing_music := ""
+
+func _audio() -> void:
+	for i in 4:
+		var player := AudioStreamPlayer.new()
+		add_child(player)
+		players.append(player)
+	music_player = AudioStreamPlayer.new()
+	music_player.volume_db = -15.0
+	add_child(music_player)
+	speech = AudioStreamPlayer.new()
+	speech.volume_db = -3.0
+	add_child(speech)
+	var index := FileAccess.get_file_as_string("res://assets/audio/pocket/voice/index.json")
+	var parsed: Variant = JSON.parse_string(index) if not index.is_empty() else null
+	voices = parsed if parsed is Dictionary else {}
+
 func cue(kind: String) -> void:
-	if not profile.data.settings.sound:
+	if not profile.data.settings.sound or players.is_empty():
 		return
-	if not sounds.has(kind):
-		sounds[kind] = load("res://assets/audio/%s.wav" % kind)
-	voice.stream = sounds[kind]
-	voice.volume_db = -9.0
-	voice.play()
+	var name: String = POCKET_CUES.get(kind, kind)
+	# The same sound twice in a frame is one sound.
+	var now := Time.get_ticks_msec()
+	if now - int(last_cue.get(name, -1000)) < 70:
+		return
+	last_cue[name] = now
+	if not sounds.has(name):
+		var pocket := "res://assets/audio/pocket/%s.wav" % name
+		sounds[name] = load(pocket) if ResourceLoader.exists(pocket) else load("res://assets/audio/%s.wav" % name)
+	var player := players[next_player]
+	next_player = (next_player + 1) % players.size()
+	player.stream = sounds[name]
+	player.volume_db = -8.0
+	player.play()
+
+## Speaks a line out loud when it has a voice in this language. One voice at a time.
+func say_line(text: String) -> void:
+	if not profile.data.settings.sound or speech == null or speech.playing:
+		return
+	var lang := "es" if TranslationServer.get_locale().begins_with("es") else "en"
+	var path: Variant = voices.get(lang, {}).get(text.trim_prefix("«").trim_suffix("»"))
+	if path is String and ResourceLoader.exists(path):
+		speech.stream = load(path)
+		speech.play()
+
+## Each mode has its loop; the hub is quiet.
+func play_music(mode: String) -> void:
+	playing_music = MUSIC.get(mode, "")
+	sound_changed()
+
+func sound_changed() -> void:
+	if music_player == null:
+		return
+	var wanted: bool = not playing_music.is_empty() and profile.data.settings.sound and profile.data.settings.get("music", true)
+	if not wanted:
+		music_player.stop()
+		return
+	var path := "res://assets/audio/pocket/music/%s.mp3" % playing_music
+	if music_player.playing and music_player.stream != null and music_player.stream.resource_path == path:
+		return
+	var stream: AudioStream = load(path)
+	if stream is AudioStreamMP3:
+		stream.loop = true
+	music_player.stream = stream
+	music_player.play()
 
 func show_home() -> void:
+	play_music("")
 	var home := Control.new()
 	_open(home)
 	var scroll := ScrollContainer.new()
@@ -271,14 +337,16 @@ func show_settings() -> void:
 			show_settings())
 		language.add_child(pick)
 	body.add_child(language)
-	for option in [["sound", "Sound"], ["reduced_motion", "Less motion"]]:
+	for option in [["sound", "Sound"], ["music", "Music"], ["reduced_motion", "Less motion"]]:
 		var toggle := CheckButton.new()
 		toggle.text = option[1]
 		toggle.custom_minimum_size.y = 48
 		toggle.focus_mode = Control.FOCUS_NONE
 		toggle.add_theme_font_size_override("font_size", 16)
-		toggle.button_pressed = profile.data.settings[option[0]]
-		toggle.toggled.connect(func(value: bool) -> void: profile.set_setting(option[0], value))
+		toggle.button_pressed = profile.data.settings.get(option[0], true)
+		toggle.toggled.connect(func(value: bool) -> void:
+			profile.set_setting(option[0], value)
+			sound_changed())
 		body.add_child(toggle)
 	var tips := Kit.button("Show the tips again", "plain", 15)
 	tips.name = "TipsAgain"

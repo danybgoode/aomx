@@ -313,7 +313,7 @@ func refresh() -> void:
 	if run == null:
 		return
 	wave_label.text = tr("Wave %d of %d") % [run.wave, run.waves()]
-	street_label.text = tr(run.street().name)
+	street_label.text = "%s · %s" % [tr(run.street().name), tr(Field.daytime_name(field.daytime()))]
 	lives_label.text = str(run.lives)
 	if wave == null:
 		varos_label.text = str(run.varos)
@@ -411,7 +411,7 @@ func _show_post(slot: int) -> void:
 	up.disabled = int(tower.star) >= 3 or run.varos < run.upgrade_cost(slot)
 	up.pressed.connect(func() -> void:
 		Kit.close_sheet(body)
-		_do({"a": "up", "slot": slot}, "objective"))
+		_do({"a": "up", "slot": slot}, "upgrade3" if int(tower.star) == 2 else "upgrade"))
 	line.add_child(up)
 	var sell := Kit.button(tr("Send home · +$%d") % run.refund(slot), "plain", 15)
 	sell.name = "Sell"
@@ -460,6 +460,7 @@ func _go() -> void:
 	wave_clock = 0.0
 	ending = false
 	field.begin(wave)
+	field.shown_lives = wave_start_lives
 	hub.cue("threat")
 	say(tr("Rush hour. Hold the corners."))
 	refresh()
@@ -474,10 +475,12 @@ func _process(delta: float) -> void:
 		wave.step()
 		field.show_events()
 		if wave.events.any(func(event: Dictionary) -> bool: return event.kind == "leak"):
-			hub.cue("order-reject")
+			hub.cue("leak")
 			patience.move_to(wave_start_lives - int(wave.leaked))
+			field.shown_lives = wave_start_lives - int(wave.leaked)
 			Tips.once(self, hub, "hp_leak", tr("That one got in: −1 patience. Put someone on a corner close to your flat."), patience)
 		if wave.events.any(func(event: Dictionary) -> bool: return event.kind == "evicted"):
+			hub.cue("coin")
 			varos_label.text = str(wave_start_varos + int(wave.earned))
 	field.blend = clampf(wave_clock / TICK, 0.0, 1.0)
 	if wave.done:

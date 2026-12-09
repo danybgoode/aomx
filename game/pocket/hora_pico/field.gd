@@ -58,6 +58,7 @@ func remember() -> void:
 
 func finish() -> void:
 	wave = null
+	shown_lives = -1
 	queue_redraw()
 
 func tile() -> float:
@@ -133,11 +134,14 @@ func _talk(text: String, where: Dictionary) -> void:
 	bubble.text = text
 	bubble.left = 2.2
 	quiet = 3.5
+	if hub.has_method("say_line"):
+		hub.say_line(text)
 
 func _chatter() -> void:
 	for e in wave.enemies:
 		if e.alive and e.get("boss", false) and not announced.has(e.uid):
 			announced[e.uid] = true
+			hub.cue("boss")
 			_talk(_line(e, "arrive"), {"uid": e.uid})
 			return
 	if quiet > 0.0 or not bubble.is_empty():
@@ -211,8 +215,7 @@ func _draw() -> void:
 	draw_string_outline(ThemeDB.fallback_font, start + Vector2(-8, t * 0.9), "▼", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 5, Kit.NIGHT)
 	draw_string(ThemeDB.fallback_font, start + Vector2(-8, t * 0.9), "▼", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Kit.CHILI)
 	var flat := spot(Vector2(int(path[-1][0]) * 1000 + 500, int(path[-1][1]) * 1000 + 500))
-	var jolt := Vector2(sin(clock * 60.0) * 3.0 * hurt / 0.5, 0.0) if not bool(hub.profile.data.settings.get("reduced_motion", false)) else Vector2.ZERO
-	draw_texture_rect(hub.art.texture("building_cdmx_housing"), Rect2(flat - Vector2(t * 0.8, t * 1.25) + jolt, Vector2(t * 1.6, t * 1.6)), false, Color.WHITE.lerp(Color(1.0, 0.45, 0.45), hurt / 0.5))
+	_draw_flat(flat, t)
 	var slots: Array = run.street().slots
 	for i in slots.size():
 		var at := spot(Vector2(int(slots[i][0]) * 1000 + 500, int(slots[i][1]) * 1000 + 500))
@@ -228,20 +231,128 @@ func _draw() -> void:
 			draw_string(ThemeDB.fallback_font, at + Vector2(-6, 7), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(Kit.CREAM, 0.8))
 	if wave != null:
 		_draw_wave()
+	_draw_weather()
 	_draw_bubble()
 	for item in floats:
 		var at := spot(item.at) + Vector2(-30, -t * 0.4 - (1.0 - item.left) * 24.0)
 		draw_string_outline(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, 4, Color(0, 0, 0, 0.8))
 		draw_string(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, item.color)
 
+## Your flat, in four states that follow your patience: home, fresh paint, a lockbox
+## on the door, a glass tower. Every leak shakes it.
+func flat_state() -> int:
+	var full := maxf(1.0, float(maxi(int(Run.content().start.lives), int(run.lives))))
+	var share := float(shown_lives if shown_lives >= 0 else run.lives) / full
+	return 0 if share > 0.75 else 1 if share > 0.5 else 2 if share > 0.25 else 3
+
+var shown_lives := -1 # patience on screen during a wave; -1 means the run's own
+
+func _draw_flat(flat: Vector2, t: float) -> void:
+	var calm := bool(hub.profile.data.settings.get("reduced_motion", false))
+	var jolt := Vector2(sin(clock * 60.0) * 3.0 * hurt / 0.5, 0.0) if not calm else Vector2.ZERO
+	var state := flat_state()
+	var rect := Rect2(flat - Vector2(t * 0.8, t * 1.25) + jolt, Vector2(t * 1.6, t * 1.6))
+	var tint: Color = [Color.WHITE, Color(1.08, 1.05, 1.0), Color(0.95, 0.9, 0.95), Color(0.62, 0.78, 0.95)][state]
+	draw_texture_rect(hub.art.texture("building_cdmx_housing"), rect, false, tint.lerp(Color(1.0, 0.45, 0.45), hurt / 0.5))
+	var font := ThemeDB.fallback_font
+	match state:
+		0:
+			# Home: laundry on the roof.
+			for i in 3:
+				draw_rect(Rect2(rect.position + Vector2(t * (0.35 + i * 0.3), t * 0.12 + sin(clock * 2.0 + i) * 1.5), Vector2(t * 0.18, t * 0.16)), [Kit.CHILI, Kit.SKY, Kit.GOLD][i])
+		1:
+			# Fresh paint: a banner and a bucket.
+			var banner := Rect2(rect.position + Vector2(t * 0.15, t * 0.55), Vector2(t * 1.3, t * 0.28))
+			draw_rect(banner, Color("f6ecd6"))
+			draw_string(font, banner.position + Vector2(3, banner.size.y - 4), tr("RENOVATED"), HORIZONTAL_ALIGNMENT_CENTER, banner.size.x - 6, 9, Kit.NIGHT)
+			draw_rect(Rect2(rect.end - Vector2(t * 0.3, t * 0.25), Vector2(t * 0.2, t * 0.2)), Kit.SKY)
+		2:
+			# Short stays: a lockbox on the door and suitcases on the curb.
+			draw_rect(Rect2(rect.position + Vector2(t * 0.72, t * 1.05), Vector2(t * 0.16, t * 0.18)), Color("2b2b2b"))
+			draw_rect(Rect2(rect.position + Vector2(t * 0.75, t * 1.08), Vector2(t * 0.1, t * 0.06)), Kit.GOLD)
+			for i in 2:
+				draw_rect(Rect2(rect.position + Vector2(t * (1.15 + i * 0.22), t * 1.2), Vector2(t * 0.18, t * 0.3)), [Color("e0679b"), Color("5f7fd6")][i])
+			var sign := Rect2(rect.position + Vector2(t * 0.1, t * 0.3), Vector2(t * 0.8, t * 0.24))
+			draw_rect(sign, Color("e0679b"))
+			draw_string(font, sign.position + Vector2(2, sign.size.y - 4), tr("FOR RENT"), HORIZONTAL_ALIGNMENT_CENTER, sign.size.x - 4, 9, Color.WHITE)
+		3:
+			# A glass tower: reflections sweep across it and a crane stands behind.
+			var sweep := fposmod(clock * 0.4, 1.6) - 0.3
+			draw_line(rect.position + Vector2(t * (0.2 + sweep), t * 1.5), rect.position + Vector2(t * (0.6 + sweep), t * 0.1), Color(1, 1, 1, 0.45), 3.0)
+			var crane := rect.position + Vector2(t * 1.45, t * 1.55)
+			draw_line(crane, crane - Vector2(0, t * 1.9), Kit.GOLD, 2.0)
+			draw_line(crane - Vector2(t * 0.9, t * 1.9), crane - Vector2(-t * 0.3, t * 1.9), Kit.GOLD, 2.0)
+
+## The time of day on this street, from the run's seed: looks only.
+func daytime() -> int:
+	return posmod(int(run.seed), 4) # 0 morning, 1 rush hour, 2 night, 3 rain
+
+static func daytime_name(index: int) -> String:
+	return ["Morning", "Rush hour", "Night", "Rain"][index]
+
+func _draw_weather() -> void:
+	var t := tile()
+	var calm := bool(hub.profile.data.settings.get("reduced_motion", false))
+	var motion := 0.0 if calm else clock
+	# Jacaranda petals drift down on streets that have the trees.
+	if str(run.street().get("decor", "prop_jacaranda")) == "prop_jacaranda" and daytime() != 3:
+		for i in 14:
+			var x := fposmod(float(i * 53) + motion * (8.0 + float(i % 3) * 5.0) + sin(motion + i) * 6.0, size.x)
+			var y := fposmod(float(i * 97) + motion * (18.0 + float(i % 5) * 4.0), size.y)
+			draw_circle(Vector2(x, y), 2.2, Color(Kit.JACARANDA, 0.85))
+	match daytime():
+		1:
+			draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.55, 0.2, 0.1))
+		2:
+			draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.08, 0.25, 0.32))
+			# Windows light up across the blocks.
+			for i in 18:
+				var at := Vector2(fposmod(float(i * 71), size.x), fposmod(float(i * 133), size.y))
+				var on := 0.5 + 0.5 * sin(motion * 0.7 + i * 1.7)
+				draw_rect(Rect2(at, Vector2(3, 4)), Color(1.0, 0.85, 0.45, 0.35 + 0.4 * on))
+		3:
+			draw_rect(Rect2(Vector2.ZERO, size), Color(0.2, 0.3, 0.45, 0.18))
+			for i in 40:
+				var x := fposmod(float(i * 37) + motion * 40.0, size.x)
+				var y := fposmod(float(i * 61) + motion * 380.0, size.y)
+				draw_line(Vector2(x, y), Vector2(x - 3, y + 10), Color(0.8, 0.88, 1.0, 0.5), 1.0)
+	# The street sign where they come in.
+	var path: Array = run.street().path
+	var start := spot(Vector2(clampi(int(path[0][0]), 0, int(Run.content().cols) - 1) * 1000 + 500, clampi(int(path[0][1]), 0, int(Run.content().rows) - 1) * 1000 + 500))
+	var name := tr(str(run.street().name))
+	var street := name.get_slice("·", 1).strip_edges() if "·" in name else name
+	var font := ThemeDB.fallback_font
+	var wide := font.get_string_size(street, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 10.0
+	var plate := Rect2(Vector2(clampf(start.x + t * 0.5, 2.0, size.x - wide - 2.0), clampf(start.y - t * 0.2, 2.0, size.y - 16.0)), Vector2(wide, 15))
+	draw_rect(plate, Color("1f6b3a"))
+	draw_rect(plate, Color.WHITE, false, 1.0)
+	draw_string(font, plate.position + Vector2(5, 11), street, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
+
 func _attacking(slot: int) -> bool:
 	return shots.any(func(shot: Dictionary) -> bool: return shot.slot == slot and shot.left > 0.1)
 
 func _draw_person(id: String, star: int, at: Vector2, attacking: bool) -> void:
 	var sprite: String = Canon.archetype(id).art.sprite + "_blue"
-	var scale := clampf(tile() / 52.0, 0.6, 1.1)
+	# Upgrades show: ★★ is bigger with a gold trim, ★★★ bigger still and on fire.
+	var scale: float = clampf(tile() / 52.0, 0.6, 1.1) * [1.0, 1.0, 1.18, 1.34][clampi(star, 1, 3)]
+	var frame: Texture2D = hub.art.frame(sprite, "attack" if attacking else "idle")
+	var pivot: Vector2 = hub.art.pivot(sprite)
+	if star >= 3:
+		var flicker := 0.85 + 0.15 * sin(clock * 11.0 + at.x)
+		for i in 3:
+			var r := tile() * (0.62 - i * 0.14) * flicker
+			draw_circle(at + Vector2(0, -tile() * (0.45 + i * 0.1)), r, Color([Color("ff6a2b"), Color("ffb347"), Color("ffe08a")][i], 0.45 + i * 0.12))
+		# Flames lick up from behind.
+		for i in 5:
+			var x := (float(i) - 2.0) * tile() * 0.16
+			var h := tile() * (0.55 + 0.25 * sin(clock * 9.0 + i * 1.3))
+			draw_colored_polygon(PackedVector2Array([at + Vector2(x - 5, -tile() * 0.2), at + Vector2(x + 5, -tile() * 0.2), at + Vector2(x, -tile() * 0.2 - h)]), Color("ff8a3d", 0.75))
+	if star >= 2:
+		for offset in [Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(0, -1.5), Vector2(0, 1.5)]:
+			draw_set_transform(at + offset, 0.0, Vector2(scale, scale))
+			draw_texture(frame, -pivot, Color(Kit.GOLD, 0.9))
 	draw_set_transform(at, 0.0, Vector2(scale, scale))
-	draw_texture(hub.art.frame(sprite, "attack" if attacking else "idle"), -hub.art.pivot(sprite))
+	draw_texture(frame, -pivot)
 	draw_set_transform(Vector2.ZERO)
 	if star > 1:
 		for i in star:

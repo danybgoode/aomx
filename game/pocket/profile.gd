@@ -30,7 +30,7 @@ static func fresh() -> Dictionary:
 	for mode in MODES:
 		modes[mode] = {"started": 0, "finished": 0, "won": 0, "best": 0, "seen_help": false}
 	return {"format": FORMAT, "schema": 1, "install_id": Crypto.new().generate_random_bytes(16).hex_encode(),
-		"settings": {"speed": 1, "sound": true, "reduced_motion": false}, "modes": modes, "runs": [], "days": [], "extra": {}}
+		"settings": {"speed": 1, "sound": true, "music": true, "reduced_motion": false}, "modes": modes, "runs": [], "days": [], "extra": {}}
 
 static func check(value: Variant) -> Dictionary:
 	if not value is Dictionary or value.get("format") != FORMAT or int(value.get("schema", 0)) != 1:
@@ -48,7 +48,7 @@ static func check(value: Variant) -> Dictionary:
 				elif saved is float or saved is int:
 					clean.modes[mode][key] = maxi(0, int(saved))
 	clean.settings.speed = 2 if int(value.settings.get("speed", 1)) == 2 else 1
-	for key in ["sound", "reduced_motion"]:
+	for key in ["sound", "music", "reduced_motion"]:
 		clean.settings[key] = value.settings.get(key) if value.settings.get(key) is bool else clean.settings[key]
 	clean.runs = value.runs.filter(func(run: Variant) -> bool: return run is Dictionary and str(run.get("mode")) in MODES).slice(0, KEEP_RUNS)
 	clean.days = value.days.filter(func(day: Variant) -> bool: return day is String and day.length() == 10).slice(-60)

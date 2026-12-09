@@ -1376,10 +1376,6 @@ msgstr "Remote workers on mute"
 msgid "Repartidor"
 msgstr "Repartidor"
 
-#: content/canon.v1.json (name)
-msgid "Rush hour"
-msgstr "Rush hour"
-
 #: content/canon.v1.json (name) content/hora_pico.v1.json (name)
 msgid "Smog alert"
 msgstr "Smog alert"
@@ -2353,6 +2349,10 @@ msgid "Cold brew"
 msgstr "Cold brew"
 
 #: content/hora_pico.v1.json (name)
+msgid "Condesa · Ámsterdam"
+msgstr "Condesa · Ámsterdam"
+
+#: content/hora_pico.v1.json (name)
 msgid "Doctores · Dr. Lavista"
 msgstr "Doctores · Dr. Lavista"
 
@@ -2391,6 +2391,10 @@ msgstr "Salsa verde"
 #: content/hora_pico.v1.json (name)
 msgid "Santa Fe · Vasca de Quiroga"
 msgstr "Santa Fe · Vasca de Quiroga"
+
+#: content/hora_pico.v1.json (name)
+msgid "Santa María la Ribera · Dr. Atl"
+msgstr "Santa María la Ribera · Dr. Atl"
 
 #: content/hora_pico.v1.json (name)
 msgid "Surge pricing"
@@ -3216,6 +3220,30 @@ msgstr "Yours from the start"
 #, c-format
 msgid "♥ -%d"
 msgstr "♥ -%d"
+
+#: pocket/hora_pico/field.gd
+msgid "FOR RENT"
+msgstr "FOR RENT"
+
+#: pocket/hora_pico/field.gd
+msgid "Morning"
+msgstr "Morning"
+
+#: pocket/hora_pico/field.gd
+msgid "Night"
+msgstr "Night"
+
+#: pocket/hora_pico/field.gd
+msgid "Rain"
+msgstr "Rain"
+
+#: pocket/hora_pico/field.gd
+msgid "RENOVATED"
+msgstr "RENOVATED"
+
+#: pocket/hora_pico/field.gd content/canon.v1.json (name)
+msgid "Rush hour"
+msgstr "Rush hour"
 
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
@@ -4243,6 +4271,10 @@ msgstr "Moving day?"
 #, c-format
 msgid "Moving days: %d"
 msgstr "Moving days: %d"
+
+#: pocket/pocket_main.gd
+msgid "Music"
+msgstr "Music"
 
 #: pocket/pocket_main.gd
 #, c-format

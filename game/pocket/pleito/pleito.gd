@@ -420,7 +420,9 @@ func _celebrate(id: String, star: int) -> void:
 	stars.add_theme_constant_override("outline_size", 10)
 	stars.add_theme_color_override("font_outline_color", Kit.NIGHT)
 	pop.add_child(stars)
-	var quote := Kit.paragraph("«%s»" % Canon.fresh(Canon.archetype(id), "merge"), 15, Kit.CREAM)
+	var said := Canon.fresh(Canon.archetype(id), "merge")
+	hub.say_line(said)
+	var quote := Kit.paragraph("«%s»" % said, 15, Kit.CREAM)
 	quote.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	quote.add_theme_constant_override("outline_size", 8)
 	quote.add_theme_color_override("font_outline_color", Kit.NIGHT)
@@ -459,14 +461,16 @@ func _do(action: Dictionary, cue: String) -> void:
 	if not run.last_events.is_empty():
 		var merged: Dictionary = run.last_events[-1]
 		run.last_events.clear()
-		hub.cue("construction")
+		hub.cue("merge")
 		say(tr("%s is now %s") % [tr(Canon.archetype(merged.id).name), "★".repeat(merged.star)])
 		_celebrate(merged.id, int(merged.star))
 	elif action.a == "buy":
 		var bought: Array = run.bench.filter(func(unit: Variant) -> bool: return unit != null)
 		if not bought.is_empty():
 			turn += 1
-			say("«%s»" % Canon.fresh(Canon.archetype(bought[-1].id), "select"))
+			var line := Canon.fresh(Canon.archetype(bought[-1].id), "select")
+			say("«%s»" % line)
+			hub.say_line(line)
 	if action.a != "buy" or not selected.is_empty() and run.at(selected).is_empty():
 		selected = ""
 	refresh()

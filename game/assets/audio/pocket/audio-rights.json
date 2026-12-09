@@ -1,0 +1,541 @@
+{
+  "schema": 1,
+  "generator_sha256": "76a214fdf08e1ddc3286b287be03e52e0a0b35a66fc93518ef7d32510f51bb5c",
+  "assets": [
+    {
+      "id": "hire",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/hire.wav",
+      "sha256": "5960cc4a63e5cb1bf1a2986ae16bb0611bbf6714b122af251635fb202e1ae5aa",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 320
+    },
+    {
+      "id": "upgrade",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/upgrade.wav",
+      "sha256": "9c537c7984be36dc81a1cc7ba914096f9475e4063163f57151121f162529bd94",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 320
+    },
+    {
+      "id": "upgrade3",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/upgrade3.wav",
+      "sha256": "da3116b9dc9fca9e21a1dea5509c3b09666fb824b29a1160341808864934577d",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 550
+    },
+    {
+      "id": "hit",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/hit.wav",
+      "sha256": "4c4a3b36813841d79a66cb5e436a872228d20730a8906cbdf514c3a0dc51eafb",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 320
+    },
+    {
+      "id": "leak",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/leak.wav",
+      "sha256": "0aeb03f5b2fbb5c0fe97d7f35e122171a7e3767e7f4e83b432d89e1afde15701",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 360
+    },
+    {
+      "id": "coin",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/coin.wav",
+      "sha256": "f8e630fd9ae3023ca810df9edd2bb14a9da32d63238e9a6bace6abd33963250c",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 320
+    },
+    {
+      "id": "card",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/card.wav",
+      "sha256": "23e22a2b00d53aac122291b7416b8e718eb0b58a5f2da2d566f34ef91d568d9a",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 320
+    },
+    {
+      "id": "merge",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/merge.wav",
+      "sha256": "0d81b8857654c253db139cd2c6aafecda8b1db7c5793f4e7031786720371e71c",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 500
+    },
+    {
+      "id": "boss",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/boss.wav",
+      "sha256": "5c7e1634f5a9b09a517c057694d40566658ffdee38822c65bc5ba540fdba9e68",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 620
+    },
+    {
+      "id": "tip",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/tip.wav",
+      "sha256": "7ea39bf3eb1171074f6d1d155a62284f090d65cb43ea406092124b5212f8025b",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 420
+    },
+    {
+      "id": "wave",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/wave.wav",
+      "sha256": "89d152b673b4592818084d9c144e3ec2e5643b554179efe650fdcd44bb79c04d",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 440
+    },
+    {
+      "id": "win",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/win.wav",
+      "sha256": "8444a8b0e26289c28cabba1e76a8da0ac44d44750f2c2ef2c9b721ee3915ab87",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 900
+    },
+    {
+      "id": "music-pleito",
+      "kind": "music",
+      "path": "res://assets/audio/pocket/music/pleito.mp3",
+      "sha256": "ca244a8cab168ae4f5563ff7d3690c28fe62615ec8c755f5b151f1c7b8168cd9",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 20000
+    },
+    {
+      "id": "music-hora_pico",
+      "kind": "music",
+      "path": "res://assets/audio/pocket/music/hora_pico.mp3",
+      "sha256": "cd45ec63612862943e451e7c4fff3bc1392a9a1932319906e464fc9b7f0a648c",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 16271
+    },
+    {
+      "id": "music-turnos",
+      "kind": "music",
+      "path": "res://assets/audio/pocket/music/turnos.mp3",
+      "sha256": "517b2ea62ba7a7db81bf4737919b3e769f65bfda5e38f04450367629dd1afe68",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 22857
+    },
+    {
+      "id": "voice-en-8048ec8d8a63",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/8048ec8d8a63.mp3",
+      "speaker": "foraneo",
+      "line": "Is this still Roma?",
+      "sha256": "0971476b3664f7a4857905215db02033cb5ec3cf1fa91e7e65e158bb8a29e97b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-1019db2f59da",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/1019db2f59da.mp3",
+      "speaker": "foraneo",
+      "line": "¿Aquí sigue siendo la Roma?",
+      "sha256": "fd07ca8664ce97f14d943fec8e7d4da4f7c1fd691883fa176231cfa753a02eb6",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-c14111c57d06",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/c14111c57d06.mp3",
+      "speaker": "foraneo",
+      "line": "I'm five minutes away.",
+      "sha256": "43d320a5a5693446511aee852bc6de66ed869a6b97ab671a7397b64a8bd926f0",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-24ab903ec4df",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/24ab903ec4df.mp3",
+      "speaker": "foraneo",
+      "line": "Estoy a cinco minutos.",
+      "sha256": "b5fd713b125de5528ebfe13071ee87d99fa5f8a51360d2b131d40e60dbc5340a",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-20a8f52a0bab",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/20a8f52a0bab.mp3",
+      "speaker": "foraneo",
+      "line": "Which Metro line is the pink one?",
+      "sha256": "24a662ed118e2bf09947374a5f6a8a6465d4b956343af55f4d388ef8553e5cfe",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-bddb71f65402",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/bddb71f65402.mp3",
+      "speaker": "foraneo",
+      "line": "¿Cuál es la línea rosa del Metro?",
+      "sha256": "75a0850034c36bbad09f390e84dc76fa70516e9473f5adc3b574d2f5190ea3a0",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-f6f0f07ad54c",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/f6f0f07ad54c.mp3",
+      "speaker": "foraneo",
+      "line": "I've carried a water jug up six floors.",
+      "sha256": "acfb1d823a01b78708edf9490575c6440c6c1d693899725ee9b5030c9f5c7b6f",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-4b17042c5ead",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/4b17042c5ead.mp3",
+      "speaker": "foraneo",
+      "line": "Yo he subido garrafones seis pisos.",
+      "sha256": "a46295784e2852e805dcdd5922a630cf183412f288784f84a4c11696ce8b4637",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-7f0df5f6aa2a",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/7f0df5f6aa2a.mp3",
+      "speaker": "foraneo",
+      "line": "This is nothing. I've seen deposits.",
+      "sha256": "3fc0831e3986ed8199e6f78a54c8bd51ff6431e51c7da3eb1c99946c6c7f2522",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-d6f13570291d",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/d6f13570291d.mp3",
+      "speaker": "foraneo",
+      "line": "Esto no es nada. Yo ya vi depósitos.",
+      "sha256": "c1b529ddedff4d32d652b403499180aecd240427026066d0396d2ff4ce6c2283",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-6db3ae7b7a24",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/6db3ae7b7a24.mp3",
+      "speaker": "foraneo",
+      "line": "Six roommates trained me for this.",
+      "sha256": "a5fba7430b4bced440fcaa9abd66ac5bc7ebca54237c654a1b5757c596096f82",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-13691c0389df",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/13691c0389df.mp3",
+      "speaker": "foraneo",
+      "line": "Seis roomies me entrenaron para esto.",
+      "sha256": "2309c5e76167960da2035752a7b9f54f1b8ae2e3b03031dbbea71abf799fef28",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-e7595e3a0b4f",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/e7595e3a0b4f.mp3",
+      "speaker": "foraneo",
+      "line": "Three of us now. Like a real flatshare.",
+      "sha256": "39a878dff0f187d48a50a46d869a08c7b7e30e2f9e52490c04d2d36e8fed00f6",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-9786820683bb",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/9786820683bb.mp3",
+      "speaker": "foraneo",
+      "line": "Ya somos tres. Como depa compartido de verdad.",
+      "sha256": "854a6d1845120900dd96872d9a0808b90c4a02fc93e6cdeda4f06e02af51879c",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-227c29e2a494",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/227c29e2a494.mp3",
+      "speaker": "foraneo",
+      "line": "We pooled the deposit.",
+      "sha256": "8ffaa2b991740c9b949702d210230bb2fab14560f26d103b7f1478faa65d6e03",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-d342a888e354",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/d342a888e354.mp3",
+      "speaker": "foraneo",
+      "line": "Juntamos el depósito.",
+      "sha256": "b0a659cf870e0fded050d10e978d75655bbb4bb8a6e0340b57c6cace957bb6b9",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-0f591e2c9feb",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/0f591e2c9feb.mp3",
+      "speaker": "foraneo",
+      "line": "Tell my mom I'm eating well.",
+      "sha256": "e33e9cd20527a0d69400c9d087132e2725a87fa8aaf11bdb570858d9bca14589",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-3bcd2690dbea",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/3bcd2690dbea.mp3",
+      "speaker": "foraneo",
+      "line": "Díganle a mi mamá que sí estoy comiendo.",
+      "sha256": "b8b86162639570af129367e1edd7d6d97dbdc1fd912fcf85b57e490ffccd440c",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-59ae1a07513b",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/59ae1a07513b.mp3",
+      "speaker": "foraneo",
+      "line": "At least I have a roommate.",
+      "sha256": "477c317e3a0058f84aef0a8c8d836731c12e933f9eb2c0fa55d93abb618c5b17",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-ce64883fd589",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/ce64883fd589.mp3",
+      "speaker": "foraneo",
+      "line": "Cuando menos tengo roomie.",
+      "sha256": "79b9dcf2066058704fa89978036b1d18df797b00c4bae58cb8b350124fbf1ffa",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-6bf6bd1eb05e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/6bf6bd1eb05e.mp3",
+      "speaker": "bicitaxista",
+      "line": "Where to, boss?",
+      "sha256": "8f559237a11cb14f48890d30b6c5d1293a19f13e45c3d369591bcadec30a17c6",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-66acc2add008",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/66acc2add008.mp3",
+      "speaker": "bicitaxista",
+      "line": "¿A dónde, jefe?",
+      "sha256": "2d1b5c351d77b9044b7f41f2f41f549d6c778f785736fed760cb4df0b57c38cd",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-e0875d43ee19",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/e0875d43ee19.mp3",
+      "speaker": "bicitaxista",
+      "line": "Hop on, it's all downhill.",
+      "sha256": "25d2f36226c4f3b69909c86c92d8b14889fd37c1e7ca8af467edc4a646bf7759",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-1a433b847a47",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/1a433b847a47.mp3",
+      "speaker": "bicitaxista",
+      "line": "Súbale, es pura bajada.",
+      "sha256": "0cd4b1ff7cf9232d59fbceb36e6e929a5bb58fa804ed3ac385f7c0647cf07412",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-af210be3bbf9",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/af210be3bbf9.mp3",
+      "speaker": "bicitaxista",
+      "line": "Hop on, it's starting to rain.",
+      "sha256": "e4295a7280901fc0d8eb7ca43403f3607de9bfb5d83ced0f4c9f8fb17831bc5f",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-8baec74ff609",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/8baec74ff609.mp3",
+      "speaker": "bicitaxista",
+      "line": "Súbase, que ya va a llover.",
+      "sha256": "286fd3379c203dccf4c61718b7ac472a1d5bc932753abba34a8f423a91346e0f",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-caf9f1854707",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/caf9f1854707.mp3",
+      "speaker": "bicitaxista",
+      "line": "Coming through the back!",
+      "sha256": "8b671a0014f979db13ad958d7112000a902ebb4e67988a88b38bc52e6b6e188d",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-85a7657a5447",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/85a7657a5447.mp3",
+      "speaker": "bicitaxista",
+      "line": "¡Ahí les voy por atrás!",
+      "sha256": "ea666267e5709d3be41ab7d5994f818cc2e9ddda2488abb8b4e8dbacb6d761cb",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-ac680287c8c1",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/ac680287c8c1.mp3",
+      "speaker": "bicitaxista",
+      "line": "Traffic is for cars.",
+      "sha256": "d387903fac95a8a687acbe2cd1797eab19c6045f5b04ca77b6ddf468b662742d",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-6d9d5a453508",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/6d9d5a453508.mp3",
+      "speaker": "bicitaxista",
+      "line": "El tráfico es para los coches.",
+      "sha256": "6effd1f40a06808ba0ca2f9f23b01f6e85bc3b29836cbc48c51d13eca3506fb1",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-0273402b488a",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/0273402b488a.mp3",
+      "speaker": "bicitaxista",
+      "line": "Behind you!",
+      "sha256": "c273c25d4988a65bffef212b344ea22a22df908fd00fce9a49bd7fbf2a127f74",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-3b2e7f749e49",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/3b2e7f749e49.mp3",
+      "speaker": "bicitaxista",
+      "line": "¡Atrás de ti!",
+      "sha256": "88660f81c78a38094f0915249b89a37747caedbd0e918668ba380822d7db3471",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-ce07c656c61b",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/ce07c656c61b.mp3",
+      "speaker": "bicitaxista",
+      "line": "Three bikes, one convoy.",
+      "sha256": "5784bfd412b2eb96a245b0248aaf32945c8bba14de788b621589179da10033e4",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-a0df925cc59e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/a0df925cc59e.mp3",
+      "speaker": "bicitaxista",
+      "line": "Tres bicis, un convoy.",
+      "sha256": "e6287ba13d0e5163b6799d8e9a5cfd623c07307a9fcb402550ed0a9a1131dc0d",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-9711d395649e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/9711d395649e.mp3",
+      "speaker": "bicitaxista",
+      "line": "Now with a sound system.",
+      "sha256": "12b129e1280cd1f4a395d1d151f2191dea35422f301c08ea3930a61b2029f77b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-d571828a65a3",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/d571828a65a3.mp3",
+      "speaker": "bicitaxista",
+      "line": "Ahora con bocina.",
+      "sha256": "a253c2c67882627b0c4f757057ef9fdf07a5fae7d26559c61f312cc7fc336fb0",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-8e7af4e7da31",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/8e7af4e7da31.mp3",
+      "speaker": "bicitaxista",
+      "line": "Flat tire. Every time.",
+      "sha256": "6c175cc7f6b63347c503511f9cba92dcd9c57c4063f4308218427f9343908f5e",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-39251724e2a0",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/39251724e2a0.mp3",
+      "speaker": "bicitaxista",
+      "line": "Se ponchó. Siempre.",
+      "sha256": "023f5f9a97647a32149af7549bf955423773199667494b18a0efb47f0daf1f29",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-17b68a1a9579",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/17b68a1a9579.mp3",
+      "speaker": "bicitaxista",
+      "line": "I'll still charge you the ride.",
+      "sha256": "e0043d4985fb530ec076c1475fd81e803517dbc5a076bd935f3c466b7a46393b",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-a4569836a33a",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/a4569836a33a.mp3",
+      "speaker": "bicitaxista",
+      "line": "De todos modos le cobro la dejada.",
+      "sha256": "c5fa5bfc165db76b159f74757b6c7b668926cf706fcd2931858d2f40874a23a8",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    }
+  ]
+}
