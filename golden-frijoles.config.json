@@ -5,5 +5,11 @@
   },
   "jev": {
     "egress": true
+  },
+  "menu": {
+    "modules": [
+      "plan-lite",
+      "handoff"
+    ]
   }
 }
