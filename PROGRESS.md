@@ -4,9 +4,12 @@
 Battle for La Roma (RTS, Web and macOS) and La Roma Pocket (Pleito, Hora Pico, 30 Turnos, the apartment) are live. On 2026-12-08 the owner approved the Pocket feedback plan; the work is in [Roadmap/SLICES.md](Roadmap/SLICES.md), slices 1–7, accounts later.
 
 ## Next
-1. The first slice in `Roadmap/SLICES.md` that is not shipped.
+1. Ship slice 7 (#154), then refresh the voices: `HF_HOME=~/tts-lab/hf ~/tts-lab/.venv/bin/python -I scripts/voice-pocket.py` voices only lines that have no clip yet.
+2. Owner calls still open: recast any voice from the audition (artifacts hub `laroma/2026-12-08-pocket-voice-audition`), accounts (review slice 8), Pleito's new bosses.
 
 ## Watch out
 - A rules change (anything in `run.gd`, `wave.gd`, content `rules`) needs the match host redeployed (`deploy.sh <sha>`, run by the owner) before the Pocket build goes to itch.
 - Headless Godot probes: zsh needs `${=args}` to split, and keep `--quit-after` off async tests.
 - The VM's preview flag read key expires 2027-01-03; CLI 1.14.0 can mint one with `--expires never`.
+- A voice clip needs its Godot `.import` file committed too, or `pocket:export` refuses the dirty tree: run `godot --headless --path game --import` after generating audio.
+- The host deploy: `ssh -i ~/.ssh/panfleto_oci ubuntu@159.54.158.4`, then `cd /opt/aomx/repo && deploy/alpha/deploy.sh <sha>` once CI's Alpha images run for that commit has passed.

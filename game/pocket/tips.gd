@@ -20,10 +20,11 @@ static func once(host: Control, hub: Control, id: String, text: String, near: Co
 	hub.profile.data.extra.tips_seen = done
 	hub.profile.save()
 	# One at a time: a newer tip replaces an older one still on screen.
-	for old in host.get_children().filter(func(node: Node) -> bool: return node.name.begins_with("Tip")):
+	for old in host.get_children().filter(func(node: Node) -> bool: return node.has_meta("tip")):
 		old.queue_free()
 	var bubble := Kit.panel(Color("2b2414"), Kit.GOLD, 14, 10)
 	bubble.name = "Tip_" + id
+	bubble.set_meta("tip", id)
 	bubble.z_index = 45
 	bubble.mouse_filter = Control.MOUSE_FILTER_STOP
 	var column := Kit.column(2)

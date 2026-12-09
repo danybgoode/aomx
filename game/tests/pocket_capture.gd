@@ -138,7 +138,7 @@ func _hora_pico(hub: Control, mode: String) -> void:
 			view.refresh()
 			view._show_end()
 
-## tt_setup | tt_help | tt_board | tt_select | tt_city | tt_age | tt_cards | tt_trade | tt_news | tt_end.
+## tt_setup | tt_help | tt_guided | tt_score | tt_board | tt_select | tt_city | tt_age | tt_cards | tt_trade | tt_news | tt_end.
 ## POCKET_ROUND plays that many turns with the Standard brain first; POCKET_RIVALS and
 ## POCKET_FACTION set the table.
 func _turnos(hub: Control, mode: String) -> void:
@@ -159,6 +159,17 @@ func _turnos(hub: Control, mode: String) -> void:
 			"tt_online": view.show_online()
 			"tt_join": view.show_join()
 		for i in 60:
+			await process_frame
+		return
+	if mode in ["tt_guided", "tt_score"]:
+		for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+			shade.free()
+		view.start_guided()
+		if mode == "tt_score":
+			for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+				shade.free()
+			view.show_score()
+		for i in 30:
 			await process_frame
 		return
 	if mode in ["tt_pass", "tt_code", "tt_wait"]:
