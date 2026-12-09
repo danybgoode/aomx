@@ -18,6 +18,9 @@ var shots: Array[Dictionary] = []
 var floats: Array[Dictionary] = []
 var path_tiles: Dictionary = {}
 var hurt := 0.0 # the flat flashes and shakes when someone gets in
+var bubble: Dictionary = {} # one speech bubble at a time: {"text", "uid" or "slot" or "flat", "left"}
+var quiet := 1.5 # seconds until the street can talk again
+var announced: Dictionary = {} # bosses that already said hello this wave
 
 func _ready() -> void:
 	clip_contents = true
@@ -42,6 +45,9 @@ func begin(next: RefCounted) -> void:
 	wave = next
 	shots.clear()
 	floats.clear()
+	bubble = {}
+	quiet = 1.5
+	announced.clear()
 	remember()
 
 func remember() -> void:
@@ -80,6 +86,13 @@ func _gui_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	clock += delta
 	hurt = maxf(0.0, hurt - delta)
+	quiet -= delta
+	if not bubble.is_empty():
+		bubble.left -= delta
+		if bubble.left <= 0.0 or (bubble.has("uid") and wave != null and not wave.enemies[bubble.uid].alive and bubble.get("kind", "") != "leak"):
+			bubble = {}
+	if wave != null:
+		_chatter()
 	for list in [shots, floats]:
 		for i in range(list.size() - 1, -1, -1):
 			list[i].left -= delta
@@ -93,12 +106,74 @@ func show_events() -> void:
 		match event.kind:
 			"shot":
 				shots.append({"slot": event.slot, "uid": event.uid, "verb": event.verb, "left": 0.18})
+				if quiet <= 0.0 and randf() < 0.03 and run.towers.has(event.slot):
+					_talk(Canon.fresh(Canon.archetype(str(run.towers[event.slot].id)), "ability"), {"slot": event.slot})
 			"evicted":
 				var e: Dictionary = wave.enemies[event.uid]
 				floats.append({"at": Vector2(wave.position(e.d)), "text": "+$%d" % (int(e.reward) + int(wave.bounty)), "color": Kit.GOLD, "left": 0.8})
 			"leak":
 				hurt = 0.5
+				if quiet <= 0.0 or bubble.is_empty():
+					_talk(_line(wave.enemies[event.uid], "leak"), {"flat": true, "kind": "leak"})
 				floats.append({"at": Vector2(wave.points[-1]), "text": "♥ -%d" % int(wave.enemies[event.uid].lives), "color": Kit.CHILI, "left": 1.0})
+
+## Who says what: gentrifiers while they walk and when they get in, bosses when they arrive.
+func _line(e: Dictionary, moment: String) -> String:
+	if e.get("boss", false):
+		return Canon.fresh(Canon.boss(str(e.id)), "select" if moment == "arrive" else "ability")
+	for entry in Run.content().enemies:
+		if entry.id == e.id:
+			return tr(str(Canon.pick("hp/%s/%s" % [e.id, moment], entry.get(moment, []))))
+	return ""
+
+func _talk(text: String, where: Dictionary) -> void:
+	if text.is_empty():
+		return
+	bubble = where
+	bubble.text = text
+	bubble.left = 2.2
+	quiet = 3.5
+
+func _chatter() -> void:
+	for e in wave.enemies:
+		if e.alive and e.get("boss", false) and not announced.has(e.uid):
+			announced[e.uid] = true
+			_talk(_line(e, "arrive"), {"uid": e.uid})
+			return
+	if quiet > 0.0 or not bubble.is_empty():
+		return
+	var walking: Array = wave.enemies.filter(func(e: Dictionary) -> bool: return e.alive and int(e.d) > 400)
+	if walking.is_empty() or randf() > 0.02:
+		return
+	var who: Dictionary = walking[randi() % walking.size()]
+	_talk(_line(who, "walk"), {"uid": who.uid})
+
+func _bubble_at() -> Vector2:
+	var t := tile()
+	if bubble.has("flat"):
+		var path: Array = run.street().path
+		return spot(Vector2(int(path[-1][0]) * 1000 + 500, int(path[-1][1]) * 1000 + 500)) - Vector2(0, t * 1.4)
+	if bubble.has("slot"):
+		var at: Array = run.street().slots[int(bubble.slot)]
+		return spot(Vector2(int(at[0]) * 1000 + 500, int(at[1]) * 1000 + 500)) - Vector2(0, t * 0.9)
+	var e: Dictionary = wave.enemies[bubble.uid]
+	var d := lerpf(float(previous.get(e.uid, e.d)), float(e.d), blend)
+	return spot(Vector2(wave.position(int(d)))) - Vector2(0, t * (1.3 if e.get("boss", false) else 0.9))
+
+func _draw_bubble() -> void:
+	if bubble.is_empty() or (wave == null and not bubble.has("flat")):
+		return
+	var font := ThemeDB.fallback_font
+	var wide := minf(190.0, size.x - 16.0)
+	var text_size := font.get_multiline_string_size(bubble.text, HORIZONTAL_ALIGNMENT_CENTER, wide - 16.0, 12)
+	var box := Vector2(minf(wide, text_size.x + 18.0), text_size.y + 10.0)
+	var tip := _bubble_at()
+	var corner := Vector2(clampf(tip.x - box.x * 0.5, 4.0, size.x - box.x - 4.0), maxf(4.0, tip.y - box.y - 8.0))
+	var alpha := clampf(float(bubble.left) / 0.3, 0.0, 1.0)
+	draw_style_box(Kit.box(Color(Kit.CREAM, 0.96 * alpha), Color(0, 0, 0, 0.5 * alpha), 10, 1, 0), Rect2(corner, box))
+	var stem := Vector2(clampf(tip.x, corner.x + 10.0, corner.x + box.x - 10.0), corner.y + box.y)
+	draw_colored_polygon(PackedVector2Array([stem + Vector2(-6, -1), stem + Vector2(6, -1), stem + Vector2(0, 7)]), Color(Kit.CREAM, 0.96 * alpha))
+	draw_multiline_string(font, corner + Vector2(9, 15), bubble.text, HORIZONTAL_ALIGNMENT_CENTER, box.x - 18.0, 12, -1, Color(Kit.NIGHT, alpha))
 
 func _draw() -> void:
 	if run == null:
@@ -153,6 +228,7 @@ func _draw() -> void:
 			draw_string(ThemeDB.fallback_font, at + Vector2(-6, 7), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(Kit.CREAM, 0.8))
 	if wave != null:
 		_draw_wave()
+	_draw_bubble()
 	for item in floats:
 		var at := spot(item.at) + Vector2(-30, -t * 0.4 - (1.0 - item.left) * 24.0)
 		draw_string_outline(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, 4, Color(0, 0, 0, 0.8))

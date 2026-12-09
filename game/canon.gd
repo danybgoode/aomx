@@ -83,6 +83,32 @@ static func bark(source: Dictionary, moment: String, turn: int) -> String:
 	var lines: Array = source.get("barks", {}).get(moment, [])
 	return "" if lines.is_empty() else String(TranslationServer.translate(str(lines[posmod(turn, lines.size())])))
 
+## Lines already played, per speaker and moment: every line plays once before any repeats.
+static var _bags: Dictionary = {}
+
+## A fresh line for this moment: shuffled, never the same line twice in a row. Looks only,
+## so it doesn't need to be the same on every device.
+static func fresh(source: Dictionary, moment: String) -> String:
+	var lines: Array = source.get("barks", {}).get(moment, [])
+	return String(TranslationServer.translate(str(pick("%s/%s" % [source.get("id", ""), moment], lines)))) if not lines.is_empty() else ""
+
+## The next line from a shuffle bag kept under `key`.
+static func pick(key: String, lines: Array) -> Variant:
+	if lines.is_empty():
+		return ""
+	var bag: Array = _bags.get(key, [])
+	if bag.is_empty():
+		var last: int = _bags.get(key + "#last", -1)
+		for i in lines.size():
+			bag.append(i)
+		bag.shuffle()
+		if bag.size() > 1 and bag[-1] == last:
+			bag.reverse()
+	var index: int = bag.pop_back()
+	_bags[key] = bag
+	_bags[key + "#last"] = index
+	return lines[mini(index, lines.size() - 1)]
+
 static func _entry(section: String, id: String) -> Dictionary:
 	data()
 	assert(_index.has("%s/%s" % [section, id]), "Unknown canon %s: %s" % [section, id])

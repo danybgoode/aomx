@@ -120,7 +120,7 @@ func say(f: Dictionary, moment: String, turn: int) -> void:
 	if bubbles.size() >= 2:
 		return
 	var source: Dictionary = Canon.boss(f.boss) if not str(f.boss).is_empty() else Canon.archetype(f.id)
-	bubbles.append({"uid": f.uid, "text": Canon.bark(source, moment, turn + int(f.uid)), "left": 1.7})
+	bubbles.append({"uid": f.uid, "text": Canon.fresh(source, moment), "left": 1.7})
 
 func _float(f: Dictionary, text: String, color: Color) -> void:
 	if floats.size() < 26:

@@ -16,6 +16,9 @@ func _capture() -> void:
 	hub.room_nudges = OS.has_environment("AOMX_POCKET_ENDPOINT")
 	hub.outbox = load("res://funnel_outbox.gd").new("user://capture-outbox-%d.json" % Time.get_ticks_usec())
 	hub.profile.data.modes.pleito.seen_help = mode != "help"
+	# Tips belong to a first visit; captures show the game unless POCKET_TIPS asks for them.
+	if not OS.has_environment("POCKET_TIPS"):
+		hub.profile.data.extra.tips_seen = ["hp_leak", "hp_boss", "hp_upgrade", "pl_pair", "pl_group", "tt_first"]
 	root.add_child(hub)
 	await process_frame
 	if OS.has_environment("POCKET_XP"):
