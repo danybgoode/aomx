@@ -85,6 +85,7 @@ func _run() -> void:
 	await _hora_pico_flow()
 	await _depa_screens()
 	await _turnos_flow()
+	await _mudanza_flow()
 	for locale in ["es", "en"]:
 		GameText.apply(locale)
 		hub.show_home()
@@ -239,6 +240,87 @@ func _turnos_flow() -> void:
 	check(view.find_child("Reward", true, false) != null, "30 Turnos feeds your place")
 	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
 		shade.free()
+
+## La Mudanza with a thumb: drag a box in, tap-tap another, load the truck, renovate.
+func _mudanza_flow() -> void:
+	const Puzzle = preload("res://pocket/mudanza/puzzle.gd")
+	const Packer = preload("res://pocket/mudanza/bot.gd")
+	const Block = preload("res://pocket/mudanza/block.gd")
+	hub.show_home()
+	await process_frame
+	check(not hub.find_child("Mode_mudanza", true, false).disabled, "La Mudanza is open from the hub")
+	hub.find_child("Mode_mudanza", true, false).pressed.emit()
+	await process_frame
+	var view: Control = hub.screen
+	var help: Button = view.find_child("HelpDone", true, false)
+	check(help != null and view.find_child("HowTo", true, false) != null, "the first visit explains itself in pictures")
+	help.pressed.emit()
+	await process_frame
+	check(hub.profile.data.modes.mudanza.seen_help, "the help is remembered")
+	_check_targets("mudanza levels")
+	check(not view.find_child("Level_1", true, false).disabled and view.find_child("Level_2", true, false).disabled, "only the first level is open at first")
+	view.find_child("Level_1", true, false).pressed.emit()
+	await process_frame
+	await process_frame
+	_check_targets("mudanza play")
+	var truck: Control = view.truck
+	var game: Puzzle = view.game
+	check(hub.profile.data.modes.mudanza.started == 1 and truck.cell() >= 36.0, "a level starts with a truck big enough for a thumb (%d pt cells)" % truck.cell())
+	# A drag: the box floats above the thumb and lands under the ghost.
+	var move: Array = Packer.next(game)
+	var ext: Vector2i = Puzzle.extent(game.tray[move[0]])
+	var lands: Vector2 = truck.origin() + (Vector2(move[1], move[2]) + Vector2(ext) * 0.5) * truck.cell() + Vector2(0, truck.lift())
+	_press(truck, truck.slot_rect(move[0]).get_center(), true)
+	var motion := InputEventMouseMotion.new()
+	motion.position = lands
+	truck._gui_input(motion)
+	_press(truck, lands, false)
+	check(game.actions.size() == 1 and game.actions[0] == [move[0], move[1], move[2]], "a drag drops a box where its ghost was")
+	# A tap picks a box up; a tap on the truck puts it down, centered on the tapped cell.
+	move = Packer.next(game)
+	ext = Puzzle.extent(game.tray[move[0]])
+	_tap(truck, truck.slot_rect(move[0]).get_center())
+	check(truck.selected == move[0], "a tap picks a box up")
+	_tap(truck, truck.origin() + (Vector2(move[1] + (ext.x - 1) / 2, move[2] + (ext.y - 1) / 2) + Vector2(0.5, 0.5)) * truck.cell())
+	check(game.actions.size() == 2, "a second tap on the truck puts it down")
+	var empty_slot := game.tray.find("")
+	view._drop(maxi(0, game.tray.find(game.tray.filter(func(id: String) -> bool: return not id.is_empty())[0])), -3, -3)
+	check(game.actions.size() == 2 and not view.hint.text.is_empty(), "a box that doesn't fit says why and costs nothing")
+	var guard := 0
+	while game.phase == "play" and guard < 200:
+		guard += 1
+		var step: Array = Packer.next(game)
+		view._drop(step[0], step[1], step[2])
+	await process_frame
+	check(game.phase == "won" and view.find_child("Stars", true, false) != null, "loading the truck shows the stars")
+	check(hub.profile.data.modes.mudanza.finished == 1 and hub.profile.data.runs[0].mode == "mudanza", "a finished level is remembered")
+	check(Puzzle.verify(JSON.parse_string(JSON.stringify(hub.profile.data.runs[0].recording))).ok, "the saved recording proves the result, drags included")
+	var types: Array = hub.outbox.state.events.map(func(item: Dictionary) -> String: return "%s/%s" % [item.event.type, item.event.mode])
+	check("match_started/mudanza" in types and "match_completed/mudanza" in types, "La Mudanza reports with its mode")
+	check(view.find_child("Reward", true, false) != null, "La Mudanza feeds your place")
+	check(Block.stars_of(hub, 1) == game.stars() and game.stars() >= 1, "the stars are kept for the block")
+	view.find_child("Levels", true, false).pressed.emit()
+	await process_frame
+	check(not view.find_child("Level_2", true, false).disabled, "loading a truck opens the next level")
+	# Renovating: stars buy a job, the landlord writes, the rent climbs.
+	hub.profile.data.extra.mudanza.stars["2"] = 3
+	var rent_before := Block.rent(hub)
+	view.show_block()
+	await process_frame
+	_check_targets("mudanza block")
+	check(not view.find_child("Build", true, false).disabled, "enough stars open the next job")
+	view.find_child("Build", true, false).pressed.emit()
+	await process_frame
+	check("paint" in Block.state(hub).built and Block.rent(hub) > rent_before and view.find_child("Landlord", true, false) != null, "a job raises the rent and the landlord writes")
+	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+		shade.free()
+
+func _press(target: Control, at: Vector2, down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = at
+	event.pressed = down
+	target._gui_input(event)
 
 func _depa_screens() -> void:
 	hub.show_home()

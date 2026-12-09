@@ -5,6 +5,7 @@ extends SceneTree
 const Run = preload("res://pocket/pleito/run.gd")
 const HoraPico = preload("res://pocket/hora_pico/run.gd")
 const Turnos = preload("res://pocket/turnos/game.gd")
+const Mudanza = preload("res://pocket/mudanza/puzzle.gd")
 const PREFIX := "AOMX_POCKET:"
 const MAX_BYTES := 262144
 
@@ -23,6 +24,8 @@ func _initialize() -> void:
 				answer = Turnos.check_turn(record)
 			elif record is Dictionary and record.get("mode") == "turnos":
 				answer = Turnos.verify(record)
+			elif record is Dictionary and record.get("mode") == "mudanza":
+				answer = Mudanza.verify(record)
 			elif record is Dictionary:
 				answer = {"ok": false, "reason": "mode_unknown"}
 	print(PREFIX + JSON.stringify(answer))

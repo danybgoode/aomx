@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generator_sha256": "76a214fdf08e1ddc3286b287be03e52e0a0b35a66fc93518ef7d32510f51bb5c",
+  "generator_sha256": "c6ebb47e6fdda0163193c64c19c2b32e0590f94d2f5199466e4b2f8cd1cc79d7",
   "assets": [
     {
       "id": "hire",
@@ -136,6 +136,15 @@
       "source": "scripts/generate-pocket-audio.mjs",
       "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
       "duration_ms": 22857
+    },
+    {
+      "id": "music-mudanza",
+      "kind": "music",
+      "path": "res://assets/audio/pocket/music/mudanza.mp3",
+      "sha256": "2dd26d921fa867e26fb77257506533c6a172d695789d290a0cf54a44e0b20c8f",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 20000
     },
     {
       "id": "voice-en-8048ec8d8a63",

@@ -2932,6 +2932,138 @@ msgstr ""
 msgid "Where's the lockbox?"
 msgstr ""
 
+#: content/mudanza.v1.json (gone)
+msgid "The bike repair shop closed."
+msgstr ""
+
+#: content/mudanza.v1.json (gone)
+msgid "The corner store became a mezcal bar."
+msgstr ""
+
+#: content/mudanza.v1.json (gone)
+msgid "The family on the second floor left."
+msgstr ""
+
+#: content/mudanza.v1.json (gone)
+msgid "The fonda closed after 31 years."
+msgstr ""
+
+#: content/mudanza.v1.json (gone)
+msgid "The hardware store closed."
+msgstr ""
+
+#: content/mudanza.v1.json (gone)
+msgid "The rooftop neighbors left."
+msgstr ""
+
+#: content/mudanza.v1.json (gone)
+msgid "The shoe repair man moved to Iztapalapa."
+msgstr ""
+
+#: content/mudanza.v1.json (gone)
+msgid "You can't afford it either."
+msgstr ""
+
+#: content/mudanza.v1.json (name)
+msgid "Bike racks"
+msgstr ""
+
+#: content/mudanza.v1.json (name)
+msgid "Coworking in the old hardware store"
+msgstr ""
+
+#: content/mudanza.v1.json (name)
+msgid "Fix the front door"
+msgstr ""
+
+#: content/mudanza.v1.json (name)
+msgid "Garrafón"
+msgstr ""
+
+#: content/mudanza.v1.json (name)
+msgid "Mezcal bar with a doorman"
+msgstr ""
+
+#: content/mudanza.v1.json (name)
+msgid "Paint the facade"
+msgstr ""
+
+#: content/mudanza.v1.json (name)
+msgid "Plant jacarandas"
+msgstr ""
+
+#: content/mudanza.v1.json (name)
+msgid "Rename it 'Roma Lofts'"
+msgstr ""
+
+#: content/mudanza.v1.json (name)
+msgid "Rooftop garden"
+msgstr ""
+
+#: content/mudanza.v1.json (name)
+msgid "Short-stay lockboxes"
+msgstr ""
+
+#: content/mudanza.v1.json (name)
+msgid "Speaker"
+msgstr ""
+
+#: content/mudanza.v1.json (name)
+msgid "Specialty coffee downstairs"
+msgstr ""
+
+#: content/mudanza.v1.json (note)
+msgid "A door that closes! Luxury, priced as such."
+msgstr ""
+
+#: content/mudanza.v1.json (note)
+msgid "Bike racks out front. The bike repair shop closed; nobody fixes anything here anymore."
+msgstr ""
+
+#: content/mudanza.v1.json (note)
+msgid "Congratulations: your building is a brand now. Your rent is the brand's. Start packing."
+msgstr ""
+
+#: content/mudanza.v1.json (note)
+msgid "Day pass: what the hardware store used to make in a week."
+msgstr ""
+
+#: content/mudanza.v1.json (note)
+msgid "Half the flats are short stays now. Your new neighbors leave on Sunday."
+msgstr ""
+
+#: content/mudanza.v1.json (note)
+msgid "The new café sells the fonda's chilaquiles at three times the price, in a bowl."
+msgstr ""
+
+#: content/mudanza.v1.json (note)
+msgid "The rooftop rooms are a garden now. The people who lived in them are elsewhere."
+msgstr ""
+
+#: content/mudanza.v1.json (note)
+msgid "The street looks like a postcard now. Postcards are expensive."
+msgstr ""
+
+#: content/mudanza.v1.json (note)
+msgid "There's a doorman now. He doesn't let in the people who live here."
+msgstr ""
+
+#: content/mudanza.v1.json (note)
+msgid "What a lovely color. It's in the rent now: +$300."
+msgstr ""
+
+#: content/mudanza.v1.json (plain)
+msgid "Fragile. Nothing goes right on top of it. Load it with its row."
+msgstr ""
+
+#: content/mudanza.v1.json (plain)
+msgid "Heavy. It sits on the floor or on top of something."
+msgstr ""
+
+#: content/mudanza.v1.json (plain)
+msgid "When its line is loaded, it blasts its row and its column too."
+msgstr ""
+
 #: content/turnos.v1.json (name)
 msgid "Building site"
 msgstr ""
@@ -3553,7 +3685,7 @@ msgstr ""
 msgid "♥ -%d"
 msgstr ""
 
-#: pocket/hora_pico/field.gd
+#: pocket/hora_pico/field.gd pocket/mudanza/block.gd
 msgid "FOR RENT"
 msgstr ""
 
@@ -3765,7 +3897,7 @@ msgstr ""
 msgid "Kit%d"
 msgstr ""
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
+#: pocket/hora_pico/hora_pico.gd pocket/mudanza/mudanza.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "Leave"
 msgstr ""
 
@@ -3777,7 +3909,7 @@ msgstr ""
 msgid "Neighborhood board"
 msgstr ""
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
+#: pocket/hora_pico/hora_pico.gd pocket/mudanza/mudanza.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "New best on this device"
 msgstr ""
 
@@ -4028,6 +4160,292 @@ msgstr ""
 
 #: pocket/howto.gd
 msgid "More detail"
+msgstr ""
+
+#: pocket/mudanza/block.gd
+msgid "ROMA LOFTS"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "%d ★ earned · level %d is next"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "%d ★ to spend. Stars come from loading trucks; spare boxes earn more."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "%d of %d ★ for the next job"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "+%d ★ for your block"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "A full row or column gets loaded and leaves the truck."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "A full row or column gets loaded and leaves the truck. Two at once score much more."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "A garrafón! It's heavy, so it sits on the floor or on top of another box."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "A note from the landlord"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "A speaker! When its line is loaded, it blasts its whole row and column too."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "All levels"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Boxes"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Done so far"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Drag a box from the tray into the truck. Boxes don't turn."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Drag a box into the truck. Load %d full lines."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Drag boxes in"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Each level asks you to load a number of full lines (rows or columns) before the boxes run out."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Every job is done. The block is beautiful, and nobody you knew lives here anymore."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Fill a line"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Finish with %d boxes to spare for ★★★."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Garrafón: on the floor. Speaker: blasts. Plant: nothing on top."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "If nothing in the tray fits anywhere, the level ends. Finish with boxes to spare for more stars."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "It doesn't fit there."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "It doesn't fit there. Nothing goes right on top of a plant."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Keep packing"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd pocket/pocket_main.gd
+msgid "La Mudanza"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Leave this level?"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Let's pack"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Level %d"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Lines"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Lines done."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Load more trucks"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Loaded %d lines at once!"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Loaded! %d to go."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Mind the specials"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Next job"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "No room in the truck"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Nothing in the tray fits anywhere. Leave gaps a box can use."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Old boxes from the last tenant are already in the truck. They load like any other box."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Out of boxes"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd pocket/pocket_main.gd
+msgid "Pack the truck"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd content/mudanza.v1.json (name)
+msgid "Plant"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Renovate · %d ★"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Renovate the block"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Renovate your block · %d ★"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Renovate: %d ★"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Renovated. Fully. Sorry."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Rent %s"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Rent %s a month"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Rent +%s."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Rent +%s. %s"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Rent now %s"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+#, c-format
+msgid "Score %d · %d boxes to spare"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Spare boxes earn stars. Stars renovate your block, and the rent goes up."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "The garrafón is heavy: it goes on the floor or on top of something."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "The plant is fragile: nothing goes right on top of it, so its column can't fill. Load it with its row."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "The plant is fragile: nothing goes right on top of it. Load it with its row."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "The plant is on the truck, safe and sound."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "The sidewalk is empty and the truck still isn't loaded."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "The speaker blasted its row and column!"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "The speaker: when its line is loaded, it blasts its whole row and column too."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "The tray shows three boxes; when you've placed all three, three more arrive. Boxes don't turn."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "The truck stays half-packed and the level won't count as finished."
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Truck loaded!"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Try again"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Worth it?"
+msgstr ""
+
+#: pocket/mudanza/mudanza.gd
+msgid "Your block"
 msgstr ""
 
 #: pocket/neighborhood.gd
@@ -4597,10 +5015,6 @@ msgid "IV"
 msgstr ""
 
 #: pocket/pocket_main.gd
-msgid "La Mudanza"
-msgstr ""
-
-#: pocket/pocket_main.gd
 msgid "La Roma en 30 Turnos"
 msgstr ""
 
@@ -4670,10 +5084,6 @@ msgstr ""
 
 #: pocket/pocket_main.gd
 msgid "Open the quincena chest"
-msgstr ""
-
-#: pocket/pocket_main.gd
-msgid "Pack the truck"
 msgstr ""
 
 #: pocket/pocket_main.gd

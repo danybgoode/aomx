@@ -16,7 +16,7 @@ const i18n = join(game, 'i18n');
 // Scripts that never show text to players (simulation, probes, networking internals, tests).
 const SKIP_FILES = new Set([
   'tests', 'art_pilot.gd', 'large_map_performance_probe.gd', 'large_map_render_probe.gd',
-  'warfare_performance_probe.gd', 'warfare_render_probe.gd', 'multiplayer_worker.gd', 'verify_cli.gd', 'bot_cli.gd', 'balance_cli.gd',
+  'warfare_performance_probe.gd', 'warfare_render_probe.gd', 'multiplayer_worker.gd', 'verify_cli.gd', 'bot_cli.gd', 'balance_cli.gd', 'levels_cli.gd', 'generator.gd',
   'simulation.gd', 'rules_content.gd', 'main.gd',
 ]);
 // Calls whose string arguments are diagnostics, keys or paths rather than player text.
@@ -144,6 +144,16 @@ for (const f of ['content/campaign.v1.json', 'content/wonder.v1.json', 'content/
     else if (typeof v === 'string' && FIELDS.has(key)) add(v, `content/turnos.v1.json (${key})`, false);
   };
   visit(JSON.parse(readFileSync(join(game, 'content/turnos.v1.json'), 'utf8')));
+}
+// La Mudanza content: special box rules and the block's renovations, notes and goodbyes.
+{
+  const FIELDS = new Set(['name', 'plain', 'note', 'gone']);
+  const visit = (v, key) => {
+    if (Array.isArray(v)) v.forEach((x) => visit(x, key));
+    else if (v && typeof v === 'object') { for (const [k, x] of Object.entries(v)) { if (k !== 'levels') visit(x, k); } }
+    else if (typeof v === 'string' && v && FIELDS.has(key)) add(v, `content/mudanza.v1.json (${key})`, false);
+  };
+  visit(JSON.parse(readFileSync(join(game, 'content/mudanza.v1.json'), 'utf8')));
 }
 for (const f of readdirSync(join(game, 'content/maps'))) collectJson(join(game, 'content/maps', f));
 

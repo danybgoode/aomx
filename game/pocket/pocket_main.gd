@@ -19,7 +19,7 @@ const MODES := [
 	{"id": "hora_pico", "name": "Hora Pico", "line": "Defend your flat from the 6 p. m. wave.", "time": "8 min", "card": "card_repartidor", "scene": "res://pocket/hora_pico/hora_pico.gd"},
 	{"id": "bronca", "name": "Bronca en la Glorieta", "line": "Live street duel around Cibeles.", "time": "3 min", "card": "card_mirrey", "scene": ""},
 	{"id": "turnos", "name": "La Roma en 30 Turnos", "line": "Take the neighborhood, one turn at a time.", "time": "12 min", "card": "card_broker", "scene": "res://pocket/turnos/turnos.gd"},
-	{"id": "mudanza", "name": "La Mudanza", "line": "Everything you own has to fit in the truck.", "time": "3 min", "card": "card_foraneo", "scene": ""}
+	{"id": "mudanza", "name": "La Mudanza", "line": "Everything you own has to fit in the truck.", "time": "3 min", "card": "card_foraneo", "scene": "res://pocket/mudanza/mudanza.gd"}
 ]
 
 var profile: Profile
@@ -133,7 +133,7 @@ func depa_nudge() -> Array:
 
 ## The RTS cue names the modes already use, played with Pocket's own sounds.
 const POCKET_CUES := {"construction": "hire", "economy": "coin", "objective": "card", "threat": "wave", "destruction": "hit", "result-win": "win"}
-const MUSIC := {"pleito": "pleito", "hora_pico": "hora_pico", "turnos": "turnos"}
+const MUSIC := {"pleito": "pleito", "hora_pico": "hora_pico", "turnos": "turnos", "mudanza": "mudanza"}
 var players: Array[AudioStreamPlayer] = []
 var next_player := 0
 var music_player: AudioStreamPlayer
