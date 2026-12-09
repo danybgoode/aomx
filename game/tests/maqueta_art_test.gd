@@ -64,7 +64,38 @@ func _run() -> void:
 	client.sim.age_index[worker.side] = 0
 	worker.job = "move"
 	check(client._pose_texture(worker, client._actor_art_id(worker), false) != client.art.texture(client._actor_art_id(worker)) or client.reduced_motion, "moving units walk")
+	# Sprint 2: damage, rubble, critters and the Rótulo HUD, all outside the simulation.
+	var before := JSON.stringify(client.sim.entities)
+	var post_id: int = client.sim._find(Skirmish.HUMAN, "command_post")
+	var post: Dictionary = client.sim.entities[post_id]
+	var full := int(post.hp)
+	client._step_maqueta_life(0.016)
+	check(client._actor_art_id(post) == "mq_building_roma_command_post", "a healthy building looks healthy")
+	post.hp = int(full * 0.6)
+	client._step_maqueta_life(0.016)
+	check(client.fx_hit.has(post_id) and not client.fx_debris.is_empty(), "a hit flashes the building and throws debris")
+	check(client._actor_art_id(post) == "mq_building_roma_command_post_d1", "below 70% the building cracks")
+	post.hp = int(full * 0.3)
+	check(client._actor_art_id(post) == "mq_building_roma_command_post_d2", "below 40% it shows scaffolding")
+	var house: int = client.sim._add_entity(Skirmish.HUMAN, "housing", Vector2i(3, 9))
+	client.sim.entities[house].complete = true
+	client._step_maqueta_life(0.016)
+	client.sim.entities.erase(house)
+	client._step_maqueta_life(0.016)
+	check(client.fx_rubble.size() == 1, "a fallen building leaves a SE VENDE lot")
+	check(client.critters.size() == 3, "La Roma has three critters")
+	for step in 200:
+		client._step_maqueta_life(0.05)
+	check(client.fx_debris.is_empty(), "debris settles and disappears")
+	post.hp = full
+	client.sim.entities[house] = {}
+	client.sim.entities.erase(house)
+	check(JSON.stringify(client.sim.entities) == before, "effects and critters never change the simulation")
+	check(client.HudSkin.rotulo, "the HUD wears the Rótulo skin with Maqueta")
+	var panel_box: StyleBoxFlat = client.HudSkin.panel()
+	check(panel_box.get_corner_radius(CORNER_TOP_LEFT) >= 8 and panel_box.shadow_offset == Vector2(3, 3), "Rótulo panels have round corners and a hard shadow")
 	client._set_art_style(false)
+	check(not client.HudSkin.rotulo and client.HudSkin.panel().get_corner_radius(CORNER_TOP_LEFT) == 3, "Classic brings back the old HUD")
 	check(client.art.style == "classic" and not client.art.is_maqueta(client._actor_art_id(worker)), "Classic brings back the old art")
 	check(client.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Classic stays pixel-sharp")
 	client._set_art_style(true)

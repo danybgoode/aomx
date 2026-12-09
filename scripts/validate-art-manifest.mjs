@@ -191,7 +191,7 @@ for (const kind of ["roma_command_post", "barracks", "depot", "housing", "regist
   if (!ids.has(`mq_building_${kind}${state}`)) errors.push(`Maqueta building ${kind}${state} missing`);
 for (const kind of ["grass", "sidewalk", "asphalt", "plaza"]) for (let variant = 0; variant < 4; variant++)
   if (!ids.has(`mq_terrain_${kind}_${variant}`)) errors.push(`Maqueta terrain ${kind}/${variant} missing`);
-for (const id of ["mq_prop_cibeles", "mq_prop_plaza_medallion", "mq_prop_rubble", "mq_prop_jacaranda", "mq_prop_food_field", "mq_prop_barricade", "mq_prop_owned_flowers",
+for (const id of ["mq_critter_firulais", "mq_critter_tlacuache", "mq_critter_palomas", "mq_prop_cibeles", "mq_prop_plaza_medallion", "mq_prop_rubble", "mq_prop_jacaranda", "mq_prop_food_field", "mq_prop_barricade", "mq_prop_owned_flowers",
   ...["comida", "materiales", "varos", "terrenos"].map(r => "mq_prop_site_" + r)])
   if (!ids.has(id)) errors.push("Maqueta prop missing: " + id);
 

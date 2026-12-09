@@ -222,6 +222,9 @@ function spec() {
   out.push(Object.assign({ id: 'mq_prop_owned_flowers', category: 'prop' }, pack([shoot(TILE_S, flowersProp, 0.5, 0.5)])));
   out.push(Object.assign({ id: 'mq_prop_barricade', category: 'prop' }, pack([shoot(TILE_S, barricade, 0.5, 0.5)])));
   for (let i = 0; i < BLOCK_STYLES.length; i++) out.push(Object.assign({ id: `mq_prop_block_${i}`, category: 'prop' }, pack([shoot(TILE_S, R => { R.shadow(1, 1, 1.4, 0.2); block(R, i); }, 2, 2)])));
+  // Critters wander the La Roma maps (view-only). Idle at t=0, legs out at t=0.098 / 0.29.
+  for (const k of ['firulais', 'tlacuache', 'palomas']) out.push(Object.assign({ id: `mq_critter_${k}`, category: 'critter', frames: ['idle', 'walk_a', 'walk_b'], faces: 'right' },
+    pack([0, 0.098, 0.29].map(t => shoot(TILE_S * 1.25, R => CR[k].draw(R, 0.5, 0.5, t), 0.5, 0.5)))));
   for (const kind of ['grass', 'sidewalk', 'asphalt', 'plaza']) for (let v = 0; v < 4; v++) {
     const c = freshCanvas(48 * SCALE, 27 * SCALE); terrainTile(c.getContext('2d'), kind, v);
     out.push({ id: `mq_terrain_${kind}_${v}`, category: 'terrain', png: c.toDataURL('image/png'), canvas: [48 * SCALE, 27 * SCALE], pivot: [24, 12] });

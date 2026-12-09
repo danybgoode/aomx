@@ -6,7 +6,7 @@
   24
  ],
  "scale": 2,
- "source_sha256": "f2c406511aebff4295f6e90f2fcea8467054ea28dd101ba2e05a734472ab879f",
+ "source_sha256": "a552022d35c9ca0e68969adbbf5032fe691fd9b63be649d5fb683d7383559ee0",
  "sources": [
   "art/maqueta/engine.js",
   "art/maqueta/sprites.js",
@@ -1488,6 +1488,78 @@
    "runtime_use": "match",
    "export_sha256": "1c908c9d78706778f15259ca691cd6288325006fa8c5d2fb5c79ce4eefd332eb",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_block_5"
+  },
+  {
+   "id": "mq_critter_firulais",
+   "category": "critter",
+   "path": "res://assets/render/maqueta/mq_critter_firulais.png",
+   "canvas": [
+    68,
+    58
+   ],
+   "scale": 2,
+   "pivot": [
+    17,
+    23
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "acf343fd982b92f1cb07d60c52f29c2c2b89386f7db5762fb4efe5d067e02aa8",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_critter_firulais",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_critter_tlacuache",
+   "category": "critter",
+   "path": "res://assets/render/maqueta/mq_critter_tlacuache.png",
+   "canvas": [
+    80,
+    52
+   ],
+   "scale": 2,
+   "pivot": [
+    20,
+    20
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "946e7f63454f6430a24e0a0a410adde1123c78f079a07cced1c04904a7434cfd",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_critter_tlacuache",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_critter_palomas",
+   "category": "critter",
+   "path": "res://assets/render/maqueta/mq_critter_palomas.png",
+   "canvas": [
+    96,
+    44
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    11
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "8418f383893a030a218bd5372aba37da99b7416dc1fa292ee0a808a755fd36e4",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_critter_palomas",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b"
+   ],
+   "faces": "right"
   },
   {
    "id": "mq_terrain_grass_0",
