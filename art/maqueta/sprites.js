@@ -250,11 +250,12 @@ function fitted(make, s0, maxW, maxH) {
 }
 function crop(shot, w, h, px, py) { const c = freshCanvas(w, h); c.getContext('2d').drawImage(shot.canvas, Math.round(shot.ground[0] - px), Math.round(shot.ground[1] - py), w, h, 0, 0, w, h); return c; }
 function strip(canvases) { const w = canvases[0].width, h = canvases[0].height, c = freshCanvas(w * canvases.length, h); canvases.forEach((x, i) => c.getContext('2d').drawImage(x, i * w, 0)); return c; }
-function pocketUnit(arch, color, tier) {
+function pocketUnit(arch, color, tier, view) {
+  const k = view === undefined ? 3 : view;
   const team = TEAMS[color];
   const make = (s, frame) => { MQ.walk = frame === 'walk_a' || frame === 'walk_b'; MQ.step = frame === 'walk_a' ? 1 : -1; MQ.attack = frame === 'attack';
     const t = frame === 'walk_b' ? 0.47 : frame === 'walk_a' ? 0.2 : 0.35;
-    const out = shoot(s, (R, ctx, ox, oy) => drawTurned(ctx, ST, ox, oy, 3, arch, tier, t, 0.5, { team }), 0.5, 0.5); MQ.walk = false; MQ.attack = false; return out; };
+    const out = shoot(s, (R, ctx, ox, oy) => drawTurned(ctx, ST, ox, oy, k, arch, tier, t, 0.5, { team }), 0.5, 0.5); MQ.walk = false; MQ.attack = false; return out; };
   // one scale for all four poses: fit the widest pose into 64x64 (2x: 128) around the foot pivot (32, 61)
   let s = 2.2; for (const f of FRAMES) { const b = bbox(make(s, f).canvas), g = make(s, f).ground; const fit = Math.min(1, 60 / Math.max(g[0] - b[0], b[2] - g[0]), 118 / (g[1] - b[1])); s *= fit; }
   return { png: strip(FRAMES.map(f => crop(make(s, f), 128, 128, 64, 122))).toDataURL('image/png'), canvas: [128, 128], pivot: [32, 61] };
@@ -335,6 +336,9 @@ function pocketSpec() {
   const out = [];
   for (const arch of ARCHS) for (const color of Object.keys(TEAMS)) for (let tier = 1; tier <= 3; tier++)
     out.push(Object.assign({ id: `mq_unit_canon_${arch}_${color}` + (tier > 1 ? `_t${tier}` : ''), category: 'unit', frames: FRAMES, faces: 'right' }, pocketUnit(arch, color, tier)));
+  // Walkers turn: front (walking down the screen) and back (walking up); right is the strip above, left mirrors it.
+  for (const arch of ARCHS) for (const [suffix, view] of [['front', 0], ['back', 2]])
+    out.push(Object.assign({ id: `mq_unit_canon_${arch}_red_${suffix}`, category: 'unit', frames: FRAMES, faces: 'right' }, pocketUnit(arch, 'red', 1, view)));
   for (const arch of [...ARCHS, 'casero', 'desarrollador']) out.push(Object.assign({ id: `mq_card_${arch}`, category: 'card' }, card(arch)));
   for (const [id, [color, fn]] of Object.entries(ICONS)) out.push(Object.assign({ id: 'mq_' + id, category: 'icon' }, icon(color, fn)));
   for (let st = 1; st <= 4; st++) out.push(Object.assign({ id: `mq_stage_${st}`, category: 'stage' }, homeStage(st)));

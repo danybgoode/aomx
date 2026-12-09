@@ -30,6 +30,12 @@ func _run() -> void:
 	check(maqueta.tiered("unit_canon_taquero_blue", 2) == "mq_unit_canon_taquero_blue_t2", "★★ picks the upgraded look")
 	check(maqueta.tiered("unit_canon_taquero_red", 3) == "mq_unit_canon_taquero_red_t3", "★★★ picks the final form")
 	check(classic.tiered("unit_canon_taquero_blue", 3) == "unit_canon_taquero_blue", "Classic has one look per unit")
+	check(maqueta.facing("unit_canon_influencer_red", Vector2(0, 1)).id == "mq_unit_canon_influencer_red_front", "walking down shows the front")
+	check(maqueta.facing("unit_canon_influencer_red", Vector2(0.2, -1)).id == "mq_unit_canon_influencer_red_back", "walking up shows the back")
+	check(maqueta.facing("unit_canon_influencer_red", Vector2(-1, 0)).flip, "walking left mirrors the side view")
+	check(not maqueta.facing("unit_canon_influencer_red", Vector2(1, 0.1)).flip, "walking right uses the side view")
+	check(maqueta.frame("mq_unit_canon_mirrey_red_back", "walk_a").get_size() == classic.frame("unit_canon_mirrey_red", "walk_a").get_size(), "turned views keep the frame size")
+	check(classic.facing("unit_canon_influencer_red", Vector2(0, 1)).id == "unit_canon_influencer_red", "Classic has no turned views")
 	check(maqueta.texture("card_taquero").has_meta("maqueta") and not classic.texture("card_taquero").has_meta("maqueta"), "Maqueta textures are tagged for smooth filtering")
 
 	var stamp := Time.get_ticks_usec()
