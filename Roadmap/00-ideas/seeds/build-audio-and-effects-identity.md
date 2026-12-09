@@ -8,7 +8,7 @@ appetite: M
 underwritten_by: wave-2026-10
 risk: low
 epic: "02-civilizations-and-world/build-audio-and-effects-identity"
-build_order: 20
+build_order: 21
 updated: 2026-10-23
 intent_ask: verbatim
 hypothesis: "A small original, event-driven cue pack will help skirmish players recognize orders, threats and outcomes in crowded matches while giving the game a distinct voice; we will check uncoached recognition with sound on and muted, then read first-match completion after an eligible cohort matures."

@@ -8,7 +8,7 @@ appetite: L
 underwritten_by: wave-2026-10
 risk: low
 epic: "02-civilizations-and-world/produce-cohesive-cdmx-art"
-build_order: 16
+build_order: 17
 updated: 2026-10-22
 intent_ask: verbatim
 hypothesis: "We believe a coherent, readable Roma Norte/Cibeles battlefield for classic RTS players will make the existing match and its objective easier to understand and more inviting to finish; we will check uncoached comprehension and completed downloaded-build matches before looking for a first-match-completion signal in an eligible cohort."

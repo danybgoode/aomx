@@ -10,7 +10,7 @@ risk: medium
 sprints_total: 2
 stories_total: 5
 underwritten_by: wave-2026-11
-build_order: 27
+build_order: 28
 ---
 
 # The La Roma canon: archetypes, traits, events and voice

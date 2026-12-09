@@ -8,7 +8,7 @@ appetite: M
 underwritten_by: wave-2026-10
 risk: high
 epic: "02-civilizations-and-world/establish-cdmx-geography-and-maps"
-build_order: 17
+build_order: 18
 updated: 2026-10-22
 intent_ask: verbatim
 hypothesis: "Classic RTS players can fight in La Roma, but its real places and game geometry lack a checked source and shared map contract. A verified Roma Norte/Cibeles skirmish could make the city easier to recognize without skewing play. We'll know when the owner wins both ways and uncoached players find the place and objective."

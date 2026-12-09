@@ -10,7 +10,7 @@ risk: high
 sprints_total: 3
 stories_total: 7
 underwritten_by: wave-2026-11
-build_order: 31
+build_order: 32
 ---
 
 # RTS lore pass: archetypes, the city economy and the four-act campaign

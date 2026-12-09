@@ -10,7 +10,7 @@ risk: medium
 sprints_total: 2
 stories_total: 5
 underwritten_by: wave-2026-11
-build_order: 36
+build_order: 37
 ---
 
 # La Mudanza: the packing puzzle with a renovation meta

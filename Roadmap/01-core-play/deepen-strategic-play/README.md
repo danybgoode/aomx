@@ -31,7 +31,7 @@ adopted_event: null
 retained_event: null
 retention_days: null
 satisfied_event: null
-build_order: 2
+build_order: 3
 ---
 
 # Epic: Deepen strategic play

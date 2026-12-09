@@ -8,7 +8,7 @@ appetite: null
 underwritten_by: wave-2026-11
 risk: high
 epic: 01-core-play/first-match-that-works
-build_order: 26
+build_order: 27
 updated: 2026-11-26
 ---
 

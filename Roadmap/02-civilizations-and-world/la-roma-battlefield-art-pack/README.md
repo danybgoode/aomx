@@ -31,7 +31,7 @@ adopted_event: null
 retained_event: null
 retention_days: null
 satisfied_event: null
-build_order: 9
+build_order: 10
 ---
 
 # Epic: La Roma battlefield art pack v0.1

@@ -10,7 +10,7 @@ risk: high
 sprints_total: 2
 stories_total: 5
 underwritten_by: wave-2026-11
-build_order: 38
+build_order: 39
 ---
 
 # La Roma Pocket in the stores, measured and fair

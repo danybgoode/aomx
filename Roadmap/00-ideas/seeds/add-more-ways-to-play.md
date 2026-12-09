@@ -8,7 +8,7 @@ appetite: M
 underwritten_by: wave-2026-10
 risk: high
 epic: "03-multiplayer-and-retention/add-more-ways-to-play"
-build_order: 25
+build_order: 26
 updated: 2026-10-27
 intent_ask: verbatim
 hypothesis: "Today returning skirmish players get the same two simultaneous win routes every match. Let them choose a clear objective, including a new monument contest, so another battle asks for a different plan. We'll know when an owner completes each objective and later eligible players return to finish another match."

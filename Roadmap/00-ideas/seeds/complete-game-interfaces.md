@@ -8,7 +8,7 @@ appetite: L
 underwritten_by: wave-2026-10
 risk: low
 epic: "02-civilizations-and-world/complete-game-interfaces"
-build_order: 19
+build_order: 20
 updated: 2026-10-22
 intent_ask: verbatim
 hypothesis: "Readable text and controls with clear selection and feedback across setup, match and result flows will help new players finish a match; check uncoached tasks now and first-match completion after a real cohort matures."
