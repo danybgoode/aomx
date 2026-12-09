@@ -32,14 +32,13 @@ static func once(host: Control, hub: Control, id: String, text: String, near: Co
 	var head := Kit.label("TIP", 12, Kit.GOLD, true)
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(head)
+	var wide := minf(host.size.x - 24.0, 340.0)
 	var words := Kit.paragraph(text, 15, Kit.CREAM)
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.custom_minimum_size.x = wide - 20.0 # wrap at the bubble's width, not one letter wide
 	column.add_child(words)
 	host.add_child(bubble)
-	var wide := minf(host.size.x - 24.0, 340.0)
-	bubble.size = Vector2(wide, 0)
-	bubble.reset_size()
-	bubble.size.x = wide
+	bubble.size = bubble.get_combined_minimum_size()
 	var y := host.size.y * 0.35
 	if near != null and is_instance_valid(near):
 		var rect := near.get_global_rect()

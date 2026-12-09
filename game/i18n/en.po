@@ -53,48 +53,240 @@ msgid "Foothold in Narvarte"
 msgstr "Foothold in Narvarte"
 
 #: content/canon.v1.json (ability)
+msgid "Action items for you!"
+msgstr "Action items for you!"
+
+#: content/canon.v1.json (ability)
 msgid "Al pastor, all around!"
 msgstr "Al pastor, all around!"
+
+#: content/canon.v1.json (ability)
+msgid "Amenities for everyone. Who can pay."
+msgstr "Amenities for everyone. Who can pay."
 
 #: content/canon.v1.json (ability)
 msgid "And the deposit stays."
 msgstr "And the deposit stays."
 
 #: content/canon.v1.json (ability)
+msgid "Another floor!"
+msgstr "Another floor!"
+
+#: content/canon.v1.json (ability)
+msgid "Audit!"
+msgstr "Audit!"
+
+#: content/canon.v1.json (ability)
+msgid "Balance sheet attack!"
+msgstr "Balance sheet attack!"
+
+#: content/canon.v1.json (ability)
+msgid "Behind you!"
+msgstr "Behind you!"
+
+#: content/canon.v1.json (ability)
+msgid "Bell! Bell! Bell!"
+msgstr "Bell! Bell! Bell!"
+
+#: content/canon.v1.json (ability)
+msgid "Below asking? Never."
+msgstr "Below asking? Never."
+
+#: content/canon.v1.json (ability)
+msgid "Bidding war!"
+msgstr "Bidding war!"
+
+#: content/canon.v1.json (ability)
 msgid "Bottle service!"
 msgstr "Bottle service!"
+
+#: content/canon.v1.json (ability)
+msgid "Bro, that didn't hurt."
+msgstr "Bro, that didn't hurt."
+
+#: content/canon.v1.json (ability)
+msgid "Café de olla, on the house."
+msgstr "Café de olla, on the house."
+
+#: content/canon.v1.json (ability)
+msgid "Can't touch this jacket."
+msgstr "Can't touch this jacket."
+
+#: content/canon.v1.json (ability)
+msgid "Car-free street, now!"
+msgstr "Car-free street, now!"
 
 #: content/canon.v1.json (ability)
 msgid "Careful, that salsa bites."
 msgstr "Careful, that salsa bites."
 
 #: content/canon.v1.json (ability)
+msgid "Coming through the alley!"
+msgstr "Coming through the alley!"
+
+#: content/canon.v1.json (ability)
 msgid "Coming through the back!"
 msgstr "Coming through the back!"
+
+#: content/canon.v1.json (ability)
+msgid "Contactless!"
+msgstr "Contactless!"
+
+#: content/canon.v1.json (ability)
+msgid "Daddy's card, activate!"
+msgstr "Daddy's card, activate!"
+
+#: content/canon.v1.json (ability)
+msgid "Delivered!"
+msgstr "Delivered!"
 
 #: content/canon.v1.json (ability)
 msgid "Delivery for whoever's limping!"
 msgstr "Delivery for whoever's limping!"
 
 #: content/canon.v1.json (ability)
+msgid "Demolition approved!"
+msgstr "Demolition approved!"
+
+#: content/canon.v1.json (ability)
 msgid "Double-parked? It's fine."
 msgstr "Double-parked? It's fine."
+
+#: content/canon.v1.json (ability)
+msgid "Drink this, you'll feel better."
+msgstr "Drink this, you'll feel better."
+
+#: content/canon.v1.json (ability)
+msgid "Engagement boost!"
+msgstr "Engagement boost!"
+
+#: content/canon.v1.json (ability)
+msgid "Everyone sit down!"
+msgstr "Everyone sit down!"
+
+#: content/canon.v1.json (ability)
+msgid "Everyone, smile!"
+msgstr "Everyone, smile!"
+
+#: content/canon.v1.json (ability)
+msgid "Express delivery of trouble."
+msgstr "Express delivery of trouble."
+
+#: content/canon.v1.json (ability)
+msgid "Extra onion!"
+msgstr "Extra onion!"
+
+#: content/canon.v1.json (ability)
+msgid "Extra shot for you."
+msgstr "Extra shot for you."
+
+#: content/canon.v1.json (ability)
+msgid "Faster than a microbús."
+msgstr "Faster than a microbús."
+
+#: content/canon.v1.json (ability)
+msgid "Filter on!"
+msgstr "Filter on!"
+
+#: content/canon.v1.json (ability)
+msgid "Free refill!"
+msgstr "Free refill!"
+
+#: content/canon.v1.json (ability)
+msgid "Hear us!"
+msgstr "Hear us!"
+
+#: content/canon.v1.json (ability)
+msgid "Here comes the knife!"
+msgstr "Here comes the knife!"
+
+#: content/canon.v1.json (ability)
+msgid "Here's the quarterly report."
+msgstr "Here's the quarterly report."
+
+#: content/canon.v1.json (ability)
+msgid "Hit me again. I'm not going back."
+msgstr "Hit me again. I'm not going back."
+
+#: content/canon.v1.json (ability)
+msgid "Human chain!"
+msgstr "Human chain!"
+
+#: content/canon.v1.json (ability)
+msgid "Hydrate. With espresso."
+msgstr "Hydrate. With espresso."
+
+#: content/canon.v1.json (ability)
+msgid "I carried a sofa up five floors."
+msgstr "I carried a sofa up five floors."
 
 #: content/canon.v1.json (ability)
 msgid "I've carried a water jug up six floors."
 msgstr "I've carried a water jug up six floors."
 
 #: content/canon.v1.json (ability)
-msgid "Let me share my screen."
-msgstr "Let me share my screen."
+msgid "I've got bodyguards. Somewhere."
+msgstr "I've got bodyguards. Somewhere."
+
+#: content/canon.v1.json (ability)
+msgid "I've survived the 8 a.m. Metro."
+msgstr "I've survived the 8 a.m. Metro."
+
+#: content/canon.v1.json (ability)
+msgid "Inspection time!"
+msgstr "Inspection time!"
+
+#: content/canon.v1.json (ability)
+msgid "Interest compounds!"
+msgstr "Interest compounds!"
+
+#: content/canon.v1.json (ability)
+msgid "Invoice, please."
+msgstr "Invoice, please."
+
+#: content/canon.v1.json (ability)
+msgid "Late fee!"
+msgstr "Late fee!"
+
+#: content/canon.v1.json (ability)
+msgid "Latte art incoming."
+msgstr "Latte art incoming."
+
+#: content/canon.v1.json (ability)
+msgid "Let's take this offline."
+msgstr "Let's take this offline."
+
+#: content/canon.v1.json (ability)
+msgid "Like and share!"
+msgstr "Like and share!"
 
 #: content/canon.v1.json (ability)
 msgid "Make way for progress!"
 msgstr "Make way for progress!"
 
 #: content/canon.v1.json (ability)
+msgid "Mandatory meeting!"
+msgstr "Mandatory meeting!"
+
+#: content/canon.v1.json (ability)
+msgid "Multiple offers!"
+msgstr "Multiple offers!"
+
+#: content/canon.v1.json (ability)
+msgid "My landlord hits harder."
+msgstr "My landlord hits harder."
+
+#: content/canon.v1.json (ability)
+msgid "My lawyer will call you."
+msgstr "My lawyer will call you."
+
+#: content/canon.v1.json (ability)
 msgid "Nobody moves until we vote!"
 msgstr "Nobody moves until we vote!"
+
+#: content/canon.v1.json (ability)
+msgid "Nobody moves until we vote."
+msgstr "Nobody moves until we vote."
 
 #: content/canon.v1.json (ability)
 msgid "Notes of cacao and recovery."
@@ -105,8 +297,24 @@ msgid "On your left!"
 msgstr "On your left!"
 
 #: content/canon.v1.json (ability)
+msgid "Order up for the whole table!"
+msgstr "Order up for the whole table!"
+
+#: content/canon.v1.json (ability)
+msgid "Out of my lane!"
+msgstr "Out of my lane!"
+
+#: content/canon.v1.json (ability)
 msgid "Payday, everyone."
 msgstr "Payday, everyone."
+
+#: content/canon.v1.json (ability)
+msgid "Pedal power!"
+msgstr "Pedal power!"
+
+#: content/canon.v1.json (ability)
+msgid "Picked you first."
+msgstr "Picked you first."
 
 #: content/canon.v1.json (ability)
 msgid "Picture a rooftop here."
@@ -117,8 +325,36 @@ msgid "Pre-sale starts now!"
 msgstr "Pre-sale starts now!"
 
 #: content/canon.v1.json (ability)
+msgid "Renovation in progress!"
+msgstr "Renovation in progress!"
+
+#: content/canon.v1.json (ability)
+msgid "Rent went up!"
+msgstr "Rent went up!"
+
+#: content/canon.v1.json (ability)
 msgid "Rent's due!"
 msgstr "Rent's due!"
+
+#: content/canon.v1.json (ability)
+msgid "Reply all!"
+msgstr "Reply all!"
+
+#: content/canon.v1.json (ability)
+msgid "Rezoning the whole block!"
+msgstr "Rezoning the whole block!"
+
+#: content/canon.v1.json (ability)
+msgid "Ring ring, coming through!"
+msgstr "Ring ring, coming through!"
+
+#: content/canon.v1.json (ability)
+msgid "Rooftop pool incoming!"
+msgstr "Rooftop pool incoming!"
+
+#: content/canon.v1.json (ability)
+msgid "Salsa for everyone!"
+msgstr "Salsa for everyone!"
 
 #: content/canon.v1.json (ability)
 msgid "Say hi to the stream!"
@@ -133,16 +369,64 @@ msgid "Sign here."
 msgstr "Sign here."
 
 #: content/canon.v1.json (ability)
+msgid "Six roommates trained me for this."
+msgstr "Six roommates trained me for this."
+
+#: content/canon.v1.json (ability)
+msgid "Sizzle!"
+msgstr "Sizzle!"
+
+#: content/canon.v1.json (ability)
+msgid "Special delivery!"
+msgstr "Special delivery!"
+
+#: content/canon.v1.json (ability)
 msgid "Street's closed!"
 msgstr "Street's closed!"
+
+#: content/canon.v1.json (ability)
+msgid "Strike!"
+msgstr "Strike!"
+
+#: content/canon.v1.json (ability)
+msgid "Surge pricing: my mood."
+msgstr "Surge pricing: my mood."
+
+#: content/canon.v1.json (ability)
+msgid "Swipe up for courage!"
+msgstr "Swipe up for courage!"
+
+#: content/canon.v1.json (ability)
+msgid "Taste the green one!"
+msgstr "Taste the green one!"
+
+#: content/canon.v1.json (ability)
+msgid "That expense isn't deductible."
+msgstr "That expense isn't deductible."
+
+#: content/canon.v1.json (ability)
+msgid "That nail in the wall? Deposit."
+msgstr "That nail in the wall? Deposit."
 
 #: content/canon.v1.json (ability)
 msgid "That's a bike lane, not a parking spot!"
 msgstr "That's a bike lane, not a parking spot!"
 
 #: content/canon.v1.json (ability)
+msgid "That's it? I've moved twice this year."
+msgstr "That's it? I've moved twice this year."
+
+#: content/canon.v1.json (ability)
+msgid "The water's off on Thursdays."
+msgstr "The water's off on Thursdays."
+
+#: content/canon.v1.json (ability)
 msgid "This block is so authentic."
 msgstr "This block is so authentic."
+
+#: content/canon.v1.json (ability)
+msgid "This is a bike lane, buddy."
+msgstr "This is a bike lane, buddy."
 
 #: content/canon.v1.json (ability)
 msgid "This is deductible."
@@ -157,12 +441,36 @@ msgid "This one's on the house."
 msgstr "This one's on the house."
 
 #: content/canon.v1.json (ability)
+msgid "This street is occupied."
+msgstr "This street is occupied."
+
+#: content/canon.v1.json (ability)
 msgid "This wall was not load-bearing."
 msgstr "This wall was not load-bearing."
 
 #: content/canon.v1.json (ability)
+msgid "Tip included."
+msgstr "Tip included."
+
+#: content/canon.v1.json (ability)
 msgid "Traffic is for cars."
 msgstr "Traffic is for cars."
+
+#: content/canon.v1.json (ability)
+msgid "You didn't see me coming."
+msgstr "You didn't see me coming."
+
+#: content/canon.v1.json (ability)
+msgid "You look like the weakest link."
+msgstr "You look like the weakest link."
+
+#: content/canon.v1.json (ability)
+msgid "You're on mute."
+msgstr "You're on mute."
+
+#: content/canon.v1.json (ability)
+msgid "You're trending now!"
+msgstr "You're trending now!"
 
 #: content/canon.v1.json (defeat)
 msgid "A double-parked van. Of course."
@@ -173,12 +481,68 @@ msgid "At least I have a roommate."
 msgstr "At least I have a roommate."
 
 #: content/canon.v1.json (defeat)
+msgid "At least the tacos were good."
+msgstr "At least the tacos were good."
+
+#: content/canon.v1.json (defeat)
+msgid "Battery at 1%."
+msgstr "Battery at 1%."
+
+#: content/canon.v1.json (defeat)
+msgid "Bro… not cool."
+msgstr "Bro… not cool."
+
+#: content/canon.v1.json (defeat)
+msgid "Calling in sick… on Teams."
+msgstr "Calling in sick… on Teams."
+
+#: content/canon.v1.json (defeat)
+msgid "Close the fiscal year."
+msgstr "Close the fiscal year."
+
+#: content/canon.v1.json (defeat)
 msgid "Close the grinder for me."
 msgstr "Close the grinder for me."
 
 #: content/canon.v1.json (defeat)
+msgid "Closing early today."
+msgstr "Closing early today."
+
+#: content/canon.v1.json (defeat)
+msgid "Closing the stand."
+msgstr "Closing the stand."
+
+#: content/canon.v1.json (defeat)
+msgid "Come back tomorrow."
+msgstr "Come back tomorrow."
+
+#: content/canon.v1.json (defeat)
+msgid "Delete that video."
+msgstr "Delete that video."
+
+#: content/canon.v1.json (defeat)
+msgid "Ecobici, take me home."
+msgstr "Ecobici, take me home."
+
+#: content/canon.v1.json (defeat)
+msgid "Fine. I'll sublet."
+msgstr "Fine. I'll sublet."
+
+#: content/canon.v1.json (defeat)
+msgid "Fine. Long-term lease."
+msgstr "Fine. Long-term lease."
+
+#: content/canon.v1.json (defeat)
+msgid "Flat tire. Again."
+msgstr "Flat tire. Again."
+
+#: content/canon.v1.json (defeat)
 msgid "Flat tire. Every time."
 msgstr "Flat tire. Every time."
+
+#: content/canon.v1.json (defeat)
+msgid "Get my driver."
+msgstr "Get my driver."
 
 #: content/canon.v1.json (defeat)
 msgid "Home office request denied."
@@ -189,16 +553,44 @@ msgid "I had vacation days left."
 msgstr "I had vacation days left."
 
 #: content/canon.v1.json (defeat)
+msgid "I have an exam tomorrow."
+msgstr "I have an exam tomorrow."
+
+#: content/canon.v1.json (defeat)
 msgid "I lost signal."
 msgstr "I lost signal."
+
+#: content/canon.v1.json (defeat)
+msgid "I miss my mom's cooking."
+msgstr "I miss my mom's cooking."
+
+#: content/canon.v1.json (defeat)
+msgid "I need a vacation day."
+msgstr "I need a vacation day."
 
 #: content/canon.v1.json (defeat)
 msgid "I'll be back with investors."
 msgstr "I'll be back with investors."
 
 #: content/canon.v1.json (defeat)
+msgid "I'll be back. After rent."
+msgstr "I'll be back. After rent."
+
+#: content/canon.v1.json (defeat)
+msgid "I'll file an extension."
+msgstr "I'll file an extension."
+
+#: content/canon.v1.json (defeat)
 msgid "I'll make an apology video."
 msgstr "I'll make an apology video."
+
+#: content/canon.v1.json (defeat)
+msgid "I'll post about this."
+msgstr "I'll post about this."
+
+#: content/canon.v1.json (defeat)
+msgid "I'll relist it."
+msgstr "I'll relist it."
 
 #: content/canon.v1.json (defeat)
 msgid "I'll sell the building."
@@ -209,8 +601,28 @@ msgid "I'll still charge you the ride."
 msgstr "I'll still charge you the ride."
 
 #: content/canon.v1.json (defeat)
+msgid "I'll take the next order."
+msgstr "I'll take the next order."
+
+#: content/canon.v1.json (defeat)
+msgid "I'll walk it home."
+msgstr "I'll walk it home."
+
+#: content/canon.v1.json (defeat)
 msgid "I'm calling my lawyer."
 msgstr "I'm calling my lawyer."
+
+#: content/canon.v1.json (defeat)
+msgid "I'm moving to Miami."
+msgstr "I'm moving to Miami."
+
+#: content/canon.v1.json (defeat)
+msgid "I'm taking a social media break."
+msgstr "I'm taking a social media break."
+
+#: content/canon.v1.json (defeat)
+msgid "Is there a bus home from here?"
+msgstr "Is there a bus home from here?"
 
 #: content/canon.v1.json (defeat)
 msgid "It was single origin…"
@@ -221,44 +633,228 @@ msgid "Keep the receipts five years."
 msgstr "Keep the receipts five years."
 
 #: content/canon.v1.json (defeat)
+msgid "Lost a shoe clip."
+msgstr "Lost a shoe clip."
+
+#: content/canon.v1.json (defeat)
+msgid "Lost the receipt."
+msgstr "Lost the receipt."
+
+#: content/canon.v1.json (defeat)
+msgid "Market correction."
+msgstr "Market correction."
+
+#: content/canon.v1.json (defeat)
+msgid "My calculator died."
+msgstr "My calculator died."
+
+#: content/canon.v1.json (defeat)
+msgid "My commission!"
+msgstr "My commission!"
+
+#: content/canon.v1.json (defeat)
+msgid "My dad will hear about this."
+msgstr "My dad will hear about this."
+
+#: content/canon.v1.json (defeat)
+msgid "My Excel crashed."
+msgstr "My Excel crashed."
+
+#: content/canon.v1.json (defeat)
+msgid "My phone died mid-live."
+msgstr "My phone died mid-live."
+
+#: content/canon.v1.json (defeat)
+msgid "My shift's over."
+msgstr "My shift's over."
+
+#: content/canon.v1.json (defeat)
+msgid "My sneakers!"
+msgstr "My sneakers!"
+
+#: content/canon.v1.json (defeat)
+msgid "My spokes!"
+msgstr "My spokes!"
+
+#: content/canon.v1.json (defeat)
+msgid "No more tortillas."
+msgstr "No more tortillas."
+
+#: content/canon.v1.json (defeat)
 msgid "No tip, either."
 msgstr "No tip, either."
+
+#: content/canon.v1.json (defeat)
+msgid "No tip? Fine."
+msgstr "No tip? Fine."
 
 #: content/canon.v1.json (defeat)
 msgid "Note my dissent."
 msgstr "Note my dissent."
 
 #: content/canon.v1.json (defeat)
+msgid "One star? Really?"
+msgstr "One star? Really?"
+
+#: content/canon.v1.json (defeat)
+msgid "Order cancelled."
+msgstr "Order cancelled."
+
+#: content/canon.v1.json (defeat)
+msgid "Out of office."
+msgstr "Out of office."
+
+#: content/canon.v1.json (defeat)
+msgid "Quorum lost."
+msgstr "Quorum lost."
+
+#: content/canon.v1.json (defeat)
+msgid "Red ink everywhere."
+msgstr "Red ink everywhere."
+
+#: content/canon.v1.json (defeat)
 msgid "Save the bike."
 msgstr "Save the bike."
+
+#: content/canon.v1.json (defeat)
+msgid "Saving… not responding."
+msgstr "Saving… not responding."
+
+#: content/canon.v1.json (defeat)
+msgid "See you next Sunday."
+msgstr "See you next Sunday."
+
+#: content/canon.v1.json (defeat)
+msgid "Shadowbanned."
+msgstr "Shadowbanned."
+
+#: content/canon.v1.json (defeat)
+msgid "Somebody ate the fries."
+msgstr "Somebody ate the fries."
+
+#: content/canon.v1.json (defeat)
+msgid "Somebody watch my bike."
+msgstr "Somebody watch my bike."
+
+#: content/canon.v1.json (defeat)
+msgid "Someone grab the banner!"
+msgstr "Someone grab the banner!"
+
+#: content/canon.v1.json (defeat)
+msgid "Someone parked in the bike lane."
+msgstr "Someone parked in the bike lane."
+
+#: content/canon.v1.json (defeat)
+msgid "Spilled the cold brew."
+msgstr "Spilled the cold brew."
 
 #: content/canon.v1.json (defeat)
 msgid "Tell my mom I'm eating well."
 msgstr "Tell my mom I'm eating well."
 
 #: content/canon.v1.json (defeat)
+msgid "Tell the group chat I tried."
+msgstr "Tell the group chat I tried."
+
+#: content/canon.v1.json (defeat)
+msgid "That angle was terrible."
+msgstr "That angle was terrible."
+
+#: content/canon.v1.json (defeat)
+msgid "That pothole was new."
+msgstr "That pothole was new."
+
+#: content/canon.v1.json (defeat)
+msgid "The app logged me out."
+msgstr "The app logged me out."
+
+#: content/canon.v1.json (defeat)
 msgid "The assembly continues without me."
 msgstr "The assembly continues without me."
+
+#: content/canon.v1.json (defeat)
+msgid "The assembly is adjourned."
+msgstr "The assembly is adjourned."
 
 #: content/canon.v1.json (defeat)
 msgid "The card was declined."
 msgstr "The card was declined."
 
 #: content/canon.v1.json (defeat)
+msgid "The chain came off."
+msgstr "The chain came off."
+
+#: content/canon.v1.json (defeat)
+msgid "The deal fell through."
+msgstr "The deal fell through."
+
+#: content/canon.v1.json (defeat)
+msgid "The gas ran out."
+msgstr "The gas ran out."
+
+#: content/canon.v1.json (defeat)
+msgid "The grinder broke."
+msgstr "The grinder broke."
+
+#: content/canon.v1.json (defeat)
 msgid "The market is correcting."
 msgstr "The market is correcting."
+
+#: content/canon.v1.json (defeat)
+msgid "The neighbors said no."
+msgstr "The neighbors said no."
 
 #: content/canon.v1.json (defeat)
 msgid "The numbers didn't add up."
 msgstr "The numbers didn't add up."
 
 #: content/canon.v1.json (defeat)
+msgid "The numbers don't add up."
+msgstr "The numbers don't add up."
+
+#: content/canon.v1.json (defeat)
+msgid "The trompo fell."
+msgstr "The trompo fell."
+
+#: content/canon.v1.json (defeat)
 msgid "They canceled the order."
 msgstr "They canceled the order."
 
 #: content/canon.v1.json (defeat)
+msgid "This isn't over."
+msgstr "This isn't over."
+
+#: content/canon.v1.json (defeat)
+msgid "This isn't the VIP area."
+msgstr "This isn't the VIP area."
+
+#: content/canon.v1.json (defeat)
+msgid "Tips jar's empty."
+msgstr "Tips jar's empty."
+
+#: content/canon.v1.json (defeat)
 msgid "Turn off the spit."
 msgstr "Turn off the spit."
+
+#: content/canon.v1.json (defeat)
+msgid "Unfollowed."
+msgstr "Unfollowed."
+
+#: content/canon.v1.json (defeat)
+msgid "Was that a layoff?"
+msgstr "Was that a layoff?"
+
+#: content/canon.v1.json (defeat)
+msgid "We'll regroup at the esplanade."
+msgstr "We'll regroup at the esplanade."
+
+#: content/canon.v1.json (defeat)
+msgid "We're out of oat milk."
+msgstr "We're out of oat milk."
+
+#: content/canon.v1.json (defeat)
+msgid "Who's paying for this?"
+msgstr "Who's paying for this?"
 
 #: content/canon.v1.json (defeat)
 msgid "You still owe me two."
@@ -431,6 +1027,198 @@ msgstr "You have a badge now. It opens a turnstile."
 #: content/canon.v1.json (joke)
 msgid "Your car stays home today. The smoke doesn't."
 msgstr "Your car stays home today. The smoke doesn't."
+
+#: content/canon.v1.json (merge)
+msgid "Bigger banner."
+msgstr "Bigger banner."
+
+#: content/canon.v1.json (merge)
+msgid "Bigger trompo."
+msgstr "Bigger trompo."
+
+#: content/canon.v1.json (merge)
+msgid "Brand deal signed."
+msgstr "Brand deal signed."
+
+#: content/canon.v1.json (merge)
+msgid "Bulk order!"
+msgstr "Bulk order!"
+
+#: content/canon.v1.json (merge)
+msgid "Collab house formed."
+msgstr "Collab house formed."
+
+#: content/canon.v1.json (merge)
+msgid "Critical mass!"
+msgstr "Critical mass!"
+
+#: content/canon.v1.json (merge)
+msgid "Dad bought me an upgrade."
+msgstr "Dad bought me an upgrade."
+
+#: content/canon.v1.json (merge)
+msgid "Entourage assembled."
+msgstr "Entourage assembled."
+
+#: content/canon.v1.json (merge)
+msgid "Group ride formed."
+msgstr "Group ride formed."
+
+#: content/canon.v1.json (merge)
+msgid "I bought the competition."
+msgstr "I bought the competition."
+
+#: content/canon.v1.json (merge)
+msgid "Middle management unlocked."
+msgstr "Middle management unlocked."
+
+#: content/canon.v1.json (merge)
+msgid "Now I have an assistant."
+msgstr "Now I have an assistant."
+
+#: content/canon.v1.json (merge)
+msgid "Now I'm an agency."
+msgstr "Now I'm an agency."
+
+#: content/canon.v1.json (merge)
+msgid "Now it's a firm."
+msgstr "Now it's a firm."
+
+#: content/canon.v1.json (merge)
+msgid "Now it's a march."
+msgstr "Now it's a march."
+
+#: content/canon.v1.json (merge)
+msgid "Now we can afford the big room."
+msgstr "Now we can afford the big room."
+
+#: content/canon.v1.json (merge)
+msgid "Now we roast our own."
+msgstr "Now we roast our own."
+
+#: content/canon.v1.json (merge)
+msgid "Now with a ring light."
+msgstr "Now with a ring light."
+
+#: content/canon.v1.json (merge)
+msgid "Now with a second comal."
+msgstr "Now with a second comal."
+
+#: content/canon.v1.json (merge)
+msgid "Now with a sound system."
+msgstr "Now with a sound system."
+
+#: content/canon.v1.json (merge)
+msgid "Now with three cars."
+msgstr "Now with three cars."
+
+#: content/canon.v1.json (merge)
+msgid "Peloton mode."
+msgstr "Peloton mode."
+
+#: content/canon.v1.json (merge)
+msgid "Premium portfolio."
+msgstr "Premium portfolio."
+
+#: content/canon.v1.json (merge)
+msgid "Priority shipping now."
+msgstr "Priority shipping now."
+
+#: content/canon.v1.json (merge)
+msgid "Promoted to master taquero. Same pay."
+msgstr "Promoted to master taquero. Same pay."
+
+#: content/canon.v1.json (merge)
+msgid "Promoted. Same desk."
+msgstr "Promoted. Same desk."
+
+#: content/canon.v1.json (merge)
+msgid "Senior accountant."
+msgstr "Senior accountant."
+
+#: content/canon.v1.json (merge)
+msgid "Specialty coffee unlocked."
+msgstr "Specialty coffee unlocked."
+
+#: content/canon.v1.json (merge)
+msgid "Strength in roommates."
+msgstr "Strength in roommates."
+
+#: content/canon.v1.json (merge)
+msgid "The whole faculty showed up."
+msgstr "The whole faculty showed up."
+
+#: content/canon.v1.json (merge)
+msgid "The whole table is VIP."
+msgstr "The whole table is VIP."
+
+#: content/canon.v1.json (merge)
+msgid "Three bags, one rider."
+msgstr "Three bags, one rider."
+
+#: content/canon.v1.json (merge)
+msgid "Three baristas, one bar."
+msgstr "Three baristas, one bar."
+
+#: content/canon.v1.json (merge)
+msgid "Three bikes, one convoy."
+msgstr "Three bikes, one convoy."
+
+#: content/canon.v1.json (merge)
+msgid "Three ledgers, balanced."
+msgstr "Three ledgers, balanced."
+
+#: content/canon.v1.json (merge)
+msgid "Three listings, one tower."
+msgstr "Three listings, one tower."
+
+#: content/canon.v1.json (merge)
+msgid "Three of us now. Like a real flatshare."
+msgstr "Three of us now. Like a real flatshare."
+
+#: content/canon.v1.json (merge)
+msgid "Three spreadsheets became one."
+msgstr "Three spreadsheets became one."
+
+#: content/canon.v1.json (merge)
+msgid "Three stands became a taquería."
+msgstr "Three stands became a taquería."
+
+#: content/canon.v1.json (merge)
+msgid "Three votes in favor."
+msgstr "Three votes in favor."
+
+#: content/canon.v1.json (merge)
+msgid "Upgraded to a cargo bike."
+msgstr "Upgraded to a cargo bike."
+
+#: content/canon.v1.json (merge)
+msgid "Upgraded to the big backpack."
+msgstr "Upgraded to the big backpack."
+
+#: content/canon.v1.json (merge)
+msgid "Verified!"
+msgstr "Verified!"
+
+#: content/canon.v1.json (merge)
+msgid "We incorporated."
+msgstr "We incorporated."
+
+#: content/canon.v1.json (merge)
+msgid "We opened a second branch."
+msgstr "We opened a second branch."
+
+#: content/canon.v1.json (merge)
+msgid "We pooled the deposit."
+msgstr "We pooled the deposit."
+
+#: content/canon.v1.json (merge)
+msgid "We take the whole lane now."
+msgstr "We take the whole lane now."
+
+#: content/canon.v1.json (merge)
+msgid "We're a cooperative now."
+msgstr "We're a cooperative now."
 
 #: content/canon.v1.json (name)
 msgid "Activistas"
@@ -689,12 +1477,24 @@ msgid "Adding it to the backlog."
 msgstr "Adding it to the backlog."
 
 #: content/canon.v1.json (order)
+msgid "Adding it to the spreadsheet."
+msgstr "Adding it to the spreadsheet."
+
+#: content/canon.v1.json (order)
 msgid "Bro. Sure."
 msgstr "Bro. Sure."
 
 #: content/canon.v1.json (order)
+msgid "By consensus."
+msgstr "By consensus."
+
+#: content/canon.v1.json (order)
 msgid "Can we align first?"
 msgstr "Can we align first?"
+
+#: content/canon.v1.json (order)
+msgid "Circling back."
+msgstr "Circling back."
 
 #: content/canon.v1.json (order)
 msgid "Coming right up."
@@ -713,8 +1513,24 @@ msgid "Filed."
 msgstr "Filed."
 
 #: content/canon.v1.json (order)
+msgid "Following the blue dot."
+msgstr "Following the blue dot."
+
+#: content/canon.v1.json (order)
 msgid "Four minutes. It's a pour-over."
 msgstr "Four minutes. It's a pour-over."
+
+#: content/canon.v1.json (order)
+msgid "Going live."
+msgstr "Going live."
+
+#: content/canon.v1.json (order)
+msgid "Going the wrong way, legally."
+msgstr "Going the wrong way, legally."
+
+#: content/canon.v1.json (order)
+msgid "Hot tortillas, coming."
+msgstr "Hot tortillas, coming."
 
 #: content/canon.v1.json (order)
 msgid "I can walk it. I think."
@@ -733,12 +1549,24 @@ msgid "I'll schedule a viewing."
 msgstr "I'll schedule a viewing."
 
 #: content/canon.v1.json (order)
+msgid "Is there a VIP way?"
+msgstr "Is there a VIP way?"
+
+#: content/canon.v1.json (order)
 msgid "It's basically Condesa."
 msgstr "It's basically Condesa."
 
 #: content/canon.v1.json (order)
-msgid "Link in bio."
-msgstr "Link in bio."
+msgid "Left at the tamal guy."
+msgstr "Left at the tamal guy."
+
+#: content/canon.v1.json (order)
+msgid "Let it bloom."
+msgstr "Let it bloom."
+
+#: content/canon.v1.json (order)
+msgid "Let's schedule a viewing."
+msgstr "Let's schedule a viewing."
 
 #: content/canon.v1.json (order)
 msgid "My driver's on it."
@@ -747,6 +1575,14 @@ msgstr "My driver's on it."
 #: content/canon.v1.json (order)
 msgid "On it. Which way is north?"
 msgstr "On it. Which way is north?"
+
+#: content/canon.v1.json (order)
+msgid "On your left."
+msgstr "On your left."
+
+#: content/canon.v1.json (order)
+msgid "One flat white, coming."
+msgstr "One flat white, coming."
 
 #: content/canon.v1.json (order)
 msgid "One more take."
@@ -761,8 +1597,28 @@ msgid "Put it to a vote."
 msgstr "Put it to a vote."
 
 #: content/canon.v1.json (order)
+msgid "Reconciling."
+msgstr "Reconciling."
+
+#: content/canon.v1.json (order)
+msgid "Rerouting."
+msgstr "Rerouting."
+
+#: content/canon.v1.json (order)
 msgid "Ringing the bell first."
 msgstr "Ringing the bell first."
+
+#: content/canon.v1.json (order)
+msgid "Sending the listing."
+msgstr "Sending the listing."
+
+#: content/canon.v1.json (order)
+msgid "Signaling. Nobody looks."
+msgstr "Signaling. Nobody looks."
+
+#: content/canon.v1.json (order)
+msgid "The assembly agrees."
+msgstr "The assembly agrees."
 
 #: content/canon.v1.json (order)
 msgid "The contract says otherwise."
@@ -777,6 +1633,10 @@ msgid "The permits are in process."
 msgstr "The permits are in process."
 
 #: content/canon.v1.json (order)
+msgid "Through the market, faster."
+msgstr "Through the market, faster."
+
+#: content/canon.v1.json (order)
 msgid "Through the market, then."
 msgstr "Through the market, then."
 
@@ -785,8 +1645,20 @@ msgid "Two minutes, according to the app."
 msgstr "Two minutes, according to the app."
 
 #: content/canon.v1.json (order)
+msgid "Two more, coming up."
+msgstr "Two more, coming up."
+
+#: content/canon.v1.json (order)
+msgid "Whatever, let's go."
+msgstr "Whatever, let's go."
+
+#: content/canon.v1.json (order)
 msgid "With pineapple?"
 msgstr "With pineapple?"
+
+#: content/canon.v1.json (order)
+msgid "Wrong way? Not on a bike."
+msgstr "Wrong way? Not on a bike."
 
 #: content/canon.v1.json (plain)
 msgid "Activistas deal 50% more damage."
@@ -957,36 +1829,144 @@ msgid "Annual return is due."
 msgstr "Annual return is due."
 
 #: content/canon.v1.json (select)
+msgid "Bike lane? I am the bike lane."
+msgstr "Bike lane? I am the bike lane."
+
+#: content/canon.v1.json (select)
 msgid "Bike lane's that way."
 msgstr "Bike lane's that way."
+
+#: content/canon.v1.json (select)
+msgid "Bro, relax."
+msgstr "Bro, relax."
+
+#: content/canon.v1.json (select)
+msgid "Brunch first, then justice."
+msgstr "Brunch first, then justice."
+
+#: content/canon.v1.json (select)
+msgid "Can this be a meeting?"
+msgstr "Can this be a meeting?"
+
+#: content/canon.v1.json (select)
+msgid "Cash only."
+msgstr "Cash only."
 
 #: content/canon.v1.json (select)
 msgid "Cash or credit?"
 msgstr "Cash or credit?"
 
 #: content/canon.v1.json (select)
+msgid "Clipping in."
+msgstr "Clipping in."
+
+#: content/canon.v1.json (select)
+msgid "Collab?"
+msgstr "Collab?"
+
+#: content/canon.v1.json (select)
+msgid "Did you see the new contract?"
+msgstr "Did you see the new contract?"
+
+#: content/canon.v1.json (select)
 msgid "Do you have the invoice?"
 msgstr "Do you have the invoice?"
+
+#: content/canon.v1.json (select)
+msgid "Do you have your receipts?"
+msgstr "Do you have your receipts?"
 
 #: content/canon.v1.json (select)
 msgid "Do you know who my dad is?"
 msgstr "Do you know who my dad is?"
 
 #: content/canon.v1.json (select)
+msgid "Every peso counts."
+msgstr "Every peso counts."
+
+#: content/canon.v1.json (select)
+msgid "Five stars, please."
+msgstr "Five stars, please."
+
+#: content/canon.v1.json (select)
+msgid "GPS says I'm already here."
+msgstr "GPS says I'm already here."
+
+#: content/canon.v1.json (select)
+msgid "Grab a plate, it's hot."
+msgstr "Grab a plate, it's hot."
+
+#: content/canon.v1.json (select)
+msgid "Great location. For me."
+msgstr "Great location. For me."
+
+#: content/canon.v1.json (select)
 msgid "Helmet on."
 msgstr "Helmet on."
+
+#: content/canon.v1.json (select)
+msgid "Hold on to something."
+msgstr "Hold on to something."
 
 #: content/canon.v1.json (select)
 msgid "Hop on, it's all downhill."
 msgstr "Hop on, it's all downhill."
 
 #: content/canon.v1.json (select)
+msgid "Hop on, it's starting to rain."
+msgstr "Hop on, it's starting to rain."
+
+#: content/canon.v1.json (select)
 msgid "How many, young friend?"
 msgstr "How many, young friend?"
 
 #: content/canon.v1.json (select)
+msgid "I already have the permits. Don't ask how."
+msgstr "I already have the permits. Don't ask how."
+
+#: content/canon.v1.json (select)
+msgid "I also DJ."
+msgstr "I also DJ."
+
+#: content/canon.v1.json (select)
+msgid "I brought the megaphone."
+msgstr "I brought the megaphone."
+
+#: content/canon.v1.json (select)
+msgid "I came for a year. It's been nine."
+msgstr "I came for a year. It's been nine."
+
+#: content/canon.v1.json (select)
 msgid "I have a hard stop at six."
 msgstr "I have a hard stop at six."
+
+#: content/canon.v1.json (select)
+msgid "I have a render of your building."
+msgstr "I have a render of your building."
+
+#: content/canon.v1.json (select)
+msgid "I know every gate code."
+msgstr "I know every gate code."
+
+#: content/canon.v1.json (select)
+msgid "I only drink imported."
+msgstr "I only drink imported."
+
+#: content/canon.v1.json (select)
+msgid "I'll fix the leak next month."
+msgstr "I'll fix the leak next month."
+
+#: content/canon.v1.json (select)
+msgid "I'll learn the streets. Eventually."
+msgstr "I'll learn the streets. Eventually."
+
+#: content/canon.v1.json (select)
+msgid "I'll loop you in."
+msgstr "I'll loop you in."
+
+#: content/canon.v1.json (select)
+msgid "I'll need that in writing."
+msgstr "I'll need that in writing."
 
 #: content/canon.v1.json (select)
 msgid "I'm downstairs."
@@ -1001,6 +1981,10 @@ msgid "I'm just here to check the meter."
 msgstr "I'm just here to check the meter."
 
 #: content/canon.v1.json (select)
+msgid "Is it always this loud?"
+msgstr "Is it always this loud?"
+
+#: content/canon.v1.json (select)
 msgid "Is there good light here?"
 msgstr "Is there good light here?"
 
@@ -1013,48 +1997,236 @@ msgid "Is this still Roma?"
 msgstr "Is this still Roma?"
 
 #: content/canon.v1.json (select)
+msgid "It's not small, it's cozy."
+msgstr "It's not small, it's cozy."
+
+#: content/canon.v1.json (select)
+msgid "It's tax season. Always."
+msgstr "It's tax season. Always."
+
+#: content/canon.v1.json (select)
+msgid "Leave it at the door?"
+msgstr "Leave it at the door?"
+
+#: content/canon.v1.json (select)
+msgid "Let me check the books."
+msgstr "Let me check the books."
+
+#: content/canon.v1.json (select) content/canon.v1.json (ability)
+msgid "Let me share my screen."
+msgstr "Let me share my screen."
+
+#: content/canon.v1.json (select) content/canon.v1.json (order)
+msgid "Link in bio."
+msgstr "Link in bio."
+
+#: content/canon.v1.json (select)
+msgid "Luxury lofts, coming soon."
+msgstr "Luxury lofts, coming soon."
+
+#: content/canon.v1.json (select)
+msgid "My driver's outside."
+msgstr "My driver's outside."
+
+#: content/canon.v1.json (select)
+msgid "My helmet matches my values."
+msgstr "My helmet matches my values."
+
+#: content/canon.v1.json (select)
+msgid "My lunch break starts at 3."
+msgstr "My lunch break starts at 3."
+
+#: content/canon.v1.json (select)
+msgid "My roommate says hi. Maybe."
+msgstr "My roommate says hi. Maybe."
+
+#: content/canon.v1.json (select)
 msgid "Name for the cup?"
 msgstr "Name for the cup?"
+
+#: content/canon.v1.json (select)
+msgid "Oat milk is 20 more."
+msgstr "Oat milk is 20 more."
 
 #: content/canon.v1.json (select)
 msgid "Order for Roma?"
 msgstr "Order for Roma?"
 
 #: content/canon.v1.json (select)
+msgid "Order's on its way. Probably."
+msgstr "Order's on its way. Probably."
+
+#: content/canon.v1.json (select)
+msgid "Pastor or suadero?"
+msgstr "Pastor or suadero?"
+
+#: content/canon.v1.json (select)
+msgid "Pedals don't stop for traffic."
+msgstr "Pedals don't stop for traffic."
+
+#: content/canon.v1.json (select)
 msgid "Per my last email…"
 msgstr "Per my last email…"
+
+#: content/canon.v1.json (select)
+msgid "Pet friendly. Owner isn't."
+msgstr "Pet friendly. Owner isn't."
 
 #: content/canon.v1.json (select)
 msgid "Picture forty floors."
 msgstr "Picture forty floors."
 
 #: content/canon.v1.json (select)
+msgid "Point me at the problem."
+msgstr "Point me at the problem."
+
+#: content/canon.v1.json (select)
 msgid "Point of order, comrade."
 msgstr "Point of order, comrade."
+
+#: content/canon.v1.json (select)
+msgid "Point of order!"
+msgstr "Point of order!"
+
+#: content/canon.v1.json (select)
+msgid "Pour-over takes a while."
+msgstr "Pour-over takes a while."
+
+#: content/canon.v1.json (select)
+msgid "Price depends on the hill."
+msgstr "Price depends on the hill."
+
+#: content/canon.v1.json (select)
+msgid "Put it on my tab."
+msgstr "Put it on my tab."
 
 #: content/canon.v1.json (select)
 msgid "Put it on the card."
 msgstr "Put it on the card."
 
 #: content/canon.v1.json (select)
+msgid "Quick sync?"
+msgstr "Quick sync?"
+
+#: content/canon.v1.json (select)
+msgid "Ready when the light isn't."
+msgstr "Ready when the light isn't."
+
+#: content/canon.v1.json (select)
+msgid "Reforma is mine on Sundays."
+msgstr "Reforma is mine on Sundays."
+
+#: content/canon.v1.json (select)
+msgid "Say hi to my followers."
+msgstr "Say hi to my followers."
+
+#: content/canon.v1.json (select)
+msgid "Shortcut? I know nine."
+msgstr "Shortcut? I know nine."
+
+#: content/canon.v1.json (select)
+msgid "Single origin. Like your rent: high."
+msgstr "Single origin. Like your rent: high."
+
+#: content/canon.v1.json (select)
+msgid "Sunday ride, every day."
+msgstr "Sunday ride, every day."
+
+#: content/canon.v1.json (select)
 msgid "The area is about to explode. In value."
 msgstr "The area is about to explode. In value."
+
+#: content/canon.v1.json (select)
+msgid "The salsa's actually spicy."
+msgstr "The salsa's actually spicy."
+
+#: content/canon.v1.json (select)
+msgid "The struggle continues. After class."
+msgstr "The struggle continues. After class."
+
+#: content/canon.v1.json (select)
+msgid "The trompo never sleeps."
+msgstr "The trompo never sleeps."
+
+#: content/canon.v1.json (select)
+msgid "This assembly is now permanent."
+msgstr "This assembly is now permanent."
+
+#: content/canon.v1.json (select)
+msgid "This bean has notes of hope."
+msgstr "This bean has notes of hope."
+
+#: content/canon.v1.json (select)
+msgid "This flat has so much potential… to triple."
+msgstr "This flat has so much potential… to triple."
+
+#: content/canon.v1.json (select)
+msgid "This street is so aesthetic."
+msgstr "This street is so aesthetic."
+
+#: content/canon.v1.json (select)
+msgid "Twelve months up front."
+msgstr "Twelve months up front."
+
+#: content/canon.v1.json (select)
+msgid "Two blocks, ten minutes, maybe."
+msgstr "Two blocks, ten minutes, maybe."
+
+#: content/canon.v1.json (select)
+msgid "Two minutes. Promise."
+msgstr "Two minutes. Promise."
+
+#: content/canon.v1.json (select)
+msgid "Valet's got my car."
+msgstr "Valet's got my car."
 
 #: content/canon.v1.json (select)
 msgid "Wait, I'm live."
 msgstr "Wait, I'm live."
 
 #: content/canon.v1.json (select)
+msgid "Wait, let me get the light."
+msgstr "Wait, let me get the light."
+
+#: content/canon.v1.json (select)
+msgid "Want a little pineapple?"
+msgstr "Want a little pineapple?"
+
+#: content/canon.v1.json (select)
 msgid "We only do oat milk."
 msgstr "We only do oat milk."
+
+#: content/canon.v1.json (select)
+msgid "We vote on it first."
+msgstr "We vote on it first."
 
 #: content/canon.v1.json (select)
 msgid "Where to, boss?"
 msgstr "Where to, boss?"
 
 #: content/canon.v1.json (select)
+msgid "Which Metro line is the pink one?"
+msgstr "Which Metro line is the pink one?"
+
+#: content/canon.v1.json (select)
+msgid "Who's taking minutes?"
+msgstr "Who's taking minutes?"
+
+#: content/canon.v1.json (select)
+msgid "With everything, boss?"
+msgstr "With everything, boss?"
+
+#: content/canon.v1.json (select)
 msgid "With everything?"
 msgstr "With everything?"
+
+#: content/canon.v1.json (select)
+msgid "Your building is my parking lot."
+msgstr "Your building is my parking lot."
+
+#: content/canon.v1.json (select)
+msgid "Your deductibles look sad."
+msgstr "Your deductibles look sad."
 
 #: content/colonias.v1.json (name)
 msgid "Another city"
@@ -1103,6 +2275,54 @@ msgstr "He parked your car somewhere in Tlalpan."
 #: content/hora_pico.v1.json (joke)
 msgid "Self check-in, self check-out, self everything."
 msgstr "Self check-in, self check-out, self everything."
+
+#: content/hora_pico.v1.json (leak)
+msgid "Bought the building, bro."
+msgstr "Bought the building, bro."
+
+#: content/hora_pico.v1.json (leak)
+msgid "Checked in!"
+msgstr "Checked in!"
+
+#: content/hora_pico.v1.json (leak)
+msgid "Daddy's card worked."
+msgstr "Daddy's card worked."
+
+#: content/hora_pico.v1.json (leak)
+msgid "Five stars for me!"
+msgstr "Five stars for me!"
+
+#: content/hora_pico.v1.json (leak)
+msgid "Listing posted!"
+msgstr "Listing posted!"
+
+#: content/hora_pico.v1.json (leak)
+msgid "Parked in your entrance!"
+msgstr "Parked in your entrance!"
+
+#: content/hora_pico.v1.json (leak)
+msgid "Rent's doubled!"
+msgstr "Rent's doubled!"
+
+#: content/hora_pico.v1.json (leak)
+msgid "Rooftop party at your place!"
+msgstr "Rooftop party at your place!"
+
+#: content/hora_pico.v1.json (leak)
+msgid "Sold above asking!"
+msgstr "Sold above asking!"
+
+#: content/hora_pico.v1.json (leak)
+msgid "Superhost status!"
+msgstr "Superhost status!"
+
+#: content/hora_pico.v1.json (leak)
+msgid "Ticket's on the windshield."
+msgstr "Ticket's on the windshield."
+
+#: content/hora_pico.v1.json (leak)
+msgid "Your cochera is mine."
+msgstr "Your cochera is mine."
 
 #: content/hora_pico.v1.json (name)
 msgid "A hand truck"
@@ -1295,6 +2515,86 @@ msgstr "Taqueros hit 30% harder."
 #: content/hora_pico.v1.json (plain)
 msgid "The Barista's boost grows by 20 points."
 msgstr "The Barista's boost grows by 20 points."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Bro, this street has no valet."
+msgstr "Bro, this street has no valet."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Cones are my business."
+msgstr "Cones are my business."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Does anyone know the wifi?"
+msgstr "Does anyone know the wifi?"
+
+#: content/hora_pico.v1.json (walk)
+msgid "Five-star street."
+msgstr "Five-star street."
+
+#: content/hora_pico.v1.json (walk)
+msgid "I see a co-working."
+msgstr "I see a co-working."
+
+#: content/hora_pico.v1.json (walk)
+msgid "I'll park it two blocks away. Or two colonias."
+msgstr "I'll park it two blocks away. Or two colonias."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Imagine a gym on that roof."
+msgstr "Imagine a gym on that roof."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Is there a VIP line?"
+msgstr "Is there a VIP line?"
+
+#: content/hora_pico.v1.json (walk)
+msgid "Is this the cute part?"
+msgstr "Is this the cute part?"
+
+#: content/hora_pico.v1.json (walk)
+msgid "Keys, please."
+msgstr "Keys, please."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Move, I'm late for brunch."
+msgstr "Move, I'm late for brunch."
+
+#: content/hora_pico.v1.json (walk)
+msgid "My dad owns half of this."
+msgstr "My dad owns half of this."
+
+#: content/hora_pico.v1.json (walk)
+msgid "No parking? No problem."
+msgstr "No parking? No problem."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Rents are only going up."
+msgstr "Rents are only going up."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Self check-in, self everything."
+msgstr "Self check-in, self everything."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Sign here, here and here."
+msgstr "Sign here, here and here."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Smells like tacos. Gross. I'm hungry."
+msgstr "Smells like tacos. Gross. I'm hungry."
+
+#: content/hora_pico.v1.json (walk)
+msgid "This block has potential."
+msgstr "This block has potential."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Tip goes in the hand."
+msgstr "Tip goes in the hand."
+
+#: content/hora_pico.v1.json (walk)
+msgid "Where's the lockbox?"
+msgstr "Where's the lockbox?"
 
 #: content/turnos.v1.json (name)
 msgid "Building site"

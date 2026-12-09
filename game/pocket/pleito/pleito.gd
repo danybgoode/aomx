@@ -420,15 +420,21 @@ func _celebrate(id: String, star: int) -> void:
 	stars.add_theme_constant_override("outline_size", 10)
 	stars.add_theme_color_override("font_outline_color", Kit.NIGHT)
 	pop.add_child(stars)
+	var quote := Kit.paragraph("«%s»" % Canon.fresh(Canon.archetype(id), "merge"), 15, Kit.CREAM)
+	quote.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	quote.add_theme_constant_override("outline_size", 8)
+	quote.add_theme_color_override("font_outline_color", Kit.NIGHT)
+	quote.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	pop.add_child(quote)
 	add_child(pop)
-	pop.size = Vector2(120, 170)
+	pop.size = Vector2(220, 230)
 	pop.position = arena.global_position - global_position + arena.size * 0.5 - pop.size * 0.5
 	pop.pivot_offset = pop.size * 0.5
 	pop.scale = Vector2(0.3, 0.3)
 	var calm := bool(hub.profile.data.settings.get("reduced_motion", false))
 	var tween := pop.create_tween()
 	tween.tween_property(pop, "scale", Vector2.ONE, 0.01 if calm else 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(0.7)
+	tween.tween_interval(1.4)
 	tween.tween_property(pop, "modulate:a", 0.0, 0.3)
 	tween.tween_callback(pop.queue_free)
 
@@ -460,7 +466,7 @@ func _do(action: Dictionary, cue: String) -> void:
 		var bought: Array = run.bench.filter(func(unit: Variant) -> bool: return unit != null)
 		if not bought.is_empty():
 			turn += 1
-			say("«%s»" % Canon.bark(Canon.archetype(bought[-1].id), "select", turn))
+			say("«%s»" % Canon.fresh(Canon.archetype(bought[-1].id), "select"))
 	if action.a != "buy" or not selected.is_empty() and run.at(selected).is_empty():
 		selected = ""
 	refresh()

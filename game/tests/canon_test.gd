@@ -23,6 +23,12 @@ func _initialize() -> void:
 	broken("a silent archetype", func(c: Dictionary) -> void: c.archetypes[3].barks.ability = ["one line"])
 	var foraneo := Canon.archetype("foraneo")
 	check(Canon.bark(foraneo, "select", 0) != Canon.bark(foraneo, "select", 1), "barks rotate")
+	var heard := {}
+	for i in foraneo.barks.select.size():
+		heard[Canon.fresh(foraneo, "select")] = true
+	check(heard.size() == foraneo.barks.select.size(), "every line plays once before any repeats")
+	for entry in d.archetypes:
+		check(entry.barks.has("merge") and entry.barks.select.size() >= 8, "%s has a fresh pile of lines" % entry.id)
 	TranslationServer.set_locale("es")
 	check(Canon.bark(foraneo, "select", 0) == "¿Aquí sigue siendo la Roma?", "barks speak Spanish")
 	# Both languages carry both lines of everything a player can read.

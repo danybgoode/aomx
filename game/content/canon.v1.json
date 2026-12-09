@@ -19,10 +19,11 @@
       "joke": "Moved here with one suitcase and a phone full of listings that were already taken.",
       "plain": "Sturdy front-line fighter. Takes less damage from every hit.",
       "barks": {
-        "select": ["Is this still Roma?", "I'm five minutes away."],
-        "order": ["On it. Which way is north?", "I can walk it. I think."],
-        "ability": ["I've carried a water jug up six floors.", "This is nothing. I've seen deposits."],
-        "defeat": ["Tell my mom I'm eating well.", "At least I have a roommate."]
+        "select": ["Is this still Roma?", "I'm five minutes away.", "Which Metro line is the pink one?", "I came for a year. It's been nine.", "Is it always this loud?", "My roommate says hi. Maybe.", "I'll learn the streets. Eventually.", "Point me at the problem."],
+        "order": ["On it. Which way is north?", "I can walk it. I think.", "Following the blue dot.", "Left at the tamal guy."],
+        "ability": ["I've carried a water jug up six floors.", "This is nothing. I've seen deposits.", "Six roommates trained me for this.", "I've survived the 8 a.m. Metro.", "That's it? I've moved twice this year.", "Hit me again. I'm not going back.", "I carried a sofa up five floors.", "My landlord hits harder."],
+        "defeat": ["Tell my mom I'm eating well.", "At least I have a roommate.", "Tell the group chat I tried.", "I'll be back. After rent.", "At least the tacos were good.", "I miss my mom's cooking.", "Is there a bus home from here?", "Fine. I'll sublet."],
+        "merge": ["Three of us now. Like a real flatshare.", "We pooled the deposit.", "Strength in roommates.", "Now we can afford the big room."]
       },
       "art": {"portrait": "card_foraneo", "sprite": "unit_canon_foraneo"}
     },
@@ -41,10 +42,11 @@
       "joke": "Knows a street that doesn't exist on any app.",
       "plain": "Fast raider. Starts the fight behind the enemy's back line.",
       "barks": {
-        "select": ["Where to, boss?", "Hop on, it's all downhill."],
-        "order": ["I know a shortcut.", "Through the market, then."],
-        "ability": ["Coming through the back!", "Traffic is for cars."],
-        "defeat": ["Flat tire. Every time.", "I'll still charge you the ride."]
+        "select": ["Where to, boss?", "Hop on, it's all downhill.", "Hop on, it's starting to rain.", "Shortcut? I know nine.", "Hold on to something.", "Price depends on the hill.", "Two blocks, ten minutes, maybe.", "Pedals don't stop for traffic."],
+        "order": ["I know a shortcut.", "Through the market, then.", "Through the market, faster.", "Wrong way? Not on a bike."],
+        "ability": ["Coming through the back!", "Traffic is for cars.", "Behind you!", "Surge pricing: my mood.", "Coming through the alley!", "You didn't see me coming.", "Bell! Bell! Bell!", "Express delivery of trouble."],
+        "defeat": ["Flat tire. Every time.", "I'll still charge you the ride.", "Flat tire. Again.", "Somebody watch my bike.", "I'll walk it home.", "That pothole was new.", "No tip? Fine.", "The chain came off."],
+        "merge": ["Three bikes, one convoy.", "Now with a sound system.", "Upgraded to a cargo bike.", "We're a cooperative now."]
       },
       "art": {"portrait": "card_bicitaxista", "sprite": "unit_canon_bicitaxista"}
     },
@@ -63,10 +65,11 @@
       "joke": "Will tell you about the bike lane. You didn't ask.",
       "plain": "Quick and cheap melee fighter.",
       "barks": {
-        "select": ["Bike lane's that way.", "Helmet on."],
-        "order": ["Ringing the bell first.", "Faster than your car."],
-        "ability": ["That's a bike lane, not a parking spot!", "On your left!"],
-        "defeat": ["A double-parked van. Of course.", "Save the bike."]
+        "select": ["Bike lane's that way.", "Helmet on.", "Sunday ride, every day.", "My helmet matches my values.", "Bike lane? I am the bike lane.", "Ready when the light isn't.", "Clipping in.", "Reforma is mine on Sundays."],
+        "order": ["Ringing the bell first.", "Faster than your car.", "On your left.", "Signaling. Nobody looks."],
+        "ability": ["That's a bike lane, not a parking spot!", "On your left!", "Car-free street, now!", "Faster than a microbús.", "Ring ring, coming through!", "Pedal power!", "This is a bike lane, buddy.", "Out of my lane!"],
+        "defeat": ["A double-parked van. Of course.", "Save the bike.", "Someone parked in the bike lane.", "I'll post about this.", "Ecobici, take me home.", "My spokes!", "Lost a shoe clip.", "See you next Sunday."],
+        "merge": ["Critical mass!", "Group ride formed.", "Peloton mode.", "We take the whole lane now."]
       },
       "art": {"portrait": "card_ciclista", "sprite": "unit_canon_ciclista"}
     },
@@ -85,10 +88,11 @@
       "joke": "Four apps, one motorcycle, zero benefits.",
       "plain": "Always goes for the enemy with the least health.",
       "barks": {
-        "select": ["Order for Roma?", "I'm downstairs."],
-        "order": ["Two minutes, according to the app.", "Please rate the service."],
-        "ability": ["Delivery for whoever's limping!", "Sign here."],
-        "defeat": ["They canceled the order.", "No tip, either."]
+        "select": ["Order for Roma?", "I'm downstairs.", "Order's on its way. Probably.", "I know every gate code.", "Five stars, please.", "Leave it at the door?", "GPS says I'm already here.", "Two minutes. Promise."],
+        "order": ["Two minutes, according to the app.", "Please rate the service.", "Rerouting.", "Going the wrong way, legally."],
+        "ability": ["Delivery for whoever's limping!", "Sign here.", "Delivered!", "You look like the weakest link.", "Special delivery!", "Contactless!", "Tip included.", "Picked you first."],
+        "defeat": ["They canceled the order.", "No tip, either.", "The app logged me out.", "Order cancelled.", "One star? Really?", "Battery at 1%.", "I'll take the next order.", "Somebody ate the fries."],
+        "merge": ["Bulk order!", "Three bags, one rider.", "Upgraded to the big backpack.", "Priority shipping now."]
       },
       "art": {"portrait": "card_repartidor", "sprite": "unit_canon_repartidor"}
     },
@@ -107,10 +111,11 @@
       "joke": "final_v7_FINAL_ok.pptx is a weapon. Ask anyone.",
       "plain": "Attacks from a distance. Keep someone sturdy in front.",
       "barks": {
-        "select": ["I have a hard stop at six.", "Per my last email…"],
-        "order": ["Adding it to the backlog.", "Can we align first?"],
-        "ability": ["See attached.", "Let me share my screen."],
-        "defeat": ["Home office request denied.", "I had vacation days left."]
+        "select": ["I have a hard stop at six.", "Per my last email…", "Per my last email…", "Can this be a meeting?", "I'll loop you in.", "Let me share my screen.", "Quick sync?", "My lunch break starts at 3."],
+        "order": ["Adding it to the backlog.", "Can we align first?", "Adding it to the spreadsheet.", "Circling back."],
+        "ability": ["See attached.", "Let me share my screen.", "Reply all!", "Mandatory meeting!", "Here's the quarterly report.", "You're on mute.", "Let's take this offline.", "Action items for you!"],
+        "defeat": ["Home office request denied.", "I had vacation days left.", "Calling in sick… on Teams.", "My Excel crashed.", "I need a vacation day.", "Out of office.", "Was that a layoff?", "Saving… not responding."],
+        "merge": ["Promoted. Same desk.", "Now I have an assistant.", "Middle management unlocked.", "Three spreadsheets became one."]
       },
       "art": {"portrait": "card_godin", "sprite": "unit_canon_godin"}
     },
@@ -129,10 +134,11 @@
       "joke": "The assembly began in March. There is still no quorum.",
       "plain": "Melee fighter. Their first hit stuns the target for 1.5 seconds.",
       "barks": {
-        "select": ["Point of order, comrade.", "Is this being minuted?"],
-        "order": ["Put it to a vote.", "The march leaves now."],
-        "ability": ["Nobody moves until we vote!", "Street's closed!"],
-        "defeat": ["The assembly continues without me.", "Note my dissent."]
+        "select": ["Point of order, comrade.", "Is this being minuted?", "This assembly is now permanent.", "Point of order!", "We vote on it first.", "I brought the megaphone.", "Who's taking minutes?", "The struggle continues. After class."],
+        "order": ["Put it to a vote.", "The march leaves now.", "By consensus.", "The assembly agrees."],
+        "ability": ["Nobody moves until we vote!", "Street's closed!", "Everyone sit down!", "Human chain!", "Nobody moves until we vote.", "This street is occupied.", "Hear us!", "Strike!"],
+        "defeat": ["The assembly continues without me.", "Note my dissent.", "The assembly is adjourned.", "We'll regroup at the esplanade.", "Quorum lost.", "This isn't over.", "I have an exam tomorrow.", "Someone grab the banner!"],
+        "merge": ["Now it's a march.", "The whole faculty showed up.", "Three votes in favor.", "Bigger banner."]
       },
       "art": {"portrait": "card_asambleista", "sprite": "unit_canon_asambleista"}
     },
@@ -151,10 +157,11 @@
       "joke": "The beans have a biography. The barista has three jobs.",
       "plain": "Attacks from a distance. Every attack heals the most hurt ally.",
       "barks": {
-        "select": ["We only do oat milk.", "Name for the cup?"],
-        "order": ["Dialing it in.", "Four minutes. It's a pour-over."],
-        "ability": ["Notes of cacao and recovery.", "This one's on the house."],
-        "defeat": ["Close the grinder for me.", "It was single origin…"]
+        "select": ["We only do oat milk.", "Name for the cup?", "Oat milk is 20 more.", "Single origin. Like your rent: high.", "Name for the cup?", "This bean has notes of hope.", "I also DJ.", "Pour-over takes a while."],
+        "order": ["Dialing it in.", "Four minutes. It's a pour-over.", "One flat white, coming.", "Let it bloom."],
+        "ability": ["Notes of cacao and recovery.", "This one's on the house.", "Free refill!", "Drink this, you'll feel better.", "Extra shot for you.", "Café de olla, on the house.", "Hydrate. With espresso.", "Latte art incoming."],
+        "defeat": ["Close the grinder for me.", "It was single origin…", "The grinder broke.", "We're out of oat milk.", "Closing early today.", "My shift's over.", "Spilled the cold brew.", "Tips jar's empty."],
+        "merge": ["Now we roast our own.", "Three baristas, one bar.", "Specialty coffee unlocked.", "We opened a second branch."]
       },
       "art": {"portrait": "card_barista", "sprite": "unit_canon_barista"}
     },
@@ -173,10 +180,11 @@
       "joke": "Open when you leave the party. That's a public service.",
       "plain": "Each hit also damages enemies next to the target.",
       "barks": {
-        "select": ["With everything?", "How many, young friend?"],
-        "order": ["Coming right up.", "With pineapple?"],
-        "ability": ["Al pastor, all around!", "Careful, that salsa bites."],
-        "defeat": ["Turn off the spit.", "You still owe me two."]
+        "select": ["With everything?", "How many, young friend?", "With everything, boss?", "The salsa's actually spicy.", "Pastor or suadero?", "Grab a plate, it's hot.", "The trompo never sleeps.", "Want a little pineapple?"],
+        "order": ["Coming right up.", "With pineapple?", "Two more, coming up.", "Hot tortillas, coming."],
+        "ability": ["Al pastor, all around!", "Careful, that salsa bites.", "Salsa for everyone!", "Taste the green one!", "Here comes the knife!", "Extra onion!", "Sizzle!", "Order up for the whole table!"],
+        "defeat": ["Turn off the spit.", "You still owe me two.", "The gas ran out.", "Who's paying for this?", "The trompo fell.", "No more tortillas.", "Closing the stand.", "Come back tomorrow."],
+        "merge": ["Promoted to master taquero. Same pay.", "Bigger trompo.", "Now with a second comal.", "Three stands became a taquería."]
       },
       "art": {"portrait": "card_taquero", "sprite": "unit_canon_taquero"}
     },
@@ -195,10 +203,11 @@
       "joke": "Knows what you spent on brunch. Has a folder.",
       "plain": "Attacks from a distance. Earns 1 extra Varo after every round.",
       "barks": {
-        "select": ["Do you have the invoice?", "Annual return is due."],
-        "order": ["I'll need a receipt.", "Filed."],
-        "ability": ["This is deductible.", "Payday, everyone."],
-        "defeat": ["Keep the receipts five years.", "The numbers didn't add up."]
+        "select": ["Do you have the invoice?", "Annual return is due.", "Do you have your receipts?", "It's tax season. Always.", "Every peso counts.", "I'll need that in writing.", "Your deductibles look sad.", "Let me check the books."],
+        "order": ["I'll need a receipt.", "Filed.", "Filed.", "Reconciling."],
+        "ability": ["This is deductible.", "Payday, everyone.", "Audit!", "That expense isn't deductible.", "Interest compounds!", "Late fee!", "Balance sheet attack!", "Invoice, please."],
+        "defeat": ["Keep the receipts five years.", "The numbers didn't add up.", "The numbers don't add up.", "My calculator died.", "I'll file an extension.", "Red ink everywhere.", "Lost the receipt.", "Close the fiscal year."],
+        "merge": ["Now it's a firm.", "Three ledgers, balanced.", "Senior accountant.", "We incorporated."]
       },
       "art": {"portrait": "card_contadora", "sprite": "unit_canon_contadora"}
     },
@@ -217,10 +226,11 @@
       "joke": "Asked for valet parking. For his tank.",
       "plain": "Very tough front-line fighter.",
       "barks": {
-        "select": ["Do you know who my dad is?", "Put it on the card."],
-        "order": ["My driver's on it.", "Bro. Sure."],
-        "ability": ["Double-parked? It's fine.", "Bottle service!"],
-        "defeat": ["I'm calling my lawyer.", "The card was declined."]
+        "select": ["Do you know who my dad is?", "Put it on the card.", "Do you know who my dad is?", "Valet's got my car.", "Bro, relax.", "Put it on my tab.", "I only drink imported.", "My driver's outside."],
+        "order": ["My driver's on it.", "Bro. Sure.", "Whatever, let's go.", "Is there a VIP way?"],
+        "ability": ["Double-parked? It's fine.", "Bottle service!", "Can't touch this jacket.", "My lawyer will call you.", "Bro, that didn't hurt.", "I've got bodyguards. Somewhere.", "Bottle service!", "Daddy's card, activate!"],
+        "defeat": ["I'm calling my lawyer.", "The card was declined.", "My dad will hear about this.", "Get my driver.", "This isn't the VIP area.", "My sneakers!", "I'm moving to Miami.", "Bro… not cool."],
+        "merge": ["Now with three cars.", "The whole table is VIP.", "Dad bought me an upgrade.", "Entourage assembled."]
       },
       "art": {"portrait": "card_mirrey", "sprite": "unit_canon_mirrey"}
     },
@@ -239,10 +249,11 @@
       "joke": "The ring light has its own room. The room is yours.",
       "plain": "Attacks from a distance. Allies deal 20% more damage while they stand.",
       "barks": {
-        "select": ["Wait, I'm live.", "Is there good light here?"],
-        "order": ["One more take.", "Link in bio."],
-        "ability": ["Say hi to the stream!", "This block is so authentic."],
-        "defeat": ["I'll make an apology video.", "I lost signal."]
+        "select": ["Wait, I'm live.", "Is there good light here?", "Link in bio.", "Wait, let me get the light.", "This street is so aesthetic.", "Collab?", "Say hi to my followers.", "Brunch first, then justice."],
+        "order": ["One more take.", "Link in bio.", "Going live.", "One more take."],
+        "ability": ["Say hi to the stream!", "This block is so authentic.", "Like and share!", "Everyone, smile!", "You're trending now!", "Filter on!", "Swipe up for courage!", "Engagement boost!"],
+        "defeat": ["I'll make an apology video.", "I lost signal.", "My phone died mid-live.", "Unfollowed.", "That angle was terrible.", "Delete that video.", "I'm taking a social media break.", "Shadowbanned."],
+        "merge": ["Verified!", "Brand deal signed.", "Now with a ring light.", "Collab house formed."]
       },
       "art": {"portrait": "card_influencer", "sprite": "unit_canon_influencer"}
     },
@@ -261,10 +272,11 @@
       "joke": "Already has a mixed-use render of your kitchen.",
       "plain": "Long range. Hits a wide area around the target.",
       "barks": {
-        "select": ["The area is about to explode. In value.", "Cash or credit?"],
-        "order": ["I'll schedule a viewing.", "It's basically Condesa."],
-        "ability": ["Picture a rooftop here.", "Pre-sale starts now!"],
-        "defeat": ["The market is correcting.", "You'll regret not buying."]
+        "select": ["The area is about to explode. In value.", "Cash or credit?", "This flat has so much potential… to triple.", "It's not small, it's cozy.", "Great location. For me.", "I have a render of your building.", "Twelve months up front.", "Pet friendly. Owner isn't."],
+        "order": ["I'll schedule a viewing.", "It's basically Condesa.", "Sending the listing.", "Let's schedule a viewing."],
+        "ability": ["Picture a rooftop here.", "Pre-sale starts now!", "Rent went up!", "Renovation in progress!", "Multiple offers!", "Below asking? Never.", "Rezoning the whole block!", "Bidding war!"],
+        "defeat": ["The market is correcting.", "You'll regret not buying.", "The deal fell through.", "Market correction.", "I'll relist it.", "My commission!", "The neighbors said no.", "Fine. Long-term lease."],
+        "merge": ["Now I'm an agency.", "Three listings, one tower.", "Premium portfolio.", "I bought the competition."]
       },
       "art": {"portrait": "card_broker", "sprite": "unit_canon_broker"}
     }
@@ -654,9 +666,9 @@
       "joke": "\"The leak is part of the charm.\"",
       "plain": "Boss. Every 5 seconds he damages your whole crew.",
       "barks": {
-        "select": ["I'm just here to check the meter."],
+        "select": ["I'm just here to check the meter.", "I'll fix the leak next month.", "Did you see the new contract?", "Cash only."],
         "order": ["The contract says otherwise."],
-        "ability": ["Rent's due!", "And the deposit stays."],
+        "ability": ["Rent's due!", "And the deposit stays.", "Late fee!", "Inspection time!", "The water's off on Thursdays.", "That nail in the wall? Deposit."],
         "defeat": ["I'll sell the building."]
       },
       "art": {"portrait": "card_casero", "sprite": "unit_canon_mirrey"}
@@ -671,9 +683,9 @@
       "joke": "\"We're going to honor the neighborhood's essence.\" The essence is now a lobby.",
       "plain": "Final boss. Every 6 seconds he hits the biggest group of your crew.",
       "barks": {
-        "select": ["Picture forty floors."],
+        "select": ["Picture forty floors.", "I already have the permits. Don't ask how.", "Luxury lofts, coming soon.", "Your building is my parking lot."],
         "order": ["The permits are in process."],
-        "ability": ["Make way for progress!", "This wall was not load-bearing."],
+        "ability": ["Make way for progress!", "This wall was not load-bearing.", "Another floor!", "Demolition approved!", "Amenities for everyone. Who can pay.", "Rooftop pool incoming!"],
         "defeat": ["I'll be back with investors."]
       },
       "art": {"portrait": "card_desarrollador", "sprite": "unit_canon_broker"}
