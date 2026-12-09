@@ -162,8 +162,41 @@ for (const direction of ["ne", "nw", "se", "sw"]) {
   }
 }
 
+// Maqueta: the procedural pack rendered from art/maqueta (scripts/render-maqueta-art.mjs), at 2x.
+const maqueta = JSON.parse(fs.readFileSync(path.join(root, "game/assets/maqueta-pack.json"), "utf8"));
+const maquetaSources = crypto.createHash("sha256").update(Buffer.concat((maqueta.sources ?? []).map(f => fs.readFileSync(path.join(root, f))))).digest("hex");
+if (maqueta.schema_version !== 1 || maqueta.scale !== 2 || maqueta.tile_ground_size?.join("x") !== "48x24") errors.push("Maqueta pack geometry mismatch");
+if (maquetaSources !== maqueta.source_sha256) errors.push("Maqueta sources changed: run node scripts/render-maqueta-art.mjs");
+let maquetaBytes = 0;
+for (const asset of maqueta.assets ?? []) {
+  if (ids.has(asset.id)) errors.push("duplicate ID " + asset.id);
+  ids.add(asset.id);
+  if (!asset.id.startsWith("mq_" + asset.category + "_")) errors.push(asset.id + ": ID/category mismatch");
+  if (asset.rights !== "project-original-procedural" || asset.runtime_use !== "match" || asset.scale !== 2) errors.push(asset.id + ": contract mismatch");
+  if (asset.export_recipe !== `scripts/render-maqueta-art.mjs:${asset.id}`) errors.push(asset.id + ": export recipe missing");
+  const file = path.join(root, "game", String(asset.path).slice("res://".length));
+  if (!fs.existsSync(file)) { errors.push(asset.id + ": missing path"); continue; }
+  const png = fs.readFileSync(file);
+  maquetaBytes += png.length;
+  if (crypto.createHash("sha256").update(png).digest("hex") !== asset.export_sha256) errors.push(asset.id + ": export_sha256 mismatch");
+  const frames = asset.frames?.length ?? 1;
+  if (png.readUInt32BE(16) !== asset.canvas[0] * frames || png.readUInt32BE(20) !== asset.canvas[1] || png[25] !== 6) errors.push(asset.id + ": canvas/RGBA mismatch");
+  if (asset.canvas.some(v => v % 2) || !Array.isArray(asset.pivot) || asset.pivot.some((v, i) => !Number.isInteger(v) || v < 0 || v >= asset.canvas[i] / 2)) errors.push(asset.id + ": invalid pivot or odd canvas");
+  if (asset.category === "unit" && (asset.frames?.join() !== "idle,walk_a,walk_b,attack" || asset.faces !== "right")) errors.push(asset.id + ": frames missing");
+}
+if (maquetaBytes > 4 * 1024 * 1024) errors.push("Maqueta pack exceeds its 4 MB budget");
+for (const kind of ["worker", "melee", "ranged", "armored", "siege", "bicitaxi"]) for (const color of ["blue", "red"]) for (let tier = 1; tier <= 3; tier++)
+  if (!ids.has(`mq_unit_${kind}_${color}_t${tier}`)) errors.push(`Maqueta unit ${kind}/${color}/t${tier} missing`);
+for (const kind of ["roma_command_post", "barracks", "depot", "housing", "registry"]) for (const state of ["", "_d1", "_d2"])
+  if (!ids.has(`mq_building_${kind}${state}`)) errors.push(`Maqueta building ${kind}${state} missing`);
+for (const kind of ["grass", "sidewalk", "asphalt", "plaza"]) for (let variant = 0; variant < 4; variant++)
+  if (!ids.has(`mq_terrain_${kind}_${variant}`)) errors.push(`Maqueta terrain ${kind}/${variant} missing`);
+for (const id of ["mq_critter_firulais", "mq_critter_tlacuache", "mq_critter_palomas", "mq_prop_cibeles", "mq_prop_plaza_medallion", "mq_prop_rubble", "mq_prop_jacaranda", "mq_prop_food_field", "mq_prop_barricade", "mq_prop_owned_flowers",
+  ...["comida", "materiales", "varos", "terrenos"].map(r => "mq_prop_site_" + r)])
+  if (!ids.has(id)) errors.push("Maqueta prop missing: " + id);
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
-console.log("Art manifest OK: " + ids.size + " RGBA textures, " + ownedTexturePixels * 4 + " owned and " + cdmxPixels * 4 + " CDMX RGBA bytes, " + (manifest.procedural?.length ?? 0) + " procedural cues.");
+console.log("Art manifest OK: " + ids.size + " RGBA textures, " + ownedTexturePixels * 4 + " owned and " + cdmxPixels * 4 + " CDMX RGBA bytes, " + (manifest.procedural?.length ?? 0) + " procedural cues, " + (maqueta.assets?.length ?? 0) + " Maqueta sprites (" + (maquetaBytes / 1048576).toFixed(2) + " MB).");

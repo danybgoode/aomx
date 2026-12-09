@@ -4,6 +4,12 @@ const MANIFEST_PATH := "res://assets/manifest.v0.1.json"
 const CDMX_MANIFEST_PATH := "res://assets/cdmx-pack.json"
 const BOARD_MANIFEST_PATH := "res://assets/board-pack.json"
 const CANON_MANIFEST_PATH := "res://assets/canon-pack.json"
+const MAQUETA_MANIFEST_PATH := "res://assets/maqueta-pack.json"
+const MAQUETA_BLOCKS := 6
+
+## "classic" draws today's art; "maqueta" swaps every id that has a Maqueta version (mq_<id>).
+var style := "classic"
+var aliases: Dictionary = {}
 
 var records: Dictionary = {}
 var textures: Dictionary = {}
@@ -15,7 +21,8 @@ func load_manifest(include_pilot: bool = false) -> void:
 	textures.clear()
 	hit_images.clear()
 	tops.clear()
-	for manifest_path in [MANIFEST_PATH, CDMX_MANIFEST_PATH, BOARD_MANIFEST_PATH, CANON_MANIFEST_PATH]:
+	aliases.clear()
+	for manifest_path in [MANIFEST_PATH, CDMX_MANIFEST_PATH, BOARD_MANIFEST_PATH, CANON_MANIFEST_PATH, MAQUETA_MANIFEST_PATH]:
 		var source := FileAccess.get_file_as_string(manifest_path)
 		assert(not source.is_empty(), "Art manifest is missing: " + manifest_path)
 		var data: Variant = JSON.parse_string(source)
@@ -28,6 +35,9 @@ func load_manifest(include_pilot: bool = false) -> void:
 			records[id] = record
 			var texture: Resource = ResourceLoader.load(record.path)
 			assert(texture is Texture2D, "Missing art texture: " + record.path)
+			if int(record.get("scale", 1)) > 1:
+				_load_scaled(id, record, (texture as Texture2D).get_image())
+				continue
 			if record.has("frames"):
 				# A strip: the first frame stands for the sprite, the rest answer frame().
 				var strip: Image = (texture as Texture2D).get_image()
@@ -42,28 +52,91 @@ func load_manifest(include_pilot: bool = false) -> void:
 			textures[id] = texture
 			hit_images[id] = (texture as Texture2D).get_image()
 
+# Maqueta sprites are drawn at 2x: keep the full image with mipmaps but report the 1x size, so every
+# draw call, pivot and hit test keeps working in game pixels while the art stays sharp when zoomed in.
+func _load_scaled(id: String, record: Dictionary, image: Image) -> void:
+	if image.is_compressed():
+		image.decompress()
+	var scale := int(record.scale)
+	var size := Vector2i(int(record.canvas[0]), int(record.canvas[1]))
+	var poses: Array = record.get("frames", [""])
+	for index in poses.size():
+		var pose := image.get_region(Rect2i(Vector2i(size.x * index, 0), size))
+		var hit := pose.duplicate() as Image
+		hit.resize(size.x / scale, size.y / scale, Image.INTERPOLATE_BILINEAR)
+		pose.generate_mipmaps()
+		var tex := ImageTexture.create_from_image(pose)
+		tex.set_size_override(size / scale)
+		var key: String = id if poses[index] == "" else "%s/%s" % [id, poses[index]]
+		textures[key] = tex
+		if index == 0:
+			hit_images[id] = hit
+			textures[id] = tex
+
+## The id actually drawn for `id` in the current style. Classic ids keep working; in Maqueta every id
+## with a Maqueta version resolves to it (dropping the old "cdmx" set name), and unknown ids fall back.
+func resolve(id: String) -> String:
+	if style != "maqueta" or id.begins_with("mq_"):
+		return id
+	if aliases.has(id):
+		return aliases[id]
+	var found := id
+	var direct := "mq_" + id.replace("_cdmx_", "_")
+	if textures.has(direct):
+		found = direct
+	elif id.begins_with("unit_"):
+		var parts := id.split("_")
+		var kind: String = parts[2] if parts[1] == "cdmx" else parts[1]
+		var color: String = parts[parts.size() - 1] if parts[parts.size() - 1] in ["blue", "red"] else "blue"
+		if textures.has("mq_unit_%s_%s_t1" % [kind, color]):
+			found = "mq_unit_%s_%s_t1" % [kind, color]
+	elif id.begins_with("building_command_post_") or id.begins_with("building_concept_command_post_"):
+		found = "mq_building_roma_command_post"
+	elif id.begins_with("building_barracks_"):
+		found = "mq_building_barracks"
+	elif id.begins_with("prop_block_"):
+		found = "mq_prop_block_%d" % (absi(id.hash()) % MAQUETA_BLOCKS)
+	elif id == "prop_gold_cart":
+		found = "mq_prop_site_varos"
+	elif id.begins_with("terrain_"):
+		for kind in ["grass", "sidewalk", "asphalt", "plaza"]:
+			if id.contains(kind):
+				found = "mq_terrain_%s_%d" % [kind, int(id.right(1)) if id.right(1).is_valid_int() else 0]
+	if not textures.has(found):
+		found = id
+	aliases[id] = found
+	return found
+
+func is_maqueta(id: String) -> bool:
+	return resolve(id).begins_with("mq_")
+
 func texture(id: String) -> Texture2D:
+	id = resolve(id)
 	assert(textures.has(id), "Unknown art asset: " + id)
 	return textures[id] as Texture2D
 
 func frame(id: String, pose: String) -> Texture2D:
+	id = resolve(id)
 	return textures.get("%s/%s" % [id, pose], textures.get(id)) as Texture2D
 
 func faces_left(id: String) -> bool:
-	return records[id].get("faces", "right") == "left"
+	return records[resolve(id)].get("faces", "right") == "left"
 
 func pivot(id: String) -> Vector2:
+	id = resolve(id)
 	assert(records.has(id), "Unknown art asset: " + id)
 	var value: Array = records[id].pivot
 	return Vector2(float(value[0]), float(value[1]))
 
 func top(id: String) -> int:
 	# First row with visible pixels, so overlays can sit on the sprite itself.
+	id = resolve(id)
 	if not tops.has(id):
 		tops[id] = (hit_images[id] as Image).get_used_rect().position.y
 	return tops[id]
 
 func hit_test(id: String, pixel: Vector2, padding: int = 4) -> bool:
+	id = resolve(id)
 	assert(hit_images.has(id), "Unknown art asset: " + id)
 	var bitmap: Image = hit_images[id]
 	var px := roundi(pixel.x)

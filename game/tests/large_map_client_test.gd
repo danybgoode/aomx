@@ -18,7 +18,7 @@ func _run() -> void:
 	client._choose_faction(Skirmish.REGIOS)
 	check(client.sim.map_width == 96 and client.hud_ui.minimap.camera_tile == client._starting_camera_tile(), "camera opens on readable home view")
 	var scout_id: int = client.sim._find(Skirmish.HUMAN, "bicitaxi")
-	check(scout_id != -1 and client._actor_art_id(client.sim.entities[scout_id]) == "unit_bicitaxi_blue", "scout has distinct project-original artwork")
+	check(scout_id != -1 and client._actor_art_id(client.sim.entities[scout_id]) in ["unit_bicitaxi_blue", "mq_unit_bicitaxi_blue_t1"], "scout has distinct project-original artwork (Classic or Maqueta)")
 	var source: Dictionary = client.sim.expansion_sources[Skirmish.HUMAN].comida
 	client.sim.visible_tiles[Skirmish.HUMAN][source.pos] = true
 	client._navigate_minimap(Vector2i(84, 84))

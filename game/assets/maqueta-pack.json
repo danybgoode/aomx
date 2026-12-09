@@ -1,0 +1,1853 @@
+{
+ "schema_version": 1,
+ "pack": "maqueta",
+ "tile_ground_size": [
+  48,
+  24
+ ],
+ "scale": 2,
+ "source_sha256": "a552022d35c9ca0e68969adbbf5032fe691fd9b63be649d5fb683d7383559ee0",
+ "sources": [
+  "art/maqueta/engine.js",
+  "art/maqueta/sprites.js",
+  "art/maqueta/render.html"
+ ],
+ "assets": [
+  {
+   "id": "mq_unit_worker_blue_t1",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_worker_blue_t1.png",
+   "canvas": [
+    88,
+    150
+   ],
+   "scale": 2,
+   "pivot": [
+    22,
+    59
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "4e3445441718a3bc1a3ab51786236c26b305b89c6c17322c788847e7d937916c",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_worker_blue_t1",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_worker_blue_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_worker_blue_t2.png",
+   "canvas": [
+    104,
+    140
+   ],
+   "scale": 2,
+   "pivot": [
+    26,
+    59
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "2ceadb72a8b029b80976b94d97fecf4122fc4d4fc16e5fd0814af0e53f5b30f2",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_worker_blue_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_worker_blue_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_worker_blue_t3.png",
+   "canvas": [
+    100,
+    140
+   ],
+   "scale": 2,
+   "pivot": [
+    25,
+    59
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "3a69e68870432621dbce82ada4f78762774ddc9e26735ac9b4dbfc43801222ae",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_worker_blue_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_worker_red_t1",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_worker_red_t1.png",
+   "canvas": [
+    88,
+    150
+   ],
+   "scale": 2,
+   "pivot": [
+    22,
+    59
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "2ed6533cfc02f8f2b162d8771f3fc2f0050b4ae34b976b8f3f3c26388b5cd6c1",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_worker_red_t1",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_worker_red_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_worker_red_t2.png",
+   "canvas": [
+    104,
+    140
+   ],
+   "scale": 2,
+   "pivot": [
+    26,
+    59
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "7d3bdb5437e9dc102ab45e5b78f32d2c115dc68ee86106b1550d5172350ed7c2",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_worker_red_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_worker_red_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_worker_red_t3.png",
+   "canvas": [
+    100,
+    140
+   ],
+   "scale": 2,
+   "pivot": [
+    25,
+    59
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "32738524dde6e64a1acaf162fb0fb0f45307b832dc1dfeef216c15ff6b5e6242",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_worker_red_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_melee_blue_t1",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_melee_blue_t1.png",
+   "canvas": [
+    128,
+    160
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    69
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "86d585dfee196c03c77639916d1567413b0b4e5a4c8abdcd465237906baa72f2",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_melee_blue_t1",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_melee_blue_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_melee_blue_t2.png",
+   "canvas": [
+    156,
+    174
+   ],
+   "scale": 2,
+   "pivot": [
+    39,
+    76
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "a46a2c2dec1d960403a5dcccb75e8cf2a28e601c0a52ae365cd82a1674797043",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_melee_blue_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_melee_blue_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_melee_blue_t3.png",
+   "canvas": [
+    216,
+    212
+   ],
+   "scale": 2,
+   "pivot": [
+    54,
+    84
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "4b06903f99eb8dc6c04d83f04fa9d3a54ccfbc7546d3c8f4b813fe10a5268c58",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_melee_blue_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_melee_red_t1",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_melee_red_t1.png",
+   "canvas": [
+    128,
+    160
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    69
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "6767064cf63d2ce6e795e5ae2bca0df8b6259e5510e794844f69f4fc0be9ca47",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_melee_red_t1",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_melee_red_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_melee_red_t2.png",
+   "canvas": [
+    156,
+    174
+   ],
+   "scale": 2,
+   "pivot": [
+    39,
+    76
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "b72403c7768509dd0554e8e984887a3dc8f5f1c359f0687be024400336f36fb3",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_melee_red_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_melee_red_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_melee_red_t3.png",
+   "canvas": [
+    216,
+    212
+   ],
+   "scale": 2,
+   "pivot": [
+    54,
+    84
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "39e673b72d0e4dfdfe73d0d10ea484d64bdf9a0a2a9238d6a4597087c91b999c",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_melee_red_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_ranged_blue_t1",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_ranged_blue_t1.png",
+   "canvas": [
+    128,
+    180
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    79
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "a7bb1d9be57398cb0676b08381c584b312f3b24c905e8570974af04baad5ca86",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_ranged_blue_t1",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_ranged_blue_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_ranged_blue_t2.png",
+   "canvas": [
+    144,
+    154
+   ],
+   "scale": 2,
+   "pivot": [
+    36,
+    66
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "f1be1f243249af7a27e6ecf8cddf651a6e9552dd2f4c4cdc6e28022d9d0517fe",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_ranged_blue_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_ranged_blue_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_ranged_blue_t3.png",
+   "canvas": [
+    120,
+    182
+   ],
+   "scale": 2,
+   "pivot": [
+    30,
+    79
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "e46c6ec58b83417de0edb6e45184a44d640a601a8f9a586817fa8d28c1aaca4d",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_ranged_blue_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_ranged_red_t1",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_ranged_red_t1.png",
+   "canvas": [
+    128,
+    180
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    79
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "017d87b2147e389f90f91643652f8a49f865f86394a04aa034acecbd1da73977",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_ranged_red_t1",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_ranged_red_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_ranged_red_t2.png",
+   "canvas": [
+    144,
+    154
+   ],
+   "scale": 2,
+   "pivot": [
+    36,
+    66
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "6deb7bb9017a3d5d7e4aaa8aac7cca5c05636447f44ac024c1fb70ca839babc3",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_ranged_red_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_ranged_red_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_ranged_red_t3.png",
+   "canvas": [
+    120,
+    182
+   ],
+   "scale": 2,
+   "pivot": [
+    30,
+    79
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "fcfdab483bbb5c520a8708921246632fcf3254788d51581d00b2e13c4aefec8b",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_ranged_red_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_armored_blue_t1",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_armored_blue_t1.png",
+   "canvas": [
+    108,
+    158
+   ],
+   "scale": 2,
+   "pivot": [
+    27,
+    67
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "245d8dedffad5876bf2a9be4fd1ca8796e5fe2bc379716a4b688f1f1d9ff2f95",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_armored_blue_t1",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_armored_blue_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_armored_blue_t2.png",
+   "canvas": [
+    108,
+    158
+   ],
+   "scale": 2,
+   "pivot": [
+    27,
+    67
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "f66f3c5eb71893df2fd5a2fc0effc7068e0cd8ac48e34e87775d9c95e32aabf6",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_armored_blue_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_armored_blue_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_armored_blue_t3.png",
+   "canvas": [
+    180,
+    180
+   ],
+   "scale": 2,
+   "pivot": [
+    45,
+    67
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "30093ec7492ae4c51143a12f17908b6bf8fc2cd9145dba679d2e785ece2a4183",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_armored_blue_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_armored_red_t1",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_armored_red_t1.png",
+   "canvas": [
+    108,
+    158
+   ],
+   "scale": 2,
+   "pivot": [
+    27,
+    67
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "71524298384b484ac113e61a0c8e115e53d249ae6d157832a1ad650c555b6447",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_armored_red_t1",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_armored_red_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_armored_red_t2.png",
+   "canvas": [
+    108,
+    158
+   ],
+   "scale": 2,
+   "pivot": [
+    27,
+    67
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "5a8d8ca951ed7f4a69277c544f1b8a4416b255bf30b9223c757a19f85a90e5a0",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_armored_red_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_armored_red_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_armored_red_t3.png",
+   "canvas": [
+    180,
+    180
+   ],
+   "scale": 2,
+   "pivot": [
+    45,
+    67
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "141c5de9dbfff3299a0ce422427dafb94a3bcf3037feed90ac0f584243f921a7",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_armored_red_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_siege_blue_t1",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_siege_blue_t1.png",
+   "canvas": [
+    120,
+    144
+   ],
+   "scale": 2,
+   "pivot": [
+    30,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "0e079fa42de6e4b4c18e3eda888fc524f9d711070d0dd51eaf248e23595aae98",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_siege_blue_t1",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_siege_blue_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_siege_blue_t2.png",
+   "canvas": [
+    188,
+    188
+   ],
+   "scale": 2,
+   "pivot": [
+    47,
+    83
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "91be5f3fb43e57b4481d0a9119c943e55d9fd6b910a65a6923e576389080460b",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_siege_blue_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_siege_blue_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_siege_blue_t3.png",
+   "canvas": [
+    140,
+    208
+   ],
+   "scale": 2,
+   "pivot": [
+    35,
+    81
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "fbacca13d5127f8bf3348b87eb4a7235f513baac80426a25f0c1b1a1b3f9fe0d",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_siege_blue_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_siege_red_t1",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_siege_red_t1.png",
+   "canvas": [
+    120,
+    144
+   ],
+   "scale": 2,
+   "pivot": [
+    30,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "38b04eb48ba5082326592770d3cbda38a6f11447922c552b7699db045324edb9",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_siege_red_t1",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_siege_red_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_siege_red_t2.png",
+   "canvas": [
+    188,
+    188
+   ],
+   "scale": 2,
+   "pivot": [
+    47,
+    83
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "80f0efaddf72193d3edaefdd772c22bfb1074aed4b8fd13538460d7c2556e32c",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_siege_red_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_siege_red_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_siege_red_t3.png",
+   "canvas": [
+    140,
+    208
+   ],
+   "scale": 2,
+   "pivot": [
+    35,
+    81
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "d3d20e0b20254adadb99579eb40d25ff1b7a2572690c3957499b662177462338",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_siege_red_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_bicitaxi_blue_t1",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_bicitaxi_blue_t1.png",
+   "canvas": [
+    208,
+    172
+   ],
+   "scale": 2,
+   "pivot": [
+    52,
+    59
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "7ee0fa6e2fe0400e3fc46d444e7bde49cd53d6d81b547d079c97fe7bae783b6c",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_bicitaxi_blue_t1",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_bicitaxi_blue_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_bicitaxi_blue_t2.png",
+   "canvas": [
+    208,
+    172
+   ],
+   "scale": 2,
+   "pivot": [
+    52,
+    59
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "981dfc7bcf3d009ee0bec4d63d88017bcfd7dc2a83889dfbde1537a8b9292ebf",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_bicitaxi_blue_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_bicitaxi_blue_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_bicitaxi_blue_t3.png",
+   "canvas": [
+    208,
+    172
+   ],
+   "scale": 2,
+   "pivot": [
+    52,
+    59
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "90f53352e88bed044e7d990c5e9d4748ff485124c69ac3ea80d9bb594c981b50",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_bicitaxi_blue_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_bicitaxi_red_t1",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_bicitaxi_red_t1.png",
+   "canvas": [
+    208,
+    172
+   ],
+   "scale": 2,
+   "pivot": [
+    52,
+    59
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "a57cd4fccfe34f3c0fe9bfe3fdd8f87f96a142002b007026cc6492327cbf0de8",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_bicitaxi_red_t1",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_bicitaxi_red_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_bicitaxi_red_t2.png",
+   "canvas": [
+    208,
+    172
+   ],
+   "scale": 2,
+   "pivot": [
+    52,
+    59
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "2924c2c3296004a3922e09fbf3c66ae310e09253fd9452712eb59d89da4a004a",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_bicitaxi_red_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_bicitaxi_red_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_bicitaxi_red_t3.png",
+   "canvas": [
+    208,
+    172
+   ],
+   "scale": 2,
+   "pivot": [
+    52,
+    59
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "28d04eed266b42840e82c30668b56b83ba7228eda5795630ba01cb6d937b8c00",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_bicitaxi_red_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_building_roma_command_post",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_roma_command_post.png",
+   "canvas": [
+    164,
+    226
+   ],
+   "scale": 2,
+   "pivot": [
+    41,
+    111
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "d615cbc66eb39d2372376e7773a8243ffedd0ea3b22ff33a7b6c536d9cd814fe",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_roma_command_post"
+  },
+  {
+   "id": "mq_building_roma_command_post_d1",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_roma_command_post_d1.png",
+   "canvas": [
+    164,
+    226
+   ],
+   "scale": 2,
+   "pivot": [
+    41,
+    111
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "2c8a839979c29ab8fc7f1cd49521571a1fcb84dc79e19d9cc61cea0bc5bfa412",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_roma_command_post_d1"
+  },
+  {
+   "id": "mq_building_roma_command_post_d2",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_roma_command_post_d2.png",
+   "canvas": [
+    168,
+    218
+   ],
+   "scale": 2,
+   "pivot": [
+    42,
+    107
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "f2eb813e0b16112d683bbee026e87293dd8729a720818e63dff743bce6acef24",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_roma_command_post_d2"
+  },
+  {
+   "id": "mq_building_barracks",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_barracks.png",
+   "canvas": [
+    160,
+    196
+   ],
+   "scale": 2,
+   "pivot": [
+    40,
+    96
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "66acf02b3813ac9a3188bc91e14a6add6303370530107bb45be61ec960262163",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_barracks"
+  },
+  {
+   "id": "mq_building_barracks_d1",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_barracks_d1.png",
+   "canvas": [
+    160,
+    196
+   ],
+   "scale": 2,
+   "pivot": [
+    40,
+    96
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "6710dc1b0f947c785ca747cf8f04c734349b5833747529e6b7b2d43e64f93ea4",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_barracks_d1"
+  },
+  {
+   "id": "mq_building_barracks_d2",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_barracks_d2.png",
+   "canvas": [
+    168,
+    194
+   ],
+   "scale": 2,
+   "pivot": [
+    42,
+    95
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "5e85e248adf06bf4d429d95c32489fbf7376750c30eed13db17961108e0f63cf",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_barracks_d2"
+  },
+  {
+   "id": "mq_building_depot",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_depot.png",
+   "canvas": [
+    160,
+    154
+   ],
+   "scale": 2,
+   "pivot": [
+    40,
+    75
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "a75ddeff9e1f85eddd8d4da8a6843855fddd46bb5eb5a2cc1e6c9d04440ac311",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_depot"
+  },
+  {
+   "id": "mq_building_depot_d1",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_depot_d1.png",
+   "canvas": [
+    160,
+    154
+   ],
+   "scale": 2,
+   "pivot": [
+    40,
+    75
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "7b605b872749c5bed18d15ac08b74946970c61c9c8c45a749f80677ec3190fd9",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_depot_d1"
+  },
+  {
+   "id": "mq_building_depot_d2",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_depot_d2.png",
+   "canvas": [
+    164,
+    154
+   ],
+   "scale": 2,
+   "pivot": [
+    41,
+    75
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "bd2d2ad8d8fc90433acadd63f4580d6e8675cf53e02aba40da94b173a6713c56",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_depot_d2"
+  },
+  {
+   "id": "mq_building_housing",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_housing.png",
+   "canvas": [
+    160,
+    190
+   ],
+   "scale": 2,
+   "pivot": [
+    40,
+    93
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "91f8d3fc83234ceecce9acb44861751ff7bb23515b9849e47755c0ba04f47a04",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_housing"
+  },
+  {
+   "id": "mq_building_housing_d1",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_housing_d1.png",
+   "canvas": [
+    160,
+    190
+   ],
+   "scale": 2,
+   "pivot": [
+    40,
+    93
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "12f107074a6158bcaaef64d7824f3f6217f6f061321e29c4d9036e59b94ed032",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_housing_d1"
+  },
+  {
+   "id": "mq_building_housing_d2",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_housing_d2.png",
+   "canvas": [
+    168,
+    180
+   ],
+   "scale": 2,
+   "pivot": [
+    42,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "2ce7ca98aaaf3f7c773ad12faa2feb900138ff2db523bb4ceaa80cfd7a0d3336",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_housing_d2"
+  },
+  {
+   "id": "mq_building_registry",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_registry.png",
+   "canvas": [
+    172,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    43,
+    94
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "499cea228f6e53fa16c0fff185f58306bdfe0a0c983196aec593f350ed5e4a52",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_registry"
+  },
+  {
+   "id": "mq_building_registry_d1",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_registry_d1.png",
+   "canvas": [
+    172,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    43,
+    94
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "4a84fe8716bd74faab27183905c72007c0a613ad0a0c407da8d7279a6cd13295",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_registry_d1"
+  },
+  {
+   "id": "mq_building_registry_d2",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_registry_d2.png",
+   "canvas": [
+    172,
+    188
+   ],
+   "scale": 2,
+   "pivot": [
+    43,
+    92
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "969aa7c3629406192f9c738a7a941e6f737d2f9884b3f11a030dd37d9400eb3a",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_registry_d2"
+  },
+  {
+   "id": "mq_prop_rubble",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_rubble.png",
+   "canvas": [
+    176,
+    108
+   ],
+   "scale": 2,
+   "pivot": [
+    44,
+    52
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "dee14be0917956491fc90cf7d6e8c9358b8f941ccaa6ea905f6a9dd7d0c8562b",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_rubble"
+  },
+  {
+   "id": "mq_prop_cibeles",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_cibeles.png",
+   "canvas": [
+    188,
+    126
+   ],
+   "scale": 2,
+   "pivot": [
+    47,
+    41
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "a1d93f5e8401ce391484f230730bbcc04ea16379dbf2d7ed7dd763f55bd96637",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_cibeles"
+  },
+  {
+   "id": "mq_prop_plaza_medallion",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_plaza_medallion.png",
+   "canvas": [
+    100,
+    52
+   ],
+   "scale": 2,
+   "pivot": [
+    25,
+    14
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "d4c34e3b3111ab420f83f5a471c7d6937de9a2b7ba8e580da86968dba77b2dde",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_plaza_medallion"
+  },
+  {
+   "id": "mq_prop_site_comida",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_site_comida.png",
+   "canvas": [
+    84,
+    94
+   ],
+   "scale": 2,
+   "pivot": [
+    21,
+    37
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "22fe1c0720c29f238feb90ca8c2f8f34c0dd454040dd1db7344e8ef0cf72be2e",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_site_comida"
+  },
+  {
+   "id": "mq_prop_site_materiales",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_site_materiales.png",
+   "canvas": [
+    80,
+    58
+   ],
+   "scale": 2,
+   "pivot": [
+    20,
+    20
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "6edaad8a05c6b786b106b9fd08cc9d4377b76186f18a8eb22966d2f26b6a1e30",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_site_materiales"
+  },
+  {
+   "id": "mq_prop_site_varos",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_site_varos.png",
+   "canvas": [
+    68,
+    76
+   ],
+   "scale": 2,
+   "pivot": [
+    17,
+    29
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "eedab339339a5473ea8d52e68be5bff80ec40546a5dcbec662a7ba0a5e41315a",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_site_varos"
+  },
+  {
+   "id": "mq_prop_site_terrenos",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_site_terrenos.png",
+   "canvas": [
+    96,
+    58
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    16
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "37a845cb2131ff12999fff2ea2b0d938fc0ecc16b8d739c4060dcbb6df645281",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_site_terrenos"
+  },
+  {
+   "id": "mq_prop_food_field",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_food_field.png",
+   "canvas": [
+    84,
+    56
+   ],
+   "scale": 2,
+   "pivot": [
+    21,
+    15
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "80098614b5b933d1e2fb04664e7df858a78a066b39062851bdd33df2133ac741",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_food_field"
+  },
+  {
+   "id": "mq_prop_jacaranda",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_jacaranda.png",
+   "canvas": [
+    96,
+    114
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    48
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "f1326dc0122c698bfa5a50649eb204753432a6830d67c99aaaefab096b70c9bc",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_jacaranda"
+  },
+  {
+   "id": "mq_prop_owned_flowers",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_owned_flowers.png",
+   "canvas": [
+    48,
+    42
+   ],
+   "scale": 2,
+   "pivot": [
+    12,
+    15
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "642612001929829c56a8c8e8a6d1d0108a6558bc0f4aaedac255df3c74c035f3",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_owned_flowers"
+  },
+  {
+   "id": "mq_prop_barricade",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_barricade.png",
+   "canvas": [
+    60,
+    44
+   ],
+   "scale": 2,
+   "pivot": [
+    15,
+    16
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "d82a0c780bec4553acf3480229978d0fd88b44d2e67b0ab36529b6728d5c1869",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_barricade"
+  },
+  {
+   "id": "mq_prop_block_0",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_block_0.png",
+   "canvas": [
+    172,
+    246
+   ],
+   "scale": 2,
+   "pivot": [
+    43,
+    121
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "36257d359d89fb854a9032d40c3440fdebfe59231d080e14c7168377f0613bd1",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_block_0"
+  },
+  {
+   "id": "mq_prop_block_1",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_block_1.png",
+   "canvas": [
+    172,
+    194
+   ],
+   "scale": 2,
+   "pivot": [
+    43,
+    95
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "f9786efe0192f89218055e0fee96e93d26ca16eb66760cb106a08e5f40384583",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_block_1"
+  },
+  {
+   "id": "mq_prop_block_2",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_block_2.png",
+   "canvas": [
+    172,
+    282
+   ],
+   "scale": 2,
+   "pivot": [
+    43,
+    139
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "c7f8456a8c7682543aa411ed1d8d03034d6dd6037de184ec25327b780aadb101",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_block_2"
+  },
+  {
+   "id": "mq_prop_block_3",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_block_3.png",
+   "canvas": [
+    172,
+    214
+   ],
+   "scale": 2,
+   "pivot": [
+    43,
+    105
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "017d3dbcecedf5a6a8d6630b70cf2a20e24ae10fdfc104f0c06793cb4b32276f",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_block_3"
+  },
+  {
+   "id": "mq_prop_block_4",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_block_4.png",
+   "canvas": [
+    172,
+    230
+   ],
+   "scale": 2,
+   "pivot": [
+    43,
+    113
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "649ae8fe1c7e5640386886952b5bba06fbfdc2713af356af62b66e6451a75e1c",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_block_4"
+  },
+  {
+   "id": "mq_prop_block_5",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_block_5.png",
+   "canvas": [
+    172,
+    262
+   ],
+   "scale": 2,
+   "pivot": [
+    43,
+    129
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "1c908c9d78706778f15259ca691cd6288325006fa8c5d2fb5c79ce4eefd332eb",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_block_5"
+  },
+  {
+   "id": "mq_critter_firulais",
+   "category": "critter",
+   "path": "res://assets/render/maqueta/mq_critter_firulais.png",
+   "canvas": [
+    68,
+    58
+   ],
+   "scale": 2,
+   "pivot": [
+    17,
+    23
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "acf343fd982b92f1cb07d60c52f29c2c2b89386f7db5762fb4efe5d067e02aa8",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_critter_firulais",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_critter_tlacuache",
+   "category": "critter",
+   "path": "res://assets/render/maqueta/mq_critter_tlacuache.png",
+   "canvas": [
+    80,
+    52
+   ],
+   "scale": 2,
+   "pivot": [
+    20,
+    20
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "946e7f63454f6430a24e0a0a410adde1123c78f079a07cced1c04904a7434cfd",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_critter_tlacuache",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_critter_palomas",
+   "category": "critter",
+   "path": "res://assets/render/maqueta/mq_critter_palomas.png",
+   "canvas": [
+    96,
+    44
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    11
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "8418f383893a030a218bd5372aba37da99b7416dc1fa292ee0a808a755fd36e4",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_critter_palomas",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_terrain_grass_0",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_grass_0.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "d977a2acb72bbcfaf3e875bb89a8d356dd821bdcc00b0beb77d05ea94f570680",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_grass_0"
+  },
+  {
+   "id": "mq_terrain_grass_1",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_grass_1.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "14d7f040af6b2a3c4ef864f9fb1db3eb4507f2d0f765cda0089edb54b122a474",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_grass_1"
+  },
+  {
+   "id": "mq_terrain_grass_2",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_grass_2.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "d4f2af8ca047df3524ccc0bbfe981094bf621ac5e06a5e82373355892d565326",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_grass_2"
+  },
+  {
+   "id": "mq_terrain_grass_3",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_grass_3.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "8bbbfb2564bc42b7b1083cb30e2e806552969d99599c63987c7691d71b6e73cb",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_grass_3"
+  },
+  {
+   "id": "mq_terrain_sidewalk_0",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_sidewalk_0.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "450cedcba6c2dc4381a526899fa0beffeb491241ee4ad7bc8fb5bb37c343210f",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_sidewalk_0"
+  },
+  {
+   "id": "mq_terrain_sidewalk_1",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_sidewalk_1.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "1b472b27ac69b3e307e0f92e219a6cafed4d9d7c02662003184db9e32cd1c563",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_sidewalk_1"
+  },
+  {
+   "id": "mq_terrain_sidewalk_2",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_sidewalk_2.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "cf69a114115480a16f4d1eaf3a7e485988f56342fe9ad6e37021be04c901382e",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_sidewalk_2"
+  },
+  {
+   "id": "mq_terrain_sidewalk_3",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_sidewalk_3.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "dbd0765f6f256a32319e3bacd07b52924a9c42650e4ce83880cf22632db75392",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_sidewalk_3"
+  },
+  {
+   "id": "mq_terrain_asphalt_0",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_asphalt_0.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "667025d921ea30aafc0a60bcf8e3085187c43fdad8bb5086e1a807b7339b29e7",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_asphalt_0"
+  },
+  {
+   "id": "mq_terrain_asphalt_1",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_asphalt_1.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "330e6337020a15ec45ffaf357ded04c9bba975361ac818ab8e31ad30f09f6cca",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_asphalt_1"
+  },
+  {
+   "id": "mq_terrain_asphalt_2",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_asphalt_2.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "fed53b2b8d37099f0281060b897dd23bb89601f3d77699bc78c69ebf192089b9",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_asphalt_2"
+  },
+  {
+   "id": "mq_terrain_asphalt_3",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_asphalt_3.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "7b82590d433c0212dd11632661b4b989f7f2bb6f1fec424b5e1920bfb816cfa3",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_asphalt_3"
+  },
+  {
+   "id": "mq_terrain_plaza_0",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_plaza_0.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "002223e058e2b8b51a0427ed06a8ef01c88c14ef53c9a3b15944a612a35ce38f",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_plaza_0"
+  },
+  {
+   "id": "mq_terrain_plaza_1",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_plaza_1.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "1e67167a5c7d980c843b7c0a3baca27a622c3c07269552bfeb893b8df0a62620",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_plaza_1"
+  },
+  {
+   "id": "mq_terrain_plaza_2",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_plaza_2.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "2b6306debba04ece7dc6a9072d2083b9639aa0219753db8bc828d1371de2f676",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_plaza_2"
+  },
+  {
+   "id": "mq_terrain_plaza_3",
+   "category": "terrain",
+   "path": "res://assets/render/maqueta/mq_terrain_plaza_3.png",
+   "canvas": [
+    96,
+    54
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    12
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "1ed41a0c2572f38f8efa885d001f400755de47a21716098f32f29b4f21886ccc",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_plaza_3"
+  }
+ ]
+}

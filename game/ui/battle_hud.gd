@@ -12,6 +12,7 @@ signal export_save_requested
 signal import_save_requested
 signal ui_scale_changed(value: float)
 signal reduced_motion_changed(value: bool)
+signal art_style_changed(maqueta: bool)
 signal reduced_effects_changed(value: bool)
 signal new_match_requested
 signal language_changed(locale: String)
@@ -130,6 +131,7 @@ var choice_scroll: ScrollContainer
 var ui_scale_choice: OptionButton
 var language_choice: OptionButton
 var reduced_motion_choice: CheckButton
+var art_style_choice: CheckButton
 var reduced_effects_choice: CheckButton
 var user_scale := 1.0
 var result_panel: Panel
@@ -485,6 +487,13 @@ func _build() -> void:
 	language_choice.add_theme_font_size_override("font_size", 16)
 	language_choice.item_selected.connect(func(index: int) -> void: language_changed.emit(GameText.SUPPORTED[index]))
 	language_row.add_child(language_choice)
+	art_style_choice = CheckButton.new()
+	art_style_choice.text = "Maqueta art (new look)"
+	art_style_choice.button_pressed = true
+	art_style_choice.add_theme_font_size_override("font_size", 16)
+	art_style_choice.custom_minimum_size.y = 44
+	art_style_choice.toggled.connect(func(value: bool) -> void: art_style_changed.emit(value))
+	diag_col.add_child(art_style_choice)
 	reduced_motion_choice = CheckButton.new()
 	reduced_motion_choice.text = "Reduce unit motion"
 	reduced_motion_choice.add_theme_font_size_override("font_size", 16)

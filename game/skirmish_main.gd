@@ -15,6 +15,7 @@ const CampaignProgress = preload("res://campaign_progress.gd")
 const CampaignFlagCache = preload("res://campaign_flag_cache.gd")
 const WonderFlagCache = preload("res://wonder_flag_cache.gd")
 const PresentationCues = preload("res://presentation_cues.gd")
+const HudSkin = preload("res://ui/hud_skin.gd")
 const TILE_W := 48.0
 const TILE_H := 24.0
 const ORIGIN := Vector2(640, 65)
@@ -211,6 +212,20 @@ var ui_scale := 1.0
 var chosen_locale := ""
 var setup_language: OptionButton
 var reduced_motion := false
+## The owner-approved Maqueta art (2026-12-09) is the default; Classic keeps the previous sprites.
+var art_style := "maqueta"
+# Maqueta life (view-only, never in the simulation or its hash): hit flashes, debris, rubble and critters.
+const CRITTER_MAPS := ["la_roma", "la_roma_medium", "la_roma_large"]
+const DEBRIS_COLORS := {"command_post": ["ec9a8a", "e9dcc8", "fbf6ee"], "barracks": ["ece6da", "ff3fd0", "9aa3b5"], "depot": ["f0b44c", "9aa3b5", "a8743f"],
+	"housing": ["f0b44c", "b5523b", "ff4fa3"], "registry": ["e3d7c2", "fbf6ee", "5fa38a"]}
+var fx_sim := 0
+var fx_hp: Dictionary = {}
+var fx_hit: Dictionary = {}
+var fx_known: Dictionary = {}
+var fx_debris: Array = []
+var fx_rubble: Array = []
+var critters: Array = []
+var fx_rng := RandomNumberGenerator.new()
 var reduced_effects := false
 
 func _exit_tree() -> void:
@@ -339,6 +354,7 @@ func _build_match_hud(layer: CanvasLayer) -> void:
 	hud_ui.ui_scale_changed.connect(_set_ui_scale)
 	hud_ui.language_changed.connect(_set_locale)
 	hud_ui.reduced_motion_changed.connect(_set_reduced_motion)
+	hud_ui.art_style_changed.connect(_set_art_style)
 	hud_ui.reduced_effects_changed.connect(_set_reduced_effects)
 	hud_ui.new_match_requested.connect(_show_setup)
 	hud = hud_ui.diagnostics_label
@@ -374,6 +390,8 @@ func _load_ui_settings() -> void:
 			ui_scale = clampf(float(settings.scale) / 2.0, 1.0, 1.5) if legacy else float(settings.scale)
 		if settings is Dictionary and settings.get("reduced_motion") is bool:
 			reduced_motion = bool(settings.reduced_motion)
+		if settings is Dictionary and settings.get("art_style") in ["maqueta", "classic"]:
+			art_style = str(settings.art_style)
 		if settings is Dictionary and settings.get("reduced_effects") is bool:
 			reduced_effects = bool(settings.reduced_effects)
 		else:
@@ -381,6 +399,8 @@ func _load_ui_settings() -> void:
 	_set_ui_scale(ui_scale, false)
 	hud_ui.reduced_motion_choice.button_pressed = reduced_motion
 	hud_ui.reduced_effects_choice.button_pressed = reduced_effects
+	hud_ui.art_style_choice.set_pressed_no_signal(art_style == "maqueta")
+	_apply_art_style()
 	if legacy:
 		_save_ui_settings()
 
@@ -394,6 +414,24 @@ func _set_ui_scale(value: float, persist: bool = true) -> void:
 	_layout_setup()
 	if persist:
 		_save_ui_settings()
+
+func _set_art_style(maqueta: bool) -> void:
+	art_style = "maqueta" if maqueta else "classic"
+	_apply_art_style()
+	_save_ui_settings()
+
+func _apply_art_style() -> void:
+	art.style = art_style
+	art.aliases.clear()
+	# Maqueta sprites are 2x with mipmaps: filter them smoothly. Classic stays pixel-sharp.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if art_style == "maqueta" else CanvasItem.TEXTURE_FILTER_NEAREST
+	terrain_sim = 0
+	fx_sim = 0
+	critters.clear()
+	HudSkin.restyle(self, art_style == "maqueta")
+	if terrain_layer != null:
+		terrain_layer.queue_redraw()
+	queue_redraw()
 
 func _set_reduced_motion(value: bool) -> void:
 	reduced_motion = value
@@ -411,7 +449,7 @@ func _set_reduced_effects(value: bool) -> void:
 func _save_ui_settings() -> void:
 	var file := FileAccess.open(ui_settings_path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "locale": chosen_locale}))
+		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "art_style": art_style, "locale": chosen_locale}))
 
 func _apply_saved_locale() -> void:
 	if FileAccess.file_exists(ui_settings_path):
@@ -1742,6 +1780,7 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
+	_step_maqueta_life(delta)
 	for i in range(cue_effects.size() - 1, -1, -1):
 		cue_effects[i].seconds = float(cue_effects[i].seconds) - delta
 		if cue_effects[i].seconds <= 0.0:
@@ -3109,11 +3148,176 @@ func _actor_art_id(entity: Dictionary) -> String:
 	var kind := str(entity.kind)
 	if kind in sim.content.buildings:
 		var building_id := "building_cdmx_" + ("roma_command_post" if kind == "command_post" else kind)
+		if art.style == "maqueta" and entity.get("complete", true):
+			# Damage shows in two stages: cracks below 70%, scaffolding and a tarp below 40%.
+			var full_health := float(sim._starting_health(entity.side, kind))
+			var share := float(entity.get("hp", full_health)) / maxf(1.0, full_health)
+			var damaged := "mq_building_%s%s" % ["roma_command_post" if kind == "command_post" else kind, "_d2" if share < 0.4 else "_d1" if share < 0.7 else ""]
+			if art.records.has(damaged):
+				return damaged
 		return building_id if art.records.has(building_id) else "building_cdmx_registry"
+	if art.style == "maqueta":
+		# The side's age picks the archetype's tier: ages 1-2 street, age 3 upgraded, age 4 final form.
+		var tier: int = [1, 1, 2, 3][clampi(int(sim.age_index.get(entity.side, 0)), 0, 3)]
+		var maqueta_id := "mq_unit_%s_%s_t%d" % [kind, _faction_color(entity.side), tier]
+		if art.records.has(maqueta_id):
+			return maqueta_id
 	for id in ["unit_%s_%s" % [kind, _faction_color(entity.side)], "unit_cdmx_" + kind]:
 		if art.records.has(id):
 			return id
 	return "unit_melee_" + _faction_color(entity.side)
+
+func _step_maqueta_life(delta: float) -> void:
+	if art_style != "maqueta" or sim == null:
+		return
+	if fx_sim != sim.get_instance_id():
+		fx_sim = sim.get_instance_id()
+		for store in [fx_hp, fx_hit, fx_known]:
+			store.clear()
+		fx_debris.clear()
+		fx_rubble.clear()
+		_seed_critters()
+	var busy := not fx_debris.is_empty() or not fx_rubble.is_empty() or not critters.is_empty()
+	for id in sim.entities:
+		var e: Dictionary = sim.entities[id]
+		var hp := int(e.hp)
+		var seen: bool = e.side == Skirmish.HUMAN or sim.is_entity_visible(Skirmish.HUMAN, e)
+		if fx_hp.has(id) and hp < int(fx_hp[id]) and seen:
+			fx_hit[id] = 0.22
+			busy = true
+			if e.kind in sim.content.buildings and not reduced_effects:
+				_spawn_debris(_actor_ground(e) + Vector2(0, -26), DEBRIS_COLORS.get(e.kind, ["e9dcc8"]), 7)
+		fx_hp[id] = hp
+		if e.kind in sim.content.buildings and e.get("complete", true) and seen:
+			fx_known[id] = _actor_ground(e)
+	for id in fx_known.keys():
+		if not sim.entities.has(id):
+			# A fallen building leaves a fenced lot for sale for 20 seconds.
+			fx_rubble.append({"ground": fx_known[id], "seconds": 20.0})
+			if not reduced_effects:
+				_spawn_debris(fx_known[id] + Vector2(0, -20), ["d8cbb5", "b5523b", "fbf6ee"], 16)
+			fx_known.erase(id)
+	for id in fx_hp.keys():
+		if not sim.entities.has(id):
+			fx_hp.erase(id)
+			fx_hit.erase(id)
+	for id in fx_hit.keys():
+		fx_hit[id] = float(fx_hit[id]) - delta
+		if fx_hit[id] <= 0.0:
+			fx_hit.erase(id)
+	for i in range(fx_debris.size() - 1, -1, -1):
+		var chip: Dictionary = fx_debris[i]
+		chip.pos += chip.vel * delta
+		chip.vz = float(chip.vz) - 420.0 * delta
+		chip.z = float(chip.z) + float(chip.vz) * delta
+		if chip.z < 0.0:
+			chip.z = 0.0
+			chip.vz = -float(chip.vz) * 0.25
+			chip.vel *= 0.5
+		chip.life = float(chip.life) - delta
+		if chip.life <= 0.0:
+			fx_debris.remove_at(i)
+	for i in range(fx_rubble.size() - 1, -1, -1):
+		fx_rubble[i].seconds = float(fx_rubble[i].seconds) - delta
+		if fx_rubble[i].seconds <= 0.0:
+			fx_rubble.remove_at(i)
+	_step_critters(delta)
+	if busy or not fx_hit.is_empty():
+		queue_redraw()
+
+func _spawn_debris(at: Vector2, colors: Array, count: int) -> void:
+	for index in count:
+		fx_debris.append({"pos": at + Vector2(fx_rng.randf_range(-22, 22), fx_rng.randf_range(-6, 6)), "vel": Vector2(fx_rng.randf_range(-60, 60), fx_rng.randf_range(-10, 25)),
+			"z": fx_rng.randf_range(4, 30), "vz": fx_rng.randf_range(60, 150), "color": Color(colors[index % colors.size()]), "life": fx_rng.randf_range(0.8, 1.4)})
+
+func _seed_critters() -> void:
+	critters.clear()
+	if sim.map_id not in CRITTER_MAPS:
+		return
+	# Placed from the map, so the same map always starts with the same street life.
+	fx_rng.seed = hash(sim.map_id)
+	for kind in ["palomas", "firulais", "tlacuache"]:
+		var tile := _critter_tile()
+		if tile.x >= 0:
+			critters.append({"kind": kind, "pos": _tile_to_screen(tile), "target": _tile_to_screen(tile), "wait": fx_rng.randf_range(0.5, 3.0), "facing": 1, "away": 0.0})
+
+func _critter_tile() -> Vector2i:
+	var center := _center_tile()
+	for attempt in 40:
+		var tile := center + Vector2i(fx_rng.randi_range(-7, 7), fx_rng.randi_range(-7, 7))
+		if tile.x > 0 and tile.y > 0 and tile.x < sim.map_width - 1 and tile.y < sim.map_height - 1 and not sim._wall(tile) and not _terrain_id(tile).contains("asphalt"):
+			return tile
+	return Vector2i(-1, -1)
+
+func _step_critters(delta: float) -> void:
+	for critter in critters:
+		if float(critter.away) > 0.0:
+			# Palomas that took off come back somewhere else a few seconds later.
+			critter.away = float(critter.away) - delta
+			critter.pos += Vector2(70, -90) * delta
+			if critter.away <= 0.0:
+				var tile := _critter_tile()
+				critter.pos = _tile_to_screen(tile if tile.x >= 0 else _center_tile())
+				critter.target = critter.pos
+				critter.away = -6.0
+			continue
+		if float(critter.away) < 0.0:
+			critter.away = minf(0.0, float(critter.away) + delta)
+			continue
+		if critter.kind == "palomas":
+			for id in sim.entities:
+				var e: Dictionary = sim.entities[id]
+				if e.kind not in sim.content.buildings and _actor_ground(e).distance_to(critter.pos) < 40.0:
+					critter.away = 2.5
+					break
+		if critter.wait > 0.0:
+			critter.wait = float(critter.wait) - delta
+			if critter.wait <= 0.0:
+				var next := _board_to_tile(critter.pos) + Vector2i(fx_rng.randi_range(-2, 2), fx_rng.randi_range(-2, 2))
+				if next.x > 0 and next.y > 0 and next.x < sim.map_width - 1 and next.y < sim.map_height - 1 and not sim._wall(next):
+					critter.target = _tile_to_screen(next)
+			continue
+		var step: Vector2 = critter.target - critter.pos
+		var speed := 14.0 if critter.kind == "palomas" else 24.0
+		if step.length() <= speed * delta:
+			critter.pos = critter.target
+			critter.wait = fx_rng.randf_range(1.5, 4.5)
+		else:
+			critter.pos += step.normalized() * speed * delta
+			critter.facing = 1 if step.x >= 0.0 else -1
+
+func _draw_maqueta_ground(visible_board: Rect2) -> void:
+	for lot in fx_rubble:
+		var ground: Vector2 = lot.ground
+		if visible_board.grow(110).has_point(ground):
+			var tint := Color(1, 1, 1, clampf(float(lot.seconds) / 2.0, 0.0, 1.0))
+			draw_texture(art.texture("mq_prop_rubble"), ground - art.pivot("mq_prop_rubble"), tint)
+	var now := float(Time.get_ticks_msec()) / 1000.0
+	for critter in critters:
+		var at: Vector2 = critter.pos
+		if float(critter.away) < 0.0 or not visible_board.grow(40).has_point(at) or not sim.is_visible(Skirmish.HUMAN, _board_to_tile(at)):
+			continue
+		var id: String = "mq_critter_" + str(critter.kind)
+		var moving: bool = float(critter.away) > 0.0 or critter.pos != critter.target
+		var pose := ("walk_a" if int(now * 6.0) % 2 == 0 else "walk_b") if moving and not reduced_motion else "idle"
+		var alpha := clampf(float(critter.away) / 2.5, 0.0, 1.0) if float(critter.away) > 0.0 else 1.0
+		var texture: Texture2D = art.frame(id, pose)
+		if int(critter.facing) < 0:
+			draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset() + Vector2(at.x * 2.0 * board_zoom, 0), 0.0, Vector2(-board_zoom, board_zoom))
+		draw_texture(texture, at - art.pivot(id), Color(1, 1, 1, alpha))
+		if int(critter.facing) < 0:
+			draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset(), 0.0, Vector2.ONE * board_zoom)
+
+## Maqueta units carry idle, walk and attack poses; Classic sprites have one pose.
+func _pose_texture(e: Dictionary, art_id: String, is_building: bool) -> Texture2D:
+	if is_building or not art.is_maqueta(art_id):
+		return art.texture(art_id)
+	var pose := "idle"
+	if e.job == "attack" and e.cooldown > Skirmish.COOLDOWN.get(e.kind, 1) - 2:
+		pose = "attack"
+	elif e.job in ["move", "attack", "gather", "deliver", "build"] and not reduced_motion:
+		pose = "walk_a" if (sim.tick_number / 2) % 2 == 0 else "walk_b"
+	return art.frame(art_id, pose)
 
 func _team_tint(side: int) -> Color:
 	return Color("4fa8e8") if sim._team(side) == 0 else Color("e8584a")
@@ -3359,7 +3563,8 @@ func _draw_city_edge(visible_board: Rect2, front: bool) -> void:
 		var foot := _tile_to_screen(Vector2i(block.x + 1, block.y + 1)) + Vector2(0, 12)
 		if visible_board.grow(130).has_point(foot):
 			var fade := clampf(1.15 - float(block.z) / float(EDGE_TILES), 0.0, 1.0)
-			terrain_layer.draw_texture(art.texture(id), foot - Vector2(48, 123), Color(0.5, 0.54, 0.66, fade))
+			var block_at := foot - art.pivot(id) if art.is_maqueta(id) else foot - Vector2(48, 123)
+			terrain_layer.draw_texture(art.texture(id), block_at, Color(0.5, 0.54, 0.66, fade))
 
 func _scenery_tint(tile: Vector2i) -> Color:
 	return Color.WHITE if sim.is_visible(Skirmish.HUMAN, tile) else Color(0.55, 0.58, 0.66) if sim.is_explored(Skirmish.HUMAN, tile) else Color(0.36, 0.4, 0.5)
@@ -3505,6 +3710,8 @@ func _draw() -> void:
 					draw_rect(Rect2(gauge.position, Vector2(gauge.size.x * clampf(float(amount) / maxi(1, capacity), 0, 1), gauge.size.y)), resource_tint)
 				else:
 					draw_line(gauge.position, gauge.end, Color("a3a9ae"), 1.5)
+	if art_style == "maqueta":
+		_draw_maqueta_ground(visible_board)
 	var ids := _sorted_entity_ids()
 	for id in ids:
 		var e: Dictionary = sim.entities[id]
@@ -3533,7 +3740,10 @@ func _draw() -> void:
 			draw_arc(ground + Vector2(0, 2), 16 if not is_building else 30, 0, TAU, 32, Color("f4d78e"), 2.5)
 		elif id == hovered_entity_id:
 			_draw_sprite_outline(art_id, sprite_rect, Color("ffe391"))
-		draw_texture_rect(art.texture(art_id), sprite_rect, false)
+		var hit_left: float = fx_hit.get(id, 0.0) if art_style == "maqueta" else 0.0
+		if hit_left > 0.0 and not reduced_motion:
+			sprite_rect.position.x += sin(float(Time.get_ticks_msec()) * 0.08) * 2.5 * hit_left / 0.22
+		draw_texture_rect(_pose_texture(e, art_id, is_building), sprite_rect, false, Color(1.9, 1.9, 1.9) if hit_left > 0.12 else Color.WHITE)
 		if is_building:
 			var pole := ground + Vector2(0, art.top(art_id) - art.pivot(art_id).y)
 			draw_line(pole + Vector2(0, 6), pole + Vector2(0, -16), Color("2a2320"), 2.0)
@@ -3561,7 +3771,7 @@ func _draw() -> void:
 		if is_building and e.hp <= 0:
 			draw_rect(Rect2(ground - art.pivot(art_id), art.texture(art_id).get_size()), Color(0.15, 0.1, 0.1, 0.6))
 		var max_hp: int = sim._starting_health(e.side, e.kind)
-		if sim.map_id == "la_roma" and is_building and e.hp > 0 and e.hp < max_hp / 2:
+		if sim.map_id == "la_roma" and is_building and e.hp > 0 and e.hp < max_hp / 2 and not art.is_maqueta(art_id):
 			draw_line(ground + Vector2(-30, -54), ground + Vector2(24, -18), Color("f0a275"), 2.0)
 			draw_line(ground + Vector2(24, -53), ground + Vector2(-14, -16), Color("f0a275"), 2.0)
 		if selected or id == hovered_entity_id or e.hp < max_hp or e.job == "attack":
@@ -3574,6 +3784,10 @@ func _draw() -> void:
 			draw_circle(ground + Vector2(10 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("ffe2a1"))
 		if not is_building and e.kind == "worker" and e.carry > 0:
 			draw_circle(ground + Vector2(-11 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("f9c45e"))
+	if art_style == "maqueta":
+		for chip in fx_debris:
+			var at: Vector2 = chip.pos - Vector2(0, chip.z)
+			draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(chip.color, clampf(float(chip.life), 0.0, 1.0)))
 	for projectile in sim.projectiles:
 		if _projectile_visible(projectile):
 			var flight := clampf(float(sim.tick_number - int(projectile.launch)) / float(int(projectile.arrival) - int(projectile.launch)), 0.0, 1.0)

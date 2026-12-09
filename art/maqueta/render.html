@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Maqueta pre-render</title>
+<body>
+<pre id="out">pending</pre>
+<script src="engine.js"></script>
+<script src="sprites.js"></script>
+<script>
+try { document.getElementById('out').textContent = JSON.stringify(spec()); }
+catch (e) { document.getElementById('out').textContent = 'ERROR ' + e.stack; }
+</script>
+</body>

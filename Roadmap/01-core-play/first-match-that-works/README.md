@@ -10,7 +10,7 @@ risk: medium
 sprints_total: 1
 stories_total: 4
 underwritten_by: wave-2026-11
-build_order: 25
+build_order: 26
 ---
 
 # A first match that works
