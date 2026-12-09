@@ -112,6 +112,12 @@ func show_events() -> void:
 			"evicted":
 				var e: Dictionary = wave.enemies[event.uid]
 				floats.append({"at": Vector2(wave.position(e.d)), "text": "+$%d" % (int(e.reward) + int(wave.bounty)), "color": Kit.GOLD, "left": 0.8})
+			"actor":
+				# Someone from the street shows up: their name over the street and a line.
+				var who := Run.actor_of(str(event.actor))
+				floats.append({"at": Vector2(float(Run.content().cols) * 500.0 + 30.0, float(Run.content().rows) * 380.0), "text": tr(who.name) + "!", "color": Kit.GOLD, "left": 1.6, "big": true})
+				hub.cue("tip")
+				_talk(tr(who.joke), {"flat": true, "kind": "leak"})
 			"leak":
 				hurt = 0.5
 				if quiet <= 0.0 or bubble.is_empty():
@@ -121,7 +127,10 @@ func show_events() -> void:
 ## Who says what: gentrifiers while they walk and when they get in, bosses when they arrive.
 func _line(e: Dictionary, moment: String) -> String:
 	if e.get("boss", false):
-		return Canon.fresh(Canon.boss(str(e.id)), "select" if moment == "arrive" else "ability")
+		for entry in Run.content().mid_bosses.pool + Run.content().finals:
+			if entry.id == e.id:
+				return tr(str(Canon.pick("hp/%s/%s" % [e.id, moment], entry.get("arrive" if moment == "arrive" else "walk", []))))
+		return Canon.fresh(Canon.boss(str(e.id)), "select" if moment == "arrive" else "ability") if Canon.has("bosses", str(e.id)) else ""
 	for entry in Run.content().enemies:
 		if entry.id == e.id:
 			return tr(str(Canon.pick("hp/%s/%s" % [e.id, moment], entry.get(moment, []))))
@@ -234,6 +243,11 @@ func _draw() -> void:
 	_draw_weather()
 	_draw_bubble()
 	for item in floats:
+		if item.get("big", false):
+			var top := Vector2(0, size.y * 0.42 - (1.6 - item.left) * 10.0)
+			draw_string_outline(Kit.display(), top, item.text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, 8, Color(0, 0, 0, 0.85))
+			draw_string(Kit.display(), top, item.text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, item.color)
+			continue
 		var at := spot(item.at) + Vector2(-30, -t * 0.4 - (1.0 - item.left) * 24.0)
 		draw_string_outline(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, 4, Color(0, 0, 0, 0.8))
 		draw_string(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, item.color)

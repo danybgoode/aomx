@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "rules": "hora-pico-2",
+  "rules": "hora-pico-3",
   "note": "Maps are authored, stylized blocks inspired by real colonias; content/geography holds names only, no street geometry. Street names mix real ones (Dr. Lavista, Petén) with spoofed ones, approved by the owner on 2026-12-04.",
   "cols": 7,
   "rows": 11,
@@ -13,6 +13,38 @@
     {"tier": 1, "health": 100, "budget": 0, "name": "Tier I"},
     {"tier": 2, "health": 104, "budget": 1, "name": "Tier II"},
     {"tier": 3, "health": 116, "budget": 3, "name": "Tier III"}
+  ],
+  "levels": [
+    {"id": "tranqui", "name": "Tranqui", "plain": "Softer gentrifiers and more patience. Score ×1.", "health": 80, "budget": -3, "lives": 25, "score": 100},
+    {"id": "normal", "name": "Normal", "plain": "The street as it is. Score ×1.25. Today's rush hour is always Normal.", "health": 100, "budget": 0, "lives": 20, "score": 125},
+    {"id": "chilango", "name": "Chilango", "plain": "Tougher and more of them, less patience. Score ×1.5.", "health": 125, "budget": 3, "lives": 18, "score": 150},
+    {"id": "pesadilla", "name": "Pesadilla de Renta", "plain": "Rent-nightmare mode. Score ×2.", "health": 150, "budget": 6, "lives": 15, "score": 200}
+  ],
+  "early": {"varos": 8, "streak_percent": 10, "max_percent": 50},
+  "twists": [
+    {"id": "inspeccion", "when": "stacked_taqueros", "icon": "event_simulacro", "name": "Health inspection", "joke": "They do have a permit, right?", "plain": "You put three or more Taqueros out: they deal half damage this wave.", "effects": [{"kind": "scale", "stat": "damage", "percent": 50, "target": "id:taquero"}]},
+    {"id": "motos", "when": "stacked_marches", "icon": "event_hora_pico", "name": "Moto delivery rush", "joke": "Two minutes away. For forty minutes.", "plain": "Your marches got noticed: gentrifiers walk 30% faster this wave.", "effects": [{"kind": "scale", "stat": "move", "percent": 130, "target": "all"}]},
+    {"id": "renta", "when": "clean_streak", "icon": "event_subio_la_renta", "name": "Rent went up", "joke": "The building did nothing. The rent did plenty.", "plain": "Three waves without a leak: gentrifiers have 20% more health, and each one sent home pays 2 more Varos.", "effects": [{"kind": "scale", "stat": "health", "percent": 120, "target": "all"}, {"kind": "bounty", "amount": 2}]},
+    {"id": "tamales", "when": "struggling", "icon": "event_quincena", "name": "The neighbor brought tamales", "joke": "Green, red and one of rajas for you.", "plain": "Your patience is low: +3 patience, once a run.", "effects": [{"kind": "lives", "amount": 3}]},
+    {"id": "predial", "when": "hoarding", "icon": "event_se_fue_el_agua", "name": "The property tax collector", "joke": "He knows exactly how much you saved.", "plain": "You're sitting on 40 Varos or more: you pay a fifth of them before the wave.", "effects": [{"kind": "tax", "percent": 20}]}
+  ],
+  "actors": [
+    {"id": "gas", "name": "The gas truck", "joke": "«¡El gaaas!»", "plain": "It parks in the middle of the street: everyone stops for 3 seconds.", "kind": "stop", "ticks": 30},
+    {"id": "tamalero", "name": "The tamalero", "joke": "«Ricos tamales oaxaqueños…»", "plain": "Everyone stops to buy tamales for 2 seconds, gentrifiers too.", "kind": "stop", "ticks": 20},
+    {"id": "perro", "name": "A street dog", "joke": "He does not like valets.", "plain": "It chases the Valets: they lose a third of their health.", "kind": "hurt", "target": "valet", "percent": 34},
+    {"id": "micro", "name": "A microbús", "joke": "It stops wherever it wants.", "plain": "It cuts in: the gentrifier closest to your flat goes back two blocks.", "kind": "push", "amount": 2000}
+  ],
+  "mid_bosses": {"waves": [3, 8], "pool": [
+    {"id": "superhost", "name": "La Superhost", "sprite": "unit_canon_influencer", "health": 850, "move": 1000, "armor": 2, "reward": 6, "lives": 4, "joke": "Twelve listings, zero neighbors.", "arrive": ["Welcome! Shoes off, please.", "I'm a Superhost, actually."], "walk": ["Checkout is at 10, sharp.", "Five stars or nothing."]},
+    {"id": "coach", "name": "El Coach de Coworking", "sprite": "unit_canon_godin", "health": 1100, "move": 900, "armor": 3, "reward": 6, "lives": 5, "joke": "Calls the eviction a pivot.", "arrive": ["Let's disrupt this block!", "Synergy, people!"], "walk": ["Hustle!", "Grind now, brunch later."]},
+    {"id": "valet_king", "name": "Valet King", "sprite": "unit_canon_repartidor", "health": 780, "move": 1400, "armor": 0, "reward": 6, "lives": 4, "joke": "Owns every cone in the colonia.", "arrive": ["This whole street is my parking lot.", "Keys. All of them."], "walk": ["Cones, coming through!", "Tip's mandatory."]},
+    {"id": "brunch", "name": "La del Brunch", "sprite": "unit_canon_barista", "health": 1300, "move": 700, "armor": 2, "reward": 6, "lives": 5, "joke": "The line is forty minutes. She's worth it, apparently.", "arrive": ["Is this place pet friendly?", "Table for twelve, please."], "walk": ["Is the avocado toast organic?", "We'll wait. We always wait."]}
+  ]},
+  "finals": [
+    {"id": "inmobiliaria", "name": "La Inmobiliaria Fantasma", "sprite": "unit_canon_broker", "health": 5400, "move": 620, "armor": 7, "reward": 0, "lives": 20, "joke": "No office, no phone, a permit for everything.", "arrive": ["We were never here.", "The permit arrived before we did."], "walk": ["Sign here. Don't read it.", "Our office is wherever you are."]},
+    {"id": "fondo", "name": "El Fondo de Inversión", "sprite": "unit_canon_mirrey", "health": 6600, "move": 520, "armor": 10, "reward": 0, "lives": 20, "joke": "Three lives, one per quarterly report.", "arrive": ["Q4 starts with your building.", "Our returns need your rent."], "walk": ["Shareholders are watching.", "Maximizing value. Yours, not so much."]},
+    {"id": "torre", "name": "La Torre", "sprite": "unit_canon_broker", "health": 8000, "move": 420, "armor": 12, "reward": 0, "lives": 20, "joke": "It barely moves. It doesn't have to.", "arrive": ["Forty floors of amenities.", "The view is excellent. From up here."], "walk": ["Helipad pending.", "Rooftop for owners only."]},
+    {"id": "plan_maestro", "name": "El Plan Maestro", "sprite": "unit_canon_broker", "health": 6300, "move": 600, "armor": 9, "reward": 0, "lives": 20, "joke": "Mostly scaffolding. Tepito pushes back.", "arrive": ["Phase one: your street.", "Renders are legally binding, right?"], "walk": ["Mixed use! Mostly use.", "Community input was a survey."]}
   ],
   "defenders": [
     {"id": "taquero", "price": 10, "verb": "splash", "plain": "Hits the first in line and splashes everyone around them."},
@@ -35,7 +67,7 @@
     {"id": "roma", "colonia": "roma_norte", "name": "Roma Norte · Álvaro Hipstersson", "block": "prop_block_romanorte",
       "path": [[1, -1], [1, 2], [5, 2], [5, 5], [1, 5], [1, 8], [4, 8], [4, 10]],
       "slots": [[2, 1], [4, 3], [6, 4], [3, 4], [2, 6], [0, 7], [3, 7], [5, 9]]},
-    {"id": "doctores", "colonia": "doctores", "name": "Doctores · Dr. Lavista", "block": "prop_block_centro",
+    {"id": "doctores", "final": "inmobiliaria", "colonia": "doctores", "name": "Doctores · Dr. Lavista", "block": "prop_block_centro",
       "path": [[5, -1], [5, 3], [1, 3], [1, 6], [5, 6], [5, 10]],
       "slots": [[4, 1], [6, 2], [3, 2], [2, 4], [0, 5], [3, 5], [4, 7], [6, 8], [4, 9]]},
     {"id": "narvarte", "colonia": "narvarte", "name": "Narvarte · Petén", "block": "prop_block_delvalle",
@@ -44,16 +76,16 @@
     {"id": "condesa", "colonia": "condesa", "name": "Condesa · Ámsterdam", "block": "prop_block_romanorte",
       "path": [[-1, 1], [5, 1], [5, 9], [1, 9], [1, 3], [3, 3], [3, 6]],
       "slots": [[3, 0], [6, 4], [0, 6], [4, 5], [6, 8], [2, 10], [0, 2]]},
-    {"id": "tepito", "tier": 2, "district": "Tepito", "name": "Tepito · Tenochtitianguis", "decor": "prop_gold_cart", "ground": ["9a7f62", "927a5e"],
+    {"id": "tepito", "final": "plan_maestro", "tier": 2, "district": "Tepito", "name": "Tepito · Tenochtitianguis", "decor": "prop_gold_cart", "ground": ["9a7f62", "927a5e"],
       "path": [[3, -1], [3, 2], [0, 2], [0, 5], [6, 5], [6, 8], [2, 8], [2, 10]],
       "slots": [[2, 1], [4, 1], [1, 3], [1, 4], [3, 4], [5, 4], [5, 6], [3, 7], [3, 9]]},
-    {"id": "polanco", "tier": 2, "district": "Polanco", "name": "Polanco · Masarych", "decor": "prop_jacaranda", "ground": ["9c9a8f", "959387"],
+    {"id": "polanco", "final": "fondo", "tier": 2, "district": "Polanco", "name": "Polanco · Masarych", "decor": "prop_jacaranda", "ground": ["9c9a8f", "959387"],
       "path": [[-1, 1], [5, 1], [5, 4], [1, 4], [1, 7], [5, 7], [5, 10]],
       "slots": [[1, 0], [3, 2], [6, 2], [2, 3], [4, 5], [0, 5], [2, 6], [4, 8], [6, 9]]},
     {"id": "santa_maria", "tier": 2, "district": "Santa María la Ribera", "name": "Santa María la Ribera · Dr. Atl", "decor": "prop_jacaranda", "ground": ["a08f7a", "998874"],
       "path": [[0, -1], [0, 2], [6, 2], [6, 5], [2, 5], [2, 8], [5, 8], [5, 10]],
       "slots": [[1, 1], [3, 1], [5, 3], [1, 4], [3, 6], [4, 7], [6, 9]]},
-    {"id": "santa_fe", "tier": 3, "district": "Santa Fe", "name": "Santa Fe · Vasca de Quiroga", "decor": "prop_barricade", "ground": ["7f8a93", "78838c"],
+    {"id": "santa_fe", "final": "torre", "tier": 3, "district": "Santa Fe", "name": "Santa Fe · Vasca de Quiroga", "decor": "prop_barricade", "ground": ["7f8a93", "78838c"],
       "path": [[6, -1], [6, 1], [1, 1], [1, 4], [5, 4], [5, 7], [1, 7], [1, 10]],
       "slots": [[5, 0], [3, 2], [0, 3], [2, 3], [4, 5], [6, 6], [3, 6], [2, 8], [0, 9]]}
   ],

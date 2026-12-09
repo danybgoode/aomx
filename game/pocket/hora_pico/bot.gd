@@ -6,8 +6,8 @@ extends RefCounted
 const Run = preload("res://pocket/hora_pico/run.gd")
 const MIX := ["taquero", "godin", "asambleista", "bicitaxista", "barista", "godin", "taquero", "bicitaxista", "asambleista"]
 
-static func play(seed: int, map_id: String, skill: int = 1) -> Run:
-	var run := Run.new(seed, map_id)
+static func play(seed: int, map_id: String, skill: int = 1, level: int = 1) -> Run:
+	var run := Run.new(seed, map_id, level)
 	while run.phase != "over":
 		if run.phase == "pick":
 			run.act({"a": "pick", "i": 0})
