@@ -66,6 +66,8 @@ func _run() -> void:
 	check(client.choosing_faction and client.selected_faction == Skirmish.REGIOS,
 		"faction selection updates setup without starting a match")
 	client.setup_start.pressed.emit()
+	# These checks cover the Classic pack; maqueta_art_test.gd covers the Maqueta default.
+	client._set_art_style(false)
 	check(client._terrain_id(Vector2i(0, 0)).begins_with("terrain_cdmx_"), "La Roma uses the traced CDMX ground pack")
 	for kind in ["worker", "melee", "ranged", "armored", "siege"]:
 		var own_art: String = client._actor_art_id({"kind": kind, "side": Skirmish.HUMAN})

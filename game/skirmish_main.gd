@@ -3150,14 +3150,15 @@ func _actor_art_id(entity: Dictionary) -> String:
 		var building_id := "building_cdmx_" + ("roma_command_post" if kind == "command_post" else kind)
 		if art.style == "maqueta" and entity.get("complete", true):
 			# Damage shows in two stages: cracks below 70%, scaffolding and a tarp below 40%.
-			var share := float(entity.hp) / maxf(1.0, float(sim._starting_health(entity.side, kind)))
+			var full_health := float(sim._starting_health(entity.side, kind))
+			var share := float(entity.get("hp", full_health)) / maxf(1.0, full_health)
 			var damaged := "mq_building_%s%s" % ["roma_command_post" if kind == "command_post" else kind, "_d2" if share < 0.4 else "_d1" if share < 0.7 else ""]
 			if art.records.has(damaged):
 				return damaged
 		return building_id if art.records.has(building_id) else "building_cdmx_registry"
 	if art.style == "maqueta":
 		# The side's age picks the archetype's tier: ages 1-2 street, age 3 upgraded, age 4 final form.
-		var tier: int = [1, 1, 2, 3][clampi(int(sim.age_index[entity.side]), 0, 3)]
+		var tier: int = [1, 1, 2, 3][clampi(int(sim.age_index.get(entity.side, 0)), 0, 3)]
 		var maqueta_id := "mq_unit_%s_%s_t%d" % [kind, _faction_color(entity.side), tier]
 		if art.records.has(maqueta_id):
 			return maqueta_id
