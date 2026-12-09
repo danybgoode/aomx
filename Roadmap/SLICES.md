@@ -31,7 +31,7 @@ Since 2026-12-08 new Pocket work is planned here (plan-lite), not as epics. The 
 - **Inputs:** local tools (Chatterbox Multilingual MIT, Piper, sox, ffmpeg, the project synth); licenses checked first.
 - **Deliverables:** an audio generation script with an `audio-rights.json` manifest; an audition pack in the artifacts hub; effects for hire, upgrade, hit, leak, coins, card, merge; a loop per game; Music and Effects switches.
 - **Acceptance:** every file has a rights line; mute silences everything; Web build stays within its size budget; live on itch.
-- **Status:** ✅ shipped 2026-12-09 · PR #152 · `pocket-0b14d5e568ce` (voices keep arriving: the generator voices only new lines on each run)
+- **Status:** ✅ shipped 2026-12-09 · PR #152 · `pocket-0b14d5e568ce` ; all 304 voiced lines in `pocket-5d8ccfb23d30` (PR #155)
 
 ## Slice 5 — Hora Pico looks alive
 - **Goal:** the street and your flat tell the story without text.
@@ -52,4 +52,4 @@ Since 2026-12-08 new Pocket work is planned here (plan-lite), not as epics. The 
 - **Inputs:** `game/pocket/turnos/**`.
 - **Deliverables:** a 6-turn scripted first match; an always-visible score strip by source; an advisor button with the top move and its reason.
 - **Acceptance:** tests pass; tutorial completes headlessly; live on itch.
-- **Status:** 🏗 in review (PR #154)
+- **Status:** ✅ shipped 2026-12-09 · PR #154 · `pocket-15509446bab0`
