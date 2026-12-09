@@ -177,6 +177,20 @@ const music = {
       if (step === 14 && bar % 2 === 1) marimba(b, at, chord[2] + 12, 0.18, 0.5);
     },
   }),
+  // La Mudanza: a bouncy moving-day cumbia. Güiro, a marimba bassline on the off-beat, a light hook.
+  mudanza: () => song({
+    bpm: 96,
+    chords: [[55, 59, 62], [55, 59, 62], [60, 64, 67], [62, 66, 69], [55, 59, 62], [52, 55, 59], [60, 64, 67], [62, 66, 69]],
+    steps(b, at, bar, step, chord, beat) {
+      if (step % 4 === 0) tone(b, at, beat * 0.5, { wave: 'triangle', f0: midi(chord[0] - 12), gain: 0.38, curve: 2 });
+      if (step % 4 === 2) tone(b, at, beat * 0.35, { wave: 'triangle', f0: midi(chord[2] - 24), gain: 0.3, curve: 2 });
+      if (step % 4 === 0) guiro(b, at, beat * 0.4, 0.1);
+      if (step % 4 === 2) hat(b, at, 0.09);
+      if (step % 4 === 3) marimba(b, at, chord[1] + 12, 0.16, 0.25);
+      const hook = [2, null, 1, null, 0, null, 1, 2, null, 2, null, 1, 0, null, null, null];
+      if (bar % 2 === 0 && hook[step] !== null) marimba(b, at, chord[hook[step]] + 24, 0.2, 0.35);
+    },
+  }),
 };
 
 // ---- write ----------------------------------------------------------------------------

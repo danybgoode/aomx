@@ -34,6 +34,8 @@ func _capture() -> void:
 		await _hora_pico(hub, mode)
 	elif mode.begins_with("tt_"):
 		await _turnos(hub, mode)
+	elif mode.begins_with("md_"):
+		await _mudanza(hub, mode)
 	elif mode == "settings":
 		hub.show_settings()
 	elif mode == "depa":
@@ -80,6 +82,61 @@ func _capture() -> void:
 	for i in 12:
 		await process_frame
 	_save(mode)
+
+## md_help | md_levels | md_play | md_drag | md_end | md_lost | md_block | md_landlord.
+## POCKET_LEVEL picks the level (14 has a plant), POCKET_MOVES how many boxes the packer
+## places first, POCKET_BUILT how many renovations are done.
+func _mudanza(hub: Control, mode: String) -> void:
+	const Packer = preload("res://pocket/mudanza/bot.gd")
+	const Puzzle = preload("res://pocket/mudanza/puzzle.gd")
+	const Block = preload("res://pocket/mudanza/block.gd")
+	hub.profile.data.modes.mudanza.seen_help = mode != "md_help"
+	var level := int(OS.get_environment("POCKET_LEVEL")) if OS.has_environment("POCKET_LEVEL") else 1
+	var state := Block.state(hub)
+	for n in range(1, level):
+		state.stars[str(n)] = 1 + n % 3
+	var built := int(OS.get_environment("POCKET_BUILT")) if OS.has_environment("POCKET_BUILT") else 0
+	for i in built:
+		state.built.append(Block.steps()[i].id)
+	hub.open_mode("mudanza")
+	var view: Control = hub.screen
+	await process_frame
+	if mode in ["md_help", "md_levels"]:
+		return
+	if mode in ["md_block", "md_landlord"]:
+		state.stars["1"] = 99
+		view.show_block()
+		if mode == "md_landlord":
+			view.find_child("Build", true, false).pressed.emit()
+		return
+	view.play(level)
+	await process_frame
+	var moves := int(OS.get_environment("POCKET_MOVES")) if OS.has_environment("POCKET_MOVES") else 6
+	if mode == "md_lost":
+		while view.game.phase == "play":
+			var slot: int = view.game.tray.find(view.game.tray.filter(func(id: String) -> bool: return not id.is_empty())[0])
+			var placed := false
+			for y in Puzzle.SIZE:
+				for x in Puzzle.SIZE:
+					if not placed and view.game.fits(view.game.tray[slot], x, y):
+						view._drop(slot, x, y)
+						placed = true
+		for i in 4:
+			await process_frame
+		return
+	var played := 0
+	while view.game.phase == "play" and (mode == "md_end" or played < moves):
+		var step: Array = Packer.next(view.game)
+		view._drop(step[0], step[1], step[2])
+		played += 1
+	if mode == "md_drag":
+		var truck: Control = view.truck
+		var step: Array = Packer.next(view.game)
+		var ext: Vector2i = Puzzle.extent(view.game.tray[step[0]])
+		truck.dragging = step[0]
+		truck.moved = true
+		truck.drag_at = truck.origin() + (Vector2(step[1], step[2]) + Vector2(ext) * 0.5) * truck.cell() + Vector2(0, truck.lift())
+		truck.queue_redraw()
 
 func _save(mode: String) -> void:
 	root.get_texture().get_image().save_png(OS.get_environment("POCKET_CAPTURE_PATH"))

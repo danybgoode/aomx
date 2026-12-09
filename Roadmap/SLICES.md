@@ -5,6 +5,8 @@ When this outgrows a list (several agents, sprints, a board), upgrade: `frijoles
 
 Since 2026-12-08 new Pocket work is planned here (plan-lite), not as epics. The owner approved every recommendation in the [Pocket feedback review](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-12-08-pocket-feedback-review) (artifacts hub, private): reward calling waves early, difficulty ladder Tranqui · Normal · Chilango · Pesadilla de Renta (score ×1 to ×2), stock voices from an audition pack, music on at low volume with a mute in every match, build order 1 → 7. Accounts (review slice 8) wait. No cross review; every slice ships to production (a Pocket build on itch, and the match host when the rules change).
 
+Since 2026-12-09 epics from the La Roma, reimagined wave (next: #35 La Mudanza) are built as regular epics again so the board shows them; this file stays for small feedback slices.
+
 ## Slice 1 — Pocket polish
 - **Goal:** the frustrating bits stop: help you can't close, health that jumps after the wave, "what is a run?", no mute, the hidden merge rule.
 - **Inputs:** `game/pocket/**`, `game/content/hora_pico.v1.json`.

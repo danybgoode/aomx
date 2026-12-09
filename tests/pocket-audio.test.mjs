@@ -25,7 +25,7 @@ test('every Pocket sound has a rights line that matches the file', () => {
     assert.match(asset.rights, /Project-original|MIT license/);
     assert.ok(['scripts/generate-pocket-audio.mjs', 'scripts/voice-pocket.py'].includes(asset.source));
   }
-  for (const id of ['hire', 'upgrade', 'upgrade3', 'hit', 'leak', 'coin', 'card', 'merge', 'boss', 'tip', 'wave', 'win', 'music-pleito', 'music-hora_pico', 'music-turnos']) {
+  for (const id of ['hire', 'upgrade', 'upgrade3', 'hit', 'leak', 'coin', 'card', 'merge', 'boss', 'tip', 'wave', 'win', 'music-pleito', 'music-hora_pico', 'music-turnos', 'music-mudanza']) {
     assert.ok(rights.assets.some((asset) => asset.id === id), `missing ${id}`);
   }
 });

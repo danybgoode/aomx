@@ -1,6 +1,6 @@
 ---
-status: scaffolded
-phase: Shaping
+status: in-progress
+phase: Building
 slug: la-mudanza
 title: "La Mudanza: the packing puzzle with a renovation meta"
 area: 04-pocket-la-roma
