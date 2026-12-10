@@ -224,6 +224,7 @@ func show_home() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	home.add_child(scroll)
 	var page := Kit.column(0)
 	scroll.add_child(page)
@@ -308,8 +309,7 @@ func _mode_tile(mode: Dictionary) -> Control:
 	line.offset_bottom = -8
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_child(line)
-	var face := Kit.picture(art.texture(mode.card), Vector2(76 if open else 44, 0), true)
-	face.clip_contents = true
+	var face := Kit.framed_picture(art.texture(mode.card), Vector2(84 if open else 44, 0), 10)
 	face.modulate = Color.WHITE if open else Color(0.5, 0.55, 0.65)
 	line.add_child(face)
 	var text := Kit.column(1)
@@ -328,6 +328,11 @@ func _mode_tile(mode: Dictionary) -> Control:
 		text.add_child(stat_label)
 	else:
 		line.add_child(Kit.label("Soon", 13, Kit.MUTED))
+	# The tile grows with its text (a narrow phone wraps the line), so nothing is cut at the border.
+	var grow := func() -> void:
+		tile.custom_minimum_size.y = maxf(118.0 if open else 74.0, line.get_combined_minimum_size().y + 16.0)
+	line.minimum_size_changed.connect(grow)
+	grow.call_deferred()
 	return tile
 
 func show_settings() -> void:
@@ -440,7 +445,7 @@ func _depa_tile() -> Control:
 	line.offset_bottom = -8
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_child(line)
-	line.add_child(Kit.picture(art.texture(depa.age().art.stage), Vector2(112, 0), true, true))
+	line.add_child(Kit.framed_picture(art.texture(depa.age().art.stage), Vector2(112, 0), 10))
 	var text := Kit.column(3)
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE

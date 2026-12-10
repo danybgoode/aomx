@@ -6,7 +6,7 @@
   24
  ],
  "scale": 2,
- "source_sha256": "aab1342d84b794bfd5402c5a7df28d4998f2b2c31122fe8f7098a50007bbc351",
+ "source_sha256": "99b7284a82b3e6b60a638045e0df4b179553ab6bda4228bc5f37293c4f9fda40",
  "sources": [
   "art/maqueta/engine.js",
   "art/maqueta/sprites.js",
@@ -4264,7 +4264,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "976a8c8648071a90c20e375efaf2d9d26e6ae712e262d7f3a5090194472c2a05",
+   "export_sha256": "5425318c4cf338a51a495b1acfa8e66afc774cc7429f70c36522715e9b032505",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_foraneo"
   },
   {
@@ -4282,7 +4282,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "97c5e40fc64a5efea84cd99eed414e3f699ee950c1d0e0e58ab41b7d5e22825a",
+   "export_sha256": "cc2745fe2501ffa926db61df0d430d0a8c296131f8a8d0c74c39e5091c2a2300",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_bicitaxista"
   },
   {
@@ -4300,7 +4300,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "2bdb4e4cb1adce49533909442452e121e75c8650df1b825e1f0c020317db212f",
+   "export_sha256": "1f34ecc958f8ee886bd8a4579d69d13c6f8340536c7f4819a479dfbe584dbf3c",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_ciclista"
   },
   {
@@ -4318,7 +4318,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "facf1dab0186da1078f2c4423cfda4ec9a5dd869cb9d8bdbfeb1d53be2cb6621",
+   "export_sha256": "90e1362050f2a4d71fc87373cf7eece46e86a710dc8fbfb1169d686c30181191",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_repartidor"
   },
   {
@@ -4336,7 +4336,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "0a3ea807d55b87cbbf700bfebf0efe3767a44f23450841189bec197833fad9aa",
+   "export_sha256": "bc13c526d121216d8e6762a4b70da9fd600d810d4d2d52c0d896319e06075f01",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_godin"
   },
   {
@@ -4354,7 +4354,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "8488884eec3e58e2422dd2b8f0a75c9bf11d0fa0b850338e9cb43fe477a310ed",
+   "export_sha256": "880f99fcf4395a515a9ed6ea690d5b3aac155a3c8fce7c03cd483dc79079a80c",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_asambleista"
   },
   {
@@ -4372,7 +4372,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "5b6f63087a7acb8d0ea98646ed20ddc53782e052cbca2be3c3ba5e3557f7833a",
+   "export_sha256": "4d2ee51aa29939fc6c78350f1113053fc8a1caf14506391b1429af3d272dc0ad",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_barista"
   },
   {
@@ -4390,7 +4390,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "3886230e86d3695f0aeb59a083831a6d2ca8e27db7daf5574c5563a6cdac3cc1",
+   "export_sha256": "83f80b68178d98eb845ddea00f27432bd5f71ab3797d2ddb0e737396f9a310a1",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_taquero"
   },
   {
@@ -4408,7 +4408,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "db581fde9470672cf42e7cc5dc78a2bb8c1bb3c345ea5ea218bfbe85a4428a61",
+   "export_sha256": "c40919fb5dcc0a5b750c136323daeceab7ca9adeae3fa2e6162401d9bd54ec5c",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_contadora"
   },
   {
@@ -4426,7 +4426,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "be04fef42cdb393e1a8ce5592b6cabc60c90030571ff22bec1a153c3dcdccf80",
+   "export_sha256": "cff8b55aec85ba359188c9c995932957b0763475d69628f41a411b0e53b620bf",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_mirrey"
   },
   {
@@ -4444,7 +4444,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "692bb56b84c30cc04ae282af1ca0156148c9cecd100fa28beab2bdf66e39b572",
+   "export_sha256": "b9a20fc2c216a2ab93fca34fce0d494b97bbd16392a6c28c64d09e35dd78467d",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_influencer"
   },
   {
@@ -4462,7 +4462,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "cb3d6f4ab18c95285959c5b031b63420f67af8dd09a1242da23641793fe75bc0",
+   "export_sha256": "1fafbeb609b6cce2b4231dc6f5ccdba4a00f02624b29e5ddb8588162ac43e2e2",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_broker"
   },
   {
@@ -4480,7 +4480,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "2afa93b6fd7810d1b66951203e74f3678192a3745856fc1bfec179eab89b0d6b",
+   "export_sha256": "4df675e97d176ea174bbc14c02743f2490566f55d832dd1882401ca2c53edc76",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_casero"
   },
   {
@@ -4498,7 +4498,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "246a56e28344d99358667d2ebfc70f6d8654df66bc6847d62f3fc4aa531faad5",
+   "export_sha256": "a7f756bfe278eeaa6dd2a9722d93cd01ac8c933f9ab858cfc87a5a28aa01ffbd",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_desarrollador"
   },
   {
