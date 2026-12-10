@@ -114,6 +114,7 @@ func _hora_pico_flow() -> void:
 	view.find_child("Kit0", true, false).pressed.emit()
 	await process_frame
 	check(view.run.phase == "build" and view.run.trique == view.run.kit[0], "a tap picks the trique")
+	_check_curve(view.field)
 	view.find_child("Go", true, false).pressed.emit()
 	check(view.wave == null and view.run.wave == 1, "a wave won't start with nobody on the corners")
 	view.field.slot_tapped.emit(0)
@@ -464,6 +465,27 @@ func _tap(target: Control, at: Vector2) -> void:
 		event.position = at
 		event.pressed = down
 		target._gui_input(event)
+
+## Slice 17: walkers are drawn on a street with rounded turns, but the rules still count on the
+## grid. The drawing never strays far from where the rules put someone, never jumps, and matches
+## the grid exactly away from the turns.
+func _check_curve(field: Control) -> void:
+	var total: float = field.grid_dist[-1]
+	var worst := 0.0
+	var jump := 0.0
+	var exact := true
+	var d := 0.0
+	while d <= total:
+		var drawn: Vector2 = field.curve_at(d)
+		worst = maxf(worst, drawn.distance_to(field.grid_at(d)))
+		jump = maxf(jump, drawn.distance_to(field.curve_at(d + 20.0)))
+		if field.bends.all(func(bend: Dictionary) -> bool: return absf(d - float(bend.d)) >= float(bend.r)):
+			exact = exact and drawn.is_equal_approx(field.grid_at(d))
+		d += 20.0
+	check(not field.bends.is_empty() and worst <= field.BEND * 0.36, "walkers on the curve stay within a third of a tile of the grid (%.0f)" % worst)
+	check(jump <= 30.0, "walking the curve never jumps (%.1f per 20)" % jump)
+	check(exact, "away from the turns the curve is the grid")
+	check(field.ribbon.size() > 10 and field.ribbon[0].is_equal_approx(field.grid_points[0]) and field.ribbon[field.ribbon.size() - 1].is_equal_approx(field.grid_points[-1]), "the drawn street runs from where they come in to your flat")
 
 func check(ok: bool, label: String) -> void:
 	if not ok:

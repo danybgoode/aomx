@@ -3698,6 +3698,10 @@ msgid "Night"
 msgstr ""
 
 #: pocket/hora_pico/field.gd
+msgid "NOT FOR SALE"
+msgstr ""
+
+#: pocket/hora_pico/field.gd
 msgid "Rain"
 msgstr ""
 
@@ -3707,6 +3711,10 @@ msgstr ""
 
 #: pocket/hora_pico/field.gd content/canon.v1.json (name)
 msgid "Rush hour"
+msgstr ""
+
+#: pocket/hora_pico/field.gd
+msgid "WE LIVE HERE"
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd

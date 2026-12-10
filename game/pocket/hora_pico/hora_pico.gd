@@ -421,6 +421,8 @@ func refresh() -> void:
 
 ## Long button text gets a smaller font instead of being cut off (or widening the screen).
 func _fit_buttons() -> void:
+	if go_button == null or early_button == null:
+		return # still building the screen
 	_fit(go_button, 22)
 	if early_button.visible:
 		_fit(early_button, 15)
