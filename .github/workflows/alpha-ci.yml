@@ -1,16 +1,62 @@
 name: Project checks
+# One required check, `verify`, gathers four parallel jobs (Node + images, RTS Godot tests, Pocket Godot tests,
+# integrations) and the Pleito balance check. Before 2026-12-10 all of it ran in one serial job: 10–14 min per PR.
+#   - Docs-only changes (*.md, Roadmap/, docs/, references/) run only the Node tests.
+#   - A push to main runs Node + images only: branch protection is strict, so the PR already tested this tree.
+#   - The balance check (1,000 bot games) runs only when Pleito's rules, the canon or the script change; a pass is
+#     remembered in the Actions cache under the hash of those files.
+#   - The weekly run and a manual run do everything, balance included.
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  verify:
+  changes:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+      godot: ${{ steps.diff.outputs.godot }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"; echo "godot=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            code=true
+          else
+            files=$(git diff --name-only "$BASE...$HEAD")
+            echo "$files"
+            code=false
+            if echo "$files" | grep -Ev '(\.md$|^Roadmap/|^docs/|^references/)' | grep -q .; then code=true; fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # main was tested as an up-to-date PR branch (strict protection), so pushes skip the Godot jobs.
+          if [ "$code" = true ] && [ "$EVENT" = pull_request ]; then godot=true; else godot=false; fi
+          echo "godot=$godot" >> "$GITHUB_OUTPUT"
+
+  node:
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:17-alpine
@@ -33,10 +79,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Validate ingest image imports
+        if: needs.changes.outputs.code == 'true'
         run: |
           docker build -f deploy/alpha/Dockerfile -t aomx-ingest:ci .
           docker run --rm --entrypoint node aomx-ingest:ci --input-type=module -e "await import('./src/alpha/versions.mjs'); await import('./src/funnel/postgres.mjs'); await import('./src/funnel/http.mjs')"
       - name: Validate pinned private-match image
+        if: needs.changes.outputs.code == 'true'
         run: |
           docker build --platform linux/amd64 -f deploy/alpha/match.Dockerfile -t aomx-match:ci .
           docker run --rm --entrypoint /usr/local/bin/godot aomx-match:ci --version
@@ -48,26 +96,110 @@ jobs:
             --memory 768m --cpus 0.75 --pids-limit 64 --cap-drop ALL \
             --security-opt no-new-privileges --entrypoint node aomx-match:ci \
             --input-type=module -e 'import { execFileSync } from "node:child_process"; import { writeFileSync, readFileSync } from "node:fs"; import { GodotPocketVerifier } from "./src/pocket/verifier.mjs"; writeFileSync("/tmp/start.json", JSON.stringify({ seed: 4242, ghosts: {} })); execFileSync("/usr/local/bin/godot", ["--headless", "--path", "/app/game", "--script", "res://pocket/bot_cli.gd", "--", "/tmp/start.json", "/tmp/run.json"], { stdio: "ignore", timeout: 60000 }); const run = JSON.parse(readFileSync("/tmp/run.json", "utf8")); const verifier = new GodotPocketVerifier({ godotBin: "/usr/local/bin/godot", gamePath: "/app/game" }); const good = await verifier.verify(run); run.result.score += 1; const bad = await verifier.verify(run); if (!good.ok || bad.ok) throw Error("pocket_verifier_failed " + JSON.stringify([good.reason, bad.reason])); console.log("pocket verifier ok", good.score)'
-      - name: Install pinned Godot
+
+  godot-rts:
+    needs: changes
+    if: needs.changes.outputs.godot == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-godot
+      - name: RTS Godot tests
         run: |
-          curl -fsSL -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
-          echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  /tmp/godot.zip' | sha256sum -c -
-          unzip -q /tmp/godot.zip -d /tmp/godot
-          chmod +x /tmp/godot/Godot_v4.7.2-stable_linux.x86_64
-      - name: Godot headless and client-to-ingest checks
-        env:
-          GODOT_BIN: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64
-        run: |
-          "$GODOT_BIN" --headless --path game --import
-          for test in simulation_test.gd canon_test.gd pleito_test.gd depa_test.gd hora_pico_test.gd turnos_test.gd mudanza_test.gd pocket_client_test.gd outbox_test.gd skirmish_test.gd faction_test.gd district_test.gd objective_mode_test.gd objective_full_match_test.gd wonder_mode_test.gd wonder_ai_match_test.gd wonder_cross_platform_hash_test.gd wonder_flag_cache_test.gd wonder_save_client_test.gd skirmish_client_test.gd in_match_polish_test.gd platform_touch_test.gd campaign_missions_test.gd campaign_progress_test.gd campaign_flag_cache_test.gd campaign_client_test.gd large_map_client_test.gd newcomer_opening_test.gd first_match_client_test.gd large_map_layout_test.gd medium_map_test.gd solo_team_skirmish_test.gd solo_team_client_test.gd crowded_worker_income_test.gd small_resource_spacing_test.gd maqueta_art_test.gd maqueta_pocket_test.gd pocket_layout_test.gd geography_test.gd presentation_cues_test.gd rules_content_test.gd strategic_economy_test.gd food_field_test.gd strategic_progression_test.gd strategic_ai_test.gd strategic_opponent_test.gd opponent_scenario_report.gd skirmish_persistence_test.gd skirmish_replay_test.gd multiplayer_replay_test.gd cross_platform_hash_test.gd skirmish_save_client_test.gd warfare_test.gd localization_test.gd; do
+          for test in simulation_test.gd outbox_test.gd skirmish_test.gd faction_test.gd district_test.gd \
+            objective_mode_test.gd objective_full_match_test.gd wonder_mode_test.gd wonder_ai_match_test.gd \
+            wonder_cross_platform_hash_test.gd wonder_flag_cache_test.gd wonder_save_client_test.gd \
+            skirmish_client_test.gd in_match_polish_test.gd platform_touch_test.gd campaign_missions_test.gd \
+            campaign_progress_test.gd campaign_flag_cache_test.gd campaign_client_test.gd large_map_client_test.gd \
+            newcomer_opening_test.gd first_match_client_test.gd large_map_layout_test.gd medium_map_test.gd \
+            solo_team_skirmish_test.gd solo_team_client_test.gd crowded_worker_income_test.gd \
+            small_resource_spacing_test.gd maqueta_art_test.gd geography_test.gd presentation_cues_test.gd \
+            rules_content_test.gd strategic_economy_test.gd food_field_test.gd strategic_progression_test.gd \
+            strategic_ai_test.gd strategic_opponent_test.gd opponent_scenario_report.gd \
+            skirmish_persistence_test.gd skirmish_replay_test.gd multiplayer_replay_test.gd \
+            cross_platform_hash_test.gd skirmish_save_client_test.gd warfare_test.gd localization_test.gd; do
+            echo "::group::$test"
             "$GODOT_BIN" --headless --path game --script "res://tests/$test"
+            echo "::endgroup::"
           done
+
+  godot-pocket:
+    needs: changes
+    if: needs.changes.outputs.godot == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-godot
+      - name: Pocket Godot tests
+        run: |
+          for test in canon_test.gd pleito_test.gd depa_test.gd hora_pico_test.gd turnos_test.gd mudanza_test.gd \
+            pocket_client_test.gd maqueta_pocket_test.gd pocket_layout_test.gd; do
+            echo "::group::$test"
+            "$GODOT_BIN" --headless --path game --script "res://tests/$test"
+            echo "::endgroup::"
+          done
+      - run: npm run pocket:integration
+
+  integrations:
+    needs: changes
+    if: needs.changes.outputs.godot == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-godot
+      - name: Performance probes
+        run: |
           "$GODOT_BIN" --headless --path game --script res://tests/skirmish_scale_benchmark.gd
           WARFARE_PERF_ENFORCE=false "$GODOT_BIN" --headless --path game --script res://warfare_performance_probe.gd
           LARGE_PERF_TICKS=600 LARGE_PERF_ENFORCE=false "$GODOT_BIN" --headless --path game --script res://large_map_performance_probe.gd
-          npm run skirmish:contract
-          npm run multiplayer:integration
-          npm run multiplayer:public-room-integration
-          npm run multiplayer:replay-integration
-          npm run pocket:integration
+      - run: npm run skirmish:contract
+      - run: npm run multiplayer:integration
+      - run: npm run multiplayer:public-room-integration
+      - run: npm run multiplayer:replay-integration
+
+  pleito-balance:
+    needs: changes
+    # Also on pushes to main, so the remembered pass lives in main's cache, which every PR can read.
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - id: inputs
+        run: echo "key=pleito-balance-godot-4.7.2-${{ hashFiles('game/pocket/pleito/**', 'game/canon.gd', 'game/content/canon.v1.json', 'scripts/pleito-balance.mjs') }}" >> "$GITHUB_OUTPUT"
+      - id: remembered
+        if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+        uses: actions/cache/restore@v4
+        with:
+          path: .balance-passed
+          key: ${{ steps.inputs.outputs.key }}
+      - if: steps.remembered.outputs.cache-hit == 'true'
+        run: echo "Pleito's rules, canon and balance script are unchanged since a passing run; skipping the 1,000 games."
+      - if: steps.remembered.outputs.cache-hit != 'true'
+        uses: ./.github/actions/setup-godot
+      - if: steps.remembered.outputs.cache-hit != 'true'
+        run: |
           npm run pleito:balance -- --check
+          mkdir -p .balance-passed && echo "${{ github.sha }}" > .balance-passed/commit
+      - if: steps.remembered.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .balance-passed
+          key: ${{ steps.inputs.outputs.key }}
+
+  # The one required check. It passes when every job above passed or was skipped on purpose.
+  verify:
+    needs: [changes, node, godot-rts, godot-pocket, integrations, pleito-balance]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "job results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success|skipped) ;; *) echo "a job ended as $r"; exit 1;; esac
+          done

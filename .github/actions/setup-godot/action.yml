@@ -1,0 +1,27 @@
+name: Set up Node and the pinned Godot
+description: Installs Node 24 with npm ci, downloads Godot 4.7.2 (checksum-pinned, cached) and imports the project.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+        cache: npm
+    - shell: bash
+      run: npm ci
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: /tmp/godot
+        key: godot-4.7.2-stable-linux-x86_64-cadd3204
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        curl -fsSL -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+        echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  /tmp/godot.zip' | sha256sum -c -
+        unzip -q /tmp/godot.zip -d /tmp/godot
+        chmod +x /tmp/godot/Godot_v4.7.2-stable_linux.x86_64
+    - shell: bash
+      run: |
+        echo "GODOT_BIN=/tmp/godot/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+        /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path game --import
