@@ -108,13 +108,13 @@ Slices 15–20 come from the [Hora Pico art pass 2](https://github.com/danybgood
 - **Cause:** before waves 1, 4, 5 and 6 the "Bring two waves!" button sat next to "Here they come" and the row asked for 460 px of a 374 px page, which widened every row above it.
 - **Deliverables:** both bottom buttons shrink their font to fit instead of widening the page; a shorter "Two waves!" label; the event title trims; `pocket_layout_test` renders Hora Pico at 390 and 430 px while building (with ×2 offered), with the shelf open, with a pick, and during a wave.
 - **Acceptance:** the layout test fails on the old code (460 of 374) and passes now; Pocket suite passes; live on itch.
-- **Status:** 🔨 building · branch `feat/hora-pico-hire-shelf`
+- **Status:** ✅ shipped 2026-12-09 · PR #172 (`27d80d4`) · `pocket-27d80d47f231` (itch #2657645), `pocket:verify` 7/7. No host deploy (no rules change). Phones and the owner's look still owed.
 
 ## Slice 16 — The hire shelf
 - **Goal:** you choose who holds a corner while seeing the street, and you can see their reach before you pay.
 - **Deliverables:** a shelf of sticker cards under the board (the board shrinks a little and stays whole); the first tap shows that neighbor on the corner, see-through, with their reach ring (the Barista's boost ring too, with this run's cards and trique); a second tap hires; role and reach/hit/speed chips; "need $X more" instead of a grey card; ✕ closes it; replaces the hire sheet whose text spilled out of its cards.
 - **Acceptance:** client test hires with two taps on a card; layout test keeps the shelf under the board at 390/430; captures; live on itch.
-- **Status:** 🔨 building · branch `feat/hora-pico-hire-shelf`
+- **Status:** ✅ shipped 2026-12-09 · PR #172 (`27d80d4`) · `pocket-27d80d47f231` (itch #2657645), `pocket:verify` 7/7. No host deploy (no rules change). Phones and the owner's look still owed.
 
 ## Slice 17 — Board v3: curves
 - **Deliverables:** the street drawn as one rounded ribbon with gentrifiers walking the curve (rules stay on the grid), soft ground and grass, a camellón or landmark shape per map, swaying trees, wires with palomas, chalk corners, the street remembering the run.
