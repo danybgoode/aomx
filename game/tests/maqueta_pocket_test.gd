@@ -22,6 +22,9 @@ func _run() -> void:
 		check(maqueta.is_maqueta(id) and maqueta.facing(id, Vector2(0, 1)).id == "mq_%s_front" % id, "%s has a sprite and turns" % id)
 	check(maqueta.facing(maqueta.tiered("unit_canon_godin_club", 2), Vector2(0, -1)).id == "mq_unit_canon_godin_club_t2_back", "a ★★ crew member faces a street above")
 	check(maqueta.is_maqueta("unit_canon_mirrey_suit_front"), "gentrifiers wear suits")
+	var hora_pico: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/hora_pico.v1.json"))
+	for street in hora_pico.maps:
+		check(maqueta.is_maqueta("landmark_" + str(street.id)), "%s has its landmark" % street.id)
 	var canon: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/canon-pack.json"))
 	for record in canon.assets:
 		var id: String = record.id

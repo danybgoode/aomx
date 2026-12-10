@@ -6,7 +6,7 @@
   24
  ],
  "scale": 2,
- "source_sha256": "e4320cefdbf8cf8f4fe117dad71cdc908de334721408c65712cecf0f671e1def",
+ "source_sha256": "587f7283d89aaeb767dd842dfdb78ed44022cb2a11736e1dab28e80526e332be",
  "sources": [
   "art/maqueta/engine.js",
   "art/maqueta/sprites.js",
@@ -3648,6 +3648,150 @@
     "attack"
    ],
    "faces": "right"
+  },
+  {
+   "id": "mq_landmark_roma",
+   "category": "landmark",
+   "path": "res://assets/render/maqueta/mq_landmark_roma.png",
+   "canvas": [
+    132,
+    80
+   ],
+   "scale": 2,
+   "pivot": [
+    33,
+    23
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "f94d76f716e56665e9630033ba3d029b3faa041f82fa116879361f1f2e065030",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_landmark_roma"
+  },
+  {
+   "id": "mq_landmark_condesa",
+   "category": "landmark",
+   "path": "res://assets/render/maqueta/mq_landmark_condesa.png",
+   "canvas": [
+    164,
+    136
+   ],
+   "scale": 2,
+   "pivot": [
+    41,
+    51
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "cc95f4873576f3ae985a66e2e6f7a08c64f3df6822f4dbdf5ebe41c7a1cc5dd8",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_landmark_condesa"
+  },
+  {
+   "id": "mq_landmark_doctores",
+   "category": "landmark",
+   "path": "res://assets/render/maqueta/mq_landmark_doctores.png",
+   "canvas": [
+    156,
+    142
+   ],
+   "scale": 2,
+   "pivot": [
+    39,
+    52
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "0a21484006319a71c70047496314734e7c29b16e73891d554c6ba52359c88545",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_landmark_doctores"
+  },
+  {
+   "id": "mq_landmark_narvarte",
+   "category": "landmark",
+   "path": "res://assets/render/maqueta/mq_landmark_narvarte.png",
+   "canvas": [
+    132,
+    126
+   ],
+   "scale": 2,
+   "pivot": [
+    33,
+    46
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "462e543451d000c76726bb3241c204a218ac417dae063b33b401280b44351963",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_landmark_narvarte"
+  },
+  {
+   "id": "mq_landmark_tepito",
+   "category": "landmark",
+   "path": "res://assets/render/maqueta/mq_landmark_tepito.png",
+   "canvas": [
+    140,
+    110
+   ],
+   "scale": 2,
+   "pivot": [
+    35,
+    38
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "a28dc0da55168c2a9f1d257c0b39f5e54cd3ab3ffb0492efc4f5268a889e24b0",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_landmark_tepito"
+  },
+  {
+   "id": "mq_landmark_polanco",
+   "category": "landmark",
+   "path": "res://assets/render/maqueta/mq_landmark_polanco.png",
+   "canvas": [
+    172,
+    136
+   ],
+   "scale": 2,
+   "pivot": [
+    43,
+    49
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "64e40c2c2f26d6b0628920d5c3d8b41a2335a47701345800753245ee1f637ef0",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_landmark_polanco"
+  },
+  {
+   "id": "mq_landmark_santa_maria",
+   "category": "landmark",
+   "path": "res://assets/render/maqueta/mq_landmark_santa_maria.png",
+   "canvas": [
+    144,
+    120
+   ],
+   "scale": 2,
+   "pivot": [
+    36,
+    42
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "12522ca4077b48bbda8aa87a05680982d1ec4361d5f2a2688c188aa3c5f73413",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_landmark_santa_maria"
+  },
+  {
+   "id": "mq_landmark_santa_fe",
+   "category": "landmark",
+   "path": "res://assets/render/maqueta/mq_landmark_santa_fe.png",
+   "canvas": [
+    180,
+    210
+   ],
+   "scale": 2,
+   "pivot": [
+    45,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "68ddc66f4900330e93f9599a3f91007795089944510c48b982e41a5ebc6e574c",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_landmark_santa_fe"
   },
   {
    "id": "mq_actor_gas",

@@ -163,7 +163,7 @@ func _hora_pico(hub: Control, mode: String) -> void:
 		return
 	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
 		shade.free()
-	view.start(77, OS.get_environment("POCKET_MAP") if OS.has_environment("POCKET_MAP") else "roma")
+	view.start(int(OS.get_environment("POCKET_HP_SEED")) if OS.has_environment("POCKET_HP_SEED") else 77, OS.get_environment("POCKET_MAP") if OS.has_environment("POCKET_MAP") else "roma")
 	if mode == "hp_kit":
 		return
 	view.run.act({"a": "pick", "i": 0})
