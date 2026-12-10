@@ -26,6 +26,20 @@ var announced: Dictionary = {} # bosses that already said hello this wave
 var street_actors: Array[Dictionary] = [] # surprises driving through: {id, kind, d, left}
 var landmark_at := Vector2i(-1, -1) # top-left of the 2x2 lot holding this map's landmark
 var lamps: Array[Vector2i] = [] # sidewalk tiles with a streetlamp
+## Board v3 (slice 17): the rules walk the grid; the picture walks a street with rounded turns.
+## Away from a turn a walker stands exactly where the rules put them; within a bend's reach
+## they follow the curve, so the street, walkers, actors, shots and bubbles never disagree.
+const BEND := 650.0 # the largest bend radius, in thousandths of a tile
+var grid_points: Array[Vector2] = []
+var grid_dist: Array[float] = []
+var bends: Array[Dictionary] = [] # {"d", "at", "in", "out", "r"}
+var ribbon := PackedVector2Array() # the street's centre line, sampled along the curve
+var specks: Array[Vector2] = [] # grit on the asphalt, kept inside the curve
+var planters: Array[Dictionary] = [] # {"at": centre, "shape": PackedVector2Array in tiles}
+var trees: Array[Dictionary] = [] # {"tile", "seed", "flip", "size"}
+var wires: Array = [] # [lamp a, lamp b]
+var tags: Array[Vector2i] = [] # sidewalk tiles the street writes on as the run goes
+var birds_up := 0.0 # seconds since the palomas on the wire took off
 
 func _ready() -> void:
 	clip_contents = true
@@ -45,8 +59,74 @@ func set_run(next: Run) -> void:
 			if at == b:
 				break
 			at += Vector2i(signi(b.x - a.x), signi(b.y - a.y))
+	_plan_curve()
 	_plan_street()
 	queue_redraw()
+
+func _plan_curve() -> void:
+	var path: Array = run.street().path
+	grid_points.clear()
+	grid_dist.clear()
+	bends.clear()
+	var total := 0.0
+	for i in path.size():
+		var point := Vector2(int(path[i][0]) * 1000 + 500, int(path[i][1]) * 1000 + 500)
+		if i > 0:
+			total += grid_points[-1].distance_to(point)
+		grid_points.append(point)
+		grid_dist.append(total)
+	for i in range(1, grid_points.size() - 1):
+		var into := (grid_points[i] - grid_points[i - 1]).normalized()
+		var out := (grid_points[i + 1] - grid_points[i]).normalized()
+		if into.is_equal_approx(out):
+			continue
+		var r := minf(BEND, 0.5 * minf(grid_dist[i] - grid_dist[i - 1], grid_dist[i + 1] - grid_dist[i]))
+		bends.append({"d": grid_dist[i], "at": grid_points[i], "in": into, "out": out, "r": r})
+	ribbon = PackedVector2Array()
+	var d := 0.0
+	while d < total:
+		ribbon.append(curve_at(d))
+		d += 100.0
+	ribbon.append(curve_at(total))
+	specks.clear()
+	for tile in path_tiles:
+		for i in 6:
+			var speck := Vector2(tile.x * 1000 + posmod(tile.x * 370 + tile.y * 110 + i * 230, 1000), tile.y * 1000 + posmod(tile.x * 130 + tile.y * 290 + i * 410, 1000))
+			if _to_ribbon(speck) < 400.0:
+				specks.append(speck)
+
+## How far a point is from the street's centre line, in thousandths of a tile.
+func _to_ribbon(at: Vector2) -> float:
+	var best := INF
+	for point in ribbon:
+		best = minf(best, at.distance_squared_to(point))
+	return sqrt(best)
+
+## Where the rules' distance d puts a walker on the grid.
+func grid_at(d: float) -> Vector2:
+	if grid_points.is_empty():
+		return Vector2.ZERO
+	var left := clampf(d, 0.0, grid_dist[-1])
+	for i in range(1, grid_points.size()):
+		if left <= grid_dist[i]:
+			return grid_points[i - 1].lerp(grid_points[i], (left - grid_dist[i - 1]) / maxf(1.0, grid_dist[i] - grid_dist[i - 1]))
+	return grid_points[-1]
+
+## The same distance on the drawn street: the grid point, eased round each bend.
+func curve_at(d: float) -> Vector2:
+	for bend in bends:
+		var k: float = d - float(bend.d)
+		var r: float = bend.r
+		if absf(k) < r:
+			var f := (k + r) / (2.0 * r)
+			var a: Vector2 = bend.at - bend.in * r
+			var c: Vector2 = bend.at + bend.out * r
+			return a * (1.0 - f) * (1.0 - f) + bend.at * 2.0 * (1.0 - f) * f + c * f * f
+	return grid_at(d)
+
+## Where to draw someone at distance d: on the curve with Maqueta art, on the grid in Classic.
+func street_at(d: float) -> Vector2:
+	return curve_at(d) if hub != null and hub.art.style == "maqueta" else grid_at(d)
 
 ## Where this map's landmark and streetlamps stand: the first free 2x2 lot from the middle out,
 ## and a lamp on every few sidewalk tiles that touch the street. Looks only.
@@ -79,6 +159,54 @@ func _plan_street() -> void:
 				if path_tiles.has(here + side):
 					lamps.append(here)
 					break
+	# Soft planters (camellones), trees that sway out of step, and the spots the street writes on.
+	planters.clear()
+	trees.clear()
+	tags.clear()
+	var free: Array[Vector2i] = []
+	for row in rows:
+		for col in cols:
+			var here := Vector2i(col, row)
+			if path_tiles.has(here) or taken.has(here) or _in_landmark(here):
+				continue
+			if posmod(col * 7 + row * 3, 9) == 0:
+				var shape := PackedVector2Array()
+				var seed := float(col * 13 + row * 7)
+				for k in 26:
+					var angle := float(k) / 26.0 * TAU
+					var r := 0.4 * (0.86 + 0.1 * sin(angle * 3.0 + seed) + 0.05 * sin(angle * 5.0 + seed * 1.7))
+					shape.append(Vector2(cos(angle) * r, sin(angle) * r * 0.86))
+				planters.append({"at": Vector2(col + 0.5, row + 0.5), "shape": shape, "seed": seed})
+			if (col * 5 + row * 3) % 7 == 0:
+				trees.append({"tile": here, "seed": float(col * 31 + row * 17), "flip": posmod(col + row * 3, 3) == 0, "size": 0.92 + 0.08 * float(posmod(col * 3 + row, 3))})
+			elif not lamps.has(here) and posmod(col * 7 + row * 3, 9) != 0:
+				free.append(here)
+	# Two tags, near the street, picked from the seed so each run writes in its own places.
+	free.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _street_side(a).length_squared() < _street_side(b).length_squared() or (_street_side(a).length_squared() == _street_side(b).length_squared() and a.y * 100 + a.x < b.y * 100 + b.x))
+	var home := Vector2i(int(run.street().path[-1][0]), int(run.street().path[-1][1]))
+	var near := free.filter(func(tile: Vector2i) -> bool: return tile.x > 0 and tile.x < cols - 1 and absi(tile.x - home.x) + absi(tile.y - home.y) > 2 and _street_side(tile).length_squared() <= 1 and not taken.keys().any(func(slot: Vector2i) -> bool: return absi(slot.x - tile.x) <= 1 and absi(slot.y - tile.y) <= 1))
+	if not near.is_empty():
+		var first: Vector2i = near[posmod(int(run.seed), near.size())]
+		tags.append(first)
+		var far := near.filter(func(tile: Vector2i) -> bool: return absi(tile.x - first.x) + absi(tile.y - first.y) >= 3)
+		if not far.is_empty():
+			tags.append(far[posmod(int(run.seed) / 7, far.size())])
+	# Sagging cables between streetlamps that stand a few tiles apart, each lamp on one cable.
+	wires.clear()
+	var used := {}
+	for a in lamps:
+		if used.has(a):
+			continue
+		var best := Vector2i(-99, -99)
+		for b in lamps:
+			var gap := Vector2(b - a).length()
+			var straight := absi(b.x - a.x) <= 1 or absi(b.y - a.y) <= 1
+			if straight and b != a and not used.has(b) and gap >= 1.5 and gap <= 3.1 and (best.x < -50 or gap < Vector2(best - a).length()):
+				best = b
+		if best.x > -50 and wires.size() < 3:
+			used[a] = true
+			used[best] = true
+			wires.append([a, best])
 
 func _in_landmark(tile: Vector2i) -> bool:
 	return landmark_at.x >= 0 and tile.x >= landmark_at.x and tile.x <= landmark_at.x + 1 and tile.y >= landmark_at.y and tile.y <= landmark_at.y + 1
@@ -138,6 +266,7 @@ func _process(delta: float) -> void:
 		a.d = float(a.d) + delta * speed
 		if a.left <= 0.0:
 			street_actors.remove_at(i)
+	birds_up = birds_up + delta if wave != null else 0.0
 	hurt = maxf(0.0, hurt - delta)
 	quiet -= delta
 	if not bubble.is_empty():
@@ -163,7 +292,7 @@ func show_events() -> void:
 					_talk(Canon.fresh(Canon.archetype(str(run.towers[event.slot].id)), "ability"), {"slot": event.slot})
 			"evicted":
 				var e: Dictionary = wave.enemies[event.uid]
-				floats.append({"at": Vector2(wave.position(e.d)), "text": "+$%d" % (int(e.reward) + int(wave.bounty)), "color": Kit.GOLD, "left": 0.8})
+				floats.append({"at": street_at(float(e.d)), "text": "+$%d" % (int(e.reward) + int(wave.bounty)), "color": Kit.GOLD, "left": 0.8})
 			"actor":
 				# Someone from the street shows up: their name over the street and a line.
 				var who := Run.actor_of(str(event.actor))
@@ -224,7 +353,7 @@ func _bubble_at() -> Vector2:
 		return spot(Vector2(int(at[0]) * 1000 + 500, int(at[1]) * 1000 + 500)) - Vector2(0, t * 0.9)
 	var e: Dictionary = wave.enemies[bubble.uid]
 	var d := lerpf(float(previous.get(e.uid, e.d)), float(e.d), blend)
-	return spot(Vector2(wave.position(int(d)))) - Vector2(0, t * (1.3 if e.get("boss", false) else 0.9))
+	return spot(street_at(d)) - Vector2(0, t * (1.3 if e.get("boss", false) else 0.9))
 
 func _draw_bubble() -> void:
 	if bubble.is_empty() or (wave == null and not bubble.has("flat")):
@@ -318,16 +447,19 @@ func _draw() -> void:
 	for i in slots.size():
 		var at := spot(Vector2(int(slots[i][0]) * 1000 + 500, int(slots[i][1]) * 1000 + 500))
 		var held: bool = run.towers.has(i)
-		draw_set_transform(at + Vector2(0, t * 0.22), 0.0, Vector2(1, 0.5))
-		draw_circle(Vector2.ZERO, t * 0.42, Color(0, 0, 0, 0.35))
-		var ring := Kit.GOLD if i == selected else (Kit.SKY if held else Color(Kit.GOLD, 0.6 + 0.3 * sin(clock * 3.0)))
-		draw_arc(Vector2.ZERO, t * 0.42, 0, TAU, 28, ring, 3.0 if i == selected else 2.0)
-		draw_set_transform(Vector2.ZERO)
+		if hub.art.style == "maqueta":
+			_draw_corner(at, t, i, held)
+		else:
+			draw_set_transform(at + Vector2(0, t * 0.22), 0.0, Vector2(1, 0.5))
+			draw_circle(Vector2.ZERO, t * 0.42, Color(0, 0, 0, 0.35))
+			var ring := Kit.GOLD if i == selected else (Kit.SKY if held else Color(Kit.GOLD, 0.6 + 0.3 * sin(clock * 3.0)))
+			draw_arc(Vector2.ZERO, t * 0.42, 0, TAU, 28, ring, 3.0 if i == selected else 2.0)
+			draw_set_transform(Vector2.ZERO)
 		if held:
 			_draw_person(str(run.towers[i].id), int(run.towers[i].star), at + Vector2(0, t * 0.3), _attacking(i), _street_side(Vector2i(int(slots[i][0]), int(slots[i][1]))))
 		elif wave == null and i == selected and not preview.is_empty():
 			_draw_preview(at, t, _street_side(Vector2i(int(slots[i][0]), int(slots[i][1]))))
-		elif wave == null:
+		elif wave == null and hub.art.style != "maqueta":
 			draw_string(ThemeDB.fallback_font, at + Vector2(-6, 7), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(Kit.CREAM, 0.8))
 	if wave != null:
 		_draw_wave()
@@ -406,38 +538,68 @@ func _draw_street_maqueta(corner: Vector2, t: float, content: Dictionary, slot_t
 	var rows := int(content.rows)
 	var ground: Array = run.street().get("ground", [])
 	var walk := SIDEWALK.lerp(Color(ground[0]), 0.35) if not ground.is_empty() else SIDEWALK
-	for row in rows:
-		for col in cols:
-			var here := Vector2i(col, row)
-			var rect := Rect2(corner + Vector2(col, row) * t, Vector2(t, t))
-			if path_tiles.has(here):
-				draw_rect(rect.grow(0.5), ASPHALT)
-				for i in 5:
-					var speck := rect.position + Vector2(posmod(col * 37 + row * 11 + i * 23, int(t)), posmod(col * 13 + row * 29 + i * 41, int(t)))
-					draw_rect(Rect2(speck, Vector2(2, 1)), Color(1, 1, 1, 0.06))
-				for side in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-					if path_tiles.has(here + side):
-						continue
-					var curb := t * 0.07
-					var strip: Rect2 = {Vector2i.UP: Rect2(rect.position, Vector2(t, curb)), Vector2i.DOWN: Rect2(rect.position + Vector2(0, t - curb), Vector2(t, curb)),
-						Vector2i.LEFT: Rect2(rect.position, Vector2(curb, t)), Vector2i.RIGHT: Rect2(rect.position + Vector2(t - curb, 0), Vector2(curb, t))}[side]
-					draw_rect(strip, CURB)
-					draw_rect(strip.grow(-curb * 0.3).abs(), CURB.darkened(0.18), false, 1.0)
-			else:
-				var planter := not slot_tiles.has(here) and not _in_landmark(here) and posmod(col * 7 + row * 3, 9) == 0
-				draw_rect(rect.grow(0.5), Color("7fb866") if planter else walk.darkened(0.04 if (col + row) % 2 else 0.0))
-				if planter:
-					draw_rect(rect.grow(-t * 0.06), Color("6aa456"), false, 2.0)
-				else:
-					var pave := Color(0, 0, 0, 0.1)
-					draw_line(rect.position + Vector2(t * 0.5, 0), rect.position + Vector2(t * 0.5, t), pave, 1.0)
-					draw_line(rect.position + Vector2(0, t * 0.5), rect.position + Vector2(t, t * 0.5), pave, 1.0)
-	# Lane marks down the middle of the street.
+	var calm := bool(hub.profile.data.settings.get("reduced_motion", false))
+	var motion := 0.0 if calm else clock
+	# One sidewalk, no tile seams: long staggered pavers.
+	var board := Rect2(corner, Vector2(cols, rows) * t)
+	draw_rect(board, walk)
+	var joint := Color(0, 0, 0, 0.055)
+	var course := t * 0.5
+	for k in int(rows * 2):
+		var y := board.position.y + k * course
+		draw_line(Vector2(board.position.x, y), Vector2(board.end.x, y), joint, 1.0)
+		var shift := t * (0.0 if k % 2 == 0 else 0.45)
+		var x := board.position.x + shift
+		while x < board.end.x:
+			draw_line(Vector2(x, y), Vector2(x, y + course), joint, 1.0)
+			x += t * 0.9
+	# Camellones: soft green patches with tufts that move and a few flowers.
+	for planter in planters:
+		var centre: Vector2 = corner + planter.at * t
+		var outline := PackedVector2Array()
+		var rim := PackedVector2Array()
+		for point in planter.shape:
+			outline.append(centre + point * t)
+			rim.append(centre + point * t * 1.12 + Vector2(0, t * 0.03))
+		draw_colored_polygon(rim, Color("5d8f4c"))
+		draw_colored_polygon(outline, Color("7fb866"))
+		for k in 6:
+			var angle := float(k) * 1.9 + float(planter.seed)
+			var at := centre + Vector2(cos(angle), sin(angle) * 0.8) * t * 0.22 * (0.4 + 0.6 * float(k % 3) / 2.0)
+			var sway := sin(motion * 2.0 + float(k) + float(planter.seed)) * t * 0.03
+			draw_line(at, at + Vector2(-t * 0.05 + sway, -t * 0.11), Color("4f8a40"), 1.5, true)
+			draw_line(at, at + Vector2(t * 0.06 + sway, -t * 0.1), Color("4f8a40"), 1.5, true)
+			if k % 2 == 0:
+				draw_circle(at + Vector2(t * 0.07, -t * 0.03), maxf(1.5, t * 0.035), [Color("ffc83a"), Color("ff8fc6"), Color.WHITE][posmod(k + int(planter.seed), 3)])
+	# The street: one ribbon with rounded turns, a curb, grit and a lane mark that follows it.
+	var line := PackedVector2Array()
+	for point in ribbon:
+		line.append(spot(point))
+	if line.size() >= 2:
+		var shadow := PackedVector2Array()
+		for point in line:
+			shadow.append(point + Vector2(0, t * 0.05))
+		draw_polyline(shadow, Color(0.1, 0.06, 0.15, 0.2), t * 1.16, true)
+		draw_polyline(line, CURB.darkened(0.12), t * 1.15, true)
+		draw_polyline(line, CURB, t * 1.11, true)
+		draw_polyline(line, ASPHALT, t * 0.97, true)
+		for end in [line[0], line[line.size() - 1]]:
+			draw_circle(end, t * 0.555, CURB)
+			draw_circle(end, t * 0.485, ASPHALT)
+		for speck in specks:
+			draw_rect(Rect2(spot(speck), Vector2(2, 1)), Color(1, 1, 1, 0.06))
+		_draw_lane(line, Color("f4e9c8", 0.7), 2.0, 9.0)
+	# The run leaves its marks: jacaranda petals pile up wave after wave.
+	if str(run.street().get("decor", "prop_jacaranda")) == "prop_jacaranda" and ribbon.size() > 4:
+		var fallen := clampi((int(run.wave) - 1) * 5, 0, 45)
+		for k in fallen:
+			var along := ribbon[posmod(k * 37 + int(run.seed), ribbon.size())]
+			var side := Vector2(fposmod(k * 0.618, 1.0) - 0.5, fposmod(k * 0.382, 1.0) - 0.5) * 700.0
+			draw_set_transform(spot(along + side), float(k), Vector2(1, 0.55))
+			draw_circle(Vector2.ZERO, maxf(2.0, t * 0.045), Color(Kit.JACARANDA, 0.85))
+			draw_set_transform(Vector2.ZERO)
+	_draw_tags(corner, t)
 	var path: Array = run.street().path
-	for i in range(1, path.size()):
-		var a := spot(Vector2(int(path[i - 1][0]) * 1000 + 500, int(path[i - 1][1]) * 1000 + 500))
-		var b := spot(Vector2(int(path[i][0]) * 1000 + 500, int(path[i][1]) * 1000 + 500))
-		draw_dashed_line(a, b, Color("f4e9c8", 0.7), 2.0, 9.0)
 	# A crosswalk on the first street tile on the board.
 	for i in range(1, path.size()):
 		var entry := Vector2i(clampi(int(path[0][0]), 0, cols - 1), clampi(int(path[0][1]), 0, rows - 1))
@@ -448,21 +610,30 @@ func _draw_street_maqueta(corner: Vector2, t: float, content: Dictionary, slot_t
 				var bar := Rect2(r.position + (Vector2(t * 0.1, t * (0.1 + k * 0.17)) if across else Vector2(t * (0.1 + k * 0.17), t * 0.1)), Vector2(t * 0.22, t * 0.1) if across else Vector2(t * 0.1, t * 0.22))
 				draw_rect(bar, Color(1, 1, 1, 0.75))
 		break
-	# The street's trees (or its own decor), kept off the landmark's lot.
+	# The street's trees (or its own decor), off the landmark's lot. Trees sway out of step and
+	# cast a shadow that follows the time of day; props stand still.
 	var decor := str(run.street().get("decor", "prop_jacaranda"))
-	for row in rows:
-		for col in cols:
-			var here := Vector2i(col, row)
-			if path_tiles.has(here) or slot_tiles.has(here) or _in_landmark(here) or (col * 5 + row * 3) % 7 != 0:
-				continue
-			var rect := Rect2(corner + Vector2(col, row) * t, Vector2(t, t))
-			draw_texture_rect(hub.art.texture(decor), Rect2(rect.position + Vector2(t * 0.05, -t * 0.25), Vector2(t * 0.9, t * 1.1)), false)
-	# Streetlamps on the curb.
+	var swaying := decor == "prop_jacaranda"
+	var lean: Vector2 = [Vector2(0.12, 0.04), Vector2(0.2, 0.05), Vector2(0.0, 0.04), Vector2(0.05, 0.04)][daytime()]
+	var texture: Texture2D = hub.art.texture(decor)
+	for tree in trees:
+		var base := corner + (Vector2(tree.tile) + Vector2(0.5, 0.86)) * t
+		var grow: float = tree.size
+		if swaying:
+			draw_set_transform(base + lean * t, 0.0, Vector2(1, 0.42))
+			draw_circle(Vector2.ZERO, t * 0.3 * grow, Color(0.12, 0.08, 0.2, 0.1 if daytime() != 2 else 0.05))
+			draw_set_transform(Vector2.ZERO)
+		var angle := sin(motion * 1.3 + float(tree.seed)) * 0.035 if swaying else 0.0
+		draw_set_transform(base, angle, Vector2(-grow if tree.flip else grow, grow))
+		draw_texture_rect(texture, Rect2(Vector2(-t * 0.45, -t * 1.08), Vector2(t * 0.9, t * 1.1)), false)
+		draw_set_transform(Vector2.ZERO)
+	# Streetlamps on the curb, with sagging cables between them.
 	for lamp in lamps:
 		var foot := corner + (Vector2(lamp) + Vector2(0.5, 0.75)) * t
 		draw_line(foot, foot - Vector2(0, t * 0.7), Color("2c2c36"), 2.0)
 		draw_rect(Rect2(foot - Vector2(t * 0.09, t * 0.78), Vector2(t * 0.18, t * 0.08)), Color("2c2c36"))
 		draw_circle(foot - Vector2(0, t * 0.72), t * 0.05, Color("ffd479") if daytime() == 2 else Color("e6dccb"))
+	_draw_wires(corner, t, motion)
 	# This map's landmark.
 	var landmark := "landmark_" + str(run.street().id)
 	if landmark_at.x >= 0 and hub.art.is_maqueta(landmark):
@@ -470,6 +641,91 @@ func _draw_street_maqueta(corner: Vector2, t: float, content: Dictionary, slot_t
 		var tex: Texture2D = hub.art.texture(landmark)
 		var scale := t * 2.0 / 96.0
 		draw_texture_rect(tex, Rect2(ground_at - hub.art.pivot(landmark) * scale, tex.get_size() * scale), false)
+
+## A corner someone can stand on: a doormat on the sidewalk. Free corners get a chalk ✕ that
+## glows between waves; held ones show the mat in sky; the chosen one is outlined in gold.
+func _draw_corner(at: Vector2, t: float, slot: int, held: bool) -> void:
+	var glow := 0.55 + 0.35 * sin(clock * 3.0 + slot)
+	var mat := Rect2(at + Vector2(-t * 0.38, t * 0.04), Vector2(t * 0.76, t * 0.4))
+	var fill := Color(Kit.SKY, 0.28) if held else Color("e0679b", 0.22 if wave == null else 0.12)
+	var edge := Kit.GOLD if slot == selected else (Color(Kit.SKY, 0.8) if held else Color(Kit.GOLD, glow if wave == null else 0.3))
+	draw_style_box(Kit.box(Color(0, 0, 0, 0.18), Color.TRANSPARENT, int(t * 0.12), 0, 0), Rect2(mat.position + Vector2(0, 2), mat.size))
+	draw_style_box(Kit.box(fill, edge, int(t * 0.12), 3 if slot == selected else 2, 0), mat)
+	if not held and wave == null and not (slot == selected and not preview.is_empty()):
+		var c := mat.get_center()
+		var arm := t * 0.13
+		var chalk := Color(1, 1, 1, 0.55 + 0.4 * glow)
+		draw_line(c + Vector2(-arm, -arm * 0.6), c + Vector2(arm, arm * 0.6), chalk, 3.0, true)
+		draw_line(c + Vector2(arm, -arm * 0.6), c + Vector2(-arm, arm * 0.6), chalk, 3.0, true)
+
+## A dashed line that follows a curved line, the way lane paint follows the street.
+func _draw_lane(line: PackedVector2Array, color: Color, width: float, dash: float) -> void:
+	var walked := 0.0
+	for i in range(1, line.size()):
+		var a := line[i - 1]
+		var b := line[i]
+		var length := a.distance_to(b)
+		var done := 0.0
+		while done < length:
+			var phase := fposmod(walked + done, dash * 2.0)
+			var step := minf(length - done, dash - phase if phase < dash else dash * 2.0 - phase)
+			if phase < dash:
+				draw_line(a.lerp(b, done / length), a.lerp(b, (done + step) / length), color, width, true)
+			done += maxf(step, 0.01)
+		walked += length
+
+## Cables between streetlamps, palomas on the first one (they take off when a wave starts and
+## are back by the next), and a pair of sneakers thrown over another.
+func _draw_wires(corner: Vector2, t: float, motion: float) -> void:
+	for k in wires.size():
+		var a: Vector2 = corner + (Vector2(wires[k][0]) + Vector2(0.5, 0.0)) * t
+		var b: Vector2 = corner + (Vector2(wires[k][1]) + Vector2(0.5, 0.0)) * t
+		var sag := (a + b) * 0.5 + Vector2(0, t * (0.38 + 0.02 * sin(motion * 1.1 + k)))
+		var cable := PackedVector2Array()
+		for n in 13:
+			var f := float(n) / 12.0
+			cable.append(a * (1.0 - f) * (1.0 - f) + sag * 2.0 * (1.0 - f) * f + b * f * f)
+		draw_polyline(cable, Color(0.12, 0.1, 0.16, 0.7), 1.3, true)
+		if k == 0:
+			for n in 3:
+				var f := 0.34 + n * 0.13
+				var perch := a * (1.0 - f) * (1.0 - f) + sag * 2.0 * (1.0 - f) * f + b * f * f
+				var lift := clampf(birds_up - n * 0.12, 0.0, 3.0)
+				if lift >= 2.5:
+					continue
+				var at := perch + Vector2(lift * t * 0.9, -lift * lift * t * 0.6)
+				if lift > 0.0:
+					var flap := sin(motion * 28.0 + n) * t * 0.06
+					draw_line(at, at + Vector2(-t * 0.08, -flap), Color("6d7286"), 1.5, true)
+					draw_line(at, at + Vector2(t * 0.08, -flap), Color("6d7286"), 1.5, true)
+				else:
+					draw_set_transform(at - Vector2(0, t * 0.05), 0.0, Vector2(1, 0.75))
+					draw_circle(Vector2.ZERO, maxf(2.5, t * 0.06), Color("8a8fa3"))
+					draw_set_transform(Vector2.ZERO)
+					draw_circle(at + Vector2(t * 0.045, -t * 0.09), maxf(1.6, t * 0.035), Color("6d7286"))
+		elif k == 1:
+			var hang := (a + b) * 0.5 + Vector2(0, t * 0.19)
+			var swing := sin(motion * 1.7) * t * 0.03
+			draw_line(hang, hang + Vector2(-t * 0.06 + swing, t * 0.16), Color(1, 1, 1, 0.8), 1.0)
+			draw_line(hang, hang + Vector2(t * 0.06 + swing, t * 0.16), Color(1, 1, 1, 0.8), 1.0)
+			draw_rect(Rect2(hang + Vector2(-t * 0.13 + swing, t * 0.16), Vector2(t * 0.12, t * 0.06)), Color("ff4fa3"))
+			draw_rect(Rect2(hang + Vector2(t * 0.01 + swing, t * 0.16), Vector2(t * 0.12, t * 0.06)), Color("12b5a5"))
+
+## The street writes on itself as you hold it: a tag after the first boss, another after the second.
+func _draw_tags(corner: Vector2, t: float) -> void:
+	var words := [tr("WE LIVE HERE"), tr("NOT FOR SALE")]
+	var after := [3, 8]
+	for k in mini(tags.size(), 2):
+		if int(run.wave) <= after[k]:
+			continue
+		var at := corner + (Vector2(tags[k]) + Vector2(0.5, 0.55)) * t
+		var font := Kit.display()
+		var size := maxi(10, int(t * 0.27))
+		var wide := font.get_string_size(words[k], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		draw_set_transform(at, -0.12 if k == 0 else 0.1, Vector2.ONE)
+		draw_string_outline(font, Vector2(-wide * 0.5, size * 0.35), words[k], HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0.1, 0.06, 0.15, 0.55))
+		draw_string(font, Vector2(-wide * 0.5, size * 0.35), words[k], HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("ff4fa3") if k == 0 else Color("12b5a5"))
+		draw_set_transform(Vector2.ZERO)
 
 func _draw_weather() -> void:
 	var t := tile()
@@ -578,10 +834,10 @@ func _draw_wave() -> void:
 	var t := tile()
 	var scale := clampf(t / 52.0, 0.55, 1.0)
 	var order: Array = wave.enemies.filter(func(e: Dictionary) -> bool: return e.alive)
-	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return wave.position(a.d).y < wave.position(b.d).y)
+	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return street_at(float(a.d)).y < street_at(float(b.d)).y)
 	for e in order:
 		var d := lerpf(float(previous.get(e.uid, e.d)), float(e.d), blend)
-		var at := spot(Vector2(wave.position(int(d)))) + Vector2(0, t * 0.25)
+		var at := spot(street_at(d)) + Vector2(0, t * 0.25)
 		var size_scale := scale * (1.4 if e.boss else 1.0)
 		if int(e.slow) > 0:
 			draw_set_transform(at, 0.0, Vector2(1, 0.45))
@@ -589,7 +845,7 @@ func _draw_wave() -> void:
 			draw_set_transform(Vector2.ZERO)
 		var sprite: String = str(e.sprite) + ("_suit" if hub.art.is_maqueta(str(e.sprite) + "_suit") else "_red")
 		# Walkers face where the street takes them next: front going down, back going up, mirrored going left.
-		var ahead := spot(Vector2(wave.position(int(d) + 400))) - spot(Vector2(wave.position(int(d))))
+		var ahead := spot(street_at(d + 400.0)) - spot(street_at(d))
 		var look: Dictionary = hub.art.facing(sprite, ahead)
 		sprite = look.id
 		var walk := "walk_a" if int(clock * 7.0 + e.uid) % 2 == 0 else "walk_b"
@@ -605,7 +861,7 @@ func _draw_wave() -> void:
 	var stopping := street_actors.any(func(a: Dictionary) -> bool: return a.kind == "stop")
 	if stopping:
 		for e in order:
-			var over := spot(Vector2(wave.position(int(e.d)))) + Vector2(-8, -t * 0.85)
+			var over := spot(street_at(float(e.d))) + Vector2(-8, -t * 0.85)
 			draw_string_outline(ThemeDB.fallback_font, over, "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Kit.NIGHT)
 			draw_string(ThemeDB.fallback_font, over, "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Kit.CREAM)
 	for a in street_actors:
@@ -613,8 +869,8 @@ func _draw_wave() -> void:
 		if not hub.art.is_maqueta(id):
 			continue
 		var d := int(a.d)
-		var where := spot(Vector2(wave.position(d))) + Vector2(0, t * 0.25)
-		var look: Dictionary = hub.art.facing(id, spot(Vector2(wave.position(d + 400))) - spot(Vector2(wave.position(d))))
+		var where := spot(street_at(float(d))) + Vector2(0, t * 0.25)
+		var look: Dictionary = hub.art.facing(id, spot(street_at(float(d + 400))) - spot(street_at(float(d))))
 		var fade := clampf(float(a.left) / 0.4, 0.0, 1.0) * clampf((3.2 - float(a.left)) / 0.3, 0.0, 1.0)
 		var size_scale := scale * 1.15
 		draw_set_transform(where, 0.0, Vector2(-size_scale if look.flip else size_scale, size_scale))
@@ -629,7 +885,7 @@ func _draw_wave() -> void:
 		if tower.is_empty():
 			continue
 		var from := spot(Vector2(tower.at)) - Vector2(0, t * 0.2)
-		var to := spot(Vector2(wave.position(target.d))) - Vector2(0, t * 0.1)
+		var to := spot(street_at(float(target.d))) - Vector2(0, t * 0.1)
 		var color: Color = {"splash": Color("ffb35c"), "slow": Kit.JACARANDA, "intercept": Kit.GREEN, "ranged": Color("bfe3ff"), "buff": Color("d9b38c")}.get(shot.verb, Kit.CREAM)
 		draw_line(from, to, Color(color, shot.left / 0.18), 3.0)
 		if shot.verb == "splash":
