@@ -69,7 +69,7 @@ Slices 9–14 come from the [Pocket polish review](https://github.com/danybgoode
 - **Goal:** nothing runs off the screen on a 430-wide phone, the hub's card art sits inside its frame, and Hora Pico's board has no dead space on the sides.
 - **Deliverables:** sheets and their grids clamp to the safe width; a steady scroll gutter; square hub crops clipped to the card corners; the Hora Pico field fills its sides with city.
 - **Acceptance:** captures at 390×844 and 430×932 show the help sheet's ✕ inside the screen and no horizontal overflow; tests pass; live on itch.
-- **Status:** 🟨 building
+- **Status:** ✅ built, releasing
 
 ## Slice 10 — Your crew in club colors, facing the street
 - **Goal:** at ★ every hire is easy to tell apart on the Hora Pico board.
