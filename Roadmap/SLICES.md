@@ -99,4 +99,4 @@ Slices 9–14 come from the [Pocket polish review](https://github.com/danybgoode
 - **Goal:** Pocket's UI matches the world: sign-painter boards and motion.
 - **Deliverables:** the Rótulo skin across the hub and the five games, Bungee display lettering (SIL OFL), press, shine, pop and slide motion; Classic keeps today's UI.
 - **Acceptance:** captures of every screen; text contrast holds; live on itch.
-- **Status:** ⬜ planned
+- **Status:** ✅ built, releasing. Bungee goes on the main action buttons; titles keep the condensed Anton so long names never wrap wider than the phone (the drift this review fixed).

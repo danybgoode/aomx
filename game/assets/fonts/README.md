@@ -1,6 +1,7 @@
 # Fonts
 
-Both fonts are under the SIL Open Font License 1.1 (licenses alongside).
+All three fonts are under the SIL Open Font License 1.1 (licenses alongside).
 
 - `anton-latin.woff2`: Anton, Latin subset, the same file the landing page serves. Display type in La Roma Pocket.
 - `noto-symbols-subset.woff2`: ten glyphs (★ ☆ ♥ ♡ ☝ ✓ ▶ ⏩ ✕ ⏸) from Noto Sans Symbols 2 (`@fontsource/noto-sans-symbols-2@5.1.0`), cut with `pyftsubset --text='★☆♥♡☝✓▶⏩✕⏸'`. Web builds have no system fallback font, so any new symbol must be added here first.
+- `bungee-regular.ttf`: Bungee by David Jonathan Ross (github.com/google/fonts, `ofl/bungee`), the full regular weight. Rótulo display type on La Roma Pocket's main action buttons, chosen in the 2026-12-09 Pocket polish review.
