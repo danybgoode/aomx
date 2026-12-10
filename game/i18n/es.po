@@ -3717,6 +3717,10 @@ msgstr "Hora pico"
 msgid "WE LIVE HERE"
 msgstr "AQUÍ VIVIMOS"
 
+#: pocket/hora_pico/field.gd
+msgid "ZAS!"
+msgstr "¡ZAS!"
+
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
 msgid "%d sent home · %d got through · +$%d"

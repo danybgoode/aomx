@@ -130,10 +130,23 @@ func _hora_pico_flow() -> void:
 	view.find_child("Go", true, false).pressed.emit()
 	check(view.wave != null and view.run.phase != "build", "the wave starts")
 	var guard := 0
+	# Slice 18: the field plays every hit as a move; drive it too and count what lands.
+	var coins := [0]
+	view.field.coin_landed.connect(func() -> void: coins[0] += 1)
+	var numbers := 0
+	var thrown := 0
 	while not view.ending and guard < 5000:
 		view._process(0.1)
+		view.field._process(0.1)
+		numbers += view.field.floats.filter(func(item: Dictionary) -> bool: return item.get("hit", false) and float(item.left) > 0.55).size()
+		thrown += view.field.shots.filter(func(shot: Dictionary) -> bool: return float(shot.age) <= 0.1).size()
 		guard += 1
+	for i in 20:
+		view.field._process(0.1)
 	check(view.wave.leaked == view.run.report.leaked and view.wave.evicted == view.run.report.evicted, "what you watch is what counted")
+	check(thrown > 0 and numbers > 0, "attacks are thrown and their hits show numbers (%d thrown, %d numbers)" % [thrown, numbers])
+	check(coins[0] == int(view.wave.evicted), "every eviction sends a coin to the counter (%d of %d)" % [coins[0], int(view.wave.evicted)])
+	check(view.field.dying.is_empty() and view.field.leaving.is_empty() and view.field.hitstop == 0.0, "nobody is left waiting for a hit or halfway off the street")
 	view._after_wave()
 	await process_frame
 	if view.run.phase == "card":

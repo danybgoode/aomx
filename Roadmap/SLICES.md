@@ -122,8 +122,9 @@ Slices 15–20 come from the [Hora Pico art pass 2](https://github.com/danybgood
 - **Status:** ✅ shipped 2026-12-09 · PR #174 (`5849acd`) · `pocket-5849acd95c66` (itch #2657843), `pocket:verify` 7/7. No host deploy. Phones and the owner's look still owed.
 
 ## Slice 18 — Crew moves v1
-- **Deliverables:** five signature attacks (taco splat, megaphone, bike swipe, paper planes, latte steam) with windup, release and impact; hit flash, numbers, eviction on screen, coins to the counter; reduced motion respected.
-- **Status:** next (visual only)
+- **Deliverables:** five signature attacks, one shape each: the Taquero's taco in an arc that leaves salsa on the asphalt (★★ a second taco, ★★★ a trail), the Asambleísta's megaphone waves, the Bicitaxista riding out to the target and back with dust and a "¡ZAS!" on double damage, the Godín's paper plane, the Barista's coffee splash plus steam curling to the neighbors they boost with a cup over each. Every attack has a windup squash and a release; the hit's flash, squash and number wait until the thing lands. Evicted gentrifiers stay until the hit lands, then leave with a rolling suitcase while a coin flies to the Varos counter, which bumps. A 50 ms hit-stop on boss hits and ★★★ evictions only. Reduced motion drops squash, lunge, hit-stop and particles. Classic keeps its lines.
+- **Acceptance:** the client test drives the field through a whole wave: attacks are thrown, hits show numbers, every eviction sends a coin, nobody is left waiting or halfway off; Pocket suite passes; captures; live on itch.
+- **Status:** 🔨 building · branch `feat/hora-pico-crew-moves`
 
 ## Slice 19 — Surprise set pieces
 - **Deliverables:** announce, arrive and act, leave; the effect starts when the actor parks; actors drive in from the board edge and use the curb, the sidewalk and open lots as well as the road, depth-sorted with everyone; smooth motion (eased speed, more frames, bounce, exhaust); each street's regular; tap choices.

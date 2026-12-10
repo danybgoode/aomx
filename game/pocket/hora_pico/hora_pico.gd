@@ -339,6 +339,7 @@ func _build() -> void:
 	field.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	field.custom_minimum_size.y = 360
 	field.slot_tapped.connect(_tap_slot)
+	field.coin_landed.connect(_bump_varos)
 	page.add_child(field)
 	hint = Kit.label("", 14, Kit.CREAM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -369,6 +370,16 @@ func _build() -> void:
 	early_button.pressed.connect(func() -> void: _go(true))
 	buttons.add_child(early_button)
 	_build_shelf(page)
+
+## A coin from an eviction reached the counter: it bumps.
+func _bump_varos() -> void:
+	if bool(hub.profile.data.settings.get("reduced_motion", false)):
+		return
+	var badge: Control = varos_label.get_parent().get_parent()
+	badge.pivot_offset = badge.size * 0.5
+	var bump := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	badge.scale = Vector2(1.14, 1.14)
+	bump.tween_property(badge, "scale", Vector2.ONE, 0.2)
 
 func _counter(parent: Control, mark: String, color: Color) -> Label:
 	var badge := Kit.panel(Kit.PANEL, Kit.LINE, 12, 6)
@@ -722,6 +733,8 @@ func _go(early: bool = false) -> void:
 func _process(delta: float) -> void:
 	if wave == null or ending:
 		return
+	if field.hitstop > 0.0:
+		return # a beat of stillness on the biggest hits
 	wave_clock += delta * float(hub.profile.data.settings.speed) * 1.5
 	while wave_clock >= TICK and not wave.done:
 		wave_clock -= TICK

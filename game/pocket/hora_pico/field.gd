@@ -3,9 +3,11 @@ extends Control
 ## hold and the wave walking in.
 
 signal slot_tapped(slot: int)
+signal coin_landed
 
 const Kit = preload("res://pocket/kit.gd")
 const Run = preload("res://pocket/hora_pico/run.gd")
+const Wave = preload("res://pocket/hora_pico/wave.gd")
 
 var hub: Control
 var run: Run
@@ -40,6 +42,17 @@ var trees: Array[Dictionary] = [] # {"tile", "seed", "flip", "size"}
 var wires: Array = [] # [lamp a, lamp b]
 var tags: Array[Vector2i] = [] # sidewalk tiles the street writes on as the run goes
 var birds_up := 0.0 # seconds since the palomas on the wire took off
+## Crew moves (slice 18). The rules settle every hit on the tick it happens; the screen plays it
+## as a windup, something thrown, and an impact. The target's flash, number and eviction wait
+## for the impact, so what you see land is what hurt them.
+const WINDUP := 0.07
+const FLIGHT := {"splash": 0.3, "slow": 0.24, "intercept": 0.16, "ranged": 0.36, "buff": 0.24}
+var flashes: Dictionary = {} # uid -> seconds of hit flash left
+var dying: Dictionary = {} # uid -> true while the hit that evicts them is still in the air
+var leaving: Array[Dictionary] = [] # evicted gentrifiers heading off with their suitcase
+var coins: Array[Dictionary] = [] # a coin per eviction, flying to the Varos counter
+var decals: Array[Dictionary] = [] # salsa on the asphalt where a taco landed
+var hitstop := 0.0 # a beat of stillness on the biggest hits
 
 func _ready() -> void:
 	clip_contents = true
@@ -215,6 +228,11 @@ func begin(next: RefCounted) -> void:
 	wave = next
 	shots.clear()
 	floats.clear()
+	flashes.clear()
+	dying.clear()
+	leaving.clear()
+	coins.clear()
+	decals.clear()
 	bubble = {}
 	quiet = 1.5
 	announced.clear()
@@ -275,6 +293,25 @@ func _process(delta: float) -> void:
 			bubble = {}
 	if wave != null:
 		_chatter()
+	hitstop = maxf(0.0, hitstop - delta)
+	for shot in shots:
+		shot.age = float(shot.get("age", 0.0)) + delta
+		if not shot.get("landed", true) and shot.age >= WINDUP + float(FLIGHT.get(shot.verb, 0.25)):
+			shot.landed = true
+			_land(shot)
+	for uid in flashes.keys():
+		flashes[uid] = float(flashes[uid]) - delta
+		if flashes[uid] <= 0.0:
+			flashes.erase(uid)
+	for list in [leaving, coins, decals]:
+		for item in list:
+			item.age = float(item.age) + delta
+	for i in range(coins.size() - 1, -1, -1):
+		if coins[i].age >= 0.55:
+			coins.remove_at(i)
+			coin_landed.emit()
+	leaving = leaving.filter(func(item: Dictionary) -> bool: return item.age < 0.85)
+	decals = decals.filter(func(item: Dictionary) -> bool: return item.age < 1.3)
 	for list in [shots, floats]:
 		for i in range(list.size() - 1, -1, -1):
 			list[i].left -= delta
@@ -282,17 +319,75 @@ func _process(delta: float) -> void:
 				list.remove_at(i)
 	queue_redraw()
 
+func _calm() -> bool:
+	return bool(hub.profile.data.settings.get("reduced_motion", false))
+
+func _tower(slot: int) -> Dictionary:
+	if wave != null:
+		for tower in wave.towers:
+			if tower.slot == slot:
+				return tower
+	return {}
+
+## The thrown thing arrives: flash and squash who it hit, a number over the main target, salsa
+## where a taco lands, and anyone it evicted starts leaving.
+func _land(shot: Dictionary) -> void:
+	if wave == null:
+		return
+	for hit in shot.hurts:
+		flashes[hit.uid] = 0.16
+		if hit.uid == shot.uid:
+			var e: Dictionary = wave.enemies[hit.uid]
+			var crit: bool = shot.crit
+			floats.append({"at": street_at(float(e.d)), "text": (tr("ZAS!") + " " if crit else "") + "-%d" % int(hit.amount), "color": Color("ff8a3d") if crit else Kit.CREAM, "left": 0.7, "hit": true, "crit": crit})
+	if shot.verb == "splash":
+		decals.append({"at": shot.to, "age": 0.0, "seed": float(shot.uid)})
+	var target: Dictionary = wave.enemies[shot.uid]
+	if not _calm() and (target.get("boss", false) or (int(shot.star) >= 3 and not shot.kills.is_empty())):
+		hitstop = 0.05
+	for uid in shot.kills:
+		dying.erase(uid)
+		_evict(uid)
+
+func _evict(uid: int) -> void:
+	var e: Dictionary = wave.enemies[uid]
+	var at := street_at(float(e.d))
+	var along := (street_at(float(e.d) + 200.0) - at).normalized()
+	var side := Vector2(-along.y, along.x)
+	var middle := Vector2(Run.content().cols, Run.content().rows) * 500.0
+	if side.dot(at - middle) < 0.0:
+		side = -side
+	leaving.append({"uid": uid, "at": at, "side": side, "age": 0.0})
+	coins.append({"at": at, "age": 0.0})
+	floats.append({"at": at, "text": "+$%d" % (int(e.reward) + int(wave.bounty)), "color": Kit.GOLD, "left": 0.8})
+
 ## Turns what the simulation reported into things to look at.
 func show_events() -> void:
+	var last: Dictionary = {}
 	for event in wave.events:
 		match event.kind:
 			"shot":
-				shots.append({"slot": event.slot, "uid": event.uid, "verb": event.verb, "left": 0.18})
+				var target: Dictionary = wave.enemies[event.uid]
+				var tower := _tower(int(event.slot))
+				var verb := str(event.verb)
+				last = {"slot": event.slot, "uid": event.uid, "verb": verb, "age": 0.0, "landed": false,
+					"left": WINDUP + float(FLIGHT.get(verb, 0.25)) + 0.35, "star": int(tower.get("star", 1)),
+					"from": Vector2(tower.get("at", Vector2i.ZERO)), "to": street_at(float(target.d)),
+					"crit": verb == "intercept" and int(target.move) >= Wave.HURRY, "hurts": [], "kills": []}
+				shots.append(last)
 				if quiet <= 0.0 and randf() < 0.03 and run.towers.has(event.slot):
 					_talk(Canon.fresh(Canon.archetype(str(run.towers[event.slot].id)), "ability"), {"slot": event.slot})
+			"hurt":
+				if last.is_empty():
+					flashes[event.uid] = 0.16 # a street actor, not a shot: no wait
+				else:
+					last.hurts.append({"uid": event.uid, "amount": int(event.amount)})
 			"evicted":
-				var e: Dictionary = wave.enemies[event.uid]
-				floats.append({"at": street_at(float(e.d)), "text": "+$%d" % (int(e.reward) + int(wave.bounty)), "color": Kit.GOLD, "left": 0.8})
+				if not last.is_empty() and last.hurts.any(func(hit: Dictionary) -> bool: return hit.uid == event.uid):
+					last.kills.append(event.uid)
+					dying[event.uid] = true
+				else:
+					_evict(int(event.uid))
 			"actor":
 				# Someone from the street shows up: their name over the street and a line.
 				var who := Run.actor_of(str(event.actor))
@@ -444,6 +539,8 @@ func _draw() -> void:
 	var flat := spot(Vector2(int(path[-1][0]) * 1000 + 500, int(path[-1][1]) * 1000 + 500))
 	_draw_flat(flat, t)
 	var slots: Array = run.street().slots
+	if hub.art.style == "maqueta":
+		_draw_barista_steam(t)
 	for i in slots.size():
 		var at := spot(Vector2(int(slots[i][0]) * 1000 + 500, int(slots[i][1]) * 1000 + 500))
 		var held: bool = run.towers.has(i)
@@ -456,7 +553,8 @@ func _draw() -> void:
 			draw_arc(Vector2.ZERO, t * 0.42, 0, TAU, 28, ring, 3.0 if i == selected else 2.0)
 			draw_set_transform(Vector2.ZERO)
 		if held:
-			_draw_person(str(run.towers[i].id), int(run.towers[i].star), at + Vector2(0, t * 0.3), _attacking(i), _street_side(Vector2i(int(slots[i][0]), int(slots[i][1]))))
+			var pose := _pose(i, t)
+			_draw_person(str(run.towers[i].id), int(run.towers[i].star), at + Vector2(0, t * 0.3) + pose[0], _attacking(i), _street_side(Vector2i(int(slots[i][0]), int(slots[i][1]))), Color.WHITE, pose[1])
 		elif wave == null and i == selected and not preview.is_empty():
 			_draw_preview(at, t, _street_side(Vector2i(int(slots[i][0]), int(slots[i][1]))))
 		elif wave == null and hub.art.style != "maqueta":
@@ -470,6 +568,15 @@ func _draw() -> void:
 			var top := Vector2(0, size.y * 0.42 - (1.6 - item.left) * 10.0)
 			draw_string_outline(Kit.display(), top, item.text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, 8, Color(0, 0, 0, 0.85))
 			draw_string(Kit.display(), top, item.text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, item.color)
+			continue
+		if item.get("hit", false):
+			# Damage pops up and drops back a little, like it bounced off them.
+			var k := 1.0 - float(item.left) / 0.7
+			var rise := sin(minf(1.0, k * 1.6) * PI * 0.5) * t * 0.5 - maxf(0.0, k - 0.6) * t * 0.3
+			var font_size := 16 if item.get("crit", false) else 12
+			var hit_at := spot(item.at) + Vector2(-40, -t * 0.9 - rise)
+			draw_string_outline(Kit.display(), hit_at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 80, font_size, 4, Color(0, 0, 0, 0.8 * minf(1.0, float(item.left) * 4.0)))
+			draw_string(Kit.display(), hit_at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 80, font_size, Color(item.color, minf(1.0, float(item.left) * 4.0)))
 			continue
 		var at := spot(item.at) + Vector2(-30, -t * 0.4 - (1.0 - item.left) * 24.0)
 		draw_string_outline(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, 4, Color(0, 0, 0, 0.8))
@@ -727,6 +834,177 @@ func _draw_tags(corner: Vector2, t: float) -> void:
 		draw_string(font, Vector2(-wide * 0.5, size * 0.35), words[k], HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("ff4fa3") if k == 0 else Color("12b5a5"))
 		draw_set_transform(Vector2.ZERO)
 
+## Where a thrown thing is now: from the thrower's hands toward the target, who may have moved.
+func _flight(shot: Dictionary, t: float) -> Array:
+	var f := clampf((float(shot.age) - WINDUP) / float(FLIGHT.get(shot.verb, 0.25)), 0.0, 1.0)
+	var target: Dictionary = wave.enemies[shot.uid]
+	var aim: Vector2 = street_at(float(target.d)) if target.alive or dying.has(target.uid) else shot.to
+	var from := spot(shot.from) - Vector2(0, t * 0.55)
+	var to := spot(aim) - Vector2(0, t * 0.3)
+	return [f, from, to]
+
+## The five signature moves, one shape each so you can tell who's hitting without the colors:
+## a taco in an arc, megaphone waves, a bike swipe, a paper plane, a splash of coffee.
+func _draw_move(shot: Dictionary, t: float) -> void:
+	var age := float(shot.age)
+	if age < WINDUP:
+		return
+	var flight := _flight(shot, t)
+	var f: float = flight[0]
+	var from: Vector2 = flight[1]
+	var to: Vector2 = flight[2]
+	var grow := 1.0 + 0.15 * float(int(shot.star) - 1)
+	var after := age - WINDUP - float(FLIGHT.get(shot.verb, 0.25)) # time since impact
+	match str(shot.verb):
+		"splash":
+			if f < 1.0:
+				for copy in (range(3) if int(shot.star) >= 3 else [0]):
+					var g := clampf(f - copy * 0.08, 0.0, 1.0)
+					var at := from.lerp(to, g) - Vector2(0, sin(g * PI) * t * 0.9)
+					_taco(at, g * 9.0, t * 0.17 * grow, 1.0 - copy * 0.35)
+				if int(shot.star) == 2 and f > 0.1:
+					var g2 := f - 0.1
+					_taco(from.lerp(to, g2) + Vector2(t * 0.15, -sin(g2 * PI) * t * 0.75), g2 * 9.0, t * 0.14, 1.0)
+			elif after < 0.25:
+				var ring := after / 0.25
+				draw_set_transform(to + Vector2(0, t * 0.3), 0.0, Vector2(1, 0.5))
+				draw_arc(Vector2.ZERO, t * float(Wave.SPLASH_RADIUS) / 1000.0 * (0.6 + 0.4 * ring), 0, TAU, 40, Color("ff8a3d", 0.8 * (1.0 - ring)), 3.0, true)
+				draw_set_transform(Vector2.ZERO)
+		"slow":
+			if f < 1.0:
+				var dir := (to - from).normalized()
+				for k in 3:
+					var g := f - k * 0.2
+					if g <= 0.0 or g >= 1.0:
+						continue
+					var at := from.lerp(to, g)
+					draw_arc(at - dir * t * 0.2, t * (0.14 + 0.12 * g) * grow, dir.angle() - 0.8, dir.angle() + 0.8, 10, Color(Kit.JACARANDA, 0.95 * (1.0 - g * 0.5)), 3.0, true)
+			elif after < 0.3:
+				var ring := after / 0.3
+				draw_set_transform(to + Vector2(0, t * 0.3), 0.0, Vector2(1, 0.5))
+				draw_arc(Vector2.ZERO, t * (0.25 + 0.4 * ring), 0, TAU, 28, Color(Kit.JACARANDA, 0.9 * (1.0 - ring)), 3.0, true)
+				draw_set_transform(Vector2.ZERO)
+		"intercept":
+			# The rider does the moving (see _pose); here: dust behind and the bell.
+			if not _calm() and f < 1.0:
+				for k in 3:
+					var puff := from.lerp(to, maxf(0.0, f - 0.15 - k * 0.12)) + Vector2(0, t * 0.5)
+					draw_circle(puff, t * (0.07 + 0.03 * k), Color(0.9, 0.85, 0.75, 0.45 - k * 0.12))
+			if after >= 0.0 and after < 0.25:
+				var burst := after / 0.25
+				for k in 6:
+					var angle := k * TAU / 6.0 + 0.3
+					draw_line(to + Vector2.from_angle(angle) * t * (0.15 + 0.2 * burst), to + Vector2.from_angle(angle) * t * (0.25 + 0.3 * burst), Color(1, 1, 1, 0.9 * (1.0 - burst)), 2.5, true)
+		"ranged":
+			if f < 1.0:
+				var wobble := sin(f * 12.0) * t * 0.12
+				var dir := (to - from).normalized()
+				var side := Vector2(-dir.y, dir.x)
+				var at := from.lerp(to, f) + side * wobble - Vector2(0, sin(f * PI) * t * 0.35)
+				_plane(at, dir.angle() + cos(f * 12.0) * 0.35, t * 0.16 * grow)
+			elif after < 0.35 and not _calm():
+				for k in 3:
+					var bit := to + Vector2((k - 1) * t * 0.14 + sin(after * 18.0 + k) * 3.0, after * t * 0.9)
+					draw_set_transform(bit, after * 8.0 + k, Vector2.ONE)
+					draw_rect(Rect2(Vector2(-t * 0.05, -t * 0.035), Vector2(t * 0.1, t * 0.07)), Color(1, 1, 1, 0.9 * (1.0 - after / 0.35)))
+					draw_set_transform(Vector2.ZERO)
+		"buff":
+			if f < 1.0:
+				for k in 3:
+					var g := clampf(f - k * 0.07, 0.0, 1.0)
+					var at := from.lerp(to, g) - Vector2(0, sin(g * PI) * t * 0.6)
+					draw_circle(at, t * (0.07 - k * 0.015) * grow, Color("8a5a35", 1.0 - k * 0.25))
+			elif after < 0.4:
+				for k in 3:
+					draw_circle(to + Vector2((k - 1) * t * 0.12, -after * t * 1.2 - k * 3.0), t * (0.06 + after * 0.2), Color(1, 1, 1, 0.5 * (1.0 - after / 0.4)))
+
+func _taco(at: Vector2, spin: float, r: float, alpha: float) -> void:
+	draw_set_transform(at, spin, Vector2.ONE)
+	var shell := PackedVector2Array()
+	for k in 11:
+		var angle := PI * float(k) / 10.0
+		shell.append(Vector2(cos(angle) * r, sin(angle) * r * 0.75))
+	draw_colored_polygon(shell, Color(Color("f1d38a"), alpha))
+	draw_rect(Rect2(Vector2(-r * 0.75, -r * 0.18), Vector2(r * 1.5, r * 0.3)), Color(Color("c0392b"), alpha))
+	draw_rect(Rect2(Vector2(-r * 0.45, -r * 0.32), Vector2(r * 0.35, r * 0.2)), Color(Color("3fa34d"), alpha))
+	draw_rect(Rect2(Vector2(r * 0.15, -r * 0.3), Vector2(r * 0.3, r * 0.18)), Color(Color("f4f1ea"), alpha))
+	draw_set_transform(Vector2.ZERO)
+
+func _plane(at: Vector2, angle: float, r: float) -> void:
+	draw_set_transform(at, angle, Vector2.ONE)
+	draw_colored_polygon(PackedVector2Array([Vector2(r, 0), Vector2(-r * 0.8, -r * 0.55), Vector2(-r * 0.35, 0), Vector2(-r * 0.8, r * 0.55)]), Color.WHITE)
+	draw_line(Vector2(r, 0), Vector2(-r * 0.35, 0), Color("9aa3b5"), 1.2, true)
+	draw_set_transform(Vector2.ZERO)
+
+## Salsa where a taco landed, fading over a second: the splash area, on the street.
+func _draw_decals(t: float) -> void:
+	for decal in decals:
+		var fade := 1.0 - float(decal.age) / 1.3
+		var at := spot(decal.at) + Vector2(0, t * 0.3)
+		var blob := PackedVector2Array()
+		for k in 18:
+			var angle := k * TAU / 18.0
+			var r := t * 0.36 * (0.8 + 0.25 * sin(angle * 5.0 + float(decal.seed)))
+			blob.append(at + Vector2(cos(angle) * r, sin(angle) * r * 0.45))
+		draw_colored_polygon(blob, Color(0.84, 0.27, 0.18, 0.55 * fade))
+		draw_circle(at + Vector2(t * 0.12, -t * 0.02), t * 0.06, Color(0.25, 0.6, 0.3, 0.6 * fade))
+
+## Evicted: they grab a rolling suitcase and hurry off the street, fading as they go.
+func _draw_leaving(t: float, scale: float) -> void:
+	for item in leaving:
+		var e: Dictionary = wave.enemies[item.uid]
+		var f := float(item.age) / 0.85
+		var at := spot(item.at + item.side * 1500.0 * f * f) + Vector2(0, t * 0.25 - sin(f * PI) * t * 0.15)
+		var sprite: String = str(e.sprite) + ("_suit" if hub.art.is_maqueta(str(e.sprite) + "_suit") else "_red")
+		var look: Dictionary = hub.art.facing(sprite, item.side)
+		var size_scale := scale * (1.4 if e.get("boss", false) else 1.0)
+		var alpha := 1.0 - f * f
+		var case_at := at + Vector2(-item.side.x * t * 0.28, -t * 0.12)
+		draw_rect(Rect2(case_at - Vector2(t * 0.1, t * 0.13), Vector2(t * 0.2, t * 0.26)), Color(Color("e0679b"), alpha))
+		draw_line(case_at - Vector2(0, t * 0.13), case_at - Vector2(0, t * 0.24), Color(0.1, 0.1, 0.1, alpha), 1.5)
+		draw_set_transform(at, 0.0, Vector2(-size_scale if look.flip else size_scale, size_scale))
+		draw_texture(hub.art.frame(look.id, "walk_a" if int(clock * 14.0) % 2 == 0 else "walk_b"), -hub.art.pivot(look.id), Color(1, 1, 1, alpha))
+		draw_set_transform(Vector2.ZERO)
+
+## A coin per eviction arcs up to the Varos counter's corner; the counter bumps when it lands.
+func _draw_coins(t: float) -> void:
+	for coin in coins:
+		var f := float(coin.age) / 0.55
+		var from := spot(coin.at) - Vector2(0, t * 0.6)
+		var to := Vector2(size.x - 24.0, 6.0)
+		var at := from.lerp(to, f * f) - Vector2(0, sin(f * PI) * t * 0.8)
+		var r := maxf(5.0, t * 0.12)
+		draw_circle(at, r + 1.5, Color("8a6a1f"))
+		draw_circle(at, r, Kit.GOLD)
+		draw_string(ThemeDB.fallback_font, at + Vector2(-r * 0.45, r * 0.5), "$", HORIZONTAL_ALIGNMENT_LEFT, -1, int(r * 1.4), Color("8a6a1f"))
+
+## The Barista's steam curls over to the neighbors they boost, with a cup over each.
+func _draw_barista_steam(t: float) -> void:
+	var slots: Array = run.street().slots
+	for i in slots.size():
+		if not run.towers.has(i) or str(run.towers[i].id) != "barista":
+			continue
+		var home := Vector2(int(slots[i][0]) * 1000 + 500, int(slots[i][1]) * 1000 + 500)
+		for j in slots.size():
+			if j == i or not run.towers.has(j):
+				continue
+			var there := Vector2(int(slots[j][0]) * 1000 + 500, int(slots[j][1]) * 1000 + 500)
+			if home.distance_to(there) > float(Wave.BARISTA_REACH):
+				continue
+			var a := spot(home) - Vector2(0, t * 0.7)
+			var b := spot(there) - Vector2(0, t * 0.9)
+			var lift := (a + b) * 0.5 - Vector2(0, t * 0.5)
+			var curl := PackedVector2Array()
+			for n in 15:
+				var g := float(n) / 14.0
+				var wave_off := Vector2(0, sin(g * 9.0 - clock * 4.0) * t * 0.05)
+				curl.append(a * (1.0 - g) * (1.0 - g) + lift * 2.0 * (1.0 - g) * g + b * g * g + wave_off)
+			draw_polyline(curl, Color(1, 1, 1, 0.35 + 0.15 * sin(clock * 3.0 + j)), maxf(2.0, t * 0.05), true)
+			var cup := b - Vector2(0, t * 0.15)
+			draw_rect(Rect2(cup - Vector2(t * 0.09, t * 0.08), Vector2(t * 0.18, t * 0.15)), Color("f3e6c8"))
+			draw_rect(Rect2(cup - Vector2(t * 0.07, t * 0.06), Vector2(t * 0.14, t * 0.04)), Color("6b4226"))
+			draw_arc(cup + Vector2(t * 0.1, 0), t * 0.04, -1.5, 1.5, 6, Color("f3e6c8"), 1.5)
+
 func _draw_weather() -> void:
 	var t := tile()
 	var calm := bool(hub.profile.data.settings.get("reduced_motion", false))
@@ -769,7 +1047,30 @@ func _draw_weather() -> void:
 	draw_string(font, plate.position + Vector2(5, 11), street, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
 
 func _attacking(slot: int) -> bool:
-	return shots.any(func(shot: Dictionary) -> bool: return shot.slot == slot and shot.left > 0.1)
+	return shots.any(func(shot: Dictionary) -> bool: return shot.slot == slot and float(shot.get("age", 0.0)) < WINDUP + 0.14)
+
+## How someone holding a corner moves when they attack: a squash in the windup, a stretch on the
+## release, and the Bicitaxista rides out to the target and back. [offset in px, scale].
+func _pose(slot: int, t: float) -> Array:
+	if _calm() or hub.art.style != "maqueta":
+		return [Vector2.ZERO, Vector2.ONE]
+	for shot in shots:
+		if shot.slot != slot:
+			continue
+		var age := float(shot.get("age", 1.0))
+		if age < WINDUP:
+			var k := sin(age / WINDUP * PI)
+			return [Vector2.ZERO, Vector2(1.0 + 0.06 * k, 1.0 - 0.1 * k)]
+		if shot.verb == "intercept":
+			var span := float(FLIGHT.intercept) + 0.16
+			var f := clampf((age - WINDUP) / span, 0.0, 1.0)
+			var reach := spot(shot.to) - spot(shot.from)
+			if reach.length() > t * 1.3:
+				reach = reach.normalized() * t * 1.3
+			return [reach * 0.7 * sin(f * PI), Vector2.ONE]
+		if age < WINDUP + 0.1:
+			return [Vector2.ZERO, Vector2(0.96, 1.06)]
+	return [Vector2.ZERO, Vector2.ONE]
 
 ## Which way the nearest street lies from a spot, so whoever stands there faces it.
 func _street_side(spot_tile: Vector2i) -> Vector2:
@@ -795,7 +1096,7 @@ func _draw_preview(at: Vector2, t: float, street: Vector2) -> void:
 	var hop := 0.0 if bool(hub.profile.data.settings.get("reduced_motion", false)) else absf(sin(clock * 4.0)) * 3.0
 	_draw_person(str(preview.id), 1, at + Vector2(0, t * 0.3 - hop), false, street, Color(1, 1, 1, 0.82))
 
-func _draw_person(id: String, star: int, at: Vector2, attacking: bool, street := Vector2.RIGHT, tint := Color.WHITE) -> void:
+func _draw_person(id: String, star: int, at: Vector2, attacking: bool, street := Vector2.RIGHT, tint := Color.WHITE, pose := Vector2.ONE) -> void:
 	var base: String = Canon.archetype(id).art.sprite
 	# Maqueta: your crew wear their club colour and face the street; Classic keeps blue.
 	var sprite: String = base + ("_club" if hub.art.is_maqueta(base + "_club") else "_blue")
@@ -819,9 +1120,9 @@ func _draw_person(id: String, star: int, at: Vector2, attacking: bool, street :=
 			draw_colored_polygon(PackedVector2Array([at + Vector2(x - 5, -tile() * 0.2), at + Vector2(x + 5, -tile() * 0.2), at + Vector2(x, -tile() * 0.2 - h)]), Color("ff8a3d", 0.75))
 	if star >= 2:
 		for offset in [Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(0, -1.5), Vector2(0, 1.5)]:
-			draw_set_transform(at + offset, 0.0, Vector2(scale * mirror, scale))
+			draw_set_transform(at + offset, 0.0, Vector2(scale * mirror, scale) * pose)
 			draw_texture(frame, -pivot, Color(Kit.GOLD, 0.9))
-	draw_set_transform(at, 0.0, Vector2(scale * mirror, scale))
+	draw_set_transform(at, 0.0, Vector2(scale * mirror, scale) * pose)
 	draw_texture(frame, -pivot, tint)
 	draw_set_transform(Vector2.ZERO)
 	if star > 1:
@@ -833,7 +1134,10 @@ func _draw_person(id: String, star: int, at: Vector2, attacking: bool, street :=
 func _draw_wave() -> void:
 	var t := tile()
 	var scale := clampf(t / 52.0, 0.55, 1.0)
-	var order: Array = wave.enemies.filter(func(e: Dictionary) -> bool: return e.alive)
+	var maqueta: bool = hub.art.style == "maqueta"
+	if maqueta:
+		_draw_decals(t)
+	var order: Array = wave.enemies.filter(func(e: Dictionary) -> bool: return e.alive or dying.has(e.uid))
 	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return street_at(float(a.d)).y < street_at(float(b.d)).y)
 	for e in order:
 		var d := lerpf(float(previous.get(e.uid, e.d)), float(e.d), blend)
@@ -849,8 +1153,11 @@ func _draw_wave() -> void:
 		var look: Dictionary = hub.art.facing(sprite, ahead)
 		sprite = look.id
 		var walk := "walk_a" if int(clock * 7.0 + e.uid) % 2 == 0 else "walk_b"
-		draw_set_transform(at, 0.0, Vector2(-size_scale if look.flip else size_scale, size_scale))
-		draw_texture(hub.art.frame(sprite, walk), -hub.art.pivot(sprite))
+		# A hit lands: a warm flash and a squash, then they shake it off.
+		var flash := clampf(float(flashes.get(e.uid, 0.0)) / 0.16, 0.0, 1.0)
+		var squash := Vector2(1.0 + 0.1 * flash, 1.0 - 0.12 * flash) if not _calm() else Vector2.ONE
+		draw_set_transform(at, 0.0, Vector2(-size_scale if look.flip else size_scale, size_scale) * squash)
+		draw_texture(hub.art.frame(sprite, walk), -hub.art.pivot(sprite), Color.WHITE.lerp(Color(1.0, 0.55, 0.45), flash))
 		draw_set_transform(Vector2.ZERO)
 		var wide := 26.0 * size_scale
 		var top := at + Vector2(-wide * 0.5, -48.0 * size_scale)
@@ -877,19 +1184,23 @@ func _draw_wave() -> void:
 		draw_texture(hub.art.frame(look.id, "drive_a" if int(clock * 8.0) % 2 == 0 else "drive_b"), -hub.art.pivot(look.id), Color(1, 1, 1, fade))
 		draw_set_transform(Vector2.ZERO)
 	for shot in shots:
-		var tower: Dictionary = {}
-		for candidate in wave.towers:
-			if candidate.slot == shot.slot:
-				tower = candidate
-		var target: Dictionary = wave.enemies[shot.uid]
+		if maqueta:
+			_draw_move(shot, t)
+			continue
+		var tower := _tower(int(shot.slot))
 		if tower.is_empty():
 			continue
+		var target: Dictionary = wave.enemies[shot.uid]
 		var from := spot(Vector2(tower.at)) - Vector2(0, t * 0.2)
 		var to := spot(street_at(float(target.d))) - Vector2(0, t * 0.1)
 		var color: Color = {"splash": Color("ffb35c"), "slow": Kit.JACARANDA, "intercept": Kit.GREEN, "ranged": Color("bfe3ff"), "buff": Color("d9b38c")}.get(shot.verb, Kit.CREAM)
-		draw_line(from, to, Color(color, shot.left / 0.18), 3.0)
+		var fade := clampf(1.0 - float(shot.age) / 0.18, 0.0, 1.0)
+		draw_line(from, to, Color(color, fade), 3.0)
 		if shot.verb == "splash":
-			draw_circle(to, t * 0.5 * (1.0 - shot.left / 0.18), Color(color, 0.3))
+			draw_circle(to, t * 0.5 * (1.0 - fade), Color(color, 0.3))
+	if maqueta:
+		_draw_leaving(t, scale)
+		_draw_coins(t)
 
 ## Weather v2 (Maqueta): the street itself changes. Rush hour is golden with a few pigeons, night
 ## lights the lamps and windows, rain darkens and wets the asphalt with puddles and splashes,
