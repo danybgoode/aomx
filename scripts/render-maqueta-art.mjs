@@ -36,8 +36,11 @@ for (const file of fs.readdirSync(out)) {
 const assets = [];
 let bytes = 0;
 for (const s of sprites) {
-  const png = Buffer.from(s.png.split(',')[1], 'base64');
-  fs.writeFileSync(path.join(out, s.id + '.png'), png);
+  // Maqueta is flat colour: 255 colours lose nothing visible and roughly halve the download.
+  const file = path.join(out, s.id + '.png');
+  fs.writeFileSync(file, Buffer.from(s.png.split(',')[1], 'base64'));
+  execFileSync('magick', [file, '-dither', 'None', '-colors', '255', '-define', 'png:color-type=6', '-define', 'png:compression-level=9', '-strip', file]);
+  const png = fs.readFileSync(file);
   bytes += png.length;
   const record = { id: s.id, category: s.category, path: `res://assets/render/maqueta/${s.id}.png`, canvas: s.canvas, scale: 2, pivot: s.pivot,
     rights: 'project-original-procedural', runtime_use: 'match', export_sha256: sha(png), export_recipe: `scripts/render-maqueta-art.mjs:${s.id}` };

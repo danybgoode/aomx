@@ -182,7 +182,7 @@ for (const asset of maqueta.assets ?? []) {
   const frames = asset.frames?.length ?? 1;
   if (png.readUInt32BE(16) !== asset.canvas[0] * frames || png.readUInt32BE(20) !== asset.canvas[1] || png[25] !== 6) errors.push(asset.id + ": canvas/RGBA mismatch");
   if (asset.canvas.some(v => v % 2) || !Array.isArray(asset.pivot) || asset.pivot.some((v, i) => !Number.isInteger(v) || v < 0 || v >= asset.canvas[i] / 2)) errors.push(asset.id + ": invalid pivot or odd canvas");
-  if (asset.category === "unit" && (asset.frames?.join() !== "idle,walk_a,walk_b,attack" || asset.faces !== "right")) errors.push(asset.id + ": frames missing");
+  if (asset.category === "unit" && (asset.frames?.join() !== (asset.id.includes("_club") ? "idle,attack" : "idle,walk_a,walk_b,attack") || asset.faces !== "right")) errors.push(asset.id + ": frames missing");
 }
 if (maquetaBytes > 6 * 1024 * 1024) errors.push("Maqueta pack exceeds its 6 MB budget (RTS and Pocket)");
 for (const kind of ["worker", "melee", "ranged", "armored", "siege", "bicitaxi"]) for (const color of ["blue", "red"]) for (let tier = 1; tier <= 3; tier++)

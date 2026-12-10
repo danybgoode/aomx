@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generator_sha256": "c6ebb47e6fdda0163193c64c19c2b32e0590f94d2f5199466e4b2f8cd1cc79d7",
+  "generator_sha256": "1f50f86e47f37454830a4c07b9fda9cce9f0707cf91d13f62c221025b344cf58",
   "assets": [
     {
       "id": "hire",
@@ -100,6 +100,42 @@
       "source": "scripts/generate-pocket-audio.mjs",
       "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
       "duration_ms": 440
+    },
+    {
+      "id": "actor_gas",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/actor_gas.wav",
+      "sha256": "97825ff6a25797db0f080fa011c2a173d52545c923094d9df17d1239ae86498b",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 1250
+    },
+    {
+      "id": "actor_tamalero",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/actor_tamalero.wav",
+      "sha256": "10a921e2edb6c0d5b23ed1af94786e753d190092197fe3d7ae65f3dec4a8e4b8",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 750
+    },
+    {
+      "id": "actor_perro",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/actor_perro.wav",
+      "sha256": "d5097e213a3df391c56c2506f0a9767ca69dad5fe54d9f7bc89e53673a3265e5",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 420
+    },
+    {
+      "id": "actor_pesero",
+      "kind": "effect",
+      "path": "res://assets/audio/pocket/actor_pesero.wav",
+      "sha256": "4bce04a489adda0e84afcc2989ad619ac353dabc77950aa36fd52e2ae24341c3",
+      "source": "scripts/generate-pocket-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples, recordings or models.",
+      "duration_ms": 900
     },
     {
       "id": "win",
@@ -3183,6 +3219,66 @@
       "speaker": "broker",
       "line": "¡Ya está publicado!",
       "sha256": "bc6a7fdebadec066872cbbe2cf551fc0d537e7e4356d1bf25b3884031fdd6adb",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-37067f3a4f53",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/37067f3a4f53.mp3",
+      "speaker": "gas",
+      "line": "«¡El gaaas!»",
+      "sha256": "1e670a13bfd5197cc3f926471c10a7453012576a8655bf9565c21ca9d27e44f7",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-f9c4dcdbde19",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/f9c4dcdbde19.mp3",
+      "speaker": "gas",
+      "line": "«¡El gaaas!»",
+      "sha256": "735a9ce6f7e40e0c062299953db28666be4c88e7aa260d7bb51e698082406841",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-c09c26499fc1",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/c09c26499fc1.mp3",
+      "speaker": "tamalero",
+      "line": "«Ricos tamales oaxaqueños…»",
+      "sha256": "d0e58ebd2b230e86924c5a8fc42352a6799271b9eaa4be342e08c1f878dc27f9",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-35a8bfd2f36e",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/35a8bfd2f36e.mp3",
+      "speaker": "tamalero",
+      "line": "«Ricos tamales oaxaqueños…»",
+      "sha256": "67e45f293a067a42d754a9ea146cdb5fffaf2858aea8f40abecc77df146400f9",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-en-5e4ea64019fa",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/en/5e4ea64019fa.mp3",
+      "speaker": "pesero",
+      "line": "«¡Súbale, súbale, hay lugar!»",
+      "sha256": "f682166546a3942d14e998aa66572d5c8a5b9f76356e32ff8ce21c3f56350560",
+      "source": "scripts/voice-pocket.py",
+      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+    },
+    {
+      "id": "voice-es-5bf788417df5",
+      "kind": "voice",
+      "path": "res://assets/audio/pocket/voice/es/5bf788417df5.mp3",
+      "speaker": "pesero",
+      "line": "«¡Súbale, súbale, hay lugar!»",
+      "sha256": "fa6c066768201a1a15064a52bf3bb28246f5d3f198f73f7fde1ece6498eadbdb",
       "source": "scripts/voice-pocket.py",
       "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
     }

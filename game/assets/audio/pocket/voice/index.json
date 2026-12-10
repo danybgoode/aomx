@@ -151,7 +151,10 @@
   "With everything, boss?": "res://assets/audio/pocket/voice/en/5e49d02ec648.mp3",
   "With everything?": "res://assets/audio/pocket/voice/en/5a81b3c39acf.mp3",
   "You still owe me two.": "res://assets/audio/pocket/voice/en/391f88f45a69.mp3",
-  "You'll regret not buying.": "res://assets/audio/pocket/voice/en/3a6fed9431c7.mp3"
+  "You'll regret not buying.": "res://assets/audio/pocket/voice/en/3a6fed9431c7.mp3",
+  "«Ricos tamales oaxaqueños…»": "res://assets/audio/pocket/voice/en/c09c26499fc1.mp3",
+  "«¡El gaaas!»": "res://assets/audio/pocket/voice/en/37067f3a4f53.mp3",
+  "«¡Súbale, súbale, hay lugar!»": "res://assets/audio/pocket/voice/en/5e4ea64019fa.mp3"
  },
  "es": {
   "A la tarjeta.": "res://assets/audio/pocket/voice/es/7c024f4c253e.mp3",
@@ -287,6 +290,9 @@
   "¡Verificada!": "res://assets/audio/pocket/voice/es/90e9c6f5e897.mp3",
   "¡Ya es día de pago!": "res://assets/audio/pocket/voice/es/6b9dc9b95dcf.mp3",
   "¡Ya está publicado!": "res://assets/audio/pocket/voice/es/9e5f43286c20.mp3",
+  "«Ricos tamales oaxaqueños…»": "res://assets/audio/pocket/voice/es/35a8bfd2f36e.mp3",
+  "«¡El gaaas!»": "res://assets/audio/pocket/voice/es/f9c4dcdbde19.mp3",
+  "«¡Súbale, súbale, hay lugar!»": "res://assets/audio/pocket/voice/es/5bf788417df5.mp3",
   "¿A dónde, jefe?": "res://assets/audio/pocket/voice/es/66acc2add008.mp3",
   "¿A nombre de quién?": "res://assets/audio/pocket/voice/es/c1ee6f6ccbe8.mp3",
   "¿Alguien sabe el wifi?": "res://assets/audio/pocket/voice/es/942126106aa5.mp3",

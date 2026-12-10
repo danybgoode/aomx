@@ -1,5 +1,6 @@
 extends SceneTree
 
+# POCKET_ACTOR (with hp_wave) sends a surprise down the street.
 # POCKET_CAPTURE=home|help|shop|person|fight|report|age|end|settings|colonia|board|depa|collection with POCKET_CAPTURE_PATH.
 # POCKET_XP sets the apartment's city experience first (and opens the chest and wall at it).
 # POCKET_COLONIA picks a colonia after the mode opens; POCKET_DAY=YYYY-MM-DD makes the run a daily one
@@ -162,7 +163,7 @@ func _hora_pico(hub: Control, mode: String) -> void:
 		return
 	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
 		shade.free()
-	view.start(77, OS.get_environment("POCKET_MAP") if OS.has_environment("POCKET_MAP") else "roma")
+	view.start(int(OS.get_environment("POCKET_HP_SEED")) if OS.has_environment("POCKET_HP_SEED") else 77, OS.get_environment("POCKET_MAP") if OS.has_environment("POCKET_MAP") else "roma")
 	if mode == "hp_kit":
 		return
 	view.run.act({"a": "pick", "i": 0})
@@ -182,7 +183,12 @@ func _hora_pico(hub: Control, mode: String) -> void:
 		"hp_hire": view._tap_slot(0)
 		"hp_wave":
 			view._go()
+			var surprise_at := int(OS.get_environment("POCKET_FRAMES")) - 20 if OS.has_environment("POCKET_ACTOR") and OS.has_environment("POCKET_FRAMES") else -1
 			for i in (int(OS.get_environment("POCKET_FRAMES")) if OS.has_environment("POCKET_FRAMES") else 60):
+				# POCKET_ACTOR=gas|tamalero|perro|micro sends that surprise down the street.
+				if i == surprise_at:
+					var who: Dictionary = load("res://pocket/hora_pico/run.gd").actor_of(OS.get_environment("POCKET_ACTOR"))
+					view.field.street_actors.append({"id": OS.get_environment("POCKET_ACTOR"), "kind": str(who.get("kind", "stop")), "d": 900.0, "left": 3.2})
 				view._process(0.05)
 				view.field._process(0.05)
 		"hp_cards":

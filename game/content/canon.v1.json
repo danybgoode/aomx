@@ -67,7 +67,7 @@
       "barks": {
         "select": ["Bike lane's that way.", "Helmet on.", "Sunday ride, every day.", "My helmet matches my values.", "Bike lane? I am the bike lane.", "Ready when the light isn't.", "Clipping in.", "Reforma is mine on Sundays."],
         "order": ["Ringing the bell first.", "Faster than your car.", "On your left.", "Signaling. Nobody looks."],
-        "ability": ["That's a bike lane, not a parking spot!", "On your left!", "Car-free street, now!", "Faster than a microbús.", "Ring ring, coming through!", "Pedal power!", "This is a bike lane, buddy.", "Out of my lane!"],
+        "ability": ["That's a bike lane, not a parking spot!", "On your left!", "Car-free street, now!", "Faster than a pesero.", "Ring ring, coming through!", "Pedal power!", "This is a bike lane, buddy.", "Out of my lane!"],
         "defeat": ["A double-parked van. Of course.", "Save the bike.", "Someone parked in the bike lane.", "I'll post about this.", "Ecobici, take me home.", "My spokes!", "Lost a shoe clip.", "See you next Sunday."],
         "merge": ["Critical mass!", "Group ride formed.", "Peloton mode.", "We take the whole lane now."]
       },

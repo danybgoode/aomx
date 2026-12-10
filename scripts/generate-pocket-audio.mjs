@@ -108,10 +108,18 @@ const effects = {
   tip(b) { marimba(b, 0, 88, 0.4, 0.4); },
   // Here they come: a street whistle.
   wave(b) { tone(b, 0, 0.14, { f0: 2400, f1: 2600, gain: 0.25, vibrato: 60 }); tone(b, 0.18, 0.24, { f0: 2400, f1: 2000, gain: 0.25, vibrato: 60 }); },
+  // Hora Pico's surprises. The gas truck: an original little tune on a cheap PA horn.
+  actor_gas(b) { [67, 72, 76, 79, 76, 72].forEach((n, i) => tone(b, i * 0.15, 0.14, { wave: 'square', f0: midi(n), gain: 0.2, vibrato: 4 })); tone(b, 0.9, 0.3, { wave: 'square', f0: midi(84), gain: 0.18, vibrato: 6 }); hiss(b, 0, 1.2, { gain: 0.05, smooth: 0.5, curve: 0.5 }); },
+  // The tamalero: a bike bell twice and a crackle from his speaker.
+  actor_tamalero(b) { [0, 0.18].forEach((at) => { tone(b, at, 0.25, { f0: 2900, gain: 0.22, curve: 3 }); tone(b, at, 0.25, { f0: 3480, gain: 0.12, curve: 3 }); }); hiss(b, 0.4, 0.3, { gain: 0.18, smooth: 0.2, pulse: 22 }); },
+  // Firulais: two barks.
+  actor_perro(b) { [0, 0.24].forEach((at) => { tone(b, at, 0.13, { wave: 'saw', f0: 620, f1: 330, gain: 0.35, curve: 2 }); hiss(b, at, 0.1, { gain: 0.3, smooth: 0.35, curve: 3 }); }); },
+  // The pesero: a two-tone horn and the brakes.
+  actor_pesero(b) { [[0, 349], [0, 440], [0.28, 349], [0.28, 440]].forEach(([at, f]) => tone(b, at, 0.22, { wave: 'saw', f0: f, gain: 0.18, attack: 0.01, curve: 1 })); hiss(b, 0.55, 0.3, { gain: 0.25, smooth: 0.92, attack: 0.02, curve: 1.5 }); },
   // A fight or a wave won.
   win(b) { [72, 76, 79].forEach((n, i) => marimba(b, i * 0.09, n, 0.4, 0.4)); marimba(b, 0.3, 84, 0.5, 0.6); },
 };
-const lengths = { upgrade3: 0.55, leak: 0.36, boss: 0.62, merge: 0.5, win: 0.9, wave: 0.44, tip: 0.42 };
+const lengths = { actor_gas: 1.25, actor_tamalero: 0.75, actor_perro: 0.42, actor_pesero: 0.9, upgrade3: 0.55, leak: 0.36, boss: 0.62, merge: 0.5, win: 0.9, wave: 0.44, tip: 0.42 };
 
 // ---- music loops ----------------------------------------------------------------------
 // Each loop is 8 bars; the patterns are written out so the result is the same every time.

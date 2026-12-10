@@ -36,7 +36,8 @@ func _run() -> void:
 		check(catalog.texture(id).get_image().has_mipmaps(), "%s has mipmaps" % id)
 		if record.has("frames"):
 			for pose in record.frames:
-				check(catalog.frame(id, pose) != catalog.frame(id, "missing") or pose == "idle", "%s has pose %s" % [id, pose])
+				# The first pose is also the fallback, so only later poses must differ from it.
+				check(catalog.frame(id, pose) != catalog.frame(id, "missing") or pose == record.frames[0], "%s has pose %s" % [id, pose])
 	var pivot: Vector2 = catalog.pivot("mq_unit_worker_blue_t1")
 	check(catalog.hit_test("mq_unit_worker_blue_t1", pivot + Vector2(0, -20)), "a Maqueta unit is picked on its body")
 	check(not catalog.hit_test("mq_unit_worker_blue_t1", Vector2(1, 1), 0), "and not in its empty corner")

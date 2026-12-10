@@ -32,7 +32,7 @@
     {"id": "gas", "name": "The gas truck", "joke": "«¡El gaaas!»", "plain": "It parks in the middle of the street: everyone stops for 3 seconds.", "kind": "stop", "ticks": 30},
     {"id": "tamalero", "name": "The tamalero", "joke": "«Ricos tamales oaxaqueños…»", "plain": "Everyone stops to buy tamales for 2 seconds, gentrifiers too.", "kind": "stop", "ticks": 20},
     {"id": "perro", "name": "A street dog", "joke": "He does not like valets.", "plain": "It chases the Valets: they lose a third of their health.", "kind": "hurt", "target": "valet", "percent": 34},
-    {"id": "micro", "name": "A microbús", "joke": "It stops wherever it wants.", "plain": "It cuts in: the gentrifier closest to your flat goes back two blocks.", "kind": "push", "amount": 2000}
+    {"id": "micro", "name": "The pesero", "joke": "«¡Súbale, súbale, hay lugar!»", "plain": "It cuts in: the gentrifier closest to your flat goes back two blocks.", "kind": "push", "amount": 2000}
   ],
   "mid_bosses": {"waves": [3, 8], "pool": [
     {"id": "superhost", "name": "La Superhost", "sprite": "unit_canon_influencer", "health": 850, "move": 1000, "armor": 2, "reward": 6, "lives": 4, "joke": "Twelve listings, zero neighbors.", "arrive": ["Welcome! Shoes off, please.", "I'm a Superhost, actually."], "walk": ["Checkout is at 10, sharp.", "Five stars or nothing."]},

@@ -75,28 +75,28 @@ Slices 9–14 come from the [Pocket polish review](https://github.com/danybgoode
 - **Goal:** at ★ every hire is easy to tell apart on the Hora Pico board.
 - **Deliverables:** crew drawn in their club color with four views (front, back, side, mirrored side) chosen from the nearest street; enemies in charcoal-and-gold gentrifier suits.
 - **Acceptance:** a test checks each slot faces its street; captures show the colors; live on itch.
-- **Status:** ⬜ planned
+- **Status:** ✅ built, releasing
 
 ## Slice 11 — Surprise actors you can see and hear
 - **Goal:** the gas truck, the tamalero, Firulais and the pesero appear on the street, do their thing and sound like themselves.
 - **Deliverables:** four Maqueta sprites with entrances, their effect shown on the board, effects and voiced calls with every clip in `audio-rights.json`; "microbús" becomes "pesero" in ES and EN.
 - **Acceptance:** each actor plays in a capture; mute silences them; live on itch.
-- **Status:** ⬜ planned
+- **Status:** ✅ built, releasing
 
 ## Slice 12 — Board v2
 - **Goal:** Hora Pico's streets look like Maqueta CDMX streets.
 - **Deliverables:** asphalt with lane marks and curbs, sidewalks with pavers, crosswalks, street signs (parody names kept), one landmark per map, the city filling the sides.
 - **Acceptance:** every map renders in a capture; taps and slots unchanged; live on itch.
-- **Status:** ⬜ planned
+- **Status:** ✅ built, releasing
 
 ## Slice 13 — Weather v2
 - **Goal:** weather changes the street, not just a tint.
 - **Deliverables:** rain with wet asphalt, puddles and splashes; night with windows and lamp pools; golden rush hour; contingencia haze; reduced motion drops the particles.
 - **Acceptance:** each weather in a capture; live on itch.
-- **Status:** ⬜ planned
+- **Status:** ✅ built, releasing
 
 ## Slice 14 — Rótulo for Pocket
 - **Goal:** Pocket's UI matches the world: sign-painter boards and motion.
 - **Deliverables:** the Rótulo skin across the hub and the five games, Bungee display lettering (SIL OFL), press, shine, pop and slide motion; Classic keeps today's UI.
 - **Acceptance:** captures of every screen; text contrast holds; live on itch.
-- **Status:** ⬜ planned
+- **Status:** ✅ built, releasing. Bungee goes on the main action buttons; titles keep the condensed Anton so long names never wrap wider than the phone (the drift this review fixed).

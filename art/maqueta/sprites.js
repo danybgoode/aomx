@@ -250,15 +250,15 @@ function fitted(make, s0, maxW, maxH) {
 }
 function crop(shot, w, h, px, py) { const c = freshCanvas(w, h); c.getContext('2d').drawImage(shot.canvas, Math.round(shot.ground[0] - px), Math.round(shot.ground[1] - py), w, h, 0, 0, w, h); return c; }
 function strip(canvases) { const w = canvases[0].width, h = canvases[0].height, c = freshCanvas(w * canvases.length, h); canvases.forEach((x, i) => c.getContext('2d').drawImage(x, i * w, 0)); return c; }
-function pocketUnit(arch, color, tier, view) {
-  const k = view === undefined ? 3 : view;
-  const team = TEAMS[color];
+function pocketUnit(arch, color, tier, view, frames) {
+  const k = view === undefined ? 3 : view; const poses = frames || FRAMES;
+  const team = TEAMS[color] || color;
   const make = (s, frame) => { MQ.walk = frame === 'walk_a' || frame === 'walk_b'; MQ.step = frame === 'walk_a' ? 1 : -1; MQ.attack = frame === 'attack';
     const t = frame === 'walk_b' ? 0.47 : frame === 'walk_a' ? 0.2 : 0.35;
     const out = shoot(s, (R, ctx, ox, oy) => drawTurned(ctx, ST, ox, oy, k, arch, tier, t, 0.5, { team }), 0.5, 0.5); MQ.walk = false; MQ.attack = false; return out; };
   // one scale for all four poses: fit the widest pose into 64x64 (2x: 128) around the foot pivot (32, 61)
-  let s = 2.2; for (const f of FRAMES) { const b = bbox(make(s, f).canvas), g = make(s, f).ground; const fit = Math.min(1, 60 / Math.max(g[0] - b[0], b[2] - g[0]), 118 / (g[1] - b[1])); s *= fit; }
-  return { png: strip(FRAMES.map(f => crop(make(s, f), 128, 128, 64, 122))).toDataURL('image/png'), canvas: [128, 128], pivot: [32, 61] };
+  let s = 2.2; for (const f of poses) { const b = bbox(make(s, f).canvas), g = make(s, f).ground; const fit = Math.min(1, 60 / Math.max(g[0] - b[0], b[2] - g[0]), 118 / (g[1] - b[1])); s *= fit; }
+  return { png: strip(poses.map(f => crop(make(s, f), 128, 128, 64, 122))).toDataURL('image/png'), canvas: [128, 128], pivot: [32, 61] };
 }
 const CARD_BG = { regios: ['#cfe0ff', '#3d7bff'], poblanos: ['#ffd9d4', '#ff4f45'], oaxaquenos: ['#e6d6ff', '#9b4dff'], veracruzanos: ['#cdf3ee', '#12b5a5'] };
 function card(arch) {
@@ -333,10 +333,75 @@ function homeStage(st) {
 }
 function tamaleCart(R) { R.shadow(0.5, 0.5, 0.5, 0.2); const c = R.box(0.2, 0.3, 0.1, 0.55, 0.4, 0.3, 'lona'); R.face(c, 'y', 0.1, 0.3, 0.9, 0.7, 'white');
   R.box(0.15, 0.68, 0, 0.14, 0.04, 0.14, 'dark'); R.box(0.66, 0.68, 0, 0.14, 0.04, 0.14, 'dark'); R.box(0.3, 0.38, 0.4, 0.3, 0.26, 0.32, 'metal'); R.box(0.28, 0.36, 0.72, 0.34, 0.3, 0.05, 'rim'); steam(R, 0.45, 0.5, 0.8, 0.3, 3); R.box(0.75, 0.42, 0.3, 0.2, 0.04, 0.04, 'wood'); }
+
+/* ---------- Hora Pico's surprise actors ---------- */
+function gasTruck(R) { R.shadow(0.4, 0.5, 1.0, 0.22); const cab = R.box(0.62, 0.28, 0.1, 0.38, 0.44, 0.42, '#f0f0ea'); R.face(cab, 'x', 0.15, 0.45, 0.85, 0.85, 'window'); R.face(cab, 'y', 0.5, 0.45, 0.95, 0.85, 'window');
+  R.box(-0.5, 0.26, 0.1, 1.12, 0.48, 0.12, '#e8e2d4'); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { R.box(-0.45 + i * 0.26, 0.3 + j * 0.22, 0.22, 0.18, 0.18, 0.42, '#9aa3b5'); R.box(-0.43 + i * 0.26, 0.32 + j * 0.22, 0.64, 0.14, 0.14, 0.04, '#ff7a2a'); }
+  const sg = R.box(-0.5, 0.74, 0.22, 1.0, 0.02, 0.16, '#ff7a2a'); R.text(sg, 'y', 'GAS', 0.5, 0.5, 6, 'white'); R.box(0.72, 0.42, 0.52, 0.14, 0.14, 0.08, 'dark'); R.box(0.76, 0.44, 0.6, 0.16, 0.1, 0.08, 'metal');
+  [-0.35, 0.5, 0.8].forEach(x => R.box(x, 0.74, 0, 0.2, 0.05, 0.2, 'tire')); }
+function tamaleroBike(R, t) { R.shadow(0.5, 0.5, 0.6, 0.2); wheel(R, 0.14, 0.48, 0, 0.15, t); R.box(0.2, 0.47, 0.17, 0.52, 0.03, 0.035, '#2c2c36'); R.box(0.5, 0.44, 0.37, 0.14, 0.1, 0.03, 'dark');
+  R.box(-0.2, 0.3, 0.12, 0.34, 0.34, 0.32, 'metal'); R.box(-0.22, 0.28, 0.44, 0.38, 0.38, 0.04, 'rim'); steam(R, -0.03, 0.47, 0.5, t, 3); R.box(-0.18, 0.68, 0.25, 0.3, 0.04, 0.12, '#e8e2d4');
+  person(R, 0.45, 0.5, 0.22, '#c0392b', { seated: true, hat: 'cap', hatc: '#e8e2d4', skin: 'skin3', mustache: true, armR: 'fwd', armL: 'fwd' }, t); wheel(R, 0.8, 0.48, 0, 0.15, t); R.box(0.68, 0.35, 0.42, 0.03, 0.3, 0.03, 'metal'); R.box(0.72, 0.42, 0.48, 0.08, 0.12, 0.1, 'dark'); }
+function peseroBus(R) { R.shadow(0.3, 0.5, 1.2, 0.22); const body = R.box(-0.6, 0.22, 0.12, 1.5, 0.56, 0.32, '#3f9e4f'); const top = R.box(-0.6, 0.22, 0.44, 1.5, 0.56, 0.3, '#f4f1ea');
+  for (let i = 0; i < 5; i++) R.face(top, 'y', 0.06 + i * 0.18, 0.25, 0.18 + i * 0.18, 0.85, 'window'); R.face(top, 'x', 0.15, 0.3, 0.85, 0.85, 'window'); R.face(body, 'y', 0, 0.7, 1, 0.82, '#2a6b35');
+  const rb = R.box(-0.2, 0.32, 0.74, 0.7, 0.08, 0.18, '#ffd23f'); R.text(rb, 'y', 'ROMA · METRO', 0.5, 0.5, 4.5, 'dark'); R.box(0.86, 0.3, 0.2, 0.04, 0.4, 0.08, 'lit');
+  [-0.45, 0.6].forEach(x => R.box(x, 0.76, 0, 0.24, 0.05, 0.24, 'tire')); }
+A.actor_gas = { f: 'regios', draw(R, tr, cx, cy, team, t) { gasTruck(R); } };
+A.actor_tamalero = { f: 'regios', draw(R, tr, cx, cy, team, t) { tamaleroBike(R, t); } };
+A.actor_pesero = { f: 'regios', draw(R, tr, cx, cy, team, t) { peseroBus(R); } };
+A.actor_perro = { f: 'regios', draw(R, tr, cx, cy, team, t) { CR.firulais.draw(R, 0.5, 0.5, t); } };
+// 96x96 frames (2x: 192), pivot on the ground point; two driving frames per view.
+function pocketActor(key, view) {
+  const times = [0.05, 0.17], make = (s, t) => shoot(s, (R, ctx, ox, oy) => drawTurned(ctx, ST, ox, oy, view, key, 1, t, 0.5, {}), 0.5, 0.5);
+  let s = key === 'actor_perro' ? 2.6 : 1.7; for (const t of times) { const sh = make(s, t), b = bbox(sh.canvas), g = sh.ground; s *= Math.min(1, 92 / Math.max(g[0] - b[0], b[2] - g[0]), 168 / (g[1] - b[1])); }
+  return { png: strip(times.map(t => crop(make(s, t), 192, 192, 96, 176))).toDataURL('image/png'), canvas: [192, 192], pivot: [48, 88] };
+}
+
+/* ---------- Hora Pico landmarks: one per map, on a 2x2 lot (parody street names stay; places are real) ---------- */
+function palm(R, x, y, h) { R.box(x - 0.04, y - 0.04, 0, 0.08, 0.08, h, 'trunk'); [[-0.22, 0], [0.06, 0], [-0.08, -0.16], [-0.08, 0.12]].forEach(d => R.box(x + d[0], y + d[1] - 0.04, h, 0.18, 0.12, 0.05, 'plant')); }
+const LANDMARKS = {
+  roma(R) { // the camellón on Álvaro Obregón: grass strip, benches, a bronze sculpture
+    const g = R.box(0.2, 0.55, 0, 1.6, 0.9, 0.08, '#7fb866'); R.face(g, 'top', 0, 0, 1, 0.06, 'stone'); R.face(g, 'top', 0, 0.94, 1, 1, 'stone');
+    [0.4, 1.3].forEach(x => { R.box(x, 0.62, 0.08, 0.36, 0.12, 0.06, 'wood'); R.box(x, 0.62, 0.14, 0.36, 0.04, 0.12, 'wood'); });
+    R.box(0.9, 0.9, 0.08, 0.24, 0.24, 0.3, 'stone'); R.box(0.95, 0.95, 0.38, 0.14, 0.14, 0.36, 'bronze'); R.box(0.92, 0.98, 0.6, 0.2, 0.08, 0.06, 'bronze'); jacaranda(R, 1.6, 1.1, 0.7); },
+  condesa(R) { // Parque México's clock tower
+    R.box(0.4, 0.4, 0, 1.2, 1.2, 0.08, '#7fb866'); R.box(0.75, 0.75, 0.08, 0.5, 0.5, 0.12, 'stone'); const t = R.box(0.82, 0.82, 0.2, 0.36, 0.36, 1.3, '#e9dcc8');
+    for (const f of ['y', 'x']) { R.face(t, f, 0.18, 0.78, 0.82, 0.96, 'white'); R.face(t, f, 0.45, 0.86, 0.55, 0.93, 'dark'); R.face(t, f, 0.3, 0.1, 0.7, 0.6, '#d8c9ae'); }
+    R.box(0.78, 0.78, 1.5, 0.44, 0.44, 0.08, '#ec9a8a'); R.box(0.86, 0.86, 1.58, 0.28, 0.28, 0.14, '#ec9a8a'); jacaranda(R, 0.45, 1.5, 0.7); jacaranda(R, 1.55, 0.5, 0.65); },
+  doctores(R) { // a lucha arena (generic, no brand)
+    const b = R.box(0.25, 0.3, 0, 1.5, 1.4, 1.1, '#c9c3b8'); wins(R, b, { skipGround: true });
+    const sg = R.box(0.45, 1.7, 0.45, 1.1, 0.04, 0.5, '#c0392b'); R.face(sg, 'y', 0.36, 0.15, 0.64, 0.85, '#1d1530'); R.face(sg, 'y', 0.41, 0.45, 0.48, 0.62, 'white'); R.face(sg, 'y', 0.52, 0.45, 0.59, 0.62, 'white'); R.face(sg, 'y', 0.46, 0.7, 0.54, 0.82, 'gold');
+    R.text(sg, 'y', 'LUCHA', 0.18, 0.5, 4, 'white'); R.box(0.2, 0.25, 1.1, 1.6, 1.5, 0.08, 'stone'); },
+  narvarte(R) { // a taco stand under a pink tarp, stools, a parked car
+    R.box(-0.04, 0, 0, 0.01, 0.01, 0.01, 'dark'); SITES.comida(R); R.box(1.0, 1.1, 0.04, 0.8, 0.42, 0.2, '#8fa3c9'); R.box(1.15, 1.14, 0.24, 0.42, 0.34, 0.14, 'window'); R.box(1.05, 1.5, 0, 0.16, 0.04, 0.1, 'tire'); R.box(1.55, 1.5, 0, 0.16, 0.04, 0.1, 'tire'); },
+  tepito(R) { // wall-to-wall tianguis tarps
+    for (let i = 0; i < 3; i++) { const x = 0.15 + i * 0.6; R.box(x, 0.6, 0, 0.5, 0.7, 0.28, i % 2 ? 'cream' : 'white'); [['tarp', 0.05], ['lona', 0.25], ['gold', 0.42]].forEach(([c, dx]) => R.box(x + dx, 0.7, 0.28, 0.12, 0.12, 0.1, c)); R.box(x - 0.05, 0.52, 0.72, 0.6, 0.86, 0.04, i === 1 ? 'lona' : 'tarp'); R.box(x - 0.03, 0.55, 0.28, 0.03, 0.03, 0.44, 'metal'); R.box(x + 0.5, 1.33, 0.28, 0.03, 0.03, 0.44, 'metal'); } },
+  polanco(R) { // luxury shop fronts, palms and valet cones
+    const b = R.box(0.25, 0.25, 0, 1.4, 1.2, 1.0, '#2f2f3a'); R.face(b, 'y', 0.08, 0.05, 0.92, 0.75, 'glass'); R.face(b, 'y', 0, 0.82, 1, 0.9, 'gold'); R.face(b, 'x', 0.1, 0.05, 0.9, 0.75, 'glass');
+    R.box(0.2, 0.2, 1.0, 1.5, 1.3, 0.06, 'gold'); palm(R, 1.75, 1.6, 0.9); palm(R, 0.3, 1.7, 0.8); [[1.0, 1.65], [1.25, 1.7]].forEach(([x, y]) => { R.box(x, y, 0, 0.1, 0.1, 0.03, '#ff7a2a'); R.box(x + 0.02, y + 0.02, 0.03, 0.06, 0.06, 0.12, '#ff7a2a'); R.box(x + 0.02, y + 0.02, 0.08, 0.06, 0.06, 0.02, 'white'); }); },
+  santa_maria(R) { // the Kiosco Morisco
+    R.box(0.3, 0.3, 0, 1.4, 1.4, 0.14, 'stone'); R.box(0.4, 0.4, 0.14, 1.2, 1.2, 0.06, '#c0392b');
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; R.box(1.0 + Math.cos(a) * 0.5 - 0.04, 1.0 + Math.sin(a) * 0.5 - 0.04, 0.2, 0.08, 0.08, 0.6, '#e9dcc8'); }
+    R.box(0.45, 0.45, 0.8, 1.1, 1.1, 0.08, '#c0392b'); R.box(0.55, 0.55, 0.88, 0.9, 0.9, 0.12, 'gold'); R.box(0.68, 0.68, 1.0, 0.64, 0.64, 0.14, 'gold'); R.box(0.82, 0.82, 1.14, 0.36, 0.36, 0.12, 'gold'); R.box(0.95, 0.95, 1.26, 0.1, 0.1, 0.2, 'gold'); },
+  santa_fe(R) { // glass towers and a crane
+    const a = R.box(0.25, 0.3, 0, 0.7, 0.7, 2.6, '#2f4f66'); wins(R, a, { win: 'glass' }); const b = R.box(1.05, 0.9, 0, 0.6, 0.6, 1.8, '#3f6b82'); wins(R, b, { win: 'glass' });
+    R.box(1.5, 0.3, 0, 0.08, 0.08, 2.4, 'gold'); R.box(1.0, 0.3, 2.36, 1.1, 0.08, 0.08, 'gold'); R.line([1.2, 0.34, 2.36], [1.2, 0.34, 1.6], 'dark', 0.8); R.box(1.15, 0.3, 1.5, 0.1, 0.1, 0.1, 'metal'); }
+};
 function pocketSpec() {
   const out = [];
   for (const arch of ARCHS) for (const color of Object.keys(TEAMS)) for (let tier = 1; tier <= 3; tier++)
     out.push(Object.assign({ id: `mq_unit_canon_${arch}_${color}` + (tier > 1 ? `_t${tier}` : ''), category: 'unit', frames: FRAMES, faces: 'right' }, pocketUnit(arch, color, tier)));
+  for (const [map, fn] of Object.entries(LANDMARKS)) out.push(Object.assign({ id: `mq_landmark_${map}`, category: 'landmark' }, pack([shoot(TILE_S, R => { R.shadow(1, 1, 1.3, 0.2); fn(R); }, 1, 1)])));
+  for (const key of ['gas', 'tamalero', 'pesero', 'perro']) for (const [suffix, view] of [['', 3], ['_front', 0], ['_back', 2]])
+    out.push(Object.assign({ id: `mq_actor_${key}${suffix}`, category: 'actor', frames: ['drive_a', 'drive_b'], faces: 'right' }, pocketActor('actor_' + key, view)));
+  // Hora Pico's crew stand in their club colour and turn to face the street (idle and attack only).
+  for (const arch of ['taquero', 'asambleista', 'bicitaxista', 'godin', 'barista']) for (let tier = 1; tier <= 3; tier++) for (const [suffix, view] of [['', 3], ['_front', 0], ['_back', 2]])
+    out.push(Object.assign({ id: `mq_unit_canon_${arch}_club` + (tier > 1 ? `_t${tier}` : '') + suffix, category: 'unit', frames: ['idle', 'attack'], faces: 'right' }, pocketUnit(arch, FAC[A[arch].f], tier, view, ['idle', 'attack'])));
+  // The gentrifiers wear suits: charcoal with gold trim, so no club colour is lost to the enemy.
+  MQ.suit = true;
+  for (const arch of ['broker', 'influencer', 'mirrey', 'repartidor']) for (const [suffix, view] of [['', 3], ['_front', 0], ['_back', 2]])
+    out.push(Object.assign({ id: `mq_unit_canon_${arch}_suit${suffix}`, category: 'unit', frames: FRAMES, faces: 'right' }, pocketUnit(arch, '#34323f', 1, view)));
+  MQ.suit = false;
   // Walkers turn: front (walking down the screen) and back (walking up); right is the strip above, left mirrors it.
   for (const arch of ARCHS) for (const [suffix, view] of [['front', 0], ['back', 2]])
     out.push(Object.assign({ id: `mq_unit_canon_${arch}_red_${suffix}`, category: 'unit', frames: FRAMES, faces: 'right' }, pocketUnit(arch, 'red', 1, view)));

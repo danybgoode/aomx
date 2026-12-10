@@ -193,6 +193,9 @@ func apply_art_style() -> void:
 	var maqueta: bool = profile.data.settings.get("maqueta", true)
 	art.style = "maqueta" if maqueta else "classic"
 	art.aliases.clear()
+	# Rótulo dresses Pocket's UI whenever Maqueta dresses its world.
+	Kit.rotulo = maqueta
+	Kit.calm = bool(profile.data.settings.get("reduced_motion", false))
 	if classic_filter < 0:
 		classic_filter = get_viewport().canvas_item_default_texture_filter
 	get_viewport().canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if maqueta else classic_filter as Viewport.DefaultCanvasItemTextureFilter

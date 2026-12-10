@@ -37,6 +37,10 @@ CAST = {
     "broker": (-300, 1.04, 0.5, "phone"),
     "casero": (-600, 0.92, 0.6, "room"),
     "desarrollador": (-700, 0.90, 0.7, "room"),
+    # Hora Pico's surprises call out through their speakers.
+    "gas": (-250, 0.92, 0.9, "megaphone"),
+    "tamalero": (-350, 0.90, 0.7, "megaphone"),
+    "pesero": (-150, 1.08, 0.8, ""),
 }
 # Hora Pico's gentrifiers borrow a character's voice.
 ENEMY_VOICE = {"airbnb": "influencer", "valet": "repartidor", "mirrey": "mirrey", "broker": "broker"}
@@ -69,6 +73,9 @@ def lines():
     for b in canon["bosses"]:
         for moment, count in (("select", 3), ("ability", 4)):
             out += [(b["id"], line) for line in b["barks"].get(moment, [])[:count]]
+    for a in hp["actors"]:
+        if a["id"] in ("gas", "tamalero", "pesero", "micro"):
+            out.append(("pesero" if a["id"] == "micro" else a["id"], a["joke"]))
     for e in hp["enemies"]:
         for moment, count in (("walk", 3), ("leak", 2)):
             out += [(ENEMY_VOICE[e["id"]], line) for line in e.get(moment, [])[:count]]

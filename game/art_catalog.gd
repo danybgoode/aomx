@@ -33,6 +33,9 @@ func load_manifest(include_pilot: bool = false) -> void:
 			var id: String = record.id
 			assert(not records.has(id), "Duplicate art asset: " + id)
 			records[id] = record
+			# An export may leave out art it never draws (Pocket skips the RTS's Maqueta units).
+			if str(record.id).begins_with("mq_") and not ResourceLoader.exists(record.path):
+				continue
 			var texture: Resource = ResourceLoader.load(record.path)
 			assert(texture is Texture2D, "Missing art texture: " + record.path)
 			if int(record.get("scale", 1)) > 1:
