@@ -36,6 +36,9 @@ var health_percent := 100
 var extra_armor := 0
 var actors: Array[Dictionary] = [] # surprise actors: {"actor", "does", "tick", ...}
 var stopped_until := 0 # the street is blocked until this tick
+var critters: Array[Dictionary] = [] # a critter on the street: {"critter", "does", "tick", ...}
+var healed := 0 # patience given back during the wave (the Ajolote)
+var discount := 0 # patience the next leak doesn't cost (the Xolo)
 
 ## path: [[col,row]...]; towers: [{"slot", "col", "row", "id", "star"}];
 ## spawns: [{"id", "health", "move", "armor", "reward", "lives", "boss"?, "sprite"}];
@@ -66,6 +69,8 @@ func _init(path: Array, placed: Array, spawns: Array, effects: Array) -> void:
 				bounty += int(effect.amount)
 			"actor":
 				actors.append(effect)
+			"critter":
+				critters.append(effect)
 	for spot in placed:
 		towers.append(_post(spot, effects))
 	towers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.slot < b.slot)
@@ -161,32 +166,77 @@ func _arrive() -> void:
 			"d": 0, "health": health, "max": health, "move": int(e.move) * move_percent / 100, "armor": int(e.armor) + extra_armor,
 			"reward": int(e.reward), "lives": int(e.lives), "slow": 0, "alive": true})
 
-## Someone who isn't in either crew walks onto the street.
+## Someone who isn't in either crew comes down the street: they're announced on their tick,
+## arrive and act `lead` ticks later, and leave when they're done. The view plays the same beats.
 func _surprise() -> void:
 	for who in actors:
-		if int(who.tick) != tick:
-			continue
-		events.append({"kind": "actor", "actor": str(who.actor)})
-		match str(who.does):
-			"stop":
+		var arrive := int(who.tick) + int(who.get("lead", 0))
+		if int(who.tick) == tick:
+			events.append({"kind": "actor", "actor": str(who.actor), "deal": str(who.get("deal", "")), "lead": int(who.get("lead", 0))})
+		if arrive == tick:
+			_act(who)
+		if tick == arrive + _stay(who):
+			events.append({"kind": "actor_leave", "actor": str(who.actor)})
+	for bicho in critters:
+		if int(bicho.tick) == tick:
+			_critter(bicho)
+
+## How long a visitor stays once they've arrived, in ticks.
+func _stay(who: Dictionary) -> int:
+	if str(who.does) == "stop" and str(who.get("deal", "")) != "honk":
+		return int(who.ticks)
+	return 8
+
+func _act(who: Dictionary) -> void:
+	var front := _front()
+	events.append({"kind": "actor_act", "actor": str(who.actor), "deal": str(who.get("deal", "")), "uid": int(front.get("uid", -1))})
+	match str(who.does):
+		"stop":
+			if str(who.get("deal", "")) == "honk":
+				if not front.is_empty():
+					front.d = maxi(0, int(front.d) - int(who.push))
+			else:
 				stopped_until = tick + int(who.ticks)
-			"hurt":
-				for e in enemies:
-					if e.alive and e.id == str(who.target):
-						_hurt(e, int(e.max) * int(who.percent) / 100 + int(e.armor))
-			"push":
-				var first: Dictionary = {}
-				for e in enemies:
-					if e.alive and (first.is_empty() or int(e.d) > int(first.d)):
-						first = e
-				if not first.is_empty():
-					first.d = maxi(0, int(first.d) - int(who.amount))
+			if str(who.get("deal", "")) == "tamales":
+				for tower in towers:
+					tower.speed = int(tower.speed) * int(who.attack_speed) / 100
+		"hurt":
+			for e in enemies:
+				if e.alive and e.id == str(who.target):
+					_hurt(e, int(e.max) * int(who.percent) / 100 + int(e.armor))
+		"push":
+			if not front.is_empty():
+				front.d = maxi(0, int(front.d) - int(who.amount))
+
+## The gentrifier closest to the flat, or {}.
+func _front() -> Dictionary:
+	var first: Dictionary = {}
+	for e in enemies:
+		if e.alive and (first.is_empty() or int(e.d) > int(first.d)):
+			first = e
+	return first
+
+## A critter does its one small thing.
+func _critter(bicho: Dictionary) -> void:
+	var front := _front()
+	events.append({"kind": "critter", "critter": str(bicho.critter), "uid": int(front.get("uid", -1))})
+	match str(bicho.does):
+		"stop_front":
+			if not front.is_empty():
+				front.hold = tick + int(bicho.ticks)
+		"varos":
+			if not front.is_empty():
+				earned += int(bicho.amount)
+		"leak_discount":
+			discount += int(bicho.amount)
+		"lives":
+			healed += int(bicho.amount)
 
 func _walk() -> void:
 	if tick < stopped_until:
 		return
 	for e in enemies:
-		if not e.alive:
+		if not e.alive or tick < int(e.get("hold", 0)):
 			continue
 		var pace: int = int(e.move) * (slow_percent if int(e.slow) > 0 else 100) / 100
 		e.d = int(e.d) + pace * TICK_MS / 1000
@@ -196,8 +246,10 @@ func _walk() -> void:
 
 func _leak(e: Dictionary) -> void:
 	e.alive = false
-	leaked += int(e.lives)
-	events.append({"kind": "leak", "uid": e.uid})
+	var lost := maxi(0, int(e.lives) - discount)
+	discount = maxi(0, discount - int(e.lives))
+	leaked += lost
+	events.append({"kind": "leak", "uid": e.uid, "lost": lost})
 
 func _defend() -> void:
 	for tower in towers:

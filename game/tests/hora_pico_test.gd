@@ -124,6 +124,98 @@ func _initialize() -> void:
 	dog.step()
 	dog.step()
 	check(dog.enemies[0].health == 300 - 102, "the street dog chases the Valet")
+	# hora-pico-4 (slices 19 and 20): visitors arrive before they act, offers you can take
+	# before the wave, each street's regular, and critters with one small effect each.
+	var path0: Array = content.maps[0].path
+	var walker := {"id": "valet", "health": 3000, "move": 1000, "armor": 0, "reward": 1, "lives": 1}
+	var truck := Wave.new(path0, [], [walker], [{"kind": "actor", "actor": "gas", "does": "stop", "tick": 2, "ticks": 30, "lead": 5, "deal": "", "push": 500, "attack_speed": 100, "target": "", "percent": 0, "amount": 0}])
+	var announced := -1
+	var arrived := -1
+	for i in 12:
+		truck.step()
+		if truck.events.any(func(ev: Dictionary) -> bool: return ev.kind == "actor") and announced < 0:
+			announced = truck.tick
+		if truck.events.any(func(ev: Dictionary) -> bool: return ev.kind == "actor_act") and arrived < 0:
+			arrived = truck.tick
+	check(announced == 2 and arrived == 7 and truck.enemies[0].d == 600, "the gas truck is announced, arrives five ticks later, and only then stops the street (%d, %d, %d)" % [announced, arrived, truck.enemies[0].d])
+	var honked := Wave.new(path0, [], [walker], [{"kind": "actor", "actor": "gas", "does": "stop", "tick": 2, "ticks": 30, "lead": 6, "deal": "honk", "push": 500, "attack_speed": 100, "target": "", "percent": 0, "amount": 0}])
+	for i in 8:
+		honked.step()
+	check(honked.enemies[0].d == 800 - 500 and honked.stopped_until == 0, "with a honk the truck pushes the leader back half a block and doesn't stop the street")
+	var crew := [{"slot": 0, "col": 2, "row": 1, "id": "taquero", "star": 1}]
+	var snack := Wave.new(path0, crew, [walker], [{"kind": "actor", "actor": "tamalero", "does": "stop", "tick": 1, "ticks": 20, "lead": 2, "deal": "tamales", "push": 0, "attack_speed": 120, "target": "", "percent": 0, "amount": 0}])
+	for i in 3:
+		snack.step()
+	check(int(snack.towers[0].speed) == 120, "tamales make the crew work 20% faster from the moment he parks")
+	var lying := Wave.new(path0, [], [walker], [{"kind": "critter", "critter": "tlacuache", "does": "stop_front", "tick": 3, "ticks": 10, "amount": 0}])
+	for i in 8:
+		lying.step()
+	check(lying.enemies[0].d == 200, "the tlacuache plays dead and the leader stops behind it")
+	var thief := Wave.new(path0, [], [walker], [{"kind": "critter", "critter": "ardilla", "does": "varos", "tick": 2, "ticks": 0, "amount": 1}])
+	thief.step()
+	thief.step()
+	check(thief.earned == 1, "the ardilla brings you a Varo")
+	var guard := Wave.new(path0, [], [{"id": "valet", "health": 3000, "move": 20000, "armor": 0, "reward": 1, "lives": 2}, {"id": "valet", "health": 3000, "move": 20000, "armor": 0, "reward": 1, "lives": 2}], [{"kind": "critter", "critter": "xolo", "does": "leak_discount", "tick": 1, "ticks": 0, "amount": 1}])
+	guard.run()
+	check(guard.leaked == 3, "the Xolo spares one patience on the next one who gets in, once (%d)" % guard.leaked)
+	var axolotl := Wave.new(path0, [], [walker], [{"kind": "critter", "critter": "ajolote", "does": "lives", "tick": 1, "ticks": 0, "amount": 2}])
+	axolotl.step()
+	check(axolotl.healed == 2, "the Ajolote gives two patience back")
+	# The offer: only with a visitor who has one, only before the wave, once, and paid for.
+	var none := Run.new(3, "roma")
+	none.act({"a": "pick", "i": 0})
+	none.actor = ""
+	check(not none.act({"a": "deal"}).is_empty(), "no visitor, no offer")
+	var seen := {}
+	var tamales := 0
+	for n in 400:
+		var r := Run.new(n * 31 + 5, "roma")
+		r.wave = 2
+		r._roll_event()
+		if not r.actor.is_empty():
+			seen[r.actor] = int(seen.get(r.actor, 0)) + 1
+		if r.actor == "tamalero" and tamales == 0:
+			tamales = n * 31 + 5
+	check(int(seen.get("tamalero", 0)) > int(seen.get("gas", 0)) * 2, "Roma's regular, the tamalero, comes by more often than the others (%s)" % str(seen))
+	var buyer := Run.new(tamales, "roma")
+	buyer.wave = 2
+	buyer._roll_event()
+	buyer.phase = "build"
+	buyer.varos = 10
+	check(buyer.actor == "tamalero" and buyer.act({"a": "deal"}).is_empty() and buyer.varos == 7 and buyer.deal, "buying tamales costs three Varos")
+	check(not buyer.act({"a": "deal"}).is_empty(), "the offer is taken once")
+	check(buyer.effects().any(func(effect: Dictionary) -> bool: return effect.kind == "actor" and effect.deal == "tamales"), "the wave knows you bought tamales")
+	# A whole run where the bot takes every offer still checks out.
+	var taker := Run.new(4242, "roma")
+	while taker.phase != "over":
+		if taker.phase == "pick":
+			taker.act({"a": "pick", "i": 0})
+			continue
+		if taker.phase == "card":
+			taker.act({"a": "card", "i": 0})
+			continue
+		Bot.spend(taker, 1)
+		taker.act({"a": "deal"})
+		taker.act({"a": "wave"})
+	var took: Dictionary = JSON.parse_string(JSON.stringify(taker.recording()))
+	check(took.actions.any(func(action: Dictionary) -> bool: return action.a == "deal") and Run.verify(took).ok, "a run that takes offers records them and checks out")
+	# Critters come by their own rules: the ajolote only in the rain and once a run.
+	var rainy := 0
+	for n in 300:
+		var r := Run.new(n * 4 + 3, "roma") # seed % 4 == 3: rain
+		var met := 0
+		for w in range(1, 11):
+			r.wave = w
+			r._roll_event()
+			met += 1 if r.critter == "ajolote" else 0
+		check(met <= 1, "the Ajolote comes at most once a run")
+		rainy += met
+		var dry := Run.new(n * 4 + 1, "roma") # rush hour
+		for w in range(1, 11):
+			dry.wave = w
+			dry._roll_event()
+			check(dry.critter != "ajolote" and dry.critter != "xolo", "no Ajolote without rain, no Xolo by day")
+	check(rainy > 0, "the Ajolote does come in the rain")
 	# Balance band: the plain mixing bot holds the gentlest street most of the time and
 	# the others about half the time; a bot that only hires Bicitaxistas never wins.
 	for map_entry in content.maps:

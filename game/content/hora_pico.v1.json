@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "rules": "hora-pico-3",
+  "rules": "hora-pico-4",
   "note": "Maps are authored, stylized blocks inspired by real colonias; content/geography holds names only, no street geometry. Street names mix real ones (Dr. Lavista, Petén) with spoofed ones, approved by the owner on 2026-12-04.",
   "cols": 7,
   "rows": 11,
@@ -29,10 +29,21 @@
     {"id": "predial", "when": "hoarding", "icon": "event_se_fue_el_agua", "name": "The property tax collector", "joke": "He knows exactly how much you saved.", "plain": "You're sitting on 40 Varos or more: you pay a fifth of them before the wave.", "effects": [{"kind": "tax", "percent": 20}]}
   ],
   "actors": [
-    {"id": "gas", "name": "The gas truck", "joke": "«¡El gaaas!»", "plain": "It parks in the middle of the street: everyone stops for 3 seconds.", "kind": "stop", "ticks": 30},
-    {"id": "tamalero", "name": "The tamalero", "joke": "«Ricos tamales oaxaqueños…»", "plain": "Everyone stops to buy tamales for 2 seconds, gentrifiers too.", "kind": "stop", "ticks": 20},
-    {"id": "perro", "name": "A street dog", "joke": "He does not like valets.", "plain": "It chases the Valets: they lose a third of their health.", "kind": "hurt", "target": "valet", "percent": 34},
-    {"id": "micro", "name": "The pesero", "joke": "«¡Súbale, súbale, hay lugar!»", "plain": "It cuts in: the gentrifier closest to your flat goes back two blocks.", "kind": "push", "amount": 2000}
+    {"id": "gas", "name": "The gas truck", "joke": "«¡El gaaas!»", "plain": "It parks in the middle of the street: everyone stops for 3 seconds.", "kind": "stop", "ticks": 30, "lead": 15,
+      "offer": {"id": "honk", "label": "Ask for a honk", "cost": 0, "plain": "Instead of stopping everyone, the truck honks: whoever is closest to your flat jumps back half a block.", "push": 500}},
+    {"id": "tamalero", "name": "The tamalero", "joke": "«Ricos tamales oaxaqueños…»", "plain": "Everyone stops to buy tamales for 2 seconds, gentrifiers too.", "kind": "stop", "ticks": 20, "lead": 15,
+      "offer": {"id": "tamales", "label": "Buy tamales", "cost": 3, "plain": "Your crew eat on the job: they work 20% faster from the moment he parks.", "attack_speed": 120}},
+    {"id": "perro", "name": "A street dog", "joke": "He does not like valets.", "plain": "It chases the Valets: they lose a third of their health.", "kind": "hurt", "target": "valet", "percent": 34, "lead": 15},
+    {"id": "micro", "name": "The pesero", "joke": "«¡Súbale, súbale, hay lugar!»", "plain": "It cuts in: the gentrifier closest to your flat goes back two blocks.", "kind": "push", "amount": 2000, "lead": 15}
+  ],
+  "regular_weight": 3,
+  "critter_chance": 55,
+  "critters": [
+    {"id": "palomas", "name": "Palomas", "joke": "They have a seat at every march.", "plain": "They take off from the wires a moment before a wave: a free warning.", "hint": "Every street, on the wires", "when": "any", "weight": 30, "does": "none"},
+    {"id": "tlacuache", "name": "Tlacuache", "joke": "Plays dead whenever the rent is due.", "plain": "Plays dead in the street: whoever is in front stops for a second.", "hint": "Every street, in the planters", "when": "any", "weight": 25, "does": "stop_front", "ticks": 10},
+    {"id": "ardilla", "name": "Ardilla", "joke": "Has never once paid for a torta.", "plain": "Steals a Varo from a gentrifier and gives it to you.", "hint": "In the trees, by day", "when": "day", "weight": 20, "does": "varos", "amount": 1},
+    {"id": "xolo", "name": "Xolo", "joke": "Older than the city, and acts like it.", "plain": "Sits by your flat: the next one who gets in costs 1 less patience.", "hint": "Rare: at night, after a boss", "when": "night_after_boss", "weight": 60, "does": "leak_discount", "amount": 1},
+    {"id": "ajolote", "name": "Ajolote", "joke": "Can regrow anything. Even your hopes.", "plain": "Heals 2 patience, once a run.", "hint": "Legendary: only in the rain, in a puddle", "when": "rain", "weight": 40, "once": true, "does": "lives", "amount": 2}
   ],
   "mid_bosses": {"waves": [3, 8], "pool": [
     {"id": "superhost", "name": "La Superhost", "sprite": "unit_canon_influencer", "health": 850, "move": 1000, "armor": 2, "reward": 6, "lives": 4, "joke": "Twelve listings, zero neighbors.", "arrive": ["Welcome! Shoes off, please.", "I'm a Superhost, actually."], "walk": ["Checkout is at 10, sharp.", "Five stars or nothing."]},
@@ -64,28 +75,28 @@
     {"wave": 10, "id": "desarrollador", "sprite": "unit_canon_broker", "health": 6500, "move": 600, "armor": 10, "reward": 0, "lives": 20}
   ],
   "maps": [
-    {"id": "roma", "colonia": "roma_norte", "name": "Roma Norte · Álvaro Hipstersson", "block": "prop_block_romanorte",
+    {"id": "roma", "regular": "tamalero", "colonia": "roma_norte", "name": "Roma Norte · Álvaro Hipstersson", "block": "prop_block_romanorte",
       "path": [[1, -1], [1, 2], [5, 2], [5, 5], [1, 5], [1, 8], [4, 8], [4, 10]],
       "slots": [[2, 1], [4, 3], [6, 4], [3, 4], [2, 6], [0, 7], [3, 7], [5, 9]]},
-    {"id": "doctores", "final": "inmobiliaria", "colonia": "doctores", "name": "Doctores · Dr. Lavista", "block": "prop_block_centro",
+    {"id": "doctores", "regular": "micro", "final": "inmobiliaria", "colonia": "doctores", "name": "Doctores · Dr. Lavista", "block": "prop_block_centro",
       "path": [[5, -1], [5, 3], [1, 3], [1, 6], [5, 6], [5, 10]],
       "slots": [[4, 1], [6, 2], [3, 2], [2, 4], [0, 5], [3, 5], [4, 7], [6, 8], [4, 9]]},
-    {"id": "narvarte", "colonia": "narvarte", "name": "Narvarte · Petén", "block": "prop_block_delvalle",
+    {"id": "narvarte", "regular": "gas", "colonia": "narvarte", "name": "Narvarte · Petén", "block": "prop_block_delvalle",
       "path": [[-1, 1], [5, 1], [5, 4], [2, 4], [2, 7], [5, 7], [5, 9], [3, 9], [3, 10]],
       "slots": [[2, 0], [4, 2], [6, 3], [3, 5], [1, 6], [4, 6], [6, 8], [4, 8], [2, 9]]},
-    {"id": "condesa", "colonia": "condesa", "name": "Condesa · Ámsterdam", "block": "prop_block_romanorte",
+    {"id": "condesa", "regular": "perro", "colonia": "condesa", "name": "Condesa · Ámsterdam", "block": "prop_block_romanorte",
       "path": [[-1, 1], [5, 1], [5, 9], [1, 9], [1, 3], [3, 3], [3, 6]],
       "slots": [[3, 0], [6, 4], [0, 6], [4, 5], [6, 8], [2, 10], [0, 2]]},
-    {"id": "tepito", "final": "plan_maestro", "tier": 2, "district": "Tepito", "name": "Tepito · Tenochtitianguis", "decor": "prop_gold_cart", "ground": ["9a7f62", "927a5e"],
+    {"id": "tepito", "regular": "micro", "final": "plan_maestro", "tier": 2, "district": "Tepito", "name": "Tepito · Tenochtitianguis", "decor": "prop_gold_cart", "ground": ["9a7f62", "927a5e"],
       "path": [[3, -1], [3, 2], [0, 2], [0, 5], [6, 5], [6, 8], [2, 8], [2, 10]],
       "slots": [[2, 1], [4, 1], [1, 3], [1, 4], [3, 4], [5, 4], [5, 6], [3, 7], [3, 9]]},
-    {"id": "polanco", "final": "fondo", "tier": 2, "district": "Polanco", "name": "Polanco · Masarych", "decor": "prop_jacaranda", "ground": ["9c9a8f", "959387"],
+    {"id": "polanco", "regular": "perro", "final": "fondo", "tier": 2, "district": "Polanco", "name": "Polanco · Masarych", "decor": "prop_jacaranda", "ground": ["9c9a8f", "959387"],
       "path": [[-1, 1], [5, 1], [5, 4], [1, 4], [1, 7], [5, 7], [5, 10]],
       "slots": [[1, 0], [3, 2], [6, 2], [2, 3], [4, 5], [0, 5], [2, 6], [4, 8], [6, 9]]},
-    {"id": "santa_maria", "tier": 2, "district": "Santa María la Ribera", "name": "Santa María la Ribera · Dr. Atl", "decor": "prop_jacaranda", "ground": ["a08f7a", "998874"],
+    {"id": "santa_maria", "regular": "tamalero", "tier": 2, "district": "Santa María la Ribera", "name": "Santa María la Ribera · Dr. Atl", "decor": "prop_jacaranda", "ground": ["a08f7a", "998874"],
       "path": [[0, -1], [0, 2], [6, 2], [6, 5], [2, 5], [2, 8], [5, 8], [5, 10]],
       "slots": [[1, 1], [3, 1], [5, 3], [1, 4], [3, 6], [4, 7], [6, 9]]},
-    {"id": "santa_fe", "final": "torre", "tier": 3, "district": "Santa Fe", "name": "Santa Fe · Vasca de Quiroga", "decor": "prop_barricade", "ground": ["7f8a93", "78838c"],
+    {"id": "santa_fe", "regular": "gas", "final": "torre", "tier": 3, "district": "Santa Fe", "name": "Santa Fe · Vasca de Quiroga", "decor": "prop_barricade", "ground": ["7f8a93", "78838c"],
       "path": [[6, -1], [6, 1], [1, 1], [1, 4], [5, 4], [5, 7], [1, 7], [1, 10]],
       "slots": [[5, 0], [3, 2], [0, 3], [2, 3], [4, 5], [6, 6], [3, 6], [2, 8], [0, 9]]}
   ],

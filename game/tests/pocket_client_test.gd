@@ -84,6 +84,11 @@ func _run() -> void:
 	_profile_rules()
 	await _hora_pico_flow()
 	await _depa_screens()
+	hub.show_collection()
+	await process_frame
+	var tile: Node = hub.find_child("Bicho_tlacuache", true, false)
+	var stranger: Node = hub.find_child("Bicho_ajolote", true, false)
+	check(tile != null and stranger != null and tile.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == tr("Tlacuache")) and stranger.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "???"), "the Collection shows the tlacuache you befriended and a silhouette for the Ajolote")
 	await _turnos_flow()
 	await _mudanza_flow()
 	for locale in ["es", "en"]:
@@ -115,6 +120,28 @@ func _hora_pico_flow() -> void:
 	await process_frame
 	check(view.run.phase == "build" and view.run.trique == view.run.kit[0], "a tap picks the trique")
 	_check_curve(view.field)
+	# Slices 19 and 20: a visitor's offer before the wave, and a critter you can befriend.
+	# (The run is put back afterwards so its recording still checks out.)
+	var real_actor: String = view.run.actor
+	var real_critter: String = view.run.critter
+	view.run.actor = "tamalero"
+	view.refresh()
+	await process_frame
+	var deal: Button = view.find_child("Deal", true, false)
+	check(view.visitor.is_visible_in_tree() and deal.is_visible_in_tree() and not deal.disabled, "the tamalero is announced before the wave with his offer")
+	var before: int = view.run.varos
+	deal.pressed.emit()
+	await process_frame
+	check(view.run.deal and view.run.varos == before - 3 and deal.disabled, "buying tamales takes three Varos, once")
+	view.run.critter = "tlacuache"
+	view.field.critter_tapped.emit("tlacuache")
+	check(int(hub.profile.data.extra.get("bichos", {}).get("tlacuache", 0)) == 1, "tapping the tlacuache makes it a friend")
+	view.run.actions.pop_back()
+	view.run.varos = before
+	view.run.deal = false
+	view.run.actor = real_actor
+	view.run.critter = real_critter
+	view.refresh()
 	view.find_child("Go", true, false).pressed.emit()
 	check(view.wave == null and view.run.wave == 1, "a wave won't start with nobody on the corners")
 	view.field.slot_tapped.emit(0)
@@ -145,7 +172,8 @@ func _hora_pico_flow() -> void:
 		view.field._process(0.1)
 	check(view.wave.leaked == view.run.report.leaked and view.wave.evicted == view.run.report.evicted, "what you watch is what counted")
 	check(thrown > 0 and numbers > 0, "attacks are thrown and their hits show numbers (%d thrown, %d numbers)" % [thrown, numbers])
-	check(coins[0] == int(view.wave.evicted), "every eviction sends a coin to the counter (%d of %d)" % [coins[0], int(view.wave.evicted)])
+	var stolen := 1 if view.field.critter_acted >= 0.0 and str(load("res://pocket/hora_pico/run.gd").critter_of(view.run.critter).get("does", "")) == "varos" else 0
+	check(coins[0] == int(view.wave.evicted) + stolen, "every eviction (and the Ardilla's Varo) sends a coin to the counter (%d of %d)" % [coins[0], int(view.wave.evicted) + stolen])
 	check(view.field.dying.is_empty() and view.field.leaving.is_empty() and view.field.hitstop == 0.0, "nobody is left waiting for a hit or halfway off the street")
 	view._after_wave()
 	await process_frame

@@ -4,6 +4,7 @@ extends Control
 
 signal slot_tapped(slot: int)
 signal coin_landed
+signal critter_tapped(id: String)
 
 const Kit = preload("res://pocket/kit.gd")
 const Run = preload("res://pocket/hora_pico/run.gd")
@@ -25,7 +26,16 @@ var hurt := 0.0 # the flat flashes and shakes when someone gets in
 var bubble: Dictionary = {} # one speech bubble at a time: {"text", "uid" or "slot" or "flat", "left"}
 var quiet := 1.5 # seconds until the street can talk again
 var announced: Dictionary = {} # bosses that already said hello this wave
-var street_actors: Array[Dictionary] = [] # surprises driving through: {id, kind, d, left}
+## Slice 19: visitors as set pieces. Each is announced, drives in from a side street or a lot,
+## parks or crosses where it acts (on the curb, never stuck in the walkers' lane), and leaves.
+## Their beats follow the rules' ticks, so the effect starts exactly when they arrive.
+var street_actors: Array[Dictionary] = [] # {"id", "kind", "deal", "start", "lead", "act", "leave", "route", ...}
+const EXIT_TICKS := 14.0
+var gifts: Array[Dictionary] = [] # tamales flying from the cart to the crew
+## Slice 20: the wave's critter, drawn at its spot; tap it to befriend it.
+var befriended := "" # "<wave>:<critter>" once befriended this wave
+var critter_screen := Vector2(-999, -999)
+var critter_acted := -1.0 # tick the critter did its thing
 var landmark_at := Vector2i(-1, -1) # top-left of the 2x2 lot holding this map's landmark
 var lamps: Array[Vector2i] = [] # sidewalk tiles with a streetlamp
 ## Board v3 (slice 17): the rules walk the grid; the picture walks a street with rounded turns.
@@ -72,6 +82,7 @@ func set_run(next: Run) -> void:
 			if at == b:
 				break
 			at += Vector2i(signi(b.x - a.x), signi(b.y - a.y))
+	befriended = ""
 	_plan_curve()
 	_plan_street()
 	queue_redraw()
@@ -226,6 +237,10 @@ func _in_landmark(tile: Vector2i) -> bool:
 
 func begin(next: RefCounted) -> void:
 	wave = next
+	street_actors.clear()
+	gifts.clear()
+	critter_acted = -1.0
+	critter_spot = Vector2.INF
 	shots.clear()
 	floats.clear()
 	flashes.clear()
@@ -262,7 +277,15 @@ func spot(at: Vector2) -> Vector2:
 	return origin() + at / 1000.0 * tile()
 
 func _gui_input(event: InputEvent) -> void:
-	if run == null or wave != null or not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
+	if run == null or not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
+		return
+	# A critter can be befriended any time it's on the street, waves included.
+	if not run.critter.is_empty() and befriended != _critter_key() and event.position.distance_to(critter_screen) <= tile() * 0.7:
+		befriended = _critter_key()
+		critter_tapped.emit(run.critter)
+		accept_event()
+		return
+	if wave != null:
 		return
 	var local: Vector2 = (event.position - origin()) / tile()
 	var at := Vector2i(floori(local.x), floori(local.y))
@@ -274,16 +297,12 @@ func _gui_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
-	# Surprise actors drive the street from the corner they came in at, then leave.
-	for i in range(street_actors.size() - 1, -1, -1):
-		var a: Dictionary = street_actors[i]
-		a.left = float(a.left) - delta
-		# The gas truck and the tamalero drive in and park a third of the way along; Firulais and the pesero dash through.
-		var park := float(wave.length) * 0.32 if wave != null else 3000.0
-		var speed := 2200.0 if a.kind == "hurt" else 2600.0 if a.kind == "push" else (1800.0 if float(a.d) < park or float(a.left) < 0.7 else 0.0)
-		a.d = float(a.d) + delta * speed
-		if a.left <= 0.0:
-			street_actors.remove_at(i)
+	if wave != null:
+		var now := _now()
+		street_actors = street_actors.filter(func(a: Dictionary) -> bool: return float(a.leave) < 0.0 or now - float(a.leave) < EXIT_TICKS)
+	for gift in gifts:
+		gift.age = float(gift.age) + delta
+	gifts = gifts.filter(func(gift: Dictionary) -> bool: return gift.age < 0.7)
 	birds_up = birds_up + delta if wave != null else 0.0
 	hurt = maxf(0.0, hurt - delta)
 	quiet -= delta
@@ -389,17 +408,47 @@ func show_events() -> void:
 				else:
 					_evict(int(event.uid))
 			"actor":
-				# Someone from the street shows up: their name over the street and a line.
+				# Announced: sound first, their name, an arrow where they'll come in. They arrive `lead` ticks later.
 				var who := Run.actor_of(str(event.actor))
 				floats.append({"at": Vector2(float(Run.content().cols) * 500.0 + 30.0, float(Run.content().rows) * 380.0), "text": tr(who.name) + "!", "color": Kit.GOLD, "left": 1.6, "big": true})
 				hub.cue("actor_" + ("pesero" if str(event.actor) == "micro" else str(event.actor)))
-				street_actors.append({"id": str(event.actor), "kind": str(who.get("kind", "stop")), "d": 900.0, "left": 3.2})
+				stage_actor(str(event.actor), str(event.get("deal", "")), float(event.get("lead", 15)))
 				_talk(tr(who.joke), {"flat": true, "kind": "leak"})
+			"actor_act":
+				for a in street_actors:
+					if a.id == str(event.actor) and float(a.act) < 0.0:
+						a.act = float(wave.tick)
+						a.target_uid = int(event.get("uid", -1))
+						a.route.spot = _actor_spot(a)
+						var deal := str(event.get("deal", ""))
+						if deal == "honk":
+							floats.append({"at": a.route.spot, "text": tr("HONK!"), "color": Kit.GOLD, "left": 0.9})
+						elif deal == "tamales":
+							_hand_out_tamales(a.route.spot)
+			"actor_leave":
+				for a in street_actors:
+					if a.id == str(event.actor) and float(a.leave) < 0.0:
+						a.leave = float(wave.tick)
+						var who := Run.actor_of(str(event.actor))
+						if str(who.kind) == "stop" and str(a.deal) != "honk":
+							floats.append({"at": a.route.spot, "text": tr("+%d s of calm") % (int(who.ticks) / 10), "color": Kit.SKY, "left": 1.0})
+			"critter":
+				critter_acted = float(wave.tick)
+				var bicho := Run.critter_of(str(event.critter))
+				match str(bicho.get("does", "")):
+					"varos":
+						floats.append({"at": _critter_home(), "text": "+$%d" % int(bicho.amount), "color": Kit.GOLD, "left": 0.9})
+						coins.append({"at": _critter_home(), "age": 0.0})
+					"lives":
+						floats.append({"at": Vector2(wave.points[-1]), "text": "♥ +%d" % int(bicho.amount), "color": Kit.GREEN, "left": 1.2})
+					"leak_discount":
+						floats.append({"at": Vector2(wave.points[-1]), "text": tr("The Xolo keeps watch"), "color": Kit.SKY, "left": 1.4})
 			"leak":
 				hurt = 0.5
 				if quiet <= 0.0 or bubble.is_empty():
 					_talk(_line(wave.enemies[event.uid], "leak"), {"flat": true, "kind": "leak"})
-				floats.append({"at": Vector2(wave.points[-1]), "text": "♥ -%d" % int(wave.enemies[event.uid].lives), "color": Kit.CHILI, "left": 1.0})
+				var lost := int(event.get("lost", wave.enemies[event.uid].lives))
+				floats.append({"at": Vector2(wave.points[-1]), "text": "♥ -%d" % lost if lost > 0 else tr("Saved by the Xolo"), "color": Kit.CHILI if lost > 0 else Kit.SKY, "left": 1.0})
 
 ## Who says what: gentrifiers while they walk and when they get in, bosses when they arrive.
 func _line(e: Dictionary, moment: String) -> String:
@@ -561,6 +610,8 @@ func _draw() -> void:
 			draw_string(ThemeDB.fallback_font, at + Vector2(-6, 7), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(Kit.CREAM, 0.8))
 	if wave != null:
 		_draw_wave()
+	elif hub.art.style == "maqueta" and not run.critter.is_empty():
+		_draw_critter(_critter_place(), t, clampf(t / 52.0, 0.55, 1.0))
 	_draw_weather()
 	_draw_bubble()
 	for item in floats:
@@ -810,6 +861,10 @@ func _draw_wires(corner: Vector2, t: float, motion: float) -> void:
 					draw_circle(Vector2.ZERO, maxf(2.5, t * 0.06), Color("8a8fa3"))
 					draw_set_transform(Vector2.ZERO)
 					draw_circle(at + Vector2(t * 0.045, -t * 0.09), maxf(1.6, t * 0.035), Color("6d7286"))
+					# When the palomas are this wave's critter, these birds are them: tap to befriend.
+					if n == 1 and run.critter == "palomas":
+						critter_screen = at
+						_draw_invite(at, t)
 		elif k == 1:
 			var hang := (a + b) * 0.5 + Vector2(0, t * 0.19)
 			var swing := sin(motion * 1.7) * t * 0.03
@@ -1005,6 +1060,312 @@ func _draw_barista_steam(t: float) -> void:
 			draw_rect(Rect2(cup - Vector2(t * 0.07, t * 0.06), Vector2(t * 0.14, t * 0.04)), Color("6b4226"))
 			draw_arc(cup + Vector2(t * 0.1, 0), t * 0.04, -1.5, 1.5, 6, Color("f3e6c8"), 1.5)
 
+
+# ---------------------------------------------------------------- visitors (slice 19)
+
+func _now() -> float:
+	return float(wave.tick) - 1.0 + blend if wave != null else 0.0
+
+func _board_size() -> Vector2:
+	return Vector2(int(Run.content().cols), int(Run.content().rows)) * 1000.0
+
+func _is_slot(tile_at: Vector2i) -> bool:
+	return run.street().slots.any(func(at: Array) -> bool: return int(at[0]) == tile_at.x and int(at[1]) == tile_at.y)
+
+## Where a line from `from` heading `dir` leaves the board, a tile further on: visitors come
+## from (and go to) a side street off the edge of the screen.
+func _edge(from: Vector2, dir: Vector2) -> Vector2:
+	var board := _board_size()
+	var d := dir.normalized()
+	var k := INF
+	if d.x > 0.01:
+		k = minf(k, (board.x - from.x) / d.x)
+	elif d.x < -0.01:
+		k = minf(k, -from.x / d.x)
+	if d.y > 0.01:
+		k = minf(k, (board.y - from.y) / d.y)
+	elif d.y < -0.01:
+		k = minf(k, -from.y / d.y)
+	return from + d * ((maxf(0.0, k) if k != INF else 0.0) + 1300.0)
+
+## The side of the street at `centre` with open sidewalk (no corner, on the board) to pull onto.
+func _side(centre: Vector2, along: Vector2) -> Vector2:
+	var normal := Vector2(-along.y, along.x)
+	var board := _board_size()
+	for sign in [1.0, -1.0]:
+		var probe: Vector2 = centre + normal * sign * 1000.0
+		var at := Vector2i(floori(probe.x / 1000.0), floori(probe.y / 1000.0))
+		if probe.x > 0.0 and probe.y > 0.0 and probe.x < board.x and probe.y < board.y and not path_tiles.has(at) and not _is_slot(at):
+			return normal * sign
+	return normal
+
+## Stages a visitor when they're announced (captures call it too).
+func stage_actor(id: String, deal: String, lead: float) -> void:
+	var who := Run.actor_of(id)
+	var a := {"id": id, "kind": str(who.get("kind", "stop")), "deal": deal, "start": float(wave.tick) if wave != null else 0.0,
+		"lead": maxf(1.0, lead), "act": -1.0, "leave": -1.0, "target_uid": -1, "dist": 0.0, "last": Vector2.INF, "route": {}}
+	var total: float = grid_dist[-1] if not grid_dist.is_empty() else 1000.0
+	if a.kind == "stop":
+		# The gas truck and the tamalero pull in from a side street and park on the curb.
+		var d := total * 0.32
+		var centre := curve_at(d)
+		var along := (curve_at(d + 150.0) - curve_at(d - 150.0)).normalized()
+		var side := _side(centre, along)
+		var park := centre + side * 640.0
+		a.route = {"spot": park, "along": along, "side": side, "entry": _edge(park, side), "exit": _edge(park + along * 1500.0, side)}
+	else:
+		# Firulais and the pesero cut across the street at whoever they're after.
+		var at := _actor_spot(a)
+		var d := _target_d(a)
+		var along := (curve_at(d + 150.0) - curve_at(d - 150.0)).normalized()
+		var side := _side(at, along)
+		a.route = {"spot": at, "along": -side, "side": side, "entry": _edge(at, side), "exit": _edge(at, -side)}
+	street_actors.append(a)
+
+## How far along the street the one a crossing visitor is after is right now.
+func _target_d(a: Dictionary) -> float:
+	if wave == null or grid_dist.is_empty():
+		return 0.0
+	var who := Run.actor_of(str(a.id))
+	var best := -1.0
+	for e in wave.enemies:
+		if not e.alive:
+			continue
+		if a.kind == "hurt" and str(e.id) != str(who.get("target", "")) and best >= 0.0:
+			continue
+		var d := lerpf(float(previous.get(e.uid, e.d)), float(e.d), blend)
+		if best < 0.0 or (a.kind == "hurt" and str(e.id) == str(who.get("target", ""))) or d > best:
+			best = d
+	return best if best >= 0.0 else float(grid_dist[-1]) * 0.5
+
+## Where a visitor does their thing: their parking spot, or (crossing) on whoever they're after.
+func _actor_spot(a: Dictionary) -> Vector2:
+	if a.kind == "stop" and a.route.has("spot"):
+		return a.route.spot
+	if float(a.act) >= 0.0 and a.route.has("spot"):
+		return a.route.spot
+	return curve_at(_target_d(a))
+
+func _cubic(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, f: float) -> Vector2:
+	var u := 1.0 - f
+	return p0 * u * u * u + p1 * 3.0 * u * u * f + p2 * 3.0 * u * f * f + p3 * f * f * f
+
+## Where a visitor is now and which way they're heading: [board point, heading, moving].
+func _actor_place(a: Dictionary, now: float) -> Array:
+	var r: Dictionary = a.route
+	var spot: Vector2 = _actor_spot(a)
+	var side: Vector2 = r.side
+	var along: Vector2 = r.along
+	var parked := along if a.kind == "stop" else -side
+	var arrive := float(a.start) + float(a.lead)
+	var path: Array
+	var f: float
+	if float(a.act) < 0.0 and now < arrive:
+		f = clampf((now - float(a.start)) / float(a.lead), 0.0, 1.0)
+		f = f * f * (3.0 - 2.0 * f) # pull out of the side street, cruise, brake into the spot
+		if a.kind == "stop":
+			path = [r.entry, spot + side * 1800.0, spot - along * 900.0 + side * 250.0, spot]
+		else:
+			path = [r.entry, r.entry.lerp(spot, 0.5), spot + side * 700.0, spot]
+	elif float(a.leave) < 0.0:
+		return [spot, parked, false]
+	else:
+		f = clampf((now - float(a.leave)) / EXIT_TICKS, 0.0, 1.0)
+		f = f * f # pull away
+		if a.kind == "stop":
+			path = [spot, spot + along * 900.0, spot + along * 1500.0 + side * 900.0, r.exit]
+		else:
+			path = [spot, spot - side * 700.0, r.exit.lerp(spot, 0.3), r.exit]
+	var at := _cubic(path[0], path[1], path[2], path[3], f)
+	var ahead := _cubic(path[0], path[1], path[2], path[3], minf(1.0, f + 0.03)) - at
+	return [at, ahead if ahead.length() > 1.0 else parked, f < 1.0]
+
+## Tamales go from the cart to everyone holding a corner.
+func _hand_out_tamales(from: Vector2) -> void:
+	if wave == null:
+		return
+	for tower in wave.towers:
+		gifts.append({"from": from, "to": Vector2(tower.at), "age": 0.0})
+	floats.append({"at": from, "text": tr("Tamales! +20%"), "color": Kit.GOLD, "left": 1.2})
+
+func _draw_actor(a: Dictionary, place: Array, t: float, scale: float) -> void:
+	var id: String = "actor_" + str(a.id if a.id != "micro" else "pesero")
+	if not hub.art.is_maqueta(id):
+		return
+	var now := _now()
+	var at: Vector2 = spot(place[0]) + Vector2(0, t * 0.25)
+	var moving: bool = place[2]
+	if a.last != Vector2.INF:
+		a.dist = float(a.dist) + at.distance_to(a.last)
+	a.last = at
+	var heading: Vector2 = spot(place[0] + place[1].normalized() * 100.0) - spot(place[0])
+	var look: Dictionary = hub.art.facing(id, heading)
+	var size_scale := scale * 1.15
+	var calm := _calm()
+	# Rolling: a little bounce with the road. Arriving: it rocks to a stop.
+	var bob := 0.0 if calm or not moving else -absf(sin(float(a.dist) * 0.18)) * t * 0.04
+	var settle := now - (float(a.start) + float(a.lead))
+	var rock := Vector2.ONE
+	if not calm and float(a.act) >= 0.0 and settle >= 0.0 and settle < 4.0:
+		var k := sin(settle * 2.4) * exp(-settle * 0.9)
+		rock = Vector2(1.0 + 0.05 * k, 1.0 - 0.06 * k)
+	if a.id in ["gas", "micro"] and not calm:
+		var back := -heading.normalized()
+		for n in 3:
+			var age := fposmod(clock * (1.6 if moving else 0.7) + n / 3.0, 1.0)
+			draw_circle(at + back * t * (0.45 + age * 0.4) - Vector2(0, t * (0.2 + age * 0.3)), t * (0.05 + age * 0.1), Color(0.9, 0.9, 0.95, 0.45 * (1.0 - age)))
+	var frame := "drive_a" if int(float(a.dist) / maxf(4.0, t * 0.12)) % 2 == 0 else "drive_b"
+	draw_set_transform(at + Vector2(0, bob), 0.0, Vector2(-size_scale if look.flip else size_scale, size_scale) * rock)
+	draw_texture(hub.art.frame(look.id, frame), -hub.art.pivot(look.id))
+	draw_set_transform(Vector2.ZERO)
+	# The honk: rings off the truck as it acts.
+	if str(a.deal) == "honk" and float(a.act) >= 0.0:
+		var since := now - float(a.act)
+		if since >= 0.0 and since < 6.0:
+			for n in 3:
+				var g := fposmod(since / 6.0 * 2.0 + n / 3.0, 1.0)
+				draw_arc(at - Vector2(0, t * 0.5), t * (0.4 + g * 1.0), 0, TAU, 28, Color(Kit.GOLD, 0.8 * (1.0 - g)), 2.5, true)
+
+## While a visitor is on the way: an arrow on the board's edge where they'll come in.
+func _draw_arrivals(t: float) -> void:
+	var now := _now()
+	var board := Rect2(origin(), _board_size() / 1000.0 * t)
+	for a in street_actors:
+		if float(a.act) >= 0.0 or now >= float(a.start) + float(a.lead):
+			continue
+		var entry: Vector2 = spot(a.route.entry)
+		var aim: Vector2 = spot(_actor_spot(a))
+		var at := Vector2(clampf(entry.x, board.position.x + t * 0.35, board.end.x - t * 0.35), clampf(entry.y, board.position.y + t * 0.35, board.end.y - t * 0.35))
+		var dir := (aim - at).normalized()
+		var pulse := 1.0 + 0.15 * sin(clock * 10.0)
+		var r := t * 0.28 * pulse
+		var tip := at + dir * r
+		var wing := Vector2(-dir.y, dir.x) * r * 0.75
+		var arrow := PackedVector2Array([tip, at - dir * r * 0.6 + wing, at - dir * r * 0.6 - wing])
+		draw_colored_polygon(arrow, Kit.CHILI)
+		draw_polyline(PackedVector2Array([tip, at - dir * r * 0.6 + wing, at - dir * r * 0.6 - wing, tip]), Kit.CREAM, 2.0, true)
+
+func _draw_gifts(t: float) -> void:
+	for gift in gifts:
+		var f := float(gift.age) / 0.7
+		var at := spot(gift.from).lerp(spot(gift.to), f) - Vector2(0, sin(f * PI) * t * 0.9 + t * 0.5)
+		draw_set_transform(at, f * 6.0, Vector2.ONE)
+		draw_rect(Rect2(Vector2(-t * 0.1, -t * 0.06), Vector2(t * 0.2, t * 0.12)), Color("8fb35a"))
+		draw_rect(Rect2(Vector2(-t * 0.06, -t * 0.03), Vector2(t * 0.12, t * 0.06)), Color("f1d38a"))
+		draw_set_transform(Vector2.ZERO)
+
+# ---------------------------------------------------------------- critters (slice 20)
+
+func _critter_key() -> String:
+	return "%d:%s" % [int(run.wave), run.critter]
+
+## Where the wave's critter hangs out before (and after) doing its thing, in board units.
+func _critter_home() -> Vector2:
+	var total: float = grid_dist[-1] if not grid_dist.is_empty() else 1000.0
+	match run.critter:
+		"tlacuache":
+			var best := Vector2(500, 500)
+			var near := INF
+			for planter in planters:
+				var at: Vector2 = planter.at * 1000.0
+				var gap := _to_ribbon(at)
+				if gap < near:
+					near = gap
+					best = at
+			return best
+		"ardilla":
+			var best := Vector2(500, 500)
+			var near := INF
+			for tree in trees:
+				var at := (Vector2(tree.tile) + Vector2(0.5, 0.9)) * 1000.0
+				var gap := _to_ribbon(at)
+				if gap < near:
+					near = gap
+					best = at
+			return best
+		"xolo":
+			var flat := grid_points[-1]
+			var along := (grid_points[-1] - grid_points[-2]).normalized()
+			return flat + Vector2(-along.y, along.x) * 900.0
+		"ajolote":
+			var d := total * 0.6
+			var along := (curve_at(d + 150.0) - curve_at(d - 150.0)).normalized()
+			return curve_at(d) + Vector2(-along.y, along.x) * 330.0
+	# Palomas without a cable to sit on: a spot on the sidewalk by the street.
+	return Vector2(tags[0]) * 1000.0 + Vector2(500, 500) if not tags.is_empty() else Vector2(500, 500)
+
+## The critter now: [board point, frame, moving]. The tlacuache walks out and plays dead in
+## front of the leader; the ardilla darts out to a gentrifier and back to its tree.
+func _critter_place() -> Array:
+	var home := _critter_home()
+	if wave == null or critter_acted < 0.0:
+		return [home, "idle", false]
+	var since := _now() - critter_acted
+	var bicho := Run.critter_of(run.critter)
+	var out_to := home
+	for e in wave.enemies:
+		if e.alive and (out_to == home or float(e.d) > float(wave.enemies[0].d)):
+			out_to = curve_at(lerpf(float(previous.get(e.uid, e.d)), float(e.d), blend))
+	match run.critter:
+		"tlacuache":
+			var lie := float(bicho.get("ticks", 10))
+			if since < 4.0:
+				return [home.lerp(out_to, since / 4.0), "walk_a" if int(since * 3.0) % 2 == 0 else "walk_b", true]
+			if since < 4.0 + lie:
+				return [out_to if critter_spot == Vector2.INF else critter_spot, "act", false]
+			if since < 8.0 + lie:
+				return [(critter_spot if critter_spot != Vector2.INF else out_to).lerp(home, (since - 4.0 - lie) / 4.0), "walk_a" if int(since * 3.0) % 2 == 0 else "walk_b", true]
+		"ardilla":
+			if since < 6.0:
+				var f := sin(since / 6.0 * PI)
+				return [home.lerp(out_to, f), "walk_a" if int(since * 4.0) % 2 == 0 else "walk_b", true]
+	return [home, "idle", false]
+
+var critter_spot := Vector2.INF # where the tlacuache lies down, kept once it does
+
+func _draw_critter(place: Array, t: float, scale: float) -> void:
+	if run.critter == "palomas" and not wires.is_empty():
+		return # palomas on a cable are the birds already drawn there (and set the tap spot)
+	critter_screen = Vector2(-999, -999)
+	if run.critter.is_empty():
+		return
+	if run.critter == "ajolote" and daytime() != 3:
+		return
+	var id := "bicho_" + run.critter
+	if not hub.art.is_maqueta(id):
+		return
+	var at: Vector2 = spot(place[0]) + Vector2(0, t * 0.25)
+	if run.critter == "tlacuache" and str(place[1]) == "act" and critter_spot == Vector2.INF:
+		critter_spot = place[0]
+	if run.critter == "ajolote":
+		draw_set_transform(at + Vector2(0, -t * 0.05), 0.0, Vector2(1, 0.45))
+		draw_circle(Vector2.ZERO, t * 0.42, Color(0.55, 0.75, 1.0, 0.35))
+		draw_set_transform(Vector2.ZERO)
+	var size_scale := scale * 1.05
+	var flip: bool = wave != null and bool(place[2]) and spot(_critter_home()).x > at.x
+	draw_set_transform(at, 0.0, Vector2(-size_scale if flip else size_scale, size_scale))
+	draw_texture(hub.art.frame(id, str(place[1])), -hub.art.pivot(id))
+	draw_set_transform(Vector2.ZERO)
+	critter_screen = at - Vector2(0, t * 0.2)
+	_draw_invite(critter_screen, t)
+
+## A little sparkle over a critter you haven't befriended this wave: tap me.
+func _draw_invite(at: Vector2, t: float) -> void:
+	if befriended == _critter_key():
+		return
+	var turn := clock * 2.0
+	var top := at - Vector2(0, t * 0.55 + sin(clock * 4.0) * 2.5)
+	draw_circle(top, t * 0.17, Color(Kit.GOLD, 0.18 + 0.1 * sin(clock * 5.0)))
+	for k in 4:
+		var dir := Vector2.from_angle(turn + k * PI * 0.5)
+		draw_line(top + dir * t * 0.05, top + dir * t * 0.16, Color(Kit.GOLD, 0.95), 2.5, true)
+	draw_circle(top, t * 0.04, Color.WHITE)
+
+## A big friendly line over the street: a critter befriended.
+func cheer(text: String) -> void:
+	floats.append({"at": Vector2.ZERO, "text": text, "color": Kit.GREEN, "left": 1.6, "big": true})
+	queue_redraw()
+
 func _draw_weather() -> void:
 	var t := tile()
 	var calm := bool(hub.profile.data.settings.get("reduced_motion", false))
@@ -1138,8 +1499,28 @@ func _draw_wave() -> void:
 	if maqueta:
 		_draw_decals(t)
 	var order: Array = wave.enemies.filter(func(e: Dictionary) -> bool: return e.alive or dying.has(e.uid))
-	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return street_at(float(a.d)).y < street_at(float(b.d)).y)
+	# Walkers, visitors and the critter share one pass, nearest the bottom drawn last, so a
+	# truck parked on the curb is in front of whoever walks behind it and behind whoever's ahead.
+	var now := _now()
+	var scene: Array = []
 	for e in order:
+		scene.append({"y": street_at(lerpf(float(previous.get(e.uid, e.d)), float(e.d), blend)).y, "e": e})
+	if maqueta:
+		for a in street_actors:
+			var place := _actor_place(a, now)
+			scene.append({"y": float(place[0].y), "a": a, "place": place})
+		if not run.critter.is_empty():
+			var bicho := _critter_place()
+			scene.append({"y": float(bicho[0].y), "c": bicho})
+	scene.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x.y) < float(y.y))
+	for item in scene:
+		if item.has("a"):
+			_draw_actor(item.a, item.place, t, scale)
+			continue
+		if item.has("c"):
+			_draw_critter(item.c, t, scale)
+			continue
+		var e: Dictionary = item.e
 		var d := lerpf(float(previous.get(e.uid, e.d)), float(e.d), blend)
 		var at := spot(street_at(d)) + Vector2(0, t * 0.25)
 		var size_scale := scale * (1.4 if e.boss else 1.0)
@@ -1163,26 +1544,16 @@ func _draw_wave() -> void:
 		var top := at + Vector2(-wide * 0.5, -48.0 * size_scale)
 		draw_rect(Rect2(top - Vector2(1, 1), Vector2(wide + 2, 5)), Color(0, 0, 0, 0.6))
 		draw_rect(Rect2(top, Vector2(wide * clampf(float(e.health) / float(e.max), 0.0, 1.0), 3)), Kit.CHILI)
-	# The surprises: the gas truck and the tamalero stop everyone (a "…" over the gentrifiers),
-	# Firulais goes after the Valets, the pesero cuts in. Classic has no sprites for them.
-	var stopping := street_actors.any(func(a: Dictionary) -> bool: return a.kind == "stop")
+	# While a visitor stops the street, the gentrifiers wait with a "…" over their heads.
+	var stopping := street_actors.any(func(a: Dictionary) -> bool: return a.kind == "stop" and str(a.deal) != "honk" and float(a.act) >= 0.0 and float(a.leave) < 0.0)
 	if stopping:
 		for e in order:
 			var over := spot(street_at(float(e.d))) + Vector2(-8, -t * 0.85)
 			draw_string_outline(ThemeDB.fallback_font, over, "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Kit.NIGHT)
 			draw_string(ThemeDB.fallback_font, over, "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Kit.CREAM)
-	for a in street_actors:
-		var id: String = "actor_" + str(a.id if a.id != "micro" else "pesero")
-		if not hub.art.is_maqueta(id):
-			continue
-		var d := int(a.d)
-		var where := spot(street_at(float(d))) + Vector2(0, t * 0.25)
-		var look: Dictionary = hub.art.facing(id, spot(street_at(float(d + 400))) - spot(street_at(float(d))))
-		var fade := clampf(float(a.left) / 0.4, 0.0, 1.0) * clampf((3.2 - float(a.left)) / 0.3, 0.0, 1.0)
-		var size_scale := scale * 1.15
-		draw_set_transform(where, 0.0, Vector2(-size_scale if look.flip else size_scale, size_scale))
-		draw_texture(hub.art.frame(look.id, "drive_a" if int(clock * 8.0) % 2 == 0 else "drive_b"), -hub.art.pivot(look.id), Color(1, 1, 1, fade))
-		draw_set_transform(Vector2.ZERO)
+	if maqueta:
+		_draw_arrivals(t)
+		_draw_gifts(t)
 	for shot in shots:
 		if maqueta:
 			_draw_move(shot, t)

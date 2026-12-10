@@ -642,6 +642,7 @@ func show_collection() -> void:
 			if entry.kind == section[0]:
 				grid.add_child(_item_tile(entry))
 		body.add_child(grid)
+	_bichos_shelf(body)
 
 func _item_tile(entry: Dictionary) -> Control:
 	var have := depa.owns(entry.id)
@@ -679,6 +680,42 @@ func _item_tile(entry: Dictionary) -> Control:
 	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	inner.add_child(note)
 	return tile
+
+## Bichos del barrio: the critters you've befriended on Hora Pico's streets. The ones you
+## haven't met yet are dark silhouettes with a hint where to look; meeting one again shines it up.
+func _bichos_shelf(body: Control) -> void:
+	var critters: Array = load("res://pocket/hora_pico/run.gd").content().get("critters", [])
+	var friends: Dictionary = profile.data.extra.get("bichos", {})
+	body.add_child(Kit.label("Bichos", 19, Kit.GOLD, true))
+	body.add_child(Kit.paragraph(tr("Critters you've befriended on Hora Pico's streets: %d of %d. Tap one on the board to make a friend.") % [critters.filter(func(c: Dictionary) -> bool: return friends.has(c.id)).size(), critters.size()], 13, Kit.MUTED))
+	var grid := GridContainer.new()
+	grid.name = "Bichos"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for critter in critters:
+		var met := int(friends.get(critter.id, 0))
+		var tile := Kit.panel(Kit.PANEL, Kit.GOLD if met >= 6 else Kit.LINE if met > 0 else Color(Kit.LINE, 0.4), 12, 8)
+		tile.name = "Bicho_" + str(critter.id)
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var inner := Kit.column(4)
+		tile.add_child(inner)
+		var sprite := "bicho_" + str(critter.id)
+		var face := Kit.picture(art.frame(sprite, "idle") if art.is_maqueta(sprite) else null, Vector2(0, 64))
+		face.modulate = Color.WHITE if met > 0 else Color(0.05, 0.04, 0.1, 0.9)
+		inner.add_child(face)
+		var name_label := Kit.label(tr(critter.name) if met > 0 else "???", 14, Kit.CREAM if met > 0 else Kit.MUTED, true)
+		name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		inner.add_child(name_label)
+		var badge := ""
+		if met > 0:
+			badge = (tr("Gold") if met >= 6 else tr("Silver") if met >= 3 else tr("Bronze")) + " · ×%d" % met
+		var note := Kit.paragraph(badge + "\n" + tr(critter.plain) if met > 0 else tr(critter.hint), 12, Kit.GOLD if met >= 6 else Kit.MUTED)
+		note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		inner.add_child(note)
+		grid.add_child(tile)
+	body.add_child(grid)
 
 func _preview(entry: Dictionary, have: bool) -> Control:
 	var shade := Color.WHITE if have else Color(0.35, 0.38, 0.45)
