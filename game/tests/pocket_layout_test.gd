@@ -45,10 +45,64 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 		_check_sheets(hub, screen, "%d: settings" % width)
+		await _check_hora_pico(hub, screen, width)
 		hub.queue_free()
 		await process_frame
 	print("Pocket layout: ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
+
+## Slices 15 and 16: the match screen fits in every state, the wider "Two waves!" build row
+## included (it pushed every row off the right edge), and the hire shelf keeps the board in view.
+func _check_hora_pico(hub: Node, screen: Rect2, width: int) -> void:
+	hub.open_mode("hora_pico")
+	await process_frame
+	var view: Control = hub.screen
+	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+		shade.free()
+	view.start(77, "doctores")
+	view.run.act({"a": "pick", "i": 0})
+	for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect):
+		shade.free()
+	view.refresh()
+	await process_frame
+	await process_frame
+	check(view.early_button.visible, "%d: wave 1 offers two waves at once" % width)
+	_check_page(view, screen, "%d: hora pico build with two waves offered" % width)
+	view._tap_slot(0)
+	await process_frame
+	await process_frame
+	_check_page(view, screen, "%d: hora pico hire shelf" % width)
+	var board: Rect2 = view.field.get_global_rect()
+	check(board.end.y <= view.shelf.get_global_rect().position.y + 0.5, "%d: the shelf sits under the board, not over it" % width)
+	view.find_child("Hire_bicitaxista", true, false).pressed.emit()
+	await process_frame
+	_check_page(view, screen, "%d: hora pico shelf with a pick" % width)
+	view.find_child("Hire_bicitaxista", true, false).pressed.emit()
+	await process_frame
+	view._go()
+	await process_frame
+	await process_frame
+	_check_page(view, screen, "%d: hora pico during a wave" % width)
+	hub.show_home()
+	await process_frame
+
+func _check_page(view: Control, screen: Rect2, label: String) -> void:
+	var page: Control = view.find_child("Page", false, false)
+	check(page.get_combined_minimum_size().x <= screen.size.x - 16.0 + 0.5, "%s: nothing asks for more width than the phone has (%.0f of %.0f)" % [label, page.get_combined_minimum_size().x, screen.size.x - 16.0])
+	for node in page.find_children("*", "Control", true, false):
+		var control := node as Control
+		if not control.is_visible_in_tree() or control.get_parent() is ScrollContainer or _in_scroll(control):
+			continue
+		var rect := control.get_global_rect()
+		check(rect.end.x <= screen.size.x + 0.5, "%s: %s stays inside the screen (ends at %.0f of %.0f)" % [label, control.name, rect.end.x, screen.size.x])
+
+func _in_scroll(control: Node) -> bool:
+	var up := control.get_parent()
+	while up != null:
+		if up is ScrollContainer:
+			return true
+		up = up.get_parent()
+	return false
 
 func _check_sheets(hub: Node, screen: Rect2, label: String) -> void:
 	var cards := hub.find_children("Card", "", true, false)

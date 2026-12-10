@@ -3797,11 +3797,6 @@ msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
-msgid "Bring two waves!\n+$%d · score +%d%%"
-msgstr ""
-
-#: pocket/hora_pico/hora_pico.gd
-#, c-format
 msgid "Card%d"
 msgstr ""
 
@@ -3855,8 +3850,17 @@ msgid "held"
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Helper"
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
 #, c-format
 msgid "Here they come: wave %d"
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Hit %s"
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
@@ -3905,6 +3909,15 @@ msgstr ""
 msgid "Leave this run?"
 msgstr ""
 
+#: pocket/hora_pico/hora_pico.gd
+msgid "Long reach"
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Need $%d more"
+msgstr ""
+
 #: pocket/hora_pico/hora_pico.gd pocket/neighborhood.gd pocket/pleito/pleito.gd
 msgid "Neighborhood board"
 msgstr ""
@@ -3951,7 +3964,16 @@ msgid "Put someone on a corner first."
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Quick"
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "reach"
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Reach %s"
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
@@ -3973,8 +3995,21 @@ msgid "Send home · +$%d"
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Slows"
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Speed %s"
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
 #, c-format
 msgid "Speed ×%d"
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Splash"
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
@@ -3987,6 +4022,15 @@ msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Tap a glowing corner to put a neighbor there."
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Tap a neighbor to see their reach on the street. Tap again to hire."
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Tap again: hire · $%d"
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
@@ -4050,6 +4094,11 @@ msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
+msgid "Two waves!\n+$%d · +%d%% score"
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
 msgid "Upgrade · $%d"
 msgstr ""
 
@@ -4100,6 +4149,11 @@ msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "You can afford an upgrade. Tap one of your neighbors: ★★ hits much harder."
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "You need $%d more for this one."
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd

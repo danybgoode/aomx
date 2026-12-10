@@ -100,3 +100,34 @@ Slices 9–14 come from the [Pocket polish review](https://github.com/danybgoode
 - **Deliverables:** the Rótulo skin across the hub and the five games, Bungee display lettering (SIL OFL), press, shine, pop and slide motion; Classic keeps today's UI.
 - **Acceptance:** captures of every screen; text contrast holds; live on itch.
 - **Status:** ✅ shipped 2026-12-09 · PR #169 · `pocket-744d78d0ba00` (itch #2657056). Bungee goes on the main action buttons; titles keep the condensed Anton so long names never wrap wider than the phone (the drift this review fixed).
+
+Slices 15–20 come from the [Hora Pico art pass 2](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-12-09-hora-pico-art-pass-2) (artifacts hub, private). Owner calls, 2026-12-09: the board shelf over the fixed list; surprise actors get a choice (pay the tamalero, honk the truck); critters have small effects; the five signature moves are approved. Caveat on the actors: they must also leave the road (sidewalk, curb, a planter) so they never jam into the gentrifiers' lane; the bar is "looks and feels top shelf", not "matches the mockup".
+
+## Slice 15 — Hora Pico fits the phone in every state
+- **Goal:** the match screen never runs past the right edge, whatever the wave.
+- **Cause:** before waves 1, 4, 5 and 6 the "Bring two waves!" button sat next to "Here they come" and the row asked for 460 px of a 374 px page, which widened every row above it.
+- **Deliverables:** both bottom buttons shrink their font to fit instead of widening the page; a shorter "Two waves!" label; the event title trims; `pocket_layout_test` renders Hora Pico at 390 and 430 px while building (with ×2 offered), with the shelf open, with a pick, and during a wave.
+- **Acceptance:** the layout test fails on the old code (460 of 374) and passes now; Pocket suite passes; live on itch.
+- **Status:** 🔨 building · branch `feat/hora-pico-hire-shelf`
+
+## Slice 16 — The hire shelf
+- **Goal:** you choose who holds a corner while seeing the street, and you can see their reach before you pay.
+- **Deliverables:** a shelf of sticker cards under the board (the board shrinks a little and stays whole); the first tap shows that neighbor on the corner, see-through, with their reach ring (the Barista's boost ring too, with this run's cards and trique); a second tap hires; role and reach/hit/speed chips; "need $X more" instead of a grey card; ✕ closes it; replaces the hire sheet whose text spilled out of its cards.
+- **Acceptance:** client test hires with two taps on a card; layout test keeps the shelf under the board at 390/430; captures; live on itch.
+- **Status:** 🔨 building · branch `feat/hora-pico-hire-shelf`
+
+## Slice 17 — Board v3: curves
+- **Deliverables:** the street drawn as one rounded ribbon with gentrifiers walking the curve (rules stay on the grid), soft ground and grass, a camellón or landmark shape per map, swaying trees, wires with palomas, chalk corners, the street remembering the run.
+- **Status:** next (visual only, no host deploy)
+
+## Slice 18 — Crew moves v1
+- **Deliverables:** five signature attacks (taco splat, megaphone, bike swipe, paper planes, latte steam) with windup, release and impact; hit flash, numbers, eviction on screen, coins to the counter; reduced motion respected.
+- **Status:** next (visual only)
+
+## Slice 19 — Surprise set pieces
+- **Deliverables:** announce, arrive and act, leave; the effect starts when the actor parks; actors drive in from the board edge and use the curb, the sidewalk and open lots as well as the road, depth-sorted with everyone; smooth motion (eased speed, more frames, bounce, exhaust); each street's regular; tap choices.
+- **Status:** later (rules change: host deploy)
+
+## Slice 20 — Bichos del barrio
+- **Deliverables:** critters on the board with small effects, tap to befriend, a Bichos shelf with silhouettes in the Collection.
+- **Status:** later (rules change: host deploy)
