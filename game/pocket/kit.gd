@@ -101,6 +101,20 @@ static func row(gap: int = 8) -> HBoxContainer:
 	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return out
 
+## A picture inside a rounded frame that clips it, so art never spills over a card's corners.
+static func framed_picture(texture: Texture2D, size: Vector2, radius: int = 10, cover: bool = true) -> Control:
+	var frame := PanelContainer.new()
+	frame.custom_minimum_size = size
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shape := StyleBoxFlat.new()
+	shape.bg_color = Color(1, 1, 1, 1)
+	shape.set_corner_radius_all(radius)
+	frame.add_theme_stylebox_override("panel", shape)
+	frame.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	var pic := picture(texture, Vector2.ZERO, cover)
+	frame.add_child(pic)
+	return frame
+
 static func picture(texture: Texture2D, size: Vector2, cover: bool = false, pixel: bool = false) -> TextureRect:
 	var out := TextureRect.new()
 	out.texture = texture
@@ -123,9 +137,18 @@ static func sheet(host: Control, closable: bool = true, centered: bool = false) 
 	card.name = "Card"
 	card.anchor_left = 0.5
 	card.anchor_right = 0.5
-	var half := minf(host.size.x, 460.0) * 0.5 - 8.0
-	card.offset_left = -half
-	card.offset_right = half
+	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	# The phone's browser resizes the page after load and as its bars collapse, so the sheet
+	# re-centres and re-clamps on every resize instead of keeping the width it opened with.
+	var center := func() -> void:
+		var half := minf(host.size.x, 460.0) * 0.5 - 8.0
+		card.offset_left = -half
+		card.offset_right = half
+	center.call()
+	host.resized.connect(center)
+	shade.tree_exiting.connect(func() -> void:
+		if host.resized.is_connected(center):
+			host.resized.disconnect(center))
 	card.anchor_top = 0.5 if centered else 1.0
 	card.anchor_bottom = card.anchor_top
 	card.grow_vertical = Control.GROW_DIRECTION_BOTH if centered else Control.GROW_DIRECTION_BEGIN
@@ -134,6 +157,7 @@ static func sheet(host: Control, closable: bool = true, centered: bool = false) 
 	# Tall sheets scroll instead of running off the screen.
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	card.add_child(scroll)
 	var body := column(12)
 	scroll.add_child(body)
@@ -142,6 +166,10 @@ static func sheet(host: Control, closable: bool = true, centered: bool = false) 
 		var room := maxf(200.0, host.size.y - 56.0)
 		scroll.custom_minimum_size.y = minf(body.get_combined_minimum_size().y, room)
 	body.minimum_size_changed.connect(fit)
+	host.resized.connect(fit)
+	shade.tree_exiting.connect(func() -> void:
+		if host.resized.is_connected(fit):
+			host.resized.disconnect(fit))
 	if closable:
 		shade.gui_input.connect(func(event: InputEvent) -> void:
 			if event is InputEventMouseButton and event.pressed:

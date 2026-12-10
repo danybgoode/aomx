@@ -266,9 +266,10 @@ function card(arch) {
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, hi); g.addColorStop(1, mix(lo, '#ffffff', 0.35)); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = 'rgba(255,255,255,.35)'; for (let yy = 10; yy < H; yy += 16) for (let xx = (yy / 16 % 2) * 8; xx < W; xx += 16) { x.beginPath(); x.arc(xx, yy, 2, 0, 7); x.fill(); }
   const tile = shoot(4.2, R => { R.box(0, 0, -0.12, 1, 1, 0.12, 'board'); R.poly([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], R.col('plaza'), 'rgba(20,10,40,.14)'); }, 0.5, 0.5);
-  x.drawImage(tile.canvas, W / 2 - tile.ground[0], 372 - tile.ground[1]);
-  const shot = fitted(s => shoot(s, (R, ctx, ox, oy) => drawTurned(ctx, ST, ox, oy, 0, arch, 1, 0.35, 0.5, { team: FAC[fac] }), 0.5, 0.55), 5.2, 270, 310);
-  x.drawImage(shot.canvas, W / 2 - shot.ground[0], 372 - shot.ground[1]);
+  // Hub tiles and portraits crop this card: keep the figure centred with room above the head and below the feet.
+  x.drawImage(tile.canvas, W / 2 - tile.ground[0], 352 - tile.ground[1]);
+  const shot = fitted(s => shoot(s, (R, ctx, ox, oy) => drawTurned(ctx, ST, ox, oy, 0, arch, arch === 'broker' ? 2 : 1, 0.35, 0.5, { team: FAC[fac] }), 0.5, 0.55), 5.6, 300, 280);
+  x.drawImage(shot.canvas, W / 2 - shot.ground[0], 352 - shot.ground[1]);
   return { png: c.toDataURL('image/png'), canvas: [W, H], pivot: [78, 104] };
 }
 const ICONS = {

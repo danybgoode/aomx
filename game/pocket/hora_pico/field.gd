@@ -189,6 +189,37 @@ func _draw_bubble() -> void:
 	draw_colored_polygon(PackedVector2Array([stem + Vector2(-6, -1), stem + Vector2(6, -1), stem + Vector2(0, 7)]), Color(Kit.CREAM, 0.96 * alpha))
 	draw_multiline_string(font, corner + Vector2(9, 15), bubble.text, HORIZONTAL_ALIGNMENT_CENTER, box.x - 18.0, 12, -1, Color(Kit.NIGHT, alpha))
 
+const FACADES := ["ec9a8a", "f0b44c", "e9e4da", "b7d8c8", "dd6a3d", "cfc3ae", "8fa3c9"]
+
+## The city keeps going past the playable street: sidewalk and façades fill every side the board
+## doesn't reach, so a tall phone never shows dead strips. Darker than the board, never in the way.
+func _draw_city_edges(corner: Vector2, t: float, cols: int, rows: int) -> void:
+	var board := Rect2(corner, Vector2(cols, rows) * t)
+	draw_rect(Rect2(Vector2.ZERO, size), Color("b9ae9b"))
+	var lot := t * 1.5
+	var areas: Array[Rect2] = [Rect2(0, 0, board.position.x, size.y), Rect2(board.end.x, 0, size.x - board.end.x, size.y),
+		Rect2(board.position.x, 0, board.size.x, board.position.y), Rect2(board.position.x, board.end.y, board.size.x, size.y - board.end.y)]
+	for side in areas.size():
+		var area: Rect2 = areas[side]
+		if area.size.x < 3.0 or area.size.y < 3.0:
+			continue
+		var vertical := side < 2
+		var count := int(ceilf((area.size.y if vertical else area.size.x) / lot))
+		for i in count:
+			var seed := side * 3 + i * 5
+			var face := Color(FACADES[posmod(seed, FACADES.size())]).darkened(0.25)
+			var block := Rect2(area.position + (Vector2(0, i * lot) if vertical else Vector2(i * lot, 0)), Vector2(area.size.x, lot - 2.0) if vertical else Vector2(lot - 2.0, area.size.y))
+			block = block.intersection(area)
+			draw_rect(Rect2(block.position + Vector2(2, 3), block.size), Color(0.08, 0.05, 0.15, 0.25))
+			draw_rect(block, face)
+			var front := Rect2(block.position.x, block.end.y - block.size.y * 0.28, block.size.x, block.size.y * 0.28)
+			draw_rect(front, face.darkened(0.3))
+			var windows := maxi(1, int(block.size.x / 12.0))
+			for w in windows:
+				var lit := posmod(seed + w * 3, 5) == 0
+				draw_rect(Rect2(block.position.x + 4.0 + w * 12.0, front.position.y + front.size.y * 0.25, 6, front.size.y * 0.5), Color("ffd479") if lit and daytime() == 2 else face.darkened(0.55))
+	draw_rect(board.grow(2.0), Color(0.08, 0.05, 0.15, 0.35), false, 2.0)
+
 func _draw() -> void:
 	if run == null:
 		return
@@ -196,6 +227,7 @@ func _draw() -> void:
 	var t := tile()
 	var corner := origin()
 	draw_rect(Rect2(Vector2.ZERO, size), Color("2b3a2e"))
+	_draw_city_edges(corner, t, int(content.cols), int(content.rows))
 	var slot_tiles := {}
 	for at in run.street().slots:
 		slot_tiles[Vector2i(int(at[0]), int(at[1]))] = true
