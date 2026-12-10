@@ -119,7 +119,7 @@ Slices 15–20 come from the [Hora Pico art pass 2](https://github.com/danybgood
 ## Slice 17 — Board v3: curves
 - **Deliverables:** the street drawn as one rounded ribbon (curb, asphalt, grit, a lane mark that follows the turns) with gentrifiers, surprise actors, shots and bubbles on the same curve (rules stay on the grid); one seamless sidewalk with staggered pavers; soft camellón planters with moving tufts and flowers; trees that sway out of step with time-of-day shadows; short cables between streetlamps with palomas that take off when a wave starts and sneakers over one; corners as doormats with a glowing chalk ✕; the street remembering the run (petals pile up on the asphalt, "WE LIVE HERE" after the first boss, "NOT FOR SALE" after the second). Each map keeps its landmark. Classic art is unchanged.
 - **Acceptance:** a client test keeps the drawn walker within a third of a tile of the rules' position, with no jumps and an exact match away from turns; Pocket suite passes; captures of Roma, Narvarte, Condesa, Polanco and Santa María (rain, night, mid-wave); live on itch.
-- **Status:** 🔨 building · branch `feat/hora-pico-board-curves`
+- **Status:** ✅ shipped 2026-12-09 · PR #174 (`5849acd`) · `pocket-5849acd95c66` (itch #2657843), `pocket:verify` 7/7. No host deploy. Phones and the owner's look still owed.
 
 ## Slice 18 — Crew moves v1
 - **Deliverables:** five signature attacks (taco splat, megaphone, bike swipe, paper planes, latte steam) with windup, release and impact; hit flash, numbers, eviction on screen, coins to the counter; reduced motion respected.
