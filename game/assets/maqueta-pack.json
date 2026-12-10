@@ -6,7 +6,7 @@
   24
  ],
  "scale": 2,
- "source_sha256": "99b7284a82b3e6b60a638045e0df4b179553ab6bda4228bc5f37293c4f9fda40",
+ "source_sha256": "e4320cefdbf8cf8f4fe117dad71cdc908de334721408c65712cecf0f671e1def",
  "sources": [
   "art/maqueta/engine.js",
   "art/maqueta/sprites.js",
@@ -28,7 +28,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "4e3445441718a3bc1a3ab51786236c26b305b89c6c17322c788847e7d937916c",
+   "export_sha256": "2da4a97a33795227f1204872732ba3fdec34b8f4905179a0cbe1c020caf4281d",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_worker_blue_t1",
    "frames": [
     "idle",
@@ -53,7 +53,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "2ceadb72a8b029b80976b94d97fecf4122fc4d4fc16e5fd0814af0e53f5b30f2",
+   "export_sha256": "9042f6dddbe767e86e904529305ea45599a32b8d7880489ebc4621478cc67b8d",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_worker_blue_t2",
    "frames": [
     "idle",
@@ -78,7 +78,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "3a69e68870432621dbce82ada4f78762774ddc9e26735ac9b4dbfc43801222ae",
+   "export_sha256": "c221794e9083ccd78ed399827eeadb16f3c3c7d54b6c77dee127ad3e2b83c68a",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_worker_blue_t3",
    "frames": [
     "idle",
@@ -103,7 +103,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "2ed6533cfc02f8f2b162d8771f3fc2f0050b4ae34b976b8f3f3c26388b5cd6c1",
+   "export_sha256": "0b753194ffde217a8b9accbfdb7ed8fda3eb4af4af8f36d604aff0cb91a9146d",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_worker_red_t1",
    "frames": [
     "idle",
@@ -128,7 +128,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "7d3bdb5437e9dc102ab45e5b78f32d2c115dc68ee86106b1550d5172350ed7c2",
+   "export_sha256": "0f1a0f32600c8f2c4d53fd778f6ec3582f9c07205e80d57d95da709cfffc9e06",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_worker_red_t2",
    "frames": [
     "idle",
@@ -153,7 +153,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "32738524dde6e64a1acaf162fb0fb0f45307b832dc1dfeef216c15ff6b5e6242",
+   "export_sha256": "b6bdaf63ef4feb11233ebfdb3b482842302d7251dd277f0264aac80952f8f477",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_worker_red_t3",
    "frames": [
     "idle",
@@ -178,7 +178,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "86d585dfee196c03c77639916d1567413b0b4e5a4c8abdcd465237906baa72f2",
+   "export_sha256": "84033ba0db04f922093de739493b5218013a341610b52c812c005d265f538c91",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_melee_blue_t1",
    "frames": [
     "idle",
@@ -203,7 +203,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a46a2c2dec1d960403a5dcccb75e8cf2a28e601c0a52ae365cd82a1674797043",
+   "export_sha256": "a22d6862de8e206a7a426dabeaa0e0c7488b116bc315e3a2d287d07e5a5c9c1a",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_melee_blue_t2",
    "frames": [
     "idle",
@@ -228,7 +228,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "4b06903f99eb8dc6c04d83f04fa9d3a54ccfbc7546d3c8f4b813fe10a5268c58",
+   "export_sha256": "1aacdab48ba2faa83804e004e52cce2a83e6b66e736a80613659ea55afd88d57",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_melee_blue_t3",
    "frames": [
     "idle",
@@ -253,7 +253,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "6767064cf63d2ce6e795e5ae2bca0df8b6259e5510e794844f69f4fc0be9ca47",
+   "export_sha256": "9ac3b20ad8e1bf3b5163f3dd9199e1aa830d14927fe39920b1f81a16c5556e94",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_melee_red_t1",
    "frames": [
     "idle",
@@ -278,7 +278,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "b72403c7768509dd0554e8e984887a3dc8f5f1c359f0687be024400336f36fb3",
+   "export_sha256": "82100fa4f634b6c640d954eaf6089434204d589e88e06204364a7a74395a3a45",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_melee_red_t2",
    "frames": [
     "idle",
@@ -303,7 +303,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "39e673b72d0e4dfdfe73d0d10ea484d64bdf9a0a2a9238d6a4597087c91b999c",
+   "export_sha256": "1c8de5d45c33ccad43c69c57bf3950b28219127648a60280d636ced390418205",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_melee_red_t3",
    "frames": [
     "idle",
@@ -328,7 +328,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a7bb1d9be57398cb0676b08381c584b312f3b24c905e8570974af04baad5ca86",
+   "export_sha256": "74f5d590db09b2f305f08df9a7eb10c25a02e051e3405c96c8d9c82580648bb2",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_ranged_blue_t1",
    "frames": [
     "idle",
@@ -353,7 +353,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "f1be1f243249af7a27e6ecf8cddf651a6e9552dd2f4c4cdc6e28022d9d0517fe",
+   "export_sha256": "c80c6d7d03266f7aabd15c67da5d3b66155b065c5801c631c365b6e46c083008",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_ranged_blue_t2",
    "frames": [
     "idle",
@@ -378,7 +378,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "e46c6ec58b83417de0edb6e45184a44d640a601a8f9a586817fa8d28c1aaca4d",
+   "export_sha256": "133ac28184cc2992a09f1075163216376b356e60e0ebe7d932e3a0beeafe37d3",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_ranged_blue_t3",
    "frames": [
     "idle",
@@ -403,7 +403,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "017d87b2147e389f90f91643652f8a49f865f86394a04aa034acecbd1da73977",
+   "export_sha256": "b7bdc9c32edae62e59e6fd0c00a16d93e00307a2626d63020418cd727e3939a6",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_ranged_red_t1",
    "frames": [
     "idle",
@@ -428,7 +428,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "6deb7bb9017a3d5d7e4aaa8aac7cca5c05636447f44ac024c1fb70ca839babc3",
+   "export_sha256": "6bb4dbc4877c8efb89ad17cb95b2a3a58a59e6ff2cdcdcf3ebb39f231ee66054",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_ranged_red_t2",
    "frames": [
     "idle",
@@ -453,7 +453,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "fcfdab483bbb5c520a8708921246632fcf3254788d51581d00b2e13c4aefec8b",
+   "export_sha256": "55794643a3ce07c88e56895c73714828bcde8c7f5a1d11eac59a4dcfacfd4d15",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_ranged_red_t3",
    "frames": [
     "idle",
@@ -478,7 +478,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "245d8dedffad5876bf2a9be4fd1ca8796e5fe2bc379716a4b688f1f1d9ff2f95",
+   "export_sha256": "b87db04097e9334b12238c7efbefae4c10f033e805758188505df0a550604fdb",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_armored_blue_t1",
    "frames": [
     "idle",
@@ -503,7 +503,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "f66f3c5eb71893df2fd5a2fc0effc7068e0cd8ac48e34e87775d9c95e32aabf6",
+   "export_sha256": "72d7403531102d2255027309dbc9be3f499e55599980697f963b78305c016c76",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_armored_blue_t2",
    "frames": [
     "idle",
@@ -528,7 +528,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "30093ec7492ae4c51143a12f17908b6bf8fc2cd9145dba679d2e785ece2a4183",
+   "export_sha256": "e375b37d5d09898a44b601be093fc86962a4b286bcd421404d2ffa0b1f2c7023",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_armored_blue_t3",
    "frames": [
     "idle",
@@ -553,7 +553,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "71524298384b484ac113e61a0c8e115e53d249ae6d157832a1ad650c555b6447",
+   "export_sha256": "6f3a38d5f51d212d60425a79f93355d16cf1323cfabefb6d8144f43aa35931d7",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_armored_red_t1",
    "frames": [
     "idle",
@@ -578,7 +578,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "5a8d8ca951ed7f4a69277c544f1b8a4416b255bf30b9223c757a19f85a90e5a0",
+   "export_sha256": "7c868a8f2b3c6419f97402e12c28ebabd65f974df5ef1de7a69e167be0e5ff4b",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_armored_red_t2",
    "frames": [
     "idle",
@@ -603,7 +603,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "141c5de9dbfff3299a0ce422427dafb94a3bcf3037feed90ac0f584243f921a7",
+   "export_sha256": "17078527e5c8dddbd590b421e38b9d01df60b98cc4e56e7d8370ce2618ee1f29",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_armored_red_t3",
    "frames": [
     "idle",
@@ -628,7 +628,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "0e079fa42de6e4b4c18e3eda888fc524f9d711070d0dd51eaf248e23595aae98",
+   "export_sha256": "1b777ba19445d0af756f8f355475f55753d7b265c0c63bab3a0b14e082059e80",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_siege_blue_t1",
    "frames": [
     "idle",
@@ -653,7 +653,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "91be5f3fb43e57b4481d0a9119c943e55d9fd6b910a65a6923e576389080460b",
+   "export_sha256": "2dd6828ac0feab8c852eef5e45049784440cbcfb1946ee9af7d38c5f02823695",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_siege_blue_t2",
    "frames": [
     "idle",
@@ -678,7 +678,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "fbacca13d5127f8bf3348b87eb4a7235f513baac80426a25f0c1b1a1b3f9fe0d",
+   "export_sha256": "1ad03a21a247e118807c33374e7dacde489bff04063f871b9d4a99e5729d0625",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_siege_blue_t3",
    "frames": [
     "idle",
@@ -703,7 +703,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "38b04eb48ba5082326592770d3cbda38a6f11447922c552b7699db045324edb9",
+   "export_sha256": "08d4ba3cd57b86aa458d88ad7c3576cd17fcb9bd4473df687a138c54d947a76a",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_siege_red_t1",
    "frames": [
     "idle",
@@ -728,7 +728,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "80f0efaddf72193d3edaefdd772c22bfb1074aed4b8fd13538460d7c2556e32c",
+   "export_sha256": "071afda6f8b3c6498b5213844fc6b6846f2ca0a736710bd1ca54299cd6ccc5a9",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_siege_red_t2",
    "frames": [
     "idle",
@@ -753,7 +753,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "d3d20e0b20254adadb99579eb40d25ff1b7a2572690c3957499b662177462338",
+   "export_sha256": "7393cc9ea4e14f86e19d71f5e34553c3d7d9eba378c3e682d992acbf1e14865b",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_siege_red_t3",
    "frames": [
     "idle",
@@ -778,7 +778,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "7ee0fa6e2fe0400e3fc46d444e7bde49cd53d6d81b547d079c97fe7bae783b6c",
+   "export_sha256": "624d06ab4d624522d726068b4e6fa1306355fe2f0eca41caa64408b3b389427b",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_bicitaxi_blue_t1",
    "frames": [
     "idle",
@@ -803,7 +803,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "981dfc7bcf3d009ee0bec4d63d88017bcfd7dc2a83889dfbde1537a8b9292ebf",
+   "export_sha256": "f12366cb3f65cdbbf2ca7a72b29a30a46e30c28476a27765e2085262989ad811",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_bicitaxi_blue_t2",
    "frames": [
     "idle",
@@ -828,7 +828,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "90f53352e88bed044e7d990c5e9d4748ff485124c69ac3ea80d9bb594c981b50",
+   "export_sha256": "fe9966d20ae23d115fd0baad8829d096f597e4d1f78b40f36391f5384e95e1c4",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_bicitaxi_blue_t3",
    "frames": [
     "idle",
@@ -853,7 +853,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a57cd4fccfe34f3c0fe9bfe3fdd8f87f96a142002b007026cc6492327cbf0de8",
+   "export_sha256": "2853653b694eb142751de9b3b4a764d88bbf83ef9fde58f32c3d6fdd0999e5d4",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_bicitaxi_red_t1",
    "frames": [
     "idle",
@@ -878,7 +878,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "2924c2c3296004a3922e09fbf3c66ae310e09253fd9452712eb59d89da4a004a",
+   "export_sha256": "ca9ca68edd4c3a70d98f5ecc325208efe257cc2f96b2ec4692053eff17c0ca73",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_bicitaxi_red_t2",
    "frames": [
     "idle",
@@ -903,7 +903,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "28d04eed266b42840e82c30668b56b83ba7228eda5795630ba01cb6d937b8c00",
+   "export_sha256": "2292d5805dde037f21431e120a04efc76cb130aef132210d8e0290c5ef045c92",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_bicitaxi_red_t3",
    "frames": [
     "idle",
@@ -928,7 +928,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "d615cbc66eb39d2372376e7773a8243ffedd0ea3b22ff33a7b6c536d9cd814fe",
+   "export_sha256": "ea6479d43695755c0ed4646954e6036fd02754c69c5e3520fb229aa379e808d6",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_roma_command_post"
   },
   {
@@ -946,7 +946,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "2c8a839979c29ab8fc7f1cd49521571a1fcb84dc79e19d9cc61cea0bc5bfa412",
+   "export_sha256": "591a67d716dcc4021a6922bc1de37e63fff008a617798b0fb8fa69e45b024823",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_roma_command_post_d1"
   },
   {
@@ -964,7 +964,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "f2eb813e0b16112d683bbee026e87293dd8729a720818e63dff743bce6acef24",
+   "export_sha256": "ae686ed3b2406a57f4d4406ba2d4b0030592fed8c0906ce287b3954f5fea4ccf",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_roma_command_post_d2"
   },
   {
@@ -982,7 +982,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "66acf02b3813ac9a3188bc91e14a6add6303370530107bb45be61ec960262163",
+   "export_sha256": "546551da045d3ce60a41d1d6075c2cdc2a555f04f4a6935fc2c5201cef10033b",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_barracks"
   },
   {
@@ -1000,7 +1000,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "6710dc1b0f947c785ca747cf8f04c734349b5833747529e6b7b2d43e64f93ea4",
+   "export_sha256": "feffdcbb167a26cbcdbadd2f75b05005a56b944496782917c5332a44a5126eb2",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_barracks_d1"
   },
   {
@@ -1018,7 +1018,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "5e85e248adf06bf4d429d95c32489fbf7376750c30eed13db17961108e0f63cf",
+   "export_sha256": "0fd699bbcd52d807eb4b42186e8028cf1e80c2874a9a53f17a3281a84fef9f4e",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_barracks_d2"
   },
   {
@@ -1036,7 +1036,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a75ddeff9e1f85eddd8d4da8a6843855fddd46bb5eb5a2cc1e6c9d04440ac311",
+   "export_sha256": "e189ab585ee5df34e1ec4dc0983261efcb673764b5a6ea318aa5a2e6d79c454d",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_depot"
   },
   {
@@ -1054,7 +1054,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "7b605b872749c5bed18d15ac08b74946970c61c9c8c45a749f80677ec3190fd9",
+   "export_sha256": "83c2453145ca0583a2b7adf0a09bbe1c98c830c540e59091e5c37ad7dece8a56",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_depot_d1"
   },
   {
@@ -1072,7 +1072,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "bd2d2ad8d8fc90433acadd63f4580d6e8675cf53e02aba40da94b173a6713c56",
+   "export_sha256": "36cce0930c9c973832a9b13397f4f3f9746ab830d23bd10b486109c5eea478cd",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_depot_d2"
   },
   {
@@ -1090,7 +1090,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "91f8d3fc83234ceecce9acb44861751ff7bb23515b9849e47755c0ba04f47a04",
+   "export_sha256": "b487fa1f88ef3a883bf3fec0cf8077212e9ed72dde06d762bbf620efb9898a52",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_housing"
   },
   {
@@ -1108,7 +1108,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "12f107074a6158bcaaef64d7824f3f6217f6f061321e29c4d9036e59b94ed032",
+   "export_sha256": "72b415116c4618b9990c24351f7fa826302d7aa788016df6d711cc4599632404",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_housing_d1"
   },
   {
@@ -1126,7 +1126,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "2ce7ca98aaaf3f7c773ad12faa2feb900138ff2db523bb4ceaa80cfd7a0d3336",
+   "export_sha256": "00de23b8df5fbdc03cf7309e38011fa73e8dff4ceae2c498437c5bc89e658460",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_housing_d2"
   },
   {
@@ -1144,7 +1144,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "499cea228f6e53fa16c0fff185f58306bdfe0a0c983196aec593f350ed5e4a52",
+   "export_sha256": "52cf52cf740cecb859ee0f62978220d29c313501179eb70b94f63e53bcfd8e5d",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_registry"
   },
   {
@@ -1162,7 +1162,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "4a84fe8716bd74faab27183905c72007c0a613ad0a0c407da8d7279a6cd13295",
+   "export_sha256": "5afca5d5b15869514fe387d3eaba69ba677dfb0a451357f7d71f782a3a59c045",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_registry_d1"
   },
   {
@@ -1180,7 +1180,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "969aa7c3629406192f9c738a7a941e6f737d2f9884b3f11a030dd37d9400eb3a",
+   "export_sha256": "6be37bf5eeed3e6045628fa4c8e37b429c477df70c2b71d50fe3c94ca698d5c5",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_registry_d2"
   },
   {
@@ -1198,7 +1198,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "dee14be0917956491fc90cf7d6e8c9358b8f941ccaa6ea905f6a9dd7d0c8562b",
+   "export_sha256": "4de9a673632ae4638bb84264ca7afd580db6e0c529d9cf523c833e16d12875b4",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_rubble"
   },
   {
@@ -1216,7 +1216,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a1d93f5e8401ce391484f230730bbcc04ea16379dbf2d7ed7dd763f55bd96637",
+   "export_sha256": "c45e84b8ac75e749df671f20ac0fba3a6bcf91fb14fc7a4cbce80623d6bcba5e",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_cibeles"
   },
   {
@@ -1234,7 +1234,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "d4c34e3b3111ab420f83f5a471c7d6937de9a2b7ba8e580da86968dba77b2dde",
+   "export_sha256": "ecd113edc6b1c35dbd8279a74b826e8808ea5a67fb502b0400a48c927a3228c5",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_plaza_medallion"
   },
   {
@@ -1252,7 +1252,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "22fe1c0720c29f238feb90ca8c2f8f34c0dd454040dd1db7344e8ef0cf72be2e",
+   "export_sha256": "eb84357276f935b2d3d7ebeb990f2c49f291016ec357af6811c2df11be2c9c7e",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_site_comida"
   },
   {
@@ -1270,7 +1270,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "6edaad8a05c6b786b106b9fd08cc9d4377b76186f18a8eb22966d2f26b6a1e30",
+   "export_sha256": "fa3f2314472fbc2376db5dd05a9b2988b9eb21c3464f594182e5e964f1523ef1",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_site_materiales"
   },
   {
@@ -1288,7 +1288,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "eedab339339a5473ea8d52e68be5bff80ec40546a5dcbec662a7ba0a5e41315a",
+   "export_sha256": "820a9176732b9f3f268e1eff4f54ff47683bcfe67c9139d77c1a6ad9645cf770",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_site_varos"
   },
   {
@@ -1306,7 +1306,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "37a845cb2131ff12999fff2ea2b0d938fc0ecc16b8d739c4060dcbb6df645281",
+   "export_sha256": "85a0ed242c28c6ee7788e9de8950c8c4cee0292cebcc98c0ea025680a4d94c71",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_site_terrenos"
   },
   {
@@ -1324,7 +1324,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "80098614b5b933d1e2fb04664e7df858a78a066b39062851bdd33df2133ac741",
+   "export_sha256": "73cd15e91c7490c5bba38418834ff01ae31968f4936767985e90d3cda5d02b30",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_food_field"
   },
   {
@@ -1342,7 +1342,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "f1326dc0122c698bfa5a50649eb204753432a6830d67c99aaaefab096b70c9bc",
+   "export_sha256": "2c9ffd81c13ad19c432dd7c1223669c5574809c16773df5c72639e2e0c825365",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_jacaranda"
   },
   {
@@ -1360,7 +1360,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "642612001929829c56a8c8e8a6d1d0108a6558bc0f4aaedac255df3c74c035f3",
+   "export_sha256": "cc2291e00bd7fb5a26e29930e906fb5222e11de22bf33fc351a8f4cd8accf0c0",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_owned_flowers"
   },
   {
@@ -1378,7 +1378,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "d82a0c780bec4553acf3480229978d0fd88b44d2e67b0ab36529b6728d5c1869",
+   "export_sha256": "42ca1f72e93587e9eb6f667871c1d59d3df8d5eeb90c79cc2166fa28b3e91421",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_barricade"
   },
   {
@@ -1396,7 +1396,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "36257d359d89fb854a9032d40c3440fdebfe59231d080e14c7168377f0613bd1",
+   "export_sha256": "500c4999bf10ce3e5aced76de7257db25866ed821224707d83a69a63a3acb173",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_block_0"
   },
   {
@@ -1414,7 +1414,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "f9786efe0192f89218055e0fee96e93d26ca16eb66760cb106a08e5f40384583",
+   "export_sha256": "ff4522c8d5ebeb151d7c9da8cb4d2e752a78b3e9eacda2a9ccc92dbe8d0121ff",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_block_1"
   },
   {
@@ -1432,7 +1432,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "c7f8456a8c7682543aa411ed1d8d03034d6dd6037de184ec25327b780aadb101",
+   "export_sha256": "6ad2c3da8cdbeefbe61084a738b6ca4e97444cabbfffe3bb825394f025a71401",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_block_2"
   },
   {
@@ -1450,7 +1450,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "017d3dbcecedf5a6a8d6630b70cf2a20e24ae10fdfc104f0c06793cb4b32276f",
+   "export_sha256": "f1e6175cf7bf16fb1fc87c356176917c6d29c106392dc9ed1ecf65539dbc28ce",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_block_3"
   },
   {
@@ -1468,7 +1468,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "649ae8fe1c7e5640386886952b5bba06fbfdc2713af356af62b66e6451a75e1c",
+   "export_sha256": "b0d6cf7c50ace3d6294291ad11a15bd1557b6e65443f5096856fba759b8fba3c",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_block_4"
   },
   {
@@ -1486,7 +1486,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1c908c9d78706778f15259ca691cd6288325006fa8c5d2fb5c79ce4eefd332eb",
+   "export_sha256": "3b386db829ae4736173132934a86bd667eabb68bd2ae5f7b1c7c6b1f2ef823b6",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_block_5"
   },
   {
@@ -1504,7 +1504,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "acf343fd982b92f1cb07d60c52f29c2c2b89386f7db5762fb4efe5d067e02aa8",
+   "export_sha256": "9f1d89cf4d0c2621c2b7515f2647d6764a2e447b8810af1571f9ee890db79c5c",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_critter_firulais",
    "frames": [
     "idle",
@@ -1528,7 +1528,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "946e7f63454f6430a24e0a0a410adde1123c78f079a07cced1c04904a7434cfd",
+   "export_sha256": "6f4c3b3029e63a51afc8cf9227a8473e772cc3aac86b50a74409ff279dae0ba9",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_critter_tlacuache",
    "frames": [
     "idle",
@@ -1552,7 +1552,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "8418f383893a030a218bd5372aba37da99b7416dc1fa292ee0a808a755fd36e4",
+   "export_sha256": "79d5657000af8ed1bf808d096dfb9b7a33e70da9d3e1f63f6c6d89ae7f840127",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_critter_palomas",
    "frames": [
     "idle",
@@ -1576,7 +1576,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "d977a2acb72bbcfaf3e875bb89a8d356dd821bdcc00b0beb77d05ea94f570680",
+   "export_sha256": "35d15de9d1bce960838ed8150d96f4f8c971e97af4f7c1047ad1d880e71a7804",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_grass_0"
   },
   {
@@ -1594,7 +1594,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "14d7f040af6b2a3c4ef864f9fb1db3eb4507f2d0f765cda0089edb54b122a474",
+   "export_sha256": "933ecd0def3882ae43f7b406c2cd4d7c4bb9efe4ec74f291719187817873420e",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_grass_1"
   },
   {
@@ -1612,7 +1612,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "d4f2af8ca047df3524ccc0bbfe981094bf621ac5e06a5e82373355892d565326",
+   "export_sha256": "f8a58d956aaa9cc53c96fb70a4b55e309a47aff03d08a9e75e7d811969ee66fc",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_grass_2"
   },
   {
@@ -1630,7 +1630,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "8bbbfb2564bc42b7b1083cb30e2e806552969d99599c63987c7691d71b6e73cb",
+   "export_sha256": "d091cb0783c5b9dd7668015c68c87531d2be857635d044a5ceb934c0152d7e1d",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_grass_3"
   },
   {
@@ -1648,7 +1648,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "450cedcba6c2dc4381a526899fa0beffeb491241ee4ad7bc8fb5bb37c343210f",
+   "export_sha256": "9aed3f5333277b1f48b47a3876c24bf50edb05e8cad0c8f3c2f9ec85bbff2654",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_sidewalk_0"
   },
   {
@@ -1666,7 +1666,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1b472b27ac69b3e307e0f92e219a6cafed4d9d7c02662003184db9e32cd1c563",
+   "export_sha256": "79fefb8e9e2c7833faf1b4e1675e3f1d4ccc85b6c814f4fee5305120fbd8bf86",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_sidewalk_1"
   },
   {
@@ -1684,7 +1684,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "cf69a114115480a16f4d1eaf3a7e485988f56342fe9ad6e37021be04c901382e",
+   "export_sha256": "6f07898fd3080019f4bee9db05912af16b8725b197922716cc7b4a199b0c0b6f",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_sidewalk_2"
   },
   {
@@ -1702,7 +1702,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "dbd0765f6f256a32319e3bacd07b52924a9c42650e4ce83880cf22632db75392",
+   "export_sha256": "5da2c8ec062266cd821f41d4d5dad93c4e602d58e7e55aba4a6d84025c3b6736",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_sidewalk_3"
   },
   {
@@ -1720,7 +1720,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "667025d921ea30aafc0a60bcf8e3085187c43fdad8bb5086e1a807b7339b29e7",
+   "export_sha256": "c00415dd391a2c0a1700a820e18decef94f5b4713d96d67390810eb78b2f84c3",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_asphalt_0"
   },
   {
@@ -1738,7 +1738,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "330e6337020a15ec45ffaf357ded04c9bba975361ac818ab8e31ad30f09f6cca",
+   "export_sha256": "1edbf8d7ec8d99c27cfc55c8ba803b7d37b9af9728c3b280a8a2827889244d01",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_asphalt_1"
   },
   {
@@ -1756,7 +1756,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "fed53b2b8d37099f0281060b897dd23bb89601f3d77699bc78c69ebf192089b9",
+   "export_sha256": "4101efc4aeab0a81de40260ba9c1c5a7fd7a0bbc6ca49683a27bc100e1bf4615",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_asphalt_2"
   },
   {
@@ -1774,7 +1774,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "7b82590d433c0212dd11632661b4b989f7f2bb6f1fec424b5e1920bfb816cfa3",
+   "export_sha256": "3c579f48c44c52657bdeb4a6a2e7b8b3f04c2090f3bf7d551b928448c9957234",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_asphalt_3"
   },
   {
@@ -1792,7 +1792,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "002223e058e2b8b51a0427ed06a8ef01c88c14ef53c9a3b15944a612a35ce38f",
+   "export_sha256": "dedb3ef964b3e004f39c52b4adabc36530918ef6b9f8d9601266fd8355e2487f",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_plaza_0"
   },
   {
@@ -1810,7 +1810,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1e67167a5c7d980c843b7c0a3baca27a622c3c07269552bfeb893b8df0a62620",
+   "export_sha256": "702f780773fc45ff87a16c044cc606d8b967c44d9774c56fa6ae89a11c6a5e1d",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_plaza_1"
   },
   {
@@ -1828,7 +1828,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "2b6306debba04ece7dc6a9072d2083b9639aa0219753db8bc828d1371de2f676",
+   "export_sha256": "a720d450a713d8520a6ff680e5eac2a78fd9a6e5b9832f2e082e3197b9eff98c",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_plaza_2"
   },
   {
@@ -1846,7 +1846,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1ed41a0c2572f38f8efa885d001f400755de47a21716098f32f29b4f21886ccc",
+   "export_sha256": "631130845fca50f236d1ff61f0a9f2e0a2b9da3bcf1f5ef0b68ba859aae07cec",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_terrain_plaza_3"
   },
   {
@@ -1864,7 +1864,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "0f834fcf761acdfc3e6fb3a6dc3bdc9a7068731886ed4ac45e3d1fe98ccb76f6",
+   "export_sha256": "37c055b53fb22f59c7375467c33a1ade1786ce6262fd0c8b7393d1b35e510d24",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_foraneo_blue",
    "frames": [
     "idle",
@@ -1889,7 +1889,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "b9383b5ec5589d30762a73c33b9e9db65ecfaba4c90cbe461edabcda22d4242f",
+   "export_sha256": "e9b5976fbfb43859473c33516b3da4cf6400b2862f5675f0249a340d005002e3",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_foraneo_blue_t2",
    "frames": [
     "idle",
@@ -1914,7 +1914,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "601e15e1eea5283a5515136ce8af49407f78fcd5c37b7d94520c98be6efcf9e2",
+   "export_sha256": "ecc09078969b804794c88efa1b7a334cb6d58aa8fe018592d0b5b5718da95538",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_foraneo_blue_t3",
    "frames": [
     "idle",
@@ -1939,7 +1939,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "ad9386f2096e0b51751d160d2bcaece95fe406f13094014a63e70d06b03c36cf",
+   "export_sha256": "4f804a015254800d3e3a43f1758220b7ea16acc64c959d94eab8b37dc53b26c7",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_foraneo_red",
    "frames": [
     "idle",
@@ -1964,7 +1964,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "f0318315519674fbe6b6701c3bfb2d1fd21022b9990a3ea76fb2d4c8607d2505",
+   "export_sha256": "8997c13c7e842a14e1a0ad3a88725f61106280ba9ebd49aa1ad53dbdeace24b1",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_foraneo_red_t2",
    "frames": [
     "idle",
@@ -1989,7 +1989,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "4987010f5d6a9d101665613581d094acece773c755259c9c36c3bc9474e489af",
+   "export_sha256": "245fee5c76ee174336f7d300707d2c1cf919e9b760b1b84228578b3cae57ee78",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_foraneo_red_t3",
    "frames": [
     "idle",
@@ -2014,7 +2014,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "cf6593bafcdda788385c1aa31cbc892cbdb4cfbcd161f00cce765d40c3d65866",
+   "export_sha256": "dfe13fe5e17c1db581dd7f371a31790a727b49eefffe30e74155e94372c89bac",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_blue",
    "frames": [
     "idle",
@@ -2039,7 +2039,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "4b8e58a7a6725731e102d35c6c9d529d8b30677b9d8c123fa93d67d5bd2d0092",
+   "export_sha256": "a07fe321cacd82077eac38187fc0f2b9c0c4cdb46b804adeeb8fb3fdaf22b634",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_blue_t2",
    "frames": [
     "idle",
@@ -2064,7 +2064,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "8d55063b39a0831e1f9d402aa39ffb6da5924c9a2c424fb7ba45dd5bedd531ca",
+   "export_sha256": "a287e9b2671d16eaaa427731fbebd2285313f9ab9f905568e419a9e88aeb2422",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_blue_t3",
    "frames": [
     "idle",
@@ -2089,7 +2089,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "cf537813c816b37d413ad7e9e018f86c84ab501ff74b5f8a7da5bd51c4e814d0",
+   "export_sha256": "fca1466f450114b637c07bb457bdda84e50d61fb93d7feca16e913a99fd96d51",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_red",
    "frames": [
     "idle",
@@ -2114,7 +2114,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "9ddc2d95a46ee78296e37399a0b8f1dddde3d1544b426b1d4ab6fb15386201c6",
+   "export_sha256": "807d81af7647cfaf886a2bfaed9dd73fa049b4a897f29f0a47275f81d7835e13",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_red_t2",
    "frames": [
     "idle",
@@ -2139,7 +2139,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "c4a852cebbf986d180676342b2f0cdead1d1eafd96eec948bc827c0ee4a8cbde",
+   "export_sha256": "44651acd4047f12aa551f4fcbbc7ecd067230c338f688dbe9dc387a4628b0c5a",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_red_t3",
    "frames": [
     "idle",
@@ -2164,7 +2164,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "0eb4c565339031ef8beaf864725f4708aede22cd93026b3e11b87b4edc1229f3",
+   "export_sha256": "eaee955077f5fccaef640e6134d90a4b3dee60d3c2746275f435d942eee7070a",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_ciclista_blue",
    "frames": [
     "idle",
@@ -2189,7 +2189,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a71f597d8d6f07d0bc6640c04b130d838ce63667457505fbcc5d1149b2e1653a",
+   "export_sha256": "78afebc1a5995ae0ace54a86a91cff25a3c5468995715be3d0724ee2319e174b",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_ciclista_blue_t2",
    "frames": [
     "idle",
@@ -2214,7 +2214,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "bbf558f9ead91675e08b3c7e02065244c6863fdc51e301a079e1fcafee6dcf19",
+   "export_sha256": "ba0dca297634a16da5a0afa79e4c6b849a2b658a88c29d78fed6d18429a21a21",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_ciclista_blue_t3",
    "frames": [
     "idle",
@@ -2239,7 +2239,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "5087fd3b8bbbca81406e48d943d32cc11ce048462e895073cfc9243676a8067c",
+   "export_sha256": "55cb27c4f9aba2ef631e3b4266eae0a1ad4ee0257be435c8ff6aefef4a8755e6",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_ciclista_red",
    "frames": [
     "idle",
@@ -2264,7 +2264,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "db1150c5f8f3047da9a6293547846955da7bd3ab8736d4fc569053b5923c850d",
+   "export_sha256": "0c901a431239286a255ded745a136b47296657bb55325b2dbfae9f9ca468ce0b",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_ciclista_red_t2",
    "frames": [
     "idle",
@@ -2289,7 +2289,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "76bfc888eb9722c67e9f79a364f55d771ecf62bbffea5cdf0d02a39481682a90",
+   "export_sha256": "cf5c5cc154f8ba072d064f53946257b2b1ae50b45e09bc60089b5ad983a0d3bf",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_ciclista_red_t3",
    "frames": [
     "idle",
@@ -2314,7 +2314,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "4395e3fe082e3d971309dc53cdb4444ea52aa5d400f211e1df84ee0f7fca4c6a",
+   "export_sha256": "482a3cbf3480909d154cbbef1741bf8f1523ac54694e094a242e7c9080ef2787",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_repartidor_blue",
    "frames": [
     "idle",
@@ -2339,7 +2339,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "17bbc83ce920936329226c41c280adefdd86af088b9a6c6f286f05346576d5d2",
+   "export_sha256": "ca4c5c6fd677787f475395fdb89517037b841fbb0c063875e80968d82534ee7c",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_repartidor_blue_t2",
    "frames": [
     "idle",
@@ -2364,7 +2364,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "eb5e3df3c94eb3a84589779bf5942205dcac8c604aadb392475dd5d25a52cc94",
+   "export_sha256": "b867acf58bf01bf49a6408f2d15d6aaa6c6dc9fa112b7499aa7e5ed4f71f70f4",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_repartidor_blue_t3",
    "frames": [
     "idle",
@@ -2389,7 +2389,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "d3445af1ac60e4fb07fc3b8dda1045813099ca536df4d71540ec1c95e09604d1",
+   "export_sha256": "757185f53c3734980bcdb9e81ca9dcdd8e1e549a1b7bb3a45c5217836b4315ea",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_repartidor_red",
    "frames": [
     "idle",
@@ -2414,7 +2414,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "d433f9284dfb240f581db857f90ce9a378c93b2b2f9ff5e11185c3697095f8a6",
+   "export_sha256": "c008ca277cac5d2befdcc379f9a549a7a25023d3c787638e03d6553e3809528f",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_repartidor_red_t2",
    "frames": [
     "idle",
@@ -2439,7 +2439,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "7cf56d85a470a06fe3e30986888330d3d4db7011f3ed052e8b22c304c3f2f4b0",
+   "export_sha256": "012396687d503290795ab00b596052fb2464094ba231d8968c551efa7ff2acc8",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_repartidor_red_t3",
    "frames": [
     "idle",
@@ -2464,7 +2464,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "ddc4637947d5c2feb068bb12dc7f032f53382cdd27d0e11ec776db6f88f499dc",
+   "export_sha256": "90ae1eee4549e805217a97bd85b9bf84d0d3e0630f9a57fbc2c9b4488236d63f",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_blue",
    "frames": [
     "idle",
@@ -2489,7 +2489,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "2fd99c63ae5d7b18c82cb98df901fa31a195f6fe9d601f4bb57c0660a7046a69",
+   "export_sha256": "60104596a97762eca26c34b6e4a70c1667ce52e0b1c576240babab1504e21240",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_blue_t2",
    "frames": [
     "idle",
@@ -2514,7 +2514,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "ab337708cf47f1cdbb37d015964f46a2780d0f413e947e4a62da003318ba4026",
+   "export_sha256": "9eb1f2096cd3c1ed2a8bcff2b4b789175eb620891c2bb78801896145cbb45d47",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_blue_t3",
    "frames": [
     "idle",
@@ -2539,7 +2539,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1c3ed01e48807771ba92382b5e71e0bfc5bdbfb1ff6d11b4659cfa7cf6f16487",
+   "export_sha256": "f5855e12f8b6e35fc2c07d7b9cc3fe2e19f3b60196f1ca65937211a90094e3ce",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_red",
    "frames": [
     "idle",
@@ -2564,7 +2564,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "0d9b652469280188cfc009af1ebb6af67aa92c013fa8649ea3540561321ec264",
+   "export_sha256": "ede29e25256ad4f3f7f595f7fa31a23b62279c1c5284455285f9caabd974a00a",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_red_t2",
    "frames": [
     "idle",
@@ -2589,7 +2589,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "603d2084b696e1a65a6ab9d8cb1d807b54a8126fe2c6039c83fd16a0fc5d81be",
+   "export_sha256": "703d666d7a0ba10bf3eb9d02ab5637fd6d2ea8a7d7d568d9c26146d2c2f08b31",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_red_t3",
    "frames": [
     "idle",
@@ -2614,7 +2614,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "fd5fb582f8f5bcbcc11fb26369c56c30e29d6a9ed1a506fb57baa9aa71e6b436",
+   "export_sha256": "e8802e6376470945b866f70ff863366297fbdc0dddc31a60820931de1c71d079",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_blue",
    "frames": [
     "idle",
@@ -2639,7 +2639,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "4f64fbe377360f2fbbfaa754f5da884efea753b59784962c8bb342ddd7e62c4f",
+   "export_sha256": "26927a53f5c0fff750451728d3391e0b5b7959c5f62d3f76ce3a8ca739854c7a",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_blue_t2",
    "frames": [
     "idle",
@@ -2664,7 +2664,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "0bcf73c8d87219ec2ea93418e81346a1a6e0045b1234dff9d5ea5d7facb08244",
+   "export_sha256": "996fec7419f16244cbc463062c9dae5c0600d71efc669062cdd8daf7d5d37536",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_blue_t3",
    "frames": [
     "idle",
@@ -2689,7 +2689,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "c553015b38d5391c8113a33815db33f060bb6b583eefe25d97a5d5fb2222c6b3",
+   "export_sha256": "a373fd2314947e24b3c7661c87e31865e1ce767a2549eafe43013fb4bcceb885",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_red",
    "frames": [
     "idle",
@@ -2714,7 +2714,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "87ab3dfa6a3e54f8ef06c83d0592e83d1bbd312e68f6efd0e917b5fe10b7e966",
+   "export_sha256": "47b2e55e1c96a371e1740e9f4b6be445c36917e79b323e5ce6226cd4eaa4a45e",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_red_t2",
    "frames": [
     "idle",
@@ -2739,7 +2739,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "36de9e4b0119a7b8dd3257922c582353d3c4be8506baabb2ac238ffcd3d37c99",
+   "export_sha256": "36b79dc116d3894d64ec15ff1dc3dcc5c34948f40485c820c721f1e39bbf2a29",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_red_t3",
    "frames": [
     "idle",
@@ -2764,7 +2764,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "6d1f91414e3869d67e7e3c84ecc8155644f96a41d08050fe17a4563af96998fc",
+   "export_sha256": "ee7a46dec0416385e284d60dccec7a00d5c02c450e6f88b809dcd362ff12f25e",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_blue",
    "frames": [
     "idle",
@@ -2789,7 +2789,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "b4d7d2be7d3831c80ddaf0b4f87f79782483325746a99d7063f9cdeeec03e0c6",
+   "export_sha256": "9800a2076b5df4f6facf2a11c9b3e2bdec42f16d6ff8fd4a29bf3ad03a484f22",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_blue_t2",
    "frames": [
     "idle",
@@ -2814,7 +2814,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "21138423a9d9849a9d7ef08591526db2fc5496447b849a90bfdcd1f566fdbfab",
+   "export_sha256": "66dda7857941152d30ee3b1cc83dc5587abd87f22c5edc26e0a1d05c6f7b85fe",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_blue_t3",
    "frames": [
     "idle",
@@ -2839,7 +2839,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "caad2866445d9595d590eda409e5eb044d196194f5d4fcaf9da141af0ffe6367",
+   "export_sha256": "173721f02c7c5e7d133558a7fb46151654753bc6468eb981d1486b4781db992a",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_red",
    "frames": [
     "idle",
@@ -2864,7 +2864,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "03d00ddcb84fc0e32c0a16f0eb75f3ae7607802eecace7ec23b8d59acbebe24b",
+   "export_sha256": "05f72f321f9f8a3554453213ab52935f513d20a13088b61c21f89fe50f740b4f",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_red_t2",
    "frames": [
     "idle",
@@ -2889,7 +2889,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "66556457052aa92376971a112646fcf7e09e3a96207dec16637fbdb4e1383af9",
+   "export_sha256": "6a205f89b3e70b283871f2066d2b33012f6cafabec1ed0a6285ec1410ec7375e",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_red_t3",
    "frames": [
     "idle",
@@ -2914,7 +2914,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "bdd926ccfa56ef327ebc88ba1f09423bce75a2346258e2bab603776d334ec409",
+   "export_sha256": "6145f0974eed83cd4bb7990959ee6589992ec8e35435ee67312704e1834db269",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_blue",
    "frames": [
     "idle",
@@ -2939,7 +2939,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a99859872dc0b653d48121bfc064e52c8abe9bef49556c3e247569329c3945a3",
+   "export_sha256": "7d0df60a688d8966506062a8e5b508323bb73e982f6259da5d2fb2841b0debfb",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_blue_t2",
    "frames": [
     "idle",
@@ -2964,7 +2964,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "29d896b62e13653c12a3af80fe8acc063083a4bb87661a0c5995eb94efa2161c",
+   "export_sha256": "073129738d5eab82f993d3b2eccf18bfdf0c779ed82424a8c54f90f52fa5f0cc",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_blue_t3",
    "frames": [
     "idle",
@@ -2989,7 +2989,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "044c4f6869c92c2511de585eadafb80de60be999fdc8d0c2ec622a2a7e13e822",
+   "export_sha256": "34ad668c5a70e3f98d9b6dc48984d67306d5db3f954df61bdc808950a0cc971b",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_red",
    "frames": [
     "idle",
@@ -3014,7 +3014,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "2b113f45c704d143fcc34860cb1040948ebc54eaba4c0750e9ad0a212a0560b0",
+   "export_sha256": "b93f27b1b4b7c272deb28f53271362ac2ede16f9509abcf6133439136a922529",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_red_t2",
    "frames": [
     "idle",
@@ -3039,7 +3039,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "f7c810706e6ba6383609170c52aabae7a7c55b879c9f2f11540eec3394a472c1",
+   "export_sha256": "377b9c42c9cf81f1e962ce8a421ec828fd1a11dbc51619b8ecb0396e8381f87c",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_red_t3",
    "frames": [
     "idle",
@@ -3064,7 +3064,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "e1fa8dbd5c06c9328a63db8a229fd09f6edbc699d1262fe571d7f456523f8b95",
+   "export_sha256": "1a5794a6f1b918f4c699c2f157feb0fe24d5b161b25ad356b9f43bd7636e5009",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_contadora_blue",
    "frames": [
     "idle",
@@ -3089,7 +3089,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "2e6c6b586f4c1e09055b0a2c2cf16cf735cba742d360ab466d0788c2f735db98",
+   "export_sha256": "df957347a37fb29f84cb8a2c23b7ffe906cca476e6e87a70742bfa64bcdb220d",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_contadora_blue_t2",
    "frames": [
     "idle",
@@ -3114,7 +3114,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "fcfb642dff83602c512c1062962982a22e44d03c7749f8e349858dac18eae32a",
+   "export_sha256": "30d41e08962aadaea1e356c5624aa4bb2ff791cb8caf11c37dd074e4acb5d246",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_contadora_blue_t3",
    "frames": [
     "idle",
@@ -3139,7 +3139,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "ee0197636fb1ac85d322aa2d1d40b363881789945b964f175f590a3932f841fd",
+   "export_sha256": "b6820c65233dfbf49ab3c9b1723a67c1ab938d2064a18013e6f335e8715e034c",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_contadora_red",
    "frames": [
     "idle",
@@ -3164,7 +3164,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "fc1f590bbbec1ba74aaca372230fa705d1dd802e49931a067a58da76c2ab447e",
+   "export_sha256": "b08bdc7f74b9253638ac5aba3e7fde057b43ff04fa24fc74463630babd3b5383",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_contadora_red_t2",
    "frames": [
     "idle",
@@ -3189,7 +3189,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "97dd4c207ee0be0a0df23e1a44283b948ceb8c39a73ae424f82034dfae4caa05",
+   "export_sha256": "b0b5a3b662d827834fe25e959172ef9d3215796e1613a53a695a7530703a4cfc",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_contadora_red_t3",
    "frames": [
     "idle",
@@ -3214,7 +3214,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "f7f20bbee026dc06bc19b4f1c8fc12b11ab1db7d9ec3c56fb8ef4bde29fb4d57",
+   "export_sha256": "9af18a9ee9f5a43ad1c88ba3e8b3c0440fe660a735ee7407146302621ebf9489",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_mirrey_blue",
    "frames": [
     "idle",
@@ -3239,7 +3239,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "c44002da7ff7fb1224bf65f6083913bf88b59ec6b5426b2900fe5e532185e23e",
+   "export_sha256": "365e4a787ab91486f94a61b582e0bf7a9b1f8c694c5cfdffb6641d007d91d2ec",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_mirrey_blue_t2",
    "frames": [
     "idle",
@@ -3264,7 +3264,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "dedf5e676760c6c883dff97b5f4b8d1e779aee57fd0820fbf7a7abaa3ae925e7",
+   "export_sha256": "60fabd2333f3057f5327feae1cd46d409c9470449af062f15df53cf740342425",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_mirrey_blue_t3",
    "frames": [
     "idle",
@@ -3289,7 +3289,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1f1e924f0e5d25718a4214c628824a24f6faf6a236f7d48d861a410ffc0ef82d",
+   "export_sha256": "895ad496385811a832132759628a16f1a5cb16ee3f4e86c6dac681461b22da51",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_mirrey_red",
    "frames": [
     "idle",
@@ -3314,7 +3314,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "bc62e22d27228b32a6174572849c1c06816a7a1f68a4521cf042812e00916c52",
+   "export_sha256": "5c910087ed9829492724963a8aed1f849b413d1d349618fae2c027c895e7c76a",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_mirrey_red_t2",
    "frames": [
     "idle",
@@ -3339,7 +3339,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "abc95291b39da619433963b533ee0136df9d093d06255a853054ad6f8759a532",
+   "export_sha256": "f30c8324fb6c16ffb1da68d049f6bc26814069442273ecf0bccb2c29f2d11f9c",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_mirrey_red_t3",
    "frames": [
     "idle",
@@ -3364,7 +3364,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "fa500a6fc261db6dda617aa8c9939d24ddaa2699ace683c8f3f81d51e6b88e2e",
+   "export_sha256": "10f8c62559fff91e5826d0756b5710f63a56e9fb36093edf8a418a1b06ed8aab",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_influencer_blue",
    "frames": [
     "idle",
@@ -3389,7 +3389,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "176222afe1c0ea110ab48335cff362fe2af7a7c662fc6c79187b90d73a32bcde",
+   "export_sha256": "7c5c2cd5dea6a527827e7057247ca31ee8772757dc7e747a75527018305c76e3",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_influencer_blue_t2",
    "frames": [
     "idle",
@@ -3414,7 +3414,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "bd8c755f2175d26a7bd152bd413954f20c71d50f806d9fedb7d81ab9c1087852",
+   "export_sha256": "8da92d3dd01ad3990f098387fc831996f396d14f9d0ec61015da136ea5b61c33",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_influencer_blue_t3",
    "frames": [
     "idle",
@@ -3439,7 +3439,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "5766b03c89a052ca8896ce91f4b16715521f965ecae1e831c2e13ffea46e8f2f",
+   "export_sha256": "bc4a4e63f7b1063329dde85986d0e8059cd3888e5d3e95b2cb2165b515600e8c",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_influencer_red",
    "frames": [
     "idle",
@@ -3464,7 +3464,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "15f85ad122ceee34fb74cfc997fc8f2ea08c5492f110b24cbc5de4ab3309471a",
+   "export_sha256": "a94e3849045d90765a7e4b2a304eab78faa176a99bb8fd3f92b1d35a54552229",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_influencer_red_t2",
    "frames": [
     "idle",
@@ -3489,7 +3489,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "62e0e53f841a89235589b18959dc2b9a86e76fdac0896112a1373c3682caae46",
+   "export_sha256": "e67ceafc92b988d73a3d19f079130862aa4cb105dfdbab288a07b5a122251860",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_influencer_red_t3",
    "frames": [
     "idle",
@@ -3514,7 +3514,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "296d50e3bcb714e2174cfa884aefa903906798e7aee3d580bdbe5f4afc2df1b3",
+   "export_sha256": "22b52ba903395d1a129dda3590f82d2b0c3ccc21427bdc8b6202adf655b0fe87",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_broker_blue",
    "frames": [
     "idle",
@@ -3539,7 +3539,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "c6192e6b65b9a27908ec6c4c7511f9c3da1defe12c6b80f3b1cb14e1bf3bd71d",
+   "export_sha256": "02592dda767dc102683bafb1e4b8cb8d12d4f34f31fec9cf42ce00e393e408a2",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_broker_blue_t2",
    "frames": [
     "idle",
@@ -3564,7 +3564,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1b61d38c4e54235b48d41ea8d62b630214b3d48cb30b9ac15fc7b3829edd91ae",
+   "export_sha256": "c5d8014771f8d308d3f4a3240adeab2760fa328327bcfd38704457aa51368286",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_broker_blue_t3",
    "frames": [
     "idle",
@@ -3589,7 +3589,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "4aa8086098b5831911094bea0cee404adee80363e91c389b1f15003e19e68142",
+   "export_sha256": "ae946b867dcb23c7a1fa19e08744d268f5ed1124bb291e925cbcdf84b01922ec",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_broker_red",
    "frames": [
     "idle",
@@ -3614,7 +3614,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "317ee262712b90b5c97e8ae9fd1aa87db0cb21755488b1760e29ed0c891ca6ec",
+   "export_sha256": "1261dc5ef8c3924988a5c57c731c6930bae77b7495cfc1409a1b65754147ff47",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_broker_red_t2",
    "frames": [
     "idle",
@@ -3639,8 +3639,1619 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "73ca1fa39eb94d350020acffab5559c52221adf070fc586107af17dacf4d1e8d",
+   "export_sha256": "99233f9d9ccd6f19f3235521043355d9d0e97a57532a6c663bbf4d50c1651e82",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_broker_red_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_actor_gas",
+   "category": "actor",
+   "path": "res://assets/render/maqueta/mq_actor_gas.png",
+   "canvas": [
+    192,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    48,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "073891c1c8998547b1301373741f5f6d552da1800e2e78dd4018488edf8655c7",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_actor_gas",
+   "frames": [
+    "drive_a",
+    "drive_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_actor_gas_front",
+   "category": "actor",
+   "path": "res://assets/render/maqueta/mq_actor_gas_front.png",
+   "canvas": [
+    192,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    48,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "735ae63d3775ada3276ead3ffde041db8621c1ae4b97d44b333d83435bdb7ff2",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_actor_gas_front",
+   "frames": [
+    "drive_a",
+    "drive_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_actor_gas_back",
+   "category": "actor",
+   "path": "res://assets/render/maqueta/mq_actor_gas_back.png",
+   "canvas": [
+    192,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    48,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "269e81672f15a48824464246e6bbffe1673f8abfe7cdf823e29df2c8cb94aac3",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_actor_gas_back",
+   "frames": [
+    "drive_a",
+    "drive_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_actor_tamalero",
+   "category": "actor",
+   "path": "res://assets/render/maqueta/mq_actor_tamalero.png",
+   "canvas": [
+    192,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    48,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "615b200acb4563b94058c63fe5ba2868e6452679aee05bdc4c2f1c1f3ed38037",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_actor_tamalero",
+   "frames": [
+    "drive_a",
+    "drive_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_actor_tamalero_front",
+   "category": "actor",
+   "path": "res://assets/render/maqueta/mq_actor_tamalero_front.png",
+   "canvas": [
+    192,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    48,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "48d427e9fb7a8bf382beaffa0420d08d46c3846b9193493131623345fde25498",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_actor_tamalero_front",
+   "frames": [
+    "drive_a",
+    "drive_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_actor_tamalero_back",
+   "category": "actor",
+   "path": "res://assets/render/maqueta/mq_actor_tamalero_back.png",
+   "canvas": [
+    192,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    48,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "b55a8781d110d863d80e5a6368e26444a34e355de36f8f346357c0a18558a291",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_actor_tamalero_back",
+   "frames": [
+    "drive_a",
+    "drive_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_actor_pesero",
+   "category": "actor",
+   "path": "res://assets/render/maqueta/mq_actor_pesero.png",
+   "canvas": [
+    192,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    48,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "284e87497a0aa92ba5ce55f548050469ff5d17ad5b6a1de8bb77a940fe609331",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_actor_pesero",
+   "frames": [
+    "drive_a",
+    "drive_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_actor_pesero_front",
+   "category": "actor",
+   "path": "res://assets/render/maqueta/mq_actor_pesero_front.png",
+   "canvas": [
+    192,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    48,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "f26c00e52739c10cd159c7f147b43f0dd27450d31ef86147e9ee818532b14cfa",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_actor_pesero_front",
+   "frames": [
+    "drive_a",
+    "drive_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_actor_pesero_back",
+   "category": "actor",
+   "path": "res://assets/render/maqueta/mq_actor_pesero_back.png",
+   "canvas": [
+    192,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    48,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "d7ba4899315c232041d32fb75f4459b45e0332f6cbb43d6dfb4b97d95ab91699",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_actor_pesero_back",
+   "frames": [
+    "drive_a",
+    "drive_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_actor_perro",
+   "category": "actor",
+   "path": "res://assets/render/maqueta/mq_actor_perro.png",
+   "canvas": [
+    192,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    48,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "10daa087e66e5a4ee2dc06414aea190484468d2159048b708dc9ed99380193d6",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_actor_perro",
+   "frames": [
+    "drive_a",
+    "drive_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_actor_perro_front",
+   "category": "actor",
+   "path": "res://assets/render/maqueta/mq_actor_perro_front.png",
+   "canvas": [
+    192,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    48,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "479bca62b23f459e6a7cc1c51a99444da196a56fff2dbe16bd7b6b429d141f5e",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_actor_perro_front",
+   "frames": [
+    "drive_a",
+    "drive_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_actor_perro_back",
+   "category": "actor",
+   "path": "res://assets/render/maqueta/mq_actor_perro_back.png",
+   "canvas": [
+    192,
+    192
+   ],
+   "scale": 2,
+   "pivot": [
+    48,
+    88
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "5b5e70a692d9a0140067825b4bb7f2aec6f010f5a92198d5c96fc1dc03c2403b",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_actor_perro_back",
+   "frames": [
+    "drive_a",
+    "drive_b"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_taquero_club",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_taquero_club.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "993c749fa993b495da0b2746e9f247b5eef7319d93426e7d6942062561e22ed9",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_club",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_taquero_club_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_taquero_club_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "a36797d357a4e3f7bc662ca5f0798d332592115298acd56b0b97968bba73efb8",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_club_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_taquero_club_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_taquero_club_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "b1995de140f89ec10e1f67bcca9268c84c4da8ad832b32960e3cd3df99a24e8f",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_club_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_taquero_club_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_taquero_club_t2.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "5c6343e68e961376c2f751a6d20ba4003a1bdf052556eb209f24ce6a8b5d2eff",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_club_t2",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_taquero_club_t2_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_taquero_club_t2_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "858051a8d301343350ba43a0ca90c50f5de56904155b38f94629e7cc602e3297",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_club_t2_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_taquero_club_t2_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_taquero_club_t2_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "d9e263d61bd9837d50821240fbbeee28452820af101fd550c15aaab2ecceef94",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_club_t2_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_taquero_club_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_taquero_club_t3.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "88b3e0c079db9b3826f47dd6e5f141590247b2c52bd7235824ebded0c0a3791f",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_club_t3",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_taquero_club_t3_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_taquero_club_t3_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "6d7f3729da86cc7c5297e329b5cf6fb816bfee7efa0b9ded13bfdab3bbc040e2",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_club_t3_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_taquero_club_t3_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_taquero_club_t3_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "f7754c2c1302c316be889ade1086b8ee6190b8cec6462fff12f498929e9a19b1",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_club_t3_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_asambleista_club",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_asambleista_club.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "03367f4b418d937fe98afff92231aaaebaa38a8a21e25f3e1ecf69a3a299ccf6",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_club",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_asambleista_club_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_asambleista_club_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "12c4ab3d5cdd7f97921ce4d82a84386bc9b646e8246b194ada8caf43ba84f4d1",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_club_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_asambleista_club_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_asambleista_club_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "5b9631fd18851279b042c137587590d5da70819777470a0e51bb1967537d48cf",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_club_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_asambleista_club_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_asambleista_club_t2.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "7437efe5fc48d7dbbb089f265e54fa9a7bec88803d8641c58cece6a3394eb8b1",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_club_t2",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_asambleista_club_t2_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_asambleista_club_t2_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "d0c541df20bcfc073afc3a532a2221ae18b6726b7f8a448b0405c312cfa07a80",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_club_t2_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_asambleista_club_t2_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_asambleista_club_t2_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "5f76ab8c1af768ea40eba8976e336edcf78a9b6813a6c019a4d24a29d8dda93f",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_club_t2_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_asambleista_club_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_asambleista_club_t3.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "cb933fe5a21bb772f53cac5171d32b099eab6084ec8f82e70c774740085a48e6",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_club_t3",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_asambleista_club_t3_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_asambleista_club_t3_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "08a15ac12ccfb39649b77481b74924ba13a75bd3de6b2d1712ef5142c9effc4c",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_club_t3_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_asambleista_club_t3_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_asambleista_club_t3_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "6a6a62b00673f4921f0c2a0731258190e0bfa4ea04e842ffecd6d2a77fbb218c",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_club_t3_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_bicitaxista_club",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_bicitaxista_club.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "b0b11932ab09557bae881ec2e98afbda1fcbf21edaae9eea37931e62380ab4f5",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_club",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_bicitaxista_club_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_bicitaxista_club_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "7c17fe209eff21c680ca5a2cc1f3db5c2a2907b01d59005990f3cdc442fbc321",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_club_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_bicitaxista_club_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_bicitaxista_club_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "b379d65550853b562f07de3c261e6fb87a9cb09bfabdb781bcb243ce0284058f",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_club_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_bicitaxista_club_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_bicitaxista_club_t2.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "3ee7d643c3912f2fd0412cb487284977ea54c5095c5d67c56e14788260fbaf95",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_club_t2",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_bicitaxista_club_t2_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_bicitaxista_club_t2_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "d72dbe882e1bc43dc4d6007bd386dc0fd213e852d39b521f66e644000d497ee8",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_club_t2_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_bicitaxista_club_t2_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_bicitaxista_club_t2_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "911272cfe6b5688228b640109f1dc0e60ef46a115213bce006e56e62496d0622",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_club_t2_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_bicitaxista_club_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_bicitaxista_club_t3.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "780aabdbe7d98c4677ac0e891c2aeab7b711bb756fae6e37761436270777f525",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_club_t3",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_bicitaxista_club_t3_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_bicitaxista_club_t3_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "aed557ce83f71f8e2c46694f8e26e0b2ad2f6303137c6f635c351047d64419bb",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_club_t3_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_bicitaxista_club_t3_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_bicitaxista_club_t3_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "937793485b9c5a74b99f64f796315ced2fb1451a5f9b113540cddd80bc9d3b51",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_club_t3_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_godin_club",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_godin_club.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "c959a955cfd858eab3e99d34a1eb5c91359dc83be0af8d7534f2066f1af39379",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_club",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_godin_club_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_godin_club_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "3ea40a440bf838e10453f8c5235ec6daad6e8a6de50c9c37e36f4cdb10cd2a13",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_club_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_godin_club_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_godin_club_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "b80405254df89ca072a04a3b3345cbec020b0a52fd35f58d23b860336f4b852c",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_club_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_godin_club_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_godin_club_t2.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "f348f0ec13915efdd774fb9aad5e6c01a0fb7702cbd915dd19e7af1dd74f2f8b",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_club_t2",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_godin_club_t2_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_godin_club_t2_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "74b1eed2e420eeabcc7f54f42faf9fe835edafb985f9f61146e1365ad6632400",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_club_t2_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_godin_club_t2_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_godin_club_t2_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "367b72e25e4dd2386c6336007c98e82f045c635b2299befe8dcb7560ef5fd549",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_club_t2_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_godin_club_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_godin_club_t3.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "5a9b547043201fe33640120c54a6c1b1a4205a4c6a2941ec19982083b20e6563",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_club_t3",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_godin_club_t3_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_godin_club_t3_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "255b4dff2bcfbefceb97c2aa486e17c3f71716391c5ef664c0f5c455765e3b8a",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_club_t3_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_godin_club_t3_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_godin_club_t3_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "9183a9484cb40c47479bba1d70e87cf88caf7efb9be5588ccb56a8696681d200",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_club_t3_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_barista_club",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_barista_club.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "fdbfa473ba6c8b8a4371ffa1c925329ecfb351d264390b365be8dd57edb765d8",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_club",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_barista_club_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_barista_club_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "f3483abdc21834c0da7157b58f202275079ed67db669d18ca84de02657b7848d",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_club_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_barista_club_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_barista_club_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "670353bdfb88c959ecb005b45192a8d9d7a48766965888e909fdd2b49b2c8f44",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_club_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_barista_club_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_barista_club_t2.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "a255358fb40c082bb7fb790e774765fc15478d6bcd02a2939dc1a1a85feddcfe",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_club_t2",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_barista_club_t2_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_barista_club_t2_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "811b1aa5f12ac8aa8a4775bbe72dd2f734c48d2488e6ce1d3e008957af7e379e",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_club_t2_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_barista_club_t2_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_barista_club_t2_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "53e0ab369a1d7c27d67a8cd669c1121220f69554a5ffa7239870441488c3e56c",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_club_t2_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_barista_club_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_barista_club_t3.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "4c2e7e1e0908bd2ff6dd1dc28ee2ca95f203b0b9eb3ef9a2ca15bab024e37cac",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_club_t3",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_barista_club_t3_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_barista_club_t3_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "8e7f1256b4eed076e0a497a5486d67a21fc3116945b29c7686395f59fd661441",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_club_t3_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_barista_club_t3_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_barista_club_t3_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "8f03c449032c7085ebb11774f0cbedd6db92cb77e8424f8ba5f00289f4da5b2b",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_club_t3_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_broker_suit",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_broker_suit.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "ef56d955c2bf8b8f6506b060dd61f4255f97ea88feedefb0b6772202fee08da7",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_broker_suit",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_broker_suit_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_broker_suit_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "7d2ce064583d90cbf0a7603150a8b5f93d52f3479c698b69cccc4647d66db59b",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_broker_suit_front",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_broker_suit_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_broker_suit_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "ea8582943a09178aa02bc4b4e64402c86690c6fb89d250deea4f0cee5b902d23",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_broker_suit_back",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_influencer_suit",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_influencer_suit.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "c39ce6aa22c772f2393b3ffe9cbdd181b49948677d8ceb86b6650ca2a89cd9a7",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_influencer_suit",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_influencer_suit_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_influencer_suit_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "99c54ac549659d86c974f400a8e16ef892d8fbec56e6c526b010eafd2ea4e474",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_influencer_suit_front",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_influencer_suit_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_influencer_suit_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "550b08bcf63eace217dd7d060a964865b9a4578ebb8a74af2ea9c547e36469bb",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_influencer_suit_back",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_mirrey_suit",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_mirrey_suit.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "4a7d179e5421c0eb50553aad93f6660ebc65e293f9915a289329716ff91772de",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_mirrey_suit",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_mirrey_suit_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_mirrey_suit_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "d4fa007b3fac7b9f1d5d5bbcf257d998104a2041ef52c510feed659d222eec17",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_mirrey_suit_front",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_mirrey_suit_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_mirrey_suit_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "3c8fabd87b07e5894397f71ee3c0cb303cc96f09064a156cb69efb2ad06540ca",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_mirrey_suit_back",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_repartidor_suit",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_repartidor_suit.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "277a2eb7de89f4be220d5331c7b5f5ea8ce925b3598d0880b23beeba8810c4df",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_repartidor_suit",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_repartidor_suit_front",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_repartidor_suit_front.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "243c5918b01e2d872dd64b3cb75ea9177d0e7b1544596905c854280b10a1f199",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_repartidor_suit_front",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_repartidor_suit_back",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_repartidor_suit_back.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "20e442a172d71cd6e157089e5c354d5473209a8728da5d63a8007d5df9fdfd10",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_repartidor_suit_back",
    "frames": [
     "idle",
     "walk_a",
@@ -3664,7 +5275,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "3f796f3f11e3ce92d5dbe68c436659a2d0e76664ce8492749c273cd249b45a05",
+   "export_sha256": "2cbeb090d7baf2470c43f57a38f844af51b1e12e1353ad610556b61ebd684c1e",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_foraneo_red_front",
    "frames": [
     "idle",
@@ -3689,7 +5300,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "67ce302a627a36ecd97f2d7bf88080e001dbec533ffed8679f3e5fa3ee8f94ca",
+   "export_sha256": "2a883574b64b6dd5598447be6f6aa8a95b17a4436ee6c0de01a77ba81dec5a56",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_foraneo_red_back",
    "frames": [
     "idle",
@@ -3714,7 +5325,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "0244798d0ceda9094bb861b29878371ac75e419d8e82cf63c0cc50e32884dd21",
+   "export_sha256": "c4bc9dfa8c8d5c1bf0be5a2b451396ac02ac52c356a8b6b9988f587d3230128a",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_red_front",
    "frames": [
     "idle",
@@ -3739,7 +5350,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1f5842f123adbae9b2bb164e75ae619968067d5fe836381f5ef38ab5f7df35b0",
+   "export_sha256": "3b161c6e78b0f1ca847807cc0dc1e799119a875e59dd36617386d98c9dd1fbec",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_bicitaxista_red_back",
    "frames": [
     "idle",
@@ -3764,7 +5375,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "68970a439a968de1f37a12a4b515da4e038dbbaf299b151dece68372bf0121f3",
+   "export_sha256": "0064d849091bf83d0f69dc8ea299016eadfae4512ed59294ac6ae275da72001f",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_ciclista_red_front",
    "frames": [
     "idle",
@@ -3789,7 +5400,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "4cc9ab0e9ab66469a7510b25cdd3a42603cfbf001f0642c62fc21d7873b765bb",
+   "export_sha256": "ddf25562a5d2cf4afabfcec3bcac65bce11f61fb8528d0f557f63810eb55670a",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_ciclista_red_back",
    "frames": [
     "idle",
@@ -3814,7 +5425,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "df903d05a18110a69a04de908a0fb2968c2e3a0e44336d6e6356e4187593e2f1",
+   "export_sha256": "82a04e7cf9ea94caf5d62f90f4cf403a7a215da4a2f39cb6e8bd17471630c876",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_repartidor_red_front",
    "frames": [
     "idle",
@@ -3839,7 +5450,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "8c0a615450e6efbbfa55b32ce5fb858587d09858d54e51b3ead39e04765134cf",
+   "export_sha256": "118ab015e66e668d739435feacff71b31d0d253fdd5466e3a39282276bc3f7d4",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_repartidor_red_back",
    "frames": [
     "idle",
@@ -3864,7 +5475,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1ce501cc53ade40ea52558e7b4587aa279c2ac675008fb275b16eacc954ca8da",
+   "export_sha256": "f8e227e2563cb0006bde0d918020c49f2677f6585c9998ca6855b6a323de8b44",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_red_front",
    "frames": [
     "idle",
@@ -3889,7 +5500,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a68fb0770afd812f464ea3d7075d711aa543a5764b8453c3c8cb12939195903e",
+   "export_sha256": "48a4128c3f568bb79e93fa287ac90614ec6696d0673cd4b85dd9593351ed244e",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_godin_red_back",
    "frames": [
     "idle",
@@ -3914,7 +5525,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "49e42e48a6bab4eb15421696a899dc292fcb01c14fa3d22eae8f2894b8a4f9d6",
+   "export_sha256": "2b0a5173f0e2d4e085eeed0a0a181f33174436fa97922eac4733296977e53dec",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_red_front",
    "frames": [
     "idle",
@@ -3939,7 +5550,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "11997499267f4f2fb9c1bf96ab7eeb48939c805e1167faa2439733bf61e56f9b",
+   "export_sha256": "64e199d184dac2da83ef42c2ab9edc0b69afedc15ca72fb6839c773b59c9af0d",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_asambleista_red_back",
    "frames": [
     "idle",
@@ -3964,7 +5575,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "2d469e640685daa24c7daab4cfee2995be2afe95b3f9df334a049fe456b46ca0",
+   "export_sha256": "71b70b72a5e6d625c46578173d1f3e163c658869bf901487ec92c08d5bef0a83",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_red_front",
    "frames": [
     "idle",
@@ -3989,7 +5600,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "3660904a7cd32253caca4d05258611be56aee3c3f34139b1c4c9d0c0c3f32501",
+   "export_sha256": "9b7a31a50cb32c8938a74e2070b3772373ebe1ba2095f9ef5c58adb0fb9f2916",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_barista_red_back",
    "frames": [
     "idle",
@@ -4014,7 +5625,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a8fc8e2b66b4d1614e7032e8413c00ffc155ba59249896e111d9392c59618234",
+   "export_sha256": "a259d7a5e2abe83a9d5cfcfa7cd1d1a71900cb3948bd2d243af0c310509204aa",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_red_front",
    "frames": [
     "idle",
@@ -4039,7 +5650,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "e12f0807ee561301e6dfb4e0ac1fe8b23f6f30347f8861bf298819dd4b91cbd6",
+   "export_sha256": "2b3f97b11b0a8e40c5651857f3b957dc0f4ea8e5683f08a1f2162bf0d776585d",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_taquero_red_back",
    "frames": [
     "idle",
@@ -4064,7 +5675,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "46769b13af81d59e5ec91494c4d18db22e1d0ff2250d6b59d72fd97ba1cf2a05",
+   "export_sha256": "0677af7343cc0fd03673bb06e3755e15848d4d352612e490f78b98399d536abd",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_contadora_red_front",
    "frames": [
     "idle",
@@ -4089,7 +5700,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "b39fc9d9e60808a1be4ae154fd08b94835476510684e488ca7edd32573e45d3b",
+   "export_sha256": "f801c2a1f03436a87c370ec9cae4712e662f26fc769f2968c8f17faee906ec89",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_contadora_red_back",
    "frames": [
     "idle",
@@ -4114,7 +5725,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "714a12447b93c7394d390d27b1c6bae5772f2154a1f2daf1fb392c9fd06a90d0",
+   "export_sha256": "efd8b80c6e8024553384e3e1b75c56c252ce401a4bfc63f0c2cf68ab3f7f20b2",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_mirrey_red_front",
    "frames": [
     "idle",
@@ -4139,7 +5750,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "43ff76331b570584b0047c775596eeb312ce3c563db4567f5d1875c9f5483236",
+   "export_sha256": "4cd1aae199e0770550d6e241fc0947a2f0abf2ab6e7fb76e72e401bdf46a8ed6",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_mirrey_red_back",
    "frames": [
     "idle",
@@ -4164,7 +5775,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "8b3d43093182fade518da8cb1162ece9b96530d756a151f5eca98e962215d77d",
+   "export_sha256": "ec0f60eef8b124671f8aef144e227c4d3ae21bbf6f66bbbc8aaa45bebee943d2",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_influencer_red_front",
    "frames": [
     "idle",
@@ -4189,7 +5800,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "09327ceb4e46e71730b86099cd07b5d07b648403551decddf364ea609cd8f479",
+   "export_sha256": "bfc95bc23d363d778ca137d134c23679da22bcf0698e012955bdb3a939d001d1",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_influencer_red_back",
    "frames": [
     "idle",
@@ -4214,7 +5825,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "cbf4714e21022eea96ed7ec9b03e0d3aeba86ae4526d693dd16501b4aa736043",
+   "export_sha256": "0e4e5daf56693759c5ea114587293548d36a6f4607c35318f3b702b7b9a88763",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_broker_red_front",
    "frames": [
     "idle",
@@ -4239,7 +5850,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "8b02a3edff6a1b32ffb791fc5746e293e6d32b6b770bd230ae7b19cb9544d5c3",
+   "export_sha256": "3a29cba651d50a7245d32ec09009d99ae80055a9b7fd0059f12a8f04c23f98bd",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_broker_red_back",
    "frames": [
     "idle",
@@ -4264,7 +5875,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "5425318c4cf338a51a495b1acfa8e66afc774cc7429f70c36522715e9b032505",
+   "export_sha256": "a6620615568230b048209ad8f8918075e86d9aacd8c6a8a828e43482607fc428",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_foraneo"
   },
   {
@@ -4282,7 +5893,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "cc2745fe2501ffa926db61df0d430d0a8c296131f8a8d0c74c39e5091c2a2300",
+   "export_sha256": "20b61ccbbeca147010c4708ad667485622786dddf4754ac2e5a6ce179cb257eb",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_bicitaxista"
   },
   {
@@ -4300,7 +5911,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1f34ecc958f8ee886bd8a4579d69d13c6f8340536c7f4819a479dfbe584dbf3c",
+   "export_sha256": "5796d618a504d9d88df31e8135aba6218ac69a536f14bf1ace5a1ad04adb101b",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_ciclista"
   },
   {
@@ -4318,7 +5929,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "90e1362050f2a4d71fc87373cf7eece46e86a710dc8fbfb1169d686c30181191",
+   "export_sha256": "2132466bf0afc33ea2c042af06b7884748e6c00925414d18e9af22e31e144199",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_repartidor"
   },
   {
@@ -4336,7 +5947,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "bc13c526d121216d8e6762a4b70da9fd600d810d4d2d52c0d896319e06075f01",
+   "export_sha256": "93c0ab0d88f959e84d1175ecc08eceba6ffa1178b0ecc3367529ca4992fe9b33",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_godin"
   },
   {
@@ -4354,7 +5965,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "880f99fcf4395a515a9ed6ea690d5b3aac155a3c8fce7c03cd483dc79079a80c",
+   "export_sha256": "85587cbfb715e05988d63df189f281649fdf2edf9938774ff485ae491d6d7311",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_asambleista"
   },
   {
@@ -4372,7 +5983,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "4d2ee51aa29939fc6c78350f1113053fc8a1caf14506391b1429af3d272dc0ad",
+   "export_sha256": "3eacfcd8a8dcebf67d5519dfdb67a98d361ebed77c70374c73d242c5660c4d44",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_barista"
   },
   {
@@ -4390,7 +6001,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "83f80b68178d98eb845ddea00f27432bd5f71ab3797d2ddb0e737396f9a310a1",
+   "export_sha256": "5eafe185ceed75af08a7765905b707c914ffae3c654057ccff157f7a966badec",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_taquero"
   },
   {
@@ -4408,7 +6019,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "c40919fb5dcc0a5b750c136323daeceab7ca9adeae3fa2e6162401d9bd54ec5c",
+   "export_sha256": "1185196a2242505da34ddeaebae40a71abf61387177343cecaf8923adb9fba3d",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_contadora"
   },
   {
@@ -4426,7 +6037,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "cff8b55aec85ba359188c9c995932957b0763475d69628f41a411b0e53b620bf",
+   "export_sha256": "3683ffb7d3cd31769f72022bd1dba5df771cf28228acdc99a5ccacfb7dfa1847",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_mirrey"
   },
   {
@@ -4444,7 +6055,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "b9a20fc2c216a2ab93fca34fce0d494b97bbd16392a6c28c64d09e35dd78467d",
+   "export_sha256": "44a26e975c54ea0ce4fd585ea9bb7a006ef58fa94d0b4ea12521b2c2a05ecc08",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_influencer"
   },
   {
@@ -4462,7 +6073,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1fafbeb609b6cce2b4231dc6f5ccdba4a00f02624b29e5ddb8588162ac43e2e2",
+   "export_sha256": "7b909a64edaf4cbf1b8edbc3a31b68c5142c5e810e9494f3b3e0c9e748e60bb2",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_broker"
   },
   {
@@ -4480,7 +6091,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "4df675e97d176ea174bbc14c02743f2490566f55d832dd1882401ca2c53edc76",
+   "export_sha256": "299ac9033f67c1571b998fe1a95b8ee964b7e7b091e097f9a8f47bee33ce01f2",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_casero"
   },
   {
@@ -4498,7 +6109,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a7f756bfe278eeaa6dd2a9722d93cd01ac8c933f9ab858cfc87a5a28aa01ffbd",
+   "export_sha256": "0cfa41d5f846ee1fc7b16a3f757019d9eb4e4c5abea7dfd8028c1437da65326c",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_card_desarrollador"
   },
   {
@@ -4516,7 +6127,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "c61ba1fd789e1b8cd3d52d10f13cc0fd581da095d74eb318d4ac4f50037f1358",
+   "export_sha256": "ad3a9b100d02ff76a75000dee19ab11902f1937e852c331da5afb1b3a7ab38ee",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_trait_foraneo"
   },
   {
@@ -4534,7 +6145,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "99794500dbceb64014b476ed9b1717a3de86e4783e36358a4b50355251526c5e",
+   "export_sha256": "20ba40a4c183e1aa6e68d09b8fcaf27403626473f17cf2dcd3ae1d257bf829c2",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_trait_godin"
   },
   {
@@ -4552,7 +6163,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a507b913fa91bca8f3145eb45bc7222a6330b66f06536ff3e920ae1d6521a487",
+   "export_sha256": "551cff1e4e37d9ced93c96219624276a38e034656e15d7866db681c88de90e82",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_trait_activista"
   },
   {
@@ -4570,7 +6181,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "0112265e719696f0b62d4a870e5bac344bba1bba47d49dab8e79e6982e105e63",
+   "export_sha256": "1fd1596b0fb4dcc1f544061835a85a662824a37da2da0a4506119aa80878b3fb",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_trait_hipster"
   },
   {
@@ -4588,7 +6199,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1b2f903337df7f2433a59385a88608fe4b64ddc55c9f5b822fcf10bf62d639d6",
+   "export_sha256": "6ef4fa0a76663f90d5e38ba6370845f87516b8dfe04c0c1d0fa954744f5832a9",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_trait_mirrey"
   },
   {
@@ -4606,7 +6217,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a31b1cf76ddd7c4a5602d6c05c2eb7ca363bd9dda8a8b16bd09811e143518885",
+   "export_sha256": "80ad77793ee69df6cf69ae4fb548d1f202d185286bcab136e16507618d8aaa30",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_trait_regios"
   },
   {
@@ -4624,7 +6235,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a0111306824ad39330cd331efffb27c956b77c1de00787849b031b2b933f070d",
+   "export_sha256": "63a43ec74e34cd6d6dbd494979238fe9f95c09542b9bf2ee2e4f42488416eeb3",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_trait_poblanos"
   },
   {
@@ -4642,7 +6253,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "fb43fcee4d799325c2cf75e3d6b7317e9c12b3bfc54840fe853ca304502788ab",
+   "export_sha256": "23956ecb52305642349a98c97432c24104432501811a892e87a218ca8d69715d",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_trait_oaxaquenos"
   },
   {
@@ -4660,7 +6271,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "a334aa39f00e479ba7c524ef5fdfd6e2936b8cf87e9526d0ce059c1d347f677a",
+   "export_sha256": "b1555112a66ecaeaf67f1008fda347667dc1526002ddcada1b2afcb03caf6aa7",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_trait_veracruzanos"
   },
   {
@@ -4678,7 +6289,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "34885929681c41fb742e08dbf36fdda762c71ec2a4a8b168eec29a4bf1a6c83b",
+   "export_sha256": "35d906b8f5a28673d1629a9c01983476dac2fdd32d4e24e07268e785b81eda9e",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_hora_pico"
   },
   {
@@ -4696,7 +6307,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "f1a731c72a218bb636d8687284d341de36f73b3b17208162124ecf8e0f20b933",
+   "export_sha256": "300fa3ecd069c54499a60e9a69a1bfc8ae306011c04f4dddad1280bbf7d4f036",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_quincena"
   },
   {
@@ -4714,7 +6325,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "058685a5426399f980add58901791aecb0f6ef8fb99fb3c40fbbfee197152c0e",
+   "export_sha256": "8693ed37163afcdeed0301ac168f25b38563bccc223e9e3651718f1db52e786f",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_se_fue_la_luz"
   },
   {
@@ -4732,7 +6343,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "0256cdeeb73568eee7ddaf30b95a09c1209d086d73761b7b1969f55f11a8851a",
+   "export_sha256": "496b52dafa8cab27afaa40de35b76fef9944348511c1e1b265b845e1fad19f36",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_marcha"
   },
   {
@@ -4750,7 +6361,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "b5698b994739f695ed6e3406aabacf927db0140a30386a6787298f3b4101fce1",
+   "export_sha256": "aebdccd2f1ce0b3916456873251eeeca9ae9f9ab89cc3c376d0c750bdf3deb6e",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_lluvia"
   },
   {
@@ -4768,7 +6379,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "f9f55dd8d2ca062501be58339df962c09ef9d22dc69dd25f9cc0381933a2bb57",
+   "export_sha256": "5d06aae4f686680d36851f12bce48a699f7360977cf4a32204d28e363454d9b3",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_aguas_locas"
   },
   {
@@ -4786,7 +6397,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "39cf484d3d7eef0c23cd62acf07b9b70600473b72275c53b94a6c707cd7317a1",
+   "export_sha256": "06bbf8d156a2e9ec9c66f062934b103b86b7d1594d2eb496e18af7adb7d32535",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_subio_la_renta"
   },
   {
@@ -4804,7 +6415,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "6fabf65d81169e58cef58e0ce7cf94765bb6d323421ef72138484f647a881907",
+   "export_sha256": "31f1a2c64d19bf495b3ccbfb060379f5fb140c25494cffb765c06ce70dca1fb3",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_tianguis"
   },
   {
@@ -4822,7 +6433,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "6985ef476f15d041f9b989a933f0992817459c46a46d3653f6647a3ace9a34cf",
+   "export_sha256": "d0af57a41564ecec89cc903eb61cb7a20b50523e0b16506f24ad655064c5aec3",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_obra_eterna"
   },
   {
@@ -4840,7 +6451,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "62b1162cd92b1685d09d127c0f9c9f3968fceed10852d273a8f4f1639e8af384",
+   "export_sha256": "fab984f3e6b84cfbb523b07e8f0eb6f636aee95468b2d9f88e735c16c016dbdc",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_simulacro"
   },
   {
@@ -4858,7 +6469,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "d41657f0203e611dbd2b13a43973284758ba1a17641b15df26394164e82c64ea",
+   "export_sha256": "b0e0739d2bbe71410924b4f8b6db6432255836b8bd1d5d0fb42952e864921bb3",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_contingencia"
   },
   {
@@ -4876,7 +6487,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "0e945a1b8b7f9b21091b95c9ae3dcaa908889b27d500d4bbc0305c9a1d21255d",
+   "export_sha256": "c1f982301888eb27bf8e60ccad020e5084bd6462fea46e112aa57bb6313f405b",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_partido"
   },
   {
@@ -4894,7 +6505,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "5ae135d75851b6c8d0bf232d2cb8f024213bf5071cc373327b57a8671b1a7bfc",
+   "export_sha256": "b0763665ad59c69c8f024723ca21688b10af9368889dde9976e4e1d8eb4907d5",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_se_fue_el_agua"
   },
   {
@@ -4912,7 +6523,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "adb5acc3913476ccbde59a614e8a6c3bc0e67aaf09acb6ec4cbcea3ca36229b7",
+   "export_sha256": "bf87dd7c6626f57b6f2646e1f6750a1a01870ee1d0ff7ced322f6074595a9a33",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_event_puente"
   },
   {
@@ -4930,7 +6541,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "fea28892aa235cdb2502b85819920ea39dd177a5cad52215cdfeffb1c646b4d5",
+   "export_sha256": "430e087ecc86c0adc86480d8655fb581ff873b97a53395b64658e88d45c220a0",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_stage_1"
   },
   {
@@ -4948,7 +6559,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "48b6b2b6ac3e058458c958fab097f4a3863eff42cc24976b9c4777eb505754a6",
+   "export_sha256": "a882c473b58f4b4772430a310fd159719b4764410fd2b68d7c4c9018057da24c",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_stage_2"
   },
   {
@@ -4966,7 +6577,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "fc47801ec7555fbf918420297c435e7b8ea84bbefc3664d78db0ba08ea01f0a1",
+   "export_sha256": "bb87d3888fc7c8bf05b8336d08dec903276ce0dee0c8ec60ed0d93c7fddca5db",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_stage_3"
   },
   {
@@ -4984,7 +6595,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "ef5c42173ee5d688df379eb7ab13e51583246bf195cc9bcc30ae9308da476b4d",
+   "export_sha256": "0b44f8bccb04546624259a903a9da8c9a11d1fdc24b0362dc46c459ce75ba349",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_stage_4"
   },
   {
@@ -5002,7 +6613,7 @@
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1969a352bef0a49b9dd5dc43ce63e803f7a84d852b358abc24573504f288c0ce",
+   "export_sha256": "d995f9d98dd6cb87d3e82a761a58aca98898ddcaa3263e55454d47d2fba3a1ac",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_gold_cart"
   }
  ]

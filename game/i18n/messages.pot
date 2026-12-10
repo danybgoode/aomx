@@ -181,7 +181,7 @@ msgid "Extra shot for you."
 msgstr ""
 
 #: content/canon.v1.json (ability)
-msgid "Faster than a microbús."
+msgid "Faster than a pesero."
 msgstr ""
 
 #: content/canon.v1.json (ability)
@@ -2325,6 +2325,10 @@ msgid "«¡El gaaas!»"
 msgstr ""
 
 #: content/hora_pico.v1.json (joke)
+msgid "«¡Súbale, súbale, hay lugar!»"
+msgstr ""
+
+#: content/hora_pico.v1.json (joke)
 msgid "«Ricos tamales oaxaqueños…»"
 msgstr ""
 
@@ -2358,10 +2362,6 @@ msgstr ""
 
 #: content/hora_pico.v1.json (joke)
 msgid "It barely moves. It doesn't have to."
-msgstr ""
-
-#: content/hora_pico.v1.json (joke)
-msgid "It stops wherever it wants."
 msgstr ""
 
 #: content/hora_pico.v1.json (joke)
@@ -2458,10 +2458,6 @@ msgstr ""
 
 #: content/hora_pico.v1.json (name)
 msgid "A Metro card"
-msgstr ""
-
-#: content/hora_pico.v1.json (name)
-msgid "A microbús"
 msgstr ""
 
 #: content/hora_pico.v1.json (name)
@@ -2606,6 +2602,10 @@ msgstr ""
 
 #: content/hora_pico.v1.json (name)
 msgid "The neighbor brought tamales"
+msgstr ""
+
+#: content/hora_pico.v1.json (name)
+msgid "The pesero"
 msgstr ""
 
 #: content/hora_pico.v1.json (name)

@@ -181,8 +181,8 @@ msgid "Extra shot for you."
 msgstr "Shot extra para ti."
 
 #: content/canon.v1.json (ability)
-msgid "Faster than a microbús."
-msgstr "Más rápido que un micro."
+msgid "Faster than a pesero."
+msgstr "Más rápido que un pesero."
 
 #: content/canon.v1.json (ability)
 msgid "Filter on!"
@@ -2325,6 +2325,10 @@ msgid "«¡El gaaas!»"
 msgstr "«¡El gaaas!»"
 
 #: content/hora_pico.v1.json (joke)
+msgid "«¡Súbale, súbale, hay lugar!»"
+msgstr "«¡Súbale, súbale, hay lugar!»"
+
+#: content/hora_pico.v1.json (joke)
 msgid "«Ricos tamales oaxaqueños…»"
 msgstr "«Ricos tamales oaxaqueños…»"
 
@@ -2359,10 +2363,6 @@ msgstr "Te estacionó el coche por allá en Tlalpan."
 #: content/hora_pico.v1.json (joke)
 msgid "It barely moves. It doesn't have to."
 msgstr "Casi no se mueve. No le hace falta."
-
-#: content/hora_pico.v1.json (joke)
-msgid "It stops wherever it wants."
-msgstr "Se para donde quiere."
 
 #: content/hora_pico.v1.json (joke)
 msgid "Mostly scaffolding. Tepito pushes back."
@@ -2459,10 +2459,6 @@ msgstr "Un diablito"
 #: content/hora_pico.v1.json (name)
 msgid "A Metro card"
 msgstr "Una tarjeta del Metro"
-
-#: content/hora_pico.v1.json (name)
-msgid "A microbús"
-msgstr "Un micro"
 
 #: content/hora_pico.v1.json (name)
 msgid "A street dog"
@@ -2607,6 +2603,10 @@ msgstr "El garrafón bueno"
 #: content/hora_pico.v1.json (name)
 msgid "The neighbor brought tamales"
 msgstr "La vecina trajo tamales"
+
+#: content/hora_pico.v1.json (name)
+msgid "The pesero"
+msgstr "El pesero"
 
 #: content/hora_pico.v1.json (name)
 msgid "The property tax collector"

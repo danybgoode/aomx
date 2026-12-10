@@ -77,6 +77,7 @@ function person(R,cx,cy,z0,team,o,t){
   const bob=o.still?0:Math.sin((t+ph)*6)*0.012;
   const blink=((t+ph*1.7)%3.4)<0.13;
   const bx=(x,y,z,w,d,h,m)=>R.box(cx+x*s,cy+y*s,z0+z*s,w*s,d*s,h*s,m);
+  if(MQ.suit){o=Object.assign({},o,{trim:'gold',collar:'white',pants:'#1d1b26'});}
   const shirt=o.shirt||team,pants=o.pants||'pants',skin=o.skin||'skin1',hc=o.hairc||'hair',armc=o.sleeve||shirt;
   const lh=o.noLegs?0:(o.seated?0.14:0.3);
   if(!o.noLegs){

@@ -21,6 +21,7 @@ var hurt := 0.0 # the flat flashes and shakes when someone gets in
 var bubble: Dictionary = {} # one speech bubble at a time: {"text", "uid" or "slot" or "flat", "left"}
 var quiet := 1.5 # seconds until the street can talk again
 var announced: Dictionary = {} # bosses that already said hello this wave
+var street_actors: Array[Dictionary] = [] # surprises driving through: {id, kind, d, left}
 
 func _ready() -> void:
 	clip_contents = true
@@ -87,6 +88,16 @@ func _gui_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
+	# Surprise actors drive the street from the corner they came in at, then leave.
+	for i in range(street_actors.size() - 1, -1, -1):
+		var a: Dictionary = street_actors[i]
+		a.left = float(a.left) - delta
+		# The gas truck and the tamalero drive in and park a third of the way along; Firulais and the pesero dash through.
+		var park := float(wave.length) * 0.32 if wave != null else 3000.0
+		var speed := 2200.0 if a.kind == "hurt" else 2600.0 if a.kind == "push" else (1800.0 if float(a.d) < park or float(a.left) < 0.7 else 0.0)
+		a.d = float(a.d) + delta * speed
+		if a.left <= 0.0:
+			street_actors.remove_at(i)
 	hurt = maxf(0.0, hurt - delta)
 	quiet -= delta
 	if not bubble.is_empty():
@@ -117,7 +128,8 @@ func show_events() -> void:
 				# Someone from the street shows up: their name over the street and a line.
 				var who := Run.actor_of(str(event.actor))
 				floats.append({"at": Vector2(float(Run.content().cols) * 500.0 + 30.0, float(Run.content().rows) * 380.0), "text": tr(who.name) + "!", "color": Kit.GOLD, "left": 1.6, "big": true})
-				hub.cue("tip")
+				hub.cue("actor_" + ("pesero" if str(event.actor) == "micro" else str(event.actor)))
+				street_actors.append({"id": str(event.actor), "kind": str(who.get("kind", "stop")), "d": 900.0, "left": 3.2})
 				_talk(tr(who.joke), {"flat": true, "kind": "leak"})
 			"leak":
 				hurt = 0.5
@@ -268,7 +280,7 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, t * 0.42, 0, TAU, 28, ring, 3.0 if i == selected else 2.0)
 		draw_set_transform(Vector2.ZERO)
 		if held:
-			_draw_person(str(run.towers[i].id), int(run.towers[i].star), at + Vector2(0, t * 0.3), _attacking(i))
+			_draw_person(str(run.towers[i].id), int(run.towers[i].star), at + Vector2(0, t * 0.3), _attacking(i), _street_side(Vector2i(int(slots[i][0]), int(slots[i][1]))))
 		elif wave == null:
 			draw_string(ThemeDB.fallback_font, at + Vector2(-6, 7), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(Kit.CREAM, 0.8))
 	if wave != null:
@@ -378,9 +390,25 @@ func _draw_weather() -> void:
 func _attacking(slot: int) -> bool:
 	return shots.any(func(shot: Dictionary) -> bool: return shot.slot == slot and shot.left > 0.1)
 
-func _draw_person(id: String, star: int, at: Vector2, attacking: bool) -> void:
-	var sprite: String = Canon.archetype(id).art.sprite + "_blue"
+## Which way the nearest street lies from a spot, so whoever stands there faces it.
+func _street_side(spot_tile: Vector2i) -> Vector2:
+	var best := Vector2i.ZERO
+	var nearest := 1 << 30
+	for tile in path_tiles:
+		var d: int = absi(tile.x - spot_tile.x) + absi(tile.y - spot_tile.y)
+		if d < nearest:
+			nearest = d
+			best = tile - spot_tile
+	return Vector2(best)
+
+func _draw_person(id: String, star: int, at: Vector2, attacking: bool, street := Vector2.RIGHT) -> void:
+	var base: String = Canon.archetype(id).art.sprite
+	# Maqueta: your crew wear their club colour and face the street; Classic keeps blue.
+	var sprite: String = base + ("_club" if hub.art.is_maqueta(base + "_club") else "_blue")
 	sprite = hub.art.tiered(sprite, star)
+	var look: Dictionary = hub.art.facing(sprite, street) if hub.art.is_maqueta(sprite) else {"id": sprite, "flip": false}
+	sprite = look.id
+	var mirror := -1.0 if look.flip else 1.0
 	# Upgrades show: ★★ is bigger with a gold trim, ★★★ bigger still and on fire.
 	var scale: float = clampf(tile() / 52.0, 0.6, 1.1) * [1.0, 1.0, 1.18, 1.34][clampi(star, 1, 3)]
 	var frame: Texture2D = hub.art.frame(sprite, "attack" if attacking else "idle")
@@ -397,9 +425,9 @@ func _draw_person(id: String, star: int, at: Vector2, attacking: bool) -> void:
 			draw_colored_polygon(PackedVector2Array([at + Vector2(x - 5, -tile() * 0.2), at + Vector2(x + 5, -tile() * 0.2), at + Vector2(x, -tile() * 0.2 - h)]), Color("ff8a3d", 0.75))
 	if star >= 2:
 		for offset in [Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(0, -1.5), Vector2(0, 1.5)]:
-			draw_set_transform(at + offset, 0.0, Vector2(scale, scale))
+			draw_set_transform(at + offset, 0.0, Vector2(scale * mirror, scale))
 			draw_texture(frame, -pivot, Color(Kit.GOLD, 0.9))
-	draw_set_transform(at, 0.0, Vector2(scale, scale))
+	draw_set_transform(at, 0.0, Vector2(scale * mirror, scale))
 	draw_texture(frame, -pivot)
 	draw_set_transform(Vector2.ZERO)
 	if star > 1:
@@ -421,7 +449,7 @@ func _draw_wave() -> void:
 			draw_set_transform(at, 0.0, Vector2(1, 0.45))
 			draw_arc(Vector2.ZERO, 14.0 * size_scale, 0, TAU, 20, Color(Kit.JACARANDA, 0.9), 2.5)
 			draw_set_transform(Vector2.ZERO)
-		var sprite: String = str(e.sprite) + "_red"
+		var sprite: String = str(e.sprite) + ("_suit" if hub.art.is_maqueta(str(e.sprite) + "_suit") else "_red")
 		# Walkers face where the street takes them next: front going down, back going up, mirrored going left.
 		var ahead := spot(Vector2(wave.position(int(d) + 400))) - spot(Vector2(wave.position(int(d))))
 		var look: Dictionary = hub.art.facing(sprite, ahead)
@@ -434,6 +462,26 @@ func _draw_wave() -> void:
 		var top := at + Vector2(-wide * 0.5, -48.0 * size_scale)
 		draw_rect(Rect2(top - Vector2(1, 1), Vector2(wide + 2, 5)), Color(0, 0, 0, 0.6))
 		draw_rect(Rect2(top, Vector2(wide * clampf(float(e.health) / float(e.max), 0.0, 1.0), 3)), Kit.CHILI)
+	# The surprises: the gas truck and the tamalero stop everyone (a "…" over the gentrifiers),
+	# Firulais goes after the Valets, the pesero cuts in. Classic has no sprites for them.
+	var stopping := street_actors.any(func(a: Dictionary) -> bool: return a.kind == "stop")
+	if stopping:
+		for e in order:
+			var over := spot(Vector2(wave.position(int(e.d)))) + Vector2(-8, -t * 0.85)
+			draw_string_outline(ThemeDB.fallback_font, over, "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Kit.NIGHT)
+			draw_string(ThemeDB.fallback_font, over, "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Kit.CREAM)
+	for a in street_actors:
+		var id: String = "actor_" + str(a.id if a.id != "micro" else "pesero")
+		if not hub.art.is_maqueta(id):
+			continue
+		var d := int(a.d)
+		var where := spot(Vector2(wave.position(d))) + Vector2(0, t * 0.25)
+		var look: Dictionary = hub.art.facing(id, spot(Vector2(wave.position(d + 400))) - spot(Vector2(wave.position(d))))
+		var fade := clampf(float(a.left) / 0.4, 0.0, 1.0) * clampf((3.2 - float(a.left)) / 0.3, 0.0, 1.0)
+		var size_scale := scale * 1.15
+		draw_set_transform(where, 0.0, Vector2(-size_scale if look.flip else size_scale, size_scale))
+		draw_texture(hub.art.frame(look.id, "drive_a" if int(clock * 8.0) % 2 == 0 else "drive_b"), -hub.art.pivot(look.id), Color(1, 1, 1, fade))
+		draw_set_transform(Vector2.ZERO)
 	for shot in shots:
 		var tower: Dictionary = {}
 		for candidate in wave.towers:
