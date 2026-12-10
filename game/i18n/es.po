@@ -3797,11 +3797,6 @@ msgstr "Hay jefes en las oleadas 5 y 10. Guárdales paciencia."
 
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
-msgid "Bring two waves!\n+$%d · score +%d%%"
-msgstr "¡Que vengan dos oleadas!\n+$%d · puntos +%d%%"
-
-#: pocket/hora_pico/hora_pico.gd
-#, c-format
 msgid "Card%d"
 msgstr "Card%d"
 
@@ -3855,9 +3850,18 @@ msgid "held"
 msgstr "aguantada"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Helper"
+msgstr "Ayuda"
+
+#: pocket/hora_pico/hora_pico.gd
 #, c-format
 msgid "Here they come: wave %d"
 msgstr "Ahí vienen: oleada %d"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Hit %s"
+msgstr "Golpe %s"
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Hold a corner"
@@ -3905,6 +3909,15 @@ msgstr "Salir"
 msgid "Leave this run?"
 msgstr "¿Dejar esta partida?"
 
+#: pocket/hora_pico/hora_pico.gd
+msgid "Long reach"
+msgstr "Largo alcance"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Need $%d more"
+msgstr "Faltan $%d"
+
 #: pocket/hora_pico/hora_pico.gd pocket/neighborhood.gd pocket/pleito/pleito.gd
 msgid "Neighborhood board"
 msgstr "Tabla de la cuadra"
@@ -3951,8 +3964,17 @@ msgid "Put someone on a corner first."
 msgstr "Primero pon a alguien en una esquina."
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Quick"
+msgstr "Rápido"
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "reach"
 msgstr "alcance"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Reach %s"
+msgstr "Alcance %s"
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "RIGHT NOW"
@@ -3973,9 +3995,22 @@ msgid "Send home · +$%d"
 msgstr "Mandar a casa · +$%d"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Slows"
+msgstr "Frena"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Speed %s"
+msgstr "Ritmo %s"
+
+#: pocket/hora_pico/hora_pico.gd
 #, c-format
 msgid "Speed ×%d"
 msgstr "Velocidad ×%d"
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Splash"
+msgstr "Salpica"
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Tap a glowing corner and hire a neighbor. Tap them again to upgrade, up to ★★★."
@@ -3988,6 +4023,15 @@ msgstr "Toca una esquina que brilla y elige a un vecino para cuidarla. Tócalo o
 #: pocket/hora_pico/hora_pico.gd
 msgid "Tap a glowing corner to put a neighbor there."
 msgstr "Toca una esquina que brilla para poner a un vecino."
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "Tap a neighbor to see their reach on the street. Tap again to hire."
+msgstr "Toca a un vecino para ver hasta dónde llega. Tócalo otra vez para contratarlo."
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "Tap again: hire · $%d"
+msgstr "Otra vez: contratar · $%d"
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Ten waves, and the building is still a building."
@@ -4050,6 +4094,11 @@ msgstr "Nivel máximo"
 
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
+msgid "Two waves!\n+$%d · +%d%% score"
+msgstr "¡Dos oleadas!\n+$%d · +%d%% puntos"
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
 msgid "Upgrade · $%d"
 msgstr "Mejorar · $%d"
 
@@ -4101,6 +4150,11 @@ msgstr "Gana el nivel anterior para abrir %s"
 #: pocket/hora_pico/hora_pico.gd
 msgid "You can afford an upgrade. Tap one of your neighbors: ★★ hits much harder."
 msgstr "Te alcanza para mejorar. Toca a uno de tus vecinos: con ★★ pega mucho más fuerte."
+
+#: pocket/hora_pico/hora_pico.gd
+#, c-format
+msgid "You need $%d more for this one."
+msgstr "Te faltan $%d para contratarlo."
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Your flat is still yours!"

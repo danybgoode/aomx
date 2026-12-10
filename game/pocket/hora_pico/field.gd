@@ -13,6 +13,8 @@ var wave: RefCounted
 var previous: Dictionary = {} # uid -> d before the last step
 var blend := 1.0
 var selected := -1
+## The hire shelf's pick, shown on the selected corner: {"id", "reach" and "boost" in tiles}.
+var preview: Dictionary = {}
 var clock := 0.0
 var shots: Array[Dictionary] = []
 var floats: Array[Dictionary] = []
@@ -323,6 +325,8 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 		if held:
 			_draw_person(str(run.towers[i].id), int(run.towers[i].star), at + Vector2(0, t * 0.3), _attacking(i), _street_side(Vector2i(int(slots[i][0]), int(slots[i][1]))))
+		elif wave == null and i == selected and not preview.is_empty():
+			_draw_preview(at, t, _street_side(Vector2i(int(slots[i][0]), int(slots[i][1]))))
 		elif wave == null:
 			draw_string(ThemeDB.fallback_font, at + Vector2(-6, 7), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(Kit.CREAM, 0.8))
 	if wave != null:
@@ -522,7 +526,20 @@ func _street_side(spot_tile: Vector2i) -> Vector2:
 			best = tile - spot_tile
 	return Vector2(best)
 
-func _draw_person(id: String, star: int, at: Vector2, attacking: bool, street := Vector2.RIGHT) -> void:
+## The shelf's pick standing on the corner, a little see-through, with the street they reach.
+func _draw_preview(at: Vector2, t: float, street: Vector2) -> void:
+	var pulse := 0.5 + 0.5 * sin(clock * 3.0)
+	var reach := float(preview.get("reach", 1.5)) * t
+	draw_circle(at, reach, Color(Kit.GOLD, 0.1 + 0.05 * pulse))
+	draw_arc(at, reach, 0, TAU, 72, Color(Kit.GOLD, 0.9), 2.5)
+	var boost := float(preview.get("boost", 0.0)) * t
+	if boost > 0.0:
+		draw_circle(at, boost, Color(Kit.SKY, 0.12))
+		draw_arc(at, boost, 0, TAU, 56, Color(Kit.SKY, 0.9), 2.0)
+	var hop := 0.0 if bool(hub.profile.data.settings.get("reduced_motion", false)) else absf(sin(clock * 4.0)) * 3.0
+	_draw_person(str(preview.id), 1, at + Vector2(0, t * 0.3 - hop), false, street, Color(1, 1, 1, 0.82))
+
+func _draw_person(id: String, star: int, at: Vector2, attacking: bool, street := Vector2.RIGHT, tint := Color.WHITE) -> void:
 	var base: String = Canon.archetype(id).art.sprite
 	# Maqueta: your crew wear their club colour and face the street; Classic keeps blue.
 	var sprite: String = base + ("_club" if hub.art.is_maqueta(base + "_club") else "_blue")
@@ -549,7 +566,7 @@ func _draw_person(id: String, star: int, at: Vector2, attacking: bool, street :=
 			draw_set_transform(at + offset, 0.0, Vector2(scale * mirror, scale))
 			draw_texture(frame, -pivot, Color(Kit.GOLD, 0.9))
 	draw_set_transform(at, 0.0, Vector2(scale * mirror, scale))
-	draw_texture(frame, -pivot)
+	draw_texture(frame, -pivot, tint)
 	draw_set_transform(Vector2.ZERO)
 	if star > 1:
 		for i in star:

@@ -180,7 +180,11 @@ func _hora_pico(hub: Control, mode: String) -> void:
 		HPBot.spend(view.run, 1)
 	view.refresh()
 	match mode:
-		"hp_hire": view._tap_slot(0)
+		"hp_hire":
+			# POCKET_PICK=<id> taps that card once: the preview on the corner, before hiring.
+			view._tap_slot(int(OS.get_environment("POCKET_SLOT")) if OS.has_environment("POCKET_SLOT") else 0)
+			if OS.has_environment("POCKET_PICK"):
+				view.find_child("Hire_" + OS.get_environment("POCKET_PICK"), true, false).pressed.emit()
 		"hp_wave":
 			view._go()
 			var surprise_at := int(OS.get_environment("POCKET_FRAMES")) - 20 if OS.has_environment("POCKET_ACTOR") and OS.has_environment("POCKET_FRAMES") else -1

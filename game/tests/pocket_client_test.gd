@@ -119,9 +119,13 @@ func _hora_pico_flow() -> void:
 	view.field.slot_tapped.emit(0)
 	await process_frame
 	_check_targets("hora pico hire")
+	check(view.shelf.visible and not view.find_child("Go", true, false).is_visible_in_tree(), "a free corner opens the hire shelf under the board")
 	view.find_child("Hire_taquero", true, false).pressed.emit()
 	await process_frame
-	check(view.run.towers.has(0) and view.run.towers[0].id == "taquero", "two taps put a Taquero on a corner")
+	check(not view.run.towers.has(0) and view.field.preview.get("id", "") == "taquero" and float(view.field.preview.reach) >= 1.5, "the first tap on a card shows the Taquero and their reach on the corner")
+	view.find_child("Hire_taquero", true, false).pressed.emit()
+	await process_frame
+	check(view.run.towers.has(0) and view.run.towers[0].id == "taquero" and not view.shelf.visible and view.field.preview.is_empty(), "a second tap hires them and the shelf closes")
 	view.find_child("Go", true, false).pressed.emit()
 	check(view.wave != null and view.run.phase != "build", "the wave starts")
 	var guard := 0
