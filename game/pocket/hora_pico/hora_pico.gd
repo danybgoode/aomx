@@ -38,6 +38,12 @@ var hint: Label
 var go_button: Button
 var early_button: Button
 var bottom_row: Control
+## Slice 19: who's coming down the street this wave, and their offer (tamales, a honk).
+var visitor: PanelContainer
+var visitor_icon: TextureRect
+var visitor_name: Label
+var visitor_rule: Label
+var visitor_deal: Button
 ## The hire shelf (slice 16): sticker cards under the board. The first tap shows that
 ## neighbor on the corner with their reach; a second tap on the same card hires them.
 var shelf: PanelContainer
@@ -333,6 +339,32 @@ func _build() -> void:
 	event_text.add_child(event_name)
 	event_rule = Kit.paragraph("", 13)
 	event_text.add_child(event_rule)
+	visitor = Kit.panel(Kit.PANEL, Color(Kit.SKY, 0.5), 12, 6)
+	visitor.name = "Visitor"
+	visitor.visible = false
+	page.add_child(visitor)
+	var visitor_line := Kit.row(8)
+	visitor.add_child(visitor_line)
+	visitor_icon = Kit.picture(null, Vector2(38, 38))
+	visitor_line.add_child(visitor_icon)
+	var visitor_text := Kit.column(-2)
+	visitor_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	visitor_line.add_child(visitor_text)
+	visitor_name = Kit.label("", 14, Kit.SKY, true)
+	visitor_name.clip_text = true
+	visitor_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	visitor_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	visitor_text.add_child(visitor_name)
+	visitor_rule = Kit.paragraph("", 12, Kit.MUTED)
+	visitor_rule.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	visitor_text.add_child(visitor_rule)
+	visitor_deal = Kit.button("", "gold", 13)
+	visitor_deal.name = "Deal"
+	visitor_deal.clip_text = true
+	visitor_deal.custom_minimum_size = Vector2(112, 48)
+	visitor_deal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	visitor_deal.pressed.connect(func() -> void: _do({"a": "deal"}, "economy"))
+	visitor_line.add_child(visitor_deal)
 	field = Field.new()
 	field.name = "Field"
 	field.hub = hub
@@ -340,6 +372,7 @@ func _build() -> void:
 	field.custom_minimum_size.y = 360
 	field.slot_tapped.connect(_tap_slot)
 	field.coin_landed.connect(_bump_varos)
+	field.critter_tapped.connect(_befriend)
 	page.add_child(field)
 	hint = Kit.label("", 14, Kit.CREAM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -370,6 +403,36 @@ func _build() -> void:
 	early_button.pressed.connect(func() -> void: _go(true))
 	buttons.add_child(early_button)
 	_build_shelf(page)
+
+## Before a wave with a visitor: who's coming, what they do, and their offer if they have one.
+func _show_visitor() -> void:
+	visitor.visible = wave == null and run.phase == "build" and not run.actor.is_empty()
+	if not visitor.visible:
+		return
+	var who := Run.actor_of(run.actor)
+	var offer: Dictionary = who.get("offer", {})
+	var art_id := "actor_" + ("pesero" if run.actor == "micro" else run.actor)
+	visitor_icon.texture = hub.art.texture(art_id) if hub.art.is_maqueta(art_id) else hub.art.texture("event_hora_pico")
+	visitor_name.text = tr("Coming this wave: %s") % tr(who.name)
+	visitor_rule.text = tr(offer.plain) if run.deal and not offer.is_empty() else tr(who.plain)
+	visitor_deal.visible = not offer.is_empty()
+	if offer.is_empty():
+		return
+	var cost := int(offer.cost)
+	visitor_deal.text = tr("Done ✓") if run.deal else (tr(offer.label) + ("\n$%d" % cost if cost > 0 else ""))
+	visitor_deal.disabled = run.deal or run.varos < cost
+	visitor_deal.tooltip_text = tr(offer.plain)
+
+## Tapped a critter on the street: they're your friend now, and in your Collection.
+func _befriend(id: String) -> void:
+	var friends: Dictionary = hub.profile.data.extra.get("bichos", {})
+	var first := not friends.has(id)
+	friends[id] = int(friends.get(id, 0)) + 1
+	hub.profile.data.extra.bichos = friends
+	hub.profile.save()
+	hub.cue("objective" if first else "coin")
+	var name := tr(Run.critter_of(id).name)
+	field.cheer(tr("New friend: %s!") % name if first else tr("%s ×%d") % [name, int(friends[id])])
 
 ## A coin from an eviction reached the counter: it bumps.
 func _bump_varos() -> void:
@@ -426,6 +489,7 @@ func refresh() -> void:
 		_build_tips()
 	go_button.disabled = wave == null and run.phase != "build"
 	early_button.visible = wave == null and run.phase == "build" and run.can_call_early()
+	_show_visitor()
 	early_button.text = tr("Two waves!\n+$%d · +%d%% score") % [int(Run.content().early.varos), int(Run.content().early.streak_percent)]
 	_fit_buttons.call_deferred()
 	field.queue_redraw()
@@ -743,9 +807,14 @@ func _process(delta: float) -> void:
 		field.show_events()
 		if wave.events.any(func(event: Dictionary) -> bool: return event.kind == "leak"):
 			hub.cue("leak")
-			patience.move_to(wave_start_lives - int(wave.leaked))
-			field.shown_lives = wave_start_lives - int(wave.leaked)
+			patience.move_to(wave_start_lives + int(wave.healed) - int(wave.leaked))
+			field.shown_lives = wave_start_lives + int(wave.healed) - int(wave.leaked)
 			Tips.once(self, hub, "hp_leak", tr("That one got in: −1 patience. Put someone on a corner close to your flat."), patience)
+		if wave.events.any(func(event: Dictionary) -> bool: return event.kind == "critter"):
+			# A critter can give patience back (the Ajolote) or a Varo (the Ardilla).
+			patience.move_to(wave_start_lives + int(wave.healed) - int(wave.leaked))
+			field.shown_lives = wave_start_lives + int(wave.healed) - int(wave.leaked)
+			varos_label.text = str(wave_start_varos + int(wave.earned))
 		if wave.events.any(func(event: Dictionary) -> bool: return event.kind == "evicted"):
 			hub.cue("coin")
 			varos_label.text = str(wave_start_varos + int(wave.earned))

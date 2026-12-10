@@ -68,6 +68,14 @@ func _check_hora_pico(hub: Node, screen: Rect2, width: int) -> void:
 	await process_frame
 	check(view.early_button.visible, "%d: wave 1 offers two waves at once" % width)
 	_check_page(view, screen, "%d: hora pico build with two waves offered" % width)
+	view.run.actor = "tamalero"
+	view.refresh()
+	await process_frame
+	await process_frame
+	check(view.visitor.is_visible_in_tree(), "%d: the visitor banner shows" % width)
+	_check_page(view, screen, "%d: hora pico with a visitor and their offer" % width)
+	view.run.actor = ""
+	view.refresh()
 	view._tap_slot(0)
 	await process_frame
 	await process_frame

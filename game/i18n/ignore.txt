@@ -40,3 +40,10 @@ Unknown canon %s: %s
 %s ×%s
 # Splitting a long name to its first word on the hire shelf
  de 
+# Pure number formats on Hora Pico stickers and the Collection
+ · $%d
+ · ×%d
+%s ×%d
+♥ +%d
+# A price on its own line on the visitor offer
+\n$%d

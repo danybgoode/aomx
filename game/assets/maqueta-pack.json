@@ -6,7 +6,7 @@
   24
  ],
  "scale": 2,
- "source_sha256": "587f7283d89aaeb767dd842dfdb78ed44022cb2a11736e1dab28e80526e332be",
+ "source_sha256": "5e144357968e40d142fa521b4d0b8d79e90606b1350ad61012b71bbe3bb46720",
  "sources": [
   "art/maqueta/engine.js",
   "art/maqueta/sprites.js",
@@ -6759,6 +6759,131 @@
    "runtime_use": "match",
    "export_sha256": "d995f9d98dd6cb87d3e82a761a58aca98898ddcaa3263e55454d47d2fba3a1ac",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_gold_cart"
+  },
+  {
+   "id": "mq_bicho_palomas",
+   "category": "bicho",
+   "path": "res://assets/render/maqueta/mq_bicho_palomas.png",
+   "canvas": [
+    96,
+    44
+   ],
+   "scale": 2,
+   "pivot": [
+    24,
+    11
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "24833e8ecbe913ba7bc765953b870ef7b1d36810b599e70a9a74b60509a7cd59",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_bicho_palomas",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "act"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_bicho_tlacuache",
+   "category": "bicho",
+   "path": "res://assets/render/maqueta/mq_bicho_tlacuache.png",
+   "canvas": [
+    84,
+    56
+   ],
+   "scale": 2,
+   "pivot": [
+    21,
+    20
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "60f677e32cd7a6f8c31e170b38d0d522b73a02c9b845f1bb6db556c1fd6dda6c",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_bicho_tlacuache",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "act"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_bicho_ardilla",
+   "category": "bicho",
+   "path": "res://assets/render/maqueta/mq_bicho_ardilla.png",
+   "canvas": [
+    52,
+    56
+   ],
+   "scale": 2,
+   "pivot": [
+    13,
+    23
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "9b3b192eda668958bbee59f5cd00441c1158a8aadb12bbf40fe61ac0f3ef7d67",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_bicho_ardilla",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "act"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_bicho_xolo",
+   "category": "bicho",
+   "path": "res://assets/render/maqueta/mq_bicho_xolo.png",
+   "canvas": [
+    68,
+    66
+   ],
+   "scale": 2,
+   "pivot": [
+    17,
+    27
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "bca64b003c2fa9413d6191011c1dc09cdd4b827bb86b224db2af8edd654009b9",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_bicho_xolo",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "act"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_bicho_ajolote",
+   "category": "bicho",
+   "path": "res://assets/render/maqueta/mq_bicho_ajolote.png",
+   "canvas": [
+    80,
+    48
+   ],
+   "scale": 2,
+   "pivot": [
+    20,
+    13
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "70380b4e55c3851f667e918a9f45e879f8907cdb850e134d734d73952e530a2f",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_bicho_ajolote",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "act"
+   ],
+   "faces": "right"
   }
  ]
 }

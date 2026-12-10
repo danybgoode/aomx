@@ -1,6 +1,7 @@
 extends SceneTree
 
-# POCKET_ACTOR (with hp_wave) sends a surprise down the street.
+# POCKET_ACTOR (with hp_wave) sends a surprise down the street (POCKET_DEAL=honk|tamales with it);
+# POCKET_ACTOR_AT is the frame it's announced. POCKET_CRITTER puts that critter on the street.
 # POCKET_CAPTURE=home|help|shop|person|fight|report|age|end|settings|colonia|board|depa|collection with POCKET_CAPTURE_PATH.
 # POCKET_XP sets the apartment's city experience first (and opens the chest and wall at it).
 # POCKET_COLONIA picks a colonia after the mode opens; POCKET_DAY=YYYY-MM-DD makes the run a daily one
@@ -42,7 +43,18 @@ func _capture() -> void:
 	elif mode == "depa":
 		hub.show_depa()
 	elif mode == "collection":
+		# POCKET_BICHOS=tlacuache:3,xolo:6 befriends critters first.
+		if OS.has_environment("POCKET_BICHOS"):
+			var friends := {}
+			for pair in OS.get_environment("POCKET_BICHOS").split(","):
+				friends[pair.get_slice(":", 0)] = int(pair.get_slice(":", 1))
+			hub.profile.data.extra.bichos = friends
 		hub.show_collection()
+		if OS.has_environment("POCKET_SCROLL_END"):
+			await process_frame
+			await process_frame
+			for scroll in hub.find_children("*", "ScrollContainer", true, false):
+				scroll.scroll_vertical = 100000
 	elif mode != "home":
 		hub.open_mode("pleito")
 		var view: Control = hub.screen
@@ -178,6 +190,10 @@ func _hora_pico(hub: Control, mode: String) -> void:
 		view.run.act({"a": "wave"})
 	if mode != "hp_hire":
 		HPBot.spend(view.run, 1)
+	if OS.has_environment("POCKET_CRITTER"):
+		view.run.critter = OS.get_environment("POCKET_CRITTER")
+	if OS.has_environment("POCKET_VISITOR"):
+		view.run.actor = OS.get_environment("POCKET_VISITOR")
 	view.refresh()
 	match mode:
 		"hp_hire":
@@ -187,12 +203,11 @@ func _hora_pico(hub: Control, mode: String) -> void:
 				view.find_child("Hire_" + OS.get_environment("POCKET_PICK"), true, false).pressed.emit()
 		"hp_wave":
 			view._go()
-			var surprise_at := int(OS.get_environment("POCKET_FRAMES")) - 20 if OS.has_environment("POCKET_ACTOR") and OS.has_environment("POCKET_FRAMES") else -1
+			var surprise_at := (int(OS.get_environment("POCKET_ACTOR_AT")) if OS.has_environment("POCKET_ACTOR_AT") else int(OS.get_environment("POCKET_FRAMES")) - 20) if OS.has_environment("POCKET_ACTOR") and OS.has_environment("POCKET_FRAMES") else -1
 			for i in (int(OS.get_environment("POCKET_FRAMES")) if OS.has_environment("POCKET_FRAMES") else 60):
 				# POCKET_ACTOR=gas|tamalero|perro|micro sends that surprise down the street.
 				if i == surprise_at:
-					var who: Dictionary = load("res://pocket/hora_pico/run.gd").actor_of(OS.get_environment("POCKET_ACTOR"))
-					view.field.street_actors.append({"id": OS.get_environment("POCKET_ACTOR"), "kind": str(who.get("kind", "stop")), "d": 900.0, "left": 3.2})
+					view.field.stage_actor(OS.get_environment("POCKET_ACTOR"), OS.get_environment("POCKET_DEAL") if OS.has_environment("POCKET_DEAL") else "", 15.0)
 				view._process(0.05)
 				view.field._process(0.05)
 		"hp_cards":

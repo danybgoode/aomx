@@ -459,6 +459,9 @@ CR.ardilla={n:'La Ardilla de Chapultepec',es:'Ardilla · new',rar:'c',joke:'Has 
 CR.firulais={n:'Firulais',es:'Perro callejero · new',rar:'c',joke:'Adopted by three armies. Loyal to whoever has tacos.',plain:'Follows the side with a Taquero on the field and reveals the fog around it.',maps:'Every map',
  draw(R,cx,cy,t,band){quad(R,cx,cy,{L:0.5,W:0.22,H:0.2,leg:0.18,c:'#d9a066',legc:'#c48a52',hl:0.17,hw:0.17,hh:0.16,hzf:0.7,snout:[0.08,0.09,0.07],ears:[0.05,0.04,0.05],earc:'#8a5a3b',sweater:band?null:'poblanos',band,ph:0.3,
    tail:(bx,L,W,H,z,t)=>{const w=Math.sin(t*16)*0.05;bx(-L/2-0.08,-0.02+w,z+H*0.7,0.08,0.04,0.12,'#d9a066');}},t);}};
+CR.xolo={n:'El Xolo',es:'Xoloitzcuintle · new',rar:'r',joke:'Older than the city, and acts like it.',plain:'Sits by your flat: the next one who gets in costs 1 less patience.',maps:'Any street at night, after a boss',
+ draw(R,cx,cy,t,band){quad(R,cx,cy,{L:0.5,W:0.19,H:0.2,leg:0.26,c:'#3d3944',legc:'#2e2a34',hl:0.15,hw:0.14,hh:0.15,hzf:0.95,neck:true,neckc:'#3d3944',snout:[0.12,0.08,0.06],snoutc:'#4a4552',nose:'#1d1530',ears:[0.04,0.05,0.14],earc:'#2e2a34',band,ph:0.5,
+   tail:(bx,L,W,H,z,t)=>{const w=Math.sin(t*9)*0.03;bx(-L/2-0.04,-0.01+w,z+H*0.7,0.04,0.03,0.14,'#3d3944');bx(-L/2-0.06,-0.01+w,z+H*0.7+0.12,0.04,0.03,0.05,'#d9c9a8');}},t);}};
 CR.palomas={n:'Las Palomas',es:'Palomas · new',rar:'c',joke:'They have a seat at every march.',plain:'A flock scatters when a fight starts nearby: a free warning that someone is coming.',maps:'Every map, around plazas and Cibeles',
  draw(R,cx,cy,t,band){[[0,0,0],[0.28,0.2,1.1],[-0.22,0.25,2.3]].forEach(([dx,dy,ph])=>{const pk=Math.max(0,Math.sin((t+ph)*5))*0.05;const x=cx+dx,y=cy+dy;R.shadow(x,y,0.18,0.2);
    R.box(x-0.03,y-0.01,0,0.02,0.02,0.06,'#d9707a');R.box(x+0.02,y-0.01,0,0.02,0.02,0.06,'#d9707a');R.box(x-0.14,y-0.06,0.06,0.24,0.12,0.12,'#9aa0b0');R.box(x-0.2,y-0.05,0.1,0.07,0.1,0.04,'#5a6070');

@@ -409,5 +409,8 @@ function pocketSpec() {
   for (const [id, [color, fn]] of Object.entries(ICONS)) out.push(Object.assign({ id: 'mq_' + id, category: 'icon' }, icon(color, fn)));
   for (let st = 1; st <= 4; st++) out.push(Object.assign({ id: `mq_stage_${st}`, category: 'stage' }, homeStage(st)));
   out.push(Object.assign({ id: 'mq_prop_gold_cart', category: 'prop' }, pack([shoot(TILE_S * 1.1, tamaleCart, 0.5, 0.5)])));
+  // Bichos del barrio (Pocket's own critters): idle, two steps, and their move (the tlacuache plays dead).
+  for (const k of ['palomas', 'tlacuache', 'ardilla', 'xolo', 'ajolote']) out.push(Object.assign({ id: `mq_bicho_${k}`, category: 'bicho', frames: ['idle', 'walk_a', 'walk_b', 'act'], faces: 'right' },
+    pack([0, 0.098, 0.29, k === 'tlacuache' ? 4.2 : 0.5].map(t => shoot(TILE_S * 1.25, R => CR[k].draw(R, 0.5, 0.5, t), 0.5, 0.5)))));
   return out;
 }

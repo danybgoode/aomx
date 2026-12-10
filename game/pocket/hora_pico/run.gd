@@ -36,11 +36,25 @@ var clean := 0 # waves in a row without a leak
 var streak := 0 # waves called early
 var actor := "" # who shows up on the street during the coming wave
 var actor_tick := 0
+var deal := false # took the visitor's offer for the coming wave (tamales, a honk)
+var critter := "" # a critter on the street during the coming wave
+var critter_tick := 0
+var critters_used: Array = [] # once-a-run critters that already came
 
 static func content() -> Dictionary:
 	if _content.is_empty():
 		_content = JSON.parse_string(FileAccess.get_file_as_string("res://content/hora_pico.v1.json"))
 	return _content
+
+## The street's time of day, from the seed: 0 morning, 1 rush hour, 2 night, 3 rain.
+static func daytime_of(run_seed: int) -> int:
+	return posmod(run_seed, 4)
+
+static func critter_of(id: String) -> Dictionary:
+	for entry in content().critters:
+		if entry.id == id:
+			return entry
+	return {}
 
 static func rules() -> String:
 	return str(content().rules)
@@ -158,6 +172,14 @@ func _apply(action: Dictionary) -> String:
 			trique = kit[i]
 			_take(card(trique))
 			phase = "build"
+		"deal":
+			var offer_of: Dictionary = actor_of(actor).get("offer", {})
+			if phase != "build" or offer_of.is_empty() or deal:
+				return "Nobody's offering anything."
+			if varos < int(offer_of.cost):
+				return "Not enough Varos."
+			varos -= int(offer_of.cost)
+			deal = true
 		"wave":
 			if phase != "build":
 				return "Not now."
@@ -195,8 +217,15 @@ func effects() -> Array:
 	out.append_array(mods)
 	if not actor.is_empty():
 		var who := actor_of(actor)
+		var offer_of: Dictionary = who.get("offer", {})
 		out.append({"kind": "actor", "actor": actor, "does": str(who.kind), "tick": actor_tick, "ticks": int(who.get("ticks", 0)),
-			"target": str(who.get("target", "")), "percent": int(who.get("percent", 0)), "amount": int(who.get("amount", 0))})
+			"target": str(who.get("target", "")), "percent": int(who.get("percent", 0)), "amount": int(who.get("amount", 0)),
+			"lead": int(who.get("lead", 0)), "deal": str(offer_of.get("id", "")) if deal else "",
+			"push": int(offer_of.get("push", 0)), "attack_speed": int(offer_of.get("attack_speed", 100))})
+	if not critter.is_empty():
+		var bicho := critter_of(critter)
+		out.append({"kind": "critter", "critter": critter, "does": str(bicho.does), "tick": critter_tick,
+			"ticks": int(bicho.get("ticks", 0)), "amount": int(bicho.get("amount", 0))})
 	return out
 
 static func twist_of(id: String) -> Dictionary:
@@ -269,7 +298,7 @@ func _play_wave(early: bool = false) -> void:
 			varos -= varos * int(effect.percent) / 100
 	var fight := make_wave(early)
 	fight.run()
-	lives -= fight.leaked
+	lives += fight.healed - fight.leaked
 	varos += fight.earned
 	var held: bool = lives > 0
 	clean = clean + 1 if fight.leaked == 0 else 0
@@ -313,10 +342,20 @@ func _take(chosen: Dictionary) -> void:
 func _roll_event() -> void:
 	twist = ""
 	actor = ""
-	# Surprise actors walk through from the second wave, four times in ten.
+	deal = false
+	# Surprise actors walk through from the second wave, four times in ten; each street's
+	# regular comes by more often than the others.
 	if wave >= 2 and _roll(100) < 40:
-		actor = str(content().actors[_roll(content().actors.size())].id)
+		var regular := str(street().get("regular", ""))
+		var weights: Array = content().actors.map(func(entry: Dictionary) -> int: return int(content().get("regular_weight", 1)) if entry.id == regular else 1)
+		var pick := _roll(weights.reduce(func(sum: int, w: int) -> int: return sum + w, 0))
+		for i in weights.size():
+			pick -= int(weights[i])
+			if pick < 0:
+				actor = str(content().actors[i].id)
+				break
 		actor_tick = 60 + _roll(120)
+	_roll_critter()
 	if not forced_event.is_empty():
 		event_id = forced_event
 		forced_event = ""
@@ -345,6 +384,33 @@ func _roll_event() -> void:
 		if pick < 0:
 			event_id = str(entry.id)
 			return
+
+## A critter on the street some waves: which ones can come depends on the time of day and,
+## for the Xolo, on a boss having just been held; once-a-run critters come once.
+func _roll_critter() -> void:
+	critter = ""
+	if _roll(100) >= int(content().get("critter_chance", 0)):
+		return
+	var daytime := daytime_of(seed)
+	var able: Array = content().get("critters", []).filter(func(entry: Dictionary) -> bool:
+		if entry.get("once", false) and entry.id in critters_used:
+			return false
+		match str(entry.when):
+			"day": return daytime != 2
+			"night_after_boss": return daytime == 2 and wave > 1 and not boss_for(wave - 1).is_empty()
+			"rain": return daytime == 3
+		return true)
+	if able.is_empty():
+		return
+	var pick := _roll(able.reduce(func(sum: int, entry: Dictionary) -> int: return sum + int(entry.weight), 0))
+	for entry in able:
+		pick -= int(entry.weight)
+		if pick < 0:
+			critter = str(entry.id)
+			break
+	critter_tick = 20 + _roll(80)
+	if critter_of(critter).get("once", false):
+		critters_used.append(critter)
 
 func _director() -> String:
 	var count := func(id: String) -> int: return towers.values().filter(func(t: Dictionary) -> bool: return t.id == id).size()
@@ -385,7 +451,7 @@ func recording() -> Dictionary:
 		"actions": actions.duplicate(true), "result": {"won": won, "wave": wave, "score": score(), "hash": state_hash()}}
 
 func state_hash() -> String:
-	return JSON.stringify([seed, rng, map_id, wave, lives, varos, placed(), mods, event_id, offer, phase, won, cleared, trique, level, twist, used, clean, streak, actor, actor_tick]).sha256_text()
+	return JSON.stringify([seed, rng, map_id, wave, lives, varos, placed(), mods, event_id, offer, phase, won, cleared, trique, level, twist, used, clean, streak, actor, actor_tick, deal, critter, critter_tick, critters_used]).sha256_text()
 
 ## Rebuilds a recorded run and says whether its claimed result is true.
 static func verify(record: Variant) -> Dictionary:
