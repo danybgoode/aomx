@@ -62,3 +62,41 @@ Since 2026-12-09 epics from the La Roma, reimagined wave (next: #35 La Mudanza) 
 - **Deliverables:** front and back views for the 12 red walkers; `ArtCatalog.facing()` picks front, back or a mirrored side view from the street ahead; the Influencer gets a high blond ponytail with pink tips, a pink bag and a selfie stick with a small glowing ring light from ★ on (the tripod light and drone stay for ★★ and ★★★).
 - **Acceptance:** `maqueta_pocket_test.gd` covers the facing picks and frame sizes; the full Godot suite passes from fresh settings; Hora Pico captures show walkers turning; live on itch.
 - **Status:** ✅ shipped 2026-12-09 · PR #165 (`a1b5ab3`) · `pocket-a1b5ab3e19b6` (itch #2656136), `pocket:verify` 7/7. Phones and the owner's look still owed.
+
+Slices 9–14 come from the [Pocket polish review](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-12-09-pocket-polish-review) (artifacts hub, private). Owner calls, 2026-12-09: enemies wear gentrifier suits (charcoal and gold), street names keep the parody, all six slices ship to production.
+
+## Slice 9 — Layout fits the phone
+- **Goal:** nothing runs off the screen on a 430-wide phone, the hub's card art sits inside its frame, and Hora Pico's board has no dead space on the sides.
+- **Deliverables:** sheets and their grids clamp to the safe width; a steady scroll gutter; square hub crops clipped to the card corners; the Hora Pico field fills its sides with city.
+- **Acceptance:** captures at 390×844 and 430×932 show the help sheet's ✕ inside the screen and no horizontal overflow; tests pass; live on itch.
+- **Status:** 🟨 building
+
+## Slice 10 — Your crew in club colors, facing the street
+- **Goal:** at ★ every hire is easy to tell apart on the Hora Pico board.
+- **Deliverables:** crew drawn in their club color with four views (front, back, side, mirrored side) chosen from the nearest street; enemies in charcoal-and-gold gentrifier suits.
+- **Acceptance:** a test checks each slot faces its street; captures show the colors; live on itch.
+- **Status:** ⬜ planned
+
+## Slice 11 — Surprise actors you can see and hear
+- **Goal:** the gas truck, the tamalero, Firulais and the pesero appear on the street, do their thing and sound like themselves.
+- **Deliverables:** four Maqueta sprites with entrances, their effect shown on the board, effects and voiced calls with every clip in `audio-rights.json`; "microbús" becomes "pesero" in ES and EN.
+- **Acceptance:** each actor plays in a capture; mute silences them; live on itch.
+- **Status:** ⬜ planned
+
+## Slice 12 — Board v2
+- **Goal:** Hora Pico's streets look like Maqueta CDMX streets.
+- **Deliverables:** asphalt with lane marks and curbs, sidewalks with pavers, crosswalks, street signs (parody names kept), one landmark per map, the city filling the sides.
+- **Acceptance:** every map renders in a capture; taps and slots unchanged; live on itch.
+- **Status:** ⬜ planned
+
+## Slice 13 — Weather v2
+- **Goal:** weather changes the street, not just a tint.
+- **Deliverables:** rain with wet asphalt, puddles and splashes; night with windows and lamp pools; golden rush hour; contingencia haze; reduced motion drops the particles.
+- **Acceptance:** each weather in a capture; live on itch.
+- **Status:** ⬜ planned
+
+## Slice 14 — Rótulo for Pocket
+- **Goal:** Pocket's UI matches the world: sign-painter boards and motion.
+- **Deliverables:** the Rótulo skin across the hub and the five games, Bungee display lettering (SIL OFL), press, shine, pop and slide motion; Classic keeps today's UI.
+- **Acceptance:** captures of every screen; text contrast holds; live on itch.
+- **Status:** ⬜ planned
