@@ -663,7 +663,12 @@ func _draw_flat(flat: Vector2, t: float) -> void:
 			# Fresh paint: a banner and a bucket.
 			var banner := Rect2(rect.position + Vector2(t * 0.15, t * 0.55), Vector2(t * 1.3, t * 0.28))
 			draw_rect(banner, Color("f6ecd6"))
-			draw_string(font, banner.position + Vector2(3, banner.size.y - 4), tr("RENOVATED"), HORIZONTAL_ALIGNMENT_CENTER, banner.size.x - 6, 9, Kit.NIGHT)
+			# The word shrinks to fit the banner (in Spanish too) instead of being cut off.
+			var word := tr("RENOVATED")
+			var size := 9
+			while size > 5 and font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > banner.size.x - 6:
+				size -= 1
+			draw_string(font, banner.position + Vector2(3, banner.size.y - 4), word, HORIZONTAL_ALIGNMENT_CENTER, banner.size.x - 6, size, Kit.NIGHT)
 			draw_rect(Rect2(rect.end - Vector2(t * 0.3, t * 0.25), Vector2(t * 0.2, t * 0.2)), Kit.SKY)
 		2:
 			# Short stays: a lockbox on the door and suitcases on the curb.

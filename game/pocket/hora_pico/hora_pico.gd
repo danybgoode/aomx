@@ -304,13 +304,12 @@ func _build() -> void:
 	var page := Kit.column(6)
 	page.name = "Page"
 	page.set_anchors_preset(Control.PRESET_FULL_RECT)
-	page.offset_left = 8
-	page.offset_right = -8
 	page.offset_top = 8
 	page.offset_bottom = -8
 	add_child(page)
+	# The board runs edge to edge (slice 26); the rows around it keep an 8 pt margin.
 	var top := Kit.row(8)
-	page.add_child(top)
+	page.add_child(_inset(top))
 	var back := Kit.button("‹", "plain", 24)
 	back.custom_minimum_size = Vector2(46, 46)
 	back.pressed.connect(_leave)
@@ -338,7 +337,7 @@ func _build() -> void:
 	# Patience and today's event share one slim row: the event is a chip, tap it for the rule.
 	status_row = Band.new(STATUS_H)
 	status_row.name = "Status"
-	page.add_child(status_row)
+	page.add_child(_inset(status_row))
 	var status := Kit.row(6)
 	status_row.add_child(status)
 	patience = Meter.new("♥", Kit.CHILI)
@@ -367,8 +366,17 @@ func _build() -> void:
 	event_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	event_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	chip_line.add_child(event_name)
-	var more := Kit.label("ⓘ", 13, Kit.MUTED)
+	# A drawn "i" badge: the Web build's fonts have no ⓘ glyph (it showed as a box).
+	var more := Kit.panel(Color(Kit.MUTED, 0.0), Kit.MUTED, 9, 0)
+	more.custom_minimum_size = Vector2(18, 18)
+	more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	more.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var letter := Kit.label("i", 12, Kit.MUTED, true)
+	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	letter.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	more.add_child(letter)
 	chip_line.add_child(more)
 	field = Field.new()
 	field.name = "Field"
@@ -381,7 +389,7 @@ func _build() -> void:
 	page.add_child(field)
 	dock = Band.new(DOCK_H)
 	dock.name = "Dock"
-	page.add_child(dock)
+	page.add_child(_inset(dock))
 	var column := Kit.column(6)
 	column.name = "DockColumn"
 	dock.add_child(column)
@@ -409,6 +417,15 @@ func _build() -> void:
 	early_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	early_button.pressed.connect(func() -> void: _go(true))
 	buttons.add_child(early_button)
+
+## A row of the match screen with the 8 pt side margin the edge-to-edge board doesn't have.
+static func _inset(row: Control) -> MarginContainer:
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 8)
+	margin.add_theme_constant_override("margin_right", 8)
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_child(row)
+	return margin
 
 ## One line over the hire bar says what matters now: the neighbor you picked, what went
 ## wrong, who's coming this wave (with their offer), or what to do next. Tap it to read more.
@@ -617,6 +634,7 @@ func _show_ticker_line() -> void:
 	if ticker == null or run == null:
 		return
 	_fill_ticker()
+	ticker_icon.visible = ticker_icon.texture != null
 	# A title leaves room for one line of text; without one the text gets two.
 	ticker_title.visible = not ticker_title.text.is_empty()
 	hint.max_lines_visible = 1 if ticker_title.visible else 2
