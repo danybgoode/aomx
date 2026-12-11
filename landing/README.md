@@ -28,7 +28,7 @@ Each language has its own crawlable URL with `hreflang` alternates; `/` is canon
 
 ## Publishing
 
-The first-party site is a Cloudflare Pages Direct Upload project (`battle-for-la-roma`, production branch `master`) at <https://battle-for-la-roma.pages.dev/>. That `master` is the Pages project's production label, not the git branch (git uses `main`); keep `--branch master` or deploys land as previews. It includes the RTS at `/play/rts/`, Pocket at `/play/pocket/`, and a root PWA install that starts directly in Pocket. See the [public release runbook](../docs/release/public-release-runbook.md) for same-commit exports, deployment, byte-for-byte live verification, and itch mirrors.
+The first-party site is a Cloudflare Pages Direct Upload project (`battle-for-la-roma`, production branch `master`) at <https://battle-for-la-roma.pages.dev/>. That `master` is the Pages project's production label, not the git branch (git uses `main`); keep `--branch master` or deploys land as previews. It includes the RTS at `/play/rts/`, Pocket at `/play/pocket/`, Meteoro (the toy-car racer, built from `danybgoode/meteoro`) at `/play/meteoro/`, and a root PWA install that starts directly in Pocket. See the [public release runbook](../docs/release/public-release-runbook.md) for same-commit exports, deployment, byte-for-byte live verification, and itch mirrors.
 
 Build matching public RTS and Pocket Web exports first, then assemble them with the landing page:
 

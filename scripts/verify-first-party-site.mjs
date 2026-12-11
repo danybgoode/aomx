@@ -33,6 +33,7 @@ if (mode === 'local') {
   const servedRelease = await releaseResponse.json();
   record('served site manifest matches source and game builds', servedRelease.source_commit === release.source_commit &&
     servedRelease.rts_build_id === release.rts_build_id && servedRelease.pocket_build_id === release.pocket_build_id &&
+    servedRelease.meteoro_commit === release.meteoro_commit &&
     JSON.stringify(servedRelease.files) === JSON.stringify(release.files),
     `${servedRelease.source_commit?.slice(0, 12)} · ${servedRelease.rts_build_id} · ${servedRelease.pocket_build_id}`);
 
@@ -64,13 +65,20 @@ if (mode === 'local') {
   if (webAssembly?.ok) record('Pocket WebAssembly MIME and encoding', /application\/wasm/i.test(webAssembly.headers.get('content-type') ?? '') &&
     webAssembly.headers.get('content-encoding') === 'br', `${webAssembly.headers.get('content-type') ?? 'missing'} · ${webAssembly.headers.get('content-encoding') ?? 'uncompressed'}`);
   else record('Pocket WebAssembly route', false, String(webAssembly?.status ?? 'no response'));
+
+  // Meteoro's online play needs its match server (Oracle VM tenant `meteoro`) up behind the socket URL it was built with.
+  const meteoroHealthUrl = release.meteoro_ws_url?.replace(/^wss:/, 'https:').replace(/\/ws$/, '/api/health');
+  const meteoroHealth = meteoroHealthUrl
+    ? await fetch(meteoroHealthUrl, { signal: AbortSignal.timeout(15000) }).then(r => r.ok ? r.json() : null).catch(() => null)
+    : null;
+  record('Meteoro match server answers', meteoroHealth?.ok === true, meteoroHealthUrl ?? 'no meteoro_ws_url in the release');
 }
 
 const manifest = JSON.parse(fs.readFileSync(path.join(site, 'manifest.webmanifest'), 'utf8'));
 record('install opens Pocket directly', manifest.start_url === '/play/pocket/' && manifest.display === 'standalone');
 record('Pocket is in portrait', manifest.orientation === 'portrait');
-record('both Web game routes are in the site manifest', release.files.some(file => file.path === 'play/rts/index.html') &&
-  release.files.some(file => file.path === 'play/pocket/index.html'));
+record('every Web game route is in the site manifest', ['rts', 'pocket', 'meteoro'].every(game =>
+  release.files.some(file => file.path === `play/${game}/index.html`)));
 const pocketHtmlPath = path.join(site, 'play/pocket/index.html');
 const pocketHtml = fs.readFileSync(pocketHtmlPath, 'utf8');
 record('Pocket embeds offline-safe controls and iOS viewport settings', /bflr-pocket-tools/.test(pocketHtml) &&

@@ -103,10 +103,14 @@ p{margin:0 0 1em}
 .universe{padding:92px 0 54px;background:var(--ink-2);border-bottom:1px solid #ffffff18}
 .universe .section-head{margin-bottom:24px}
 .universe h2{font-size:clamp(2.1rem,4.8vw,3.7rem);margin:8px 0 0}
-.universe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"rts pocket";gap:20px}
+.universe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"rts pocket" "meteoro meteoro";gap:20px}
 .game-card{display:grid;grid-template-columns:minmax(135px,.75fr) minmax(0,1.25fr);align-items:stretch;overflow:hidden;border:1px solid #d5aa6155;border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);min-height:258px}
 .game-card.rts-card{grid-area:rts}
 .game-card.pocket-card{grid-area:pocket}
+.game-card.meteoro-card{grid-area:meteoro;grid-template-columns:minmax(135px,.375fr) minmax(0,1.625fr)}
+.meteoro-card .game-card-copy p{max-width:62ch}
+.game-card.meteoro-card .actions{width:auto}
+.game-card.meteoro-card .btn{flex:0 0 auto;min-width:240px}
 .game-card-art{min-height:100%;background:#173642;overflow:hidden}
 .game-card-art img{height:100%;width:100%;object-fit:cover}
 .pocket-card .game-card-art img{object-position:center}
@@ -130,11 +134,14 @@ p{margin:0 0 1em}
   .universe-grid{display:flex;flex-direction:column}
   .game-card{min-height:228px}
   .game-card.pocket-card{order:0}
-  .game-card.rts-card{order:1}
+  .game-card.meteoro-card{order:1;grid-template-columns:minmax(135px,.75fr) minmax(0,1.25fr)}
+  .game-card.meteoro-card .actions{width:100%}
+  .game-card.meteoro-card .btn{flex:1 1 auto;min-width:130px}
+  .game-card.rts-card{order:2}
   .game-card-copy{padding:18px}
 }
 @media(max-width:520px){
-  .game-card{grid-template-columns:110px minmax(0,1fr);min-height:220px}
+  .game-card,.game-card.meteoro-card{grid-template-columns:110px minmax(0,1fr);min-height:220px}
   .game-card-copy{padding:14px}
   .game-card .actions{flex-direction:column}
   .game-card .btn{width:100%;min-height:44px}
@@ -363,6 +370,17 @@ html[data-suggest="1"] .suggest{display:flex}
           <div class="actions">
             <a class="btn" href="{{links.web}}">{{universe.rtsPlay}}</a>
             <a class="btn ghost" href="{{links.mac}}" target="_blank" rel="noopener">{{universe.rtsMac}}</a>
+          </div>
+        </div>
+      </article>
+      <article class="game-card meteoro-card">
+        <div class="game-card-art"><img src="/assets/play-meteoro.webp" width="480" height="480" loading="lazy" alt="{{universe.meteoroAlt}}"></div>
+        <div class="game-card-copy">
+          <span class="tag">{{universe.meteoroTag}}</span>
+          <h3>Meteoro</h3>
+          <p>{{universe.meteoroBody}}</p>
+          <div class="actions">
+            <a class="btn" href="{{links.meteoro}}">{{universe.meteoroPlay}}</a>
           </div>
         </div>
       </article>
