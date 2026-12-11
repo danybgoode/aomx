@@ -131,6 +131,9 @@ func _check_board_holds_still(hub: Node, label: String) -> void:
 	var board: Rect2 = view.field.get_global_rect()
 	var bottom: float = hub.content.get_global_rect().end.y
 	check(board.size.y >= 300.0, "%s: the board gets real room (%.0f tall)" % [label, board.size.y])
+	# Slice 26: the street itself spans the phone's width, not a narrow column in the middle.
+	var drawn: float = view.field.tile() * float(view.Run.content().cols)
+	check(drawn >= hub.content.size.x * 0.8, "%s: the street spans the screen's width (%.0f of %.0f)" % [label, drawn, hub.content.size.x])
 	# Slice 24: the board gets most of the phone, not what's left after the controls.
 	check(board.size.y >= (bottom - hub.content.get_global_rect().position.y) * 0.55, "%s: the board is over half the screen (%.0f of %.0f)" % [label, board.size.y, bottom - hub.content.get_global_rect().position.y])
 	var states: Array = []
