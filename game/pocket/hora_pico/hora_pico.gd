@@ -11,7 +11,15 @@ const Meter = preload("res://pocket/meter.gd")
 const SoundButton = preload("res://pocket/sound_button.gd")
 const Neighbors = preload("res://pocket/neighbors.gd")
 const Neighborhood = preload("res://pocket/neighborhood.gd")
+const Band = preload("res://pocket/band.gd")
 const MODE := "hora_pico"
+## The match screen is fixed strips around the board: the header, the event strip and the
+## dock at the bottom never change height, whatever they show, so the board keeps one size
+## and one place for the whole run (owner's iPhone report, 2026-12-10: the board zoomed
+## every time the shelf opened or an event's text ran longer, and the shelf fell off the
+## bottom). The dock holds the build controls or the hire shelf, one at a time.
+const INFO_H := 86.0
+const DOCK_H := 204.0
 const TICK := 0.1
 
 var hub: Control
@@ -38,6 +46,9 @@ var hint: Label
 var go_button: Button
 var early_button: Button
 var bottom_row: Control
+var info_band: Band
+var dock: Band
+var play_dock: VBoxContainer
 ## Slice 19: who's coming down the street this wave, and their offer (tamales, a honk).
 var visitor: PanelContainer
 var visitor_icon: TextureRect
@@ -324,30 +335,59 @@ func _build() -> void:
 	patience.calm = bool(hub.profile.data.settings.get("reduced_motion", false))
 	page.add_child(patience)
 	lives_label = Label.new() # kept for older captures; the meter is what shows
+	info_band = Band.new(INFO_H)
+	info_band.name = "Info"
+	page.add_child(info_band)
 	var event_panel := Kit.panel(Kit.PANEL, Color(Kit.GOLD, 0.5), 12, 6)
-	page.add_child(event_panel)
+	event_panel.name = "Event"
+	event_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	event_panel.gui_input.connect(_event_input)
+	info_band.add_child(event_panel)
 	var event_line := Kit.row(8)
+	event_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	event_panel.add_child(event_line)
 	event_icon = Kit.picture(null, Vector2(38, 38))
+	event_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	event_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	event_line.add_child(event_icon)
 	var event_text := Kit.column(-2)
+	event_text.alignment = BoxContainer.ALIGNMENT_CENTER
+	event_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	event_line.add_child(event_text)
 	event_name = Kit.label("", 15, Kit.GOLD, true)
 	event_name.clip_text = true
 	event_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	event_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	event_text.add_child(event_name)
-	event_rule = Kit.paragraph("", 13)
+	event_rule = _clamped(Kit.paragraph("", 13), 2)
 	event_text.add_child(event_rule)
+	field = Field.new()
+	field.name = "Field"
+	field.hub = hub
+	field.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	field.custom_minimum_size.y = 260
+	field.slot_tapped.connect(_tap_slot)
+	field.coin_landed.connect(_bump_varos)
+	field.critter_tapped.connect(_befriend)
+	page.add_child(field)
+	dock = Band.new(DOCK_H)
+	dock.name = "Dock"
+	page.add_child(dock)
+	play_dock = Kit.column(6)
+	play_dock.name = "PlayDock"
+	play_dock.alignment = BoxContainer.ALIGNMENT_END
+	dock.add_child(play_dock)
 	visitor = Kit.panel(Kit.PANEL, Color(Kit.SKY, 0.5), 12, 6)
 	visitor.name = "Visitor"
 	visitor.visible = false
-	page.add_child(visitor)
+	play_dock.add_child(visitor)
 	var visitor_line := Kit.row(8)
 	visitor.add_child(visitor_line)
 	visitor_icon = Kit.picture(null, Vector2(38, 38))
+	visitor_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	visitor_line.add_child(visitor_icon)
 	var visitor_text := Kit.column(-2)
+	visitor_text.alignment = BoxContainer.ALIGNMENT_CENTER
 	visitor_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	visitor_line.add_child(visitor_text)
 	visitor_name = Kit.label("", 14, Kit.SKY, true)
@@ -355,7 +395,7 @@ func _build() -> void:
 	visitor_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	visitor_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	visitor_text.add_child(visitor_name)
-	visitor_rule = Kit.paragraph("", 12, Kit.MUTED)
+	visitor_rule = _clamped(Kit.paragraph("", 12, Kit.MUTED), 2)
 	visitor_rule.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	visitor_text.add_child(visitor_rule)
 	visitor_deal = Kit.button("", "gold", 13)
@@ -365,24 +405,16 @@ func _build() -> void:
 	visitor_deal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	visitor_deal.pressed.connect(func() -> void: _do({"a": "deal"}, "economy"))
 	visitor_line.add_child(visitor_deal)
-	field = Field.new()
-	field.name = "Field"
-	field.hub = hub
-	field.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	field.custom_minimum_size.y = 360
-	field.slot_tapped.connect(_tap_slot)
-	field.coin_landed.connect(_bump_varos)
-	field.critter_tapped.connect(_befriend)
-	page.add_child(field)
-	hint = Kit.label("", 14, Kit.CREAM)
+	hint = _clamped(Kit.label("", 14, Kit.CREAM), 3)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.custom_minimum_size.y = 22
-	page.add_child(hint)
+	hint.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	play_dock.add_child(hint)
 	var buttons := Kit.row(8)
 	buttons.name = "Buttons"
 	bottom_row = buttons
-	page.add_child(buttons)
+	play_dock.add_child(buttons)
 	# Both buttons cut their own text rather than widen the page: a row wider than the phone
 	# pushes every row above it off the right edge (owner's report, 2026-12-09).
 	go_button = Kit.button("", "go", 22)
@@ -402,7 +434,30 @@ func _build() -> void:
 	early_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	early_button.pressed.connect(func() -> void: _go(true))
 	buttons.add_child(early_button)
-	_build_shelf(page)
+	_build_shelf(dock)
+
+## A wrapped label that stops at `lines` lines with an ellipsis, so it can't grow its strip.
+static func _clamped(words: Label, lines: int) -> Label:
+	words.max_lines_visible = lines
+	words.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return words
+
+## The event strip shows two lines; a tap on it reads the whole rule.
+func _event_input(event: InputEvent) -> void:
+	var tapped: bool = (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed) or (event is InputEventScreenTouch and not event.pressed)
+	if not tapped or event_name.text.is_empty():
+		return
+	accept_event()
+	var body := Kit.sheet(self)
+	var line := Kit.row(10)
+	line.add_child(Kit.picture(event_icon.texture, Vector2(48, 48)))
+	var title := Kit.label(event_name.text, 22, Kit.GOLD, true)
+	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	line.add_child(title)
+	body.add_child(line)
+	var rule := Kit.paragraph(event_rule.text, 16)
+	rule.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	body.add_child(rule)
 
 ## Before a wave with a visitor: who's coming, what they do, and their offer if they have one.
 func _show_visitor() -> void:
@@ -539,8 +594,7 @@ func _show_hire(slot: int) -> void:
 	if not shelf.visible:
 		shelf_pick = ""
 		_fill_shelf()
-		bottom_row.visible = false
-		hint.visible = false
+		play_dock.visible = false
 		shelf.visible = true
 		if not bool(hub.profile.data.settings.get("reduced_motion", false)):
 			# Pop up from the bottom edge. Scale, not position: the page's layout owns position.
@@ -557,8 +611,7 @@ func close_shelf() -> void:
 	if shelf == null or not shelf.visible:
 		return
 	shelf.visible = false
-	bottom_row.visible = true
-	hint.visible = true
+	play_dock.visible = true
 	shelf_slot = -1
 	shelf_pick = ""
 	field.selected = -1
@@ -566,24 +619,23 @@ func close_shelf() -> void:
 	refresh()
 
 func _build_shelf(page: Control) -> void:
-	shelf = Kit.panel(Kit.PANEL, Kit.LINE, 16, 8)
+	shelf = Kit.panel(Kit.PANEL, Kit.LINE, 16, 6)
 	shelf.name = "Shelf"
 	shelf.visible = false
 	page.add_child(shelf)
-	var column := Kit.column(6)
+	var column := Kit.column(4)
 	shelf.add_child(column)
 	var top := Kit.row(8)
 	column.add_child(top)
-	var words := Kit.column(2)
+	var words := Kit.column(0)
 	top.add_child(words)
 	shelf_title = Kit.label("", 17, Kit.GOLD, true)
 	shelf_title.clip_text = true
 	shelf_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	shelf_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	words.add_child(shelf_title)
-	shelf_about = Kit.paragraph("", 12, Kit.MUTED)
+	shelf_about = _clamped(Kit.paragraph("", 12, Kit.MUTED), 2)
 	shelf_about.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	shelf_about.custom_minimum_size.y = 32
 	words.add_child(shelf_about)
 	shelf_chips = HFlowContainer.new()
 	shelf_chips.add_theme_constant_override("h_separation", 4)
@@ -600,7 +652,8 @@ func _build_shelf(page: Control) -> void:
 	scroll.name = "ShelfScroll"
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	scroll.custom_minimum_size.y = 104
+	scroll.custom_minimum_size.y = 88
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(scroll)
 	shelf_cards = Kit.row(6)
 	scroll.add_child(shelf_cards)
@@ -617,7 +670,7 @@ func _fill_shelf() -> void:
 		var card := Button.new()
 		card.name = "Hire_" + id
 		card.focus_mode = Control.FOCUS_NONE
-		card.custom_minimum_size = Vector2(64, 100)
+		card.custom_minimum_size = Vector2(64, 86)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.set_meta("id", id)
 		var inner := Kit.column(3)
@@ -626,7 +679,7 @@ func _fill_shelf() -> void:
 			inner.set("offset_" + side, 4.0 if side in ["left", "top"] else -4.0)
 		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(inner)
-		var face := Kit.framed_picture(hub.art.texture(who.art.portrait), Vector2(0, 64), 9)
+		var face := Kit.framed_picture(hub.art.texture(who.art.portrait), Vector2(0, 52), 9)
 		face.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		face.modulate = Color.WHITE if run.varos >= price else Color(0.5, 0.52, 0.6)
 		inner.add_child(face)
@@ -636,6 +689,8 @@ func _fill_shelf() -> void:
 		name_label.clip_text = true
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		name_label.name = "Name"
+		name_label.set_meta("short", short)
 		inner.add_child(name_label)
 		# The price as a little sticker on the card's corner.
 		var tag := Kit.panel(Kit.GOLD if run.varos >= price else Kit.RAISED, Color(0, 0, 0, 0.25), 9, 0)
@@ -657,6 +712,12 @@ func _fill_shelf() -> void:
 func _shelf_style() -> void:
 	for card in shelf_cards.get_children():
 		var mine: bool = str(card.get_meta("id")) == shelf_pick
+		# The picked card says what a second tap does, right under the thumb.
+		var name_label: Label = card.find_child("Name", true, false)
+		var short := str(name_label.get_meta("short"))
+		var price := int(Run.defender(str(card.get_meta("id"))).price)
+		name_label.text = (tr("Hire!") if run.varos >= price else tr("Need $%d more") % (price - run.varos)) if mine else short
+		name_label.add_theme_color_override("font_color", (Kit.GOLD if run.varos >= price else Kit.CHILI) if mine else Kit.CREAM)
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			card.add_theme_stylebox_override(state, Kit.box(Kit.RAISED if mine or state == "pressed" else Kit.PANEL, Kit.GOLD if mine else Kit.LINE, 12, 3 if mine else 1, 0))
 
@@ -690,7 +751,7 @@ func _shelf_detail(warning: String = "") -> void:
 	var entry := Run.defender(shelf_pick)
 	var price := int(entry.price)
 	field.preview = {"id": shelf_pick, "reach": reach_of(shelf_pick), "boost": float(Wave.BARISTA_REACH) / 1000.0 if shelf_pick == "barista" else 0.0}
-	shelf_title.text = tr(who.name)
+	shelf_title.text = "%s · $%d" % [tr(who.name), price]
 	shelf_about.text = warning if not warning.is_empty() else tr(entry.plain)
 	var role: String = {"splash": tr("Splash"), "slow": tr("Slows"), "intercept": tr("Quick"), "ranged": tr("Long reach"), "buff": tr("Helper")}.get(Wave._verb(shelf_pick), "")
 	_chip(role, Kit.CHILI, Color.WHITE)
@@ -698,10 +759,6 @@ func _shelf_detail(warning: String = "") -> void:
 	_chip(tr("Reach %s") % _rank(clampi(int(stats.range), 1, 3)), Kit.RAISED, Kit.CREAM)
 	_chip(tr("Hit %s") % _rank(1 if int(stats.damage) < 30 else 2 if int(stats.damage) < 50 else 3), Kit.RAISED, Kit.CREAM)
 	_chip(tr("Speed %s") % _rank(3 if int(stats.attack_ms) <= 800 else 2 if int(stats.attack_ms) <= 1000 else 1), Kit.RAISED, Kit.CREAM)
-	if run.varos < price:
-		_chip(tr("Need $%d more") % (price - run.varos), Color(Kit.CHILI, 0.25), Kit.CHILI)
-	else:
-		_chip(tr("Tap again: hire · $%d") % price, Kit.GOLD, Kit.NIGHT)
 
 func _chip(text: String, fill: Color, ink: Color) -> void:
 	var chip := Kit.panel(fill, Color.TRANSPARENT, 6, 3)

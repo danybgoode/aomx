@@ -47,3 +47,5 @@ Unknown canon %s: %s
 ♥ +%d
 # A price on its own line on the visitor offer
 \n$%d
+%s · $%d
+Name
