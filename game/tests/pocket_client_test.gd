@@ -128,7 +128,8 @@ func _hora_pico_flow() -> void:
 	view.refresh()
 	await process_frame
 	var deal: Button = view.find_child("Deal", true, false)
-	check(view.visitor.is_visible_in_tree() and deal.is_visible_in_tree() and not deal.disabled, "the tamalero is announced before the wave with his offer")
+	check(view.ticker_title.text.begins_with(tr("Coming this wave: %s").get_slice("%", 0)), "the tamalero is announced on the ticker before the wave")
+	check(deal.is_visible_in_tree() and not deal.disabled, "the tamalero's offer is a button on the ticker")
 	var before: int = view.run.varos
 	deal.pressed.emit()
 	await process_frame
@@ -147,13 +148,22 @@ func _hora_pico_flow() -> void:
 	view.field.slot_tapped.emit(0)
 	await process_frame
 	_check_targets("hora pico hire")
-	check(view.shelf.visible and not view.find_child("Go", true, false).is_visible_in_tree(), "a free corner opens the hire shelf under the board")
+	check(view.field.selected == 0 and view.find_child("HireBar", true, false).is_visible_in_tree() and view.find_child("Go", true, false).is_visible_in_tree(), "a free corner is chosen; the hire bar and the go button stay in view")
 	view.find_child("Hire_taquero", true, false).pressed.emit()
 	await process_frame
-	check(not view.run.towers.has(0) and view.field.preview.get("id", "") == "taquero" and float(view.field.preview.reach) >= 1.5, "the first tap on a card shows the Taquero and their reach on the corner")
+	check(not view.run.towers.has(0) and view.field.preview.get("id", "") == "taquero" and float(view.field.preview.reach) >= 1.5, "corner first: a tap on a card shows the Taquero and their reach on the corner")
 	view.find_child("Hire_taquero", true, false).pressed.emit()
 	await process_frame
-	check(view.run.towers.has(0) and view.run.towers[0].id == "taquero" and not view.shelf.visible and view.field.preview.is_empty(), "a second tap hires them and the shelf closes")
+	check(view.run.towers.has(0) and view.run.towers[0].id == "taquero" and view.pick.is_empty() and view.field.preview.is_empty(), "a second tap hires them")
+	# Card first, like a seed packet: pick, then tap a corner, and they're hired.
+	var godin_price := int(view.Run.defender("godin").price)
+	view.run.varos += godin_price
+	view.find_child("Hire_godin", true, false).pressed.emit()
+	view.field.slot_tapped.emit(1)
+	await process_frame
+	check(view.run.towers.has(1) and view.run.towers[1].id == "godin" and view.pick.is_empty(), "card then corner hires in two taps")
+	view.run.actions.pop_back()
+	view.run.towers.erase(1)
 	view.find_child("Go", true, false).pressed.emit()
 	check(view.wave != null and view.run.phase != "build", "the wave starts")
 	var guard := 0

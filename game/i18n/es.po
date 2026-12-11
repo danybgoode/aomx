@@ -3997,6 +3997,10 @@ msgid "Here they come: wave %d"
 msgstr "Ahí vienen: oleada %d"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Hire between waves."
+msgstr "Contrata entre oleadas."
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "Hire!"
 msgstr "¡Contrata!"
 
@@ -4099,6 +4103,10 @@ msgid "One card per wave"
 msgstr "Una carta por oleada"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Pick a neighbor below, then tap a glowing corner."
+msgstr "Elige un vecino abajo y toca una esquina que brille."
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "Pick one card. Cards stack: each one stays for the rest of the run unless it says otherwise."
 msgstr "Escoge una carta. Se acumulan: cada una se queda el resto de la partida, salvo que diga otra cosa."
 
@@ -4166,14 +4174,6 @@ msgstr "Toca una esquina que brilla y contrata a un vecino. Tócalo otra vez par
 #: pocket/hora_pico/hora_pico.gd
 msgid "Tap a glowing corner and pick a neighbor to hold it. Tap them again to upgrade."
 msgstr "Toca una esquina que brilla y elige a un vecino para cuidarla. Tócalo otra vez para mejorarlo."
-
-#: pocket/hora_pico/hora_pico.gd
-msgid "Tap a glowing corner to put a neighbor there."
-msgstr "Toca una esquina que brilla para poner a un vecino."
-
-#: pocket/hora_pico/hora_pico.gd
-msgid "Tap a neighbor to see their reach on the street. Tap again to hire."
-msgstr "Toca a un vecino para ver hasta dónde llega. Tócalo otra vez para contratarlo."
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Ten waves, and the building is still a building."
@@ -4277,8 +4277,8 @@ msgid "Which street do you defend?"
 msgstr "¿Qué calle defiendes?"
 
 #: pocket/hora_pico/hora_pico.gd
-msgid "Who holds this corner?"
-msgstr "¿Quién cuida esta esquina?"
+msgid "Who holds this corner? Pick a neighbor below."
+msgstr "¿Quién cuida esta esquina? Elige un vecino abajo."
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "WHOLE RUN · ALL 10 WAVES"
