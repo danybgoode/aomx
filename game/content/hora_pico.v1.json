@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "rules": "hora-pico-4",
+  "rules": "hora-pico-5",
   "note": "Maps are authored, stylized blocks inspired by real colonias; content/geography holds names only, no street geometry. Street names mix real ones (Dr. Lavista, Petén) with spoofed ones, approved by the owner on 2026-12-04.",
   "cols": 7,
   "rows": 11,

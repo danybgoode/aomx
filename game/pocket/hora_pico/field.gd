@@ -18,6 +18,8 @@ var blend := 1.0
 var selected := -1
 ## The hire shelf's pick, shown on the selected corner: {"id", "reach" and "boost" in tiles}.
 var preview: Dictionary = {}
+## Slice 25: a neighbor is picked in the hire bar during a wave, so free corners glow.
+var inviting := false
 var clock := 0.0
 var shots: Array[Dictionary] = []
 var floats: Array[Dictionary] = []
@@ -287,8 +289,7 @@ func _gui_input(event: InputEvent) -> void:
 		critter_tapped.emit(run.critter)
 		accept_event()
 		return
-	if wave != null:
-		return
+	# Corners take taps during a wave too (slice 25); the screen decides what a tap does.
 	var local: Vector2 = (event.position - origin()) / tile()
 	var at := Vector2i(floori(local.x), floori(local.y))
 	var slots: Array = run.street().slots
@@ -607,7 +608,7 @@ func _draw() -> void:
 		if held:
 			var pose := _pose(i, t)
 			_draw_person(str(run.towers[i].id), int(run.towers[i].star), at + Vector2(0, t * 0.3) + pose[0], _attacking(i), _street_side(Vector2i(int(slots[i][0]), int(slots[i][1]))), Color.WHITE, pose[1])
-		elif wave == null and i == selected and not preview.is_empty():
+		elif _open() and i == selected and not preview.is_empty():
 			_draw_preview(at, t, _street_side(Vector2i(int(slots[i][0]), int(slots[i][1]))))
 		elif wave == null and hub.art.style != "maqueta":
 			draw_string(ThemeDB.fallback_font, at + Vector2(-6, 7), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(Kit.CREAM, 0.8))
@@ -803,16 +804,20 @@ func _draw_street_maqueta(corner: Vector2, t: float, content: Dictionary, slot_t
 		var scale := t * 2.0 / 96.0
 		draw_texture_rect(tex, Rect2(ground_at - hub.art.pivot(landmark) * scale, tex.get_size() * scale), false)
 
+## Free corners invite a hire between waves, or during one while a neighbor is picked.
+func _open() -> bool:
+	return wave == null or inviting
+
 ## A corner someone can stand on: a doormat on the sidewalk. Free corners get a chalk ✕ that
 ## glows between waves; held ones show the mat in sky; the chosen one is outlined in gold.
 func _draw_corner(at: Vector2, t: float, slot: int, held: bool) -> void:
 	var glow := 0.55 + 0.35 * sin(clock * 3.0 + slot)
 	var mat := Rect2(at + Vector2(-t * 0.38, t * 0.04), Vector2(t * 0.76, t * 0.4))
-	var fill := Color(Kit.SKY, 0.28) if held else Color("e0679b", 0.22 if wave == null else 0.12)
-	var edge := Kit.GOLD if slot == selected else (Color(Kit.SKY, 0.8) if held else Color(Kit.GOLD, glow if wave == null else 0.3))
+	var fill := Color(Kit.SKY, 0.28) if held else Color("e0679b", 0.22 if _open() else 0.12)
+	var edge := Kit.GOLD if slot == selected else (Color(Kit.SKY, 0.8) if held else Color(Kit.GOLD, glow if _open() else 0.3))
 	draw_style_box(Kit.box(Color(0, 0, 0, 0.18), Color.TRANSPARENT, int(t * 0.12), 0, 0), Rect2(mat.position + Vector2(0, 2), mat.size))
 	draw_style_box(Kit.box(fill, edge, int(t * 0.12), 3 if slot == selected else 2, 0), mat)
-	if not held and wave == null and not (slot == selected and not preview.is_empty()):
+	if not held and _open() and not (slot == selected and not preview.is_empty()):
 		var c := mat.get_center()
 		var arm := t * 0.13
 		var chalk := Color(1, 1, 1, 0.55 + 0.4 * glow)

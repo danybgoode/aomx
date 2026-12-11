@@ -165,7 +165,8 @@ func _hora_pico_flow() -> void:
 	view.run.actions.pop_back()
 	view.run.towers.erase(1)
 	view.find_child("Go", true, false).pressed.emit()
-	check(view.wave != null and view.run.phase != "build", "the wave starts")
+	check(view.wave != null, "the wave starts")
+	var hired_mid := -1
 	var guard := 0
 	# Slice 18: the field plays every hit as a move; drive it too and count what lands.
 	var coins := [0]
@@ -178,15 +179,30 @@ func _hora_pico_flow() -> void:
 		numbers += view.field.floats.filter(func(item: Dictionary) -> bool: return item.get("hit", false) and float(item.left) > 0.55).size()
 		thrown += view.field.shots.filter(func(shot: Dictionary) -> bool: return float(shot.age) <= 0.1).size()
 		guard += 1
+		# Slice 25: hire a Bicitaxista on a free corner while the wave is on.
+		if hired_mid == -1 and view.wave.tick >= 20 and view.funds() >= int(view.Run.defender("bicitaxista").price):
+			for slot in view.run.street().slots.size():
+				if not view.run.towers.has(slot):
+					hired_mid = slot
+					break
+			view.find_child("Hire_bicitaxista", true, false).pressed.emit()
+			check(view.field.inviting, "with a neighbor picked during a wave, free corners invite a hire")
+			view.field.slot_tapped.emit(hired_mid)
+			check(view.live_hires.size() == 1 and int(view.live_hires[0].tick) == int(view.wave.tick) and view.wave.towers.any(func(t: Dictionary) -> bool: return int(t.slot) == hired_mid), "a hire during the wave joins it at this tick")
 	for i in 20:
 		view.field._process(0.1)
-	check(view.wave.leaked == view.run.report.leaked and view.wave.evicted == view.run.report.evicted, "what you watch is what counted")
 	check(thrown > 0 and numbers > 0, "attacks are thrown and their hits show numbers (%d thrown, %d numbers)" % [thrown, numbers])
 	var stolen := 1 if view.field.critter_acted >= 0.0 and str(load("res://pocket/hora_pico/run.gd").critter_of(view.run.critter).get("does", "")) == "varos" else 0
 	check(coins[0] == int(view.wave.evicted) + stolen, "every eviction (and the Ardilla's Varo) sends a coin to the counter (%d of %d)" % [coins[0], int(view.wave.evicted) + stolen])
 	check(view.field.dying.is_empty() and view.field.leaving.is_empty() and view.field.hitstop == 0.0, "nobody is left waiting for a hit or halfway off the street")
+	var watched: RefCounted = view.wave
 	view._after_wave()
 	await process_frame
+	check(watched.leaked == view.run.report.leaked and watched.evicted == view.run.report.evicted and int(watched.tick) == int(view.run.report.ticks), "what you watch is what counted")
+	if hired_mid >= 0:
+		check(view.run.towers.has(hired_mid) and view.run.actions.any(func(a: Dictionary) -> bool: return a.get("hires", []).size() == 1), "the mid-wave hire is settled into the run and its recording")
+	else:
+		print("note: no Varos for a mid-wave hire in this run; the rules test covers it")
 	if view.run.phase == "card":
 		view.find_child("Card0", true, false).pressed.emit()
 		await process_frame

@@ -230,11 +230,64 @@ func _initialize() -> void:
 		var band: Array = [[0.5, 0.92], [0.3, 0.8], [0.15, 0.65]][int(map_entry.get("tier", 1)) - 1]
 		check(rate >= band[0] and rate <= band[1], "%s: the mixed bot wins %d%%, inside its tier's band %s" % [map_entry.id, int(rate * 100), str(band)])
 		check(cheap * 100 / runs <= 10, "%s: spamming the cheapest neighbor doesn't win" % map_entry.id)
+	_check_mid_wave_hires()
 	if failed:
 		quit(1)
 	else:
 		print("Hora Pico checks passed")
 		quit(0)
+
+## Slice 25 (hora-pico-5): neighbors hired during a wave join at their tick, are paid from
+## what you had plus what the wave paid so far, and the run checks out on the host.
+func _check_mid_wave_hires() -> void:
+	var fresh := func() -> Run:
+		var r := Run.new(4242, "roma", 1)
+		r.act({"a": "pick", "i": 0})
+		r.act({"a": "build", "slot": 0, "id": "taquero"})
+		return r
+	var free_slot := func(r: Run) -> int:
+		for slot in r.street().slots.size():
+			if not r.towers.has(slot):
+				return slot
+		return -1
+	# What the screen does: play the wave, hire at tick 15, settle at the end.
+	var live: Run = fresh.call()
+	var slot: int = free_slot.call(live)
+	var funds := live.wave_funds()
+	var price := int(Run.defender("bicitaxista").price)
+	check(funds >= price, "the test run can afford a Bicitaxista mid-wave")
+	var screen = live.make_wave()
+	while screen.tick < 15:
+		screen.step()
+	var at: Array = live.street().slots[slot]
+	screen.hire({"slot": slot, "col": int(at[0]), "row": int(at[1]), "id": "bicitaxista", "star": 1})
+	screen.run()
+	var hires := [{"tick": 15, "slot": slot, "id": "bicitaxista"}]
+	check(live.act({"a": "wave", "hires": hires}).is_empty(), "a hire during the wave is legal")
+	check(live.towers.has(slot) and live.towers[slot].id == "bicitaxista", "the mid-wave hire stays for the next waves")
+	check(int(live.report.ticks) == int(screen.tick) and int(live.report.evicted) == int(screen.evicted) and int(live.report.leaked) == int(screen.leaked), "the rules replay the hire at its tick: same wave as on screen")
+	var without: Run = fresh.call()
+	without.act({"a": "wave"})
+	check(int(without.report.evicted) <= int(live.report.evicted), "an extra neighbor never evicts fewer (%d vs %d)" % [int(without.report.evicted), int(live.report.evicted)])
+	# Illegal hires change nothing.
+	var poor: Run = fresh.call()
+	var before_varos := poor.varos
+	check(poor.act({"a": "wave", "hires": [{"tick": 1, "slot": slot, "id": "taquero"}, {"tick": 2, "slot": free_slot.call(poor) + 1, "id": "taquero"}, {"tick": 3, "slot": free_slot.call(poor) + 2, "id": "taquero"}, {"tick": 4, "slot": free_slot.call(poor) + 3, "id": "taquero"}]}) == "Not enough Varos.", "you can't hire what you can't pay for yet")
+	check(poor.phase == "build" and poor.varos == before_varos and poor.towers.size() == 1, "a refused wave changes nothing")
+	check(poor.act({"a": "wave", "hires": [{"tick": 5, "slot": 0, "id": "godin"}]}) == "Nobody can stand there.", "a taken corner can't be hired mid-wave")
+	check(poor.act({"a": "wave", "hires": [{"tick": 9, "slot": slot, "id": "godin"}, {"tick": 4, "slot": slot + 1, "id": "godin"}]}) == "Unknown move.", "hires must come in tick order")
+	check(poor.act({"a": "wave", "hires": [{"tick": 99999, "slot": slot, "id": "godin"}]}) == "The wave was over by then.", "no hires after the wave is over")
+	check(not poor.act({"a": "wave", "hires": [{"tick": 2.5, "slot": slot, "id": "godin"}]}).is_empty(), "a tick is a whole number")
+	# The whole run, with the mid-wave hire, checks out on the host.
+	const HPBot = preload("res://pocket/hora_pico/bot.gd")
+	while live.phase != "over":
+		if live.phase == "card":
+			live.act({"a": "card", "i": 0})
+			continue
+		HPBot.spend(live, 1)
+		live.act({"a": "wave"})
+	var verdict := Run.verify(JSON.parse_string(JSON.stringify(live.recording())))
+	check(verdict.ok, "a run with a mid-wave hire verifies after a JSON round trip: %s" % str(verdict))
 
 func check(ok: bool, label: String) -> void:
 	if not ok:
