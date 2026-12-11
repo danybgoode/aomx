@@ -5,7 +5,7 @@
     "url": "https://battle-for-la-roma.pages.dev/",
     "ogLocale": "es_MX",
     "title": "La Roma — RTS y juegos móviles para la Ciudad de México",
-    "description": "Juega Battle for La Roma en navegador o macOS, o entra a La Roma Pocket: cinco juegos móviles gratuitos en una CDMX de ficción.",
+    "description": "Juega Battle for La Roma en navegador o macOS, entra a los cinco juegos móviles de La Roma Pocket o échate unas carreritas en línea en Meteoro. Todo gratis, en una CDMX de ficción.",
     "ogAlt": "Battle for La Roma y La Roma Pocket: estrategia y juegos móviles en una Ciudad de México de ficción",
     "skip": "Saltar al contenido",
     "currentShort": "ES",
@@ -18,11 +18,12 @@
   "links": {
     "web": "/play/rts/",
     "pocket": "/play/pocket/",
+    "meteoro": "/play/meteoro/",
     "mac": "https://danybgoode.itch.io/battle-for-la-roma-play#download",
     "itch": "https://danybgoode.itch.io/battle-for-la-roma-play"
   },
   "universe": {
-    "eyebrow": "Dos juegos, una Ciudad de México de ficción",
+    "eyebrow": "Tres juegos, una Ciudad de México de ficción",
     "title": "Elige cómo jugar.",
     "pocketAlt": "Una persona juega en su teléfono",
     "pocketTag": "Móvil · Una mano",
@@ -33,7 +34,11 @@
     "rtsTag": "Estrategia · Navegador y macOS",
     "rtsBody": "Junta recursos, arma tu base y disputa La Roma en el RTS de estrategia en tiempo real.",
     "rtsPlay": "Jugar en navegador",
-    "rtsMac": "Descargar para macOS"
+    "rtsMac": "Descargar para macOS",
+    "meteoroAlt": "Cuatro carritos de juguete cruzan un puente de madera sobre un mantel de cuadros",
+    "meteoroTag": "Carreras · En línea · Celular o compu",
+    "meteoroBody": "Carritos de juguete, las mesas de la colonia y tres rivales. Encuentra carrera en línea en menos de 25 segundos o mándale el código de tu sala a tus cuates.",
+    "meteoroPlay": "Correr en Meteoro"
   },
   "install": {
     "eyebrow": "Pocket abre directo desde tu pantalla de inicio",
@@ -389,7 +394,7 @@
       },
       {
         "q": "¿Funciona en Windows o en el celular?",
-        "a": "El RTS de navegador y la descarga para macOS están pensados para computadora. En el celular puedes jugar La Roma Pocket, con cinco juegos diseñados para pantalla vertical y controles táctiles."
+        "a": "El RTS de navegador y la descarga para macOS están pensados para computadora. En el celular puedes jugar La Roma Pocket, con cinco juegos diseñados para pantalla vertical y controles táctiles, o correr en Meteoro, que funciona igual en celular y en computadora."
       },
       {
         "q": "¿Se guarda mi progreso?",

@@ -5,7 +5,7 @@
     "url": "https://battle-for-la-roma.pages.dev/en/",
     "ogLocale": "en_US",
     "title": "La Roma — RTS and mobile games for Mexico City",
-    "description": "Play Battle for La Roma in your browser or on macOS, or jump into La Roma Pocket: five free mobile games set in a fictional Mexico City.",
+    "description": "Play Battle for La Roma in your browser or on macOS, jump into La Roma Pocket's five mobile games, or race toy cars online in Meteoro. All free, all set in a fictional Mexico City.",
     "ogAlt": "Battle for La Roma and La Roma Pocket: strategy and mobile games in a fictional Mexico City",
     "skip": "Skip to content",
     "currentShort": "EN",
@@ -18,11 +18,12 @@
   "links": {
     "web": "/play/rts/",
     "pocket": "/play/pocket/",
+    "meteoro": "/play/meteoro/",
     "mac": "https://danybgoode.itch.io/battle-for-la-roma-play#download",
     "itch": "https://danybgoode.itch.io/battle-for-la-roma-play"
   },
   "universe": {
-    "eyebrow": "Two games, one fictional Mexico City",
+    "eyebrow": "Three games, one fictional Mexico City",
     "title": "Choose how to play.",
     "pocketAlt": "Someone playing a game on their phone",
     "pocketTag": "Mobile · One thumb",
@@ -33,7 +34,11 @@
     "rtsTag": "Strategy · Browser and macOS",
     "rtsBody": "Gather resources, build your base, and fight for La Roma in a real-time strategy game.",
     "rtsPlay": "Play in browser",
-    "rtsMac": "Download for macOS"
+    "rtsMac": "Download for macOS",
+    "meteoroAlt": "Four toy cars crossing a wooden bridge on a checkered tablecloth",
+    "meteoroTag": "Racing · Online · Phone or computer",
+    "meteoroBody": "Toy cars, the neighborhood's tables, three rivals. Find a race online in under 25 seconds, or send friends a room code.",
+    "meteoroPlay": "Race in Meteoro"
   },
   "install": {
     "eyebrow": "Pocket opens right from your home screen",
@@ -389,7 +394,7 @@
       },
       {
         "q": "Does it work on Windows or my phone?",
-        "a": "The browser RTS and macOS download are built for computers. On a phone, play La Roma Pocket, with five games designed for portrait screens and touch controls."
+        "a": "The browser RTS and macOS download are built for computers. On a phone, play La Roma Pocket, with five games designed for portrait screens and touch controls, or race in Meteoro, which runs on phones and computers alike."
       },
       {
         "q": "Is my progress saved?",
