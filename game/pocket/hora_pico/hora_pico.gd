@@ -51,7 +51,7 @@ var shelf_slot := -1
 var shelf_pick := ""
 var shelf_title: Label
 var shelf_about: Label
-var shelf_chips: HBoxContainer
+var shelf_chips: HFlowContainer
 var shelf_cards: HBoxContainer
 var neighbors: Neighbors
 ## Set when the run is today's rush hour from the pocket service: {"daily", "day"}.
@@ -585,7 +585,10 @@ func _build_shelf(page: Control) -> void:
 	shelf_about.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	shelf_about.custom_minimum_size.y = 32
 	words.add_child(shelf_about)
-	shelf_chips = Kit.row(4)
+	shelf_chips = HFlowContainer.new()
+	shelf_chips.add_theme_constant_override("h_separation", 4)
+	shelf_chips.add_theme_constant_override("v_separation", 4)
+	shelf_chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.add_child(shelf_chips)
 	var close := Kit.button("✕", "plain", 17)
 	close.name = "ShelfClose"
@@ -692,9 +695,9 @@ func _shelf_detail(warning: String = "") -> void:
 	var role: String = {"splash": tr("Splash"), "slow": tr("Slows"), "intercept": tr("Quick"), "ranged": tr("Long reach"), "buff": tr("Helper")}.get(Wave._verb(shelf_pick), "")
 	_chip(role, Kit.CHILI, Color.WHITE)
 	var stats: Dictionary = who.stats
-	_chip(tr("Reach %s") % _dots(clampi(int(stats.range), 1, 3)), Kit.RAISED, Kit.CREAM)
-	_chip(tr("Hit %s") % _dots(1 if int(stats.damage) < 30 else 2 if int(stats.damage) < 50 else 3), Kit.RAISED, Kit.CREAM)
-	_chip(tr("Speed %s") % _dots(3 if int(stats.attack_ms) <= 800 else 2 if int(stats.attack_ms) <= 1000 else 1), Kit.RAISED, Kit.CREAM)
+	_chip(tr("Reach %s") % _rank(clampi(int(stats.range), 1, 3)), Kit.RAISED, Kit.CREAM)
+	_chip(tr("Hit %s") % _rank(1 if int(stats.damage) < 30 else 2 if int(stats.damage) < 50 else 3), Kit.RAISED, Kit.CREAM)
+	_chip(tr("Speed %s") % _rank(3 if int(stats.attack_ms) <= 800 else 2 if int(stats.attack_ms) <= 1000 else 1), Kit.RAISED, Kit.CREAM)
 	if run.varos < price:
 		_chip(tr("Need $%d more") % (price - run.varos), Color(Kit.CHILI, 0.25), Kit.CHILI)
 	else:
@@ -708,8 +711,10 @@ func _chip(text: String, fill: Color, ink: Color) -> void:
 	chip.add_child(words)
 	shelf_chips.add_child(chip)
 
-static func _dots(n: int) -> String:
-	return "●".repeat(n) + "○".repeat(3 - n)
+static func _rank(n: int) -> String:
+	# These screens run without a system-font fallback on Web. Plain digits keep
+	# the stat readable across browsers and installed PWAs.
+	return "%d/3" % n
 
 ## How far a neighbor reaches from their corner, in tiles, with this run's cards and trique.
 func reach_of(id: String) -> float:
@@ -858,7 +863,7 @@ func _show_end() -> void:
 		best = hub.report_finish(MODE, match_id, run.won, run.score(), run.recording(), online.get("daily", false))
 	hub.cue("result-win" if run.won else "result-loss")
 	var body := Kit.sheet(self, false, true)
-	body.add_child(Kit.picture(hub.art.texture("building_cdmx_housing" if run.won else "prop_barricade"), Vector2(0, 120), false, true))
+	body.add_child(Kit.picture(hub.art.texture("building_cdmx_housing" if run.won else "prop_barricade"), Vector2(0, 80)))
 	body.add_child(Kit.label("Your flat is still yours!" if run.won else "They got the keys", 30, Kit.GOLD if run.won else Kit.CHILI, true))
 	body.add_child(Kit.paragraph("Ten waves, and the building is still a building." if run.won else "Your patience ran out before the gentrifiers did.", 16, Kit.MUTED))
 	body.add_child(Kit.label(tr("Score %d · waves held %d of %d") % [run.score(), run.cleared, run.waves()], 17, Kit.CREAM))
