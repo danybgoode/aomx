@@ -198,7 +198,10 @@ func _hora_pico(hub: Control, mode: String) -> void:
 	match mode:
 		"hp_hire":
 			# POCKET_PICK=<id> taps that card once: the preview on the corner, before hiring.
-			view._tap_slot(int(OS.get_environment("POCKET_SLOT")) if OS.has_environment("POCKET_SLOT") else 0)
+			var free_slot := 0
+			while view.run.towers.has(free_slot):
+				free_slot += 1
+			view._tap_slot(int(OS.get_environment("POCKET_SLOT")) if OS.has_environment("POCKET_SLOT") else free_slot)
 			if OS.has_environment("POCKET_PICK"):
 				view.find_child("Hire_" + OS.get_environment("POCKET_PICK"), true, false).pressed.emit()
 		"hp_wave":

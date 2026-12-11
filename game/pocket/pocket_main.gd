@@ -62,6 +62,8 @@ func _ready() -> void:
 	add_child(content)
 	resized.connect(_frame)
 	_frame()
+	# iOS can settle the safe area a moment after launch without resizing the page.
+	get_tree().create_timer(0.6).timeout.connect(_frame)
 	show_home()
 
 func _frame() -> void:
@@ -69,8 +71,29 @@ func _frame() -> void:
 	# visible height as their chrome moves; using height here made Pocket reflow
 	# horizontally while a run was open.
 	var width := minf(size.x, MAX_WIDTH)
-	content.position = Vector2((size.x - width) * 0.5, 0)
-	content.size = Vector2(width, size.y)
+	var inset := safe_insets()
+	content.position = Vector2((size.x - width) * 0.5, inset.x)
+	content.size = Vector2(width, maxf(0.0, size.y - inset.x - inset.y))
+
+## The phone's own top and bottom edges, in this screen's units: (top, bottom). The
+## installed iPhone PWA draws to the bottom of the glass (viewport-fit=cover), so the home
+## bar would sit on the hire shelf and the go button without this. Godot doesn't report the
+## browser's safe area, so on the Web it's read from CSS env().
+func safe_insets() -> Vector2:
+	if OS.has_feature("web"):
+		var reading = JavaScriptBridge.eval("""(function(){var d=document.getElementById('bflr-safe-area');if(!d){d=document.createElement('div');d.id='bflr-safe-area';d.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(d);}var s=getComputedStyle(d);return [parseFloat(s.paddingTop)||0,parseFloat(s.paddingBottom)||0,window.innerHeight||0].join(',');})()""", true)
+		var parts := str(reading).split(",")
+		if parts.size() == 3 and float(parts[2]) > 0.0:
+			var units := size.y / float(parts[2]) # this screen's units per CSS pixel
+			return Vector2(float(parts[0]), float(parts[1])) * units
+		return Vector2.ZERO
+	if OS.has_feature("mobile"):
+		var screen_size := Vector2(DisplayServer.screen_get_size())
+		var safe := Rect2(DisplayServer.get_display_safe_area())
+		if screen_size.y > 0.0 and safe.size.y > 0.0:
+			var units := size.y / screen_size.y
+			return Vector2(safe.position.y, screen_size.y - safe.end.y) * units
+	return Vector2.ZERO
 
 func _open(next: Control) -> void:
 	if is_instance_valid(screen):

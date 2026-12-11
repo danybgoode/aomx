@@ -3997,6 +3997,10 @@ msgid "Here they come: wave %d"
 msgstr "Here they come: wave %d"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Hire!"
+msgstr "Hire!"
+
+#: pocket/hora_pico/hora_pico.gd
 #, c-format
 msgid "Hit %s"
 msgstr "Hit %s"
@@ -4170,11 +4174,6 @@ msgstr "Tap a glowing corner to put a neighbor there."
 #: pocket/hora_pico/hora_pico.gd
 msgid "Tap a neighbor to see their reach on the street. Tap again to hire."
 msgstr "Tap a neighbor to see their reach on the street. Tap again to hire."
-
-#: pocket/hora_pico/hora_pico.gd
-#, c-format
-msgid "Tap again: hire · $%d"
-msgstr "Tap again: hire · $%d"
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Ten waves, and the building is still a building."

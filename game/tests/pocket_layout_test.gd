@@ -48,6 +48,22 @@ func _run() -> void:
 		await _check_hora_pico(hub, screen, width)
 		hub.queue_free()
 		await process_frame
+	# The installed iPhone PWA (430 × 873 under the status bar, home bar inset) down to the
+	# shortest screen Pocket lays out for, in both languages: the board holds still.
+	for locale in ["en", "es"]:
+		GameText.apply(locale)
+		for phone in [Vector2i(430, 873), Vector2i(390, 844), Vector2i(390, 760), Vector2i(375, 667)]:
+			root.size = phone
+			var hub = load("res://pocket/pocket.tscn").instantiate()
+			hub.profile = Profile.new("user://pocket-layout-still-%d-%d.json" % [phone.y, Time.get_ticks_usec()])
+			hub.room_nudges = false
+			root.add_child(hub)
+			await process_frame
+			await process_frame
+			await _check_board_holds_still(hub, "%s %dx%d" % [locale, phone.x, phone.y])
+			hub.queue_free()
+			await process_frame
+	GameText.apply("en")
 	print("Pocket layout: ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
 
@@ -93,6 +109,72 @@ func _check_hora_pico(hub: Node, screen: Rect2, width: int) -> void:
 	_check_page(view, screen, "%d: hora pico during a wave" % width)
 	hub.show_home()
 	await process_frame
+
+## Owner's iPhone report (2026-12-10): the board zoomed whenever the shelf opened, a pick
+## showed its stats, an event ran to two lines or a visitor came, and the shelf's cards fell
+## off the bottom. Every state of a run must leave the board exactly where it was, keep each
+## strip's content inside its strip, and keep everything above the phone's bottom edge.
+func _check_board_holds_still(hub: Node, label: String) -> void:
+	const Run = preload("res://pocket/hora_pico/run.gd")
+	hub.open_mode("hora_pico")
+	await process_frame
+	var view: Control = hub.screen
+	var shades := func() -> void:
+		for shade in view.get_children().filter(func(node: Node) -> bool: return node is ColorRect or node is PanelContainer and node.name == "Card"):
+			shade.free()
+	shades.call()
+	view.start(77, "doctores")
+	view.run.act({"a": "pick", "i": 0})
+	shades.call()
+	view.refresh()
+	await process_frame
+	await process_frame
+	var board: Rect2 = view.field.get_global_rect()
+	var bottom: float = hub.content.get_global_rect().end.y
+	check(board.size.y >= 260.0, "%s: the board gets real room (%.0f tall)" % [label, board.size.y])
+	var states: Array = []
+	states.append(["build", func() -> void: pass])
+	for twist in Run.content().twists:
+		states.append(["twist " + str(twist.id), func() -> void: view.run.twist = str(twist.id)])
+	for actor in Run.content().actors:
+		states.append(["visitor " + str(actor.id), func() -> void:
+			view.run.actor = str(actor.id)
+			view.run.deal = false])
+		states.append(["visitor %s with its deal" % actor.id, func() -> void:
+			view.run.actor = str(actor.id)
+			view.run.deal = true])
+	states.append(["hire shelf", func() -> void:
+		view.run.actor = ""
+		view._tap_slot(_empty_slot(view))])
+	for entry in Run.content().defenders:
+		states.append(["shelf pick " + str(entry.id), func() -> void: view._shelf_tap(str(entry.id))])
+		states.append(["shelf warning " + str(entry.id), func() -> void:
+			view._shelf_detail(tr("You need $%d more for this one.") % 99)])
+	states.append(["shelf closed", func() -> void: view.close_shelf()])
+	states.append(["wave", func() -> void:
+		view.run.twist = ""
+		view._go()])
+	for state in states:
+		state[1].call()
+		if not view.shelf.visible:
+			view.refresh()
+		await process_frame
+		await process_frame
+		var name := "%s, %s" % [label, state[0]]
+		var now: Rect2 = view.field.get_global_rect()
+		check(now.is_equal_approx(board), "%s: the board keeps its place and size (%s, was %s)" % [name, now, board])
+		for band in [view.info_band, view.dock]:
+			check(band.overflow() <= 0.5, "%s: %s fits its strip (%.0f too tall)" % [name, band.name, band.overflow()])
+		var page: Control = view.find_child("Page", false, false)
+		check(page.get_global_rect().end.y <= bottom + 0.5, "%s: the screen ends above the phone's bottom edge" % name)
+	hub.show_home()
+	await process_frame
+
+static func _empty_slot(view: Control) -> int:
+	for i in view.run.street().slots.size():
+		if not view.run.towers.has(i):
+			return i
+	return 0
 
 func _check_page(view: Control, screen: Rect2, label: String) -> void:
 	var page: Control = view.find_child("Page", false, false)
