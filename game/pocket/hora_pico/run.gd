@@ -186,7 +186,10 @@ func _apply(action: Dictionary) -> String:
 			var early := bool(action.get("early", false))
 			if early and not can_call_early():
 				return "Not this wave: a boss is coming."
-			_play_wave(early)
+			var hires: Variant = action.get("hires", [])
+			if not hires is Array or hires.size() > street().slots.size():
+				return "Unknown move."
+			return _play_wave(early, hires)
 		"card":
 			var i := int(action.get("i", -1))
 			if phase != "card" or i < 0 or i >= offer.size():
@@ -287,17 +290,53 @@ func spawns_for(w: int) -> Array:
 func make_wave(early: bool = false) -> RefCounted:
 	return Wave.new(street().path, placed(), spawns_for(wave) + (spawns_for(wave + 1) if early else []), effects())
 
-func _play_wave(early: bool = false) -> void:
-	var start_varos := varos
+## The Varos you have when the wave starts, after its event pays or charges you.
+func wave_funds() -> int:
+	var funds := varos
 	for effect in effects():
 		if effect.kind == "varos":
-			varos += int(effect.amount)
+			funds += int(effect.amount)
 		elif effect.kind == "rent":
-			varos = maxi(0, varos - int(effect.amount))
+			funds = maxi(0, funds - int(effect.amount))
 		elif effect.kind == "tax":
-			varos -= varos * int(effect.percent) / 100
+			funds -= funds * int(effect.percent) / 100
+	return funds
+
+## hires (slice 25, hora-pico-5): neighbors hired while the wave is on, each
+## {"tick", "slot", "id"} in tick order. A hire at tick T joins after T ticks have
+## played, paid from what you had at the start plus what the wave has paid so far.
+## Nothing changes unless every hire was legal.
+func _play_wave(early: bool, hires: Array) -> String:
+	var start_varos := varos
+	var funds := wave_funds()
 	var fight := make_wave(early)
-	fight.run()
+	var spent := 0
+	var joined := {}
+	var next := 0
+	var last := 0
+	while not fight.done:
+		while next < hires.size() and _hire_tick(hires[next]) <= fight.tick:
+			var hire: Variant = hires[next]
+			if not hire is Dictionary or _hire_tick(hire) < last:
+				return "Unknown move."
+			var slot := int(hire.get("slot", -1))
+			var id := str(hire.get("id", ""))
+			if slot < 0 or slot >= street().slots.size() or towers.has(slot) or joined.has(slot) or defender(id).is_empty():
+				return "Nobody can stand there."
+			if funds + fight.earned - spent < price(id):
+				return "Not enough Varos."
+			spent += price(id)
+			joined[slot] = id
+			var at: Array = street().slots[slot]
+			fight.hire({"slot": slot, "col": int(at[0]), "row": int(at[1]), "id": id, "star": 1})
+			last = _hire_tick(hire)
+			next += 1
+		fight.step()
+	if next < hires.size():
+		return "The wave was over by then."
+	varos = funds - spent
+	for slot in joined:
+		towers[slot] = {"id": joined[slot], "star": 1, "spent": price(joined[slot])}
 	lives += fight.healed - fight.leaked
 	varos += fight.earned
 	var held: bool = lives > 0
@@ -318,6 +357,12 @@ func _play_wave(early: bool = false) -> void:
 	else:
 		phase = "card"
 		_deal()
+	return ""
+
+static func _hire_tick(hire: Variant) -> int:
+	if not hire is Dictionary or not (hire.get("tick") is int or hire.get("tick") is float) or float(hire.tick) != floorf(float(hire.tick)) or int(hire.tick) < 0:
+		return -1
+	return int(hire.tick)
 
 func _deal() -> void:
 	var pool: Array = content().cards.map(func(entry: Dictionary) -> String: return str(entry.id))

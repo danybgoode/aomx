@@ -39,6 +39,7 @@ var stopped_until := 0 # the street is blocked until this tick
 var critters: Array[Dictionary] = [] # a critter on the street: {"critter", "does", "tick", ...}
 var healed := 0 # patience given back during the wave (the Ajolote)
 var discount := 0 # patience the next leak doesn't cost (the Xolo)
+var fx: Array = [] # the effects this wave was made with, for neighbors hired during it
 
 ## path: [[col,row]...]; towers: [{"slot", "col", "row", "id", "star"}];
 ## spawns: [{"id", "health", "move", "armor", "reward", "lives", "boss"?, "sprite"}];
@@ -71,17 +72,30 @@ func _init(path: Array, placed: Array, spawns: Array, effects: Array) -> void:
 				actors.append(effect)
 			"critter":
 				critters.append(effect)
+	fx = effects
 	for spot in placed:
 		towers.append(_post(spot, effects))
+	_line_up()
+	for i in spawns.size():
+		queue.append(spawns[i].duplicate())
+		queue[-1].at = hold_ticks + i * SPAWN_GAP
+
+## Slice 25 (hora-pico-5): a neighbor hired while the wave is on joins before the next tick.
+## spot: {"slot", "col", "row", "id", "star"}, like the ones the wave was made with.
+func hire(spot: Dictionary) -> void:
+	towers.append(_post(spot, fx))
+	_line_up()
+
+## Neighbors act in slot order, and every Barista boosts whoever stands near them.
+func _line_up() -> void:
 	towers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.slot < b.slot)
+	for tower in towers:
+		tower.boost = 0
 	for tower in towers:
 		if tower.id == "barista":
 			for other in towers:
 				if other != tower and _near(other.at, tower.at, BARISTA_REACH):
 					other.boost += buff_percent
-	for i in spawns.size():
-		queue.append(spawns[i].duplicate())
-		queue[-1].at = hold_ticks + i * SPAWN_GAP
 
 static func matches(target: String, id: String) -> bool:
 	var who := Canon.archetype(id)

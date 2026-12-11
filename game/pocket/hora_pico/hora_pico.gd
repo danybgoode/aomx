@@ -64,6 +64,11 @@ var visitor_deal: Button
 var hire_bar: HBoxContainer
 var pick := ""
 var pick_warning := ""
+## Slice 25: neighbors hired while the wave is on, {"tick", "slot", "id"}; the wave is
+## settled with them when it ends, and the rules replay each one at its tick.
+var live_hires: Array = []
+var live_spent := 0
+var wave_early := false
 var neighbors: Neighbors
 ## Set when the run is today's rush hour from the pocket service: {"daily", "day"}.
 var online: Dictionary = {}
@@ -681,10 +686,17 @@ func _build_tips() -> void:
 ## then tap a glowing corner: they're hired. Or tap the corner first: the pick then shows
 ## on that corner with its reach, and a second tap (on the card or the corner) hires.
 func _can_hire() -> bool:
-	return run != null and run.phase == "build" and wave == null
+	return run != null and run.phase == "build" and not ending
+
+## Varos you can spend right now: during a wave, what you started with plus what it has paid.
+func funds() -> int:
+	return wave_start_varos + int(wave.earned) - live_spent if wave != null else run.varos
 
 func _tap_slot(slot: int) -> void:
 	if not _can_hire():
+		return
+	if run.towers.has(slot) and wave != null:
+		say(tr("Upgrades and send-homes wait until the wave ends."))
 		return
 	if run.towers.has(slot):
 		clear_pick()
@@ -723,17 +735,29 @@ func _card_tap(id: String) -> void:
 
 func _hire(slot: int) -> void:
 	var price := int(Run.defender(pick).price)
-	if run.varos < price:
+	if funds() < price:
 		hub.cue("order-reject")
-		pick_warning = tr("You need $%d more for this one.") % (price - run.varos)
+		pick_warning = tr("You need $%d more for this one.") % (price - funds())
 		refresh()
 		return
 	var id := pick
 	clear_pick()
-	_do({"a": "build", "slot": slot, "id": id}, "construction")
+	if wave == null:
+		_do({"a": "build", "slot": slot, "id": id}, "construction")
+		return
+	# During a wave: they join before the next tick, here and when the rules replay it.
+	live_hires.append({"tick": int(wave.tick), "slot": slot, "id": id})
+	live_spent += price
+	var at: Array = run.street().slots[slot]
+	wave.hire({"slot": slot, "col": int(at[0]), "row": int(at[1]), "id": id, "star": 1})
+	run.towers[slot] = {"id": id, "star": 1, "spent": price} # on the board until the wave settles
+	varos_label.text = str(funds())
+	hub.cue("construction")
+	refresh()
 
 ## The pick, standing on the chosen corner with its reach, before it's hired.
 func _preview() -> void:
+	field.inviting = not pick.is_empty() and wave != null
 	field.preview = {} if pick.is_empty() or field.selected < 0 else {"id": pick, "reach": reach_of(pick), "boost": float(Wave.BARISTA_REACH) / 1000.0 if pick == "barista" else 0.0}
 
 func clear_pick() -> void:
@@ -742,6 +766,7 @@ func clear_pick() -> void:
 	if field != null:
 		field.selected = -1
 		field.preview = {}
+		field.inviting = false
 	if run != null:
 		refresh()
 
@@ -752,10 +777,10 @@ func _style_cards() -> void:
 		var id := str(card.get_meta("id"))
 		var price := int(Run.defender(id).price)
 		var mine := id == pick
-		var afford := run.varos >= price
+		var afford := funds() >= price
 		var open := _can_hire()
 		var name_label: Label = card.find_child("Name", true, false)
-		name_label.text = (tr("Hire!") if afford else tr("Need $%d more") % (price - run.varos)) if mine and field.selected >= 0 else str(name_label.get_meta("short"))
+		name_label.text = (tr("Hire!") if afford else tr("Need $%d more") % (price - funds())) if mine and field.selected >= 0 else str(name_label.get_meta("short"))
 		name_label.add_theme_color_override("font_color", (Kit.GOLD if afford else Kit.CHILI) if mine else Kit.CREAM)
 		card.find_child("Face", true, false).modulate = Color.WHITE if afford and open else Color(0.5, 0.52, 0.6)
 		var tag: PanelContainer = card.find_child("Tag", true, false)
@@ -829,27 +854,24 @@ func _go(early: bool = false) -> void:
 		say(tr("Put someone on a corner first."))
 		hub.cue("order-reject")
 		return
-	# The result is settled by the rules; the screen replays the same wave, and the
-	# patience bar and Varos follow the replay hit by hit instead of jumping to the end.
+	if early and not run.can_call_early():
+		say(tr("Not this wave: a boss is coming."))
+		return
+	# The screen plays the wave and you can hire while it's on (slice 25). When it ends,
+	# the rules settle it with those hires at their ticks, and get the same result.
 	var replay := run.make_wave(early)
 	wave_start_lives = run.lives
-	wave_start_varos = run.varos
-	for effect in run.effects():
-		if effect.kind == "varos":
-			wave_start_varos += int(effect.amount)
-		elif effect.kind == "rent":
-			wave_start_varos = maxi(0, wave_start_varos - int(effect.amount))
-	var problem := run.act({"a": "wave", "early": true} if early else {"a": "wave"})
-	if not problem.is_empty():
-		say(tr(problem))
-		return
+	wave_start_varos = run.wave_funds()
+	wave_early = early
+	live_hires = []
+	live_spent = 0
 	wave = replay
 	wave_clock = 0.0
 	ending = false
 	field.begin(wave)
 	field.shown_lives = wave_start_lives
 	hub.cue("threat")
-	say(tr("Rush hour. Hold the corners."))
+	say(tr("Rush hour! You can still hire: pick a neighbor, tap a corner."))
 	refresh()
 
 func _process(delta: float) -> void:
@@ -872,10 +894,11 @@ func _process(delta: float) -> void:
 			# A critter can give patience back (the Ajolote) or a Varo (the Ardilla).
 			patience.move_to(wave_start_lives + int(wave.healed) - int(wave.leaked))
 			field.shown_lives = wave_start_lives + int(wave.healed) - int(wave.leaked)
-			varos_label.text = str(wave_start_varos + int(wave.earned))
+			varos_label.text = str(funds())
 		if wave.events.any(func(event: Dictionary) -> bool: return event.kind == "evicted"):
 			hub.cue("coin")
-			varos_label.text = str(wave_start_varos + int(wave.earned))
+			varos_label.text = str(funds())
+			_style_cards() # a coin can make someone affordable
 	field.blend = clampf(wave_clock / TICK, 0.0, 1.0)
 	if wave.done:
 		ending = true
@@ -884,6 +907,20 @@ func _process(delta: float) -> void:
 func _after_wave() -> void:
 	if wave == null:
 		return
+	clear_pick()
+	for hire in live_hires:
+		run.towers.erase(int(hire.slot)) # the rules put them back as they settle the wave
+	var action := {"a": "wave"}
+	if wave_early:
+		action.early = true
+	if not live_hires.is_empty():
+		action.hires = live_hires.duplicate(true)
+	var problem := run.act(action)
+	if not problem.is_empty() or int(run.report.get("ticks", -1)) != int(wave.tick):
+		push_error("Hora Pico: the settled wave differs from the one on screen: %s" % problem)
+	live_hires = []
+	live_spent = 0
+	ending = false
 	wave = null
 	field.finish()
 	refresh()

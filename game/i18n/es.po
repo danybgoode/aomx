@@ -4085,6 +4085,10 @@ msgstr "SOLO LA SIGUIENTE OLEADA"
 msgid "Nobody has played today's rush hour yet. You could be first."
 msgstr "Nadie ha jugado la hora pico del día. Puedes ser el primero."
 
+#: pocket/hora_pico/hora_pico.gd pocket/hora_pico/run.gd
+msgid "Not this wave: a boss is coming."
+msgstr "En esta oleada no: viene un jefe."
+
 #: pocket/hora_pico/hora_pico.gd
 msgid "Nothing special. Just the usual gentrifiers."
 msgstr "Nada especial. Los gentrificadores de siempre."
@@ -4136,8 +4140,8 @@ msgid "RIGHT NOW"
 msgstr "AHORITA"
 
 #: pocket/hora_pico/hora_pico.gd
-msgid "Rush hour. Hold the corners."
-msgstr "Hora pico. Cuida las esquinas."
+msgid "Rush hour! You can still hire: pick a neighbor, tap a corner."
+msgstr "¡Hora pico! Aún puedes contratar: elige un vecino y toca una esquina."
 
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
@@ -4245,6 +4249,10 @@ msgid "Upgrade · $%d"
 msgstr "Mejorar · $%d"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Upgrades and send-homes wait until the wave ends."
+msgstr "Mejorar o mandar a casa espera a que acabe la oleada."
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "walking speed"
 msgstr "velocidad al caminar"
 
@@ -4330,10 +4338,6 @@ msgstr "No alcanzan los Varos."
 msgid "Not now."
 msgstr "Ahorita no."
 
-#: pocket/hora_pico/run.gd
-msgid "Not this wave: a boss is coming."
-msgstr "En esta oleada no: viene un jefe."
-
 #: pocket/hora_pico/run.gd pocket/turnos/game.gd
 msgid "Pick one of the cards."
 msgstr "Elige una de las cartas."
@@ -4345,6 +4349,10 @@ msgstr "Elige uno de los dos."
 #: pocket/hora_pico/run.gd
 msgid "That's enough moves for one run."
 msgstr "Ya son demasiadas jugadas para una partida."
+
+#: pocket/hora_pico/run.gd
+msgid "The wave was over by then."
+msgstr "Para entonces la oleada ya había terminado."
 
 #: pocket/hora_pico/run.gd
 msgid "They can't get any better."

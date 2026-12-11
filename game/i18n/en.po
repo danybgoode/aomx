@@ -4085,6 +4085,10 @@ msgstr "NEXT WAVE ONLY"
 msgid "Nobody has played today's rush hour yet. You could be first."
 msgstr "Nobody has played today's rush hour yet. You could be first."
 
+#: pocket/hora_pico/hora_pico.gd pocket/hora_pico/run.gd
+msgid "Not this wave: a boss is coming."
+msgstr "Not this wave: a boss is coming."
+
 #: pocket/hora_pico/hora_pico.gd
 msgid "Nothing special. Just the usual gentrifiers."
 msgstr "Nothing special. Just the usual gentrifiers."
@@ -4136,8 +4140,8 @@ msgid "RIGHT NOW"
 msgstr "RIGHT NOW"
 
 #: pocket/hora_pico/hora_pico.gd
-msgid "Rush hour. Hold the corners."
-msgstr "Rush hour. Hold the corners."
+msgid "Rush hour! You can still hire: pick a neighbor, tap a corner."
+msgstr "Rush hour! You can still hire: pick a neighbor, tap a corner."
 
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
@@ -4245,6 +4249,10 @@ msgid "Upgrade · $%d"
 msgstr "Upgrade · $%d"
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Upgrades and send-homes wait until the wave ends."
+msgstr "Upgrades and send-homes wait until the wave ends."
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "walking speed"
 msgstr "walking speed"
 
@@ -4330,10 +4338,6 @@ msgstr "Not enough Varos."
 msgid "Not now."
 msgstr "Not now."
 
-#: pocket/hora_pico/run.gd
-msgid "Not this wave: a boss is coming."
-msgstr "Not this wave: a boss is coming."
-
 #: pocket/hora_pico/run.gd pocket/turnos/game.gd
 msgid "Pick one of the cards."
 msgstr "Pick one of the cards."
@@ -4345,6 +4349,10 @@ msgstr "Pick one of the two."
 #: pocket/hora_pico/run.gd
 msgid "That's enough moves for one run."
 msgstr "That's enough moves for one run."
+
+#: pocket/hora_pico/run.gd
+msgid "The wave was over by then."
+msgstr "The wave was over by then."
 
 #: pocket/hora_pico/run.gd
 msgid "They can't get any better."
