@@ -1,6 +1,6 @@
 # Hora Pico slices 24–26 release · 2026-12-11
 
-Three slices, merged in order as `0a8d10be9738b7c39a8a0ea13db0d2a0b5bba9fa`'s ancestors and released together:
+Three slices, merged in order and released together from merge commit `0a8d10be9738e7f707ee88ae10851a81ae124071`:
 
 - Slice 24, [bigger board and an always-visible hire bar](../../Roadmap/SLICES.md#slice-24-hora-pico-a-bigger-board-and-a-hire-bar-thats-always-there), [PR #190](https://github.com/danybgoode/aomx/pull/190).
 - Slice 25, [hire during the wave](../../Roadmap/SLICES.md#slice-25-hora-pico-hire-during-the-wave-rules-hora-pico-5), [PR #191](https://github.com/danybgoode/aomx/pull/191). Rules `hora-pico-5`.
