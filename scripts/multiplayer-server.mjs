@@ -49,7 +49,8 @@ try {
 }
 const server = serveMatch(session, { pocket, host: '0.0.0.0', port: Number(process.env.AOMX_MATCH_PORT ?? 8790),
   trustProxyClientIp: process.env.AOMX_TRUST_PROXY_CLIENT_IP === '1',
-  allowedWebOrigin: process.env.AOMX_MATCH_WEB_ORIGIN ?? '' });
+  allowedWebOrigins: (process.env.AOMX_MATCH_WEB_ORIGINS ?? process.env.AOMX_MATCH_WEB_ORIGIN ?? '')
+    .split(',').map(origin => origin.trim()).filter(Boolean) });
 server.on('listening', () => process.stdout.write(`aomx match listening on ${server.address().port}\n`));
 async function stop() { server.close(); session.close(); provider?.shutdown(); await store.close(); if (pocket) await pocketStore.close(); }
 process.once('SIGINT', stop);

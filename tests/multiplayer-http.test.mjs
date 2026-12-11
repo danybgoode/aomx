@@ -24,10 +24,10 @@ test('private match invite quotas are independent behind a shared proxy', async 
   } finally { await new Promise(resolve => server.close(resolve)); }
 });
 
-test('Web match origin is exact and preflight limits methods and headers', async () => {
-  const allowed = 'https://pilot.example.test';
+test('Web match origins are exact and preflight limits methods and headers', async () => {
+  const allowed = ['https://pilot.example.test', 'https://second.example.test'];
   const session = { status: 'waiting', async join() { return { ok: false, reason: 'invite_invalid', statusCode: 401 }; } };
-  const server = serveMatch(session, { port: 0, allowedWebOrigin: allowed });
+  const server = serveMatch(session, { port: 0, allowedWebOrigins: allowed });
   await once(server, 'listening');
   try {
     const base = `http://127.0.0.1:${server.address().port}`;
@@ -35,20 +35,25 @@ test('Web match origin is exact and preflight limits methods and headers', async
       method: 'OPTIONS', headers: { origin, 'access-control-request-method': method,
         'access-control-request-headers': headers },
     });
-    const good = await preflight(allowed);
+    const good = await preflight(allowed[0]);
     assert.equal(good.status, 204);
-    assert.equal(good.headers.get('access-control-allow-origin'), allowed);
+    assert.equal(good.headers.get('access-control-allow-origin'), allowed[0]);
     assert.equal(good.headers.get('access-control-allow-methods'), 'POST');
+    const second = await preflight(allowed[1]);
+    assert.equal(second.status, 204);
+    assert.equal(second.headers.get('access-control-allow-origin'), allowed[1]);
     assert.equal((await preflight('https://other.example.test')).status, 403);
-    assert.equal((await preflight(allowed, 'DELETE')).status, 403);
-    assert.equal((await preflight(allowed, 'POST', 'authorization')).status, 403);
+    assert.equal((await preflight(allowed[0], 'DELETE')).status, 403);
+    assert.equal((await preflight(allowed[0], 'POST', 'authorization')).status, 403);
     const native = await fetch(base + '/healthz');
     assert.equal(native.status, 200);
     assert.equal(native.headers.get('access-control-allow-origin'), null);
-    const browser = await fetch(base + '/healthz', { headers: { origin: allowed } });
+    const browser = await fetch(base + '/healthz', { headers: { origin: allowed[0] } });
     assert.equal(browser.status, 200);
-    assert.equal(browser.headers.get('access-control-allow-origin'), allowed);
+    assert.equal(browser.headers.get('access-control-allow-origin'), allowed[0]);
     assert.equal((await fetch(base + '/healthz', { headers: { origin: 'null' } })).status, 403);
   } finally { await new Promise(resolve => server.close(resolve)); }
-  assert.throws(() => serveMatch(session, { allowedWebOrigin: 'https://pilot.example.test/path' }));
+  assert.throws(() => serveMatch(session, { allowedWebOrigins: ['https://pilot.example.test/path'] }));
+  assert.throws(() => serveMatch(session, { allowedWebOrigins: ['*'] }));
+  assert.throws(() => serveMatch(session, { allowedWebOrigins: [allowed[0], allowed[0]] }));
 });

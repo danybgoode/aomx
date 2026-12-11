@@ -4,9 +4,9 @@
     "path": "en",
     "url": "https://battle-for-la-roma.pages.dev/en/",
     "ogLocale": "en_US",
-    "title": "Battle for La Roma — A real-time strategy game for Mexico City",
-    "description": "A free classic RTS set in a satirical Mexico City. Gather, build, climb four ages and take La Roma. Play in your browser or on macOS.",
-    "ogAlt": "Four factions fight over the Cibeles roundabout in Battle for La Roma",
+    "title": "La Roma — RTS and mobile games for Mexico City",
+    "description": "Play Battle for La Roma in your browser or on macOS, or jump into La Roma Pocket: five free mobile games set in a fictional Mexico City.",
+    "ogAlt": "Battle for La Roma and La Roma Pocket: strategy and mobile games in a fictional Mexico City",
     "skip": "Skip to content",
     "currentShort": "EN",
     "otherShort": "ES",
@@ -16,8 +16,38 @@
     "switchAria": "Ver esta página en español"
   },
   "links": {
-    "web": "https://danybgoode.itch.io/battle-for-la-roma-play",
-    "mac": "https://danybgoode.itch.io/battle-for-la-roma-play#download"
+    "web": "/play/rts/",
+    "pocket": "/play/pocket/",
+    "mac": "https://danybgoode.itch.io/battle-for-la-roma-play#download",
+    "itch": "https://danybgoode.itch.io/battle-for-la-roma-play"
+  },
+  "universe": {
+    "eyebrow": "Two games, one fictional Mexico City",
+    "title": "Choose how to play.",
+    "pocketAlt": "Someone playing a game on their phone",
+    "pocketTag": "Mobile · One thumb",
+    "pocketBody": "Five games to take with you: build a crew, defend the neighborhood, or solve an impossible move.",
+    "pocketPlay": "Play Pocket",
+    "install": "Install Pocket",
+    "rtsAlt": "A strategy match set around Roma Norte and the Cibeles roundabout",
+    "rtsTag": "Strategy · Browser and macOS",
+    "rtsBody": "Gather resources, build your base, and fight for La Roma in a real-time strategy game.",
+    "rtsPlay": "Play in browser",
+    "rtsMac": "Download for macOS"
+  },
+  "install": {
+    "eyebrow": "Pocket opens right from your home screen",
+    "title": "Install La Roma Pocket",
+    "intro": "Pocket installs as a web app and opens straight into its game hub. No app store is needed.",
+    "iosTitle": "iPhone or iPad",
+    "iosStep1": "Open this page in Safari and tap Share.",
+    "iosStep2": "Tap Add to Home Screen and confirm.",
+    "androidTitle": "Android",
+    "androidStep1": "In Chrome, tap Install app when prompted, or open the ⋮ menu and choose Install app or Add to Home screen.",
+    "saveNote": "Progress stays on this device. Use Settings → Import/Export inside Pocket to move a match or keep a backup.",
+    "close": "Got it",
+    "installed": "Pocket was installed.",
+    "cancelled": "Pocket was not installed. You can try again."
   },
   "suggest": {
     "text": "Esta página también está en español.",
@@ -27,6 +57,10 @@
   "nav": {
     "label": "Main",
     "items": [
+      {
+        "href": "#universo",
+        "label": "Games"
+      },
       {
         "href": "#jugar",
         "label": "How it plays"
@@ -52,7 +86,7 @@
         "label": "FAQ"
       }
     ],
-    "cta": "Play free",
+    "cta": "Browse games",
     "menu": "Menu",
     "close": "Close menu"
   },
@@ -355,7 +389,7 @@
       },
       {
         "q": "Does it work on Windows or my phone?",
-        "a": "The browser version runs on Windows, Linux and Mac computers, and there's also a macOS download. It has touch controls, but we can't vouch for phones yet: a bigger screen is better."
+        "a": "The browser RTS and macOS download are built for computers. On a phone, play La Roma Pocket, with five games designed for portrait screens and touch controls."
       },
       {
         "q": "Is my progress saved?",
@@ -370,8 +404,9 @@
   },
   "footer": {
     "tagline": "Made with love for Mexico City and a reasonable suspicion of cafés that describe their water.",
-    "play": "Play on itch.io",
+    "play": "Play the RTS in your browser",
     "mac": "Download for macOS",
+    "itch": "Find the mirrored games on itch.io",
     "disclaimer": "An independent work of fiction and satire. The neighborhoods, institutions and cultures shown inspire an imaginary world; the jokes target situations and habits, never anyone's dignity. The cover, factions, unique units, city and landmarks are concept art; the ages and gameplay section show real in-game captures.",
     "font": "Set in Anton, licensed under the SIL Open Font License."
   }

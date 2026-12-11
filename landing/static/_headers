@@ -3,6 +3,37 @@
 /assets/fonts/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+/manifest.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: no-cache
+/apple-touch-icon.png
+  Cache-Control: public, max-age=31536000, immutable
+/pwa-192.png
+  Cache-Control: public, max-age=31536000, immutable
+/pwa-512.png
+  Cache-Control: public, max-age=31536000, immutable
+/play/pocket/service-worker.js
+  Cache-Control: no-cache
+/play/pocket/service_worker.js
+  Cache-Control: no-cache
+/play/pocket/index.service.worker.js
+  Cache-Control: no-cache
+/play/pocket/manifest.webmanifest
+  Cache-Control: no-cache
+/play/pocket/index.html
+  Cache-Control: no-cache
+/play/rts/index.html
+  Cache-Control: no-cache
+/site-release.json
+  Cache-Control: no-cache
+/play/*/*.wasm
+  Content-Type: application/wasm
+  Content-Encoding: br
+  Cache-Control: no-transform
+/play/*/*.pck
+  Content-Type: application/octet-stream
+  Content-Encoding: br
+  Cache-Control: no-transform
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

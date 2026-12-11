@@ -20,7 +20,7 @@ test('players create isolated private rooms with a shared code and scoped tokens
   });
   const hub = new PublicRoomHub({ legacySession, records, workerFactory, tickMs: 60_000,
     maxRooms: 2, maxPlaying: 2 });
-  const server = serveMatch(hub, { port: 0, allowedWebOrigin: 'https://html-classic.itch.zone' });
+  const server = serveMatch(hub, { port: 0, allowedWebOrigins: ['https://html-classic.itch.zone'] });
   await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}`;
   const post = async (path, body) => {
