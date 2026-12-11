@@ -620,7 +620,7 @@ func _show_end() -> void:
 		best = hub.report_finish(MODE, match_id, run.won, run.score(), run.recording(), online.get("daily", false))
 	hub.cue("result-win" if run.won else "result-loss")
 	var body := Kit.sheet(self, false, true)
-	body.add_child(Kit.picture(hub.art.texture("prop_cdmx_cibeles" if run.won else Canon.data().ages[0].art.stage), Vector2(0, 130), false, true))
+	body.add_child(Kit.picture(hub.art.texture("prop_cdmx_cibeles" if run.won else Canon.data().ages[0].art.stage), Vector2(0, 96)))
 	body.add_child(Kit.label("Cibeles is yours!" if run.won else "There goes the deposit", 30, Kit.GOLD if run.won else Kit.CHILI, true))
 	body.add_child(Kit.paragraph("You beat the Developer. The building stays a building." if run.won else "Classic. Nobody has ever gotten one back." if run.lives <= 0 else "You made it to the Developer. He still has the permits.", 16, Kit.MUTED))
 	body.add_child(Kit.label(tr("Score %d · rounds won %d of %d") % [run.score(), run.wins, Run.ROUNDS], 17, Kit.CREAM))

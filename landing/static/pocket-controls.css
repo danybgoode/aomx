@@ -2,4 +2,5 @@
 .bflr-pocket-tools a,.bflr-pocket-tools button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border:1px solid #fff4;border-radius:8px;background:#0d1820e8;color:#fff1d1;text-decoration:none;box-shadow:0 2px 10px #0005;pointer-events:auto;touch-action:manipulation}
 .bflr-pocket-tools a:focus-visible,.bflr-pocket-tools button:focus-visible{outline:3px solid #54dfcf;outline-offset:2px}
 .bflr-pocket-tools button[hidden]{display:none}
+body.bflr-pocket-playing .bflr-pocket-tools a{display:none}
 @media(prefers-reduced-motion:no-preference){.bflr-pocket-tools a,.bflr-pocket-tools button{transition:background .15s ease,transform .15s ease}.bflr-pocket-tools a:hover,.bflr-pocket-tools button:hover{background:#1c313c;transform:translateY(-1px)}}

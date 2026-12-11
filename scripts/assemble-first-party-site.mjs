@@ -113,7 +113,7 @@ fs.rmSync(playRoot, { recursive: true, force: true });
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     '<meta name="apple-mobile-web-app-capable" content="yes">',
     '<meta name="apple-mobile-web-app-title" content="La Roma Pocket">',
-    '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
+    '<meta name="apple-mobile-web-app-status-bar-style" content="black">',
     `<style>${controlsCss}</style>`,
     `<script>${controlsJs}</script>`,
   ].join('\n');

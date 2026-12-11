@@ -65,8 +65,10 @@ func _ready() -> void:
 	show_home()
 
 func _frame() -> void:
-	# On a wide screen the phone stays a phone.
-	var width := minf(size.x, maxf(BASE.x, minf(MAX_WIDTH, size.y * 0.62)))
+	# Keep the game column tied to the viewport width. Mobile browsers change the
+	# visible height as their chrome moves; using height here made Pocket reflow
+	# horizontally while a run was open.
+	var width := minf(size.x, MAX_WIDTH)
 	content.position = Vector2((size.x - width) * 0.5, 0)
 	content.size = Vector2(width, size.y)
 
@@ -77,6 +79,10 @@ func _open(next: Control) -> void:
 	screen = next
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	content.add_child(screen)
+
+func _set_pocket_playing(playing: bool) -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("document.body.classList.toggle('bflr-pocket-playing', %s);" % ("true" if playing else "false"))
 
 func mode_enabled(mode: Dictionary) -> bool:
 	return not str(mode.scene).is_empty()
@@ -90,6 +96,7 @@ func open_mode(id: String, daily: bool = false) -> void:
 			if daily and "wants_daily" in next:
 				next.wants_daily = true
 			_open(next)
+			_set_pocket_playing(true)
 			play_music(id)
 
 ## Every mode reports the same way, so modes can be compared.
@@ -224,6 +231,7 @@ func show_home() -> void:
 	play_music("")
 	var home := Control.new()
 	_open(home)
+	_set_pocket_playing(false)
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

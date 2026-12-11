@@ -36,6 +36,7 @@ var gifts: Array[Dictionary] = [] # tamales flying from the cart to the crew
 var befriended := "" # "<wave>:<critter>" once befriended this wave
 var critter_screen := Vector2(-999, -999)
 var critter_acted := -1.0 # tick the critter did its thing
+var pet_bounce := 0.0 # a short reaction when a neighbor taps the critter
 var landmark_at := Vector2i(-1, -1) # top-left of the 2x2 lot holding this map's landmark
 var lamps: Array[Vector2i] = [] # sidewalk tiles with a streetlamp
 ## Board v3 (slice 17): the rules walk the grid; the picture walks a street with rounded turns.
@@ -282,6 +283,7 @@ func _gui_input(event: InputEvent) -> void:
 	# A critter can be befriended any time it's on the street, waves included.
 	if not run.critter.is_empty() and befriended != _critter_key() and event.position.distance_to(critter_screen) <= tile() * 0.7:
 		befriended = _critter_key()
+		pet_bounce = 0.72 if not _calm() else 0.0
 		critter_tapped.emit(run.critter)
 		accept_event()
 		return
@@ -303,9 +305,10 @@ func _process(delta: float) -> void:
 	for gift in gifts:
 		gift.age = float(gift.age) + delta
 	gifts = gifts.filter(func(gift: Dictionary) -> bool: return gift.age < 0.7)
-	birds_up = birds_up + delta if wave != null else 0.0
+	birds_up = birds_up + delta if wave != null and not _calm() else 0.0
 	hurt = maxf(0.0, hurt - delta)
 	quiet -= delta
+	pet_bounce = maxf(0.0, pet_bounce - delta)
 	if not bubble.is_empty():
 		bubble.left -= delta
 		if bubble.left <= 0.0 or (bubble.has("uid") and wave != null and not wave.enemies[bubble.uid].alive and bubble.get("kind", "") != "leak"):
@@ -852,7 +855,9 @@ func _draw_wires(corner: Vector2, t: float, motion: float) -> void:
 				if lift >= 2.5:
 					continue
 				var at := perch + Vector2(lift * t * 0.9, -lift * lift * t * 0.6)
-				if lift > 0.0:
+				var petting_pigeon := n == 1 and run.critter == "palomas" and pet_bounce > 0.0 and not _calm()
+				var resting_flap := n == 1 and run.critter == "palomas" and not _calm() and posmod(int(clock * 3.0), 10) < 2
+				if lift > 0.0 or petting_pigeon or resting_flap:
 					var flap := sin(motion * 28.0 + n) * t * 0.06
 					draw_line(at, at + Vector2(-t * 0.08, -flap), Color("6d7286"), 1.5, true)
 					draw_line(at, at + Vector2(t * 0.08, -flap), Color("6d7286"), 1.5, true)
@@ -1298,8 +1303,10 @@ func _critter_home() -> Vector2:
 ## front of the leader; the ardilla darts out to a gentrifier and back to its tree.
 func _critter_place() -> Array:
 	var home := _critter_home()
-	if wave == null or critter_acted < 0.0:
+	if _calm():
 		return [home, "idle", false]
+	if wave == null or critter_acted < 0.0:
+		return _idle_critter_place(home)
 	var since := _now() - critter_acted
 	var bicho := Run.critter_of(run.critter)
 	var out_to := home
@@ -1321,6 +1328,16 @@ func _critter_place() -> Array:
 				return [home.lerp(out_to, f), "walk_a" if int(since * 4.0) % 2 == 0 else "walk_b", true]
 	return [home, "idle", false]
 
+## Critters roam a little while they wait, so the street has life between their
+## special moments. The motion is visual only and stops with reduced motion.
+func _idle_critter_place(home: Vector2) -> Array:
+	if _calm():
+		return [home, "idle", false]
+	var phase := clock * 1.4 + float(posmod(run.seed, 17)) * 0.37
+	var walking := absf(cos(phase)) > 0.55
+	var pose := ("walk_a" if int(clock * 5.0) % 2 == 0 else "walk_b") if walking else "idle"
+	return [home + Vector2(sin(phase) * 180.0, sin(phase * 0.5) * 24.0), pose, walking]
+
 var critter_spot := Vector2.INF # where the tlacuache lies down, kept once it does
 
 func _draw_critter(place: Array, t: float, scale: float) -> void:
@@ -1335,6 +1352,11 @@ func _draw_critter(place: Array, t: float, scale: float) -> void:
 	if not hub.art.is_maqueta(id):
 		return
 	var at: Vector2 = spot(place[0]) + Vector2(0, t * 0.25)
+	var pose := str(place[1])
+	if pet_bounce > 0.0 and not _calm():
+		var progress := 1.0 - pet_bounce / 0.72
+		at.y -= sin(progress * PI) * t * 0.22
+		pose = "act"
 	if run.critter == "tlacuache" and str(place[1]) == "act" and critter_spot == Vector2.INF:
 		critter_spot = place[0]
 	if run.critter == "ajolote":
@@ -1344,7 +1366,7 @@ func _draw_critter(place: Array, t: float, scale: float) -> void:
 	var size_scale := scale * 1.05
 	var flip: bool = wave != null and bool(place[2]) and spot(_critter_home()).x > at.x
 	draw_set_transform(at, 0.0, Vector2(-size_scale if flip else size_scale, size_scale))
-	draw_texture(hub.art.frame(id, str(place[1])), -hub.art.pivot(id))
+	draw_texture(hub.art.frame(id, pose), -hub.art.pivot(id))
 	draw_set_transform(Vector2.ZERO)
 	critter_screen = at - Vector2(0, t * 0.2)
 	_draw_invite(critter_screen, t)
