@@ -134,7 +134,7 @@ fs.rmSync(playRoot, { recursive: true, force: true });
     throw new Error('Pocket Web export did not include its PWA service worker');
   }
 
-  const files = walk(site).sort().map(file => {
+  const files = walk(site).filter(file => path.relative(site, file) !== '_headers').sort().map(file => {
     const bytes = fs.statSync(file).size;
     if (bytes > maxFileBytes) throw new Error(`${path.relative(site, file)} is ${(bytes / 1048576).toFixed(1)} MiB; Pages Direct Upload allows at most 25 MiB per file`);
     return { path: path.relative(site, file).split(path.sep).join('/'), bytes, sha256: sha256(file), ...(compressedPayloads.get(file) ?? {}) };

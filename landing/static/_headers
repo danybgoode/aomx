@@ -26,11 +26,11 @@
   Cache-Control: no-cache
 /site-release.json
   Cache-Control: no-cache
-/play/*/*.wasm
+/play/:game/index.wasm
   Content-Type: application/wasm
   Content-Encoding: br
   Cache-Control: no-transform
-/play/*/*.pck
+/play/:game/index.pck
   Content-Type: application/octet-stream
   Content-Encoding: br
   Cache-Control: no-transform
