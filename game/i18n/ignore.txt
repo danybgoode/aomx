@@ -49,3 +49,6 @@ Unknown canon %s: %s
 \n$%d
 %s · $%d
 Name
+Amount
+Face
+Tag

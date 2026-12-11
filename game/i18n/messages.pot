@@ -3997,6 +3997,10 @@ msgid "Here they come: wave %d"
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Hire between waves."
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "Hire!"
 msgstr ""
 
@@ -4099,6 +4103,10 @@ msgid "One card per wave"
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
+msgid "Pick a neighbor below, then tap a glowing corner."
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
 msgid "Pick one card. Cards stack: each one stays for the rest of the run unless it says otherwise."
 msgstr ""
 
@@ -4165,14 +4173,6 @@ msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Tap a glowing corner and pick a neighbor to hold it. Tap them again to upgrade."
-msgstr ""
-
-#: pocket/hora_pico/hora_pico.gd
-msgid "Tap a glowing corner to put a neighbor there."
-msgstr ""
-
-#: pocket/hora_pico/hora_pico.gd
-msgid "Tap a neighbor to see their reach on the street. Tap again to hire."
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
@@ -4277,7 +4277,7 @@ msgid "Which street do you defend?"
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
-msgid "Who holds this corner?"
+msgid "Who holds this corner? Pick a neighbor below."
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd

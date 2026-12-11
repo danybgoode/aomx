@@ -203,7 +203,7 @@ func _hora_pico(hub: Control, mode: String) -> void:
 				free_slot += 1
 			view._tap_slot(int(OS.get_environment("POCKET_SLOT")) if OS.has_environment("POCKET_SLOT") else free_slot)
 			if OS.has_environment("POCKET_PICK"):
-				view.find_child("Hire_" + OS.get_environment("POCKET_PICK"), true, false).pressed.emit()
+				view._card_tap(OS.get_environment("POCKET_PICK"))
 		"hp_wave":
 			view._go()
 			var surprise_at := (int(OS.get_environment("POCKET_ACTOR_AT")) if OS.has_environment("POCKET_ACTOR_AT") else int(OS.get_environment("POCKET_FRAMES")) - 20) if OS.has_environment("POCKET_ACTOR") and OS.has_environment("POCKET_FRAMES") else -1

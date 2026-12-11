@@ -13,13 +13,16 @@ const Neighbors = preload("res://pocket/neighbors.gd")
 const Neighborhood = preload("res://pocket/neighborhood.gd")
 const Band = preload("res://pocket/band.gd")
 const MODE := "hora_pico"
-## The match screen is fixed strips around the board: the header, the event strip and the
-## dock at the bottom never change height, whatever they show, so the board keeps one size
-## and one place for the whole run (owner's iPhone report, 2026-12-10: the board zoomed
-## every time the shelf opened or an event's text ran longer, and the shelf fell off the
-## bottom). The dock holds the build controls or the hire shelf, one at a time.
-const INFO_H := 86.0
-const DOCK_H := 204.0
+## The match screen is fixed strips around the board (slice 23): the header, the status row
+## and the dock never change height, whatever they show, so the board keeps one size and one
+## place for the whole run. Slice 24 made the strips slim so the board gets most of the
+## phone: the event is a chip beside patience and hiring lives in a bar that's always there.
+const STATUS_H := 32.0
+const TICKER_H := 60.0
+const CARD_H := 72.0
+const BUTTON_H := 60.0
+const DOCK_H := TICKER_H + 6.0 + CARD_H + 6.0 + BUTTON_H
+const BUILD_HINT := "Pick a neighbor below, then tap a glowing corner."
 const TICK := 0.1
 
 var hub: Control
@@ -40,30 +43,27 @@ var wave_start_varos := 0
 var varos_label: Label
 var event_icon: TextureRect
 var event_name: Label
-var event_rule: Label
+var event_rule_text := ""
+var event_chip: PanelContainer
+var status_row: Band
 var field: Field
-var hint: Label
 var go_button: Button
 var early_button: Button
 var bottom_row: Control
-var info_band: Band
 var dock: Band
-var play_dock: VBoxContainer
-## Slice 19: who's coming down the street this wave, and their offer (tamales, a honk).
-var visitor: PanelContainer
-var visitor_icon: TextureRect
-var visitor_name: Label
-var visitor_rule: Label
+## The ticker over the hire bar: one thing at a time, tap to read more.
+var ticker: PanelContainer
+var ticker_icon: TextureRect
+var ticker_title: Label
+var hint: Label # the ticker's text
+var ticker_more := ""
+var message := "" # the last thing said, shown when there's no pick or visitor
+## Slice 19: a visitor's offer (tamales, a honk), now a button on the ticker.
 var visitor_deal: Button
-## The hire shelf (slice 16): sticker cards under the board. The first tap shows that
-## neighbor on the corner with their reach; a second tap on the same card hires them.
-var shelf: PanelContainer
-var shelf_slot := -1
-var shelf_pick := ""
-var shelf_title: Label
-var shelf_about: Label
-var shelf_chips: HFlowContainer
-var shelf_cards: HBoxContainer
+## Slice 24: the hire bar, always in view. `pick` is the neighbor chosen in it.
+var hire_bar: HBoxContainer
+var pick := ""
+var pick_warning := ""
 var neighbors: Neighbors
 ## Set when the run is today's rush hour from the pocket service: {"daily", "day"}.
 var online: Dictionary = {}
@@ -81,7 +81,7 @@ static func random_seed() -> int:
 
 func start(seed: int, map_id: String, meta: Dictionary = {}) -> void:
 	# Today's rush hour is always Normal, so everyone on the board played the same street.
-	close_shelf()
+	clear_pick()
 	run = Run.new(seed, map_id, 1 if meta.get("daily", false) else chosen_level())
 	online = meta
 	field.set_run(run)
@@ -91,7 +91,7 @@ func start(seed: int, map_id: String, meta: Dictionary = {}) -> void:
 	reported = false
 	ending = false
 	match_id = hub.report_start(MODE)
-	say(tr("Tap a glowing corner to put a neighbor there."))
+	say(tr(BUILD_HINT))
 	refresh()
 	_pick_trique()
 
@@ -302,7 +302,7 @@ func _build() -> void:
 	page.offset_left = 8
 	page.offset_right = -8
 	page.offset_top = 8
-	page.offset_bottom = -10
+	page.offset_bottom = -8
 	add_child(page)
 	var top := Kit.row(8)
 	page.add_child(top)
@@ -330,42 +330,46 @@ func _build() -> void:
 	help.custom_minimum_size = Vector2(Kit.TAP, 46)
 	help.pressed.connect(show_help)
 	top.add_child(help)
+	# Patience and today's event share one slim row: the event is a chip, tap it for the rule.
+	status_row = Band.new(STATUS_H)
+	status_row.name = "Status"
+	page.add_child(status_row)
+	var status := Kit.row(6)
+	status_row.add_child(status)
 	patience = Meter.new("♥", Kit.CHILI)
 	patience.name = "Patience"
+	patience.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	patience.calm = bool(hub.profile.data.settings.get("reduced_motion", false))
-	page.add_child(patience)
+	status.add_child(patience)
 	lives_label = Label.new() # kept for older captures; the meter is what shows
-	info_band = Band.new(INFO_H)
-	info_band.name = "Info"
-	page.add_child(info_band)
-	var event_panel := Kit.panel(Kit.PANEL, Color(Kit.GOLD, 0.5), 12, 6)
-	event_panel.name = "Event"
-	event_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	event_panel.gui_input.connect(_event_input)
-	info_band.add_child(event_panel)
-	var event_line := Kit.row(8)
-	event_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	event_panel.add_child(event_line)
-	event_icon = Kit.picture(null, Vector2(38, 38))
+	event_chip = Kit.panel(Kit.PANEL, Color(Kit.GOLD, 0.6), 10, 4)
+	event_chip.name = "Event"
+	event_chip.custom_minimum_size.x = 120
+	event_chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	event_chip.size_flags_stretch_ratio = 0.9
+	event_chip.mouse_filter = Control.MOUSE_FILTER_STOP
+	event_chip.gui_input.connect(_tapped.bind(_show_event))
+	status.add_child(event_chip)
+	var chip_line := Kit.row(5)
+	chip_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	event_chip.add_child(chip_line)
+	event_icon = Kit.picture(null, Vector2(22, 22))
 	event_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	event_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	event_line.add_child(event_icon)
-	var event_text := Kit.column(-2)
-	event_text.alignment = BoxContainer.ALIGNMENT_CENTER
-	event_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	event_line.add_child(event_text)
-	event_name = Kit.label("", 15, Kit.GOLD, true)
+	chip_line.add_child(event_icon)
+	event_name = Kit.label("", 13, Kit.GOLD, true)
 	event_name.clip_text = true
 	event_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	event_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	event_text.add_child(event_name)
-	event_rule = _clamped(Kit.paragraph("", 13), 2)
-	event_text.add_child(event_rule)
+	event_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	event_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	chip_line.add_child(event_name)
+	var more := Kit.label("ⓘ", 13, Kit.MUTED)
+	more.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip_line.add_child(more)
 	field = Field.new()
 	field.name = "Field"
 	field.hub = hub
 	field.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	field.custom_minimum_size.y = 260
+	field.custom_minimum_size.y = 300
 	field.slot_tapped.connect(_tap_slot)
 	field.coin_landed.connect(_bump_varos)
 	field.critter_tapped.connect(_befriend)
@@ -373,68 +377,123 @@ func _build() -> void:
 	dock = Band.new(DOCK_H)
 	dock.name = "Dock"
 	page.add_child(dock)
-	play_dock = Kit.column(6)
-	play_dock.name = "PlayDock"
-	play_dock.alignment = BoxContainer.ALIGNMENT_END
-	dock.add_child(play_dock)
-	visitor = Kit.panel(Kit.PANEL, Color(Kit.SKY, 0.5), 12, 6)
-	visitor.name = "Visitor"
-	visitor.visible = false
-	play_dock.add_child(visitor)
-	var visitor_line := Kit.row(8)
-	visitor.add_child(visitor_line)
-	visitor_icon = Kit.picture(null, Vector2(38, 38))
-	visitor_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	visitor_line.add_child(visitor_icon)
-	var visitor_text := Kit.column(-2)
-	visitor_text.alignment = BoxContainer.ALIGNMENT_CENTER
-	visitor_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	visitor_line.add_child(visitor_text)
-	visitor_name = Kit.label("", 14, Kit.SKY, true)
-	visitor_name.clip_text = true
-	visitor_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	visitor_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	visitor_text.add_child(visitor_name)
-	visitor_rule = _clamped(Kit.paragraph("", 12, Kit.MUTED), 2)
-	visitor_rule.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	visitor_text.add_child(visitor_rule)
-	visitor_deal = Kit.button("", "gold", 13)
-	visitor_deal.name = "Deal"
-	visitor_deal.clip_text = true
-	visitor_deal.custom_minimum_size = Vector2(112, 48)
-	visitor_deal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	visitor_deal.pressed.connect(func() -> void: _do({"a": "deal"}, "economy"))
-	visitor_line.add_child(visitor_deal)
-	hint = _clamped(Kit.label("", 14, Kit.CREAM), 3)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	play_dock.add_child(hint)
+	var column := Kit.column(6)
+	column.name = "DockColumn"
+	dock.add_child(column)
+	_build_ticker(column)
+	_build_hire_bar(column)
 	var buttons := Kit.row(8)
 	buttons.name = "Buttons"
 	bottom_row = buttons
-	play_dock.add_child(buttons)
+	column.add_child(buttons)
 	# Both buttons cut their own text rather than widen the page: a row wider than the phone
 	# pushes every row above it off the right edge (owner's report, 2026-12-09).
-	go_button = Kit.button("", "go", 22)
+	go_button = Kit.button("", "go", 21)
 	go_button.clip_text = true
-	go_button.custom_minimum_size.x = 0
+	go_button.custom_minimum_size = Vector2(0, BUTTON_H)
 	go_button.name = "Go"
-	go_button.custom_minimum_size.y = 56
 	go_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	go_button.size_flags_stretch_ratio = 1.6
 	go_button.pressed.connect(_go)
 	go_button.resized.connect(_fit_buttons)
 	buttons.add_child(go_button)
-	early_button = Kit.button("", "gold", 15)
+	early_button = Kit.button("", "gold", 14)
 	early_button.name = "Early"
-	early_button.custom_minimum_size = Vector2(0, 56)
+	early_button.custom_minimum_size = Vector2(0, BUTTON_H)
 	early_button.clip_text = true
 	early_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	early_button.pressed.connect(func() -> void: _go(true))
 	buttons.add_child(early_button)
-	_build_shelf(dock)
+
+## One line over the hire bar says what matters now: the neighbor you picked, what went
+## wrong, who's coming this wave (with their offer), or what to do next. Tap it to read more.
+func _build_ticker(parent: Control) -> void:
+	ticker = Kit.panel(Kit.PANEL, Kit.LINE, 12, 5)
+	ticker.name = "Ticker"
+	ticker.custom_minimum_size.y = TICKER_H
+	ticker.mouse_filter = Control.MOUSE_FILTER_STOP
+	ticker.gui_input.connect(_tapped.bind(_show_ticker))
+	parent.add_child(ticker)
+	var line := Kit.row(8)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ticker.add_child(line)
+	ticker_icon = Kit.picture(null, Vector2(30, 30))
+	ticker_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ticker_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(ticker_icon)
+	var words := Kit.column(-2)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(words)
+	ticker_title = Kit.label("", 14, Kit.GOLD, true)
+	ticker_title.clip_text = true
+	ticker_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	ticker_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	words.add_child(ticker_title)
+	hint = _clamped(Kit.paragraph("", 12, Kit.CREAM), 2)
+	hint.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	words.add_child(hint)
+	visitor_deal = Kit.button("", "gold", 12)
+	visitor_deal.name = "Deal"
+	visitor_deal.clip_text = true
+	visitor_deal.custom_minimum_size = Vector2(112, Kit.TAP)
+	visitor_deal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	visitor_deal.pressed.connect(func() -> void: _do({"a": "deal"}, "economy"))
+	line.add_child(visitor_deal)
+
+## The neighbors you can hire, always in view like seed packets: pick one, then a corner.
+func _build_hire_bar(parent: Control) -> void:
+	hire_bar = Kit.row(6)
+	hire_bar.name = "HireBar"
+	hire_bar.custom_minimum_size.y = CARD_H
+	parent.add_child(hire_bar)
+	for entry in Run.content().defenders:
+		var id := str(entry.id)
+		var who := Canon.archetype(id)
+		var card := Button.new()
+		card.name = "Hire_" + id
+		card.focus_mode = Control.FOCUS_NONE
+		card.custom_minimum_size = Vector2(0, CARD_H)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.clip_contents = true
+		card.set_meta("id", id)
+		var inner := Kit.column(1)
+		inner.set_anchors_preset(Control.PRESET_FULL_RECT)
+		for side in ["left", "top", "right", "bottom"]:
+			inner.set("offset_" + side, 3.0 if side in ["left", "top"] else -3.0)
+		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(inner)
+		var face := Kit.framed_picture(hub.art.texture(who.art.portrait), Vector2(0, 40), 9)
+		face.name = "Face"
+		face.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		inner.add_child(face)
+		var name_label := Kit.label("", 11, Kit.CREAM, true)
+		name_label.name = "Name"
+		name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.clip_text = true
+		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		name_label.set_meta("short", tr(who.name).get_slice(" de ", 0))
+		inner.add_child(name_label)
+		# The price as a little sticker on the card's corner.
+		var tag := Kit.panel(Kit.GOLD, Color(0, 0, 0, 0.25), 9, 0)
+		tag.name = "Tag"
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tag.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		tag.offset_left = -34
+		tag.offset_right = -2
+		tag.offset_top = 2
+		tag.offset_bottom = 20
+		var amount := Kit.label("$%d" % int(entry.price), 12, Kit.NIGHT, true)
+		amount.name = "Amount"
+		amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		amount.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tag.add_child(amount)
+		card.add_child(tag)
+		card.pressed.connect(func() -> void: _card_tap(id))
+		hire_bar.add_child(card)
 
 ## A wrapped label that stops at `lines` lines with an ellipsis, so it can't grow its strip.
 static func _clamped(words: Label, lines: int) -> Label:
@@ -442,41 +501,37 @@ static func _clamped(words: Label, lines: int) -> Label:
 	words.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return words
 
-## The event strip shows two lines; a tap on it reads the whole rule.
-func _event_input(event: InputEvent) -> void:
-	var tapped: bool = (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed) or (event is InputEventScreenTouch and not event.pressed)
-	if not tapped or event_name.text.is_empty():
+## A tap (mouse or finger, on release) on a panel that acts like a button.
+func _tapped(event: InputEvent, then: Callable) -> void:
+	var up: bool = (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed) or (event is InputEventScreenTouch and not event.pressed)
+	if up:
+		accept_event()
+		then.call()
+
+func _show_event() -> void:
+	if run == null or event_name.text.is_empty():
 		return
-	accept_event()
+	_read_more(event_icon.texture, event_name.text, event_rule_text)
+
+func _show_ticker() -> void:
+	if ticker_title.text.is_empty() and hint.text.is_empty():
+		return
+	_read_more(ticker_icon.texture, ticker_title.text, ticker_more if not ticker_more.is_empty() else hint.text)
+
+func _read_more(icon: Texture2D, title: String, text: String) -> void:
 	var body := Kit.sheet(self)
 	var line := Kit.row(10)
-	line.add_child(Kit.picture(event_icon.texture, Vector2(48, 48)))
-	var title := Kit.label(event_name.text, 22, Kit.GOLD, true)
-	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	line.add_child(title)
+	if icon != null:
+		line.add_child(Kit.picture(icon, Vector2(48, 48)))
+	var heading := Kit.label(title, 22, Kit.GOLD, true)
+	heading.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(heading)
 	body.add_child(line)
-	var rule := Kit.paragraph(event_rule.text, 16)
+	var rule := Kit.paragraph(text, 16)
 	rule.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	body.add_child(rule)
-
-## Before a wave with a visitor: who's coming, what they do, and their offer if they have one.
-func _show_visitor() -> void:
-	visitor.visible = wave == null and run.phase == "build" and not run.actor.is_empty()
-	if not visitor.visible:
-		return
-	var who := Run.actor_of(run.actor)
-	var offer: Dictionary = who.get("offer", {})
-	var art_id := "actor_" + ("pesero" if run.actor == "micro" else run.actor)
-	visitor_icon.texture = hub.art.texture(art_id) if hub.art.is_maqueta(art_id) else hub.art.texture("event_hora_pico")
-	visitor_name.text = tr("Coming this wave: %s") % tr(who.name)
-	visitor_rule.text = tr(offer.plain) if run.deal and not offer.is_empty() else tr(who.plain)
-	visitor_deal.visible = not offer.is_empty()
-	if offer.is_empty():
-		return
-	var cost := int(offer.cost)
-	visitor_deal.text = tr("Done ✓") if run.deal else (tr(offer.label) + ("\n$%d" % cost if cost > 0 else ""))
-	visitor_deal.disabled = run.deal or run.varos < cost
-	visitor_deal.tooltip_text = tr(offer.plain)
 
 ## Tapped a critter on the street: they're your friend now, and in your Collection.
 func _befriend(id: String) -> void:
@@ -511,8 +566,10 @@ func _counter(parent: Control, mark: String, color: Color) -> Label:
 	parent.add_child(badge)
 	return value
 
+## What the ticker says when nothing more pressing is on (a pick, a visitor).
 func say(text: String) -> void:
-	hint.text = text
+	message = text
+	_show_ticker_line()
 
 func refresh() -> void:
 	if run == null:
@@ -527,16 +584,16 @@ func refresh() -> void:
 		var twist := Run.twist_of(run.twist)
 		event_icon.texture = hub.art.texture(twist.icon)
 		event_name.text = tr(twist.name)
-		event_rule.text = tr(twist.plain)
+		event_rule_text = tr(twist.plain)
 	elif run.event_id.is_empty():
 		event_icon.texture = hub.art.texture("event_hora_pico")
 		event_name.text = tr("A normal afternoon")
-		event_rule.text = tr("Nothing special. Just the usual gentrifiers.")
+		event_rule_text = tr("Nothing special. Just the usual gentrifiers.")
 	else:
 		var entry := Canon.event(run.event_id)
 		event_icon.texture = hub.art.texture(entry.art.icon)
 		event_name.text = tr(entry.name)
-		event_rule.text = tr(entry.plain)
+		event_rule_text = tr(entry.plain)
 	if wave != null:
 		go_button.text = tr("Speed ×%d") % int(hub.profile.data.settings.speed)
 	elif run.phase == "build":
@@ -544,18 +601,63 @@ func refresh() -> void:
 		_build_tips()
 	go_button.disabled = wave == null and run.phase != "build"
 	early_button.visible = wave == null and run.phase == "build" and run.can_call_early()
-	_show_visitor()
 	early_button.text = tr("Two waves!\n+$%d · +%d%% score") % [int(Run.content().early.varos), int(Run.content().early.streak_percent)]
+	_style_cards()
+	_show_ticker_line()
 	_fit_buttons.call_deferred()
 	field.queue_redraw()
+
+## Fills the ticker: the pick first, then a visitor before their wave, then the last message.
+func _show_ticker_line() -> void:
+	if ticker == null or run == null:
+		return
+	_fill_ticker()
+	# A title leaves room for one line of text; without one the text gets two.
+	ticker_title.visible = not ticker_title.text.is_empty()
+	hint.max_lines_visible = 1 if ticker_title.visible else 2
+
+func _fill_ticker() -> void:
+	visitor_deal.visible = false
+	ticker_more = ""
+	ticker.add_theme_stylebox_override("panel", Kit.box(Kit.PANEL, Kit.LINE, 12, 1, 5))
+	if not pick.is_empty():
+		var who := Canon.archetype(pick)
+		var entry := Run.defender(pick)
+		var stats: Dictionary = who.stats
+		var role: String = {"splash": tr("Splash"), "slow": tr("Slows"), "intercept": tr("Quick"), "ranged": tr("Long reach"), "buff": tr("Helper")}.get(Wave._verb(pick), "")
+		ticker_icon.texture = hub.art.texture(who.art.portrait)
+		ticker_title.text = "%s · $%d" % [tr(who.name), int(entry.price)]
+		hint.text = pick_warning if not pick_warning.is_empty() else " · ".join([role, tr("Reach %s") % _rank(clampi(int(stats.range), 1, 3)), tr("Hit %s") % _rank(1 if int(stats.damage) < 30 else 2 if int(stats.damage) < 50 else 3), tr("Speed %s") % _rank(3 if int(stats.attack_ms) <= 800 else 2 if int(stats.attack_ms) <= 1000 else 1)])
+		ticker_more = tr(entry.plain) + "\n\n" + hint.text
+		ticker.add_theme_stylebox_override("panel", Kit.box(Kit.RAISED, Kit.GOLD, 12, 2, 5))
+		return
+	if wave == null and run.phase == "build" and not run.actor.is_empty() and (message.is_empty() or message == tr(BUILD_HINT)):
+		var who := Run.actor_of(run.actor)
+		var offer: Dictionary = who.get("offer", {})
+		var art_id := "actor_" + ("pesero" if run.actor == "micro" else run.actor)
+		ticker_icon.texture = hub.art.texture(art_id) if hub.art.is_maqueta(art_id) else hub.art.texture("event_hora_pico")
+		ticker_title.text = tr("Coming this wave: %s") % tr(who.name)
+		hint.text = tr(offer.plain) if run.deal and not offer.is_empty() else tr(who.plain)
+		ticker.add_theme_stylebox_override("panel", Kit.box(Kit.PANEL, Color(Kit.SKY, 0.6), 12, 1, 5))
+		if not offer.is_empty():
+			var cost := int(offer.cost)
+			visitor_deal.visible = true
+			visitor_deal.text = tr("Done ✓") if run.deal else (tr(offer.label) + (" · $%d" % cost if cost > 0 else ""))
+			_fit(visitor_deal, 12)
+			visitor_deal.disabled = run.deal or run.varos < cost
+			ticker_more = hint.text + "\n\n" + tr(offer.plain)
+		return
+	ticker_icon.texture = null
+	ticker_title.text = ""
+	hint.text = message if not message.is_empty() else (tr(BUILD_HINT) if _can_hire() else "")
 
 ## Long button text gets a smaller font instead of being cut off (or widening the screen).
 func _fit_buttons() -> void:
 	if go_button == null or early_button == null:
 		return # still building the screen
-	_fit(go_button, 22)
+	_fit(go_button, 21)
 	if early_button.visible:
-		_fit(early_button, 15)
+		_fit(early_button, 14) # two lines at 14 fit the button row on every phone
 
 static func _fit(button: Button, largest: int) -> void:
 	var font: Font = button.get_theme_font("font")
@@ -575,198 +677,92 @@ func _build_tips() -> void:
 	elif run.towers.keys().any(func(slot: int) -> bool: return int(run.towers[slot].star) == 1 and run.varos >= run.upgrade_cost(slot)):
 		Tips.once(self, hub, "hp_upgrade", tr("You can afford an upgrade. Tap one of your neighbors: ★★ hits much harder."), field)
 
+## Slice 24: hiring is two taps, like planting a seed packet. Pick a neighbor in the bar,
+## then tap a glowing corner: they're hired. Or tap the corner first: the pick then shows
+## on that corner with its reach, and a second tap (on the card or the corner) hires.
+func _can_hire() -> bool:
+	return run != null and run.phase == "build" and wave == null
+
 func _tap_slot(slot: int) -> void:
-	if run.phase != "build" or wave != null:
+	if not _can_hire():
 		return
-	field.selected = slot
-	hub.cue("order-confirm")
 	if run.towers.has(slot):
-		close_shelf()
+		clear_pick()
+		hub.cue("order-confirm")
 		field.selected = slot
 		_show_post(slot)
-	else:
-		_show_hire(slot)
-
-## Who can stand on this corner: the shelf opens under the board, which stays in view.
-func _show_hire(slot: int) -> void:
-	shelf_slot = slot
-	field.selected = slot
-	if not shelf.visible:
-		shelf_pick = ""
-		_fill_shelf()
-		play_dock.visible = false
-		shelf.visible = true
-		if not bool(hub.profile.data.settings.get("reduced_motion", false)):
-			# Pop up from the bottom edge. Scale, not position: the page's layout owns position.
-			shelf.modulate.a = 0.0
-			shelf.scale = Vector2(0.94, 0.94)
-			(func() -> void:
-				shelf.pivot_offset = Vector2(shelf.size.x * 0.5, shelf.size.y)
-				var pop := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-				pop.tween_property(shelf, "modulate:a", 1.0, 0.14)
-				pop.tween_property(shelf, "scale", Vector2.ONE, 0.24)).call_deferred()
-	_shelf_detail()
-
-func close_shelf() -> void:
-	if shelf == null or not shelf.visible:
 		return
-	shelf.visible = false
-	play_dock.visible = true
-	shelf_slot = -1
-	shelf_pick = ""
-	field.selected = -1
-	field.preview = {}
+	if not pick.is_empty() and (field.selected == -1 or field.selected == slot):
+		_hire(slot)
+		return
+	hub.cue("order-confirm")
+	field.selected = slot
+	_preview()
+	if pick.is_empty():
+		say(tr("Who holds this corner? Pick a neighbor below."))
 	refresh()
 
-func _build_shelf(page: Control) -> void:
-	shelf = Kit.panel(Kit.PANEL, Kit.LINE, 16, 6)
-	shelf.name = "Shelf"
-	shelf.visible = false
-	page.add_child(shelf)
-	var column := Kit.column(4)
-	shelf.add_child(column)
-	var top := Kit.row(8)
-	column.add_child(top)
-	var words := Kit.column(0)
-	top.add_child(words)
-	shelf_title = Kit.label("", 17, Kit.GOLD, true)
-	shelf_title.clip_text = true
-	shelf_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	shelf_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	words.add_child(shelf_title)
-	shelf_about = _clamped(Kit.paragraph("", 12, Kit.MUTED), 2)
-	shelf_about.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	words.add_child(shelf_about)
-	shelf_chips = HFlowContainer.new()
-	shelf_chips.add_theme_constant_override("h_separation", 4)
-	shelf_chips.add_theme_constant_override("v_separation", 4)
-	shelf_chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.add_child(shelf_chips)
-	var close := Kit.button("✕", "plain", 17)
-	close.name = "ShelfClose"
-	close.custom_minimum_size = Vector2(Kit.TAP, Kit.TAP)
-	close.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	close.pressed.connect(close_shelf)
-	top.add_child(close)
-	var scroll := ScrollContainer.new()
-	scroll.name = "ShelfScroll"
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	scroll.custom_minimum_size.y = 88
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(scroll)
-	shelf_cards = Kit.row(6)
-	scroll.add_child(shelf_cards)
-
-## One sticker card per neighbor, dimmed when you can't pay for them yet.
-func _fill_shelf() -> void:
-	for old in shelf_cards.get_children():
-		old.free()
-	for entry in Run.content().defenders:
-		var id := str(entry.id)
-		var who := Canon.archetype(id)
-		var price := int(entry.price)
-		var short := tr(who.name).get_slice(" de ", 0)
-		var card := Button.new()
-		card.name = "Hire_" + id
-		card.focus_mode = Control.FOCUS_NONE
-		card.custom_minimum_size = Vector2(64, 86)
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.set_meta("id", id)
-		var inner := Kit.column(3)
-		inner.set_anchors_preset(Control.PRESET_FULL_RECT)
-		for side in ["left", "top", "right", "bottom"]:
-			inner.set("offset_" + side, 4.0 if side in ["left", "top"] else -4.0)
-		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(inner)
-		var face := Kit.framed_picture(hub.art.texture(who.art.portrait), Vector2(0, 52), 9)
-		face.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		face.modulate = Color.WHITE if run.varos >= price else Color(0.5, 0.52, 0.6)
-		inner.add_child(face)
-		var name_label := Kit.label(short, 11, Kit.CREAM, true)
-		name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_label.clip_text = true
-		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		name_label.name = "Name"
-		name_label.set_meta("short", short)
-		inner.add_child(name_label)
-		# The price as a little sticker on the card's corner.
-		var tag := Kit.panel(Kit.GOLD if run.varos >= price else Kit.RAISED, Color(0, 0, 0, 0.25), 9, 0)
-		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tag.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		tag.offset_left = -36
-		tag.offset_right = -2
-		tag.offset_top = 2
-		tag.offset_bottom = 22
-		var amount := Kit.label("$%d" % price, 13, Kit.NIGHT if run.varos >= price else Kit.MUTED, true)
-		amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		amount.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tag.add_child(amount)
-		card.add_child(tag)
-		card.pressed.connect(func() -> void: _shelf_tap(id))
-		shelf_cards.add_child(card)
-	_shelf_style()
-
-func _shelf_style() -> void:
-	for card in shelf_cards.get_children():
-		var mine: bool = str(card.get_meta("id")) == shelf_pick
-		# The picked card says what a second tap does, right under the thumb.
-		var name_label: Label = card.find_child("Name", true, false)
-		var short := str(name_label.get_meta("short"))
-		var price := int(Run.defender(str(card.get_meta("id"))).price)
-		name_label.text = (tr("Hire!") if run.varos >= price else tr("Need $%d more") % (price - run.varos)) if mine else short
-		name_label.add_theme_color_override("font_color", (Kit.GOLD if run.varos >= price else Kit.CHILI) if mine else Kit.CREAM)
-		for state in ["normal", "hover", "pressed", "disabled"]:
-			card.add_theme_stylebox_override(state, Kit.box(Kit.RAISED if mine or state == "pressed" else Kit.PANEL, Kit.GOLD if mine else Kit.LINE, 12, 3 if mine else 1, 0))
-
-## First tap: preview on the corner. Second tap on the same card: hire.
-func _shelf_tap(id: String) -> void:
-	if shelf_pick != id:
-		shelf_pick = id
-		hub.cue("order-confirm")
-		_shelf_style()
-		_shelf_detail()
+func _card_tap(id: String) -> void:
+	if not _can_hire():
+		hub.cue("order-reject")
+		say(tr("Hire between waves."))
 		return
-	var price := int(Run.defender(id).price)
+	if pick == id:
+		if field.selected >= 0 and not run.towers.has(field.selected):
+			_hire(field.selected)
+		else:
+			clear_pick() # a second tap with no corner puts the card back
+		return
+	pick = id
+	pick_warning = ""
+	hub.cue("order-confirm")
+	_preview()
+	if field.selected < 0:
+		message = tr(BUILD_HINT)
+	refresh()
+
+func _hire(slot: int) -> void:
+	var price := int(Run.defender(pick).price)
 	if run.varos < price:
 		hub.cue("order-reject")
-		_shelf_detail(tr("You need $%d more for this one.") % (price - run.varos))
+		pick_warning = tr("You need $%d more for this one.") % (price - run.varos)
+		refresh()
 		return
-	var slot := shelf_slot
-	close_shelf()
+	var id := pick
+	clear_pick()
 	_do({"a": "build", "slot": slot, "id": id}, "construction")
 
-## The line above the cards: what to do, or who you're looking at and what they're good at.
-func _shelf_detail(warning: String = "") -> void:
-	for chip in shelf_chips.get_children():
-		chip.free()
-	if shelf_pick.is_empty():
-		field.preview = {}
-		shelf_title.text = tr("Who holds this corner?")
-		shelf_about.text = tr("Tap a neighbor to see their reach on the street. Tap again to hire.")
-		return
-	var who := Canon.archetype(shelf_pick)
-	var entry := Run.defender(shelf_pick)
-	var price := int(entry.price)
-	field.preview = {"id": shelf_pick, "reach": reach_of(shelf_pick), "boost": float(Wave.BARISTA_REACH) / 1000.0 if shelf_pick == "barista" else 0.0}
-	shelf_title.text = "%s · $%d" % [tr(who.name), price]
-	shelf_about.text = warning if not warning.is_empty() else tr(entry.plain)
-	var role: String = {"splash": tr("Splash"), "slow": tr("Slows"), "intercept": tr("Quick"), "ranged": tr("Long reach"), "buff": tr("Helper")}.get(Wave._verb(shelf_pick), "")
-	_chip(role, Kit.CHILI, Color.WHITE)
-	var stats: Dictionary = who.stats
-	_chip(tr("Reach %s") % _rank(clampi(int(stats.range), 1, 3)), Kit.RAISED, Kit.CREAM)
-	_chip(tr("Hit %s") % _rank(1 if int(stats.damage) < 30 else 2 if int(stats.damage) < 50 else 3), Kit.RAISED, Kit.CREAM)
-	_chip(tr("Speed %s") % _rank(3 if int(stats.attack_ms) <= 800 else 2 if int(stats.attack_ms) <= 1000 else 1), Kit.RAISED, Kit.CREAM)
+## The pick, standing on the chosen corner with its reach, before it's hired.
+func _preview() -> void:
+	field.preview = {} if pick.is_empty() or field.selected < 0 else {"id": pick, "reach": reach_of(pick), "boost": float(Wave.BARISTA_REACH) / 1000.0 if pick == "barista" else 0.0}
 
-func _chip(text: String, fill: Color, ink: Color) -> void:
-	var chip := Kit.panel(fill, Color.TRANSPARENT, 6, 3)
-	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var words := Kit.label(text, 10, ink, true)
-	words.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	chip.add_child(words)
-	shelf_chips.add_child(chip)
+func clear_pick() -> void:
+	pick = ""
+	pick_warning = ""
+	if field != null:
+		field.selected = -1
+		field.preview = {}
+	if run != null:
+		refresh()
+
+## Cards dim when you can't pay or it isn't time to hire; the pick is outlined in gold and
+## says what a second tap does, right under the thumb.
+func _style_cards() -> void:
+	for card in hire_bar.get_children():
+		var id := str(card.get_meta("id"))
+		var price := int(Run.defender(id).price)
+		var mine := id == pick
+		var afford := run.varos >= price
+		var open := _can_hire()
+		var name_label: Label = card.find_child("Name", true, false)
+		name_label.text = (tr("Hire!") if afford else tr("Need $%d more") % (price - run.varos)) if mine and field.selected >= 0 else str(name_label.get_meta("short"))
+		name_label.add_theme_color_override("font_color", (Kit.GOLD if afford else Kit.CHILI) if mine else Kit.CREAM)
+		card.find_child("Face", true, false).modulate = Color.WHITE if afford and open else Color(0.5, 0.52, 0.6)
+		var tag: PanelContainer = card.find_child("Tag", true, false)
+		tag.add_theme_stylebox_override("panel", Kit.box(Kit.GOLD if afford else Kit.RAISED, Color(0, 0, 0, 0.25), 9, 1, 0))
+		(card.find_child("Amount", true, false) as Label).add_theme_color_override("font_color", Kit.NIGHT if afford else Kit.MUTED)
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			card.add_theme_stylebox_override(state, Kit.box(Kit.RAISED if mine or state == "pressed" else Kit.PANEL, Kit.GOLD if mine else Kit.LINE, 12, 3 if mine else 1, 0))
 
 static func _rank(n: int) -> String:
 	# These screens run without a system-font fallback on Web. Plain digits keep
@@ -824,7 +820,7 @@ func _do(action: Dictionary, cue: String) -> void:
 	refresh()
 
 func _go(early: bool = false) -> void:
-	close_shelf()
+	clear_pick()
 	if wave != null:
 		hub.profile.set_setting("speed", 2 if int(hub.profile.data.settings.speed) == 1 else 1)
 		refresh()

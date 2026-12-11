@@ -88,19 +88,18 @@ func _check_hora_pico(hub: Node, screen: Rect2, width: int) -> void:
 	view.refresh()
 	await process_frame
 	await process_frame
-	check(view.visitor.is_visible_in_tree(), "%d: the visitor banner shows" % width)
+	check(view.find_child("Deal", true, false).is_visible_in_tree(), "%d: the visitor's offer shows on the ticker" % width)
 	_check_page(view, screen, "%d: hora pico with a visitor and their offer" % width)
 	view.run.actor = ""
 	view.refresh()
 	view._tap_slot(0)
 	await process_frame
 	await process_frame
-	_check_page(view, screen, "%d: hora pico hire shelf" % width)
-	var board: Rect2 = view.field.get_global_rect()
-	check(board.end.y <= view.shelf.get_global_rect().position.y + 0.5, "%d: the shelf sits under the board, not over it" % width)
+	_check_page(view, screen, "%d: hora pico corner picked" % width)
 	view.find_child("Hire_bicitaxista", true, false).pressed.emit()
 	await process_frame
-	_check_page(view, screen, "%d: hora pico shelf with a pick" % width)
+	_check_page(view, screen, "%d: hora pico corner with a pick" % width)
+	check(view.find_child("HireBar", true, false).get_global_rect().position.y >= view.field.get_global_rect().end.y - 0.5, "%d: the hire bar sits under the board, not over it" % width)
 	view.find_child("Hire_bicitaxista", true, false).pressed.emit()
 	await process_frame
 	view._go()
@@ -131,7 +130,9 @@ func _check_board_holds_still(hub: Node, label: String) -> void:
 	await process_frame
 	var board: Rect2 = view.field.get_global_rect()
 	var bottom: float = hub.content.get_global_rect().end.y
-	check(board.size.y >= 260.0, "%s: the board gets real room (%.0f tall)" % [label, board.size.y])
+	check(board.size.y >= 300.0, "%s: the board gets real room (%.0f tall)" % [label, board.size.y])
+	# Slice 24: the board gets most of the phone, not what's left after the controls.
+	check(board.size.y >= (bottom - hub.content.get_global_rect().position.y) * 0.55, "%s: the board is over half the screen (%.0f of %.0f)" % [label, board.size.y, bottom - hub.content.get_global_rect().position.y])
 	var states: Array = []
 	states.append(["build", func() -> void: pass])
 	for twist in Run.content().twists:
@@ -143,27 +144,33 @@ func _check_board_holds_still(hub: Node, label: String) -> void:
 		states.append(["visitor %s with its deal" % actor.id, func() -> void:
 			view.run.actor = str(actor.id)
 			view.run.deal = true])
-	states.append(["hire shelf", func() -> void:
+	states.append(["corner picked", func() -> void:
 		view.run.actor = ""
 		view._tap_slot(_empty_slot(view))])
 	for entry in Run.content().defenders:
-		states.append(["shelf pick " + str(entry.id), func() -> void: view._shelf_tap(str(entry.id))])
-		states.append(["shelf warning " + str(entry.id), func() -> void:
-			view._shelf_detail(tr("You need $%d more for this one.") % 99)])
-	states.append(["shelf closed", func() -> void: view.close_shelf()])
+		states.append(["corner and pick " + str(entry.id), func() -> void: view._card_tap(str(entry.id))])
+		states.append(["pick warning " + str(entry.id), func() -> void:
+			view.pick_warning = tr("You need $%d more for this one.") % 99
+			view.refresh()])
+	states.append(["pick cleared", func() -> void: view.clear_pick()])
+	for entry in Run.content().defenders:
+		states.append(["card first " + str(entry.id), func() -> void: view._card_tap(str(entry.id))])
+	states.append(["a message", func() -> void:
+		view.clear_pick()
+		view.say(tr("You need $%d more for this one.") % 99)])
 	states.append(["wave", func() -> void:
 		view.run.twist = ""
 		view._go()])
 	for state in states:
 		state[1].call()
-		if not view.shelf.visible:
+		if view.pick.is_empty():
 			view.refresh()
 		await process_frame
 		await process_frame
 		var name := "%s, %s" % [label, state[0]]
 		var now: Rect2 = view.field.get_global_rect()
 		check(now.is_equal_approx(board), "%s: the board keeps its place and size (%s, was %s)" % [name, now, board])
-		for band in [view.info_band, view.dock]:
+		for band in [view.status_row, view.dock]:
 			check(band.overflow() <= 0.5, "%s: %s fits its strip (%.0f too tall)" % [name, band.name, band.overflow()])
 		var page: Control = view.find_child("Page", false, false)
 		check(page.get_global_rect().end.y <= bottom + 0.5, "%s: the screen ends above the phone's bottom edge" % name)
