@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Assemble the bilingual landing page with the matching RTS and Pocket Web exports.
+// Assemble the bilingual landing page with the matching RTS and Pocket Web exports, plus Meteoro's static build.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -69,9 +69,25 @@ function extractWebPackage(zip, destination) {
 
 const publicBuild = process.argv.includes('--public-build') ? process.argv[process.argv.indexOf('--public-build') + 1] : null;
 const pocketBuild = process.argv.includes('--pocket-build') ? process.argv[process.argv.indexOf('--pocket-build') + 1] : null;
-if (!publicBuild || !pocketBuild) {
-  console.error('Usage: node scripts/assemble-first-party-site.mjs --public-build <id> --pocket-build <id>');
+const meteoroDistArg = process.argv.includes('--meteoro-dist') ? process.argv[process.argv.indexOf('--meteoro-dist') + 1] : null;
+if (!publicBuild || !pocketBuild || !meteoroDistArg) {
+  console.error('Usage: node scripts/assemble-first-party-site.mjs --public-build <id> --pocket-build <id> --meteoro-dist <meteoro/dist>');
   process.exit(2);
+}
+
+// Meteoro (danybgoode/meteoro) is a separate repo: `npm run build:site` there builds dist/ for /play/meteoro/ and
+// stamps meteoro-build.json. Its online matches run on the Oracle VM tenant `meteoro`, not on the aomx match host.
+const meteoroDist = path.resolve(meteoroDistArg);
+const meteoroStamp = readJson(path.join(meteoroDist, 'meteoro-build.json'));
+{
+  const meteoroRepo = path.dirname(meteoroDist);
+  const onMain = spawnSync('git', ['-C', meteoroRepo, 'merge-base', '--is-ancestor', meteoroStamp.commit ?? '', 'origin/main']).status === 0;
+  const html = fs.existsSync(path.join(meteoroDist, 'index.html')) ? fs.readFileSync(path.join(meteoroDist, 'index.html'), 'utf8') : '';
+  if (meteoroStamp.format !== 1 || meteoroStamp.game !== 'meteoro' || meteoroStamp.base !== '/play/meteoro/' ||
+    meteoroStamp.source_clean !== true || !/^wss:\/\//.test(meteoroStamp.ws_url ?? '') || !onMain ||
+    !/src="\/play\/meteoro\/assets\//.test(html)) {
+    throw new Error('Meteoro must be a clean `npm run build:site` from a commit on its origin/main, built for /play/meteoro/ with a wss:// match server');
+  }
 }
 
 const publicManifest = readJson(path.join(publicDist, `${publicBuild}.json`));
@@ -93,6 +109,7 @@ fs.rmSync(playRoot, { recursive: true, force: true });
   const pocketOut = path.join(site, 'play/pocket');
   extractWebPackage(rtsZip, rtsOut);
   extractWebPackage(pocketZip, pocketOut);
+  fs.cpSync(meteoroDist, path.join(site, 'play/meteoro'), { recursive: true });
   const compressedPayloads = new Map([
     ...compressGodotPayloads(rtsOut),
     ...compressGodotPayloads(pocketOut),
@@ -145,9 +162,11 @@ fs.rmSync(playRoot, { recursive: true, force: true });
     source_commit: commit,
     rts_build_id: publicBuild,
     pocket_build_id: pocketBuild,
+    meteoro_commit: meteoroStamp.commit,
+    meteoro_ws_url: meteoroStamp.ws_url,
     generated_at: new Date().toISOString(),
     files,
   };
   fs.writeFileSync(path.join(site, 'site-release.json'), `${JSON.stringify(release, null, 2)}\n`);
-  console.log(`Assembled ${files.length} site files for ${publicBuild} + ${pocketBuild} from ${commit.slice(0, 12)}.`);
+  console.log(`Assembled ${files.length} site files for ${publicBuild} + ${pocketBuild} + meteoro ${meteoroStamp.commit.slice(0, 12)} from ${commit.slice(0, 12)}.`);
 }

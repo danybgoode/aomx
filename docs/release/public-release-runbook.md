@@ -36,13 +36,14 @@ These write `public-<sha>.json` and `pocket-<sha>.json` plus the public Web/macO
 ## 3 · Assemble and check locally
 
 ```sh
-npm run site:assemble -- --public-build public-<sha> --pocket-build pocket-<sha>
+# Meteoro: in a clean checkout of danybgoode/meteoro on origin/main, run `npm run build:site` first.
+npm run site:assemble -- --public-build public-<sha> --pocket-build pocket-<sha> --meteoro-dist ../meteoro/dist
 npm run site:verify
 npm run public:verify -- --before-upload
 npm run pocket:verify -- --before-upload
 ```
 
-The assembler checks both clean exports are from the current same commit, adds the Pocket home/full-screen controls and root install manifest, compresses Godot's WebAssembly/PCK payloads with Brotli, and enforces Cloudflare's Direct Upload limit of 25 MiB per file. The root PWA manifest starts at `/play/pocket/` in standalone portrait mode. The Pocket export retains Godot's offline service worker. On iOS, install from Safari's Share → Add to Home Screen; Android Chrome can offer its native install prompt. The local site check verifies every assembled file against its release manifest. RTS and Pocket pre-upload checks confirm their packages; the RTS check also verifies the host allows the itch and Pages origins (204) and rejects foreign origins (403).
+The assembler checks both clean exports are from the current same commit, adds the Pocket home/full-screen controls and root install manifest, compresses Godot's WebAssembly/PCK payloads with Brotli, and enforces Cloudflare's Direct Upload limit of 25 MiB per file. Meteoro's static build is copied to `/play/meteoro/` only if it is a clean `build:site` from a commit on Meteoro's `origin/main`. Its online matches use the Meteoro match server on the Oracle VM (tenant `meteoro`, deployed from the Meteoro repo with `./deploy/release.sh`); the remote site check fails if that server does not answer. The root PWA manifest starts at `/play/pocket/` in standalone portrait mode. The Pocket export retains Godot's offline service worker. On iOS, install from Safari's Share → Add to Home Screen; Android Chrome can offer its native install prompt. The local site check verifies every assembled file against its release manifest. RTS and Pocket pre-upload checks confirm their packages; the RTS check also verifies the host allows the itch and Pages origins (204) and rejects foreign origins (403).
 
 By hand: unzip and serve the Web package (`python3 -m http.server`), open it in a browser, start a quick match, and switch the language under Settings.
 
