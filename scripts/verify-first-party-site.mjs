@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+// Verify the assembled first-party site locally or byte-for-byte from Cloudflare Pages.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const site = path.join(root, 'dist/landing');
+const mode = process.argv.includes('--remote') ? 'remote' : 'local';
+const origin = process.env.AOMX_FIRST_PARTY_SITE_ORIGIN ?? 'https://battle-for-la-roma.pages.dev';
+const releasePath = path.join(site, 'site-release.json');
+if (!fs.existsSync(releasePath)) throw new Error('dist/landing/site-release.json is missing; assemble the site first');
+const release = JSON.parse(fs.readFileSync(releasePath, 'utf8'));
+const checks = [];
+const record = (name, ok, detail = '') => checks.push({ name, ok, detail });
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+
+if (mode === 'remote' && (new URL(origin).origin !== origin || new URL(origin).protocol !== 'https:')) {
+  throw new Error('AOMX_FIRST_PARTY_SITE_ORIGIN must be one exact HTTPS origin');
+}
+
+if (mode === 'local') {
+  for (const item of release.files) {
+    const file = path.join(site, item.path);
+    const exists = fs.existsSync(file);
+    const bytes = exists ? fs.readFileSync(file) : null;
+    record(`local ${item.path}`, !!bytes && bytes.length === item.bytes && sha256(bytes) === item.sha256);
+  }
+} else {
+  const releaseResponse = await fetch(`${origin}/site-release.json`, { signal: AbortSignal.timeout(30000) }).catch(() => null);
+  if (!releaseResponse?.ok) throw new Error(`${origin}/site-release.json returned ${releaseResponse?.status ?? 'no response'}`);
+  const servedRelease = await releaseResponse.json();
+  record('served site manifest matches source and game builds', servedRelease.source_commit === release.source_commit &&
+    servedRelease.rts_build_id === release.rts_build_id && servedRelease.pocket_build_id === release.pocket_build_id &&
+    JSON.stringify(servedRelease.files) === JSON.stringify(release.files),
+    `${servedRelease.source_commit?.slice(0, 12)} · ${servedRelease.rts_build_id} · ${servedRelease.pocket_build_id}`);
+
+  let next = 0;
+  const workers = Array.from({ length: 8 }, async () => {
+    while (true) {
+      const index = next++;
+      if (index >= release.files.length) return;
+      const item = release.files[index];
+      const response = await fetch(`${origin}/${item.path}`, { signal: AbortSignal.timeout(60000) }).catch(() => null);
+      if (!response?.ok) {
+        record(`served ${item.path}`, false, String(response?.status ?? 'no response'));
+        continue;
+      }
+      const bytes = Buffer.from(await response.arrayBuffer());
+      const encoding = response.headers.get('content-encoding');
+      const decodedOk = item.content_encoding
+        ? encoding === item.content_encoding && bytes.length === item.decoded_bytes && sha256(bytes) === item.decoded_sha256
+        : bytes.length === item.bytes && sha256(bytes) === item.sha256;
+      const ok = decodedOk;
+      record(`served ${item.path}`, ok, ok
+        ? `${item.bytes} stored bytes${item.content_encoding ? ` · ${bytes.length} decoded · ${encoding}` : ''}`
+        : `encoding ${encoding ?? 'none'}, decoded length ${bytes.length}`);
+    }
+  });
+  await Promise.all(workers);
+
+  const webAssembly = await fetch(`${origin}/play/pocket/index.wasm`, { method: 'HEAD' }).catch(() => null);
+  if (webAssembly?.ok) record('Pocket WebAssembly MIME and encoding', /application\/wasm/i.test(webAssembly.headers.get('content-type') ?? '') &&
+    webAssembly.headers.get('content-encoding') === 'br', `${webAssembly.headers.get('content-type') ?? 'missing'} · ${webAssembly.headers.get('content-encoding') ?? 'uncompressed'}`);
+  else record('Pocket WebAssembly route', false, String(webAssembly?.status ?? 'no response'));
+}
+
+const manifest = JSON.parse(fs.readFileSync(path.join(site, 'manifest.webmanifest'), 'utf8'));
+record('install opens Pocket directly', manifest.start_url === '/play/pocket/' && manifest.display === 'standalone');
+record('Pocket is in portrait', manifest.orientation === 'portrait');
+record('both Web game routes are in the site manifest', release.files.some(file => file.path === 'play/rts/index.html') &&
+  release.files.some(file => file.path === 'play/pocket/index.html'));
+const pocketHtmlPath = path.join(site, 'play/pocket/index.html');
+const pocketHtml = fs.readFileSync(pocketHtmlPath, 'utf8');
+record('Pocket embeds offline-safe controls and iOS viewport settings', /bflr-pocket-tools/.test(pocketHtml) &&
+  /viewport-fit=cover/.test(pocketHtml) && !/pocket-controls\.(?:css|js)/.test(pocketHtml));
+const failed = checks.filter(check => !check.ok);
+console.log(`${failed.length ? `${failed.length} failed` : `all ${checks.length} checks passed`} · ${mode} first-party site check`);
+for (const check of failed) console.error(`FAIL ${check.name}${check.detail ? ` — ${check.detail}` : ''}`);
+if (failed.length) process.exit(1);

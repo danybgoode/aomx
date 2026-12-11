@@ -4,9 +4,9 @@
     "path": "",
     "url": "https://battle-for-la-roma.pages.dev/",
     "ogLocale": "es_MX",
-    "title": "Battle for La Roma — Un RTS por la Ciudad de México",
-    "description": "RTS clásico y gratuito en una CDMX de ficción. Junta recursos, levanta tu base, avanza cuatro edades y quédate con La Roma. Navegador y macOS.",
-    "ogAlt": "Batalla por la Glorieta de Cibeles en Battle for La Roma",
+    "title": "La Roma — RTS y juegos móviles para la Ciudad de México",
+    "description": "Juega Battle for La Roma en navegador o macOS, o entra a La Roma Pocket: cinco juegos móviles gratuitos en una CDMX de ficción.",
+    "ogAlt": "Battle for La Roma y La Roma Pocket: estrategia y juegos móviles en una Ciudad de México de ficción",
     "skip": "Saltar al contenido",
     "currentShort": "ES",
     "otherShort": "EN",
@@ -16,8 +16,38 @@
     "switchAria": "Read this page in English"
   },
   "links": {
-    "web": "https://danybgoode.itch.io/battle-for-la-roma-play",
-    "mac": "https://danybgoode.itch.io/battle-for-la-roma-play#download"
+    "web": "/play/rts/",
+    "pocket": "/play/pocket/",
+    "mac": "https://danybgoode.itch.io/battle-for-la-roma-play#download",
+    "itch": "https://danybgoode.itch.io/battle-for-la-roma-play"
+  },
+  "universe": {
+    "eyebrow": "Dos juegos, una Ciudad de México de ficción",
+    "title": "Elige cómo jugar.",
+    "pocketAlt": "Una persona juega en su teléfono",
+    "pocketTag": "Móvil · Una mano",
+    "pocketBody": "Cinco juegos para llevar: arma una banda, defiende la colonia o resuelve una mudanza imposible.",
+    "pocketPlay": "Jugar Pocket",
+    "install": "Instalar Pocket",
+    "rtsAlt": "Una partida de estrategia sobre Roma Norte y la Glorieta de Cibeles",
+    "rtsTag": "Estrategia · Navegador y macOS",
+    "rtsBody": "Junta recursos, arma tu base y disputa La Roma en el RTS de estrategia en tiempo real.",
+    "rtsPlay": "Jugar en navegador",
+    "rtsMac": "Descargar para macOS"
+  },
+  "install": {
+    "eyebrow": "Pocket abre directo desde tu pantalla de inicio",
+    "title": "Instalar La Roma Pocket",
+    "intro": "Pocket se instala como una app web y abre directamente su hub. No necesitas pasar por una tienda.",
+    "iosTitle": "iPhone o iPad",
+    "iosStep1": "Abre esta página en Safari y toca Compartir.",
+    "iosStep2": "Toca «Añadir a pantalla de inicio» y confirma.",
+    "androidTitle": "Android",
+    "androidStep1": "En Chrome, toca «Instalar aplicación» cuando aparezca, o abre el menú ⋮ y elige Instalar aplicación o Añadir a pantalla de inicio.",
+    "saveNote": "El progreso se queda en este dispositivo. Usa Ajustes → Importar/Exportar dentro de Pocket para mover una partida o guardar una copia.",
+    "close": "Entendido",
+    "installed": "Pocket se instaló.",
+    "cancelled": "No se instaló. Puedes intentarlo otra vez."
   },
   "suggest": {
     "text": "This page is also available in English.",
@@ -27,6 +57,10 @@
   "nav": {
     "label": "Principal",
     "items": [
+      {
+        "href": "#universo",
+        "label": "Juegos"
+      },
       {
         "href": "#jugar",
         "label": "Cómo se juega"
@@ -52,7 +86,7 @@
         "label": "Preguntas"
       }
     ],
-    "cta": "Jugar gratis",
+    "cta": "Ver juegos",
     "menu": "Menú",
     "close": "Cerrar menú"
   },
@@ -355,7 +389,7 @@
       },
       {
         "q": "¿Funciona en Windows o en el celular?",
-        "a": "La versión para navegador corre en computadoras con Windows, Linux o Mac, y también hay descarga para macOS. Tiene controles táctiles, pero todavía no garantizamos la experiencia en celular: mejor una pantalla grande."
+        "a": "El RTS de navegador y la descarga para macOS están pensados para computadora. En el celular puedes jugar La Roma Pocket, con cinco juegos diseñados para pantalla vertical y controles táctiles."
       },
       {
         "q": "¿Se guarda mi progreso?",
@@ -370,8 +404,9 @@
   },
   "footer": {
     "tagline": "Hecho con amor a la CDMX y una sospecha razonable hacia los cafés que describen el agua.",
-    "play": "Jugar en itch.io",
+    "play": "Jugar al RTS en navegador",
     "mac": "Descargar para macOS",
+    "itch": "Ver los juegos espejo en itch.io",
     "disclaimer": "Proyecto independiente de ficción y sátira. Los barrios, instituciones y culturas que aparecen inspiran un mundo imaginario; las bromas van contra situaciones y costumbres, nunca contra la dignidad de nadie. La portada, los bandos, las unidades únicas, la ciudad y los monumentos son arte conceptual; las edades y la sección de juego muestran capturas reales.",
     "font": "Tipografía Anton, bajo licencia SIL Open Font License."
   }

@@ -15,7 +15,7 @@ const store = new MemoryMatchStore();
 const workerFactory = () => new GodotMatchWorker({ godotBin, gamePath: resolve('game') }).start();
 const legacySession = new MatchSession({ store, evaluateAdmission: () => false, workerFactory });
 const hub = new PublicRoomHub({ legacySession, records: store, workerFactory, tickMs: 1000 });
-const server = serveMatch(hub, { port: 0, allowedWebOrigin: 'https://html-classic.itch.zone' });
+const server = serveMatch(hub, { port: 0, allowedWebOrigins: ['https://html-classic.itch.zone'] });
 await once(server, 'listening');
 const origin = `http://127.0.0.1:${server.address().port}`;
 const post = async (path, body) => {

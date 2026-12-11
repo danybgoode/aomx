@@ -1,0 +1,16 @@
+{
+  "id": "/play/pocket/",
+  "name": "La Roma Pocket",
+  "short_name": "La Roma",
+  "description": "Five free mobile games in the Battle for La Roma universe.",
+  "start_url": "/play/pocket/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d1820",
+  "theme_color": "#0d1820",
+  "icons": [
+    { "src": "/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

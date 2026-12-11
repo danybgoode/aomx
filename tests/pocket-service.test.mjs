@@ -109,7 +109,7 @@ test('the daily run gives everyone the same seed and neighbours, and only matchi
 
 test('the match host serves the pocket routes, with their own body limit and preflight', async () => {
   const { pocket } = service();
-  const server = serveMatch({ status: 'idle' }, { port: 0, pocket, allowedWebOrigin: 'https://html-classic.itch.zone' });
+  const server = serveMatch({ status: 'idle' }, { port: 0, pocket, allowedWebOrigins: ['https://html-classic.itch.zone'] });
   await new Promise(resolve => server.once('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
   try {

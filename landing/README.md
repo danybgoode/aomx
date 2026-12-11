@@ -28,13 +28,19 @@ Each language has its own crawlable URL with `hreflang` alternates; `/` is canon
 
 ## Publishing
 
-The site is a Cloudflare Pages Direct Upload project (`battle-for-la-roma`, production branch `master`) at <https://battle-for-la-roma.pages.dev/>. That `master` is the Pages project's production label, not the git branch (git uses `main` since 2026-11-26); keep `--branch master` or deploys land as previews. Build first, then deploy the build output:
+The first-party site is a Cloudflare Pages Direct Upload project (`battle-for-la-roma`, production branch `master`) at <https://battle-for-la-roma.pages.dev/>. That `master` is the Pages project's production label, not the git branch (git uses `main`); keep `--branch master` or deploys land as previews. It includes the RTS at `/play/rts/`, Pocket at `/play/pocket/`, and a root PWA install that starts directly in Pocket. See the [public release runbook](../docs/release/public-release-runbook.md) for same-commit exports, deployment, byte-for-byte live verification, and itch mirrors.
+
+Build matching public RTS and Pocket Web exports first, then assemble them with the landing page:
 
 ```sh
-npm run landing:build
-wrangler pages deploy dist/landing --project-name battle-for-la-roma --branch master
+npm run public:export
+npm run pocket:export
+npm run site:assemble -- --public-build public-<sha> --pocket-build pocket-<sha>
+npm run site:verify
+wrangler pages deploy dist/landing --project-name battle-for-la-roma --branch master --commit-hash "$(git rev-parse HEAD)"
+npm run site:verify -- --remote
 ```
 
-Use `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from the operator environment. Locally, the ignored `.env.local` stores them as `ACCOUNT_ID` and `API_TOKEN`, so map them when deploying: `set -a; . ./.env.local; set +a; CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID" CLOUDFLARE_API_TOKEN="$API_TOKEN" npx wrangler pages deploy …`. Pass `--commit-hash "$(git rev-parse HEAD)"` so the deployment records its source. After each upload, check `/`, `/en/` and a few image assets. Do not publish `.env.local` or the root prototype HTML files.
+Use `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from the operator environment. Locally, ignored `.env.local` stores them as `ACCOUNT_ID` and `API_TOKEN`; map those names in the shell without printing their values. The site assembler Brotli-compresses Godot's large `.wasm` and `.pck` files in place; `_headers` sets their content encodings and the wasm MIME type. For a review deployment, use Wrangler's `--branch` option and set `AOMX_FIRST_PARTY_SITE_ORIGIN` to the returned preview URL for the remote check. Do not publish `.env.local` or the root prototype HTML files.
 
-The CTAs link to the unified public [itch.io page](https://danybgoode.itch.io/battle-for-la-roma-play) for Web play and its macOS download section. The age cards and the gameplay figure use real Godot captures; the hero, faction portraits, city map and closing poster are concept art, and the footer says so once.
+The unified [itch.io RTS page](https://danybgoode.itch.io/battle-for-la-roma-play) and [Pocket page](https://danybgoode.itch.io/la-roma-pocket) stay as independent mirrors/fallbacks. macOS downloads remain on itch. The age cards and gameplay figure use real Godot captures; the hero, faction portraits, city map and closing poster are concept art, as the footer says.

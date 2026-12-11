@@ -18,8 +18,15 @@ import { pathToFileURL } from 'node:url';
 const root = path.resolve(import.meta.dirname, '..');
 const GAME = 'danybgoode/battle-for-la-roma-play';
 const CHANNELS = { web: 'html5-public', macos: 'mac-public' };
-const WEB_ORIGIN = 'https://html-classic.itch.zone';
-const PAGES = ['https://danybgoode.itch.io/battle-for-la-roma-play', 'https://battle-for-la-roma.pages.dev/', 'https://battle-for-la-roma.pages.dev/en/'];
+const WEB_ORIGINS = ['https://html-classic.itch.zone', 'https://battle-for-la-roma.pages.dev'];
+const PAGES = [
+  'https://danybgoode.itch.io/battle-for-la-roma-play',
+  'https://danybgoode.itch.io/la-roma-pocket',
+  'https://battle-for-la-roma.pages.dev/',
+  'https://battle-for-la-roma.pages.dev/en/',
+  'https://battle-for-la-roma.pages.dev/play/rts/',
+  'https://battle-for-la-roma.pages.dev/play/pocket/',
+];
 
 /** SHA-256 of every file under dir, keyed by relative path. itch's own bookkeeping files are ignored. */
 export function fileHashes(dir) {
@@ -130,7 +137,7 @@ async function main() {
       else {
         const health = await http(`${host}/healthz`).then(async (r) => ({ status: r.status, body: await r.text() }), (e) => ({ status: 0, body: e.message }));
         record('match host health', { ok: health.status === 200 && /"ok":\s*true/.test(health.body), detail: `${host} → ${health.status}` });
-        for (const [origin, want] of [[WEB_ORIGIN, 204], ['https://example.com', 403]]) {
+        for (const [origin, want] of [...WEB_ORIGINS.map(origin => [origin, 204]), ['https://example.com', 403]]) {
           const pre = await http(`${host}/v1/match/create`, { method: 'OPTIONS', headers: { origin, 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type' } }).then((r) => r.status, () => 0);
           record(`host preflight from ${origin}`, { ok: pre === want, detail: `${pre} (want ${want})` });
         }

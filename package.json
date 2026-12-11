@@ -31,6 +31,8 @@
     "public:export": "node scripts/public-export.mjs",
     "landing:build": "node scripts/build-landing.mjs",
     "landing:check": "node scripts/build-landing.mjs --check",
+    "site:assemble": "node scripts/assemble-first-party-site.mjs",
+    "site:verify": "node scripts/verify-first-party-site.mjs",
     "i18n:extract": "node scripts/i18n-extract.mjs && node scripts/i18n-sync.mjs",
     "i18n:check": "node scripts/i18n-extract.mjs --check && node scripts/i18n-sync.mjs --check",
     "public:verify": "node scripts/public-verify.mjs",

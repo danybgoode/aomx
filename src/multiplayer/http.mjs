@@ -27,10 +27,16 @@ async function readJson(req, limit = MAX_BODY) {
 }
 
 export function serveMatch(session, { host = '127.0.0.1', port = 8790,
-  trustProxyClientIp = false, allowedWebOrigin = '', pocket = null } = {}) {
-  if (allowedWebOrigin && (new URL(allowedWebOrigin).origin !== allowedWebOrigin ||
-    !['http:', 'https:'].includes(new URL(allowedWebOrigin).protocol))) {
-    throw new Error('allowedWebOrigin must be one exact HTTP(S) origin');
+  trustProxyClientIp = false, allowedWebOrigins = [], pocket = null } = {}) {
+  if (!Array.isArray(allowedWebOrigins)) throw new Error('allowedWebOrigins must be an array of exact HTTP(S) origins');
+  const allowedOrigins = new Set();
+  for (const origin of allowedWebOrigins) {
+    let parsed;
+    try { parsed = new URL(origin); } catch { throw new Error('allowedWebOrigins must contain exact HTTP(S) origins'); }
+    if (parsed.origin !== origin || !['http:', 'https:'].includes(parsed.protocol) || allowedOrigins.has(origin)) {
+      throw new Error('allowedWebOrigins must contain unique exact HTTP(S) origins without paths');
+    }
+    allowedOrigins.add(origin);
   }
   const hits = new Map();
   const server = http.createServer(async (req, res) => {
@@ -38,10 +44,10 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
     const origin = req.headers.origin;
     res.setHeader('vary', 'Origin');
     if (origin !== undefined) {
-      if (origin !== allowedWebOrigin || !allowedWebOrigin) {
+      if (!allowedOrigins.has(origin)) {
         return send(res, 403, { ok: false, reason: 'origin_denied' });
       }
-      res.setHeader('access-control-allow-origin', allowedWebOrigin);
+      res.setHeader('access-control-allow-origin', origin);
       if (req.method === 'OPTIONS') {
         const requestedMethod = req.headers['access-control-request-method'];
         const allowedMethods = {

@@ -6,59 +6,84 @@ This is how a merged change reaches players on the [public itch.io page](https:/
 |---|---|---|
 | Web (HTML5) | `danybgoode/battle-for-la-roma-play:html5-public` | `battle-for-la-roma-public-<sha>-web.zip` |
 | macOS | `danybgoode/battle-for-la-roma-play:mac-public` | `battle-for-la-roma-public-<sha>-macos.zip` (ad-hoc signed) |
+| La Roma Pocket Web | `danybgoode/la-roma-pocket:html5-pocket` | `la-roma-pocket-<sha>-web.zip` |
 
-**Public match origin:** `https://alpha-api.159.54.158.4.sslip.io`, which is the value of `AOMX_PUBLIC_MATCH_URL`. The host allows the Web origin `https://html-classic.itch.zone`. On Apple Silicon, install butler from the `darwin-arm64` channel (`https://broth.itch.zone/butler/darwin-arm64/LATEST/archive/default`); the `darwin-amd64` build needs Rosetta.
+**First-party site:** `https://battle-for-la-roma.pages.dev/` (`battle-for-la-roma` Pages project, production branch `master`). RTS Web is `/play/rts/`, Pocket is `/play/pocket/`; installing the root PWA starts at `/play/pocket/`. The site puts Pocket first on phones and RTS first on wider screens.
+
+**Public match origin:** `https://alpha-api.159.54.158.4.sslip.io`, which is the value of `AOMX_PUBLIC_MATCH_URL`. The host allows only the exact Web origins `https://html-classic.itch.zone` (itch mirror) and `https://battle-for-la-roma.pages.dev` (first-party site). On Apple Silicon, install butler from the `darwin-arm64` channel (`https://broth.itch.zone/butler/darwin-arm64/LATEST/archive/default`); the `darwin-amd64` build needs Rosetta.
 
 ## 1 · Before exporting
 
 1. The change is merged to `main` through a PR, and **Project checks** (`verify`) and **CodeQL** passed on the merge commit.
 2. Check out exactly that commit. The export refuses uncommitted or untracked files under `game/` or `src/`, because the build ID names the commit.
-3. **Decide whether the match host must change first.** Online rooms admit a client only when its `game_version`, `content_version`, schema versions, `simulation_hash` and `content_hash` match the host (`src/multiplayer/versions.mjs`). The simulation hash covers `game/skirmish.gd` and `game/rules_content.gd`; the content hash covers `game/content/skirmish.v1.json`. Run `git diff <live-commit> -- game/skirmish.gd game/rules_content.gd game/content/skirmish.v1.json src/multiplayer/versions.mjs`:
-   - **Empty:** the live host stays compatible. Publish only the clients.
-   - **Not empty:** deploy the CI-built `ghcr.io/danybgoode/aomx-match:<sha>` image first (`deploy/alpha/deploy.sh`, with backup and restore checks per [deploy/alpha/README.md](../../deploy/alpha/README.md)), verify `/healthz`, the itch Web origin preflight (204) and a foreign origin (403), then publish the clients. If clients ship first, players' room joins fail until the host catches up.
+3. This release changes match-server origin checks. After CI builds the image, deploy this reviewed commit with `deploy/alpha/deploy.sh <sha>` (with backup and restore checks per [deploy/alpha/README.md](../../deploy/alpha/README.md)). The script waits for both containers to become healthy. Verify `/healthz`, 204 preflights for both exact Web origins, and 403 for a foreign origin before publishing the clients.
 4. Tools: Godot 4.7.2 with export templates (`GODOT_BIN`), `butler` logged in to the itch account (`butler login`), and the public match origin (`AOMX_PUBLIC_MATCH_URL`).
 
-## 2 · Export
+## 2 · Export matching builds
 
 ```sh
-GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot \
-AOMX_PUBLIC_MATCH_URL=<public match origin> \
+export GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot
+export AOMX_PUBLIC_MATCH_URL=<public match origin>
 npm run public:export
+npm run pocket:export
 ```
 
-This writes both ZIPs and `public-<sha>.json` (commit, versions, locales, simulation hash, SHA-256 of each ZIP) to `dist/public/`. It fails unless:
+These write `public-<sha>.json` and `pocket-<sha>.json` plus the public Web/macOS and Pocket Web ZIPs. Both exports must be clean and from the same checked-out commit. The RTS export fails unless:
 - the setup smoke passes (campaign, Wonder, five maps, 2 v 2, public rooms),
 - Spanish and English translations load, and
 - both packages contain the translation catalogs.
 
-## 3 · Check the packages locally
+## 3 · Assemble and check locally
 
 ```sh
+npm run site:assemble -- --public-build public-<sha> --pocket-build pocket-<sha>
+npm run site:verify
 npm run public:verify -- --before-upload
+npm run pocket:verify -- --before-upload
 ```
 
-This checks that both ZIPs match the manifest and the manifest came from a clean tree. It runs the local macOS app's codesign and a bounded headless start, and confirms the match host is healthy, allows the itch Web origin (204) and rejects others (403). The report is written to `dist/public/<build>-verify-before-upload.json`.
+The assembler checks both clean exports are from the current same commit, adds the Pocket home/full-screen controls and root install manifest, compresses Godot's WebAssembly/PCK payloads with Brotli, and enforces Cloudflare's Direct Upload limit of 25 MiB per file. The root PWA manifest starts at `/play/pocket/` in standalone portrait mode. The Pocket export retains Godot's offline service worker. On iOS, install from Safari's Share → Add to Home Screen; Android Chrome can offer its native install prompt. The local site check verifies every assembled file against its release manifest. RTS and Pocket pre-upload checks confirm their packages; the RTS check also verifies the host allows the itch and Pages origins (204) and rejects foreign origins (403).
 
 By hand: unzip and serve the Web package (`python3 -m http.server`), open it in a browser, start a quick match, and switch the language under Settings.
 
-## 4 · Publish
+## 4 · Deploy the first-party site and publish itch mirrors
+
+Once the reviewed commit is merged, export all three builds from that same clean commit. Deploy a review branch first and check its returned URL:
+
+```sh
+wrangler pages deploy dist/landing --project-name battle-for-la-roma --branch <review-branch> --commit-hash <full-commit>
+AOMX_FIRST_PARTY_SITE_ORIGIN=<preview-origin> npm run site:verify -- --remote
+```
+
+After review, deploy to the Pages production branch and run the same byte-for-byte live check:
+
+```sh
+wrangler pages deploy dist/landing --project-name battle-for-la-roma --branch master --commit-hash <full-commit>
+npm run site:verify -- --remote
+```
+
+The remote check downloads every listed file and checks SHA-256, install settings and game routes, and verifies Pocket WebAssembly has the correct MIME type. `public:verify` also checks `/`, `/en/`, both first-party game routes and the existing itch page.
 
 ```sh
 V=public-<sha>
 butler push dist/public/battle-for-la-roma-$V-web.zip   danybgoode/battle-for-la-roma-play:html5-public --userversion $V
 butler push dist/public/battle-for-la-roma-$V-macos.zip danybgoode/battle-for-la-roma-play:mac-public  --userversion $V
 butler status danybgoode/battle-for-la-roma-play
+P=pocket-<sha>
+butler push dist/pocket/la-roma-$P-web.zip danybgoode/la-roma-pocket:html5-pocket --userversion $P
 ```
 
-Wait until both channels show the new version as processed.
+Wait until the RTS Web and macOS channels and Pocket channel show their new versions as processed.
 
 ## 5 · Verify what players get
 
 ```sh
+npm run site:verify -- --remote
 npm run public:verify
+npm run pocket:verify
 ```
 
-Don't rely on the upload having succeeded; this checks what players actually download. It checks that both channels report the build as processed at the right version. It then fetches each channel into an empty folder and compares every file with the local package (SHA-256). The downloaded macOS app gets a codesign and headless start check, the host is checked again, and the itch page and both landing pages must return 200. It exits 1 if anything fails. Attach `dist/public/<build>-verify-after-upload.json` to the release record. Use `--build public-<sha>` to check a release other than HEAD.
+Don't rely on uploads having succeeded; `public:verify` checks the RTS files fetched from both itch channels against their local packages, the macOS app, the host and site routes. `pocket:verify` checks the Pocket mirror. Attach both reports and `dist/landing/site-release.json` to the release record.
 
 By hand: open the itch-served Web build in a browser and start a match. The script proves its files are identical to the package you tested in step 3, but it doesn't play it.
 
