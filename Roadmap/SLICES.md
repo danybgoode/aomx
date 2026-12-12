@@ -202,5 +202,11 @@ Slices 27–31 come from the [Hora Pico art audit](https://github.com/danybgoode
 - **Acceptance:** `pocket_client_test` (a fresh block is ours, patience lost raises it and clean waves lower it, pieces turn in order, signs on free sidewalk, the run's hash untouched); the Pocket suite, `pocket:integration`, `npm test`, `i18n:check`; captures at several patience levels in both looks; owner's look.
 - **Status:** ✅ shipped 2026-12-11 · [PR #201](https://github.com/danybgoode/aomx/pull/201), `741609d`, presentation only (host stays `47a497a`), Pages `8670f1c4`, `pocket-741609da0990` #2681509 ([record](../docs/release/hora-pico-cuadra-cambia-release-2026-12-11.md)).
 
-## Slice 31 — Gentrifier bits and sent-home exits
-- **Goal:** each gentrifier does its bit on the street (the selfie stop, the Valet's shortcut, the Mirrey's flying aviators, the Broker's SE VENDE board on an empty corner) and is sent home in its own way. The shortcut and the board are a rules version.
+## Slice 31 — Sent home, each in its own way
+- **Goal:** the payoff beat when a gentrifier is evicted, plus the bits that need no rules change. (Split from the original slice 31 on 2026-12-11 so the rules bits ship on their own as slice 32.)
+- **Deliverables:** sent-home exits that last 1.3 s: the Airbnb host drags her pink suitcase off; la grúa tows the Mirrey's red car while he runs after it; the Valet chases his bouncing key ring; the Broker's render blows away and he follows it; everyone else walks off. Exits stay solid and fade only at the end, and the ink outline fades faster so they don't leave dark ghosts. The Mirrey's aviators spin off at half health and he finishes the street shocked (an Ilustrado `_bare` sprite in side and front views; the validator lets a `_bare` id stand in for the id without it). The Airbnb host's phone flashes a selfie every few seconds. Looks only.
+- **Acceptance:** `maqueta_pocket_test` (the bare Mirrey loads and walks); art validator; Pocket suite, `pocket:integration`, `npm test`, `i18n:check`; staged captures of each exit; owner's look.
+- **Status:** 🛠 building · branch `feat/hora-pico-sent-home`.
+
+## Slice 32 — Gentrifier bits that change the street (rules)
+- **Goal:** the Valet cuts through a parking lot as a shortcut unless a Bicitaxista is in reach; the Broker plants a SE VENDE board on an empty corner that blocks hiring there until a neighbor's reach clears it; the Airbnb host stops for a selfie (a second standing still, a gift for the Taquero's splash). A rules version, a host deploy and a balance pass.

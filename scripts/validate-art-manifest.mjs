@@ -196,7 +196,8 @@ for (const asset of ilustrado.assets ?? []) {
   if (ids.has(asset.id)) errors.push("duplicate ID " + asset.id);
   ids.add(asset.id);
   if (!asset.id.startsWith("il_" + asset.category + "_")) errors.push(asset.id + ": ID/category mismatch");
-  if (!ids.has("mq_" + asset.id.slice(3))) errors.push(asset.id + ": stands in for a Maqueta id that doesn't exist");
+  // A `_bare` variant (the Mirrey without his aviators, slice 31) stands in for the same id without it.
+  if (!ids.has("mq_" + asset.id.slice(3).replace("_bare", ""))) errors.push(asset.id + ": stands in for a Maqueta id that doesn't exist");
   if (asset.rights !== "project-original-procedural" || asset.runtime_use !== "match" || asset.scale !== 3) errors.push(asset.id + ": contract mismatch");
   if (asset.export_recipe !== `scripts/render-ilustrado-art.mjs:${asset.id}`) errors.push(asset.id + ": export recipe missing");
   const file = path.join(root, "game", String(asset.path).slice("res://".length));
