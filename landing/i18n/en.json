@@ -99,8 +99,9 @@
   "hero": {
     "kicker": "Neighborhood alert · Roma Norte",
     "title": "From rooftop room <span>to rooftop bar,</span> reservations only.",
-    "lede": "A classic real-time strategy game set in a satirical Mexico City. Gather resources, build your base, raise your crew and climb four ages until La Roma is yours. <strong>The rent goes up on its own. You'll have to earn it.</strong>",
+    "lede": "A classic real-time strategy game set in a satirical Mexico City. Gather resources, build your base, raise your crew and climb four ages until La Roma is yours.",
     "cta": "Choose your game",
+    "more": "Learn more",
     "ctaWeb": "Play free in your browser",
     "ctaMac": "Download for macOS",
     "facts": "Free · Browser and macOS · Campaign, skirmish and private online rooms",

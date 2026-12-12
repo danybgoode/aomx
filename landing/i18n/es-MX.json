@@ -99,8 +99,9 @@
   "hero": {
     "kicker": "Alerta vecinal · Roma Norte",
     "title": "Del cuarto de azotea <span>al rooftop</span> con reservación.",
-    "lede": "Un RTS clásico en una Ciudad de México de ficción. Junta recursos, levanta tu base, recluta a tu banda y avanza cuatro edades hasta quedarte con La Roma. <strong>La renta sube sola. Tú vas a tener que ganártela.</strong>",
+    "lede": "Un RTS clásico en una Ciudad de México de ficción. Junta recursos, levanta tu base, recluta a tu banda y avanza cuatro edades hasta quedarte con La Roma.",
     "cta": "Elige tu juego",
+    "more": "Conoce más",
     "ctaWeb": "Jugar gratis en el navegador",
     "ctaMac": "Descargar para macOS",
     "facts": "Gratis · Navegador y macOS · Campaña, escaramuzas y salas privadas en línea",
