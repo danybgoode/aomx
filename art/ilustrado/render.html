@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ilustrado pre-render</title>
+<body>
+<pre id="out">pending</pre>
+<script src="cast.js"></script>
+<script>
+// Rasterises every pose of the Ilustrado cast at 3x. Unit sprites are 64 wide like Maqueta's, with
+// 16 more pixels of headroom (a cook's toque, a raised phone); the board places them by the foot pivot.
+const SCALE = 3, UNIT = [64, 80], PIVOT = [32, 77], K = 1.42; // K: art px (3x) per cast unit
+const CARD = [156, 208];
+const svgImage = (svg) => new Promise((ok, fail) => { const img = new Image(); img.onload = () => ok(img); img.onerror = fail;
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+const wrap = (inner, x0, y0, w, h, pw, ph) => `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${ph}" viewBox="${x0} ${y0} ${w} ${h}">${inner}</svg>`;
+async function unitFrame(inner) {
+  const w = UNIT[0] * SCALE, h = UNIT[1] * SCALE, k = K, fx = PIVOT[0] * SCALE, fy = PIVOT[1] * SCALE;
+  return svgImage(wrap(inner, 50 - fx / k, 134 - fy / k, w / k, h / k, w, h));
+}
+async function card(entry) {
+  const w = CARD[0] * SCALE, h = CARD[1] * SCALE, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.fillStyle = entry.card[0]; g.fillRect(0, 0, w, h);
+  g.fillStyle = entry.card[1]; g.globalAlpha = 0.18;
+  for (let y = 18; y < h; y += 36) for (let x = (y / 36) % 2 ? 18 : 36; x < w; x += 36) { g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill(); }
+  g.globalAlpha = 1;
+  // a cantera kerb to stand on
+  g.fillStyle = '#e6d3b3'; g.strokeStyle = '#2b1b17'; g.lineWidth = 6;
+  g.beginPath(); g.ellipse(w / 2, h - 60, w * 0.38, 34, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  const k = 3.55, img = await svgImage(wrap(entry.draw(), 50 - (w / 2) / k, 134 - (h - 60) / k, w / k, h / k, w, h));
+  g.drawImage(img, 0, 0);
+  return { id: entry.id, category: 'card', png: c.toDataURL('image/png'), canvas: [w, h], pivot: [CARD[0] / 2, CARD[1] / 2] };
+}
+(async () => {
+  try {
+    const out = [];
+    for (const entry of castSpec()) {
+      if (entry.card) { out.push(await card(entry)); continue; }
+      const w = UNIT[0] * SCALE, h = UNIT[1] * SCALE, c = document.createElement('canvas'); c.width = w * entry.frames.length; c.height = h;
+      for (let i = 0; i < entry.frames.length; i++) c.getContext('2d').drawImage(await unitFrame(entry.draw(entry.frames[i])), i * w, 0);
+      out.push({ id: entry.id, category: 'unit', png: c.toDataURL('image/png'), canvas: [w, h], pivot: PIVOT, frames: entry.frames, faces: 'right' });
+    }
+    document.getElementById('out').textContent = JSON.stringify(out);
+  } catch (e) { document.getElementById('out').textContent = 'ERROR ' + (e.stack || e); }
+})();
+</script>
+</body>

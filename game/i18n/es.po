@@ -5340,6 +5340,10 @@ msgid "Hora Pico"
 msgstr "Hora Pico"
 
 #: pocket/pocket_main.gd
+msgid "Hora Pico: Ilustrado art (preview)"
+msgstr "Hora Pico: arte Ilustrado (avance)"
+
+#: pocket/pocket_main.gd
 msgid "In use"
 msgstr "En uso"
 

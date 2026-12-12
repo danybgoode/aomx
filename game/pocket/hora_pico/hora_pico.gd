@@ -74,12 +74,18 @@ var neighbors: Neighbors
 var online: Dictionary = {}
 
 func _ready() -> void:
+	# Ilustrado CDMX (slice 28): Hora Pico's own look, switched in Settings; only while Hora Pico is open.
+	hub.art.ilustrado = bool(hub.profile.data.settings.get("ilustrado", false))
+	hub.art.aliases.clear()
 	_build()
 	neighbors = Neighbors.new()
 	add_child(neighbors)
 	pick_street()
 	if not hub.profile.data.modes[MODE].seen_help:
 		show_help()
+
+func _exit_tree() -> void:
+	hub.art.ilustrado = false
 
 static func random_seed() -> int:
 	return int(Crypto.new().generate_random_bytes(4).decode_u32(0) % 2147483645) + 1

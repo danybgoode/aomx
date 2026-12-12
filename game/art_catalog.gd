@@ -5,11 +5,15 @@ const CDMX_MANIFEST_PATH := "res://assets/cdmx-pack.json"
 const BOARD_MANIFEST_PATH := "res://assets/board-pack.json"
 const CANON_MANIFEST_PATH := "res://assets/canon-pack.json"
 const MAQUETA_MANIFEST_PATH := "res://assets/maqueta-pack.json"
+const ILUSTRADO_MANIFEST_PATH := "res://assets/ilustrado-pack.json"
 const MAQUETA_BLOCKS := 6
 
 ## "classic" draws today's art; "maqueta" swaps every id that has a Maqueta version (mq_<id>).
 var style := "classic"
 var aliases: Dictionary = {}
+## Ilustrado CDMX (Hora Pico, owner call 2026-12-11): on top of Maqueta, every id that has an
+## Ilustrado version (il_<id>) draws it instead. Hora Pico turns it on while it's open.
+var ilustrado := false
 
 var records: Dictionary = {}
 var textures: Dictionary = {}
@@ -22,7 +26,7 @@ func load_manifest(include_pilot: bool = false) -> void:
 	hit_images.clear()
 	tops.clear()
 	aliases.clear()
-	for manifest_path in [MANIFEST_PATH, CDMX_MANIFEST_PATH, BOARD_MANIFEST_PATH, CANON_MANIFEST_PATH, MAQUETA_MANIFEST_PATH]:
+	for manifest_path in [MANIFEST_PATH, CDMX_MANIFEST_PATH, BOARD_MANIFEST_PATH, CANON_MANIFEST_PATH, MAQUETA_MANIFEST_PATH, ILUSTRADO_MANIFEST_PATH]:
 		var source := FileAccess.get_file_as_string(manifest_path)
 		assert(not source.is_empty(), "Art manifest is missing: " + manifest_path)
 		var data: Variant = JSON.parse_string(source)
@@ -34,7 +38,7 @@ func load_manifest(include_pilot: bool = false) -> void:
 			assert(not records.has(id), "Duplicate art asset: " + id)
 			records[id] = record
 			# An export may leave out art it never draws (Pocket skips the RTS's Maqueta units).
-			if str(record.id).begins_with("mq_") and not ResourceLoader.exists(record.path):
+			if (str(record.id).begins_with("mq_") or str(record.id).begins_with("il_")) and not ResourceLoader.exists(record.path):
 				continue
 			var texture: Resource = ResourceLoader.load(record.path)
 			assert(texture is Texture2D, "Missing art texture: " + record.path)
@@ -80,6 +84,14 @@ func _load_scaled(id: String, record: Dictionary, image: Image) -> void:
 ## The id actually drawn for `id` in the current style. Classic ids keep working; in Maqueta every id
 ## with a Maqueta version resolves to it (dropping the old "cdmx" set name), and unknown ids fall back.
 func resolve(id: String) -> String:
+	if id.begins_with("il_"):
+		return id if textures.has(id) else resolve("mq_" + id.trim_prefix("il_"))
+	var found := _resolve_maqueta(id)
+	if ilustrado and found.begins_with("mq_") and textures.has("il_" + found.trim_prefix("mq_")):
+		return "il_" + found.trim_prefix("mq_")
+	return found
+
+func _resolve_maqueta(id: String) -> String:
 	if style != "maqueta" or id.begins_with("mq_"):
 		return id
 	if aliases.has(id):
@@ -114,7 +126,7 @@ func resolve(id: String) -> String:
 ## A unit sprite at its star tier (Pocket's merges): Maqueta has ★★ and ★★★ looks, Classic has one.
 func tiered(id: String, star: int) -> String:
 	var base := resolve(id)
-	if star > 1 and base.begins_with("mq_") and textures.has("%s_t%d" % [base, mini(star, 3)]):
+	if star > 1 and (base.begins_with("mq_") or base.begins_with("il_")) and textures.has("%s_t%d" % [base, mini(star, 3)]):
 		return "%s_t%d" % [base, mini(star, 3)]
 	return id
 
@@ -123,12 +135,13 @@ func tiered(id: String, star: int) -> String:
 func facing(id: String, direction: Vector2) -> Dictionary:
 	if absf(direction.y) > absf(direction.x) * 1.2:
 		var view := resolve(id + ("_front" if direction.y > 0.0 else "_back"))
-		if view.begins_with("mq_"):
+		if view.begins_with("mq_") or view.begins_with("il_"):
 			return {"id": view, "flip": false}
 	return {"id": id, "flip": direction.x < -0.01}
 
 func is_maqueta(id: String) -> bool:
-	return resolve(id).begins_with("mq_")
+	var drawn := resolve(id)
+	return drawn.begins_with("mq_") or drawn.begins_with("il_")
 
 func texture(id: String) -> Texture2D:
 	id = resolve(id)

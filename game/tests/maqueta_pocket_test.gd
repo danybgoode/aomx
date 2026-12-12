@@ -62,6 +62,7 @@ func _run() -> void:
 	hub.profile.set_setting("maqueta", true)
 	hub.apply_art_style()
 	check(hub.art.is_maqueta("card_taquero"), "and Maqueta again")
+	await _check_ilustrado(hub)
 	hub.queue_free()
 	print("Maqueta in Pocket: ", "FAIL" if failed else "PASS")
 	quit(1 if failed else 0)
@@ -71,3 +72,33 @@ func check(ok: bool, label: String) -> void:
 		failed = true
 		push_error(label)
 		print("FAIL: ", label)
+
+## Slice 28: Hora Pico's Ilustrado style key. The switch starts off, Hora Pico turns the art on only
+## while it's open, and every Ilustrado sprite stands in for a Maqueta one with its tiers and views.
+func _check_ilustrado(hub: Node) -> void:
+	check(hub.profile.data.settings.ilustrado == false and not hub.art.ilustrado, "Ilustrado starts off")
+	var art = ArtCatalog.new()
+	art.load_manifest()
+	art.style = "maqueta"
+	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ilustrado-pack.json"))
+	for record in pack.assets:
+		check(art.textures.has(record.id), "%s is imported and loads" % record.id)
+	check(art.resolve("unit_canon_taquero_club") == "mq_unit_canon_taquero_club", "off, the Taquero is Maqueta")
+	art.ilustrado = true
+	check(art.resolve("unit_canon_taquero_club") == "il_unit_canon_taquero_club", "on, the Taquero is Ilustrado")
+	check(art.facing(art.tiered("unit_canon_taquero_club", 3), Vector2(0, -1)).id == "il_unit_canon_taquero_club_t3_back", "a ★★★ Ilustrado Taquero faces a street above")
+	check(art.facing("unit_canon_mirrey_suit", Vector2(0, 1)).id == "il_unit_canon_mirrey_suit_front", "an Ilustrado gentrifier walks down facing us")
+	check(art.facing("unit_canon_influencer_suit", Vector2(-1, 0)).flip, "and mirrors walking left")
+	check(art.resolve("unit_canon_godin_club") == "mq_unit_canon_godin_club", "the rest of the cast stays Maqueta until it's drawn")
+	check(art.resolve("card_taquero") == "il_card_taquero" and art.texture("card_taquero").has_meta("maqueta"), "the Ilustrado portrait, smoothly filtered")
+	check(art.frame("unit_canon_mirrey_suit", "walk_b") != null and art.pivot("unit_canon_mirrey_suit") == Vector2(32, 77), "frames and the foot pivot load")
+	hub.profile.set_setting("ilustrado", true)
+	check(Profile.check(hub.profile.data).data.settings.ilustrado == true, "the Ilustrado choice survives a save")
+	hub.open_mode("hora_pico")
+	await process_frame
+	check(hub.art.ilustrado and hub.art.resolve("unit_canon_taquero_club") == "il_unit_canon_taquero_club", "Hora Pico draws Ilustrado when it's on")
+	hub.show_home()
+	await process_frame
+	await process_frame
+	check(not hub.art.ilustrado and hub.art.resolve("card_taquero") == "mq_card_taquero", "the rest of Pocket stays Maqueta")
+	hub.profile.set_setting("ilustrado", false)
