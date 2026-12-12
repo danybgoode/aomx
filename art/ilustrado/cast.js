@@ -140,7 +140,8 @@ function bucketHat(x, y) {
 }
 
 /* ============ Mirrey (gentrifier: charcoal blazer, sweater on the shoulders, aviators) ============ */
-function mirrey(view, pose) {
+// bare (slice 31): the aviators have been knocked off, and he's shocked about it.
+function mirrey(view, pose, bare) {
   const skin = SKIN.f, b = pose.bob || 0, look = view === 'front' ? 0 : 1;
   let s = '';
   s += leg(43, pose.step * 14, '#e9dcc3', '#8b5a2b', { shoeW: 9.5, toe: 2.5 }) + leg(57, -pose.step * 14, '#e9dcc3', '#8b5a2b', { shoeW: 9.5, toe: 2.5 });
@@ -167,8 +168,15 @@ function mirrey(view, pose) {
   s += `<circle ${O} cx="${hx}" cy="${hy}" r="24" fill="${skin}"/>`;
   s += `<path ${O} d="M${hx - 26} ${hy - 6} Q${hx - 28} ${hy - 32} ${hx + 2} ${hy - 34} Q${hx + 30} ${hy - 34} ${hx + 28} ${hy - 14} Q${hx + 20} ${hy - 24} ${hx + 10} ${hy - 20} Q${hx + 24} ${hy - 18} ${hx + 24} ${hy - 8} Q${hx + 10} ${hy - 22} ${hx - 10} ${hy - 18} Q${hx - 22} ${hy - 16} ${hx - 26} ${hy - 6}Z" fill="#c7902f"/>`;
   s += `<path d="M${hx - 8} ${hy - 30} q12 -4 22 2" stroke="#e8b85a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  s += eyes(hx, hy, look, { shades: 'aviator' });
   const mx = hx + look * 4;
+  if (bare) {
+    const dx = look * 5;
+    s += `<circle ${O2} cx="${hx - 9 + dx}" cy="${hy}" r="6.5" fill="#fff"/><circle ${O2} cx="${hx + 9 + dx}" cy="${hy}" r="6.5" fill="#fff"/><circle cx="${hx - 8 + dx}" cy="${hy + 1}" r="2.6" fill="${INK}"/><circle cx="${hx + 10 + dx}" cy="${hy + 1}" r="2.6" fill="${INK}"/>`;
+    s += `<path d="M${hx - 15 + dx} ${hy - 11} q6 -5 11 -1 M${hx + 4 + dx} ${hy - 12} q6 -4 11 1" ${LN}/>`;
+    s += `<ellipse ${O2} cx="${mx + 1}" cy="${hy + 15}" rx="4.5" ry="5.5" fill="#7a2f2a"/>`;
+    return s;
+  }
+  s += eyes(hx, hy, look, { shades: 'aviator' });
   s += `<path d="M${mx - 9} ${hy + 15} Q${mx + 2} ${hy + 19} ${mx + 10} ${hy + 11}" ${LN}/>`;
   return s;
 }
@@ -570,6 +578,9 @@ function castSpec() {
   for (const [id, fn] of WALKERS) for (const [suffix, view] of VIEWS)
     out.push({ id: `il_unit_canon_${id}${suffix}`, frames: ['idle', 'walk_a', 'walk_b', 'attack'], draw: (f) => fn(view, POSES[f === 'attack' ? 'idle' : f]) });
   // Portraits for the hire bar, the ticker and the cards: the club colour behind the crew, charcoal behind gentrifiers.
+  // The Mirrey after his aviators fly off at half health (there's nothing to see from behind).
+  for (const [suffix, view] of VIEWS.slice(0, 2))
+    out.push({ id: `il_unit_canon_mirrey_suit_bare${suffix}`, frames: ['idle', 'walk_a', 'walk_b', 'attack'], draw: (f) => mirrey(view, POSES[f === 'attack' ? 'idle' : f], true) });
   for (const [arch, fn, club, light] of CREW) out.push({ id: `il_card_${arch}`, card: [light, club], draw: () => fn('side', POSES.idle, 1) });
   for (const [arch, fn] of CARDS) out.push({ id: `il_card_${arch}`, card: ['#d9d6e4', SUIT], draw: () => fn('side', POSES.idle) });
   return out;

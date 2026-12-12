@@ -2,7 +2,7 @@
  "schema_version": 1,
  "pack": "ilustrado",
  "scale": 3,
- "source_sha256": "6c86ebd00b90b97a204fdd3f01fe2b810f87ffc8111791d12e6543dd5bd80ad4",
+ "source_sha256": "e03fd8430c73a0abeee2eb681d7379e5c0620f2ec090f425444d9ae6c8eff928",
  "sources": [
   "art/ilustrado/cast.js",
   "art/ilustrado/render.html"
@@ -1485,6 +1485,56 @@
    "runtime_use": "match",
    "export_sha256": "84d92a8ca3c0378580d0f75593eafe970f818a5178983eb89d391c8518436e48",
    "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_barista_red_back",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_mirrey_suit_bare",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_mirrey_suit_bare.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "883897fc16110e4a6c537d2d316aef11a7bb52fecad48cae0d045d197fe3e8b7",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_mirrey_suit_bare",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_mirrey_suit_bare_front",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_mirrey_suit_bare_front.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "fdce47b247a4bd94031ab21751684e9338345c6bcb22eb33515c2cc6a243f8ab",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_mirrey_suit_bare_front",
    "frames": [
     "idle",
     "walk_a",

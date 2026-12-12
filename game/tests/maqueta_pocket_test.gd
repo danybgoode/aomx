@@ -109,6 +109,7 @@ func _check_ilustrado(hub: Node) -> void:
 	check(art.facing("unit_canon_influencer_suit", Vector2(-1, 0)).flip, "and mirrors walking left")
 	_check_whole_cast(art)
 	check(art.resolve("unit_canon_ciclista_red") == "mq_unit_canon_ciclista_red", "archetypes Hora Pico doesn't use stay Maqueta")
+	check(art.frame("il_unit_canon_mirrey_suit_bare", "walk_a") != null and art.frame("il_unit_canon_mirrey_suit_bare_front", "walk_b") != null, "slice 31: the Mirrey without his aviators walks in Ilustrado")
 	check(art.resolve("card_taquero") == "il_card_taquero" and art.texture("card_taquero").has_meta("maqueta"), "the Ilustrado portrait, smoothly filtered")
 	check(art.frame("unit_canon_mirrey_suit", "walk_b") != null and art.pivot("unit_canon_mirrey_suit") == Vector2(32, 77), "frames and the foot pivot load")
 	hub.profile.set_setting("ilustrado", true)

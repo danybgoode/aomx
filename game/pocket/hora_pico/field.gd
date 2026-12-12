@@ -64,7 +64,9 @@ const WINDUP := 0.07
 const FLIGHT := {"splash": 0.3, "slow": 0.24, "intercept": 0.16, "ranged": 0.36, "buff": 0.24}
 var flashes: Dictionary = {} # uid -> seconds of hit flash left
 var dying: Dictionary = {} # uid -> true while the hit that evicts them is still in the air
-var leaving: Array[Dictionary] = [] # evicted gentrifiers heading off with their suitcase
+var leaving: Array[Dictionary] = [] # evicted gentrifiers heading off, each in their own way (slice 31)
+var shades_off := {} # uid -> seconds since a Mirrey's aviators flew off at half health
+const LEAVE := 1.3 # seconds a sent-home exit plays
 var coins: Array[Dictionary] = [] # a coin per eviction, flying to the Varos counter
 var decals: Array[Dictionary] = [] # salsa on the asphalt where a taco landed
 var hitstop := 0.0 # a beat of stillness on the biggest hits
@@ -263,6 +265,7 @@ func begin(next: RefCounted) -> void:
 	flashes.clear()
 	dying.clear()
 	leaving.clear()
+	shades_off.clear()
 	coins.clear()
 	decals.clear()
 	bubble = {}
@@ -350,7 +353,14 @@ func _process(delta: float) -> void:
 		if coins[i].age >= 0.55:
 			coins.remove_at(i)
 			coin_landed.emit()
-	leaving = leaving.filter(func(item: Dictionary) -> bool: return item.age < 0.85)
+	leaving = leaving.filter(func(item: Dictionary) -> bool: return item.age < LEAVE)
+	# Slice 31: a Mirrey's aviators fly off the moment he's down to half.
+	if wave != null:
+		for e in wave.enemies:
+			if e.alive and str(e.sprite) == "unit_canon_mirrey" and int(e.health) * 2 <= int(e.max) and not shades_off.has(e.uid):
+				shades_off[e.uid] = 0.0
+		for uid in shades_off.keys():
+			shades_off[uid] = float(shades_off[uid]) + delta
 	decals = decals.filter(func(item: Dictionary) -> bool: return item.age < 1.3)
 	for list in [shots, floats]:
 		for i in range(list.size() - 1, -1, -1):
@@ -1234,20 +1244,106 @@ func _draw_decals(t: float) -> void:
 func _draw_leaving(t: float, scale: float) -> void:
 	for item in leaving:
 		var e: Dictionary = wave.enemies[item.uid]
-		var f := float(item.age) / 0.85
-		var at := spot(item.at + item.side * 1500.0 * f * f) + Vector2(0, t * 0.25 - sin(f * PI) * t * 0.15)
-		var sprite: String = str(e.sprite) + ("_suit" if hub.art.is_maqueta(str(e.sprite) + "_suit") else "_red")
+		var f := float(item.age) / LEAVE
+		var base := str(e.sprite)
+		# How each one goes home (slice 31): the Valet runs after his keys, the Mirrey after his car
+		# on la grúa, the Broker after his render; the Airbnb host drags the suitcase; the rest sulk off.
+		var pace: float = {"unit_canon_repartidor": 2200.0, "unit_canon_mirrey": 1900.0}.get(base, 1500.0)
+		var at := spot(item.at + item.side * pace * f * f) + Vector2(0, t * 0.25 - sin(minf(f * 2.0, 1.0) * PI) * t * 0.15)
+		var alpha := 1.0 - smoothstep(0.65, 1.0, f)
+		var away := Vector2(item.side)
+		match base:
+			"unit_canon_mirrey":
+				_draw_tow(spot(item.at + item.side * (700.0 + 2600.0 * f)) + Vector2(0, t * 0.25), t * 1.4, away, alpha)
+			"unit_canon_repartidor":
+				var hop := absf(sin(f * PI * 3.0)) * t * 0.35 * (1.0 - f)
+				_draw_keys(spot(item.at + item.side * (500.0 + 2600.0 * f)) + Vector2(0, t * 0.05 - hop), t * 1.5, f, alpha)
+			"unit_canon_broker":
+				_draw_render(spot(item.at + item.side * 1500.0 * f) + Vector2(0, -t * (0.6 + 1.3 * f)), t * 1.5, f * 9.0, alpha)
+		var sprite: String = base + ("_suit" if hub.art.is_maqueta(base + "_suit") else "_red")
 		var look: Dictionary = hub.art.facing(sprite, item.side)
+		var id: String = _bare(look.id) if base == "unit_canon_mirrey" else look.id
 		var size_scale := scale * (1.35 if e.get("boss", false) else 1.0)
-		var alpha := 1.0 - f * f
-		var case_at := at + Vector2(-item.side.x * t * 0.28, -t * 0.12)
-		draw_rect(Rect2(case_at - Vector2(t * 0.1, t * 0.13), Vector2(t * 0.2, t * 0.26)), Color(Color("e0679b"), alpha))
-		draw_line(case_at - Vector2(0, t * 0.13), case_at - Vector2(0, t * 0.24), Color(0.1, 0.1, 0.1, alpha), 1.5)
-		var frame: Texture2D = hub.art.frame(look.id, "walk_a" if int(clock * 14.0) % 2 == 0 else "walk_b")
-		_draw_inked(frame, hub.art.pivot(look.id), at, Vector2(-size_scale if look.flip else size_scale, size_scale), alpha)
-		draw_set_transform(at, 0.0, Vector2(-size_scale if look.flip else size_scale, size_scale))
-		draw_texture(frame, -hub.art.pivot(look.id), Color(1, 1, 1, alpha))
+		if base == "unit_canon_influencer":
+			var case_at := at + Vector2(-away.x * t * 0.28, -t * 0.12)
+			draw_rect(Rect2(case_at - Vector2(t * 0.1, t * 0.13), Vector2(t * 0.2, t * 0.26)).grow(1.5), Color(Kit.NIGHT, alpha))
+			draw_rect(Rect2(case_at - Vector2(t * 0.1, t * 0.13), Vector2(t * 0.2, t * 0.26)), Color(Color("f08a9c"), alpha))
+			draw_line(case_at - Vector2(0, t * 0.13), case_at - Vector2(0, t * 0.24), Color(0.1, 0.1, 0.1, alpha), 1.5)
+		var frame: Texture2D = hub.art.frame(id, "walk_a" if int(clock * (18.0 if pace > 1500.0 else 12.0)) % 2 == 0 else "walk_b")
+		var lean := 0.12 * signf(away.x) if pace > 1500.0 else 0.0
+		_draw_inked(frame, hub.art.pivot(id), at, Vector2(-size_scale if look.flip else size_scale, size_scale), pow(alpha, 4.0))
+		draw_set_transform(at, lean, Vector2(-size_scale if look.flip else size_scale, size_scale))
+		draw_texture(frame, -hub.art.pivot(id), Color(1, 1, 1, alpha))
 		draw_set_transform(Vector2.ZERO)
+
+## The Ilustrado Mirrey without his aviators, where there's one for this view (not from behind).
+func _bare(id: String) -> String:
+	var name := id.trim_prefix("il_").trim_prefix("mq_")
+	if name.ends_with("_back"):
+		return id
+	var bare := "il_" + (name.trim_suffix("_front") + "_bare_front" if name.ends_with("_front") else name + "_bare")
+	return bare if hub.art.ilustrado and hub.art.textures.has(bare) else id
+
+## A pair of aviators spinning off a Mirrey's face, up and away behind him.
+func _draw_flying_shades(at: Vector2, f: float, facing: float, size_scale: float) -> void:
+	var where := at + Vector2(-facing * 34.0 * f, -46.0 * sin(f * PI * 0.8) + 20.0 * f * f) * size_scale
+	draw_set_transform(where, f * 11.0 * -facing, Vector2.ONE * size_scale)
+	for side in [-1.0, 1.0]:
+		var lens := PackedVector2Array([Vector2(side * 2.0, -3.0), Vector2(side * 10.0, -3.0), Vector2(side * 9.0, 3.0), Vector2(side * 4.0, 4.0)])
+		draw_colored_polygon(lens, Kit.NIGHT)
+		draw_line(Vector2(side * 4.0, -1.5), Vector2(side * 7.0, -1.5), Color("8fd3f4"), 1.2)
+	draw_line(Vector2(-2.0, -3.0), Vector2(2.0, -3.0), Kit.GOLD, 1.5)
+	draw_set_transform(Vector2.ZERO)
+
+## The Airbnb host's selfie: a flash off the phone every few seconds.
+func _draw_selfie_flash(at: Vector2, size_scale: float) -> void:
+	var r := 9.0 * size_scale
+	for k in 4:
+		var angle := float(k) * PI * 0.5 + PI * 0.25
+		draw_line(at + Vector2(cos(angle), sin(angle)) * r * 0.5, at + Vector2(cos(angle), sin(angle)) * r * 1.3, Color(1, 1, 1, 0.9), 2.0)
+	draw_circle(at, r * 0.55, Color(1, 1, 0.85, 0.95))
+
+## La grúa: a tow truck hauls off the Mirrey's red sports car.
+func _draw_tow(at: Vector2, t: float, away: Vector2, alpha: float) -> void:
+	var dir := 1.0 if away.x >= 0.0 else -1.0
+	var ink := Color(Kit.NIGHT, alpha)
+	var cab := Rect2(at + Vector2(-t * 0.15, -t * 0.34), Vector2(t * 0.3, t * 0.28))
+	var bed := Rect2(at + Vector2(-t * 0.45 if dir > 0.0 else t * 0.15, -t * 0.2), Vector2(t * 0.3, t * 0.14))
+	var car_at := at + Vector2(-dir * t * 0.78, -t * 0.02)
+	var car := Rect2(car_at + Vector2(-t * 0.28, -t * 0.24), Vector2(t * 0.56, t * 0.17))
+	draw_line(bed.get_center() + Vector2(-dir * t * 0.1, -t * 0.05), car_at + Vector2(dir * t * 0.28, -t * 0.2), ink, 2.5)
+	for box in [[car, Color("e2445c")], [bed, Color("f2c14e")], [cab, Color("f2c14e")]]:
+		draw_rect(box[0].grow(2.0), ink)
+		draw_rect(box[0], Color(box[1], alpha))
+	draw_rect(Rect2(car.position + Vector2(t * 0.14, -t * 0.08), Vector2(t * 0.26, t * 0.09)).grow(1.5), ink)
+	draw_rect(Rect2(car.position + Vector2(t * 0.14, -t * 0.08), Vector2(t * 0.26, t * 0.09)), Color(Color("8fd3f4"), alpha))
+	draw_rect(Rect2(cab.position + Vector2(t * 0.06, t * 0.04), Vector2(t * 0.18, t * 0.1)), Color(Color("8fd3f4"), alpha))
+	draw_circle(cab.position + Vector2(t * 0.15, -t * 0.03), t * 0.04, Color(Color("ff8a2a"), alpha))
+	for wheel in [car.position + Vector2(t * 0.1, t * 0.17), car.end - Vector2(t * 0.1, 0), bed.position + Vector2(t * 0.06, t * 0.14), cab.end - Vector2(t * 0.06, 0)]:
+		draw_circle(wheel, t * 0.06, ink)
+
+## The Valet's key ring, bouncing away ahead of him.
+func _draw_keys(at: Vector2, t: float, f: float, alpha: float) -> void:
+	draw_set_transform(at, f * 14.0, Vector2.ONE)
+	draw_arc(Vector2.ZERO, t * 0.07, 0, TAU, 14, Color(Kit.NIGHT, alpha), 4.0)
+	draw_arc(Vector2.ZERO, t * 0.07, 0, TAU, 14, Color(Kit.GOLD, alpha), 2.0)
+	for k in 3:
+		var angle := float(k) * 0.8 + 1.2
+		var tip := Vector2(cos(angle), sin(angle)) * t * 0.22
+		draw_line(Vector2(cos(angle), sin(angle)) * t * 0.07, tip, Color(Kit.NIGHT, alpha), 5.0)
+		draw_line(Vector2(cos(angle), sin(angle)) * t * 0.07, tip, Color(Kit.GOLD if k != 1 else Color("c9d1d9"), alpha), 2.5)
+	draw_set_transform(Vector2.ZERO)
+
+## The Broker's render of your building with a gym on top, blowing away.
+func _draw_render(at: Vector2, t: float, spin: float, alpha: float) -> void:
+	draw_set_transform(at, sin(spin) * 0.6, Vector2(absf(cos(spin * 0.7)) * 0.8 + 0.2, 1.0))
+	var sheet := Rect2(Vector2(-t * 0.22, -t * 0.28), Vector2(t * 0.44, t * 0.56))
+	draw_rect(sheet.grow(2.0), Color(Kit.NIGHT, alpha))
+	draw_rect(sheet, Color(Color("fffaf0"), alpha))
+	draw_rect(Rect2(Vector2(-t * 0.08, -t * 0.2), Vector2(t * 0.16, t * 0.36)), Color(Color("8fd3f4"), alpha))
+	for k in 4:
+		draw_line(Vector2(-t * 0.06, -t * (0.14 - k * 0.08)), Vector2(t * 0.06, -t * (0.14 - k * 0.08)), Color(1, 1, 1, alpha), 1.0)
+	draw_set_transform(Vector2.ZERO)
 
 ## A coin per eviction arcs up to the Varos counter's corner; the counter bumps when it lands.
 func _draw_coins(t: float) -> void:
@@ -1788,7 +1884,7 @@ func _draw_wave() -> void:
 		# Walkers face where the street takes them next: front going down, back going up, mirrored going left.
 		var ahead := spot(street_at(d + 400.0)) - spot(street_at(d))
 		var look: Dictionary = hub.art.facing(sprite, ahead)
-		sprite = look.id
+		sprite = _bare(look.id) if shades_off.has(e.uid) else look.id
 		var walk := "walk_a" if int(clock * 7.0 + e.uid) % 2 == 0 else "walk_b"
 		# A hit lands: a warm flash and a squash, then they shake it off.
 		var flash := clampf(float(flashes.get(e.uid, 0.0)) / 0.16, 0.0, 1.0)
@@ -1798,6 +1894,10 @@ func _draw_wave() -> void:
 		draw_set_transform(at, 0.0, Vector2(-size_scale if look.flip else size_scale, size_scale) * squash)
 		draw_texture(frame, -hub.art.pivot(sprite), Color.WHITE.lerp(Color(1.0, 0.55, 0.45), flash))
 		draw_set_transform(Vector2.ZERO)
+		if shades_off.has(e.uid) and float(shades_off[e.uid]) < 0.9 and not _calm():
+			_draw_flying_shades(at + Vector2(0, -42.0 * size_scale), float(shades_off[e.uid]) / 0.9, -1.0 if look.flip else 1.0, size_scale)
+		if str(e.sprite) == "unit_canon_influencer" and not look.id.ends_with("_back") and fposmod(clock * 0.45 + float(e.uid) * 0.37, 1.0) < 0.07:
+			_draw_selfie_flash(at + Vector2((-14.0 if look.flip else 14.0) * size_scale, -46.0 * size_scale), size_scale)
 		var wide := 26.0 * size_scale
 		var top := at + Vector2(-wide * 0.5, -48.0 * size_scale)
 		draw_rect(Rect2(top - Vector2(1, 1), Vector2(wide + 2, 5)), Color(0, 0, 0, 0.6))
