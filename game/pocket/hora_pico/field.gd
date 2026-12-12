@@ -196,7 +196,8 @@ func _plan_street() -> void:
 			var here := Vector2i(col, row)
 			if path_tiles.has(here) or taken.has(here) or _in_landmark(here):
 				continue
-			if posmod(col * 7 + row * 3, 9) == 0:
+			# Board v3 (slice 27): fewer props, so the people are what you see.
+			if posmod(col * 7 + row * 3, 13) == 0:
 				var shape := PackedVector2Array()
 				var seed := float(col * 13 + row * 7)
 				for k in 26:
@@ -204,9 +205,9 @@ func _plan_street() -> void:
 					var r := 0.4 * (0.86 + 0.1 * sin(angle * 3.0 + seed) + 0.05 * sin(angle * 5.0 + seed * 1.7))
 					shape.append(Vector2(cos(angle) * r, sin(angle) * r * 0.86))
 				planters.append({"at": Vector2(col + 0.5, row + 0.5), "shape": shape, "seed": seed})
-			if (col * 5 + row * 3) % 7 == 0:
+			if (col * 5 + row * 3) % 11 == 0:
 				trees.append({"tile": here, "seed": float(col * 31 + row * 17), "flip": posmod(col + row * 3, 3) == 0, "size": 0.92 + 0.08 * float(posmod(col * 3 + row, 3))})
-			elif not lamps.has(here) and posmod(col * 7 + row * 3, 9) != 0:
+			elif not lamps.has(here) and posmod(col * 7 + row * 3, 13) != 0:
 				free.append(here)
 	# Two tags, near the street, picked from the seed so each run writes in its own places.
 	free.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _street_side(a).length_squared() < _street_side(b).length_squared() or (_street_side(a).length_squared() == _street_side(b).length_squared() and a.y * 100 + a.x < b.y * 100 + b.x))
@@ -587,8 +588,8 @@ func _draw() -> void:
 		draw_dashed_line(a, b, Color("e9dfbd", 0.55), 2.0, 8.0)
 	# Where they come from, and the flat at the end.
 	var start := spot(Vector2(int(path[0][0]) * 1000 + 500, int(path[0][1]) * 1000 + 500))
-	draw_string_outline(ThemeDB.fallback_font, start + Vector2(-8, t * 0.9), "▼", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 5, Kit.NIGHT)
-	draw_string(ThemeDB.fallback_font, start + Vector2(-8, t * 0.9), "▼", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Kit.CHILI)
+	var inward := (spot(Vector2(int(path[1][0]) * 1000 + 500, int(path[1][1]) * 1000 + 500)) - start).normalized()
+	_draw_entry_arrow(start + inward * t * 0.88, inward, t)
 	var flat := spot(Vector2(int(path[-1][0]) * 1000 + 500, int(path[-1][1]) * 1000 + 500))
 	_draw_flat(flat, t)
 	var slots: Array = run.street().slots
@@ -636,6 +637,16 @@ func _draw() -> void:
 		var at := spot(item.at) + Vector2(-30, -t * 0.4 - (1.0 - item.left) * 24.0)
 		draw_string_outline(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, 4, Color(0, 0, 0, 0.8))
 		draw_string(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, item.color)
+
+## Where they come in: a drawn arrowhead (the Web build's fonts have no "▼", it showed as a box).
+## It points the way the street comes in, so streets that enter from a side show it too.
+func _draw_entry_arrow(at: Vector2, inward: Vector2, t: float) -> void:
+	var w := t * 0.2
+	var side := Vector2(-inward.y, inward.x)
+	var arrow := PackedVector2Array([at - inward * w * 0.7 - side * w, at - inward * w * 0.7 + side * w, at + inward * w * 0.7])
+	var rim := PackedVector2Array([at - inward * (w * 0.7 + 2) - side * (w + 3), at - inward * (w * 0.7 + 2) + side * (w + 3), at + inward * (w * 0.7 + 3.5)])
+	draw_colored_polygon(rim, Kit.NIGHT)
+	draw_colored_polygon(arrow, Kit.CHILI)
 
 ## Your flat, in four states that follow your patience: home, fresh paint, a lockbox
 ## on the door, a glass tower. Every leak shakes it.
@@ -1027,13 +1038,15 @@ func _draw_leaving(t: float, scale: float) -> void:
 		var at := spot(item.at + item.side * 1500.0 * f * f) + Vector2(0, t * 0.25 - sin(f * PI) * t * 0.15)
 		var sprite: String = str(e.sprite) + ("_suit" if hub.art.is_maqueta(str(e.sprite) + "_suit") else "_red")
 		var look: Dictionary = hub.art.facing(sprite, item.side)
-		var size_scale := scale * (1.4 if e.get("boss", false) else 1.0)
+		var size_scale := scale * (1.35 if e.get("boss", false) else 1.0)
 		var alpha := 1.0 - f * f
 		var case_at := at + Vector2(-item.side.x * t * 0.28, -t * 0.12)
 		draw_rect(Rect2(case_at - Vector2(t * 0.1, t * 0.13), Vector2(t * 0.2, t * 0.26)), Color(Color("e0679b"), alpha))
 		draw_line(case_at - Vector2(0, t * 0.13), case_at - Vector2(0, t * 0.24), Color(0.1, 0.1, 0.1, alpha), 1.5)
+		var frame: Texture2D = hub.art.frame(look.id, "walk_a" if int(clock * 14.0) % 2 == 0 else "walk_b")
+		_draw_inked(frame, hub.art.pivot(look.id), at, Vector2(-size_scale if look.flip else size_scale, size_scale), alpha)
 		draw_set_transform(at, 0.0, Vector2(-size_scale if look.flip else size_scale, size_scale))
-		draw_texture(hub.art.frame(look.id, "walk_a" if int(clock * 14.0) % 2 == 0 else "walk_b"), -hub.art.pivot(look.id), Color(1, 1, 1, alpha))
+		draw_texture(frame, -hub.art.pivot(look.id), Color(1, 1, 1, alpha))
 		draw_set_transform(Vector2.ZERO)
 
 ## A coin per eviction arcs up to the Varos counter's corner; the counter bumps when it lands.
@@ -1498,7 +1511,7 @@ func _draw_person(id: String, star: int, at: Vector2, attacking: bool, street :=
 	sprite = look.id
 	var mirror := -1.0 if look.flip else 1.0
 	# Upgrades show: ★★ is bigger with a gold trim, ★★★ bigger still and on fire.
-	var scale: float = clampf(tile() / 52.0, 0.6, 1.1) * [1.0, 1.0, 1.18, 1.34][clampi(star, 1, 3)]
+	var scale: float = clampf(tile() / 55.0, 0.6, 1.3) * [1.0, 1.0, 1.18, 1.34][clampi(star, 1, 3)]
 	var frame: Texture2D = hub.art.frame(sprite, "attack" if attacking else "idle")
 	var pivot: Vector2 = hub.art.pivot(sprite)
 	if star >= 3:
@@ -1512,9 +1525,10 @@ func _draw_person(id: String, star: int, at: Vector2, attacking: bool, street :=
 			var h := tile() * (0.55 + 0.25 * sin(clock * 9.0 + i * 1.3))
 			draw_colored_polygon(PackedVector2Array([at + Vector2(x - 5, -tile() * 0.2), at + Vector2(x + 5, -tile() * 0.2), at + Vector2(x, -tile() * 0.2 - h)]), Color("ff8a3d", 0.75))
 	if star >= 2:
-		for offset in [Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(0, -1.5), Vector2(0, 1.5)]:
-			draw_set_transform(at + offset, 0.0, Vector2(scale * mirror, scale) * pose)
-			draw_texture(frame, -pivot, Color(Kit.GOLD, 0.9))
+		for offset in INK_RIM:
+			draw_set_transform(at + offset * 1.9, 0.0, Vector2(scale * mirror, scale) * pose)
+			draw_texture(frame, -pivot, Color(Kit.GOLD, 0.9 * tint.a))
+	_draw_inked(frame, pivot, at, Vector2(scale * mirror, scale) * pose, tint.a)
 	draw_set_transform(at, 0.0, Vector2(scale * mirror, scale) * pose)
 	draw_texture(frame, -pivot, tint)
 	draw_set_transform(Vector2.ZERO)
@@ -1524,9 +1538,19 @@ func _draw_person(id: String, star: int, at: Vector2, attacking: bool, street :=
 			draw_string_outline(ThemeDB.fallback_font, x, "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
 			draw_string(ThemeDB.fallback_font, x, "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Kit.GOLD)
 
+## Board v3 (slice 27): every unit wears a dark ink outline so it reads against the street.
+const INK_RIM: Array[Vector2] = [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2), Vector2(-1.4, -1.4), Vector2(1.4, -1.4), Vector2(-1.4, 1.4), Vector2(1.4, 1.4)]
+
+func _draw_inked(frame: Texture2D, pivot: Vector2, at: Vector2, scale: Vector2, alpha := 1.0) -> void:
+	for offset in INK_RIM:
+		draw_set_transform(at + offset, 0.0, scale)
+		draw_texture(frame, -pivot, Color(Kit.NIGHT, 0.95 * alpha))
+
 func _draw_wave() -> void:
 	var t := tile()
-	var scale := clampf(t / 52.0, 0.55, 1.0)
+	# Visitors and critters keep their size; gentrifiers are the joke, so they stand taller than a cell.
+	var scale := clampf(t / 52.0, 0.55, 1.2)
+	var walker := clampf(t / 38.0, 0.55, 1.8)
 	var maqueta: bool = hub.art.style == "maqueta"
 	if maqueta:
 		_draw_decals(t)
@@ -1555,7 +1579,7 @@ func _draw_wave() -> void:
 		var e: Dictionary = item.e
 		var d := lerpf(float(previous.get(e.uid, e.d)), float(e.d), blend)
 		var at := spot(street_at(d)) + Vector2(0, t * 0.25)
-		var size_scale := scale * (1.4 if e.boss else 1.0)
+		var size_scale := walker * (1.35 if e.boss else 1.0)
 		if int(e.slow) > 0:
 			draw_set_transform(at, 0.0, Vector2(1, 0.45))
 			draw_arc(Vector2.ZERO, 14.0 * size_scale, 0, TAU, 20, Color(Kit.JACARANDA, 0.9), 2.5)
@@ -1569,8 +1593,10 @@ func _draw_wave() -> void:
 		# A hit lands: a warm flash and a squash, then they shake it off.
 		var flash := clampf(float(flashes.get(e.uid, 0.0)) / 0.16, 0.0, 1.0)
 		var squash := Vector2(1.0 + 0.1 * flash, 1.0 - 0.12 * flash) if not _calm() else Vector2.ONE
+		var frame: Texture2D = hub.art.frame(sprite, walk)
+		_draw_inked(frame, hub.art.pivot(sprite), at, Vector2(-size_scale if look.flip else size_scale, size_scale) * squash)
 		draw_set_transform(at, 0.0, Vector2(-size_scale if look.flip else size_scale, size_scale) * squash)
-		draw_texture(hub.art.frame(sprite, walk), -hub.art.pivot(sprite), Color.WHITE.lerp(Color(1.0, 0.55, 0.45), flash))
+		draw_texture(frame, -hub.art.pivot(sprite), Color.WHITE.lerp(Color(1.0, 0.55, 0.45), flash))
 		draw_set_transform(Vector2.ZERO)
 		var wide := 26.0 * size_scale
 		var top := at + Vector2(-wide * 0.5, -48.0 * size_scale)
@@ -1580,7 +1606,7 @@ func _draw_wave() -> void:
 	var stopping := street_actors.any(func(a: Dictionary) -> bool: return a.kind == "stop" and str(a.deal) != "honk" and float(a.act) >= 0.0 and float(a.leave) < 0.0)
 	if stopping:
 		for e in order:
-			var over := spot(street_at(float(e.d))) + Vector2(-8, -t * 0.85)
+			var over := spot(street_at(float(e.d))) + Vector2(-8, t * 0.25 - 50.0 * walker)
 			draw_string_outline(ThemeDB.fallback_font, over, "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Kit.NIGHT)
 			draw_string(ThemeDB.fallback_font, over, "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Kit.CREAM)
 	if maqueta:
@@ -1602,7 +1628,7 @@ func _draw_wave() -> void:
 		if shot.verb == "splash":
 			draw_circle(to, t * 0.5 * (1.0 - fade), Color(color, 0.3))
 	if maqueta:
-		_draw_leaving(t, scale)
+		_draw_leaving(t, walker)
 		_draw_coins(t)
 
 ## Weather v2 (Maqueta): the street itself changes. Rush hour is golden with a few pigeons, night

@@ -174,3 +174,26 @@ Slices 15–20 come from the [Hora Pico art pass 2](https://github.com/danybgood
 - **Deliverables:** all eight streets re-laid on 9 columns: turns spread across the width, and each corner moves with the stretch of street it guards, then is nudged to the best-covering spot nearby (corner count unchanged), tuned so every map's bot win rate stays in its tier's band and close to before (roma 90→80, doctores 55→62, narvarte 60→72, condesa 80→77, tepito 40→35, polanco 45→50, santa_maria 45→55, santa_fe 25→32). The board runs edge to edge; the rows around it keep their margins. The event chip's ⓘ (a missing glyph on the Web, shown as a box) is a drawn badge; the ticker drops its empty icon gap; the flat's RENOVATED sign fits its banner.
 - **Acceptance:** `hora_pico_test` (path and corner legality, balance bands, cheap-bot check); `pocket_layout_test` adds "the street spans at least 80% of the screen's width" at every size and language; Pocket suite, `pocket:integration`, `npm test`; captures of all eight streets; owner's phone look.
 - **Status:** ✅ shipped 2026-12-11 · PR #192 · [release record](../docs/release/hora-pico-slices-24-26-release-2026-12-11.md) · host `0a8d10b` · `pocket-0a8d10be9738` (#2675174). Owner approved on iPhone preview.
+
+Slices 27–31 come from the [Hora Pico art audit](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-12-11-hora-pico-art-audit) (artifacts hub, private). Owner calls, 2026-12-11: direction **A · Ilustrado CDMX** (2D hand-drawn cast, thick ink outlines, big faces and props, on a quiet street; cut-out animation); a **portrait board 6 columns** wide; the art stays **agent-built** (no illustrator); the board size may change (new rules version, host deploy, balance retune). The street-entry glyph fix ships along the way.
+
+## Slice 27 — Hora Pico board v3: six columns, loud units on a quiet street (rules hora-pico-6)
+- **Goal:** on a phone, the people on the board are the first thing you see: cells about 1.4× bigger, gentrifiers taller than a cell, outlined units, and a street with fewer things competing with them.
+- **Why 6 × 7:** the board's space is 390 wide and 428–513 tall on every phone Pocket supports; six columns by seven rows keeps the street ≥ 80% of the width on the shortest screen (6 × 8 would drop the cell to 53).
+- **Deliverables:** rules `hora-pico-6` on a 6 × 7 grid (cells 61–65 instead of 43): all eight streets re-laid with their character (entry side, turn count, where the flat sits). A short street makes every corner see more of it, so gentrifiers walk at 75% of their old pace (about the same speed on screen, the Bicitaxista's "in a hurry" line scaled with it), arrive 1.1 s apart instead of 0.8 s (bigger walkers no longer pile up), and the tiers' health went up; then each street's corners were moved by a search until the plain bot's win rate matched today's (same corner counts). Board: units sized from the cell (gentrifiers ≈ 1.25 cells, bosses bigger, crew ≈ 1.05 plus their star growth), a dark ink outline around every unit, fewer planters and trees. Glyphs the Web fonts lack, which showed as boxes: the street-entry "▼" is a drawn arrow that points the way the street comes in, stat lines say "+30%"/"−20%" instead of "▲"/"▼", the how-to arrow is "›"; `hora_pico_test` now fails on any symbol Hora Pico draws that no shipped font has.
+- **Acceptance:** `hora_pico_test` (legality, balance bands, determinism, a recorded run verifying, shipped glyphs); `pocket_layout_test` at all four phones in both languages (board still, over half the screen, street ≥ 80% wide); Pocket suite, `pocket:integration`, `npm test`, `i18n:check`; captures of all eight streets; owner's look on the iPhone preview. Host deployed before the client.
+- **Status:** 🛠 building · branch `feat/hora-pico-board-v3`.
+
+## Slice 28 — Ilustrado style key in the engine
+- **Goal:** the Taquero, the Airbnb host and the Mirrey, plus one street, drawn in Ilustrado CDMX and playable, so the owner can compare it with Maqueta on a phone.
+- **Deliverables:** an `art/ilustrado` pipeline (layered SVG parts → atlases rendered in headless Chrome, like Maqueta's), cut-out poses for idle, walk, hit and sent home; a Settings art switch for Hora Pico; quiet street ground and lore props (puesto, tope, coladera, papel picado, rótulos).
+- **Acceptance:** art validator and render check; Hora Pico captures in both looks; owner's look.
+
+## Slice 29 — The whole cast in Ilustrado
+- **Goal:** every neighbor, gentrifier and boss in Hora Pico in the new look, each told apart by silhouette, animated.
+
+## Slice 30 — La cuadra cambia
+- **Goal:** the block visibly gentrifies as you leak (façades go gray, rótulos become CONCEPT STORE, SE RENTA signs) and gets its color back after clean waves. Presentation only, from the `leak` events.
+
+## Slice 31 — Gentrifier bits and sent-home exits
+- **Goal:** each gentrifier does its bit on the street (the selfie stop, the Valet's shortcut, the Mirrey's flying aviators, the Broker's SE VENDE board on an empty corner) and is sent home in its own way. The shortcut and the board are a rules version.

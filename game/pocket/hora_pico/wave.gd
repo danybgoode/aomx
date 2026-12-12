@@ -9,11 +9,11 @@ const TICK_MS := 100
 const TILE := 1000
 const MAX_TICKS := 3000
 const MIN_DAMAGE := 5
-const SPAWN_GAP := 8 # ticks between arrivals
+const SPAWN_GAP := 11 # ticks between arrivals (slice 27: 8 → 11 so the bigger walkers don't pile up)
 const SPLASH_RADIUS := 1000
 const BARISTA_REACH := 1500
 const SLOW_TICKS := 15
-const HURRY := 1500 # a gentrifier this fast takes double damage from a Bicitaxista
+const HURRY := 1120 # a gentrifier this fast takes double damage from a Bicitaxista
 
 var points: Array[Vector2i] = []
 var lengths: Array[int] = []
