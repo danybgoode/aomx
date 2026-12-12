@@ -723,6 +723,10 @@ func _tap_slot(slot: int) -> void:
 	if run.towers.has(slot) and wave != null:
 		say(tr("Upgrades and send-homes wait until the wave ends."))
 		return
+	if field.boards_now().has(slot):
+		hub.cue("order-reject")
+		say(tr("A FOR SALE board took this corner. Send that Broker home, or wait a moment."))
+		return
 	if run.towers.has(slot):
 		clear_pick()
 		hub.cue("order-confirm")
@@ -759,6 +763,10 @@ func _card_tap(id: String) -> void:
 	refresh()
 
 func _hire(slot: int) -> void:
+	if field.boards_now().has(slot):
+		hub.cue("order-reject")
+		say(tr("A FOR SALE board took this corner. Send that Broker home, or wait a moment."))
+		return
 	var price := int(Run.defender(pick).price)
 	if funds() < price:
 		hub.cue("order-reject")

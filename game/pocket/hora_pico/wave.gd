@@ -14,6 +14,13 @@ const SPLASH_RADIUS := 1000
 const BARISTA_REACH := 1500
 const SLOW_TICKS := 15
 const HURRY := 1120 # a gentrifier this fast takes double damage from a Bicitaxista
+# Slice 32 (hora-pico-7): each gentrifier does its bit on the street.
+const SELFIE_AT := 45 # percent of the street where an Airbnb host stops for a selfie...
+const SELFIE_TICKS := 8 # ...for most of a second
+const SHORTCUT_AT := 30 # percent of the street where a Valet cuts through a parking lot...
+const SHORTCUT := 2000 # ...two tiles ahead, unless a Bicitaxista has him in reach
+const BOARD_REACH := 1200 # a Broker plants SE VENDE on a corner this close to him...
+const BOARD_TICKS := 20 # ...and it stands two seconds at most
 
 var points: Array[Vector2i] = []
 var lengths: Array[int] = []
@@ -40,11 +47,17 @@ var critters: Array[Dictionary] = [] # a critter on the street: {"critter", "doe
 var healed := 0 # patience given back during the wave (the Ajolote)
 var discount := 0 # patience the next leak doesn't cost (the Xolo)
 var fx: Array = [] # the effects this wave was made with, for neighbors hired during it
+var slots: Array[Vector2i] = [] # every corner on the street, by slot index
+var boards: Array = [] # corners with a Broker's SE VENDE board: nobody works or is hired there
+var board_until := {} # corner -> the tick its board comes down on its own
 
 ## path: [[col,row]...]; towers: [{"slot", "col", "row", "id", "star"}];
 ## spawns: [{"id", "health", "move", "armor", "reward", "lives", "boss"?, "sprite"}];
 ## effects: the wave's event effects plus every card taken so far.
-func _init(path: Array, placed: Array, spawns: Array, effects: Array) -> void:
+## street_slots: every corner [[col,row]...], for the Broker's SE VENDE board.
+func _init(path: Array, placed: Array, spawns: Array, effects: Array, street_slots: Array = []) -> void:
+	for at in street_slots:
+		slots.append(Vector2i(int(at[0]) * TILE + TILE / 2, int(at[1]) * TILE + TILE / 2))
 	for point in path:
 		points.append(Vector2i(int(point[0]) * TILE + TILE / 2, int(point[1]) * TILE + TILE / 2))
 	for i in range(1, points.size()):
@@ -115,7 +128,6 @@ func _post(spot: Dictionary, effects: Array) -> Dictionary:
 	var who := Canon.archetype(spot.id)
 	var damage := int(who.stats.damage) * int(Canon.data().star_percent[int(spot.star) - 1]) / 100
 	var speed := 100
-	var reach := int(who.stats.range)
 	for effect in effects:
 		if not effect.has("target") or not matches(str(effect.target), spot.id):
 			continue
@@ -123,12 +135,18 @@ func _post(spot: Dictionary, effects: Array) -> Dictionary:
 			damage = damage * int(effect.percent) / 100
 		elif effect.kind == "scale" and effect.stat == "attack_speed":
 			speed = speed * int(effect.percent) / 100
-		elif effect.kind == "add" and effect.stat == "range":
-			reach += int(effect.amount)
 	return {"slot": int(spot.slot), "id": str(spot.id), "star": int(spot.star),
 		"at": Vector2i(int(spot.col) * TILE + TILE / 2, int(spot.row) * TILE + TILE / 2),
-		"damage": damage, "speed": speed, "boost": 0, "reach": maxi(1, reach) * TILE + TILE / 2,
+		"damage": damage, "speed": speed, "boost": 0, "reach": reach_of(str(spot.id), effects),
 		"cool": 0, "attack_ms": int(who.stats.attack_ms), "verb": _verb(spot.id)}
+
+## How far a neighbor reaches, in thousandths of a tile, with the cards taken so far.
+static func reach_of(id: String, effects: Array) -> int:
+	var reach := int(Canon.archetype(id).stats.range)
+	for effect in effects:
+		if effect.has("target") and matches(str(effect.target), id) and effect.kind == "add" and effect.stat == "range":
+			reach += int(effect.amount)
+	return maxi(1, reach) * TILE + TILE / 2
 
 static func _verb(id: String) -> String:
 	return {"taquero": "splash", "asambleista": "slow", "bicitaxista": "intercept", "godin": "ranged", "barista": "buff"}.get(id, "ranged")
@@ -157,6 +175,10 @@ func step() -> void:
 	if done:
 		return
 	tick += 1
+	for i in boards.duplicate():
+		if tick >= int(board_until.get(i, 0)):
+			boards.erase(i)
+			events.append({"kind": "board_down", "slot": i})
 	_surprise()
 	_arrive()
 	_walk()
@@ -255,8 +277,44 @@ func _walk() -> void:
 		var pace: int = int(e.move) * (slow_percent if int(e.slow) > 0 else 100) / 100
 		e.d = int(e.d) + pace * TICK_MS / 1000
 		e.slow = maxi(0, int(e.slow) - 1)
+		_bit(e)
 		if int(e.d) >= length:
 			_leak(e)
+
+## Slice 32 (hora-pico-7): the Airbnb host stops for a selfie, the Valet cuts through a parking
+## lot unless a Bicitaxista is watching, the Broker plants SE VENDE on the first corner he passes:
+## whoever stands there stops working and nobody can be hired there until he's sent home, or for
+## two seconds at most.
+func _bit(e: Dictionary) -> void:
+	match str(e.id):
+		"airbnb":
+			if not e.get("posed", false) and int(e.d) >= length * SELFIE_AT / 100:
+				e.posed = true
+				e.hold = maxi(int(e.get("hold", 0)), tick + SELFIE_TICKS)
+				events.append({"kind": "selfie", "uid": e.uid})
+		"valet":
+			if not e.get("cut", false) and int(e.d) >= length * SHORTCUT_AT / 100:
+				e.cut = true
+				for tower in towers:
+					if tower.verb == "intercept" and _near(position(e.d), tower.at, tower.reach):
+						events.append({"kind": "shortcut_blocked", "uid": e.uid, "slot": tower.slot})
+						return
+				var from := int(e.d)
+				e.d = mini(length, from + SHORTCUT)
+				events.append({"kind": "shortcut", "uid": e.uid, "from": from, "to": int(e.d)})
+		"broker":
+			if e.get("planted", false):
+				return
+			var here := position(e.d)
+			for i in slots.size():
+				if boards.has(i) or not _near(slots[i], here, BOARD_REACH):
+					continue
+				e.planted = true
+				e.board = i
+				boards.append(i)
+				board_until[i] = tick + BOARD_TICKS
+				events.append({"kind": "board", "uid": e.uid, "slot": i})
+				return
 
 func _leak(e: Dictionary) -> void:
 	e.alive = false
@@ -267,6 +325,8 @@ func _leak(e: Dictionary) -> void:
 
 func _defend() -> void:
 	for tower in towers:
+		if boards.has(int(tower.slot)):
+			continue
 		if tower.cool > 0:
 			tower.cool -= 1
 			continue
@@ -305,3 +365,6 @@ func _hurt(e: Dictionary, amount: int) -> void:
 		evicted += 1
 		earned += int(e.reward) + bounty
 		events.append({"kind": "evicted", "uid": e.uid})
+		if e.has("board") and boards.has(int(e.board)):
+			boards.erase(int(e.board))
+			events.append({"kind": "board_down", "slot": int(e.board)})
