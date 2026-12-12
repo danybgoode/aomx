@@ -188,16 +188,17 @@ func _card_face(entry: Dictionary) -> Control:
 	holder.add_child(big)
 	return holder
 
-## One effect as a stat line that names who it touches: "▲ 30% damage · Taquero".
+## One effect as a stat line that names who it touches: "+30% damage · Taquero". Plain + and −:
+## the Web build's fonts have no ▲ or ▼ (they showed as boxes).
 func effect_line(effect: Dictionary) -> String:
 	match str(effect.kind):
 		"scale":
 			var change := int(effect.percent) - 100
-			return "%s %d%% %s · %s" % ["▲" if change > 0 else "▼", absi(change), _stat(str(effect.stat)), who(str(effect.get("target", "all")), str(effect.stat))]
+			return "%s%d%% %s · %s" % ["+" if change > 0 else "−", absi(change), _stat(str(effect.stat)), who(str(effect.get("target", "all")), str(effect.stat))]
 		"add":
 			return tr("+%d block of %s · %s") % [int(effect.amount), _stat(str(effect.stat)), who(str(effect.get("target", "all")), str(effect.stat))]
 		"slow":
-			return tr("▲ %d%% more slowing · Asambleísta marches") % int(effect.percent)
+			return tr("+%d%% more slowing · Asambleísta marches") % int(effect.percent)
 		"buff":
 			return tr("+%d points of boost · Barista") % int(effect.percent)
 		"varos":
@@ -1094,7 +1095,7 @@ func show_help() -> void:
 	var art: RefCounted = hub.art
 	body.add_child(HowTo.strip([
 		{"pics": [art.frame("unit_canon_taquero_blue", "idle"), "+", "★"], "title": "Hold a corner", "line": "Tap a glowing corner and hire a neighbor. Tap them again to upgrade, up to ★★★."},
-		{"pics": [art.frame("unit_canon_influencer_red", "walk_a"), "→", art.texture("building_cdmx_housing")], "title": "They walk to your flat", "line": "Your neighbors send gentrifiers home. Each one who gets in costs ♥ patience."},
+		{"pics": [art.frame("unit_canon_influencer_red", "walk_a"), "›", art.texture("building_cdmx_housing")], "title": "They walk to your flat", "line": "Your neighbors send gentrifiers home. Each one who gets in costs ♥ patience."},
 		{"pics": [art.texture("card_taquero"), "×10"], "title": "One card per wave", "line": "Cards stack and last the whole run: all ten waves on this street."},
 		{"pics": [art.texture("card_casero"), art.texture("card_desarrollador")], "title": "Hold ten waves", "line": "Bosses come at waves 5 and 10. Keep some patience for them."}]))
 	HowTo.more(body, ["Tap a glowing corner and pick a neighbor to hold it. Tap them again to upgrade.",

@@ -3885,7 +3885,7 @@ msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
-msgid "▲ %d%% more slowing · Asambleísta marches"
+msgid "+%d%% more slowing · Asambleísta marches"
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd

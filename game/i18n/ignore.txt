@@ -36,7 +36,7 @@ could not
 not accepted
 Canon is invalid: 
 Unknown canon %s: %s
-%s %d%% %s · %s
+%s%d%% %s · %s
 %s ×%s
 # Splitting a long name to its first word on the hire shelf
  de 

@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "rules": "hora-pico-5",
+  "rules": "hora-pico-6",
   "note": "Maps are authored, stylized blocks inspired by real colonias; content/geography holds names only, no street geometry. Street names mix real ones (Dr. Lavista, Petén) with spoofed ones, approved by the owner on 2026-12-04.",
-  "cols": 9,
-  "rows": 11,
+  "cols": 6,
+  "rows": 7,
   "waves": 10,
   "start": {"varos": 22, "lives": 20},
   "wave_bonus": 6,
   "budget": {"base": 6, "per_wave": 7},
   "health_per_wave": 17,
   "tiers": [
-    {"tier": 1, "health": 100, "budget": 0, "name": "Tier I"},
-    {"tier": 2, "health": 104, "budget": 1, "name": "Tier II"},
-    {"tier": 3, "health": 116, "budget": 3, "name": "Tier III"}
+    {"tier": 1, "health": 147, "budget": 0, "name": "Tier I"},
+    {"tier": 2, "health": 153, "budget": 1, "name": "Tier II"},
+    {"tier": 3, "health": 171, "budget": 3, "name": "Tier III"}
   ],
   "levels": [
     {"id": "tranqui", "name": "Tranqui", "plain": "Softer gentrifiers and more patience. Score ×1.", "health": 80, "budget": -3, "lives": 25, "score": 100},
@@ -46,16 +46,16 @@
     {"id": "ajolote", "name": "Ajolote", "joke": "Can regrow anything. Even your hopes.", "plain": "Heals 2 patience, once a run.", "hint": "Legendary: only in the rain, in a puddle", "when": "rain", "weight": 40, "once": true, "does": "lives", "amount": 2}
   ],
   "mid_bosses": {"waves": [3, 8], "pool": [
-    {"id": "superhost", "name": "La Superhost", "sprite": "unit_canon_influencer", "health": 850, "move": 1000, "armor": 2, "reward": 6, "lives": 4, "joke": "Twelve listings, zero neighbors.", "arrive": ["Welcome! Shoes off, please.", "I'm a Superhost, actually."], "walk": ["Checkout is at 10, sharp.", "Five stars or nothing."]},
-    {"id": "coach", "name": "El Coach de Coworking", "sprite": "unit_canon_godin", "health": 1100, "move": 900, "armor": 3, "reward": 6, "lives": 5, "joke": "Calls the eviction a pivot.", "arrive": ["Let's disrupt this block!", "Synergy, people!"], "walk": ["Hustle!", "Grind now, brunch later."]},
-    {"id": "valet_king", "name": "Valet King", "sprite": "unit_canon_repartidor", "health": 780, "move": 1400, "armor": 0, "reward": 6, "lives": 4, "joke": "Owns every cone in the colonia.", "arrive": ["This whole street is my parking lot.", "Keys. All of them."], "walk": ["Cones, coming through!", "Tip's mandatory."]},
-    {"id": "brunch", "name": "La del Brunch", "sprite": "unit_canon_barista", "health": 1300, "move": 700, "armor": 2, "reward": 6, "lives": 5, "joke": "The line is forty minutes. She's worth it, apparently.", "arrive": ["Is this place pet friendly?", "Table for twelve, please."], "walk": ["Is the avocado toast organic?", "We'll wait. We always wait."]}
+    {"id": "superhost", "name": "La Superhost", "sprite": "unit_canon_influencer", "health": 850, "move": 750, "armor": 2, "reward": 6, "lives": 4, "joke": "Twelve listings, zero neighbors.", "arrive": ["Welcome! Shoes off, please.", "I'm a Superhost, actually."], "walk": ["Checkout is at 10, sharp.", "Five stars or nothing."]},
+    {"id": "coach", "name": "El Coach de Coworking", "sprite": "unit_canon_godin", "health": 1100, "move": 680, "armor": 3, "reward": 6, "lives": 5, "joke": "Calls the eviction a pivot.", "arrive": ["Let's disrupt this block!", "Synergy, people!"], "walk": ["Hustle!", "Grind now, brunch later."]},
+    {"id": "valet_king", "name": "Valet King", "sprite": "unit_canon_repartidor", "health": 780, "move": 1050, "armor": 0, "reward": 6, "lives": 4, "joke": "Owns every cone in the colonia.", "arrive": ["This whole street is my parking lot.", "Keys. All of them."], "walk": ["Cones, coming through!", "Tip's mandatory."]},
+    {"id": "brunch", "name": "La del Brunch", "sprite": "unit_canon_barista", "health": 1300, "move": 520, "armor": 2, "reward": 6, "lives": 5, "joke": "The line is forty minutes. She's worth it, apparently.", "arrive": ["Is this place pet friendly?", "Table for twelve, please."], "walk": ["Is the avocado toast organic?", "We'll wait. We always wait."]}
   ]},
   "finals": [
-    {"id": "inmobiliaria", "name": "La Inmobiliaria Fantasma", "sprite": "unit_canon_broker", "health": 5400, "move": 620, "armor": 7, "reward": 0, "lives": 20, "joke": "No office, no phone, a permit for everything.", "arrive": ["We were never here.", "The permit arrived before we did."], "walk": ["Sign here. Don't read it.", "Our office is wherever you are."]},
-    {"id": "fondo", "name": "El Fondo de Inversión", "sprite": "unit_canon_mirrey", "health": 6600, "move": 520, "armor": 10, "reward": 0, "lives": 20, "joke": "Three lives, one per quarterly report.", "arrive": ["Q4 starts with your building.", "Our returns need your rent."], "walk": ["Shareholders are watching.", "Maximizing value. Yours, not so much."]},
-    {"id": "torre", "name": "La Torre", "sprite": "unit_canon_broker", "health": 8000, "move": 420, "armor": 12, "reward": 0, "lives": 20, "joke": "It barely moves. It doesn't have to.", "arrive": ["Forty floors of amenities.", "The view is excellent. From up here."], "walk": ["Helipad pending.", "Rooftop for owners only."]},
-    {"id": "plan_maestro", "name": "El Plan Maestro", "sprite": "unit_canon_broker", "health": 6300, "move": 600, "armor": 9, "reward": 0, "lives": 20, "joke": "Mostly scaffolding. Tepito pushes back.", "arrive": ["Phase one: your street.", "Renders are legally binding, right?"], "walk": ["Mixed use! Mostly use.", "Community input was a survey."]}
+    {"id": "inmobiliaria", "name": "La Inmobiliaria Fantasma", "sprite": "unit_canon_broker", "health": 5400, "move": 460, "armor": 7, "reward": 0, "lives": 20, "joke": "No office, no phone, a permit for everything.", "arrive": ["We were never here.", "The permit arrived before we did."], "walk": ["Sign here. Don't read it.", "Our office is wherever you are."]},
+    {"id": "fondo", "name": "El Fondo de Inversión", "sprite": "unit_canon_mirrey", "health": 6600, "move": 390, "armor": 10, "reward": 0, "lives": 20, "joke": "Three lives, one per quarterly report.", "arrive": ["Q4 starts with your building.", "Our returns need your rent."], "walk": ["Shareholders are watching.", "Maximizing value. Yours, not so much."]},
+    {"id": "torre", "name": "La Torre", "sprite": "unit_canon_broker", "health": 8000, "move": 320, "armor": 12, "reward": 0, "lives": 20, "joke": "It barely moves. It doesn't have to.", "arrive": ["Forty floors of amenities.", "The view is excellent. From up here."], "walk": ["Helipad pending.", "Rooftop for owners only."]},
+    {"id": "plan_maestro", "name": "El Plan Maestro", "sprite": "unit_canon_broker", "health": 6300, "move": 450, "armor": 9, "reward": 0, "lives": 20, "joke": "Mostly scaffolding. Tepito pushes back.", "arrive": ["Phase one: your street.", "Renders are legally binding, right?"], "walk": ["Mixed use! Mostly use.", "Community input was a survey."]}
   ],
   "defenders": [
     {"id": "taquero", "price": 10, "verb": "splash", "plain": "Hits the first in line and splashes everyone around them."},
@@ -65,40 +65,40 @@
     {"id": "barista", "price": 9, "verb": "buff", "plain": "Neighbors next to the Barista work 25% faster."}
   ],
   "enemies": [
-    {"id": "airbnb", "name": "Airbnb host", "sprite": "unit_canon_influencer", "health": 135, "move": 1300, "armor": 0, "reward": 1, "lives": 1, "cost": 1, "from_wave": 1, "joke": "Self check-in, self check-out, self everything.", "walk": ["Self check-in, self everything.", "Does anyone know the wifi?", "Five-star street.", "Where's the lockbox?", "Is this the cute part?"], "leak": ["Checked in!", "Five stars for me!", "Superhost status!"]},
-    {"id": "valet", "name": "Valet parking", "sprite": "unit_canon_repartidor", "health": 100, "move": 2000, "armor": 0, "reward": 1, "lives": 1, "cost": 1, "from_wave": 2, "joke": "He parked your car somewhere in Tlalpan.", "walk": ["I'll park it two blocks away. Or two colonias.", "Keys, please.", "No parking? No problem.", "Cones are my business.", "Tip goes in the hand."], "leak": ["Parked in your entrance!", "Ticket's on the windshield.", "Your cochera is mine."]},
-    {"id": "mirrey", "name": "Mirrey", "sprite": "unit_canon_mirrey", "health": 460, "move": 900, "armor": 8, "reward": 3, "lives": 2, "cost": 3, "from_wave": 3, "joke": "Asked the march to move. It did not move.", "walk": ["Move, I'm late for brunch.", "Is there a VIP line?", "Bro, this street has no valet.", "My dad owns half of this.", "Smells like tacos. Gross. I'm hungry."], "leak": ["Bought the building, bro.", "Rooftop party at your place!", "Daddy's card worked."]},
-    {"id": "broker", "name": "Broker", "sprite": "unit_canon_broker", "health": 720, "move": 700, "armor": 4, "reward": 4, "lives": 3, "cost": 5, "from_wave": 6, "joke": "Brought a render of your building with a gym on top.", "walk": ["This block has potential.", "Imagine a gym on that roof.", "Rents are only going up.", "I see a co-working.", "Sign here, here and here."], "leak": ["Rent's doubled!", "Listing posted!", "Sold above asking!"]}
+    {"id": "airbnb", "name": "Airbnb host", "sprite": "unit_canon_influencer", "health": 135, "move": 980, "armor": 0, "reward": 1, "lives": 1, "cost": 1, "from_wave": 1, "joke": "Self check-in, self check-out, self everything.", "walk": ["Self check-in, self everything.", "Does anyone know the wifi?", "Five-star street.", "Where's the lockbox?", "Is this the cute part?"], "leak": ["Checked in!", "Five stars for me!", "Superhost status!"]},
+    {"id": "valet", "name": "Valet parking", "sprite": "unit_canon_repartidor", "health": 100, "move": 1500, "armor": 0, "reward": 1, "lives": 1, "cost": 1, "from_wave": 2, "joke": "He parked your car somewhere in Tlalpan.", "walk": ["I'll park it two blocks away. Or two colonias.", "Keys, please.", "No parking? No problem.", "Cones are my business.", "Tip goes in the hand."], "leak": ["Parked in your entrance!", "Ticket's on the windshield.", "Your cochera is mine."]},
+    {"id": "mirrey", "name": "Mirrey", "sprite": "unit_canon_mirrey", "health": 460, "move": 680, "armor": 8, "reward": 3, "lives": 2, "cost": 3, "from_wave": 3, "joke": "Asked the march to move. It did not move.", "walk": ["Move, I'm late for brunch.", "Is there a VIP line?", "Bro, this street has no valet.", "My dad owns half of this.", "Smells like tacos. Gross. I'm hungry."], "leak": ["Bought the building, bro.", "Rooftop party at your place!", "Daddy's card worked."]},
+    {"id": "broker", "name": "Broker", "sprite": "unit_canon_broker", "health": 720, "move": 520, "armor": 4, "reward": 4, "lives": 3, "cost": 5, "from_wave": 6, "joke": "Brought a render of your building with a gym on top.", "walk": ["This block has potential.", "Imagine a gym on that roof.", "Rents are only going up.", "I see a co-working.", "Sign here, here and here."], "leak": ["Rent's doubled!", "Listing posted!", "Sold above asking!"]}
   ],
   "bosses": [
-    {"wave": 5, "id": "casero", "sprite": "unit_canon_mirrey", "health": 2700, "move": 650, "armor": 6, "reward": 10, "lives": 10},
-    {"wave": 10, "id": "desarrollador", "sprite": "unit_canon_broker", "health": 6500, "move": 600, "armor": 10, "reward": 0, "lives": 20}
+    {"wave": 5, "id": "casero", "sprite": "unit_canon_mirrey", "health": 2700, "move": 490, "armor": 6, "reward": 10, "lives": 10},
+    {"wave": 10, "id": "desarrollador", "sprite": "unit_canon_broker", "health": 6500, "move": 450, "armor": 10, "reward": 0, "lives": 20}
   ],
   "maps": [
     {"id": "roma", "regular": "tamalero", "colonia": "roma_norte", "name": "Roma Norte · Álvaro Hipstersson", "block": "prop_block_romanorte",
-      "path": [[1, -1], [1, 2], [7, 2], [7, 5], [1, 5], [1, 8], [5, 8], [5, 10]],
-      "slots": [[2, 1], [6, 3], [6, 4], [2, 6], [2, 7], [0, 7], [4, 9], [6, 9]]},
+      "path": [[1, -1], [1, 1], [4, 1], [4, 3], [1, 3], [1, 5], [4, 5], [4, 6]],
+      "slots": [[2, 0], [3, 2], [5, 2], [0, 3], [2, 4], [3, 0], [3, 6], [5, 6]]},
     {"id": "doctores", "regular": "micro", "final": "inmobiliaria", "colonia": "doctores", "name": "Doctores · Dr. Lavista", "block": "prop_block_centro",
-      "path": [[7, -1], [7, 3], [1, 3], [1, 6], [7, 6], [7, 10]],
-      "slots": [[6, 2], [8, 2], [4, 2], [2, 4], [0, 5], [4, 5], [6, 7], [8, 8], [6, 9]]},
+      "path": [[4, -1], [4, 1], [1, 1], [1, 4], [4, 4], [4, 6]],
+      "slots": [[0, 2], [2, 0], [3, 3], [2, 2], [2, 3], [5, 3], [3, 5], [5, 5], [0, 5]]},
     {"id": "narvarte", "regular": "gas", "colonia": "narvarte", "name": "Narvarte · Petén", "block": "prop_block_delvalle",
-      "path": [[-1, 1], [7, 1], [7, 4], [3, 4], [3, 7], [7, 7], [7, 9], [4, 9], [4, 10]],
-      "slots": [[3, 0], [6, 2], [8, 3], [4, 5], [2, 6], [6, 6], [8, 8], [6, 8], [4, 8]]},
+      "path": [[-1, 0], [4, 0], [4, 2], [2, 2], [2, 4], [4, 4], [4, 5], [1, 5], [1, 6]],
+      "slots": [[1, 1], [4, 3], [5, 0], [1, 3], [3, 3], [5, 3], [0, 5], [2, 6], [5, 6]]},
     {"id": "condesa", "regular": "perro", "colonia": "condesa", "name": "Condesa · Ámsterdam", "block": "prop_block_romanorte",
-      "path": [[-1, 1], [7, 1], [7, 9], [1, 9], [1, 3], [4, 3], [4, 6]],
-      "slots": [[4, 0], [8, 4], [0, 6], [6, 5], [8, 8], [3, 10], [1, 2]]},
+      "path": [[-1, 0], [4, 0], [4, 5], [1, 5], [1, 2], [3, 2], [3, 3]],
+      "slots": [[2, 1], [0, 6], [0, 4], [3, 4], [5, 5], [2, 6], [5, 6]]},
     {"id": "tepito", "regular": "micro", "final": "plan_maestro", "tier": 2, "district": "Tepito", "name": "Tepito · Tenochtitianguis", "decor": "prop_gold_cart", "ground": ["9a7f62", "927a5e"],
-      "path": [[4, -1], [4, 2], [0, 2], [0, 5], [8, 5], [8, 8], [3, 8], [3, 10]],
-      "slots": [[3, 1], [5, 1], [1, 3], [1, 4], [4, 4], [7, 4], [7, 6], [4, 7], [4, 9]]},
+      "path": [[3, -1], [3, 1], [0, 1], [0, 3], [5, 3], [5, 5], [2, 5], [2, 6]],
+      "slots": [[2, 0], [4, 0], [4, 6], [0, 0], [0, 4], [1, 4], [4, 2], [1, 6], [4, 4]]},
     {"id": "polanco", "regular": "perro", "final": "fondo", "tier": 2, "district": "Polanco", "name": "Polanco · Masarych", "decor": "prop_jacaranda", "ground": ["9c9a8f", "959387"],
-      "path": [[-1, 1], [7, 1], [7, 4], [1, 4], [1, 7], [7, 7], [7, 10]],
-      "slots": [[2, 0], [6, 2], [6, 3], [2, 5], [5, 5], [0, 5], [2, 6], [6, 8], [8, 9]]},
+      "path": [[-1, 0], [4, 0], [4, 2], [1, 2], [1, 4], [4, 4], [4, 6]],
+      "slots": [[5, 6], [5, 1], [0, 3], [2, 3], [5, 3], [0, 5], [1, 1], [3, 5], [3, 6]]},
     {"id": "santa_maria", "regular": "tamalero", "tier": 2, "district": "Santa María la Ribera", "name": "Santa María la Ribera · Dr. Atl", "decor": "prop_jacaranda", "ground": ["a08f7a", "998874"],
-      "path": [[0, -1], [0, 2], [8, 2], [8, 5], [3, 5], [3, 8], [7, 8], [7, 10]],
-      "slots": [[1, 1], [4, 1], [7, 3], [2, 3], [4, 6], [6, 7], [8, 9]]},
+      "path": [[0, -1], [0, 1], [5, 1], [5, 3], [2, 3], [2, 5], [4, 5], [4, 6]],
+      "slots": [[1, 0], [3, 0], [2, 2], [5, 6], [3, 4], [1, 5], [5, 5]]},
     {"id": "santa_fe", "regular": "gas", "final": "torre", "tier": 3, "district": "Santa Fe", "name": "Santa Fe · Vasca de Quiroga", "decor": "prop_barricade", "ground": ["7f8a93", "78838c"],
-      "path": [[8, -1], [8, 1], [1, 1], [1, 4], [7, 4], [7, 7], [1, 7], [1, 10]],
-      "slots": [[7, 0], [2, 2], [0, 3], [2, 3], [6, 5], [6, 6], [2, 8], [3, 8], [0, 9]]}
+      "path": [[4, -1], [4, 0], [1, 0], [1, 2], [4, 2], [4, 4], [1, 4], [1, 6]],
+      "slots": [[5, 1], [0, 1], [4, 1], [2, 3], [0, 0], [5, 3], [0, 5], [2, 5], [2, 6]]}
   ],
   "triques": [
     {"id": "tupper", "name": "Grandma's Tupperware", "plain": "5 more patience. It was never returned.", "effects": [{"kind": "lives", "amount": 5}]},

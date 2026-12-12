@@ -3885,8 +3885,8 @@ msgstr "+%d Varos"
 
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
-msgid "▲ %d%% more slowing · Asambleísta marches"
-msgstr "▲ %d%% más lentitud · marchas del Asambleísta"
+msgid "+%d%% more slowing · Asambleísta marches"
+msgstr "+%d%% más lentitud · marchas del Asambleísta"
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "A boss comes this wave, with lots of health. Slow them down and hit hard."

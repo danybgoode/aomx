@@ -231,6 +231,7 @@ func _initialize() -> void:
 		check(rate >= band[0] and rate <= band[1], "%s: the mixed bot wins %d%%, inside its tier's band %s" % [map_entry.id, int(rate * 100), str(band)])
 		check(cheap * 100 / runs <= 10, "%s: spamming the cheapest neighbor doesn't win" % map_entry.id)
 	_check_mid_wave_hires()
+	_check_glyphs()
 	if failed:
 		quit(1)
 	else:
@@ -293,3 +294,18 @@ func check(ok: bool, label: String) -> void:
 	if not ok:
 		failed = true
 		push_error("FAIL: " + label)
+
+## Slice 27: browsers give Godot no system font, so every symbol Hora Pico draws must ship in one
+## of ours (the street entry's "▼" and the stat lines' "▲" showed as boxes on the Web).
+func _check_glyphs() -> void:
+	var fonts: Array[Font] = [load("res://assets/fonts/noto-symbols-subset.woff2"), load("res://assets/fonts/anton-latin.woff2"), ThemeDB.fallback_font]
+	for file in ["res://pocket/hora_pico/field.gd", "res://pocket/hora_pico/hora_pico.gd", "res://content/hora_pico.v1.json"]:
+		var missing := {}
+		for line in FileAccess.get_file_as_string(file).split("\n"):
+			if line.strip_edges().begins_with("#"):
+				continue
+			for i in line.length():
+				var c := line.unicode_at(i)
+				if c >= 0x2000 and not fonts.any(func(font: Font) -> bool: return font.has_char(c)):
+					missing[char(c)] = true
+		check(missing.is_empty(), "%s only uses symbols our fonts have (missing: %s)" % [file.get_file(), "".join(missing.keys())])
