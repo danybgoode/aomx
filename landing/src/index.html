@@ -349,11 +349,11 @@ html[data-suggest="1"] .suggest{display:flex}
     </div>
     <div class="universe-grid">
       <article class="game-card pocket-card">
-        <div class="game-card-art"><img src="/assets/prop-phone.webp" width="335" height="335" alt="{{universe.pocketAlt}}"></div>
+        <div class="game-card-art"><img src="/assets/pocket-cast.webp" width="600" height="760" alt="{{universe.pocketAlt}}"></div>
         <div class="game-card-copy">
           <span class="tag">{{universe.pocketTag}}</span>
           <h3>La Roma Pocket</h3>
-          <p>{{universe.pocketBody}}</p>
+          <p><strong>{{universe.pocketBody}}</strong><br>{{universe.pocketJoke}}</p>
           <div class="actions">
             <a class="btn" href="{{links.pocket}}">{{universe.pocketPlay}}</a>
             <button class="btn ghost" type="button" data-install-pocket hidden>{{universe.install}}</button>
@@ -396,8 +396,7 @@ html[data-suggest="1"] .suggest{display:flex}
       <h1>{{hero.title}}</h1>
       <p class="lede">{{hero.lede}}</p>
       <div class="actions">
-        <a class="btn" href="{{links.web}}">{{hero.ctaWeb}}</a>
-        <a class="btn ghost" href="{{links.mac}}" target="_blank" rel="noopener">{{hero.ctaMac}}</a>
+        <a class="btn" href="#universo">{{hero.cta}}</a>
       </div>
       <p class="facts">{{hero.facts}}</p>
     </div>
