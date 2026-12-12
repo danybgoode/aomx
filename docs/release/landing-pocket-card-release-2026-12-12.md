@@ -25,3 +25,10 @@ First small step from the [landing redesign mockup](https://github.com/danybgood
 - itch mirrors were **not** re-pushed: no game code changed, so they stay at `public-238b8ab7595a` / `pocket-238b8ab7595a` and `public:verify`/`pocket:verify` against itch were not run.
 - No host deploy (none needed). No physical-phone check; reviewed with 390 px and 1440 px renders.
 - The Pocket export's first run crashed during Godot reimport; the second run was clean.
+
+## Follow-up: hero tweaks (PR #210, `f16c537eb7035e59ac423ad8bedfdbfc7e75f0e7`)
+- Hero lede drops «La renta sube sola. Tú vas a tener que ganártela.» / "The rent goes up on its own. You'll have to earn it."
+- Hero gets a secondary CTA, «Conoce más» / "Learn more", linking to `#jugar`.
+- Pocket card title is now "Battle for La Roma Pocket".
+
+Builds `public-f16c537eb703` and `pocket-f16c537eb703`, Meteoro `d7f8fe560637` reused. Local `site:verify` 81/81, `public:verify --before-upload` 14/14, `pocket:verify --before-upload` 4/4. Preview https://00d47e38.battle-for-la-roma.pages.dev 84/84; production https://ff200b1b.battle-for-la-roma.pages.dev. The first remote check on production failed one item (Pocket `index.service.worker.js` decoded length) seconds after deploy; the re-run passed 84/84. itch mirrors not re-pushed (no game code changed).
