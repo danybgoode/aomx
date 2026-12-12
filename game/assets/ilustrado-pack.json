@@ -1,0 +1,423 @@
+{
+ "schema_version": 1,
+ "pack": "ilustrado",
+ "scale": 3,
+ "source_sha256": "4e208b169713a125b9be41e8c2093c586f003de9d1923a67164d34c4bce470a4",
+ "sources": [
+  "art/ilustrado/cast.js",
+  "art/ilustrado/render.html"
+ ],
+ "assets": [
+  {
+   "id": "il_unit_canon_taquero_club",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_taquero_club.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "7e24e61dc9a721168a96987b475475b7ff5a0904287c9a613d854524a2765021",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_taquero_club",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_taquero_club_front",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_taquero_club_front.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "3e6f35f34418e4b326edcd03646e1bbf9afd0678fe691ba7d1556413020a2b2e",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_taquero_club_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_taquero_club_back",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_taquero_club_back.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "82ebfaaa31291471aa7ed519c1da5e8834e7b50b3d13b86e0fb4110a6af10528",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_taquero_club_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_taquero_club_t2",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_taquero_club_t2.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "88ee9a3fe0febd3d7e291244b5a91bc9895a6b81d965ef306e2f070c23c365ba",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_taquero_club_t2",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_taquero_club_t2_front",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_taquero_club_t2_front.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "6938b937b519f2c3204948e123abebbd5a358d4be8acf0a625264cc2b3b14fa7",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_taquero_club_t2_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_taquero_club_t2_back",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_taquero_club_t2_back.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "13834b5942ab1948bf08d0aded179b6330830caf116bd332dce2ea04e201318d",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_taquero_club_t2_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_taquero_club_t3",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_taquero_club_t3.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "b6a9dcf921fa970a169d8de7409f7cc522b96ba52fdb96d057ac4c11aa3db5bc",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_taquero_club_t3",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_taquero_club_t3_front",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_taquero_club_t3_front.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "607726ee0d3f9556e95bf3776a1c0a4bfe2e406a7968fc4b58f3549d6ae8350f",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_taquero_club_t3_front",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_taquero_club_t3_back",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_taquero_club_t3_back.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "beb573c123a3aa2454a69722246d54825863904ff2ce1176d66b6b16f34e8725",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_taquero_club_t3_back",
+   "frames": [
+    "idle",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_influencer_suit",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_influencer_suit.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "3fcf208152d52764926e12272a262f0a17c661b7cb18bb06dc5e9dec59d1b31d",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_influencer_suit",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_influencer_suit_front",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_influencer_suit_front.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "443ac27c0977be22fcabb26d67af4206f585600c7670c176f0e827d0cf007af8",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_influencer_suit_front",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_influencer_suit_back",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_influencer_suit_back.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "1de96207a2ac5de724257ff27e28134f6445ee35adec5a2195b8587a508de031",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_influencer_suit_back",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_mirrey_suit",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_mirrey_suit.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "a5b1d6cb63dcce9fe5d646ec50b695e85152d3d6fcf5cdc1be7b69bcd61ece38",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_mirrey_suit",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_mirrey_suit_front",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_mirrey_suit_front.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "55cc2a94fb22cc96e213eb40adce52cde3e28fcee076358b56841bb309c10814",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_mirrey_suit_front",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_unit_canon_mirrey_suit_back",
+   "category": "unit",
+   "path": "res://assets/render/ilustrado/il_unit_canon_mirrey_suit_back.png",
+   "canvas": [
+    192,
+    240
+   ],
+   "scale": 3,
+   "pivot": [
+    32,
+    77
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "8c7f5233a2f7d01e30978edc82437a91a269967f0445a6415ee787bc2c6d5a81",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_unit_canon_mirrey_suit_back",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "il_card_taquero",
+   "category": "card",
+   "path": "res://assets/render/ilustrado/il_card_taquero.png",
+   "canvas": [
+    468,
+    624
+   ],
+   "scale": 3,
+   "pivot": [
+    78,
+    104
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "82e99538178310243ec1b4d179c5b2555104e6abc991070d1613125a43ccf2b3",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_card_taquero"
+  },
+  {
+   "id": "il_card_influencer",
+   "category": "card",
+   "path": "res://assets/render/ilustrado/il_card_influencer.png",
+   "canvas": [
+    468,
+    624
+   ],
+   "scale": 3,
+   "pivot": [
+    78,
+    104
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "40beca47107c532abf802d6d5eb09d5df6d43651e1e113412e2113db062a8830",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_card_influencer"
+  },
+  {
+   "id": "il_card_mirrey",
+   "category": "card",
+   "path": "res://assets/render/ilustrado/il_card_mirrey.png",
+   "canvas": [
+    468,
+    624
+   ],
+   "scale": 3,
+   "pivot": [
+    78,
+    104
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "ecce2504763f761d7009c312f9397a4dd1f77668551d523254f4fe16b519d779",
+   "export_recipe": "scripts/render-ilustrado-art.mjs:il_card_mirrey"
+  }
+ ]
+}

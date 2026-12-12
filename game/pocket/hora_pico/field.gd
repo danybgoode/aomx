@@ -708,6 +708,9 @@ static func daytime_name(index: int) -> String:
 const SIDEWALK := Color("cbbfa9")
 const ASPHALT := Color("4f5566")
 const CURB := Color("e6dccb")
+const IL_CANTERA := Color("e8dcc4")
+const IL_ASPHALT := Color("4b4f61")
+const PAPEL := [Color("e2445c"), Color("f2c14e"), Color("1f8a7a"), Color("9b6ad6"), Color("3a7bd5")]
 
 ## Board v2 (Maqueta): sidewalks with pavers and planters, asphalt with lane marks and curbs,
 ## a crosswalk where they come in, streetlamps, and this map's landmark on a free 2x2 lot.
@@ -716,6 +719,10 @@ func _draw_street_maqueta(corner: Vector2, t: float, content: Dictionary, slot_t
 	var rows := int(content.rows)
 	var ground: Array = run.street().get("ground", [])
 	var walk := SIDEWALK.lerp(Color(ground[0]), 0.35) if not ground.is_empty() else SIDEWALK
+	# Ilustrado (slice 28): a quiet warm cantera street with an inked curb, so the people stay loudest.
+	var il: bool = hub.art.ilustrado
+	if il:
+		walk = IL_CANTERA.lerp(Color(ground[0]), 0.15) if not ground.is_empty() else IL_CANTERA
 	var calm := bool(hub.profile.data.settings.get("reduced_motion", false))
 	var motion := 0.0 if calm else clock
 	# One sidewalk, no tile seams: long staggered pavers.
@@ -758,12 +765,16 @@ func _draw_street_maqueta(corner: Vector2, t: float, content: Dictionary, slot_t
 		for point in line:
 			shadow.append(point + Vector2(0, t * 0.05))
 		draw_polyline(shadow, Color(0.1, 0.06, 0.15, 0.2), t * 1.16, true)
+		if il:
+			draw_polyline(line, Kit.NIGHT, t * 1.2, true)
 		draw_polyline(line, CURB.darkened(0.12), t * 1.15, true)
 		draw_polyline(line, CURB, t * 1.11, true)
-		draw_polyline(line, ASPHALT, t * 0.97, true)
+		if il:
+			draw_polyline(line, Kit.NIGHT, t * 1.01, true)
+		draw_polyline(line, IL_ASPHALT if il else ASPHALT, t * 0.97, true)
 		for end in [line[0], line[line.size() - 1]]:
 			draw_circle(end, t * 0.555, CURB)
-			draw_circle(end, t * 0.485, ASPHALT)
+			draw_circle(end, t * 0.485, IL_ASPHALT if il else ASPHALT)
 		for speck in specks:
 			draw_rect(Rect2(spot(speck), Vector2(2, 1)), Color(1, 1, 1, 0.06))
 		_draw_lane(line, Color("f4e9c8", 0.7), 2.0, 9.0)
@@ -777,6 +788,8 @@ func _draw_street_maqueta(corner: Vector2, t: float, content: Dictionary, slot_t
 			draw_circle(Vector2.ZERO, maxf(2.0, t * 0.045), Color(Kit.JACARANDA, 0.85))
 			draw_set_transform(Vector2.ZERO)
 	_draw_tags(corner, t)
+	if il:
+		_draw_papel_picado(corner, t, cols, motion)
 	var path: Array = run.street().path
 	# A crosswalk on the first street tile on the board.
 	for i in range(1, path.size()):
@@ -819,6 +832,31 @@ func _draw_street_maqueta(corner: Vector2, t: float, content: Dictionary, slot_t
 		var tex: Texture2D = hub.art.texture(landmark)
 		var scale := t * 2.0 / 96.0
 		draw_texture_rect(tex, Rect2(ground_at - hub.art.pivot(landmark) * scale, tex.get_size() * scale), false)
+
+## Ilustrado: a string of papel picado across the top of the street, flags fluttering out of step.
+func _draw_papel_picado(corner: Vector2, t: float, cols: int, motion: float) -> void:
+	var left := corner + Vector2(0, t * 0.08)
+	var width := float(cols) * t
+	var sag := t * 0.22
+	var rope := PackedVector2Array()
+	for k in 25:
+		var f := float(k) / 24.0
+		rope.append(left + Vector2(width * f, sin(f * PI) * sag))
+	draw_polyline(rope, Kit.NIGHT, 1.5, true)
+	var flags := cols * 2 + 1
+	for k in flags:
+		var f := (float(k) + 0.5) / float(flags)
+		var top := left + Vector2(width * f, sin(f * PI) * sag)
+		var w := t * 0.32
+		var h := t * 0.36
+		var flutter := sin(motion * 2.4 + float(k) * 1.3) * t * 0.025
+		var flag := PackedVector2Array([top + Vector2(-w * 0.5, 0), top + Vector2(w * 0.5, 0), top + Vector2(w * 0.5 + flutter, h)])
+		for z in 3:
+			flag.append(top + Vector2(w * 0.5 - w * (float(z) + 0.5) / 3.0 + flutter, h - t * 0.06))
+			flag.append(top + Vector2(w * 0.5 - w * (float(z) + 1.0) / 3.0 + flutter, h))
+		draw_colored_polygon(flag, PAPEL[k % PAPEL.size()])
+		flag.append(flag[0])
+		draw_polyline(flag, Kit.NIGHT, 1.2, true)
 
 ## Free corners invite a hire between waves, or during one while a neighbor is picked.
 func _open() -> bool:

@@ -185,9 +185,10 @@ Slices 27–31 come from the [Hora Pico art audit](https://github.com/danybgoode
 - **Status:** ✅ shipped 2026-12-11 · PR #195 (`47a497a`) · [release record](../docs/release/hora-pico-board-v3-release-2026-12-11.md) · host `47a497a` (rules `hora-pico-6`) · Pages `35ce9b5b` · `pocket-47a497a80c26` (#2680144). Owner approved on the iPhone preview.
 
 ## Slice 28 — Ilustrado style key in the engine
-- **Goal:** the Taquero, the Airbnb host and the Mirrey, plus one street, drawn in Ilustrado CDMX and playable, so the owner can compare it with Maqueta on a phone.
-- **Deliverables:** an `art/ilustrado` pipeline (layered SVG parts → atlases rendered in headless Chrome, like Maqueta's), cut-out poses for idle, walk, hit and sent home; a Settings art switch for Hora Pico; quiet street ground and lore props (puesto, tope, coladera, papel picado, rótulos).
-- **Acceptance:** art validator and render check; Hora Pico captures in both looks; owner's look.
+- **Goal:** the Taquero, the Airbnb host and the Mirrey, plus the street, drawn in Ilustrado CDMX and playable, so the owner can compare it with Maqueta on a phone.
+- **Deliverables:** an `art/ilustrado` pipeline: the cast as layered SVG parts posed per frame (cut-out: legs round the hip, arms round the shoulder, the head bobs), rendered at 3× in headless Chrome by `scripts/render-ilustrado-art.mjs` into `il_*` sprites and `game/assets/ilustrado-pack.json`; the art validator checks the pack (sources hash, contract, frames, every `il_` id standing in for a Maqueta one, 3 MB budget). Taquero in ★/★★/★★★ (gold band, then a gold-banded toque) with idle and throw; the Airbnb host (selfie phone, pink suitcase) and the Mirrey (aviators, sweater on the shoulders, key fob) walking in three views; their portraits. `ArtCatalog.ilustrado` draws `il_` art over Maqueta; Settings has "Hora Pico: Ilustrado art (preview)" (off by default while the cast is incomplete), and only Hora Pico turns it on, while it's open. With it on, the street is warm cantera with an inked curb and a string of papel picado.
+- **Acceptance:** `maqueta_pocket_test` (switch off by default and saved, Hora Pico only, tiers, views, portraits, pivots); art validator; Pocket suite, `pocket:integration`, `npm test`, `i18n:check`; captures in both looks; owner's look.
+- **Status:** 🛠 building · branch `feat/hora-pico-ilustrado-key`.
 
 ## Slice 29 — The whole cast in Ilustrado
 - **Goal:** every neighbor, gentrifier and boss in Hora Pico in the new look, each told apart by silhouette, animated.

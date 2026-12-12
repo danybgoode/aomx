@@ -387,13 +387,14 @@ func show_settings() -> void:
 			show_settings())
 		language.add_child(pick)
 	body.add_child(language)
-	for option in [["sound", "Sound"], ["music", "Music"], ["reduced_motion", "Less motion"], ["maqueta", "Maqueta art (new look)"]]:
+	for option in [["sound", "Sound"], ["music", "Music"], ["reduced_motion", "Less motion"], ["maqueta", "Maqueta art (new look)"], ["ilustrado", "Hora Pico: Ilustrado art (preview)"]]:
 		var toggle := CheckButton.new()
 		toggle.text = option[1]
 		toggle.custom_minimum_size.y = 48
 		toggle.focus_mode = Control.FOCUS_NONE
 		toggle.add_theme_font_size_override("font_size", 16)
-		toggle.button_pressed = profile.data.settings.get(option[0], true)
+		toggle.name = "Setting_" + option[0]
+		toggle.button_pressed = profile.data.settings.get(option[0], option[0] != "ilustrado")
 		toggle.toggled.connect(func(value: bool) -> void:
 			profile.set_setting(option[0], value)
 			if option[0] == "maqueta":

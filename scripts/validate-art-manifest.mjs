@@ -185,6 +185,31 @@ for (const asset of maqueta.assets ?? []) {
   if (asset.category === "unit" && (asset.frames?.join() !== (asset.id.includes("_club") ? "idle,attack" : "idle,walk_a,walk_b,attack") || asset.faces !== "right")) errors.push(asset.id + ": frames missing");
 }
 if (maquetaBytes > 6 * 1024 * 1024) errors.push("Maqueta pack exceeds its 6 MB budget (RTS and Pocket)");
+// Ilustrado CDMX: Hora Pico's hand-drawn cast (owner call 2026-12-11), rendered from art/ilustrado at 3x.
+// Every il_ id stands in for the mq_ id of the same name, so each must have one.
+const ilustrado = JSON.parse(fs.readFileSync(path.join(root, "game/assets/ilustrado-pack.json"), "utf8"));
+const ilustradoSources = crypto.createHash("sha256").update(Buffer.concat((ilustrado.sources ?? []).map(f => fs.readFileSync(path.join(root, f))))).digest("hex");
+if (ilustrado.schema_version !== 1 || ilustrado.scale !== 3) errors.push("Ilustrado pack geometry mismatch");
+if (ilustradoSources !== ilustrado.source_sha256) errors.push("Ilustrado sources changed: run node scripts/render-ilustrado-art.mjs");
+let ilustradoBytes = 0;
+for (const asset of ilustrado.assets ?? []) {
+  if (ids.has(asset.id)) errors.push("duplicate ID " + asset.id);
+  ids.add(asset.id);
+  if (!asset.id.startsWith("il_" + asset.category + "_")) errors.push(asset.id + ": ID/category mismatch");
+  if (!ids.has("mq_" + asset.id.slice(3))) errors.push(asset.id + ": stands in for a Maqueta id that doesn't exist");
+  if (asset.rights !== "project-original-procedural" || asset.runtime_use !== "match" || asset.scale !== 3) errors.push(asset.id + ": contract mismatch");
+  if (asset.export_recipe !== `scripts/render-ilustrado-art.mjs:${asset.id}`) errors.push(asset.id + ": export recipe missing");
+  const file = path.join(root, "game", String(asset.path).slice("res://".length));
+  if (!fs.existsSync(file)) { errors.push(asset.id + ": missing path"); continue; }
+  const png = fs.readFileSync(file);
+  ilustradoBytes += png.length;
+  if (crypto.createHash("sha256").update(png).digest("hex") !== asset.export_sha256) errors.push(asset.id + ": export_sha256 mismatch");
+  const frames = asset.frames?.length ?? 1;
+  if (png.readUInt32BE(16) !== asset.canvas[0] * frames || png.readUInt32BE(20) !== asset.canvas[1] || png[25] !== 6) errors.push(asset.id + ": canvas/RGBA mismatch");
+  if (asset.canvas.some(v => v % 3) || !Array.isArray(asset.pivot) || asset.pivot.some((v, i) => !Number.isInteger(v) || v < 0 || v >= asset.canvas[i] / 3)) errors.push(asset.id + ": invalid pivot or canvas");
+  if (asset.category === "unit" && (asset.frames?.join() !== (asset.id.includes("_club") ? "idle,attack" : "idle,walk_a,walk_b,attack") || asset.faces !== "right")) errors.push(asset.id + ": frames missing");
+}
+if (ilustradoBytes > 3 * 1024 * 1024) errors.push("Ilustrado pack exceeds its 3 MB budget");
 for (const kind of ["worker", "melee", "ranged", "armored", "siege", "bicitaxi"]) for (const color of ["blue", "red"]) for (let tier = 1; tier <= 3; tier++)
   if (!ids.has(`mq_unit_${kind}_${color}_t${tier}`)) errors.push(`Maqueta unit ${kind}/${color}/t${tier} missing`);
 for (const kind of ["roma_command_post", "barracks", "depot", "housing", "registry"]) for (const state of ["", "_d1", "_d2"])
