@@ -3787,11 +3787,19 @@ msgid "♥ -%d"
 msgstr ""
 
 #: pocket/hora_pico/field.gd
+msgid "Board down!"
+msgstr ""
+
+#: pocket/hora_pico/field.gd
 msgid "CONCEPT STORE"
 msgstr ""
 
 #: pocket/hora_pico/field.gd pocket/mudanza/block.gd
 msgid "FOR RENT"
+msgstr ""
+
+#: pocket/hora_pico/field.gd
+msgid "FOR SALE"
 msgstr ""
 
 #: pocket/hora_pico/field.gd
@@ -3811,7 +3819,15 @@ msgid "Night"
 msgstr ""
 
 #: pocket/hora_pico/field.gd
+msgid "No shortcuts!"
+msgstr ""
+
+#: pocket/hora_pico/field.gd
 msgid "NOT FOR SALE"
+msgstr ""
+
+#: pocket/hora_pico/field.gd
+msgid "Not on my watch."
 msgstr ""
 
 #: pocket/hora_pico/field.gd
@@ -3828,6 +3844,14 @@ msgstr ""
 
 #: pocket/hora_pico/field.gd
 msgid "Saved by the Xolo"
+msgstr ""
+
+#: pocket/hora_pico/field.gd
+msgid "Selfie!"
+msgstr ""
+
+#: pocket/hora_pico/field.gd
+msgid "Shortcut!"
 msgstr ""
 
 #: pocket/hora_pico/field.gd
@@ -3906,6 +3930,10 @@ msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "A boss comes this wave, with lots of health. Slow them down and hit hard."
+msgstr ""
+
+#: pocket/hora_pico/hora_pico.gd
+msgid "A FOR SALE board took this corner. Send that Broker home, or wait a moment."
 msgstr ""
 
 #: pocket/hora_pico/hora_pico.gd
@@ -4368,6 +4396,10 @@ msgstr ""
 
 #: pocket/hora_pico/run.gd
 msgid "The wave was over by then."
+msgstr ""
+
+#: pocket/hora_pico/run.gd
+msgid "There's a FOR SALE board on that corner."
 msgstr ""
 
 #: pocket/hora_pico/run.gd

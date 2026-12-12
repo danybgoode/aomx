@@ -232,6 +232,7 @@ func _initialize() -> void:
 		check(cheap * 100 / runs <= 10, "%s: spamming the cheapest neighbor doesn't win" % map_entry.id)
 	_check_mid_wave_hires()
 	_check_glyphs()
+	_check_bits()
 	if failed:
 		quit(1)
 	else:
@@ -289,6 +290,79 @@ func _check_mid_wave_hires() -> void:
 		live.act({"a": "wave"})
 	var verdict := Run.verify(JSON.parse_string(JSON.stringify(live.recording())))
 	check(verdict.ok, "a run with a mid-wave hire verifies after a JSON round trip: %s" % str(verdict))
+
+## Slice 32 (hora-pico-7): the Airbnb host stops for a selfie, the Valet cuts through a parking lot
+## unless a Bicitaxista is watching, and the Broker's SE VENDE board blocks a corner until a hire covers it.
+func _check_bits() -> void:
+	var path := [[0, 0], [0, 6]]
+	var walker := func(id: String) -> Dictionary: return {"id": id, "health": 5000, "move": 1000, "armor": 0, "reward": 1, "lives": 1}
+	var selfie := Wave.new(path, [], [walker.call("airbnb")], [])
+	var posed := -1
+	while not selfie.done and posed < 0:
+		selfie.step()
+		if selfie.events.any(func(event: Dictionary) -> bool: return event.kind == "selfie"):
+			posed = int(selfie.enemies[0].d)
+	var still := true
+	for i in Wave.SELFIE_TICKS - 1:
+		selfie.step()
+		still = still and int(selfie.enemies[0].d) == posed
+	selfie.step()
+	selfie.step()
+	check(posed >= 2700 and still and int(selfie.enemies[0].d) > posed, "an Airbnb host stops for a selfie partway down the street, then walks on")
+	var cut := Wave.new(path, [], [walker.call("valet")], [])
+	var jump: Dictionary = {}
+	while not cut.done and jump.is_empty():
+		cut.step()
+		for event in cut.events:
+			if event.kind == "shortcut":
+				jump = event
+	check(not jump.is_empty() and int(jump.to) - int(jump.from) == Wave.SHORTCUT, "a Valet with nobody watching cuts two tiles through a parking lot")
+	var watched := Wave.new(path, [{"slot": 0, "col": 1, "row": 2, "id": "bicitaxista", "star": 1}], [walker.call("valet")], [])
+	var blocked := false
+	var skipped := false
+	while not watched.done:
+		watched.step()
+		blocked = blocked or watched.events.any(func(event: Dictionary) -> bool: return event.kind == "shortcut_blocked")
+		skipped = skipped or watched.events.any(func(event: Dictionary) -> bool: return event.kind == "shortcut")
+	check(blocked and not skipped, "a Bicitaxista in reach stops the Valet's shortcut")
+	var lot := Wave.new(path, [{"slot": 1, "col": 1, "row": 3, "id": "taquero", "star": 1}], [walker.call("broker")], [], [[5, 3], [1, 3]])
+	var idle := true
+	var planted := -1
+	while not lot.done:
+		lot.step()
+		for event in lot.events:
+			if event.kind == "board":
+				planted = int(event.slot)
+			elif event.kind == "shot" and planted == 1 and lot.boards.has(1):
+				idle = false
+	check(planted == 1 and idle, "a Broker plants SE VENDE on the corner he passes, not one across the street, and whoever stands there stops working")
+	var fought := Wave.new(path, [{"slot": 1, "col": 1, "row": 5, "id": "godin", "star": 3}], [{"id": "broker", "health": 300, "move": 1000, "armor": 0, "reward": 1, "lives": 1}], [], [[1, 3], [1, 5]])
+	var raised := -1
+	var lowered := -1
+	while not fought.done:
+		fought.step()
+		for event in fought.events:
+			if event.kind == "board":
+				raised = fought.tick
+			elif event.kind == "board_down":
+				lowered = fought.tick
+	check(raised > 0 and lowered > raised and lowered - raised < Wave.BOARD_TICKS and fought.evicted == 1, "sending the Broker home takes his board down early")
+	var stubborn := Wave.new(path, [], [walker.call("broker")], [], [[1, 3]])
+	var up := -1
+	var gone := -1
+	while not stubborn.done:
+		stubborn.step()
+		for event in stubborn.events:
+			if event.kind == "board":
+				up = stubborn.tick
+			elif event.kind == "board_down":
+				gone = stubborn.tick
+	check(up > 0 and gone - up == Wave.BOARD_TICKS, "a board comes down on its own after two seconds")
+	var run := Run.new(5, "roma")
+	run.act({"a": "pick", "i": 0})
+	var fight := run.make_wave()
+	fight.boards = [0]
+	check(fight.boards.has(0) and run.make_wave().boards.is_empty(), "boards don't outlast their wave")
 
 func check(ok: bool, label: String) -> void:
 	if not ok:

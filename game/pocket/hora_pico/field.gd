@@ -66,6 +66,8 @@ var flashes: Dictionary = {} # uid -> seconds of hit flash left
 var dying: Dictionary = {} # uid -> true while the hit that evicts them is still in the air
 var leaving: Array[Dictionary] = [] # evicted gentrifiers heading off, each in their own way (slice 31)
 var shades_off := {} # uid -> seconds since a Mirrey's aviators flew off at half health
+var posing := {} # uid -> seconds left of an Airbnb host's selfie (slice 32)
+var cuts: Array[Dictionary] = [] # a Valet's shortcut, drawn as a dash across the corner (slice 32)
 const LEAVE := 1.3 # seconds a sent-home exit plays
 var coins: Array[Dictionary] = [] # a coin per eviction, flying to the Varos counter
 var decals: Array[Dictionary] = [] # salsa on the asphalt where a taco landed
@@ -266,6 +268,8 @@ func begin(next: RefCounted) -> void:
 	dying.clear()
 	leaving.clear()
 	shades_off.clear()
+	posing.clear()
+	cuts.clear()
 	coins.clear()
 	decals.clear()
 	bubble = {}
@@ -361,6 +365,13 @@ func _process(delta: float) -> void:
 				shades_off[e.uid] = 0.0
 		for uid in shades_off.keys():
 			shades_off[uid] = float(shades_off[uid]) + delta
+	for uid in posing.keys():
+		posing[uid] = float(posing[uid]) - delta
+		if posing[uid] <= 0.0:
+			posing.erase(uid)
+	for cut in cuts:
+		cut.age = float(cut.age) + delta
+	cuts = cuts.filter(func(cut: Dictionary) -> bool: return cut.age < 0.6)
 	decals = decals.filter(func(item: Dictionary) -> bool: return item.age < 1.3)
 	for list in [shots, floats]:
 		for i in range(list.size() - 1, -1, -1):
@@ -474,6 +485,22 @@ func show_events() -> void:
 						floats.append({"at": Vector2(wave.points[-1]), "text": "♥ +%d" % int(bicho.amount), "color": Kit.GREEN, "left": 1.2})
 					"leak_discount":
 						floats.append({"at": Vector2(wave.points[-1]), "text": tr("The Xolo keeps watch"), "color": Kit.SKY, "left": 1.4})
+			# Slice 32 (hora-pico-7): the gentrifiers' bits.
+			"selfie":
+				posing[event.uid] = float(Wave.SELFIE_TICKS) * 0.1
+				floats.append({"at": street_at(float(wave.enemies[event.uid].d)), "text": tr("Selfie!"), "color": Kit.CREAM, "left": 0.9})
+			"shortcut":
+				cuts.append({"from": street_at(float(event.from)), "to": street_at(float(event.to)), "age": 0.0})
+				floats.append({"at": street_at(float(event.to)), "text": tr("Shortcut!"), "color": Color("ff8a2a"), "left": 1.0})
+			"shortcut_blocked":
+				floats.append({"at": street_at(float(wave.enemies[event.uid].d)), "text": tr("No shortcuts!"), "color": Color("12b5a5"), "left": 1.0})
+				_talk(tr("Not on my watch."), {"slot": event.slot})
+			"board":
+				var at: Array = run.street().slots[int(event.slot)]
+				floats.append({"at": Vector2(int(at[0]) * 1000 + 500, int(at[1]) * 1000 + 500), "text": tr("FOR SALE"), "color": Color("d2413a"), "left": 1.2})
+			"board_down":
+				var down: Array = run.street().slots[int(event.slot)]
+				floats.append({"at": Vector2(int(down[0]) * 1000 + 500, int(down[1]) * 1000 + 500), "text": tr("Board down!"), "color": Kit.GREEN, "left": 1.0})
 			"leak":
 				hurt = 0.5
 				if quiet <= 0.0 or bubble.is_empty():
@@ -633,6 +660,14 @@ func _draw() -> void:
 			var ring := Kit.GOLD if i == selected else (Kit.SKY if held else Color(Kit.GOLD, 0.6 + 0.3 * sin(clock * 3.0)))
 			draw_arc(Vector2.ZERO, t * 0.42, 0, TAU, 28, ring, 3.0 if i == selected else 2.0)
 			draw_set_transform(Vector2.ZERO)
+		if not held and boards_now().has(i):
+			_draw_for_sale(at, t)
+			continue
+		if held and boards_now().has(i):
+			# Whoever stands here stops working while the board is up: drawn dimmed, the board in front.
+			_draw_person(str(run.towers[i].id), int(run.towers[i].star), at + Vector2(0, t * 0.3), false, _street_side(Vector2i(int(slots[i][0]), int(slots[i][1]))), Color(0.6, 0.6, 0.65))
+			_draw_for_sale(at + Vector2(t * 0.22, t * 0.08), t * 0.8)
+			continue
 		if held:
 			var pose := _pose(i, t)
 			_draw_person(str(run.towers[i].id), int(run.towers[i].star), at + Vector2(0, t * 0.3) + pose[0], _attacking(i), _street_side(Vector2i(int(slots[i][0]), int(slots[i][1]))), Color.WHITE, pose[1])
@@ -661,9 +696,9 @@ func _draw() -> void:
 			draw_string_outline(Kit.display(), hit_at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 80, font_size, 4, Color(0, 0, 0, 0.8 * minf(1.0, float(item.left) * 4.0)))
 			draw_string(Kit.display(), hit_at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 80, font_size, Color(item.color, minf(1.0, float(item.left) * 4.0)))
 			continue
-		var at := spot(item.at) + Vector2(-30, -t * 0.4 - (1.0 - item.left) * 24.0)
-		draw_string_outline(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, 4, Color(0, 0, 0, 0.8))
-		draw_string(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, item.color)
+		var at := spot(item.at) + Vector2(-50, -t * 0.4 - (1.0 - item.left) * 24.0)
+		draw_string_outline(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 100, 14, 4, Color(0, 0, 0, 0.8))
+		draw_string(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 100, 14, item.color)
 
 ## Where they come in: a drawn arrowhead (the Web build's fonts have no "▼", it showed as a box).
 ## It points the way the street comes in, so streets that enter from a side show it too.
@@ -1275,6 +1310,36 @@ func _draw_leaving(t: float, scale: float) -> void:
 		draw_set_transform(at, lean, Vector2(-size_scale if look.flip else size_scale, size_scale))
 		draw_texture(frame, -hub.art.pivot(id), Color(1, 1, 1, alpha))
 		draw_set_transform(Vector2.ZERO)
+
+## A Valet's shortcut: dust and speed lines straight across, from where he left the street to where he came back.
+func _draw_cut(cut: Dictionary, t: float) -> void:
+	var a := spot(cut.from) + Vector2(0, t * 0.2)
+	var b := spot(cut.to) + Vector2(0, t * 0.2)
+	var fade := 1.0 - float(cut.age) / 0.6
+	var along := (b - a).normalized()
+	var side := Vector2(-along.y, along.x)
+	for k in 3:
+		var off := side * (float(k) - 1.0) * t * 0.12
+		draw_dashed_line(a + off, b + off, Color(Kit.CREAM, 0.8 * fade), 3.0, 10.0)
+	for k in 4:
+		draw_circle(a.lerp(b, float(k) / 3.0) + side * sin(float(k) * 2.1) * t * 0.1, t * (0.08 + 0.05 * float(cut.age)), Color(0.85, 0.8, 0.7, 0.5 * fade))
+
+## The corners with a Broker's SE VENDE board, right now (they only stand during a wave).
+func boards_now() -> Array:
+	return wave.boards if wave != null else []
+
+## SE VENDE: a red-and-white board on a stake, planted on a corner nobody can be hired on.
+func _draw_for_sale(at: Vector2, t: float) -> void:
+	var foot := at + Vector2(0, t * 0.3)
+	draw_line(foot, foot - Vector2(0, t * 0.75), Kit.NIGHT, 4.0)
+	var board := Rect2(foot - Vector2(t * 0.38, t * 0.9), Vector2(t * 0.76, t * 0.4))
+	draw_rect(board.grow(2.0), Kit.NIGHT)
+	draw_rect(board, Color("fffaf0"))
+	draw_rect(board.grow(-2.5), Color("d2413a"), false, 2.5)
+	var word := tr("FOR SALE")
+	var font := Kit.display()
+	var size := _fit(font, word, board.size.x - 8, int(t * 0.24))
+	draw_string(font, board.position + Vector2(4, board.size.y * 0.5 + size * 0.36), word, HORIZONTAL_ALIGNMENT_CENTER, board.size.x - 8, size, Color("d2413a"))
 
 ## The Ilustrado Mirrey without his aviators, where there's one for this view (not from behind).
 func _bare(id: String) -> String:
@@ -1896,8 +1961,8 @@ func _draw_wave() -> void:
 		draw_set_transform(Vector2.ZERO)
 		if shades_off.has(e.uid) and float(shades_off[e.uid]) < 0.9 and not _calm():
 			_draw_flying_shades(at + Vector2(0, -42.0 * size_scale), float(shades_off[e.uid]) / 0.9, -1.0 if look.flip else 1.0, size_scale)
-		if str(e.sprite) == "unit_canon_influencer" and not look.id.ends_with("_back") and fposmod(clock * 0.45 + float(e.uid) * 0.37, 1.0) < 0.07:
-			_draw_selfie_flash(at + Vector2((-14.0 if look.flip else 14.0) * size_scale, -46.0 * size_scale), size_scale)
+		if str(e.sprite) == "unit_canon_influencer" and not look.id.ends_with("_back") and (fposmod(clock * 0.45 + float(e.uid) * 0.37, 1.0) < 0.07 or (posing.has(e.uid) and fposmod(clock * 3.0, 1.0) < 0.35)):
+			_draw_selfie_flash(at + Vector2((-14.0 if look.flip else 14.0) * size_scale, -46.0 * size_scale), size_scale * (1.6 if posing.has(e.uid) else 1.0))
 		var wide := 26.0 * size_scale
 		var top := at + Vector2(-wide * 0.5, -48.0 * size_scale)
 		draw_rect(Rect2(top - Vector2(1, 1), Vector2(wide + 2, 5)), Color(0, 0, 0, 0.6))
@@ -1927,6 +1992,8 @@ func _draw_wave() -> void:
 		draw_line(from, to, Color(color, fade), 3.0)
 		if shot.verb == "splash":
 			draw_circle(to, t * 0.5 * (1.0 - fade), Color(color, 0.3))
+	for cut in cuts:
+		_draw_cut(cut, t)
 	if maqueta:
 		_draw_leaving(t, walker)
 		_draw_coins(t)

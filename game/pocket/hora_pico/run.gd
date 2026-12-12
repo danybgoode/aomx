@@ -288,7 +288,7 @@ func spawns_for(w: int) -> Array:
 	return out
 
 func make_wave(early: bool = false) -> RefCounted:
-	return Wave.new(street().path, placed(), spawns_for(wave) + (spawns_for(wave + 1) if early else []), effects())
+	return Wave.new(street().path, placed(), spawns_for(wave) + (spawns_for(wave + 1) if early else []), effects(), street().slots)
 
 ## The Varos you have when the wave starts, after its event pays or charges you.
 func wave_funds() -> int:
@@ -323,6 +323,8 @@ func _play_wave(early: bool, hires: Array) -> String:
 			var id := str(hire.get("id", ""))
 			if slot < 0 or slot >= street().slots.size() or towers.has(slot) or joined.has(slot) or defender(id).is_empty():
 				return "Nobody can stand there."
+			if fight.boards.has(slot):
+				return "There's a FOR SALE board on that corner."
 			if funds + fight.earned - spent < price(id):
 				return "Not enough Varos."
 			spent += price(id)
