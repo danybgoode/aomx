@@ -75,6 +75,24 @@ func check(ok: bool, label: String) -> void:
 
 ## Slice 28: Hora Pico's Ilustrado style key. The switch starts off, Hora Pico turns the art on only
 ## while it's open, and every Ilustrado sprite stands in for a Maqueta one with its tiers and views.
+## Slice 29: everyone Hora Pico draws is Ilustrado: the crew in every tier and view with its portrait,
+## and every gentrifier, mid-boss, boss and final by the sprite id the field picks for it.
+func _check_whole_cast(art) -> void:
+	var content: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/hora_pico.v1.json"))
+	for defender in content.defenders:
+		var who: Dictionary = Canon.archetype(str(defender.id))
+		check(art.resolve(str(who.art.portrait)) == "il_" + str(who.art.portrait), "%s has an Ilustrado portrait" % defender.id)
+		for star in [1, 2, 3]:
+			for ahead in [Vector2(1, 0), Vector2(0, 1), Vector2(0, -1)]:
+				var look: Dictionary = art.facing(art.tiered(str(who.art.sprite) + "_club", star), ahead)
+				check(art.resolve(str(look.id)).begins_with("il_") and art.frame(str(look.id), "attack") != null, "%s ★%d is Ilustrado facing %s" % [defender.id, star, ahead])
+	var walkers: Array = content.enemies + content.bosses + content.mid_bosses.pool + content.finals
+	for e in walkers:
+		var sprite: String = str(e.sprite) + ("_suit" if art.is_maqueta(str(e.sprite) + "_suit") else "_red")
+		for ahead in [Vector2(1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			var look: Dictionary = art.facing(sprite, ahead)
+			check(art.resolve(str(look.id)).begins_with("il_") and art.frame(str(look.id), "walk_a") != null, "%s walks in Ilustrado facing %s" % [e.id, ahead])
+
 func _check_ilustrado(hub: Node) -> void:
 	check(hub.profile.data.settings.ilustrado == false and not hub.art.ilustrado, "Ilustrado starts off")
 	var art = ArtCatalog.new()
@@ -89,7 +107,8 @@ func _check_ilustrado(hub: Node) -> void:
 	check(art.facing(art.tiered("unit_canon_taquero_club", 3), Vector2(0, -1)).id == "il_unit_canon_taquero_club_t3_back", "a ★★★ Ilustrado Taquero faces a street above")
 	check(art.facing("unit_canon_mirrey_suit", Vector2(0, 1)).id == "il_unit_canon_mirrey_suit_front", "an Ilustrado gentrifier walks down facing us")
 	check(art.facing("unit_canon_influencer_suit", Vector2(-1, 0)).flip, "and mirrors walking left")
-	check(art.resolve("unit_canon_godin_club") == "mq_unit_canon_godin_club", "the rest of the cast stays Maqueta until it's drawn")
+	_check_whole_cast(art)
+	check(art.resolve("unit_canon_ciclista_red") == "mq_unit_canon_ciclista_red", "archetypes Hora Pico doesn't use stay Maqueta")
 	check(art.resolve("card_taquero") == "il_card_taquero" and art.texture("card_taquero").has_meta("maqueta"), "the Ilustrado portrait, smoothly filtered")
 	check(art.frame("unit_canon_mirrey_suit", "walk_b") != null and art.pivot("unit_canon_mirrey_suit") == Vector2(32, 77), "frames and the foot pivot load")
 	hub.profile.set_setting("ilustrado", true)

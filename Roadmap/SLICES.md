@@ -192,6 +192,9 @@ Slices 27–31 come from the [Hora Pico art audit](https://github.com/danybgoode
 
 ## Slice 29 — The whole cast in Ilustrado
 - **Goal:** every neighbor, gentrifier and boss in Hora Pico in the new look, each told apart by silhouette, animated.
+- **Deliverables:** the rest of the cast in `art/ilustrado/cast.js`, each with a prop that reads at phone size. Crew in ★/★★/★★★ and three views, idle and attack: the Asambleísta (afro and bandana, a placard held high, the megaphone shouts on attack), the Bicitaxista (rider and canopied cab; rings the bell, wheels spin), the Godín (square glasses, lanyard, laptop under the arm, memos thrown as paper planes), the Barista (man bun, beard, apron, raises a latte with a heart). Gentrifiers walking in three views: the Valet (vest, gold bow tie, valet cap, a cone and a twirling key ring, leans forward), the Broker (wide suit, silver swoop, a glass tower model and a briefcase). The two mid-bosses that borrow crew ids: El Coach de Coworking on the Godín's red id (puffer vest, headset, a chart that only goes up) and La del Brunch on the Barista's (mimosa, a dog in her tote). Portraits for all six. Tiers: ★★ a gold piece (bandana, cap, tie, apron straps), ★★★ more gold (megaphone, canopy fringe, glasses and a rosette, apron trim). 72 sprites, 2.03 MB.
+- **Acceptance:** `maqueta_pocket_test` checks every defender in every tier and view, every portrait, and every enemy, boss, mid-boss and final by the sprite id the field picks, all resolving to Ilustrado; archetypes Hora Pico doesn't use stay Maqueta. Art validator; Pocket suite, `pocket:integration`, `npm test`, `i18n:check`; captures; owner's look.
+- **Status:** 🛠 building · branch `feat/hora-pico-ilustrado-cast`.
 
 ## Slice 30 — La cuadra cambia
 - **Goal:** the block visibly gentrifies as you leak (façades go gray, rótulos become CONCEPT STORE, SE RENTA signs) and gets its color back after clean waves. Presentation only, from the `leak` events.
