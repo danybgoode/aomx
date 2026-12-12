@@ -196,6 +196,12 @@ func _hora_pico(hub: Control, mode: String) -> void:
 		view.run.critter = OS.get_environment("POCKET_CRITTER")
 	if OS.has_environment("POCKET_VISITOR"):
 		view.run.actor = OS.get_environment("POCKET_VISITOR")
+	# POCKET_LIVES and POCKET_CLEAN set patience and the clean streak, to show La cuadra cambia (slice 30).
+	if OS.has_environment("POCKET_LIVES"):
+		view.run.lives = int(OS.get_environment("POCKET_LIVES"))
+	if OS.has_environment("POCKET_CLEAN"):
+		view.run.clean = int(OS.get_environment("POCKET_CLEAN"))
+	view.field.cuadra = -1.0
 	view.refresh()
 	match mode:
 		"hp_hire":

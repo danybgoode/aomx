@@ -120,6 +120,7 @@ func _hora_pico_flow() -> void:
 	await process_frame
 	check(view.run.phase == "build" and view.run.trique == view.run.kit[0], "a tap picks the trique")
 	_check_curve(view.field)
+	_check_cuadra(view.field)
 	# Slices 19 and 20: a visitor's offer before the wave, and a critter you can befriend.
 	# (The run is put back afterwards so its recording still checks out.)
 	var real_actor: String = view.run.actor
@@ -553,6 +554,33 @@ func _check_curve(field: Control) -> void:
 	check(jump <= 30.0, "walking the curve never jumps (%.1f per 20)" % jump)
 	check(exact, "away from the turns the curve is the grid")
 	check(field.ribbon.size() > 10 and field.ribbon[0].is_equal_approx(field.grid_points[0]) and field.ribbon[field.ribbon.size() - 1].is_equal_approx(field.grid_points[-1]), "the drawn street runs from where they come in to your flat")
+
+## Slice 30, La cuadra cambia: the block reads patience lost and the clean streak,
+## its pieces turn one by one, and its signs stand on free sidewalk.
+## Looks only: poking it leaves the run exactly as it was.
+func _check_cuadra(field: Control) -> void:
+	var run = field.run
+	var before: String = run.state_hash()
+	var lives: int = run.lives
+	var clean: int = run.clean
+	check(field.cuadra_target() == 0.0, "a fresh run's block is still ours")
+	run.lives = lives - 6
+	var hurt: float = field.cuadra_target()
+	run.clean = 2
+	var healed: float = field.cuadra_target()
+	check(hurt > 0.4 and healed < hurt - 0.4, "patience lost gentrifies the block, clean waves give the color back (%.2f, %.2f)" % [hurt, healed])
+	field.cuadra = 0.1
+	check(field.cuadra_step(0.06) > 0.5 and field.cuadra_step(0.45) == 0.0, "the first FOR RENT sign goes up before the scooters")
+	field.cuadra = 1.0
+	check(field.cuadra_step(0.7) == 1.0, "a fully gentrified block shows everything")
+	var slots := {}
+	for at in run.street().slots:
+		slots[Vector2i(int(at[0]), int(at[1]))] = true
+	check(field.cuadra_spots.size() == 4 and field.cuadra_spots.all(func(tile: Vector2i) -> bool: return not field.path_tiles.has(tile) and not slots.has(tile) and not field.tags.has(tile) and not field._in_landmark(tile)), "the block's signs stand on free sidewalk")
+	run.lives = lives
+	run.clean = clean
+	field.cuadra = -1.0
+	check(run.state_hash() == before, "the block's looks never touch the run")
 
 func check(ok: bool, label: String) -> void:
 	if not ok:

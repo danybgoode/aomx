@@ -54,6 +54,8 @@ var planters: Array[Dictionary] = [] # {"at": centre, "shape": PackedVector2Arra
 var trees: Array[Dictionary] = [] # {"tile", "seed", "flip", "size"}
 var wires: Array = [] # [lamp a, lamp b]
 var tags: Array[Vector2i] = [] # sidewalk tiles the street writes on as the run goes
+var cuadra_spots: Array[Vector2i] = [] # La cuadra cambia: the rótulo, two FOR RENT signs and a scooter dock
+var cuadra := -1.0 # how gentrified the block looks right now; eases toward cuadra_target()
 var birds_up := 0.0 # seconds since the palomas on the wire took off
 ## Crew moves (slice 18). The rules settle every hit on the tick it happens; the screen plays it
 ## as a windup, something thrown, and an impact. The target's flash, number and eviction wait
@@ -86,6 +88,7 @@ func set_run(next: Run) -> void:
 				break
 			at += Vector2i(signi(b.x - a.x), signi(b.y - a.y))
 	befriended = ""
+	cuadra = -1.0
 	_plan_curve()
 	_plan_street()
 	queue_redraw()
@@ -219,6 +222,16 @@ func _plan_street() -> void:
 		var far := near.filter(func(tile: Vector2i) -> bool: return absi(tile.x - first.x) + absi(tile.y - first.y) >= 3)
 		if not far.is_empty():
 			tags.append(far[posmod(int(run.seed) / 7, far.size())])
+	# La cuadra cambia (slice 30): where the block changes hands, near the street but clear of the
+	# tags, your flat, and the corners (a neighbor standing below would hide a sign).
+	cuadra_spots.clear()
+	var open := free.filter(func(tile: Vector2i) -> bool: return not tags.has(tile) and absi(tile.x - home.x) + absi(tile.y - home.y) > 1 and not taken.has(tile + Vector2i.DOWN))
+	if open.size() < 4:
+		open = free.filter(func(tile: Vector2i) -> bool: return not tags.has(tile))
+	for k in mini(4, open.size()):
+		var pick: Vector2i = open[posmod(int(run.seed) * (k + 3) + k * 7, open.size())]
+		cuadra_spots.append(pick)
+		open.erase(pick)
 	# Sagging cables between streetlamps that stand a few tiles apart, each lamp on one cable.
 	wires.clear()
 	var used := {}
@@ -309,6 +322,9 @@ func _process(delta: float) -> void:
 	gifts = gifts.filter(func(gift: Dictionary) -> bool: return gift.age < 0.7)
 	birds_up = birds_up + delta if wave != null and not _calm() else 0.0
 	hurt = maxf(0.0, hurt - delta)
+	if run != null:
+		var aim := cuadra_target()
+		cuadra = aim if cuadra < 0.0 or _calm() else move_toward(cuadra, aim, delta * 0.45)
 	quiet -= delta
 	pet_bounce = maxf(0.0, pet_bounce - delta)
 	if not bubble.is_empty():
@@ -538,6 +554,7 @@ func _draw_city_edges(corner: Vector2, t: float, cols: int, rows: int) -> void:
 		for i in count:
 			var seed := side * 3 + i * 5
 			var face := Color(FACADES[posmod(seed, FACADES.size())]).darkened(0.25)
+			face = face.lerp(Color("8f9196"), cuadra_step(0.15 + 0.7 * fposmod(float(seed) * 0.37, 1.0)))
 			var block := Rect2(area.position + (Vector2(0, i * lot) if vertical else Vector2(i * lot, 0)), Vector2(area.size.x, lot - 2.0) if vertical else Vector2(lot - 2.0, area.size.y))
 			block = block.intersection(area)
 			draw_rect(Rect2(block.position + Vector2(2, 3), block.size), Color(0.08, 0.05, 0.15, 0.25))
@@ -657,6 +674,22 @@ func flat_state() -> int:
 
 var shown_lives := -1 # patience on screen during a wave; -1 means the run's own
 
+## La cuadra cambia (slice 30): how far the block has gone, 0 (still yours) to 1 (concept stores
+## and FOR RENT signs everywhere). Patience lost pushes it up; every clean wave in a row gives some
+## color back, and a leak takes that back. Looks only: the rules never read it.
+func cuadra_target() -> float:
+	var full := maxf(1.0, float(maxi(int(Run.content().start.lives), int(run.lives))))
+	var left := float(shown_lives if shown_lives >= 0 else run.lives)
+	var streak := int(run.clean) if wave == null or int(wave.leaked) == 0 else 0
+	return clampf((1.0 - left / full) * 1.6 - 0.22 * float(streak), 0.0, 1.0)
+
+## How far one piece of the block has turned, 0 to 1, once the block passes its threshold.
+func cuadra_step(at: float) -> float:
+	return smoothstep(at, at + 0.06, maxf(0.0, cuadra))
+
+const CUADRA_GRAY := Color("b9b8b4")
+const ROTULOS := ["TACOS", "TORTAS", "JUGOS"]
+
 func _draw_flat(flat: Vector2, t: float) -> void:
 	var calm := bool(hub.profile.data.settings.get("reduced_motion", false))
 	var jolt := Vector2(sin(clock * 60.0) * 3.0 * hurt / 0.5, 0.0) if not calm else Vector2.ZERO
@@ -723,6 +756,7 @@ func _draw_street_maqueta(corner: Vector2, t: float, content: Dictionary, slot_t
 	var il: bool = hub.art.ilustrado
 	if il:
 		walk = IL_CANTERA.lerp(Color(ground[0]), 0.15) if not ground.is_empty() else IL_CANTERA
+	walk = walk.lerp(CUADRA_GRAY, maxf(0.0, cuadra) * 0.5)
 	var calm := bool(hub.profile.data.settings.get("reduced_motion", false))
 	var motion := 0.0 if calm else clock
 	# One sidewalk, no tile seams: long staggered pavers.
@@ -739,23 +773,30 @@ func _draw_street_maqueta(corner: Vector2, t: float, content: Dictionary, slot_t
 			draw_line(Vector2(x, y), Vector2(x, y + course), joint, 1.0)
 			x += t * 0.9
 	# Camellones: soft green patches with tufts that move and a few flowers.
-	for planter in planters:
+	for p in planters.size():
+		var planter: Dictionary = planters[p]
 		var centre: Vector2 = corner + planter.at * t
+		var cube := cuadra_step(0.3 + 0.2 * float(p % 3))
+		if cube > 0.0:
+			_draw_concrete_planter(centre, t, cube)
+		if cube >= 1.0:
+			continue
+		var green := 1.0 - cube
 		var outline := PackedVector2Array()
 		var rim := PackedVector2Array()
 		for point in planter.shape:
 			outline.append(centre + point * t)
 			rim.append(centre + point * t * 1.12 + Vector2(0, t * 0.03))
-		draw_colored_polygon(rim, Color("5d8f4c"))
-		draw_colored_polygon(outline, Color("7fb866"))
+		draw_colored_polygon(rim, Color("5d8f4c", green))
+		draw_colored_polygon(outline, Color("7fb866", green))
 		for k in 6:
 			var angle := float(k) * 1.9 + float(planter.seed)
 			var at := centre + Vector2(cos(angle), sin(angle) * 0.8) * t * 0.22 * (0.4 + 0.6 * float(k % 3) / 2.0)
 			var sway := sin(motion * 2.0 + float(k) + float(planter.seed)) * t * 0.03
-			draw_line(at, at + Vector2(-t * 0.05 + sway, -t * 0.11), Color("4f8a40"), 1.5, true)
-			draw_line(at, at + Vector2(t * 0.06 + sway, -t * 0.1), Color("4f8a40"), 1.5, true)
+			draw_line(at, at + Vector2(-t * 0.05 + sway, -t * 0.11), Color("4f8a40", green), 1.5, true)
+			draw_line(at, at + Vector2(t * 0.06 + sway, -t * 0.1), Color("4f8a40", green), 1.5, true)
 			if k % 2 == 0:
-				draw_circle(at + Vector2(t * 0.07, -t * 0.03), maxf(1.5, t * 0.035), [Color("ffc83a"), Color("ff8fc6"), Color.WHITE][posmod(k + int(planter.seed), 3)])
+				draw_circle(at + Vector2(t * 0.07, -t * 0.03), maxf(1.5, t * 0.035), Color([Color("ffc83a"), Color("ff8fc6"), Color.WHITE][posmod(k + int(planter.seed), 3)], green))
 	# The street: one ribbon with rounded turns, a curb, grit and a lane mark that follows it.
 	var line := PackedVector2Array()
 	for point in ribbon:
@@ -818,6 +859,7 @@ func _draw_street_maqueta(corner: Vector2, t: float, content: Dictionary, slot_t
 		draw_set_transform(base, angle, Vector2(-grow if tree.flip else grow, grow))
 		draw_texture_rect(texture, Rect2(Vector2(-t * 0.45, -t * 1.08), Vector2(t * 0.9, t * 1.1)), false)
 		draw_set_transform(Vector2.ZERO)
+	_draw_cuadra(corner, t, motion)
 	# Streetlamps on the curb, with sagging cables between them.
 	for lamp in lamps:
 		var foot := corner + (Vector2(lamp) + Vector2(0.5, 0.75)) * t
@@ -832,6 +874,118 @@ func _draw_street_maqueta(corner: Vector2, t: float, content: Dictionary, slot_t
 		var tex: Texture2D = hub.art.texture(landmark)
 		var scale := t * 2.0 / 96.0
 		draw_texture_rect(tex, Rect2(ground_at - hub.art.pivot(landmark) * scale, tex.get_size() * scale), false)
+
+## La cuadra cambia (slice 30): the block changes hands as your patience runs out, one piece at a
+## time, and gets its color back after clean waves. A FOR RENT sign goes up first, then the
+## rótulo flips into a CONCEPT STORE, a scooter dock moves in, and a second FOR RENT sign.
+func _draw_cuadra(corner: Vector2, t: float, motion: float) -> void:
+	for k in cuadra_spots.size():
+		var base := corner + (Vector2(cuadra_spots[k]) + Vector2(0.5, 0.84)) * t
+		match k:
+			0: _draw_rotulo(base, t, cuadra_step(0.2))
+			1: _draw_rent_sign(base, t, cuadra_step(0.06), motion, _hangs_left(cuadra_spots[k]))
+			2: _draw_scooters(base, t, cuadra_step(0.45))
+			3: _draw_rent_sign(base, t, cuadra_step(0.7), motion + 1.7, _hangs_left(cuadra_spots[k]))
+
+## Signs hang toward the middle of the board, so the ones on the right edge stay on screen.
+func _hangs_left(tile: Vector2i) -> bool:
+	return tile.x * 2 >= int(Run.content().cols)
+
+## The size that fits a word into a width.
+func _fit(font: Font, word: String, width: float, start: int) -> int:
+	var size := start
+	while size > 6 and font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
+		size -= 1
+	return size
+
+## A hand-painted rótulo on a stand that flips over into a black CONCEPT STORE board.
+func _draw_rotulo(base: Vector2, t: float, turned: float) -> void:
+	var board := Vector2(t * 0.88, t * 0.46)
+	var centre := base - Vector2(0, t * 0.52)
+	draw_set_transform(base + Vector2(0, t * 0.02), 0.0, Vector2(1, 0.35))
+	draw_circle(Vector2.ZERO, t * 0.32, Color(0.1, 0.06, 0.15, 0.16))
+	draw_set_transform(Vector2.ZERO)
+	for side in [-1.0, 1.0]:
+		draw_line(base + Vector2(side * t * 0.3, 0), centre + Vector2(side * t * 0.26, 0), Kit.NIGHT, 3.0)
+	var concept := turned >= 0.5
+	draw_set_transform(centre, 0.0, Vector2(1, maxf(0.06, absf(cos(turned * PI)))))
+	var rect := Rect2(-board * 0.5, board)
+	draw_rect(rect.grow(2.0), Kit.NIGHT)
+	if concept:
+		# Black, thin and on two lines: the words have to read at phone size.
+		draw_rect(rect, Color("1d1a24"))
+		var lines := tr("CONCEPT STORE").split(" ", false, 1)
+		var font := Kit.display()
+		var size := int(t * 0.2)
+		for line in lines:
+			size = mini(size, _fit(font, line, board.x - 8, int(t * 0.2)))
+		for i in lines.size():
+			var y := (float(i) - float(lines.size() - 1) * 0.5) * size * 1.0 + size * 0.36
+			draw_string(font, Vector2(rect.position.x + 4, y), lines[i], HORIZONTAL_ALIGNMENT_CENTER, board.x - 8, size, Color("f4f1ea"))
+	else:
+		draw_rect(rect, Color("ffd23f"))
+		draw_rect(rect.grow(-3.0), Color("e2445c"), false, 1.5)
+		var word := tr(ROTULOS[posmod(int(run.seed), ROTULOS.size())])
+		var font := Kit.display()
+		var size := _fit(font, word, board.x - 12, int(t * 0.27))
+		draw_string(font, Vector2(rect.position.x + 6, size * 0.38), word, HORIZONTAL_ALIGNMENT_CENTER, board.x - 12, size, Color("e2445c"))
+	draw_set_transform(Vector2.ZERO)
+
+## A FOR RENT board hung from a post; it pops up when its turn comes and swings a little.
+func _draw_rent_sign(base: Vector2, t: float, up: float, motion: float, left := false) -> void:
+	if up <= 0.0:
+		return
+	var pop := up * (1.0 + 0.22 * sin(up * PI))
+	var way := -1.0 if left else 1.0
+	var top := base - Vector2(0, t * 0.95 * pop)
+	draw_line(base, top, Kit.NIGHT, 3.5)
+	draw_line(top, top + Vector2(way * t * 0.34 * pop, 0), Kit.NIGHT, 3.0)
+	var board := Vector2(t * 0.7, t * 0.32) * pop
+	var hang := top + Vector2(way * t * 0.02, t * 0.08 * pop)
+	draw_set_transform(hang, sin(motion * 1.6) * 0.04, Vector2.ONE)
+	var rect := Rect2(Vector2(-board.x * 0.1 if not left else -board.x * 0.9, 0), board)
+	draw_rect(rect.grow(2.0), Kit.NIGHT)
+	draw_rect(rect, Color("fffaf0"))
+	draw_rect(rect.grow(-2.0), Color("d2413a"), false, 2.0)
+	var word := tr("FOR RENT")
+	var font := Kit.display()
+	var size := _fit(font, word, board.x - 8, int(t * 0.2 * pop))
+	draw_string(font, rect.position + Vector2(4, board.y * 0.5 + size * 0.2), word, HORIZONTAL_ALIGNMENT_CENTER, board.x - 8, size, Color("d2413a"))
+	draw_line(rect.position + Vector2(board.x * 0.25, board.y * 0.8), rect.position + Vector2(board.x * 0.75, board.y * 0.8), Color(0.3, 0.3, 0.3, 0.6), 1.5)
+	draw_set_transform(Vector2.ZERO)
+
+## Rental scooters, two of them, parked where the jacaranda petals used to settle.
+func _draw_scooters(base: Vector2, t: float, up: float) -> void:
+	if up <= 0.0:
+		return
+	var pop := up * (1.0 + 0.2 * sin(up * PI))
+	for k in 2:
+		var foot := base + Vector2((-0.2 + 0.32 * k) * t, -k * t * 0.04)
+		var back := foot + Vector2(-t * 0.16, 0) * pop
+		var front := foot + Vector2(t * 0.14, 0) * pop
+		var bar := front + Vector2(-t * 0.04, -t * 0.46) * pop
+		draw_line(back, front, Kit.NIGHT, 5.0)
+		draw_line(front, bar, Kit.NIGHT, 5.0)
+		draw_line(back, front, Color("2c2c36"), 3.0)
+		draw_line(front, bar, Color("8fd14f"), 3.0)
+		draw_line(bar - Vector2(t * 0.06, 0) * pop, bar + Vector2(t * 0.06, 0) * pop, Kit.NIGHT, 3.0)
+		for wheel in [back, front]:
+			draw_circle(wheel, t * 0.055 * pop, Kit.NIGHT)
+			draw_circle(wheel, t * 0.025 * pop, Color("8fd14f"))
+
+## A camellón poured over: a concrete cube with one lonely succulent.
+func _draw_concrete_planter(centre: Vector2, t: float, amount: float) -> void:
+	var w := t * 0.66
+	var top := Rect2(centre - Vector2(w * 0.5, t * 0.2), Vector2(w, t * 0.24))
+	var face := Rect2(top.position + Vector2(0, top.size.y), Vector2(w, t * 0.18))
+	draw_rect(Rect2(top.position, top.size + Vector2(0, face.size.y)).grow(2.0), Color(Kit.NIGHT, amount))
+	draw_rect(face, Color("9d9c98", amount))
+	draw_rect(top, Color("c8c6c0", amount))
+	var plant := top.get_center() - Vector2(0, t * 0.02)
+	for leaf in 5:
+		var angle := -PI * 0.5 + (float(leaf) - 2.0) * 0.5
+		draw_line(plant, plant + Vector2(cos(angle), sin(angle)) * t * 0.12, Color("5f8f74", amount), 4.0, true)
+	draw_circle(plant, t * 0.05, Color("7fae8f", amount))
 
 ## Ilustrado: a string of papel picado across the top of the street, flags fluttering out of step.
 func _draw_papel_picado(corner: Vector2, t: float, cols: int, motion: float) -> void:
@@ -854,7 +1008,7 @@ func _draw_papel_picado(corner: Vector2, t: float, cols: int, motion: float) -> 
 		for z in 3:
 			flag.append(top + Vector2(w * 0.5 - w * (float(z) + 0.5) / 3.0 + flutter, h - t * 0.06))
 			flag.append(top + Vector2(w * 0.5 - w * (float(z) + 1.0) / 3.0 + flutter, h))
-		draw_colored_polygon(flag, PAPEL[k % PAPEL.size()])
+		draw_colored_polygon(flag, Color(PAPEL[k % PAPEL.size()]).lerp(Color("ece6da"), cuadra_step(0.12 + 0.68 * fposmod(float(k) * 0.618, 1.0))))
 		flag.append(flag[0])
 		draw_polyline(flag, Kit.NIGHT, 1.2, true)
 
@@ -951,6 +1105,14 @@ func _draw_tags(corner: Vector2, t: float) -> void:
 		draw_set_transform(at, -0.12 if k == 0 else 0.1, Vector2.ONE)
 		draw_string_outline(font, Vector2(-wide * 0.5, size * 0.35), words[k], HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0.1, 0.06, 0.15, 0.55))
 		draw_string(font, Vector2(-wide * 0.5, size * 0.35), words[k], HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("ff4fa3") if k == 0 else Color("12b5a5"))
+		# La cuadra cambia: the wall gets "cleaned", a gray patch rolled over the words.
+		var buff := cuadra_step(0.35 if k == 0 else 0.6)
+		if buff > 0.0:
+			var patch := Rect2(Vector2(-wide * 0.5 - 4, -size * 0.6), Vector2((wide + 8) * buff, size * 1.15))
+			draw_rect(patch, Color(CUADRA_GRAY.lightened(0.12), 0.92))
+			for stroke in 3:
+				var y := patch.position.y + patch.size.y * (0.25 + 0.25 * float(stroke))
+				draw_line(Vector2(patch.position.x + 2, y), Vector2(patch.end.x - 2, y), Color(1, 1, 1, 0.25), 1.0)
 		draw_set_transform(Vector2.ZERO)
 
 ## Where a thrown thing is now: from the thrower's hands toward the target, who may have moved.
