@@ -3786,6 +3786,10 @@ msgstr "+%d s of calm"
 msgid "♥ -%d"
 msgstr "♥ -%d"
 
+#: pocket/hora_pico/field.gd
+msgid "CONCEPT STORE"
+msgstr "CONCEPT STORE"
+
 #: pocket/hora_pico/field.gd pocket/mudanza/block.gd
 msgid "FOR RENT"
 msgstr "FOR RENT"
@@ -3793,6 +3797,10 @@ msgstr "FOR RENT"
 #: pocket/hora_pico/field.gd
 msgid "HONK!"
 msgstr "HONK!"
+
+#: pocket/hora_pico/field.gd
+msgid "JUGOS"
+msgstr "JUICES"
 
 #: pocket/hora_pico/field.gd
 msgid "Morning"
@@ -3823,12 +3831,20 @@ msgid "Saved by the Xolo"
 msgstr "Saved by the Xolo"
 
 #: pocket/hora_pico/field.gd
+msgid "TACOS"
+msgstr "TACOS"
+
+#: pocket/hora_pico/field.gd
 msgid "Tamales! +20%"
 msgstr "Tamales! +20%"
 
 #: pocket/hora_pico/field.gd
 msgid "The Xolo keeps watch"
 msgstr "The Xolo keeps watch"
+
+#: pocket/hora_pico/field.gd
+msgid "TORTAS"
+msgstr "TORTAS"
 
 #: pocket/hora_pico/field.gd
 msgid "WE LIVE HERE"

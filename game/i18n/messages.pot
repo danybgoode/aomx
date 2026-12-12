@@ -3786,12 +3786,20 @@ msgstr ""
 msgid "♥ -%d"
 msgstr ""
 
+#: pocket/hora_pico/field.gd
+msgid "CONCEPT STORE"
+msgstr ""
+
 #: pocket/hora_pico/field.gd pocket/mudanza/block.gd
 msgid "FOR RENT"
 msgstr ""
 
 #: pocket/hora_pico/field.gd
 msgid "HONK!"
+msgstr ""
+
+#: pocket/hora_pico/field.gd
+msgid "JUGOS"
 msgstr ""
 
 #: pocket/hora_pico/field.gd
@@ -3823,11 +3831,19 @@ msgid "Saved by the Xolo"
 msgstr ""
 
 #: pocket/hora_pico/field.gd
+msgid "TACOS"
+msgstr ""
+
+#: pocket/hora_pico/field.gd
 msgid "Tamales! +20%"
 msgstr ""
 
 #: pocket/hora_pico/field.gd
 msgid "The Xolo keeps watch"
+msgstr ""
+
+#: pocket/hora_pico/field.gd
+msgid "TORTAS"
 msgstr ""
 
 #: pocket/hora_pico/field.gd
