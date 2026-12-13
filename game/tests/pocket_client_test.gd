@@ -21,6 +21,8 @@ func _run() -> void:
 	root.add_child(hub)
 	await process_frame
 	await process_frame
+	# Tests play offline: without a colonia, Pleito starts at once instead of asking a host.
+	hub.profile.data.extra.erase("colonia")
 	GameText.apply("en")
 	check(hub.find_children("Mode_*", "Button", true, false).size() == 5, "the hub lists five modes")
 	check(hub.find_child("Mode_bronca", true, false).disabled, "a mode that hasn't shipped can't be opened")
@@ -150,6 +152,27 @@ func _board_flow() -> void:
 	check(lines.size() == 4 and lines[1] == tr("▲ You passed %d neighbors") % 6, "the result card says how many neighbours you passed and what it did for your colonia")
 	holder.queue_free()
 	fake.queue_free()
+	await process_frame
+	# La Tabla: a leaderboard tile on the hub, and a plain board behind it.
+	hub.show_home()
+	await process_frame
+	check(hub.find_child("TablaTile", true, false) != null, "the hub has a leaderboard tile")
+	hub.find_child("TablaTile", true, false).pressed.emit()
+	await process_frame
+	var tabla: Node = hub.find_child("Tabla", true, false)
+	check(tabla != null and tabla.find_child("PlayToClimb", true, false) != null and tabla.find_child("Window_today", true, false) != null and tabla.find_child("Mode_mudanza", true, false) != null, "the leaderboard has week/today, every game and a play button")
+	tabla.find_child("HowPoints", true, false).pressed.emit()
+	await process_frame
+	check(hub.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == tr("How points work")), "how points work is one tap away")
+	var after := VBoxContainer.new()
+	hub.add_child(after)
+	hub.submit_answer = {"ok": true, "status": "verified", "points": {"earned": 214, "rank": 7, "total": 900, "players": 30, "ahead": {"alias": "Lethal Tlacoyo", "gap": 12}, "counted": [214]}}
+	hub.reward_lines(after)
+	await process_frame
+	var points: Label = after.find_child("Points", true, false)
+	check(points != null and points.text == tr("+%d points · #%d this week") % [214, 7], "after a match: the points and your rank (%s)" % [points.text if points else ""])
+	after.queue_free()
+	hub.show_home()
 	await process_frame
 
 func Depa_day(back: int) -> String:
@@ -619,6 +642,11 @@ func _check_cuadra(field: Control) -> void:
 	var before: String = run.state_hash()
 	var lives: int = run.lives
 	var clean: int = run.clean
+	# Read the run's own patience, not the number a wave in progress is showing (that made this flaky).
+	var shown: int = field.shown_lives
+	field.shown_lives = -1
+	# Start from no clean streak too: on a fast runner the bot has already cleared waves by now.
+	run.clean = 0
 	check(field.cuadra_target() == 0.0, "a fresh run's block is still ours")
 	run.lives = lives - 6
 	var hurt: float = field.cuadra_target()
@@ -635,6 +663,7 @@ func _check_cuadra(field: Control) -> void:
 	check(field.cuadra_spots.size() == 4 and field.cuadra_spots.all(func(tile: Vector2i) -> bool: return not field.path_tiles.has(tile) and not slots.has(tile) and not field.tags.has(tile) and not field._in_landmark(tile)), "the block's signs stand on free sidewalk")
 	run.lives = lives
 	run.clean = clean
+	field.shown_lives = shown
 	field.cuadra = -1.0
 	check(run.state_hash() == before, "the block's looks never touch the run")
 

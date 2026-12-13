@@ -989,7 +989,7 @@ func _show_end() -> void:
 	var won: bool = game.is_human(game.winner) if kind == "pass" else game.winner == me()
 	if not reported:
 		reported = true
-		best = hub.report_finish(MODE, match_id, won, game.score(me()), game.recording())
+		best = hub.report_finish(MODE, match_id, won, game.score(me()), game.recording(), false, "", kind == "solo")
 		if kind == "online":
 			var done: Array = hub.profile.data.extra.get("turnos_done", []) if hub.profile.data.extra.get("turnos_done") is Array else []
 			hub.profile.data.extra.turnos_done = (done + [room.code]).slice(-40)

@@ -11,6 +11,7 @@ const Meter = preload("res://pocket/meter.gd")
 const SoundButton = preload("res://pocket/sound_button.gd")
 const Neighbors = preload("res://pocket/neighbors.gd")
 const Neighborhood = preload("res://pocket/neighborhood.gd")
+const Tabla = preload("res://pocket/tabla.gd")
 const Band = preload("res://pocket/band.gd")
 const MODE := "hora_pico"
 ## The match screen is fixed strips around the board (slice 23): the header, the status row
@@ -258,7 +259,7 @@ func begin_daily() -> void:
 	body.add_child(ok)
 
 func show_board() -> void:
-	Neighborhood.show_board(self, hub, neighbors, MODE, "Today's rush hour · %d players. Only checked runs count.", "Nobody has played today's rush hour yet. You could be first.")
+	Tabla.show(self, hub, MODE)
 
 ## Difficulty: Tranqui and Normal are open; win Normal to open Chilango, win Chilango
 ## to open Pesadilla de Renta. The choice is remembered.
@@ -983,7 +984,7 @@ func _show_end() -> void:
 	var best := false
 	if not reported:
 		reported = true
-		best = hub.report_finish(MODE, match_id, run.won, run.score(), run.recording(), online.get("daily", false))
+		best = hub.report_finish(MODE, match_id, run.won, run.score(), run.recording(), online.get("daily", false), str(online.get("day", "")))
 	hub.cue("result-win" if run.won else "result-loss")
 	var body := Kit.sheet(self, false, true)
 	body.add_child(Kit.picture(hub.art.texture("building_cdmx_housing" if run.won else "prop_barricade"), Vector2(0, 80)))
@@ -1015,7 +1016,7 @@ func _show_end() -> void:
 		status.name = "Checked"
 		body.add_child(status)
 		_submit(status)
-		var board := Kit.button("Neighborhood board", "plain", 15)
+		var board := Kit.button("Leaderboard", "plain", 15)
 		board.name = "Board"
 		board.pressed.connect(show_board)
 		body.add_child(board)
@@ -1030,14 +1031,13 @@ func _show_end() -> void:
 	body.add_child(home)
 
 func _submit(status: Label) -> void:
-	var answer: Dictionary = await neighbors.post("/v1/match/pocket/submit", {"mode": MODE, "install_id": hub.profile.data.install_id,
-		"colonia": Neighborhood.colonia(hub), "daily": true, "day": online.get("day", ""), "recording": run.recording()})
+	# The hub already sent this match when it finished (La Tabla); read its answer.
+	var answer: Dictionary = await hub.submission()
 	if not is_instance_valid(status):
 		return
 	if answer.get("status") == "verified" and answer.get("board") is Dictionary and answer.board.get("mine") is Dictionary:
 		status.text = tr("Checked. #%d of %d in today's rush hour.") % [int(answer.board.mine.rank), int(answer.board.players)]
 		status.add_theme_color_override("font_color", Kit.GREEN)
-		Neighborhood.result_lines(status, answer)
 		hub.outbox.queue("board_viewed", "", "", false, MODE, "", "la_roma", -1, "", "result")
 	elif answer.get("status") == "quarantined":
 		status.text = tr("This run couldn't be checked, so it won't rank.")

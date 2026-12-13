@@ -336,4 +336,4 @@ static func verify(record: Variant) -> Dictionary:
 		return {"ok": false, "reason": "unfinished"}
 	if game.score != int(record.result.get("score", -1)) or (game.phase == "won") != bool(record.result.get("won", false)):
 		return {"ok": false, "reason": "result_mismatch"}
-	return {"ok": true, "won": game.phase == "won", "score": game.score, "stars": game.stars()}
+	return {"ok": true, "won": game.phase == "won", "score": game.score, "stars": game.stars(), "boosted": game.boosted}

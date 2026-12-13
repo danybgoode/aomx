@@ -11,6 +11,11 @@ export class MemoryPocketStore {
     return true;
   }
   async finishRun(id, patch) { Object.assign(this.runs.get(id), patch); }
+  async pointsRows({ from, to }) {
+    return [...this.runs.values()].filter(run => run.status === 'verified' && Number.isFinite(run.points) &&
+      run.played_day >= from && run.played_day <= to)
+      .map(run => ({ install_hash: run.install_hash, mode: run.mode, colonia: run.colonia, points: run.points, day: run.played_day, at: run.at }));
+  }
   async getRun(id) { return this.runs.get(id) ?? null; }
   async insertGhosts(rows) { this.ghosts.push(...rows.map(row => ({ ...row }))); }
   async ghostPool({ mode, rules, round, beforeDay, exclude, limit }) {
@@ -87,9 +92,19 @@ export class PostgresPocketStore {
     return result.rowCount === 1;
   }
 
-  async finishRun(id, { status, reason = null, score = null, won = null, round = null }) {
+  async finishRun(id, { status, reason = null, score = null, won = null, round = null, points = null }) {
     await this.pool.query(`update alpha_private.pocket_runs set status=$2, reason=$3, score=$4, won=$5,
-      reached_round=$6, checked_at=now() where run_id=$1`, [id, status, reason, score, won, round]);
+      reached_round=$6, points=$7, checked_at=now() where run_id=$1`, [id, status, reason, score, won, round, points]);
+  }
+
+  /** La Tabla: every checked match with points on Mexico City days [from, to]. */
+  async pointsRows({ from, to }) {
+    const { rows } = await this.pool.query(`select install_hash, mode, colonia, points,
+        to_char(created_at at time zone 'America/Mexico_City', 'YYYY-MM-DD') as day, extract(epoch from created_at) as at
+      from alpha_private.pocket_runs
+      where status='verified' and points is not null
+        and created_at >= ($1::date - interval '1 day') and created_at < ($2::date + interval '2 day')`, [from, to]);
+    return rows.map(row => ({ ...row, at: Number(row.at) })).filter(row => row.day >= from && row.day <= to);
   }
 
   async getRun(id) {

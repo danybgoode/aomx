@@ -4099,6 +4099,10 @@ msgstr "Keep playing"
 msgid "Kit%d"
 msgstr "Kit%d"
 
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/pocket_main.gd pocket/tabla.gd
+msgid "Leaderboard"
+msgstr "Leaderboard"
+
 #: pocket/hora_pico/hora_pico.gd pocket/mudanza/mudanza.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "Leave"
 msgstr "Leave"
@@ -4116,10 +4120,6 @@ msgstr "Long reach"
 msgid "Need $%d more"
 msgstr "Need $%d more"
 
-#: pocket/hora_pico/hora_pico.gd pocket/neighborhood.gd pocket/pleito/pleito.gd
-msgid "Neighborhood board"
-msgstr "Neighborhood board"
-
 #: pocket/hora_pico/hora_pico.gd pocket/mudanza/mudanza.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "New best on this device"
 msgstr "New best on this device"
@@ -4132,10 +4132,6 @@ msgstr "New friend: %s!"
 #: pocket/hora_pico/hora_pico.gd
 msgid "NEXT WAVE ONLY"
 msgstr "NEXT WAVE ONLY"
-
-#: pocket/hora_pico/hora_pico.gd
-msgid "Nobody has played today's rush hour yet. You could be first."
-msgstr "Nobody has played today's rush hour yet. You could be first."
 
 #: pocket/hora_pico/hora_pico.gd pocket/hora_pico/run.gd
 msgid "Not this wave: a boss is coming."
@@ -4272,11 +4268,6 @@ msgstr "Tier %s streets are open"
 #: pocket/hora_pico/hora_pico.gd
 msgid "Today's rush hour"
 msgstr "Today's rush hour"
-
-#: pocket/hora_pico/hora_pico.gd
-#, c-format
-msgid "Today's rush hour · %d players. Only checked runs count."
-msgstr "Today's rush hour · %d players. Only checked runs count."
 
 #: pocket/hora_pico/hora_pico.gd
 msgid "Today's rush hour changed while you played, so this one won't rank."
@@ -4584,7 +4575,7 @@ msgstr "It doesn't fit there. Nothing goes right on top of a plant."
 msgid "Keep packing"
 msgstr "Keep packing"
 
-#: pocket/mudanza/mudanza.gd pocket/pocket_main.gd
+#: pocket/mudanza/mudanza.gd pocket/pocket_main.gd pocket/tabla.gd
 msgid "La Mudanza"
 msgstr "La Mudanza"
 
@@ -4895,6 +4886,10 @@ msgid "Mon"
 msgstr "Mon"
 
 #: pocket/neighborhood.gd
+msgid "Neighborhood board"
+msgstr "Neighborhood board"
+
+#: pocket/neighborhood.gd
 msgid "No colonia has scored this week yet. Today's runs start it."
 msgstr "No colonia has scored this week yet. Today's runs start it."
 
@@ -4926,7 +4921,7 @@ msgstr "The Cibeles fountain is in your flat. Hang it on the wall."
 msgid "The fight for Cibeles · every mode · ends Sunday at midnight"
 msgstr "The fight for Cibeles · every mode · ends Sunday at midnight"
 
-#: pocket/neighborhood.gd
+#: pocket/neighborhood.gd pocket/tabla.gd
 msgid "This week"
 msgstr "This week"
 
@@ -4934,7 +4929,7 @@ msgstr "This week"
 msgid "Thu"
 msgstr "Thu"
 
-#: pocket/neighborhood.gd
+#: pocket/neighborhood.gd pocket/tabla.gd
 msgid "Today"
 msgstr "Today"
 
@@ -4959,7 +4954,7 @@ msgstr "Yesterday"
 msgid "Yesterday · %d players. Only checked runs count."
 msgstr "Yesterday · %d players. Only checked runs count."
 
-#: pocket/neighborhood.gd pocket/turnos/turnos.gd
+#: pocket/neighborhood.gd pocket/tabla.gd pocket/turnos/turnos.gd
 msgid "You"
 msgstr "You"
 
@@ -5059,7 +5054,7 @@ msgstr "FIGHT!"
 msgid "free"
 msgstr "free"
 
-#: pocket/pleito/pleito.gd pocket/turnos/turnos.gd
+#: pocket/pleito/pleito.gd pocket/tabla.gd pocket/turnos/turnos.gd
 msgid "Got it"
 msgstr "Got it"
 
@@ -5121,10 +5116,6 @@ msgstr "New stalls · %s"
 #: pocket/pleito/pleito.gd
 msgid "Next round"
 msgstr "Next round"
-
-#: pocket/pleito/pleito.gd
-msgid "Nobody has played today's chamba yet. You could be first."
-msgstr "Nobody has played today's chamba yet. You could be first."
 
 #: pocket/pleito/pleito.gd
 msgid "Nobody on their side is still standing."
@@ -5219,11 +5210,6 @@ msgstr "Three of the same person become one stronger ★★. Gold dots count how
 #: pocket/pleito/pleito.gd pocket/pocket_main.gd
 msgid "Today's chamba"
 msgstr "Today's chamba"
-
-#: pocket/pleito/pleito.gd
-#, c-format
-msgid "Today's chamba · %d players. Only checked runs count."
-msgstr "Today's chamba · %d players. Only checked runs count."
 
 #: pocket/pleito/pleito.gd
 msgid "Today's chamba changed while you played, so this one won't rank."
@@ -5376,6 +5362,16 @@ msgstr "‹ Your place"
 msgid "%d an hour"
 msgstr "%d an hour"
 
+#: pocket/pocket_main.gd pocket/tabla.gd
+#, c-format
+msgid "%d behind %s"
+msgstr "%d behind %s"
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "%d new in your place"
+msgstr "%d new in your place"
+
 #: pocket/pocket_main.gd
 #, c-format
 msgid "%d of %d. Nothing here is for sale."
@@ -5398,8 +5394,13 @@ msgstr "%s · level %d"
 
 #: pocket/pocket_main.gd
 #, c-format
-msgid "+%d city experience for your place"
-msgstr "+%d city experience for your place"
+msgid "+%d points"
+msgstr "+%d points"
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "+%d points · #%d this week"
+msgstr "+%d points · #%d this week"
 
 #: pocket/pocket_main.gd
 msgid "12 min"
@@ -5437,6 +5438,10 @@ msgstr "Bronca en la Glorieta"
 msgid "Bronze"
 msgstr "Bronze"
 
+#: pocket/pocket_main.gd pocket/tabla.gd
+msgid "Change"
+msgstr "Change"
+
 #: pocket/pocket_main.gd
 msgid "CibelesBanner"
 msgstr "CibelesBanner"
@@ -5469,6 +5474,14 @@ msgid "Copy my progress"
 msgstr "Copy my progress"
 
 #: pocket/pocket_main.gd
+msgid "Couldn't reach the leaderboard. This match stays on your phone."
+msgstr "Couldn't reach the leaderboard. This match stays on your phone."
+
+#: pocket/pocket_main.gd
+msgid "Counting your points…"
+msgstr "Counting your points…"
+
+#: pocket/pocket_main.gd
 #, c-format
 msgid "Critters you've befriended on Hora Pico's streets: %d of %d. Tap one on the board to make a friend."
 msgstr "Critters you've befriended on Hora Pico's streets: %d of %d. Tap one on the board to make a friend."
@@ -5481,6 +5494,10 @@ msgstr "Decor for your place. Room for %d right now."
 #: pocket/pocket_main.gd
 msgid "Defend your flat from the 6 p. m. wave."
 msgstr "Defend your flat from the 6 p. m. wave."
+
+#: pocket/pocket_main.gd
+msgid "Doesn't beat your 2 best here today"
+msgstr "Doesn't beat your 2 best here today"
 
 #: pocket/pocket_main.gd
 msgid "Done"
@@ -5514,7 +5531,7 @@ msgstr "Gold"
 msgid "Hire neighbors, pair them up, watch the fight."
 msgstr "Hire neighbors, pair them up, watch the fight."
 
-#: pocket/pocket_main.gd
+#: pocket/pocket_main.gd pocket/tabla.gd
 msgid "Hora Pico"
 msgstr "Hora Pico"
 
@@ -5551,6 +5568,15 @@ msgid "Language"
 msgstr "Language"
 
 #: pocket/pocket_main.gd
+#, c-format
+msgid "Leaderboard · #%d this week · %d points"
+msgstr "Leaderboard · #%d this week · %d points"
+
+#: pocket/pocket_main.gd
+msgid "Leaderboard · finish a match to get on it"
+msgstr "Leaderboard · finish a match to get on it"
+
+#: pocket/pocket_main.gd
 msgid "Less motion"
 msgstr "Less motion"
 
@@ -5578,16 +5604,6 @@ msgstr "Moving days: %d"
 #: pocket/pocket_main.gd
 msgid "Music"
 msgstr "Music"
-
-#: pocket/pocket_main.gd
-#, c-format
-msgid "New in your collection: %s"
-msgstr "New in your collection: %s"
-
-#: pocket/pocket_main.gd
-#, c-format
-msgid "New people at the market: %s"
-msgstr "New people at the market: %s"
 
 #: pocket/pocket_main.gd
 msgid "Next quincena chest on Monday"
@@ -5629,6 +5645,10 @@ msgstr "People you haven't met don't come to your Pleito market. Today's chamba 
 #: pocket/pocket_main.gd
 msgid "People you've met"
 msgstr "People you've met"
+
+#: pocket/pocket_main.gd
+msgid "Play online to get on the leaderboard"
+msgstr "Play online to get on the leaderboard"
 
 #: pocket/pocket_main.gd
 msgid "Played today"
@@ -5701,6 +5721,10 @@ msgid "Street"
 msgstr "Street"
 
 #: pocket/pocket_main.gd
+msgid "TablaTile"
+msgstr "TablaTile"
+
+#: pocket/pocket_main.gd
 msgid "Take the neighborhood, one turn at a time."
 msgstr "Take the neighborhood, one turn at a time."
 
@@ -5732,6 +5756,10 @@ msgstr "The quincena chest arrives with the Narvarte flat"
 #: pocket/pocket_main.gd
 msgid "The ring under your people on the street."
 msgstr "The ring under your people on the street."
+
+#: pocket/pocket_main.gd
+msgid "This match couldn't be checked, so it earns no points"
+msgstr "This match couldn't be checked, so it earns no points"
 
 #: pocket/pocket_main.gd
 msgid "Tips are back"
@@ -5766,8 +5794,13 @@ msgstr "You have %d apartment Varos. Your rooms make %d an hour and fill up afte
 
 #: pocket/pocket_main.gd
 #, c-format
-msgid "You moved! Now: %s."
-msgstr "You moved! Now: %s."
+msgid "you moved to %s"
+msgstr "you moved to %s"
+
+#: pocket/pocket_main.gd
+#, c-format
+msgid "Your colonia: %s"
+msgstr "Your colonia: %s"
 
 #: pocket/pocket_main.gd
 #, c-format
@@ -5788,6 +5821,11 @@ msgid "Your place · %s"
 msgstr "Your place · %s"
 
 #: pocket/pocket_main.gd
+#, c-format
+msgid "Your place: +%d XP"
+msgstr "Your place: +%d XP"
+
+#: pocket/pocket_main.gd
 msgid "Your rooms are full. Collect your Varos"
 msgstr "Your rooms are full. Collect your Varos"
 
@@ -5806,6 +5844,86 @@ msgstr "This save is damaged."
 #: pocket/profile.gd
 msgid "Your saved progress could not be read. A copy was kept on this device."
 msgstr "Your saved progress could not be read. A copy was kept on this device."
+
+#: pocket/tabla.gd
+#, c-format
+msgid "%d players · resets Monday"
+msgstr "%d players · resets Monday"
+
+#: pocket/tabla.gd
+#, c-format
+msgid "%d players today"
+msgstr "%d players today"
+
+#: pocket/tabla.gd
+msgid "30 Turnos"
+msgstr "30 Turnos"
+
+#: pocket/tabla.gd
+msgid "A good match at normal difficulty is worth about 200."
+msgstr "A good match at normal difficulty is worth about 200."
+
+#: pocket/tabla.gd
+msgid "All games"
+msgstr "All games"
+
+#: pocket/tabla.gd
+msgid "Every match you finish, in every game, earns points."
+msgstr "Every match you finish, in every game, earns points."
+
+#: pocket/tabla.gd
+msgid "Harder settings are worth more, up to twice: Hora Pico's levels and streets, 30 Turnos' computer level and rivals, later Mudanza trucks."
+msgstr "Harder settings are worth more, up to twice: Hora Pico's levels and streets, 30 Turnos' computer level and rivals, later Mudanza trucks."
+
+#: pocket/tabla.gd
+msgid "How points work"
+msgstr "How points work"
+
+#: pocket/tabla.gd
+msgid "Loading the leaderboard…"
+msgstr "Loading the leaderboard…"
+
+#: pocket/tabla.gd
+msgid "Nobody's on the board yet. Finish any match to be first."
+msgstr "Nobody's on the board yet. Finish any match to be first."
+
+#: pocket/tabla.gd
+msgid "Only matches the server can replay count. The week resets on Monday, Mexico City time."
+msgstr "Only matches the server can replay count. The week resets on Monday, Mexico City time."
+
+#: pocket/tabla.gd
+msgid "Play to climb"
+msgstr "Play to climb"
+
+#: pocket/tabla.gd
+#, c-format
+msgid "Playing for %s"
+msgstr "Playing for %s"
+
+#: pocket/tabla.gd
+msgid "Playing with fewer people unlocked adds a little; boosters take some away."
+msgstr "Playing with fewer people unlocked adds a little; boosters take some away."
+
+#: pocket/tabla.gd
+msgid "Pleito"
+msgstr "Pleito"
+
+#: pocket/tabla.gd
+msgid "The leaderboard needs a connection. Matches count when you play online."
+msgstr "The leaderboard needs a connection. Matches count when you play online."
+
+#: pocket/tabla.gd
+#, c-format
+msgid "You: #%d with %d points"
+msgstr "You: #%d with %d points"
+
+#: pocket/tabla.gd
+msgid "You're not on it yet. Finish any match to get on the board."
+msgstr "You're not on it yet. Finish any match to get on the board."
+
+#: pocket/tabla.gd
+msgid "Your week is your 2 best matches per game per day, so a few matches every day beat one long night."
+msgstr "Your week is your 2 best matches per game per day, so a few matches every day beat one long night."
 
 #: pocket/tips.gd
 msgid "TIP"

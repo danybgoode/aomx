@@ -16,6 +16,7 @@ func _run() -> void:
 		hub.profile = Profile.new("user://pocket-layout-%d-%d.json" % [width, Time.get_ticks_usec()])
 		hub.room_nudges = false
 		root.add_child(hub)
+		hub.profile.data.extra.erase("colonia") # tests play offline
 		await process_frame
 		await process_frame
 		var screen := Rect2(Vector2.ZERO, Vector2(hub.get_viewport().get_visible_rect().size))
@@ -58,6 +59,7 @@ func _run() -> void:
 			hub.profile = Profile.new("user://pocket-layout-still-%d-%d.json" % [phone.y, Time.get_ticks_usec()])
 			hub.room_nudges = false
 			root.add_child(hub)
+			hub.profile.data.extra.erase("colonia") # tests play offline
 			await process_frame
 			await process_frame
 			await _check_board_holds_still(hub, "%s %dx%d" % [locale, phone.x, phone.y])

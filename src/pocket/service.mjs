@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { installHash } from './identity.mjs';
 import { renderRunPage, pickLanguage } from './page.mjs';
 import { TurnosRooms } from './rooms.mjs';
+import { pointsFor } from './points.mjs';
 
 export { installHash };
 
@@ -10,12 +11,18 @@ const content = name => JSON.parse(readFileSync(new URL(`../../game/content/${na
 const canon = content('canon.v1.json');
 const coloniaList = content('colonias.v1.json').colonias;
 const horaPico = content('hora_pico.v1.json');
+const turnos = content('turnos.v1.json');
+const mudanza = content('mudanza.v1.json');
 
 /** Modes the service knows. Boss rounds keep their preset rival, so they never get a ghost.
  * Modes with `maps` play the daily on one street for everyone, picked from the day's seed. */
 export const POCKET_MODES = {
   pleito: { rules: 'pleito-1', canon: canon.canon_id, ghostRounds: [1, 2, 3, 5], maxBoard: 7, sharePage: true },
   hora_pico: { rules: horaPico.rules, canon: canon.canon_id, ghostRounds: [], maxBoard: 0, maps: horaPico.maps.map(entry => entry.id) },
+  // La Tabla (2026-12-13): every finished match earns points, so solo 30 Turnos and La Mudanza are checked too.
+  // They have no daily and no ghosts. La Mudanza's recording carries no canon.
+  turnos: { rules: turnos.rules, canon: canon.canon_id, ghostRounds: [], maxBoard: 0, noDaily: true },
+  mudanza: { rules: mudanza.rules, canon: null, ghostRounds: [], maxBoard: 0, noDaily: true },
 };
 export const COLONIAS = new Map(coloniaList.map(entry => [entry.id, entry]));
 const COSTS = new Map(canon.archetypes.map(who => [who.id, who.cost]));
@@ -137,11 +144,12 @@ export class PocketService {
     const recording = body.recording;
     const size = Buffer.byteLength(JSON.stringify(recording ?? null));
     if (!recording || typeof recording !== 'object' || Array.isArray(recording) || size > MAX_RECORDING ||
-      recording.mode !== body.mode || recording.rules !== mode.rules || recording.canon !== mode.canon) {
+      recording.mode !== body.mode || recording.rules !== mode.rules || (mode.canon !== null && recording.canon !== mode.canon)) {
       return { ok: false, reason: 'recording_invalid', statusCode: 400 };
     }
     // A daily run ranks only on its own day's seed and neighbours; started yesterday is fine.
     let day = null;
+    if (body.daily === true && mode.noDaily) return { ok: false, reason: 'daily_mismatch', statusCode: 409 };
     if (body.daily === true) {
       const today = pocketDay(this.now());
       day = [today, previousDay(today)].includes(body.day) ? body.day : null;
@@ -169,7 +177,9 @@ export class PocketService {
       return { ok: true, status: 'quarantined', reason: verdict?.reason ?? 'unknown' };
     }
     const before = day ? rankOf(await this.store.dailyBests({ mode: body.mode, rules: mode.rules, day }), hash) : null;
-    await this.store.finishRun(id, { status: 'verified', score: verdict.score, won: verdict.won, round: verdict.round ?? verdict.wave });
+    const earned = pointsFor(body.mode, recording, verdict);
+    await this.store.finishRun(id, { status: 'verified', score: verdict.score, won: verdict.won, round: verdict.round ?? verdict.wave ?? verdict.turn,
+      points: earned?.points ?? null });
     const boards = (verdict.boards ?? []).filter(entry => mode.ghostRounds.includes(Number(entry.round)) &&
       Array.isArray(entry.board) && entry.board.length > 0 && entry.board.length <= mode.maxBoard);
     await this.store.insertGhosts(boards.map(entry => ({ run_id: id, mode: body.mode, rules: mode.rules,
@@ -178,6 +188,11 @@ export class PocketService {
       board: entry.board.map(unit => ({ id: unit.id, star: unit.star, col: unit.col, row: unit.row })) })));
     const answer = { ok: true, status: 'verified', score: verdict.score, won: verdict.won, ranked: Boolean(day),
       ...(mode.sharePage ? { run_id: id } : {}) };
+    if (earned) {
+      const week = await this.tabla({ install_id: body.install_id, window: 'week' });
+      answer.points = { earned: earned.points, parts: earned.parts, rank: week.mine?.rank ?? null, total: week.mine?.points ?? 0,
+        players: week.players, ahead: week.ahead ?? null, counted: week.counted?.[body.mode] ?? null };
+    }
     if (day) {
       answer.board = await this.board({ mode: body.mode, install_id: body.install_id, day });
       const now = answer.board.mine?.rank;
@@ -260,6 +275,55 @@ export class PocketService {
     return answer;
   }
 
+  /** La Tabla: the leaderboard. A player's total is the sum of their 2 best checked matches per mode per
+   * Mexico City day, over this week (Monday on) or today, for all modes or one. Top 20, the five around you,
+   * and who is just ahead. */
+  async tabla(body) {
+    const hash = validInstall(body?.install_id) ? installHash(body.install_id) : null;
+    const open = Object.keys(POCKET_MODES).filter(id => this.isEnabled(id, hash ?? 'anonymous'));
+    if (!open.length) return { ok: false, reason: 'closed' };
+    const mode = body?.mode && body.mode !== 'all' ? body.mode : null;
+    if (mode && !open.includes(mode)) return { ok: false, reason: 'mode_unknown', statusCode: 400 };
+    const today = pocketDay(this.now());
+    const window = body?.window === 'today' ? 'today' : 'week';
+    const from = window === 'today' ? today : weekStart(today);
+    const rows = (await this.store.pointsRows({ from, to: today }))
+      .filter(row => (mode ? row.mode === mode : open.includes(row.mode)) && Number.isFinite(row.points));
+    const best = new Map();
+    for (const row of rows) {
+      const key = `${row.install_hash}|${row.mode}|${row.day}`;
+      best.set(key, [...(best.get(key) ?? []), row].sort((a, b) => b.points - a.points).slice(0, TABLA_PER_DAY));
+    }
+    const players = new Map();
+    for (const kept of best.values()) for (const row of kept) {
+      const seen = players.get(row.install_hash) ?? { install_hash: row.install_hash, points: 0, matches: 0, colonia: row.colonia, at: 0, byMode: {} };
+      seen.points += row.points;
+      seen.matches += 1;
+      seen.byMode[row.mode] = (seen.byMode[row.mode] ?? 0) + row.points;
+      if (row.at >= seen.at) { seen.at = row.at; seen.colonia = row.colonia; }
+      players.set(row.install_hash, seen);
+    }
+    const ranked = [...players.values()].sort((a, b) => b.points - a.points || a.at - b.at);
+    const entry = (row, index) => ({ rank: index + 1, alias: aliasFor(row.install_hash), colonia: row.colonia,
+      points: row.points, matches: row.matches, me: row.install_hash === hash });
+    const index = hash ? ranked.findIndex(row => row.install_hash === hash) : -1;
+    const answer = { ok: true, window, mode: mode ?? 'all', from, today, players: ranked.length,
+      top: ranked.slice(0, 20).map(entry),
+      around: index < 0 ? [] : ranked.slice(Math.max(0, index - 2), index + 3).map((row, at) => entry(row, Math.max(0, index - 2) + at)),
+      mine: index < 0 ? null : { rank: index + 1, points: ranked[index].points, matches: ranked[index].matches, by_mode: ranked[index].byMode },
+      ahead: index > 0 ? { alias: aliasFor(ranked[index - 1].install_hash), gap: ranked[index - 1].points - ranked[index].points } : null };
+    if (hash) {
+      // Today's count per mode, so the result screen can say whether this match counted.
+      answer.counted = {};
+      for (const [key, kept] of best) {
+        const [owner, modeId, day] = key.split('|');
+        if (owner === hash && day === today) answer.counted[modeId] = kept.map(row => row.points);
+      }
+    }
+    if (['week', 'today'].includes(body?.seen)) await this.#saw(hash, today, body.seen, mode ?? '', answer.mine?.rank ?? null);
+    return answer;
+  }
+
   /** board_viewed (slice 38): a look at the board, kept per device, Mexico City day, surface
    * and mode. Only the new board tabs send `seen`, so the hub's banner check doesn't count.
    * A failed write never costs the player their board. */
@@ -294,6 +358,9 @@ export class PocketService {
     return value;
   }
 }
+
+/** La Tabla counts each player's best matches per mode per day. */
+export const TABLA_PER_DAY = 2;
 
 /** Days with a verified run in a week that earn the Cibeles fountain. */
 export const CIBELES_DAYS = 5;
