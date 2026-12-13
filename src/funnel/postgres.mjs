@@ -33,7 +33,10 @@ export class PostgresFunnel {
         if (deleted.rows.length) throw Object.assign(new Error('player_deleted'), { statusCode: 403 });
       }
       let claimInvite = false;
-      if (this.requireInvite) {
+      // 'optional' (public launch): an alpha build still sends its invite and keeps every invite rule;
+      // a public build sends none and is accepted as public play.
+      const inviteGiven = inviteToken !== undefined && inviteToken !== null && inviteToken !== '';
+      if (this.requireInvite === true || this.requireInvite === 'optional' && inviteGiven) {
         if (typeof inviteToken !== 'string' || !/^[A-Za-z0-9_-]{24,80}$/.test(inviteToken)) {
           throw Object.assign(new Error('invite_required'), { statusCode: 401 });
         }
@@ -49,7 +52,11 @@ export class PostgresFunnel {
         }
         claimInvite = !invite.rows[0].player_id;
       }
-      const { rows } = await client.query('select row from alpha_private.audit_events order by id');
+      // Only this player's rows (and any row reusing this event ID) can change the decision, so a public
+      // launch doesn't read the whole audit table inside the global lock on every event.
+      const { rows } = await client.query(`select row from alpha_private.audit_events
+        where player_id = $1 or event_id = $2 order by id`,
+      [typeof event?.player_id === 'string' ? event.player_id : null, typeof event?.event_id === 'string' ? event.event_id : null]);
       let appended;
       const store = { rows: rows.map(r => r.row), append(row) { appended = row; this.rows.push(row); } };
       const receipt = new Ingest(store, { resolveFlag: this.resolveFlag, resolveCampaignFlag: this.resolveCampaignFlag,

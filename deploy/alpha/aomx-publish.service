@@ -1,0 +1,13 @@
+[Unit]
+Description=Publish aomx North Star readings to Golden Frijoles
+After=network-online.target aomx-report.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/opt/aomx/repo
+Environment=PATH=/opt/aomx/node/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/opt/aomx/operator.env
+ExecStart=/opt/aomx/node/bin/node scripts/alpha-daily-publish.mjs
+TimeoutStartSec=120

@@ -4,11 +4,33 @@ import { makeReport } from './report.mjs';
 import { tallyAnswer, tallyAuthorized } from './tally.mjs';
 
 export function serve(ingest, { host = '127.0.0.1', port = 8787, publicMode = false,
-  requestsPerMinute = 30, globalRequestsPerMinute = 300, campaignDecision = null, wonderDecision = null, tallyKey = null } = {}) {
+  requestsPerMinute = 30, globalRequestsPerMinute = 300, campaignDecision = null, wonderDecision = null, tallyKey = null,
+  allowedOrigins = [], clientIpHeader = null } = {}) {
   const traffic = new Map();
+  const origins = new Set(allowedOrigins);
   const server = http.createServer(async (req, res) => {
     res.setHeader('content-type', 'application/json');
     res.setHeader('cache-control', 'no-store');
+    // Browser builds (the first-party site and the itch mirror) post events cross-origin. Only those exact
+    // origins get CORS; a native build sends no Origin. Any other origin is refused before the body is read.
+    const origin = req.headers.origin;
+    if (req.url === '/v1/events' && origin !== undefined) {
+      res.setHeader('vary', 'Origin');
+      if (!origins.has(origin)) {
+        res.statusCode = 403;
+        res.end(JSON.stringify({ error: 'origin_not_allowed' }));
+        return;
+      }
+      res.setHeader('access-control-allow-origin', origin);
+      if (req.method === 'OPTIONS') {
+        res.setHeader('access-control-allow-methods', 'POST');
+        res.setHeader('access-control-allow-headers', 'content-type');
+        res.setHeader('access-control-max-age', '600');
+        res.statusCode = 204;
+        res.end();
+        return;
+      }
+    }
     if (req.method === 'GET' && req.url === '/healthz') {
       try {
         if (typeof ingest.health === 'function') await ingest.health();
@@ -35,7 +57,9 @@ export function serve(ingest, { host = '127.0.0.1', port = 8787, publicMode = fa
     if (req.method === 'POST' && (req.url === '/v1/events' || req.url === '/v1/campaign/flag' && campaignDecision || req.url === '/v1/modes/flag' && wonderDecision)) {
       try {
         if (publicMode) {
-          const ip = req.socket.remoteAddress ?? 'unknown';
+          // Behind the edge every request comes from Caddy; it passes the player's address in a header.
+          const forwarded = clientIpHeader ? req.headers[clientIpHeader.toLowerCase()] : undefined;
+          const ip = typeof forwarded === 'string' && forwarded.length <= 64 ? forwarded : req.socket.remoteAddress ?? 'unknown';
           const invite = req.headers['x-aomx-invite-code'];
           const key = typeof invite === 'string' && /^[A-Za-z0-9_-]{24,80}$/.test(invite) ?
             `invite:${createHash('sha256').update(invite).digest('hex')}` : `ip:${ip}`;

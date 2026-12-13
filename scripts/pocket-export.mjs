@@ -13,6 +13,12 @@ import { createHash } from 'node:crypto';
 const root = path.resolve(import.meta.dirname, '..');
 const godot = process.env.GODOT_BIN ?? 'godot';
 const endpoint = process.env.AOMX_PUBLIC_MATCH_URL ?? '';
+// Public play is measured (track-launch-play-funnel, 2026-12-13): events go to the public ingest on the same
+// host as the match service unless AOMX_PUBLIC_INGEST_URL names another HTTPS origin. Without a host, the
+// build has no endpoint and keeps its play on the device.
+const ingestOrigin = process.env.AOMX_PUBLIC_INGEST_URL ?? process.env.AOMX_PUBLIC_MATCH_URL ?? '';
+if (ingestOrigin && (new URL(ingestOrigin).origin !== ingestOrigin || new URL(ingestOrigin).protocol !== 'https:')) throw new Error('AOMX_PUBLIC_INGEST_URL must be one exact HTTPS origin');
+const ingestEndpoint = ingestOrigin ? `${ingestOrigin}/v1/events` : '';
 if (endpoint && (new URL(endpoint).origin !== endpoint || new URL(endpoint).protocol !== 'https:')) throw new Error('AOMX_PUBLIC_MATCH_URL must be one exact HTTPS origin');
 const run = (command, args, options = {}) => {
   const result = spawnSync(command, args, { stdio: 'inherit', ...options });
@@ -41,7 +47,7 @@ try {
   replace('window/size/viewport_height=800', 'window/size/viewport_height=844');
   replace('window/size/window_width_override=1280', 'window/size/window_width_override=390');
   replace('window/size/window_height_override=800', 'window/size/window_height_override=844\nwindow/handheld/orientation=1');
-  fs.writeFileSync(path.join(game, 'alpha_config.gd'), `extends RefCounted\nconst ENDPOINT := ""\nconst MATCH_ENDPOINT := ${JSON.stringify(endpoint)}\nconst TEST_ACCOUNT := true\nconst CHANNEL := "public"\nconst BUILD_ID := ${JSON.stringify(buildId)}\nconst SIMULATION_HASH := ""\n`);
+  fs.writeFileSync(path.join(game, 'alpha_config.gd'), `extends RefCounted\nconst ENDPOINT := ${JSON.stringify(ingestEndpoint)}\nconst MATCH_ENDPOINT := ${JSON.stringify(endpoint)}\nconst TEST_ACCOUNT := false\nconst CHANNEL := "public"\nconst BUILD_ID := ${JSON.stringify(buildId)}\nconst SIMULATION_HASH := ""\n`);
   run(godot, ['--headless', '--path', game, '--import']);
   const smoke = path.join(game, 'pocket_smoke.gd');
   fs.writeFileSync(smoke, `extends SceneTree

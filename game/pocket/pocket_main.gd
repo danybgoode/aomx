@@ -11,6 +11,7 @@ const Outbox = preload("res://funnel_outbox.gd")
 const ArtCatalog = preload("res://art_catalog.gd")
 const AlphaConfig = preload("res://alpha_config.gd")
 const Neighbors = preload("res://pocket/neighbors.gd")
+const FunnelSync = preload("res://funnel_sync.gd")
 const BASE := Vector2i(390, 760)
 const MAX_WIDTH := 520.0
 const GAME_VERSION := "godot-4.7.2-pocket-1"
@@ -52,9 +53,13 @@ func _ready() -> void:
 		outbox = Outbox.new("user://pocket-outbox.json")
 	outbox.game_version = GAME_VERSION
 	outbox.content_version = str(Canon.data().canon_id)
-	# Pocket play stays test-tagged until the owner decides how it counts (D5).
-	outbox.test_account = true
+	# D5 (2026-12-13): Pocket counts. The build decides whether it's test play (source checkouts are).
+	outbox.test_account = AlphaConfig.TEST_ACCOUNT
 	outbox.queue_open_for_launch()
+	funnel_sync = FunnelSync.new()
+	funnel_sync.name = "FunnelSync"
+	funnel_sync.outbox = outbox
+	add_child(funnel_sync)
 	art.load_manifest()
 	apply_art_style()
 	_audio()
@@ -132,12 +137,15 @@ func report_start(mode: String) -> String:
 
 func report_finish(mode: String, match_id: String, won: bool, score: int, recording: Dictionary, daily: bool = false) -> bool:
 	outbox.queue("match_completed", match_id, "win" if won else "loss", false, mode)
+	if funnel_sync != null:
+		funnel_sync.kick()
 	var best := profile.finished(mode, won, score, recording)
 	last_reward = depa.finished(won, daily, now())
 	return best
 
 ## Tests and captures turn this off so the hub never calls the real host.
 var room_nudges := true
+var funnel_sync: Node
 
 ## Tests move the clock to check the rooms; zero means the real one.
 var clock_override := 0
@@ -452,6 +460,7 @@ func show_settings() -> void:
 	saves.add_child(paste)
 	body.add_child(saves)
 	body.add_child(Kit.paragraph("No account. Your progress lives on this device.", 13, Kit.MUTED))
+	body.add_child(Kit.paragraph("Anonymous play stats: the game sends a random device ID, the matches you start and finish, and which boards you look at. No name, no account, nothing you type. We use them to see whether people come back.", 12, Kit.MUTED))
 	body.add_child(Kit.label(AlphaConfig.BUILD_ID, 12, Color(Kit.MUTED, 0.6)))
 	var done := Kit.button("Done", "go", 18)
 	done.pressed.connect(func() -> void: Kit.close_sheet(body))
