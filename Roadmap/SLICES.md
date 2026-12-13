@@ -266,7 +266,7 @@ Slices 40–41 come from the [La Tabla design](https://github.com/danybgoode/art
 - **Goal:** one fair unit, Puntos de barrio, across every Pocket mode.
 - **Deliverables:** `game/tests/pocket_par.gd` runs the practice bots and writes `game/content/pocket_points.v1.json`. Par is a good run (75th percentile) on each mode's normal setting: Pleito, Hora Pico per street at Normal, 30 Turnos per rival count against the easiest computer, La Mudanza per level. `src/pocket/points.mjs`: points = 200 × min(3, score ÷ par) × difficulty × handicap, with difficulty capped at 2. Difficulty steps: Hora Pico ×0.8–×1.6 by level × street weight; 30 Turnos ×1/1.3/1.6 by computer level × ×1/1.15/1.3 by rivals; La Mudanza ×1 at truck 1 to ×2 at truck 560. Handicap: Pleito locked people +3% each (max +20%); La Mudanza boosters −15% each, counted by the server.
 - **Acceptance:** `tests/pocket-points.test.mjs` (the table matches every rules version, par is about 200, harder setups are worth more, the cap, unknown setups earn nothing). Re-run `pocket_par.gd` after any rules change.
-- **Status:** ✅ built 2026-12-13 on `feat/la-tabla`.
+- **Status:** ✅ shipped 2026-12-13 · [PR #221](https://github.com/danybgoode/aomx/pull/221), `5b969cc`, migration 010, host `5b969cc`, Pages `8b78cf3e`, `pocket-5b969cc6ef72` #2703996 ([record](../docs/release/la-tabla-release-2026-12-13.md)).
 
 ## Slice 41 — P1 · La Tabla in Pocket
 - **Goal:** a plain leaderboard where every finished Pocket match counts.
@@ -278,4 +278,4 @@ Slices 40–41 come from the [La Tabla design](https://github.com/danybgoode/art
   
   Pleito and Hora Pico "Board" buttons open the leaderboard. The `pocket.mudanza_enabled` flag was created (on).
 - **Acceptance:** `npm test`, the Pocket Godot suite, `pocket:integration`, `i18n:check`; real recordings from all four modes re-simulated by headless Godot and scored.
-- **Status:** ✅ built 2026-12-13 on `feat/la-tabla`.
+- **Status:** ✅ shipped 2026-12-13 · [PR #221](https://github.com/danybgoode/aomx/pull/221), `5b969cc`, migration 010, host `5b969cc`, Pages `8b78cf3e`, `pocket-5b969cc6ef72` #2703996 ([record](../docs/release/la-tabla-release-2026-12-13.md)).
