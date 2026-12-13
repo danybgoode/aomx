@@ -12,6 +12,7 @@ const ArtCatalog = preload("res://art_catalog.gd")
 const AlphaConfig = preload("res://alpha_config.gd")
 const Neighbors = preload("res://pocket/neighbors.gd")
 const FunnelSync = preload("res://funnel_sync.gd")
+const Tabla = preload("res://pocket/tabla.gd")
 const BASE := Vector2i(390, 760)
 const MAX_WIDTH := 520.0
 const GAME_VERSION := "godot-4.7.2-pocket-1"
@@ -56,6 +57,11 @@ func _ready() -> void:
 	# D5 (2026-12-13): Pocket counts. The build decides whether it's test play (source checkouts are).
 	outbox.test_account = AlphaConfig.TEST_ACCOUNT
 	outbox.queue_open_for_launch()
+	# Everyone plays for a colonia from the start, so every match can count; change it in Settings.
+	if Neighborhood.colonia(self).is_empty():
+		var list: Array = Neighborhood.colonias()
+		profile.data.extra.colonia = str(list[absi(str(profile.data.install_id).hash()) % list.size()].id)
+		profile.save()
 	funnel_sync = FunnelSync.new()
 	funnel_sync.name = "FunnelSync"
 	funnel_sync.outbox = outbox
@@ -135,13 +141,42 @@ func report_start(mode: String) -> String:
 	outbox.queue("match_started", match_id, "", false, mode)
 	return match_id
 
-func report_finish(mode: String, match_id: String, won: bool, score: int, recording: Dictionary, daily: bool = false) -> bool:
+## `ranked` false keeps a match off La Tabla (30 Turnos played with people: no computer par to score against).
+func report_finish(mode: String, match_id: String, won: bool, score: int, recording: Dictionary, daily: bool = false, day: String = "", ranked: bool = true) -> bool:
 	outbox.queue("match_completed", match_id, "win" if won else "loss", false, mode)
+	_submit_run(mode, recording if ranked else {}, daily, day)
 	if funnel_sync != null:
 		funnel_sync.kick()
 	var best := profile.finished(mode, won, score, recording)
 	last_reward = depa.finished(won, daily, now())
 	return best
+
+## La Tabla: every finished match goes to the host to be replayed and scored. Modes read the answer
+## with `await submission()`; the result screen shows the points.
+signal submitted(answer: Dictionary)
+var submit_pending := false
+var submit_answer: Dictionary = {}
+
+func _submit_run(mode: String, recording: Dictionary, daily: bool, day: String) -> void:
+	submit_answer = {}
+	if not online() or recording.is_empty():
+		submit_answer = {"ok": false, "reason": "offline"}
+		return
+	submit_pending = true
+	var probe := Neighbors.new()
+	add_child(probe)
+	var answer: Dictionary = await probe.post("/v1/match/pocket/submit", {"mode": mode, "install_id": profile.data.install_id,
+		"colonia": Neighborhood.colonia(self), "daily": daily, "day": day, "recording": recording})
+	probe.queue_free()
+	submit_answer = answer
+	submit_pending = false
+	submitted.emit(answer)
+
+## The host's answer for the last finished match (waits for it if it's still on its way).
+func submission() -> Dictionary:
+	if submit_pending:
+		return await submitted
+	return submit_answer
 
 ## Tests and captures turn this off so the hub never calls the real host.
 var room_nudges := true
@@ -316,6 +351,11 @@ func show_home() -> void:
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(banner)
+	# La Tabla: the leaderboard, first thing on the hub. The line fills in once the host answers.
+	var tabla := Kit.button("Leaderboard", "gold", 18)
+	tabla.name = "TablaTile"
+	tabla.pressed.connect(func() -> void: Tabla.show(self, self))
+	body.add_child(tabla)
 	body.add_child(_depa_tile())
 	for mode in MODES:
 		body.add_child(_mode_tile(mode))
@@ -325,6 +365,18 @@ func show_home() -> void:
 	if online() and room_nudges:
 		_room_nudge()
 		_week_nudge()
+		_tabla_nudge()
+
+## The leaderboard tile says where you stand this week.
+func _tabla_nudge() -> void:
+	var probe := Neighbors.new()
+	add_child(probe)
+	var answer: Dictionary = await probe.post("/v1/match/pocket/tabla", {"install_id": profile.data.install_id, "window": "week"})
+	probe.queue_free()
+	var tile: Button = find_child("TablaTile", true, false)
+	if answer.get("ok") != true or not is_instance_valid(tile):
+		return
+	tile.text = tr("Leaderboard · #%d this week · %d points") % [int(answer.mine.rank), int(answer.mine.points)] if answer.get("mine") is Dictionary else tr("Leaderboard · finish a match to get on it")
 
 ## Last week's winner of the fight for Cibeles, and the fountain once you've shown up 5 days.
 func _week_nudge() -> void:
@@ -459,6 +511,17 @@ func show_settings() -> void:
 		show_import())
 	saves.add_child(paste)
 	body.add_child(saves)
+	var colonia_row := Kit.row()
+	var playing := Kit.paragraph(tr("Your colonia: %s") % Neighborhood.colonia_name(Neighborhood.colonia(self)), 15)
+	playing.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colonia_row.add_child(playing)
+	var change_colonia := Kit.button("Change", "plain", 14)
+	change_colonia.name = "ChangeColonia"
+	change_colonia.pressed.connect(func() -> void:
+		Neighborhood.pick_colonia(self, self, func() -> void:
+			playing.text = tr("Your colonia: %s") % Neighborhood.colonia_name(Neighborhood.colonia(self))))
+	colonia_row.add_child(change_colonia)
+	body.add_child(colonia_row)
 	body.add_child(Kit.paragraph("No account. Your progress lives on this device.", 13, Kit.MUTED))
 	body.add_child(Kit.paragraph("Anonymous play stats: the game sends a random device ID, the matches you start and finish, and which boards you look at. No name, no account, nothing you type. We use them to see whether people come back.", 12, Kit.MUTED))
 	body.add_child(Kit.label(AlphaConfig.BUILD_ID, 12, Color(Kit.MUTED, 0.6)))
@@ -886,15 +949,49 @@ func _rooms(body: Control) -> void:
 
 ## What the match did for the apartment.
 func reward_lines(body: Control) -> void:
+	# La Tabla first: the points this match earned and where that puts you this week.
+	var points := Kit.label("Counting your points…", 20, Kit.MUTED, true)
+	points.name = "Points"
+	body.add_child(points)
+	var more := Kit.paragraph("", 13, Kit.MUTED)
+	more.name = "PointsMore"
+	more.visible = false
+	body.add_child(more)
+	_fill_points(points, more)
+	# Your place, in one line; the details live in the apartment.
 	var reward: Dictionary = last_reward
 	if reward.is_empty():
 		return
-	var line := Kit.label(tr("+%d city experience for your place") % int(reward.xp), 15, Kit.GOLD)
+	var news: Array = []
+	if reward.stage_up:
+		news.append(tr("you moved to %s") % tr(Depa.STAGES[int(reward.stage)].name))
+	var count: int = reward.met.size() + reward.items.size()
+	if count > 0:
+		news.append(tr("%d new in your place") % count)
+	var line := Kit.paragraph(tr("Your place: +%d XP") % int(reward.xp) + ("" if news.is_empty() else " · " + " · ".join(news)), 13, Kit.MUTED)
 	line.name = "Reward"
 	body.add_child(line)
-	if reward.stage_up:
-		body.add_child(Kit.paragraph(tr("You moved! Now: %s.") % tr(Depa.STAGES[int(reward.stage)].name), 15, Kit.GREEN))
-	if not reward.met.is_empty():
-		body.add_child(Kit.paragraph(tr("New people at the market: %s") % ", ".join(reward.met.map(func(id: String) -> String: return tr(Canon.archetype(id).name))), 14, Kit.CREAM))
-	if not reward.items.is_empty():
-		body.add_child(Kit.paragraph(tr("New in your collection: %s") % ", ".join(reward.items.map(func(id: String) -> String: return item_name(Depa.item(id)))), 14, Kit.CREAM))
+
+func _fill_points(points: Label, more: Label) -> void:
+	var answer: Dictionary = await submission()
+	if not is_instance_valid(points):
+		return
+	var earned: Variant = answer.get("points")
+	if earned is Dictionary:
+		points.text = tr("+%d points · #%d this week") % [int(earned.earned), int(earned.rank)] if earned.get("rank") != null else tr("+%d points") % int(earned.earned)
+		points.add_theme_color_override("font_color", Kit.GOLD)
+		var notes: Array = []
+		if earned.get("ahead") is Dictionary:
+			notes.append(tr("%d behind %s") % [int(earned.ahead.gap), str(earned.ahead.alias)])
+		var counted: Variant = earned.get("counted")
+		if counted is Array and not counted.has(int(earned.earned)):
+			notes.append(tr("Doesn't beat your 2 best here today"))
+		if not notes.is_empty():
+			more.text = " · ".join(notes)
+			more.visible = true
+	elif answer.get("reason") == "offline":
+		points.text = tr("Play online to get on the leaderboard")
+	elif answer.get("status") == "quarantined":
+		points.text = tr("This match couldn't be checked, so it earns no points")
+	else:
+		points.text = tr("Couldn't reach the leaderboard. This match stays on your phone.")

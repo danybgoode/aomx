@@ -12,6 +12,7 @@ const Battle = preload("res://pocket/pleito/battle.gd")
 const Arena = preload("res://pocket/pleito/arena.gd")
 const Neighbors = preload("res://pocket/neighbors.gd")
 const Neighborhood = preload("res://pocket/neighborhood.gd")
+const Tabla = preload("res://pocket/tabla.gd")
 const MODE := "pleito"
 
 var hub: Control
@@ -89,6 +90,9 @@ func begin(daily: bool) -> void:
 	wait.add_child(Kit.label("Today's chamba" if daily else "Looking for neighbors", 24, Kit.GOLD, true))
 	wait.add_child(Kit.paragraph("Everyone gets the same stalls and the same neighbors today. Your best score counts." if daily else "You'll face streets other people really built.", 15, Kit.MUTED))
 	var answer: Dictionary = await neighbors.post("/v1/match/pocket/start", {"mode": MODE, "install_id": hub.profile.data.install_id, "colonia": colonia(), "daily": daily})
+	# The player may have left while the host was answering.
+	if not is_inside_tree() or not is_instance_valid(wait):
+		return
 	Kit.close_sheet(wait)
 	if answer.get("ok") == true and (answer.get("seed") is float or answer.get("seed") is int) and answer.get("ghosts") is Dictionary:
 		start(int(answer.seed), answer.ghosts, {"daily": daily, "day": str(answer.get("day", ""))})
@@ -617,7 +621,7 @@ func _show_end() -> void:
 	var best := false
 	if not reported:
 		reported = true
-		best = hub.report_finish(MODE, match_id, run.won, run.score(), run.recording(), online.get("daily", false))
+		best = hub.report_finish(MODE, match_id, run.won, run.score(), run.recording(), online.get("daily", false), str(online.get("day", "")))
 	hub.cue("result-win" if run.won else "result-loss")
 	var body := Kit.sheet(self, false, true)
 	body.add_child(Kit.picture(hub.art.texture("prop_cdmx_cibeles" if run.won else Canon.data().ages[0].art.stage), Vector2(0, 96)))
@@ -650,7 +654,7 @@ func _show_end() -> void:
 			Kit.close_sheet(body)
 			begin(true))
 		links.add_child(daily)
-		var board := Kit.button("Neighborhood board", "plain", 15)
+		var board := Kit.button("Leaderboard", "plain", 15)
 		board.name = "Board"
 		board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		board.pressed.connect(show_board)
@@ -736,14 +740,13 @@ func _show_event() -> void:
 
 ## Sends a finished online run to be re-simulated on the host; only checked runs rank.
 func _submit(status: Label) -> void:
-	var answer: Dictionary = await neighbors.post("/v1/match/pocket/submit", {"mode": MODE, "install_id": hub.profile.data.install_id,
-		"colonia": colonia(), "daily": online.get("daily", false), "day": online.get("day", ""), "recording": run.recording()})
+	# The hub already sent this match when it finished (La Tabla); read its answer.
+	var answer: Dictionary = await hub.submission()
 	if not is_instance_valid(status):
 		return
 	if answer.get("status") == "verified" and answer.get("board") is Dictionary and answer.board.get("mine") is Dictionary:
 		status.text = tr("Checked. #%d of %d in today's chamba.") % [int(answer.board.mine.rank), int(answer.board.players)]
 		status.add_theme_color_override("font_color", Kit.GREEN)
-		Neighborhood.result_lines(status, answer)
 		hub.outbox.queue("board_viewed", "", "", false, MODE, "", "la_roma", -1, "", "result")
 	elif answer.get("status") == "verified":
 		status.text = tr("Checked. Your street is now someone else's neighbor.")
@@ -781,7 +784,7 @@ func pick_colonia(done: Callable) -> void:
 	Neighborhood.pick_colonia(self, hub, done)
 
 func show_board() -> void:
-	Neighborhood.show_board(self, hub, neighbors, MODE, "Today's chamba · %d players. Only checked runs count.", "Nobody has played today's chamba yet. You could be first.")
+	Tabla.show(self, hub, MODE)
 
 func show_help() -> void:
 	var body := Kit.help_sheet(self, "How the block works", _help_seen)

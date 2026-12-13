@@ -259,3 +259,23 @@ Slices 33–37 come from the [leaderboard pitch](https://github.com/danybgoode/a
 - **Limit:** no public build sends funnel events yet: public exports have no ingest endpoint and mark play as test traffic (see track-launch-play-funnel). Until public measurement is turned on, the Pocket-service read from slice 38 is the one with real data.
 - **Acceptance:** `npm test` (D5, board_viewed validation, per-game report and board read), `pocket_client_test` (one look per tab and day), `outbox_test`.
 - **Status:** ✅ shipped 2026-12-13 · [PR #217](https://github.com/danybgoode/aomx/pull/217), `0b4a1c5`, host `0b4a1c5`, Pages `49b53f63`, `pocket-0b4a1c5fe4cd` #2702568 ([record](../docs/release/pocket-counts-and-operator-link-release-2026-12-13.md)). Live numbers wait on public measurement.
+
+Slices 40–41 come from the [La Tabla design](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-12-13-leaderboard-design) (artifacts hub, private), which replaces the earlier leaderboard pitch. Owner calls, 2026-12-13: yes to all five recommendations, start with Pocket, keep it as plain as any game's leaderboard, and ship to production; the owner plays it afterwards.
+
+## Slice 40 — P0 · Par tables
+- **Goal:** one fair unit, Puntos de barrio, across every Pocket mode.
+- **Deliverables:** `game/tests/pocket_par.gd` runs the practice bots and writes `game/content/pocket_points.v1.json`. Par is a good run (75th percentile) on each mode's normal setting: Pleito, Hora Pico per street at Normal, 30 Turnos per rival count against the easiest computer, La Mudanza per level. `src/pocket/points.mjs`: points = 200 × min(3, score ÷ par) × difficulty × handicap, with difficulty capped at 2. Difficulty steps: Hora Pico ×0.8–×1.6 by level × street weight; 30 Turnos ×1/1.3/1.6 by computer level × ×1/1.15/1.3 by rivals; La Mudanza ×1 at truck 1 to ×2 at truck 560. Handicap: Pleito locked people +3% each (max +20%); La Mudanza boosters −15% each, counted by the server.
+- **Acceptance:** `tests/pocket-points.test.mjs` (the table matches every rules version, par is about 200, harder setups are worth more, the cap, unknown setups earn nothing). Re-run `pocket_par.gd` after any rules change.
+- **Status:** ✅ built 2026-12-13 on `feat/la-tabla`.
+
+## Slice 41 — P1 · La Tabla in Pocket
+- **Goal:** a plain leaderboard where every finished Pocket match counts.
+- **Deliverables:** the hub submits every finished match (Pleito, Hora Pico on any street and level, 30 Turnos solo, La Mudanza) to be replayed and scored. Migration `010_pocket_points.sql` adds `points`. `POST /v1/match/pocket/tabla` returns this week or today, all games or one: a player's total is their 2 best matches per mode per day, with the top 20, the players around you and who's just ahead. Client:
+  - a "Leaderboard" tile first on the hub, showing your rank;
+  - the leaderboard screen (This week / Today, game filters, a "Play to climb" button, "How points work");
+  - "+N points · #rank this week" first on every result screen, with apartment rewards in one line;
+  - a colonia chosen automatically and changeable in Settings.
+  
+  Pleito and Hora Pico "Board" buttons open the leaderboard. The `pocket.mudanza_enabled` flag was created (on).
+- **Acceptance:** `npm test`, the Pocket Godot suite, `pocket:integration`, `i18n:check`; real recordings from all four modes re-simulated by headless Godot and scored.
+- **Status:** ✅ built 2026-12-13 on `feat/la-tabla`.

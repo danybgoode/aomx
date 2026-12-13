@@ -351,3 +351,7 @@ Invited alpha builds keep their invite and every invite rule.
   `sudo cp deploy/alpha/aomx-publish.{service,timer} /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now aomx-publish.timer`.
 - To remove a QA device's data after a live check: `node scripts/alpha-retention.mjs --apply --delete-player <player_id>`
   with the retention role (it also blocks that ID from being accepted again).
+
+**La Tabla (slice 41, 2026-12-13).** Apply `db/010_pocket_points.sql` as `aomx_admin` before the image that
+writes `points` (piped from the Mac: `ssh … 'cd /opt/aomx/repo && docker compose -p aomx -f deploy/alpha/compose.yml exec -T postgres psql -v ON_ERROR_STOP=1 -U aomx_admin -d aomx' < db/010_pocket_points.sql`).
+A rules change in any Pocket mode needs `game/tests/pocket_par.gd` re-run and committed, or that mode's matches earn no points.
