@@ -183,6 +183,7 @@ export class PocketService {
       const now = answer.board.mine?.rank;
       // How many neighbours you passed: from last place (or your earlier best) to where you are now.
       answer.moved = now ? Math.max(0, (before ?? answer.board.players) - now) : 0;
+      await this.#saw(hash, pocketDay(this.now()), 'result', body.mode, now ?? null);
       const week = `|${weekStart(pocketDay(this.now()))}|`;
       for (const key of [...this.weekCache.keys()]) if (key.includes(week)) this.weekCache.delete(key);
     }
@@ -220,6 +221,7 @@ export class PocketService {
     const top = bests.slice(0, TOP).map(entry);
     const colonias = coloniaScores(bests.map(row => ({ colonia: row.colonia, score: row.score }))).slice(0, TOP);
     const index = hash ? bests.findIndex(row => row.install_hash === hash) : -1;
+    if (['today', 'yesterday'].includes(body.seen)) await this.#saw(hash, today, body.seen, body.mode, index < 0 ? null : index + 1);
     // The podium, then the five around you: passing the next name is a goal you can reach.
     const around = index < 0 ? [] : bests.slice(Math.max(0, index - 2), index + 3)
       .map((row, at) => entry(row, Math.max(0, index - 2) + at));
@@ -250,11 +252,20 @@ export class PocketService {
     const last = await this.#standings(open, Array.from({ length: 7 }, (_, at) => addDays(addDays(start, -7), at)), Infinity);
     const answer = { ok: true, week_start: start, week_end: days[6], today, colonias: standings,
       last_week: last[0] ? { colonia: last[0].colonia, score: last[0].score } : null, mine: null };
+    if (body.seen === 'week') await this.#saw(hash, today, 'week', '', null);
     if (hash) {
       const played = new Set(await this.store.playedDays({ install_hash: hash, from: start, to: days[6] }));
       answer.mine = { days: days.map(day => played.has(day)), played: played.size, goal: CIBELES_DAYS };
     }
     return answer;
+  }
+
+  /** board_viewed (slice 38): a look at the board, kept per device, Mexico City day, surface
+   * and mode. Only the new board tabs send `seen`, so the hub's banner check doesn't count.
+   * A failed write never costs the player their board. */
+  async #saw(hash, day, surface, mode, rank) {
+    if (!hash || !day) return;
+    try { await this.store.recordView({ install_hash: hash, day, surface, mode, rank }); } catch { /* measurement only */ }
   }
 
   async #standings(modes, days, ttl) {

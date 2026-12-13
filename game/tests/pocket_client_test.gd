@@ -128,10 +128,12 @@ func _board_flow() -> void:
 	sheet.find_child("Tab_yesterday", true, false).pressed.emit()
 	await process_frame
 	check(fake.calls[-1][1].get("day") == Depa_day(86400), "Yesterday asks for yesterday")
+	check(fake.calls.map(func(call: Array) -> String: return str(call[1].get("seen", ""))) == ["today", "yesterday"], "each board tab tells the host it was seen (board_viewed)")
 	check(not hub.depa.owns("decor_cibeles"), "no fountain before the week is read")
 	sheet.find_child("Tab_week", true, false).pressed.emit()
 	await process_frame
 	check(fake.calls[-1][0] == "/v1/match/pocket/week" and sheet.find_child("DayStrip", true, false) != null, "the week shows the fight for Cibeles and your days")
+	check(fake.calls[-1][1].get("seen") == "week", "the week tab counts as a look")
 	check(hub.depa.owns("decor_cibeles"), "five days in a week put the Cibeles fountain in your flat")
 	check(hub.art.texture(hub.depa.item("decor_cibeles").art) != null, "the fountain has art")
 	Kit_close(sheet)

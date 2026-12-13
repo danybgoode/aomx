@@ -119,7 +119,7 @@ static func _fill_day(content: Control, hub: Control, neighbors: Node, mode: Str
 	var note := Kit.paragraph("Asking the neighborhood…", 14, Kit.MUTED)
 	content.add_child(note)
 	var day := Depa.cdmx_day(hub.now() - (86400 if yesterday else 0))
-	var answer: Dictionary = await neighbors.post("/v1/match/pocket/board", {"mode": mode, "install_id": hub.profile.data.install_id, "day": day})
+	var answer: Dictionary = await neighbors.post("/v1/match/pocket/board", {"mode": mode, "install_id": hub.profile.data.install_id, "day": day, "seen": "yesterday" if yesterday else "today"})
 	if not is_instance_valid(note):
 		return
 	if answer.get("ok") != true:
@@ -177,7 +177,7 @@ static func colonia_bar(entry: Dictionary, best: int, mine: bool) -> Control:
 static func _fill_week(content: Control, hub: Control, neighbors: Node) -> void:
 	var note := Kit.paragraph("Asking the neighborhood…", 14, Kit.MUTED)
 	content.add_child(note)
-	var answer: Dictionary = await neighbors.post("/v1/match/pocket/week", {"install_id": hub.profile.data.install_id})
+	var answer: Dictionary = await neighbors.post("/v1/match/pocket/week", {"install_id": hub.profile.data.install_id, "seen": "week"})
 	if not is_instance_valid(note):
 		return
 	if answer.get("ok") != true:

@@ -39,6 +39,7 @@
     "pocket:export": "node scripts/pocket-export.mjs",
     "pocket:verify": "node scripts/pocket-verify.mjs",
     "pocket:integration": "node scripts/pocket-integration.mjs",
+    "pocket:board-read": "node scripts/pocket-board-read.mjs",
     "pleito:balance": "node scripts/pleito-balance.mjs"
   },
   "dependencies": {

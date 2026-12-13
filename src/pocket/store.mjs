@@ -26,6 +26,16 @@ export class MemoryPocketStore {
     }
     return [...best.values()].map(({ install_hash, alias, colonia, score, won, at }) => ({ install_hash, alias, colonia, score, won, at }));
   }
+  async recordView({ install_hash, day, surface, mode = '', rank = null }) {
+    this.views ??= new Map();
+    const key = [install_hash, day, surface, mode].join('|');
+    const seen = this.views.get(key);
+    if (seen) {
+      seen.views += 1;
+      if (rank !== null) seen.best_rank = seen.best_rank === null ? rank : Math.min(seen.best_rank, rank);
+    } else this.views.set(key, { install_hash, day, surface, mode, views: 1, best_rank: rank });
+  }
+  async boardRead({ from, to, today = null }) { return boardRead(this.runs.values(), this.views?.values() ?? [], { from, to, today }); }
   async playedDays({ install_hash, from, to }) {
     const days = new Set();
     for (const run of this.runs.values()) {
@@ -114,6 +124,24 @@ export class PostgresPocketStore {
     return rows.map(row => ({ ...row, at: Number(row.at) }));
   }
 
+  /** One row per device, day, surface and mode; a repeat look only counts up. */
+  async recordView({ install_hash, day, surface, mode = '', rank = null }) {
+    await this.pool.query(`insert into alpha_private.pocket_board_views (install_hash, day, surface, mode, best_rank)
+      values ($1, $2::date, $3, $4, $5)
+      on conflict (install_hash, day, surface, mode) do update set views = pocket_board_views.views + 1,
+        best_rank = least(pocket_board_views.best_rank, excluded.best_rank)`, [install_hash, day, surface, mode, rank]);
+  }
+
+  /** Verified-run days and board-view days per device, for the board read. */
+  async boardRead({ from, to, today = null }) {
+    const runs = await this.pool.query(`select distinct install_hash,
+        to_char(created_at at time zone 'America/Mexico_City', 'YYYY-MM-DD') as played_day, 'verified' as status
+      from alpha_private.pocket_runs where status='verified'`);
+    const views = await this.pool.query(`select install_hash, to_char(day, 'YYYY-MM-DD') as day, surface
+      from alpha_private.pocket_board_views where day >= $1::date and day <= $2::date`, [from, to]);
+    return boardRead(runs.rows, views.rows, { from, to, today });
+  }
+
   /** The Mexico City days in [from, to] on which this device finished a verified run. */
   async playedDays({ install_hash, from, to }) {
     const { rows } = await this.pool.query(`select distinct to_char(created_at at time zone 'America/Mexico_City', 'YYYY-MM-DD') as day
@@ -163,4 +191,39 @@ export class PostgresPocketStore {
   }
 
   async close() { await this.pool.end(); }
+}
+
+const plusDays = (day, count) => new Date(Date.parse(`${day}T12:00:00Z`) + count * 86400000).toISOString().slice(0, 10);
+
+/** The board read (slice 38): devices whose first verified run falls in [from, to], split by
+ * whether they opened a board tab that day, and whether they finished another verified run
+ * on a later Mexico City day within seven days. The result card isn't a choice (every ranked
+ * daily shows it), so only the tabs count as looking. A cohort whose window hasn't closed is
+ * left out, so a young cohort can't pass for a bad one. */
+export function boardRead(runs, views, { from, to, today = null }) {
+  const days = new Map();
+  for (const run of runs) {
+    if (run.status !== 'verified' || !run.played_day) continue;
+    if (!days.has(run.install_hash)) days.set(run.install_hash, new Set());
+    days.get(run.install_hash).add(run.played_day);
+  }
+  const looked = new Set([...views].filter(view => view.surface !== 'result').map(view => `${view.install_hash}|${view.day}`));
+  const cards = new Set([...views].filter(view => view.surface === 'result').map(view => `${view.install_hash}|${view.day}`));
+  const groups = { looked: { players: 0, returned: 0 }, did_not_look: { players: 0, returned: 0 } };
+  let pending = 0;
+  let saw_card = 0;
+  for (const [hash, set] of days) {
+    const sorted = [...set].sort();
+    const first = sorted[0];
+    if (first < from || first > to) continue;
+    if (today && plusDays(first, 7) > today) { pending += 1; continue; }
+    const group = looked.has(`${hash}|${first}`) ? groups.looked : groups.did_not_look;
+    if (cards.has(`${hash}|${first}`)) saw_card += 1;
+    group.players += 1;
+    if (sorted.some(day => day > first && day <= plusDays(first, 7))) group.returned += 1;
+  }
+  const rate = group => group.players ? Math.round(1000 * group.returned / group.players) / 10 : null;
+  return { from, to, pending, saw_result_card: saw_card,
+    looked: { ...groups.looked, rate: rate(groups.looked) }, did_not_look: { ...groups.did_not_look, rate: rate(groups.did_not_look) },
+    directional: groups.looked.players + groups.did_not_look.players < 100 };
 }
