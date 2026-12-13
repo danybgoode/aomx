@@ -645,6 +645,8 @@ func _check_cuadra(field: Control) -> void:
 	# Read the run's own patience, not the number a wave in progress is showing (that made this flaky).
 	var shown: int = field.shown_lives
 	field.shown_lives = -1
+	# Start from no clean streak too: on a fast runner the bot has already cleared waves by now.
+	run.clean = 0
 	check(field.cuadra_target() == 0.0, "a fresh run's block is still ours")
 	run.lives = lives - 6
 	var hurt: float = field.cuadra_target()

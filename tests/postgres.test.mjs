@@ -67,6 +67,8 @@ test('Postgres keeps a stable receipt across service restart and hides operator 
   await admin.query(fs.readFileSync(new URL('../db/008_pocket_rooms.sql', import.meta.url), 'utf8'));
   await admin.query(fs.readFileSync(new URL('../db/009_pocket_board_views.sql', import.meta.url), 'utf8'));
   await admin.query(fs.readFileSync(new URL('../db/009_pocket_board_views.sql', import.meta.url), 'utf8'));
+  await admin.query(fs.readFileSync(new URL('../db/010_pocket_points.sql', import.meta.url), 'utf8'));
+  await admin.query(fs.readFileSync(new URL('../db/010_pocket_points.sql', import.meta.url), 'utf8'));
   const viewGrants = await admin.query(`select
     has_table_privilege('aomx_match','alpha_private.pocket_board_views','INSERT') as view_insert,
     has_column_privilege('aomx_match','alpha_private.pocket_board_views','views','UPDATE') as views_update,
@@ -291,6 +293,9 @@ test('Postgres pocket store keeps one run per recording, pools ghosts and ranks 
     const seen = await store.pool.query(`select surface, mode, views, best_rank from alpha_private.pocket_board_views where install_hash=$1 order by surface`, [a]);
     assert.deepEqual(seen.rows, [{ surface: 'today', mode: 'pleito', views: 2, best_rank: 2 }, { surface: 'week', mode: '', views: 1, best_rank: null }],
       'one row per device, day, surface and mode; a second look counts up');
+    await store.finishRun('p3', { status: 'verified', score: 400, won: false, round: 5, points: 180 });
+    assert.deepEqual((await store.pointsRows({ from: today, to: today })).map(row => [row.install_hash === b ? 'b' : 'a', row.points]), [['b', 180]],
+      'La Tabla reads checked matches with points by Mexico City day');
     const read = await store.boardRead({ from: today, to: today });
     assert.deepEqual([read.looked.players, read.did_not_look.players], [1, 1], 'today\'s first-run devices, split by whether they looked');
     await store.insertGhosts([{ run_id: 'p2', mode: 'pleito', rules: 'pleito-1', round: 1, day: '2026-12-04', install_hash: a,
