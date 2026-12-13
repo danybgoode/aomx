@@ -42,8 +42,8 @@ func queue_open_for_launch() -> Dictionary:
 		return {"ok": true, "event": last_open, "existing": true}
 	return queue("game_opened", "", "", not last_open.is_empty())
 
-func queue(type: String, match_id: String = "", result: String = "", new_session: bool = false, mode: String = "solo", mission_id: String = "", objective_id: String = "la_roma", wonder_flag_version: int = -1, wonder_exposure_proof: String = "") -> Dictionary:
-	if state.is_empty() or type not in ["game_opened", "match_started", "match_completed", "campaign_mission_completed", "wonder_match_completed"]:
+func queue(type: String, match_id: String = "", result: String = "", new_session: bool = false, mode: String = "solo", mission_id: String = "", objective_id: String = "la_roma", wonder_flag_version: int = -1, wonder_exposure_proof: String = "", surface: String = "") -> Dictionary:
+	if state.is_empty() or type not in ["game_opened", "match_started", "match_completed", "campaign_mission_completed", "wonder_match_completed", "board_viewed"]:
 		return {"ok": false, "reason": "outbox_unavailable"}
 	if mode not in ["solo", "multiplayer", "campaign"] + POCKET_MODES:
 		return {"ok": false, "reason": "invalid_mode"}
@@ -54,6 +54,10 @@ func queue(type: String, match_id: String = "", result: String = "", new_session
 		return {"ok": false, "reason": "invalid_campaign_context"}
 	if objective_id not in ["la_roma", "conquest", "wonder"] or (objective_id != "la_roma" and mode != "solo") or (type == "wonder_match_completed" and (objective_id != "wonder" or mode != "solo")):
 		return {"ok": false, "reason": "invalid_objective"}
+	if type == "board_viewed":
+		return _queue_look(mode, surface)
+	elif not surface.is_empty():
+		return {"ok": false, "reason": "invalid_surface"}
 	for item in state.events:
 		if item.event.type == type and (type == "game_opened" and not new_session or type != "game_opened" and item.event.get("match_id", "") == match_id):
 			return {"ok": true, "event": item.event, "existing": true}
@@ -100,6 +104,27 @@ func queue(type: String, match_id: String = "", result: String = "", new_session
 	if objective_id == "wonder" and type != "game_opened":
 		event.wonder_flag_version = wonder_flag_version
 		event.wonder_exposure_proof = wonder_exposure_proof
+	var next: Dictionary = state.duplicate(true)
+	next.events.append({"event": event, "status": "pending", "receipt": null})
+	next.next_sequence += 1
+	if not _save(next):
+		return {"ok": false, "reason": "could_not_save"}
+	state = next
+	return {"ok": true, "event": event, "existing": false}
+
+## board_viewed (Pocket): one look per mode and surface per UTC day is enough for the board read.
+func _queue_look(mode: String, surface: String) -> Dictionary:
+	if mode not in POCKET_MODES or surface not in ["result", "today", "yesterday", "week"]:
+		return {"ok": false, "reason": "invalid_surface"}
+	var today := Time.get_date_string_from_system(true)
+	for item in state.events:
+		var seen: Dictionary = item.event
+		if seen.type == "board_viewed" and seen.mode == mode and seen.get("surface") == surface and str(seen.claimed_at).substr(0, 10) == today:
+			return {"ok": true, "event": seen, "existing": true}
+	var event := {"schema_version": SCHEMA_VERSION, "type": "board_viewed", "event_id": _id(),
+		"player_id": state.player_id, "claimed_at": Time.get_datetime_string_from_system(true) + ".000Z", "local_sequence": state.next_sequence,
+		"game_version": game_version, "content_version": content_version,
+		"mode": mode, "faction": faction, "test_account": test_account, "bot": false, "surface": surface}
 	var next: Dictionary = state.duplicate(true)
 	next.events.append({"event": event, "status": "pending", "receipt": null})
 	next.next_sequence += 1

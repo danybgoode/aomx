@@ -1038,6 +1038,7 @@ func _submit(status: Label) -> void:
 		status.text = tr("Checked. #%d of %d in today's rush hour.") % [int(answer.board.mine.rank), int(answer.board.players)]
 		status.add_theme_color_override("font_color", Kit.GREEN)
 		Neighborhood.result_lines(status, answer)
+		hub.outbox.queue("board_viewed", "", "", false, MODE, "", "la_roma", -1, "", "result")
 	elif answer.get("status") == "quarantined":
 		status.text = tr("This run couldn't be checked, so it won't rank.")
 	elif answer.get("reason") == "daily_mismatch":
