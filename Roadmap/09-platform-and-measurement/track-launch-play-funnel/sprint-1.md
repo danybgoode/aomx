@@ -24,7 +24,7 @@ stories:
 
 # Track the launch play funnel — Sprint 1: Event contract and fixture ingest
 
-**Status:** Verified locally and in an independent fresh checkout on 2026-10-14; ready for PR review and merge. The reviewer ran `npm ci --offline`, `npm test` (11/11), and `npm run funnel:fixtures` twice with identical receipts and no extra rows. The fixture report had zero accepted public events, no cohort readings and no observed baseline. Inspect `.funnel-local/fixture-audit.jsonl` and [the contract](../../../docs/launch-funnel-contract.md). No game client exists for this sprint.
+**Status:** ✅ Public measurement live 2026-12-13 ([record](../../../docs/release/public-measurement-release-2026-12-13.md)): eligible released clients, hosted public ingest and daily publishing are in production; the first mature cohort's readings are pending. Earlier: Verified locally and in an independent fresh checkout on 2026-10-14; ready for PR review and merge. The reviewer ran `npm ci --offline`, `npm test` (11/11), and `npm run funnel:fixtures` twice with identical receipts and no extra rows. The fixture report had zero accepted public events, no cohort readings and no observed baseline. Inspect `.funnel-local/fixture-audit.jsonl` and [the contract](../../../docs/launch-funnel-contract.md). No game client exists for this sprint.
 
 ## Stories
 

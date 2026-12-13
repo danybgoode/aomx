@@ -1,6 +1,6 @@
 ---
 status: in-progress   # AUTHORITATIVE epic status (SSOT) — scaffolded | in-progress | shipped | archived. Set shipped at epic close.
-phase: Building       # the executive ladder — Shaping | Locking architecture | Building | Verifying | In review | Shipped.
+phase: Verifying      # the executive ladder — Shaping | Locking architecture | Building | Verifying | In review | Shipped.
                      # WRITTEN at each cadence event, never inferred. Shipped = merged AND deployed.
 slug: track-launch-play-funnel
 destination: trusted-launch-measurement
@@ -38,6 +38,10 @@ build_order: 4       # integer position in the ONE global build sequence — the
 ---
 
 # Epic: Track the launch play funnel
+
+## Public measurement live · 2026-12-13
+
+Public measurement is on in production ([PR #219](https://github.com/danybgoode/aomx/pull/219), `aea4a0c`, [record](../../../docs/release/public-measurement-release-2026-12-13.md)). The site, itch and macOS RTS builds and La Roma Pocket send saved play to the public `/v1/events` with no invite and `test_account: false`. Ingest runs in the production environment with a production flag key, checks browser origins and rate-limits per player address. Live checks from the production site: a Pocket open, an RTS open and a Pocket match start were all **accepted**; the QA devices were deleted afterwards. `aomx-publish.timer` pushes final readings to Golden Frijoles daily at 04:30 UTC. Pocket counts toward the North Star with a per-game split (D5). The epic stays in **Verifying** until the first mature cohort's four readings reach Golden Frijoles (about 8 days after real players arrive); then close it.
 
 ## Build progress · 2026-10-14
 
