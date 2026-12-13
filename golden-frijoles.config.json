@@ -13,6 +13,7 @@
     ]
   },
   "artifacts": {
-    "hub": "~/dobby/artifacts"
+    "hub": "~/dobby/artifacts",
+    "project": "laroma"
   }
 }
