@@ -91,6 +91,7 @@ func _run() -> void:
 	check(tile != null and stranger != null and tile.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == tr("Tlacuache")) and stranger.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "???"), "the Collection shows the tlacuache you befriended and a silhouette for the Ajolote")
 	await _turnos_flow()
 	await _mudanza_flow()
+	await _board_flow()
 	for locale in ["es", "en"]:
 		GameText.apply(locale)
 		hub.show_home()
@@ -101,6 +102,55 @@ func _run() -> void:
 	if not failed:
 		print("Pocket client checks passed")
 	quit(1 if failed else 0)
+
+## The neighborhood board: the podium, the five around you, the week and the fountain.
+func _board_flow() -> void:
+	const Neighborhood = preload("res://pocket/neighborhood.gd")
+	var fake: Node = load("res://tests/fixtures/fake_neighbors.gd").new()
+	hub.add_child(fake)
+	hub.profile.data.extra.colonia = "roma_sur"
+	var row := func(rank: int, alias: String, colonia: String, score: int, me: bool = false) -> Dictionary:
+		return {"rank": rank, "alias": alias, "colonia": colonia, "score": score, "won": false, "me": me}
+	var top: Array = [row.call(1, "Lethal Tlacoyo", "doctores", 900), row.call(2, "Masta Pesero", "condesa", 800), row.call(3, "Ol' Dirty Bolillo", "juarez", 700)]
+	fake.answers["/v1/match/pocket/board"] = {"ok": true, "players": 40, "top": top, "podium": top,
+		"around": [row.call(12, "Funky Elote", "narvarte", 420), row.call(13, "Sifu Garnacha", "roma_norte", 410), row.call(14, "Ghostface Xolo", "roma_sur", 400, true), row.call(15, "Pambazo Monk", "condesa", 390), row.call(16, "Sacred Ajolote", "doctores", 380)],
+		"colonias": [{"colonia": "doctores", "score": 2000, "players": 9}, {"colonia": "roma_sur", "score": 1100, "players": 5}],
+		"mine": {"rank": 14, "score": 400}, "mine_colonia": {"colonia": "roma_sur", "rank": 2, "counts": true}}
+	fake.answers["/v1/match/pocket/week"] = {"ok": true, "colonias": [{"rank": 1, "colonia": "doctores", "score": 640, "days": 6}, {"rank": 2, "colonia": "roma_sur", "score": 610, "days": 5}],
+		"last_week": {"colonia": "condesa", "score": 700}, "mine": {"days": [true, true, false, true, true, true, false], "played": 5, "goal": 5}}
+	Neighborhood.show_board(hub, hub, fake, "pleito", "Today's chamba · %d players. Only checked runs count.", "Nobody yet.")
+	await process_frame
+	var sheet: Node = hub.find_child("BoardSheet", true, false)
+	var texts := func() -> Array: return sheet.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	check(sheet != null and texts.call().has("Ghostface Xolo · Roma Sur".insert(0, tr("You") + " · ")) and texts.call().has("Lethal Tlacoyo · Doctores"), "the board shows the podium and you")
+	check(texts.call().has("· · ·") and texts.call().has("16"), "a gap, then the five around you")
+	check(fake.calls[-1][1].get("day") == Depa_day(0), "Today asks for today's Mexico City day")
+	sheet.find_child("Tab_yesterday", true, false).pressed.emit()
+	await process_frame
+	check(fake.calls[-1][1].get("day") == Depa_day(86400), "Yesterday asks for yesterday")
+	check(not hub.depa.owns("decor_cibeles"), "no fountain before the week is read")
+	sheet.find_child("Tab_week", true, false).pressed.emit()
+	await process_frame
+	check(fake.calls[-1][0] == "/v1/match/pocket/week" and sheet.find_child("DayStrip", true, false) != null, "the week shows the fight for Cibeles and your days")
+	check(hub.depa.owns("decor_cibeles"), "five days in a week put the Cibeles fountain in your flat")
+	check(hub.art.texture(hub.depa.item("decor_cibeles").art) != null, "the fountain has art")
+	Kit_close(sheet)
+	var status := Label.new()
+	var holder := VBoxContainer.new()
+	hub.add_child(holder)
+	holder.add_child(status)
+	Neighborhood.result_lines(status, {"moved": 6, "board": fake.answers["/v1/match/pocket/board"]})
+	var lines: Array = holder.get_children().map(func(n: Node) -> String: return n.text)
+	check(lines.size() == 4 and lines[1] == tr("▲ You passed %d neighbors") % 6, "the result card says how many neighbours you passed and what it did for your colonia")
+	holder.queue_free()
+	fake.queue_free()
+	await process_frame
+
+func Depa_day(back: int) -> String:
+	return preload("res://pocket/depa.gd").cdmx_day(hub.now() - back)
+
+func Kit_close(sheet: Node) -> void:
+	preload("res://pocket/kit.gd").close_sheet(sheet)
 
 ## Hora Pico played with taps: pick a street, hire on a corner, watch a wave, take a card.
 func _hora_pico_flow() -> void:

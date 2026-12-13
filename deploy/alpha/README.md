@@ -137,7 +137,8 @@ code still blocks a second code for the same installation.
 ## La Roma Pocket service
 
 The match process also serves `/v1/match/pocket/start`, `/v1/match/pocket/submit` and
-`/v1/match/pocket/board` (#27 S2): live ghost boards, the daily run ("Chamba del
+`/v1/match/pocket/board` (#27 S2), plus `/v1/match/pocket/week` (the fight for Cibeles,
+slice 36): live ghost boards, the daily run ("Chamba del
 día") and per-colonia boards. Every submitted run is re-simulated by the pinned
 headless Godot (`res://pocket/verify_cli.gd`) before it can rank or become a
 ghost; mismatches are stored as `quarantined` and never rank. Each mode answers

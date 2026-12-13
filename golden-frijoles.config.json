@@ -11,5 +11,9 @@
       "plan-lite",
       "handoff"
     ]
+  },
+  "artifacts": {
+    "hub": "~/dobby/artifacts",
+    "project": "laroma"
   }
 }

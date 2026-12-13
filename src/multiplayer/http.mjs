@@ -54,7 +54,7 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
           '/v1/match/create': 'POST', '/v1/match/join': 'POST', '/v1/match/state': 'GET',
           '/v1/match/order': 'POST', '/v1/match/replay': 'POST',
           '/v1/match/replay/frame': 'POST',
-          '/v1/match/pocket/start': 'POST', '/v1/match/pocket/submit': 'POST', '/v1/match/pocket/board': 'POST',
+          '/v1/match/pocket/start': 'POST', '/v1/match/pocket/submit': 'POST', '/v1/match/pocket/board': 'POST', '/v1/match/pocket/week': 'POST',
           '/v1/match/pocket/room/create': 'POST', '/v1/match/pocket/room/join': 'POST', '/v1/match/pocket/room/state': 'POST',
           '/v1/match/pocket/room/turn': 'POST', '/v1/match/pocket/room/mine': 'POST',
         };
@@ -147,7 +147,7 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
         return res.end(bytes);
       }
       const pocketRoutes = { '/v1/match/pocket/start': ['start', 60, MAX_BODY], '/v1/match/pocket/submit': ['submit', 20, 81920],
-        '/v1/match/pocket/board': ['board', 60, MAX_BODY],
+        '/v1/match/pocket/board': ['board', 60, MAX_BODY], '/v1/match/pocket/week': ['week', 60, MAX_BODY],
         // 30 Turnos rooms between friends (#34 S2).
         '/v1/match/pocket/room/create': ['roomCreate', 10, MAX_BODY], '/v1/match/pocket/room/join': ['roomJoin', 30, MAX_BODY],
         '/v1/match/pocket/room/state': ['roomState', 120, MAX_BODY], '/v1/match/pocket/room/turn': ['roomTurn', 30, 65536],

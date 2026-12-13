@@ -26,6 +26,13 @@ export class MemoryPocketStore {
     }
     return [...best.values()].map(({ install_hash, alias, colonia, score, won, at }) => ({ install_hash, alias, colonia, score, won, at }));
   }
+  async playedDays({ install_hash, from, to }) {
+    const days = new Set();
+    for (const run of this.runs.values()) {
+      if (run.install_hash === install_hash && run.status === 'verified' && run.played_day >= from && run.played_day <= to) days.add(run.played_day);
+    }
+    return [...days].sort();
+  }
   async insertRoom(room) {
     this.rooms ??= new Map();
     if (this.rooms.has(room.code)) return false;
@@ -105,6 +112,15 @@ export class PostgresPocketStore {
       where mode=$1 and rules=$2 and day=$3::date and status='verified'
       order by install_hash, score desc, created_at limit 5000`, [mode, rules, day]);
     return rows.map(row => ({ ...row, at: Number(row.at) }));
+  }
+
+  /** The Mexico City days in [from, to] on which this device finished a verified run. */
+  async playedDays({ install_hash, from, to }) {
+    const { rows } = await this.pool.query(`select distinct to_char(created_at at time zone 'America/Mexico_City', 'YYYY-MM-DD') as day
+      from alpha_private.pocket_runs
+      where install_hash=$1 and status='verified'
+        and created_at >= ($2::date - interval '1 day') and created_at < ($3::date + interval '2 day')`, [install_hash, from, to]);
+    return rows.map(row => row.day).filter(day => day >= from && day <= to).sort();
   }
 
   async insertRoom(room) {

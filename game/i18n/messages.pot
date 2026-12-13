@@ -3633,6 +3633,10 @@ msgid "Chile de árbol ring"
 msgstr ""
 
 #: pocket/depa.gd
+msgid "Cibeles fountain"
+msgstr ""
+
+#: pocket/depa.gd
 msgid "Comes in a quincena chest"
 msgstr ""
 
@@ -3742,6 +3746,10 @@ msgstr ""
 
 #: pocket/depa.gd
 msgid "Rooftop room"
+msgstr ""
+
+#: pocket/depa.gd
+msgid "Show up for your colonia on 5 days in one week"
 msgstr ""
 
 #: pocket/depa.gd
@@ -4821,6 +4829,34 @@ msgid "Your block"
 msgstr ""
 
 #: pocket/neighborhood.gd
+msgid " · yours"
+msgstr ""
+
+#: pocket/neighborhood.gd
+#, c-format
+msgid "%d of %d days. %d more and the Cibeles fountain goes in your flat."
+msgstr ""
+
+#: pocket/neighborhood.gd
+#, c-format
+msgid "%s is #%d of the colonias today."
+msgstr ""
+
+#: pocket/neighborhood.gd
+#, c-format
+msgid "%s's three best are ahead of you, so this one doesn't count for them."
+msgstr ""
+
+#: pocket/neighborhood.gd
+#, c-format
+msgid "▲ You passed %d neighbors"
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "▲ You passed a neighbor"
+msgstr ""
+
+#: pocket/neighborhood.gd
 msgid "Asking the neighborhood…"
 msgstr ""
 
@@ -4837,7 +4873,77 @@ msgid "Couldn't reach the neighborhood. Try again in a bit."
 msgstr ""
 
 #: pocket/neighborhood.gd
+msgid "Each day, every mode's winner counts 100 and the rest in proportion. A colonia adds its three best, so showing up every day beats one big night."
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "Fri"
+msgstr ""
+
+#: pocket/neighborhood.gd
+#, c-format
+msgid "It counts for %s: you're in their three best."
+msgstr ""
+
+#: pocket/neighborhood.gd pocket/pocket_main.gd
+#, c-format
+msgid "Last week %s took Cibeles"
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "Mon"
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "No colonia has scored this week yet. Today's runs start it."
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "Nobody played that day."
+msgstr ""
+
+#: pocket/neighborhood.gd
 msgid "Online runs send your moves, your colonia and a random id for this device. No name, no account."
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "Resets at midnight in Mexico City. Only checked runs rank."
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "Sat"
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "Sun"
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "The Cibeles fountain is in your flat. Hang it on the wall."
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "The fight for Cibeles · every mode · ends Sunday at midnight"
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "This week"
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "Thu"
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "Today"
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "Tue"
+msgstr ""
+
+#: pocket/neighborhood.gd
+msgid "Wed"
 msgstr ""
 
 #: pocket/neighborhood.gd
@@ -4845,8 +4951,21 @@ msgid "Which colonia do you play for?"
 msgstr ""
 
 #: pocket/neighborhood.gd
+msgid "Yesterday"
+msgstr ""
+
+#: pocket/neighborhood.gd
 #, c-format
-msgid "You: #%d with %d"
+msgid "Yesterday · %d players. Only checked runs count."
+msgstr ""
+
+#: pocket/neighborhood.gd pocket/turnos/turnos.gd
+msgid "You"
+msgstr ""
+
+#: pocket/neighborhood.gd
+#, c-format
+msgid "Your run counts for %s: it's in their three best."
 msgstr ""
 
 #: pocket/neighborhood.gd
@@ -5315,6 +5434,10 @@ msgid "Bronze"
 msgstr ""
 
 #: pocket/pocket_main.gd
+msgid "CibelesBanner"
+msgstr ""
+
+#: pocket/pocket_main.gd
 #, c-format
 msgid "City experience %d of %d. Next: %s."
 msgstr ""
@@ -5373,6 +5496,10 @@ msgstr ""
 
 #: pocket/pocket_main.gd
 msgid "Fair enough"
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "Five days this week: the Cibeles fountain is in your flat"
 msgstr ""
 
 #: pocket/pocket_main.gd
@@ -6367,10 +6494,6 @@ msgstr ""
 
 #: pocket/turnos/turnos.gd
 msgid "Whose side are you on?"
-msgstr ""
-
-#: pocket/turnos/turnos.gd
-msgid "You"
 msgstr ""
 
 #: pocket/turnos/turnos.gd
