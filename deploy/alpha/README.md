@@ -27,11 +27,14 @@ a published host port when the container has only an `internal: true` network.
 On the VM, after copying the reviewed aomx commit (checkout or archive) to
 `/opt/aomx/repo`, set its short commit ID explicitly. An archive has no `.git`
 directory, and Compose needs the image tag even when starting only Postgres.
-Install the locked production Node dependencies in **each new release directory**
-before moving the `/opt/aomx/repo` symlink. The backup, health, report and
-retention timers resolve their scripts through that symlink; copying source alone
-leaves them unable to import `pg`. After switching the symlink, run
-`sudo systemctl start aomx-restore-drill.service` and check the health timer. The drill
+`deploy.sh <sha>` moves the operator code too: once both servers are healthy it downloads that
+commit's source from GitHub (public, no credentials), keeps only what the timers import (`src`,
+`scripts`, `deploy`, `db`, `game/content`, `game/i18n`), installs the locked production
+dependencies into `/opt/aomx/releases/<sha>`, points the `/opt/aomx/repo` symlink at it and runs
+`aomx-restore-drill.service`. Rolling back with an older commit moves the images and the link
+together. It keeps the current release and the three newest others. The very first run after this
+change has to come from the new script: stage it by hand once (download the archive, `npm ci
+--omit=dev`) or run the new `deploy.sh` from a fresh download. The drill
 (`deploy/alpha/restore-drill.sh`, also weekly via `aomx-restore-drill.timer`, Sunday 03:45 UTC) recreates
 the disposable restore database, restores the fresh backup into it, compares counts, and drops it again. It
 refuses any database that is the live one or is not named as a restore database.

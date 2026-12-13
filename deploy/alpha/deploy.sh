@@ -8,8 +8,11 @@
 # `export AOMX_IMAGE_TAG=...`, and on 2026-10-29 ingest and match were found running different commits with
 # nothing on disk saying which.
 #
-# This script deploys IMAGES only. Moving the /opt/aomx/repo release symlink (which the backup, health, report and
-# retention timers run from) and applying migrations stay the reviewed manual steps in README.md.
+# It also moves the operator code: after both servers are healthy it stages the same commit's source in
+# /opt/aomx/releases/<sha> (only what the timers need, with production dependencies), points the /opt/aomx/repo
+# symlink at it and runs the restore drill. Before this, the link was moved by hand and fell five weeks behind the
+# images (2026-11-05 → 2026-12-13), so retention never learned about Pocket. Rolling back with an older commit
+# moves the images and the link together. Applying migrations stays the reviewed manual step in README.md.
 set -euo pipefail
 
 INGEST_TAG="${1:?usage: deploy.sh <ingest-sha> [<match-sha>]}"
@@ -41,6 +44,38 @@ for svc in ingest match; do
   [ "$s" = healthy ] || { echo "✗ aomx-$svc-1 is $s — previous tags are in $ENV_FILE.prev; re-run with them to roll back" >&2; exit 1; }
   echo "✓ aomx-$svc-1 healthy ($(docker inspect -f '{{.Config.Image}}' "aomx-$svc-1"))"
 done
+
+# The operator code: the timers (retention, backup, report, health, restore drill) run from /opt/aomx/repo.
+RELEASES=/opt/aomx/releases
+NODE_BIN=/opt/aomx/node/bin
+release="$RELEASES/$INGEST_TAG"
+if [ ! -f "$release/.aomx-release" ]; then
+  stage=$(mktemp -d "$RELEASES/.stage-$INGEST_TAG-XXXXXX")
+  trap 'rm -rf "$stage"' EXIT
+  # The repo is public: no credentials. Only the paths the timers and operator scripts import.
+  curl -fsSL "https://codeload.github.com/danybgoode/aomx/tar.gz/$INGEST_TAG" \
+    | tar -xz --strip-components=1 -C "$stage" --wildcards \
+      '*/package.json' '*/package-lock.json' '*/src/*' '*/scripts/*' '*/deploy/*' '*/db/*' '*/game/content/*' '*/game/i18n/*' \
+    || { echo "✗ could not download the source for $INGEST_TAG; the servers are updated, the operator code is not" >&2; exit 1; }
+  (cd "$stage" && PATH="$NODE_BIN:$PATH" npm ci --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error) \
+    || { echo "✗ npm ci failed for $INGEST_TAG; the servers are updated, the operator code is not" >&2; exit 1; }
+  echo "$INGEST_TAG" > "$stage/.aomx-release"
+  rm -rf "$release"
+  mv "$stage" "$release"
+  trap - EXIT
+fi
+previous=$(readlink -f /opt/aomx/repo || true)
+ln -sfn "$release" /opt/aomx/repo.next && mv -T /opt/aomx/repo.next /opt/aomx/repo
+echo "✓ operator code → $release (was ${previous:-nothing})"
+# The drill restores today's backup into a throwaway database with this code and compares counts.
+if sudo -n systemctl start aomx-restore-drill.service; then
+  echo "✓ restore drill passed"
+else
+  echo "✗ restore drill failed: journalctl -u aomx-restore-drill.service; roll back the link with: ln -sfn $previous /opt/aomx/repo" >&2
+  exit 1
+fi
+# Keep the current release and the three newest others this script made.
+ls -1dt "$RELEASES"/*/.aomx-release 2>/dev/null | xargs -r -n1 dirname | grep -vxF "$release" | tail -n +4 | xargs -r rm -rf
 
 # Keep the running image and the two newest others per service: rollback targets without filling the boot disk.
 for name in aomx-ingest aomx-match; do
