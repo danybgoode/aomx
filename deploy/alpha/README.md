@@ -152,7 +152,20 @@ docker compose -p aomx -f deploy/alpha/compose.yml exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U aomx_admin -d aomx < db/007_pocket.sql
 docker compose -p aomx -f deploy/alpha/compose.yml exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U aomx_admin -d aomx < db/008_pocket_rooms.sql
+docker compose -p aomx -f deploy/alpha/compose.yml exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U aomx_admin -d aomx < db/009_pocket_board_views.sql
 deploy/alpha/deploy.sh REVIEWED_SHA
+```
+
+**Board views (slice 38).** `009_pocket_board_views.sql` keeps one row per device, Mexico City day,
+surface (`result`, `today`, `yesterday`, `week`) and mode, with a count. The retention job deletes
+them with the runs (30 days, or with a device's deletion request), so apply 009 **before** an image
+from slice 38 on: without the table the board still answers, but retention fails. The read is
+read-only and runs with the retention role:
+
+```sh
+set -a; . /opt/aomx/retention.env; set +a
+node scripts/pocket-board-read.mjs --from 2026-12-14
 ```
 
 **Flag read keys expire.** `frijoles keys create --type flag_read` mints a key for 30 days, and a host

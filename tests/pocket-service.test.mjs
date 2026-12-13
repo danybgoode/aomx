@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PocketService, aliasFor, dailySeed, installHash, pocketDay, boardStrength } from '../src/pocket/service.mjs';
-import { MemoryPocketStore } from '../src/pocket/store.mjs';
+import { MemoryPocketStore, boardRead } from '../src/pocket/store.mjs';
 import { serveMatch } from '../src/multiplayer/http.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -298,4 +298,37 @@ test('the fight for Cibeles adds scaled daily colonia scores over the Mexico Cit
   assert.deepEqual(next.colonias, []);
   assert.equal(next.mine.played, 0);
   assert.equal((await service({ enabled: false }).pocket.week({ install_id: install(1) })).reason, 'closed');
+});
+
+test('board_viewed: the board tabs and the result card are counted per device and day; the hub banner check is not', async () => {
+  const { pocket, store } = service({ now: '2026-12-14T18:00:00Z' });
+  const daily = await pocket.start({ mode: 'pleito', install_id: install(1), colonia: 'doctores', daily: true });
+  await pocket.submit({ mode: 'pleito', install_id: install(1), colonia: 'doctores', daily: true, day: daily.day,
+    recording: recording(daily.seed, structuredClone(daily.ghosts), 400) });
+  await pocket.board({ mode: 'pleito', install_id: install(1), seen: 'today' });
+  await pocket.board({ mode: 'pleito', install_id: install(1), seen: 'today' });
+  await pocket.board({ mode: 'pleito', install_id: install(1), day: '2026-12-13', seen: 'yesterday' });
+  await pocket.week({ install_id: install(1) });
+  await pocket.week({ install_id: install(1), seen: 'week' });
+  await pocket.board({ mode: 'pleito', install_id: install(2) });
+  const rows = [...store.views.values()].map(row => [row.surface, row.mode, row.day, row.views, row.best_rank]).sort();
+  assert.deepEqual(rows, [['result', 'pleito', '2026-12-14', 1, 1], ['today', 'pleito', '2026-12-14', 2, 1],
+    ['week', '', '2026-12-14', 1, null], ['yesterday', 'pleito', '2026-12-14', 1, null]]);
+  store.recordView = async () => { throw new Error('db down'); };
+  assert.equal((await pocket.board({ mode: 'pleito', install_id: install(1), seen: 'today' })).ok, true, 'a failed count never costs the board');
+});
+
+test('the board read compares later-day return for devices that looked at the board with those that did not', () => {
+  const h = n => installHash(install(n));
+  const runs = [[1, '2026-12-14'], [1, '2026-12-16'], [2, '2026-12-14'], [3, '2026-12-14'], [3, '2026-12-25'],
+    [4, '2026-12-10'], [4, '2026-12-14'], [5, '2026-12-20']].map(([n, played_day]) => ({ install_hash: h(n), played_day, status: 'verified' }));
+  const views = [{ install_hash: h(1), day: '2026-12-14', surface: 'today' }, { install_hash: h(2), day: '2026-12-14', surface: 'result' },
+    { install_hash: h(3), day: '2026-12-15', surface: 'week' }];
+  const read = boardRead(runs, views, { from: '2026-12-14', to: '2026-12-31', today: '2026-12-22' });
+  assert.deepEqual(read.looked, { players: 1, returned: 1, rate: 100 }, 'device 1 looked on its first day and came back in 2 days');
+  assert.deepEqual(read.did_not_look, { players: 2, returned: 0, rate: 0 },
+    'device 2 only saw the result card; device 3 looked a day late and came back after 11 days; device 4 started before the window');
+  assert.equal(read.pending, 1, 'device 5\'s seven days have not closed');
+  assert.equal(read.saw_result_card, 1);
+  assert.equal(read.directional, true);
 });
