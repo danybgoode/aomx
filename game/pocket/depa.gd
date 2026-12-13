@@ -33,6 +33,7 @@ const ITEMS := [
 	{"id": "decor_carrito", "kind": "decor", "name": "Tamale cart", "how": "Move into the Narvarte flat", "art": "prop_gold_cart"},
 	{"id": "decor_jacaranda", "kind": "decor", "name": "Potted jacaranda", "how": "Comes in a quincena chest", "art": "prop_jacaranda"},
 	{"id": "decor_barricada", "kind": "decor", "name": "Road-works barrier", "how": "Comes in a quincena chest", "art": "prop_barricade"},
+	{"id": "decor_cibeles", "kind": "decor", "name": "Cibeles fountain", "how": "Show up for your colonia on 5 days in one week", "art": "prop_cdmx_cibeles"},
 ]
 ## Rooms that earn apartment Varos while you're away. Never spendable inside a run.
 const ROOMS := [
@@ -175,6 +176,15 @@ func _gain(gained: int, won: bool, from_match: bool) -> Dictionary:
 		newly = was.filter(func(id: String) -> bool: return met(id))
 	profile.save()
 	return {"xp": gained, "stage_up": now > before, "stage": now, "items": items, "met": newly}
+
+## The fight for Cibeles: the server counts the days you played this week, and five of
+## them earn the fountain. Returns true the first time.
+func earn_cibeles(days_played: int, goal: int) -> bool:
+	if goal <= 0 or days_played < goal or owns("decor_cibeles"):
+		return false
+	state.owned.append("decor_cibeles")
+	profile.save()
+	return true
 
 func _give(id: String, into: Array) -> void:
 	if not owns(id):

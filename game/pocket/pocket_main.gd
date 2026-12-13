@@ -6,6 +6,7 @@ const Kit = preload("res://pocket/kit.gd")
 const Tips = preload("res://pocket/tips.gd")
 const Profile = preload("res://pocket/profile.gd")
 const Depa = preload("res://pocket/depa.gd")
+const Neighborhood = preload("res://pocket/neighborhood.gd")
 const Outbox = preload("res://funnel_outbox.gd")
 const ArtCatalog = preload("res://art_catalog.gd")
 const AlphaConfig = preload("res://alpha_config.gd")
@@ -301,6 +302,12 @@ func show_home() -> void:
 	body.add_child(Kit.paragraph("The fight for the neighborhood, in the time it takes the bus to arrive.", 15, Kit.MUTED))
 	if not profile.problem.is_empty():
 		body.add_child(Kit.paragraph(profile.problem, 14, Kit.GOLD))
+	var banner := Kit.label("", 15, Kit.GOLD, true)
+	banner.name = "CibelesBanner"
+	banner.visible = false
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(banner)
 	body.add_child(_depa_tile())
 	for mode in MODES:
 		body.add_child(_mode_tile(mode))
@@ -309,6 +316,25 @@ func show_home() -> void:
 	body.add_child(settings)
 	if online() and room_nudges:
 		_room_nudge()
+		_week_nudge()
+
+## Last week's winner of the fight for Cibeles, and the fountain once you've shown up 5 days.
+func _week_nudge() -> void:
+	var probe := Neighbors.new()
+	add_child(probe)
+	var answer: Dictionary = await probe.post("/v1/match/pocket/week", {"install_id": profile.data.install_id})
+	probe.queue_free()
+	if answer.get("ok") != true:
+		return
+	var banner: Label = find_child("CibelesBanner", true, false)
+	if not is_instance_valid(banner):
+		return
+	if answer.get("mine") is Dictionary and depa.earn_cibeles(int(answer.mine.get("played", 0)), int(answer.mine.get("goal", 0))):
+		banner.text = tr("Five days this week: the Cibeles fountain is in your flat")
+		banner.visible = true
+	elif answer.get("last_week") is Dictionary:
+		banner.text = tr("Last week %s took Cibeles") % Neighborhood.colonia_name(str(answer.last_week.colonia))
+		banner.visible = true
 
 ## The 30 Turnos tile says when a friend's room is waiting on your move.
 func _room_nudge() -> void:

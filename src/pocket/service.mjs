@@ -36,10 +36,27 @@ export function dailySeed(mode, day) {
   return parseInt(sha(`aomx-pocket-daily:${mode}:${day}`).slice(0, 8), 16) % 2147483646 + 1;
 }
 
-/** A generated, stable alias: an archetype's name and a number. No free text (D4). */
+/** Aliases in the spirit of a Wu-Tang name generator, remixed with La Roma: a title, a
+ * thing from the street and a style, picked from the install hash. Stable per device and
+ * never typed by anyone (D4). Lists are append-only: reordering renames everybody. */
+export const ALIAS = {
+  styles: ['Lethal', 'Ruthless', 'Mystic', 'Wicked', 'Phantom', 'Sneaky', 'Ancient', 'Furious', 'Sleepy', 'Golden',
+    'Shady', 'Fearless', 'Cosmic', 'Rebel', 'Silent', 'Smokey', 'Iron', 'Crafty', 'Lucky', 'Savage',
+    'Turbo', 'Midnight', 'Funky', 'Supreme', 'Hungry', 'Grumpy', 'Sacred', 'Electric', 'Notorious', 'Raw'],
+  things: ['Tamal', 'Tlacoyo', 'Pambazo', 'Esquite', 'Elote', 'Churro', 'Bolillo', 'Gansito', 'Mazapán', 'Chapulín',
+    'Ajolote', 'Xolo', 'Colibrí', 'Pesero', 'Trolebús', 'Tianguis', 'Marchante', 'Organillero', 'Luchador', 'Diablito',
+    'Tepache', 'Chicharrón', 'Taquero', 'Garnacha', 'Jacaranda', 'Paletero', 'Camotero', 'Voceador', 'Tortero', 'Pulque'],
+  titles: ['Inspectah', 'Masta', "Ol' Dirty", 'Ghostface', 'Method', 'Sifu', 'Abbot', 'Lord', 'Don', 'Doña'],
+  ranks: ['Killah', 'Assassin', 'Chef', 'Prophet', 'Genius', 'Wizard', 'Bandit', 'Ninja', 'Abbot', 'Deity', 'Warrior', 'Monk'],
+};
+
 export function aliasFor(hash) {
-  const who = canon.archetypes[parseInt(hash.slice(0, 8), 16) % canon.archetypes.length];
-  return `${who.name} ${10 + parseInt(hash.slice(8, 12), 16) % 90}`;
+  const at = (from, to) => parseInt(hash.slice(from, to), 16);
+  const thing = ALIAS.things[at(4, 10) % ALIAS.things.length];
+  const shape = at(0, 4) % 6;
+  if (shape < 3) return `${ALIAS.styles[at(10, 16) % ALIAS.styles.length]} ${thing}`;
+  if (shape < 5) return `${ALIAS.titles[at(10, 16) % ALIAS.titles.length]} ${thing}`;
+  return `${thing} ${ALIAS.ranks[at(10, 16) % ALIAS.ranks.length]}`;
 }
 
 export function boardStrength(board) {
@@ -62,6 +79,7 @@ export class PocketService {
   constructor({ store, verifier, isEnabled = () => false, now = () => new Date() }) {
     Object.assign(this, { store, verifier, isEnabled, now });
     this.dailyCache = new Map();
+    this.weekCache = new Map();
     this.rooms = new TurnosRooms({ store, verifier, isEnabled, now });
   }
 
@@ -138,7 +156,8 @@ export class PocketService {
     }
     const id = randomBytes(12).toString('base64url');
     const run = { id, install_hash: hash, mode: body.mode, rules: mode.rules, day, seed: recording.seed,
-      colonia: body.colonia, alias: aliasFor(hash), record_hash: sha(`${hash}:${canonical(recording)}`), recording };
+      colonia: body.colonia, alias: aliasFor(hash), record_hash: sha(`${hash}:${canonical(recording)}`), recording,
+      played_day: pocketDay(this.now()) };
     if (!await this.store.insertRun(run)) return { ok: false, reason: 'duplicate', statusCode: 409 };
     let verdict;
     try { verdict = await this.verifier.verify(recording); } catch {
@@ -149,6 +168,7 @@ export class PocketService {
       await this.store.finishRun(id, { status: 'quarantined', reason: String(verdict?.reason ?? 'unknown').slice(0, 40) });
       return { ok: true, status: 'quarantined', reason: verdict?.reason ?? 'unknown' };
     }
+    const before = day ? rankOf(await this.store.dailyBests({ mode: body.mode, rules: mode.rules, day }), hash) : null;
     await this.store.finishRun(id, { status: 'verified', score: verdict.score, won: verdict.won, round: verdict.round ?? verdict.wave });
     const boards = (verdict.boards ?? []).filter(entry => mode.ghostRounds.includes(Number(entry.round)) &&
       Array.isArray(entry.board) && entry.board.length > 0 && entry.board.length <= mode.maxBoard);
@@ -158,7 +178,14 @@ export class PocketService {
       board: entry.board.map(unit => ({ id: unit.id, star: unit.star, col: unit.col, row: unit.row })) })));
     const answer = { ok: true, status: 'verified', score: verdict.score, won: verdict.won, ranked: Boolean(day),
       ...(mode.sharePage ? { run_id: id } : {}) };
-    if (day) answer.board = await this.board({ mode: body.mode, install_id: body.install_id, day });
+    if (day) {
+      answer.board = await this.board({ mode: body.mode, install_id: body.install_id, day });
+      const now = answer.board.mine?.rank;
+      // How many neighbours you passed: from last place (or your earlier best) to where you are now.
+      answer.moved = now ? Math.max(0, (before ?? answer.board.players) - now) : 0;
+      const week = `|${weekStart(pocketDay(this.now()))}|`;
+      for (const key of [...this.weekCache.keys()]) if (key.includes(week)) this.weekCache.delete(key);
+    }
     return answer;
   }
 
@@ -173,7 +200,7 @@ export class PocketService {
     let verdict;
     try { verdict = await this.verifier.verify(run.recording); } catch { return { statusCode: 503 }; }
     if (!verdict?.ok) return { statusCode: 404 };
-    const html = renderRunPage(run, verdict, language);
+    const html = renderRunPage({ ...run, alias: aliasFor(run.install_hash) }, verdict, language);
     this.pages ??= new Map();
     if (this.pages.size > 200) this.pages.delete(this.pages.keys().next().value);
     this.pages.set(key, html);
@@ -187,18 +214,91 @@ export class PocketService {
     const day = [today, previousDay(today)].includes(body.day) ? body.day : today;
     const hash = validInstall(body.install_id) ? installHash(body.install_id) : null;
     if (!this.isEnabled(body.mode, hash ?? 'anonymous')) return { ok: false, reason: 'closed' };
-    const bests = await this.store.dailyBests({ mode: body.mode, rules: mode.rules, day });
-    bests.sort((a, b) => b.score - a.score || a.at - b.at);
-    const top = bests.slice(0, TOP).map((row, index) => ({ rank: index + 1, alias: row.alias,
-      colonia: row.colonia, score: row.score, won: row.won, me: row.install_hash === hash }));
-    const groups = new Map();
-    for (const row of bests) groups.set(row.colonia, [...(groups.get(row.colonia) ?? []), row.score]);
-    // A colonia's score is its three best neighbours, so one strong player can't carry it alone.
-    const colonias = [...groups].map(([colonia, scores]) => ({ colonia,
-      score: scores.slice(0, 3).reduce((sum, score) => sum + score, 0), players: scores.length }))
-      .sort((a, b) => b.score - a.score || a.colonia.localeCompare(b.colonia)).slice(0, TOP);
+    const bests = sortBests(await this.store.dailyBests({ mode: body.mode, rules: mode.rules, day }));
+    const entry = (row, index) => ({ rank: index + 1, alias: aliasFor(row.install_hash),
+      colonia: row.colonia, score: row.score, won: row.won, me: row.install_hash === hash });
+    const top = bests.slice(0, TOP).map(entry);
+    const colonias = coloniaScores(bests.map(row => ({ colonia: row.colonia, score: row.score }))).slice(0, TOP);
     const index = hash ? bests.findIndex(row => row.install_hash === hash) : -1;
-    return { ok: true, mode: body.mode, day, players: bests.length, top, colonias,
-      mine: index < 0 ? null : { rank: index + 1, score: bests[index].score } };
+    // The podium, then the five around you: passing the next name is a goal you can reach.
+    const around = index < 0 ? [] : bests.slice(Math.max(0, index - 2), index + 3)
+      .map((row, at) => entry(row, Math.max(0, index - 2) + at));
+    let mine = null;
+    let mineColonia = null;
+    if (index >= 0) {
+      mine = { rank: index + 1, score: bests[index].score };
+      const own = bests[index].colonia;
+      const best3 = bests.filter(row => row.colonia === own).slice(0, 3);
+      mineColonia = { colonia: own, rank: colonias.findIndex(row => row.colonia === own) + 1 || null,
+        counts: best3.some(row => row.install_hash === hash) };
+    }
+    return { ok: true, mode: body.mode, day, players: bests.length, top, podium: top.slice(0, 3), around, colonias,
+      mine, mine_colonia: mineColonia };
+  }
+
+  /** The fight for Cibeles: Monday to Sunday in Mexico City, every mode with a daily. Each
+   * day and mode, scores are scaled to that day's winner (100) so modes weigh the same, and a
+   * colonia adds its three best. Showing up every day beats one big night. */
+  async week(body) {
+    const hash = validInstall(body?.install_id) ? installHash(body.install_id) : null;
+    const open = Object.keys(POCKET_MODES).filter(id => this.isEnabled(id, hash ?? 'anonymous'));
+    if (!open.length) return { ok: false, reason: 'closed' };
+    const today = pocketDay(this.now());
+    const start = weekStart(today);
+    const days = Array.from({ length: 7 }, (_, at) => addDays(start, at));
+    const standings = await this.#standings(open, days.filter(day => day <= today), 60_000);
+    const last = await this.#standings(open, Array.from({ length: 7 }, (_, at) => addDays(addDays(start, -7), at)), Infinity);
+    const answer = { ok: true, week_start: start, week_end: days[6], today, colonias: standings,
+      last_week: last[0] ? { colonia: last[0].colonia, score: last[0].score } : null, mine: null };
+    if (hash) {
+      const played = new Set(await this.store.playedDays({ install_hash: hash, from: start, to: days[6] }));
+      answer.mine = { days: days.map(day => played.has(day)), played: played.size, goal: CIBELES_DAYS };
+    }
+    return answer;
+  }
+
+  async #standings(modes, days, ttl) {
+    const key = `${modes.join(',')}|${days[0]}|${days.length}`;
+    const cached = this.weekCache.get(key);
+    if (cached && Date.now() - cached.at < ttl) return cached.value;
+    const totals = new Map();
+    for (const modeId of modes) {
+      for (const day of days) {
+        const bests = sortBests(await this.store.dailyBests({ mode: modeId, rules: POCKET_MODES[modeId].rules, day }));
+        const top = bests[0]?.score ?? 0;
+        if (top <= 0) continue;
+        const scaled = bests.map(row => ({ colonia: row.colonia, score: Math.round(100 * Math.max(0, row.score) / top) }));
+        for (const row of coloniaScores(scaled)) {
+          const seen = totals.get(row.colonia) ?? { colonia: row.colonia, score: 0, days: 0 };
+          seen.score += row.score;
+          seen.days += 1;
+          totals.set(row.colonia, seen);
+        }
+      }
+    }
+    const value = [...totals.values()].sort((a, b) => b.score - a.score || a.colonia.localeCompare(b.colonia)).slice(0, TOP)
+      .map((row, index) => ({ rank: index + 1, ...row }));
+    if (this.weekCache.size > 16) this.weekCache.clear();
+    this.weekCache.set(key, { at: Date.now(), value });
+    return value;
   }
 }
+
+/** Days with a verified run in a week that earn the Cibeles fountain. */
+export const CIBELES_DAYS = 5;
+
+const sortBests = bests => [...bests].sort((a, b) => b.score - a.score || a.at - b.at);
+const rankOf = (bests, hash) => { const at = sortBests(bests).findIndex(row => row.install_hash === hash); return at < 0 ? null : at + 1; };
+
+/** A colonia's score is its three best neighbours, so one strong player can't carry it alone. */
+function coloniaScores(rows) {
+  const groups = new Map();
+  for (const row of rows) groups.set(row.colonia, [...(groups.get(row.colonia) ?? []), row.score]);
+  return [...groups].map(([colonia, scores]) => ({ colonia,
+    score: scores.sort((a, b) => b - a).slice(0, 3).reduce((sum, score) => sum + score, 0), players: scores.length }))
+    .sort((a, b) => b.score - a.score || a.colonia.localeCompare(b.colonia));
+}
+
+export const addDays = (day, count) => new Date(Date.parse(`${day}T12:00:00Z`) + count * 86400000).toISOString().slice(0, 10);
+/** The Monday that starts `day`'s week. */
+export const weekStart = day => addDays(day, -((new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7));

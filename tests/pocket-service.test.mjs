@@ -32,7 +32,10 @@ test('the pocket day turns over at midnight in Mexico City, and the daily seed i
   assert.equal(pocketDay(new Date('2026-12-05T06:01:00Z')), '2026-12-05');
   assert.equal(dailySeed('pleito', '2026-12-04'), dailySeed('pleito', '2026-12-04'));
   assert.notEqual(dailySeed('pleito', '2026-12-04'), dailySeed('pleito', '2026-12-05'));
-  assert.match(aliasFor(installHash(install(1))), /^\S.* \d\d$/);
+  const names = Array.from({ length: 200 }, (_, n) => aliasFor(installHash(install(n))));
+  assert.equal(aliasFor(installHash(install(1))), names[1], 'an alias is stable per device');
+  assert.ok(new Set(names).size > 150, 'aliases rarely repeat');
+  assert.ok(names.every(name => /^[\p{L}' ]{5,24}$/u.test(name)), 'two or three words, no numbers');
   assert.ok(boardStrength([{ id: 'mirrey', star: 2 }]) > boardStrength([{ id: 'taquero', star: 1 }]));
 });
 
@@ -101,6 +104,10 @@ test('the daily run gives everyone the same seed and neighbours, and only matchi
   assert.deepEqual(view.top.map(row => [row.score, row.me]), [[600, false], [400, true]]);
   assert.deepEqual(view.mine, { rank: 2, score: 400 });
   assert.deepEqual(view.colonias.map(row => row.colonia), ['roma_norte', 'doctores']);
+  assert.deepEqual(view.podium.map(row => row.score), [600, 400]);
+  assert.deepEqual(view.around.map(row => [row.rank, row.me]), [[1, false], [2, true]], 'the window around you');
+  assert.deepEqual(view.mine_colonia, { colonia: 'doctores', rank: 2, counts: true });
+  assert.equal(view.top[1].alias, aliasFor(installHash(install(1))), 'names come from the device, so old runs get new aliases');
   clock.at = new Date('2026-12-06T18:00:00Z');
   const late = await pocket.submit({ mode: 'pleito', install_id: install(4), colonia: 'centro', daily: true, day: a.day,
     recording: recording(a.seed, structuredClone(a.ghosts), 500) });
@@ -245,4 +252,50 @@ test('the match host serves the room routes', async () => {
     assert.equal((await post('/v1/match/pocket/room/mine', { install_id: install(5) })).rooms[0].your_move, true);
     assert.equal((await post('/v1/match/pocket/room/state', { install_id: install(5), code: made.code })).version, 1);
   } finally { server.close(); }
+});
+
+test('a daily run says how many neighbours you passed and whether it counts for your colonia', async () => {
+  const { pocket } = service({ now: '2026-12-04T18:00:00Z' });
+  const daily = await pocket.start({ mode: 'pleito', install_id: install(1), colonia: 'doctores', daily: true });
+  const play = (n, colonia, score) => pocket.submit({ mode: 'pleito', install_id: install(n), colonia, daily: true, day: daily.day,
+    recording: recording(daily.seed, structuredClone(daily.ghosts), score) });
+  for (const [n, score] of [[2, 500], [3, 400], [4, 300], [5, 200]]) await play(n, 'doctores', score);
+  const first = await play(1, 'condesa', 250);
+  assert.deepEqual([first.board.mine.rank, first.moved], [4, 1], 'came in last-plus-one, passed the 200');
+  const better = await play(1, 'condesa', 450);
+  assert.deepEqual([better.board.mine.rank, better.moved], [2, 2]);
+  const worse = await play(1, 'condesa', 100);
+  assert.equal(worse.moved, 0, 'a worse run never moves you down');
+  const fourth = await play(5, 'doctores', 210);
+  assert.equal(fourth.board.mine_colonia.counts, false, "Doctores' fourth best doesn't count");
+  assert.equal(fourth.board.around.length, 3, 'last place sees two above and nobody below');
+});
+
+test('the fight for Cibeles adds scaled daily colonia scores over the Mexico City week, and counts the days you played', async () => {
+  const { pocket, clock } = service({ now: '2026-12-07T18:00:00Z' }); // Monday
+  const day = async (plays) => {
+    const daily = await pocket.start({ mode: 'pleito', install_id: install(1), colonia: 'doctores', daily: true });
+    for (const [n, colonia, score] of plays) {
+      await pocket.submit({ mode: 'pleito', install_id: install(n), colonia, daily: true, day: daily.day,
+        recording: recording(daily.seed, structuredClone(daily.ghosts), score) });
+    }
+  };
+  await day([[1, 'doctores', 400], [2, 'condesa', 200]]);
+  clock.at = new Date('2026-12-08T18:00:00Z');
+  await day([[1, 'doctores', 100], [2, 'condesa', 800]]);
+  clock.at = new Date('2026-12-10T18:00:00Z');
+  await day([[2, 'condesa', 600]]);
+  const week = await pocket.week({ install_id: install(1) });
+  assert.deepEqual([week.week_start, week.week_end], ['2026-12-07', '2026-12-13']);
+  assert.deepEqual(week.colonias.map(row => [row.colonia, row.score]), [['condesa', 250], ['doctores', 113]],
+    'Mon 100+50, Tue 13+100, Thu 100: scaled to each day\'s winner');
+  assert.deepEqual(week.mine.days, [true, true, false, false, false, false, false]);
+  assert.equal(week.mine.goal, 5);
+  assert.equal(week.last_week, null);
+  clock.at = new Date('2026-12-14T18:00:00Z');
+  const next = await pocket.week({ install_id: install(2) });
+  assert.deepEqual(next.last_week, { colonia: 'condesa', score: 250 }, 'last week\'s winner, for the hub banner');
+  assert.deepEqual(next.colonias, []);
+  assert.equal(next.mine.played, 0);
+  assert.equal((await service({ enabled: false }).pocket.week({ install_id: install(1) })).reason, 'closed');
 });

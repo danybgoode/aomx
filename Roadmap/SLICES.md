@@ -213,3 +213,35 @@ Slices 27–31 come from the [Hora Pico art audit](https://github.com/danybgoode
 - **Deliverables (rules `hora-pico-7`):** each Airbnb host stops once for a selfie 45% of the way in, for 0.8 s. Each Valet cuts two tiles ahead through a parking lot 30% of the way in, unless a Bicitaxista has him in reach then ("No shortcuts!"). Each Broker plants SE VENDE on the first corner he passes (within 1.2 tiles): whoever stands there stops working and nobody can be hired there until he's sent home or 2 s pass. The original "empty corner until a hire's reach clears it" never fired: by wave 6, when Brokers arrive, the bot has filled every corner. Balance: Airbnb host health 135 → 140. Mixed bot over 40 seeds, before → after: roma 77 → 77, doctores 65 → 65, narvarte 72 → 72, condesa 80 → 65, tepito 35 → 35, polanco 50 → 55, santa_maria 57 → 42, santa_fe 35 → 57; cheap bot 0%; all inside their bands. The view shows a selfie flash and "Selfie!", the Valet's dash across, the board on the corner with the neighbor dimmed, and "Board down!". The screen refuses a hire on a boarded corner.
 - **Acceptance:** `hora_pico_test` (the selfie stop, the shortcut and a Bicitaxista stopping it, the board planted on the passed corner and silencing it, the board down when the Broker goes home or after 2 s, no board outlasting its wave; balance bands); the Pocket suite, `pocket:integration`, `npm test`, `i18n:check`; captures; owner's look; host deploy before the client ships.
 - **Status:** ✅ shipped 2026-12-12 · [PR #205](https://github.com/danybgoode/aomx/pull/205), `238b8ab`, host `238b8ab` (rules `hora-pico-7`), Pages `bf736dc1`, `pocket-238b8ab7595a` #2685972 ([record](../docs/release/hora-pico-gentrifier-bits-release-2026-12-12.md)).
+
+Slices 33–37 come from the [leaderboard pitch](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-12-13-leaderboard-pitch) (artifacts hub, private). Owner calls, 2026-12-13: start with Pocket only (the RTS and Meteoro wait for verified results), the reward is the Cibeles fountain, the fight for Cibeles comes forward from #38, aliases stay but get funkier in the spirit of the Wu-Tang name generator, and everything ships to production. They ship together on one branch, `feat/la-tabla-del-barrio`.
+
+## Slice 33 — Funkier aliases
+- **Goal:** the names on the board are fun to pass: Wu-Tang-generator energy remixed with La Roma, still never typed by anyone (D4).
+- **Deliverables:** `aliasFor` picks one of three shapes from the install hash: style + street thing ("Lethal Tlacoyo"), title + thing ("Inspectah Pesero", "Ol' Dirty Bolillo") or thing + rank ("Pambazo Monk"), from append-only lists in `src/pocket/service.mjs` (about 1,560 names; no real members' names). Boards and run pages name players from the device hash at read time, so older runs get the new names too; stored ghost names stay as they were so a day's daily never changes mid-day.
+- **Acceptance:** `npm test` (stable per device, rarely repeated, two or three words, no numbers).
+- **Status:** ✅ shipped 2026-12-13 with slices 34–37.
+
+## Slice 34 — The board you can read
+- **Goal:** the podium, then the five around you, instead of a top-8 list where you're usually missing.
+- **Deliverables:** `board()` also returns `podium`, `around` (two above you, you, two below) and `mine_colonia` (your colonia's rank and whether your run is in its three best). The board sheet gets Today · Yesterday · This week tabs, colonia color dots, your row highlighted, colonia bars, and "resets at midnight in Mexico City".
+- **Acceptance:** `npm test` (window, colonia counting), `pocket_client_test` (podium, gap, window, Today/Yesterday ask for the right Mexico City day); captures at 390×844 in ES and EN.
+- **Status:** ✅ shipped 2026-12-13.
+
+## Slice 35 — The result card
+- **Goal:** right after a checked daily run: how many neighbours you passed, and what you did for your colonia.
+- **Deliverables:** `submit` returns `moved` (places climbed from last place or your earlier best; a worse run never moves you down). Pleito and Hora Pico show "▲ You passed N neighbors", "It counts for Roma Sur" and "Roma Sur is #2 of the colonias today" under the checked line.
+- **Acceptance:** `npm test`; `pocket_client_test`.
+- **Status:** ✅ shipped 2026-12-13.
+
+## Slice 36 — The fight for Cibeles (from #38)
+- **Goal:** a weekly reason to come back for your colonia.
+- **Deliverables:** `POST /v1/match/pocket/week`: Monday to Sunday in Mexico City, every mode with a daily; each day and mode, scores are scaled to that day's winner (100) and a colonia adds its three best; cached a minute, last week's winner too. The week tab shows the standings and last week's winner; the hub shows "Last week Condesa took Cibeles".
+- **Acceptance:** `npm test` (scaling, week bounds, last week); `pocket_client_test`.
+- **Status:** ✅ shipped 2026-12-13. #38 keeps seasons, colonia membership screens and replays.
+
+## Slice 37 — Showing up, and the Cibeles fountain
+- **Goal:** a board anyone can top: days played, not score.
+- **Deliverables:** the server counts the Mexico City days this week with a verified run (`playedDays`); the week tab shows a Mon–Sun strip; five days put the Cibeles fountain (`decor_cibeles`, art `prop_cdmx_cibeles`) in your flat, granted from the week tab or the hub.
+- **Acceptance:** `depa_test`, `pocket_client_test`, the Postgres store test; captures.
+- **Status:** ✅ shipped 2026-12-13.

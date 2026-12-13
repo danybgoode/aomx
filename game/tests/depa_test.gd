@@ -46,6 +46,9 @@ func _initialize() -> void:
 	# Saved, reloaded and imported progress keeps only well-formed apartment state.
 	var again := Depa.new(Profile.new(path))
 	check(again.state == depa.state, "the apartment survives a reload")
+	check(not depa.earn_cibeles(4, 5) and not depa.owns("decor_cibeles"), "four days in a week isn't the fountain yet")
+	check(depa.earn_cibeles(5, 5) and depa.owns("decor_cibeles") and not depa.earn_cibeles(7, 5), "five days earn the Cibeles fountain, once")
+	check(Depa.clean(depa.state).owned.has("decor_cibeles"), "the fountain survives a reload")
 	var forged := Depa.clean({"xp": -5, "owned": ["frame_oro", "nope", 3], "skin": "skin_parque", "frame": "frame_oro", "wall": ["frame_oro"], "best_stage": 99})
 	check(forged.xp == 0 and forged.frame == "frame_oro" and forged.skin == "skin_asfalto" and forged.wall.is_empty() and forged.best_stage == 3, "a damaged or edited apartment is cleaned on load")
 	# The locked market: never sells someone you haven't met, and checks out on the host.

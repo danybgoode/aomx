@@ -3633,6 +3633,10 @@ msgid "Chile de árbol ring"
 msgstr "Aro de chile de árbol"
 
 #: pocket/depa.gd
+msgid "Cibeles fountain"
+msgstr "Fuente de la Cibeles"
+
+#: pocket/depa.gd
 msgid "Comes in a quincena chest"
 msgstr "Sale en un cofre de quincena"
 
@@ -3743,6 +3747,10 @@ msgstr "Rooftop con reservación"
 #: pocket/depa.gd
 msgid "Rooftop room"
 msgstr "Cuarto de azotea"
+
+#: pocket/depa.gd
+msgid "Show up for your colonia on 5 days in one week"
+msgstr "Juega por tu colonia 5 días en una semana"
 
 #: pocket/depa.gd
 msgid "Talavera ring"
@@ -4821,6 +4829,34 @@ msgid "Your block"
 msgstr "Tu cuadra"
 
 #: pocket/neighborhood.gd
+msgid " · yours"
+msgstr " · la tuya"
+
+#: pocket/neighborhood.gd
+#, c-format
+msgid "%d of %d days. %d more and the Cibeles fountain goes in your flat."
+msgstr "%d de %d días. %d más y la fuente de la Cibeles llega a tu depa."
+
+#: pocket/neighborhood.gd
+#, c-format
+msgid "%s is #%d of the colonias today."
+msgstr "%s va #%d de las colonias hoy."
+
+#: pocket/neighborhood.gd
+#, c-format
+msgid "%s's three best are ahead of you, so this one doesn't count for them."
+msgstr "Las tres mejores de %s te ganan, así que esta no cuenta para ellos."
+
+#: pocket/neighborhood.gd
+#, c-format
+msgid "▲ You passed %d neighbors"
+msgstr "▲ Rebasaste a %d vecinos"
+
+#: pocket/neighborhood.gd
+msgid "▲ You passed a neighbor"
+msgstr "▲ Rebasaste a un vecino"
+
+#: pocket/neighborhood.gd
 msgid "Asking the neighborhood…"
 msgstr "Preguntándole a la cuadra…"
 
@@ -4837,17 +4873,100 @@ msgid "Couldn't reach the neighborhood. Try again in a bit."
 msgstr "No hubo conexión con la cuadra. Inténtalo en un rato."
 
 #: pocket/neighborhood.gd
+msgid "Each day, every mode's winner counts 100 and the rest in proportion. A colonia adds its three best, so showing up every day beats one big night."
+msgstr "Cada día, el primero de cada modo vale 100 y los demás en proporción. Cada colonia suma a sus tres mejores, así que caerle diario le gana a una noche épica."
+
+#: pocket/neighborhood.gd
+msgid "Fri"
+msgstr "Vie"
+
+#: pocket/neighborhood.gd
+#, c-format
+msgid "It counts for %s: you're in their three best."
+msgstr "Cuenta para %s: estás entre sus tres mejores."
+
+#: pocket/neighborhood.gd pocket/pocket_main.gd
+#, c-format
+msgid "Last week %s took Cibeles"
+msgstr "La semana pasada %s se quedó con la Cibeles"
+
+#: pocket/neighborhood.gd
+msgid "Mon"
+msgstr "Lun"
+
+#: pocket/neighborhood.gd
+msgid "No colonia has scored this week yet. Today's runs start it."
+msgstr "Ninguna colonia ha sumado esta semana. Las partidas de hoy la arrancan."
+
+#: pocket/neighborhood.gd
+msgid "Nobody played that day."
+msgstr "Nadie jugó ese día."
+
+#: pocket/neighborhood.gd
 msgid "Online runs send your moves, your colonia and a random id for this device. No name, no account."
 msgstr "Las partidas en línea envían tus jugadas, tu colonia y un id al azar de este dispositivo. Sin nombre ni cuenta."
+
+#: pocket/neighborhood.gd
+msgid "Resets at midnight in Mexico City. Only checked runs rank."
+msgstr "Se reinicia a medianoche, hora de la CDMX. Solo cuentan las partidas revisadas."
+
+#: pocket/neighborhood.gd
+msgid "Sat"
+msgstr "Sáb"
+
+#: pocket/neighborhood.gd
+msgid "Sun"
+msgstr "Dom"
+
+#: pocket/neighborhood.gd
+msgid "The Cibeles fountain is in your flat. Hang it on the wall."
+msgstr "La fuente de la Cibeles ya está en tu depa. Cuélgala en la pared."
+
+#: pocket/neighborhood.gd
+msgid "The fight for Cibeles · every mode · ends Sunday at midnight"
+msgstr "La pelea por la Cibeles · todos los modos · cierra el domingo a medianoche"
+
+#: pocket/neighborhood.gd
+msgid "This week"
+msgstr "Semana"
+
+#: pocket/neighborhood.gd
+msgid "Thu"
+msgstr "Jue"
+
+#: pocket/neighborhood.gd
+msgid "Today"
+msgstr "Hoy"
+
+#: pocket/neighborhood.gd
+msgid "Tue"
+msgstr "Mar"
+
+#: pocket/neighborhood.gd
+msgid "Wed"
+msgstr "Mié"
 
 #: pocket/neighborhood.gd
 msgid "Which colonia do you play for?"
 msgstr "¿Por qué colonia juegas?"
 
 #: pocket/neighborhood.gd
+msgid "Yesterday"
+msgstr "Ayer"
+
+#: pocket/neighborhood.gd
 #, c-format
-msgid "You: #%d with %d"
-msgstr "Tú: lugar %d con %d"
+msgid "Yesterday · %d players. Only checked runs count."
+msgstr "Ayer · %d jugadores. Solo cuentan las partidas revisadas."
+
+#: pocket/neighborhood.gd pocket/turnos/turnos.gd
+msgid "You"
+msgstr "Tú"
+
+#: pocket/neighborhood.gd
+#, c-format
+msgid "Your run counts for %s: it's in their three best."
+msgstr "Tu partida cuenta para %s: está entre sus tres mejores."
 
 #: pocket/neighborhood.gd
 msgid "Your scores add up for it on the neighborhood board. You can change it later."
@@ -5315,6 +5434,10 @@ msgid "Bronze"
 msgstr "Bronce"
 
 #: pocket/pocket_main.gd
+msgid "CibelesBanner"
+msgstr "CibelesBanner"
+
+#: pocket/pocket_main.gd
 #, c-format
 msgid "City experience %d of %d. Next: %s."
 msgstr "Experiencia de ciudad: %d de %d. Sigue: %s."
@@ -5374,6 +5497,10 @@ msgstr "Todo lo que tienes debe caber en el camión."
 #: pocket/pocket_main.gd
 msgid "Fair enough"
 msgstr "Ni modo"
+
+#: pocket/pocket_main.gd
+msgid "Five days this week: the Cibeles fountain is in your flat"
+msgstr "Cinco días esta semana: la fuente de la Cibeles ya está en tu depa"
 
 #: pocket/pocket_main.gd
 msgid "Gold"
@@ -6368,10 +6495,6 @@ msgstr "¿Qué bando va primero?"
 #: pocket/turnos/turnos.gd
 msgid "Whose side are you on?"
 msgstr "¿De qué lado estás?"
-
-#: pocket/turnos/turnos.gd
-msgid "You"
-msgstr "Tú"
 
 #: pocket/turnos/turnos.gd
 #, c-format

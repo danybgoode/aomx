@@ -257,6 +257,10 @@ test('Postgres pocket store keeps one run per recording, pools ghosts and ranks 
     await store.finishRun('p4', { status: 'quarantined', reason: 'result_mismatch' });
     const bests = await store.dailyBests({ mode: 'pleito', rules: 'pleito-1', day: '2026-12-04' });
     assert.deepEqual(bests.map(row => [row.install_hash === a ? 'a' : 'b', row.score]).sort(), [['a', 500], ['b', 400]]);
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(new Date());
+    assert.deepEqual(await store.playedDays({ install_hash: a, from: '2026-01-01', to: '2099-12-31' }), [today],
+      'played days are Mexico City days with a verified run, counted once');
+    assert.deepEqual(await store.playedDays({ install_hash: installHash('3'.repeat(32)), from: '2026-01-01', to: '2099-12-31' }), []);
     await store.insertGhosts([{ run_id: 'p2', mode: 'pleito', rules: 'pleito-1', round: 1, day: '2026-12-04', install_hash: a,
       alias: 'Taquero 12', colonia: 'doctores', strength: 4, board: [{ id: 'taquero', star: 1, col: 2, row: 3 }] }]);
     const pool = await store.ghostPool({ mode: 'pleito', rules: 'pleito-1', round: 1, beforeDay: null, exclude: b, limit: 10 });
