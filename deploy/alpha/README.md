@@ -329,3 +329,25 @@ so check page restriction before uploading.
 The restricted download page, owner-Mac download QA, participant notice, La Roma
 objective, data review, production flag decision and owner-approved first
 invitation are separate required evidence. A merge to `main` is not a deploy.
+
+## Public measurement (track-launch-play-funnel, 2026-12-13)
+
+Public builds (the site, the itch mirror, macOS and La Roma Pocket) send their saved play to
+`https://alpha-api.159.54.158.4.sslip.io/v1/events` with no invite and `test_account: false`.
+Invited alpha builds keep their invite and every invite rule.
+
+- `/opt/aomx/ingest.env`: `GOLDEN_FRIJOLES_ENVIRONMENT=production` (preview excluded every event),
+  a **production** `GOLDEN_FRIJOLES_FLAG_READ_KEY` (`frijoles keys create --type flag_read --env production`),
+  `AOMX_PUBLIC_EVENTS=1`, `AOMX_ALLOWED_ORIGINS=https://battle-for-la-roma.pages.dev,https://html-classic.itch.zone`
+  and `AOMX_CLIENT_IP_HEADER=X-Aomx-Client-IP` (rate limits per player address, not per edge),
+  `AOMX_GLOBAL_EVENTS_PER_MINUTE=1200`.
+- Edge (oracle-edge `sites/aomx.caddy`): `/v1/events` is public and passes
+  `header_up X-Aomx-Client-IP {client_ip}`; every other ingest route stays operator-only.
+- `/opt/aomx/operator.env`: `AOMX_VERIFIED_KEY_SHA256` is the SHA-256 of `AOMX_GROWTH_ENGINE_API_KEY`,
+  recorded only after `verifiedCampaignGrowthKey` confirms that key belongs to the aomx project.
+- `aomx-publish.timer` (04:30 UTC, after the 04:00 report) runs `scripts/alpha-daily-publish.mjs`:
+  it attests yesterday's coverage and pushes every final, not-yet-published reading to Golden Frijoles.
+  A changed published value stops the push for a reviewed backfill. Install it like the other units:
+  `sudo cp deploy/alpha/aomx-publish.{service,timer} /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now aomx-publish.timer`.
+- To remove a QA device's data after a live check: `node scripts/alpha-retention.mjs --apply --delete-player <player_id>`
+  with the retention role (it also blocks that ID from being accepted again).

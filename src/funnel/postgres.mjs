@@ -33,7 +33,10 @@ export class PostgresFunnel {
         if (deleted.rows.length) throw Object.assign(new Error('player_deleted'), { statusCode: 403 });
       }
       let claimInvite = false;
-      if (this.requireInvite) {
+      // 'optional' (public launch): an alpha build still sends its invite and keeps every invite rule;
+      // a public build sends none and is accepted as public play.
+      const inviteGiven = inviteToken !== undefined && inviteToken !== null && inviteToken !== '';
+      if (this.requireInvite === true || this.requireInvite === 'optional' && inviteGiven) {
         if (typeof inviteToken !== 'string' || !/^[A-Za-z0-9_-]{24,80}$/.test(inviteToken)) {
           throw Object.assign(new Error('invite_required'), { statusCode: 401 });
         }

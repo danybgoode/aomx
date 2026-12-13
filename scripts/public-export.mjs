@@ -9,6 +9,12 @@ import { SkirmishVersions } from '../src/multiplayer/versions.mjs';
 const root = path.resolve(import.meta.dirname, '..');
 const godot = process.env.GODOT_BIN ?? 'godot';
 const matchEndpoint = process.env.AOMX_PUBLIC_MATCH_URL ?? '';
+// Public play is measured (track-launch-play-funnel, 2026-12-13): events go to the public ingest on the same
+// host as the match service unless AOMX_PUBLIC_INGEST_URL names another HTTPS origin. Without a host, the
+// build has no endpoint and keeps its play on the device.
+const ingestOrigin = process.env.AOMX_PUBLIC_INGEST_URL ?? process.env.AOMX_PUBLIC_MATCH_URL ?? '';
+if (ingestOrigin && (new URL(ingestOrigin).origin !== ingestOrigin || new URL(ingestOrigin).protocol !== 'https:')) throw new Error('AOMX_PUBLIC_INGEST_URL must be one exact HTTPS origin');
+const ingestEndpoint = ingestOrigin ? `${ingestOrigin}/v1/events` : '';
 if (!matchEndpoint || new URL(matchEndpoint).origin !== matchEndpoint ||
   new URL(matchEndpoint).protocol !== 'https:') {
   throw new Error('AOMX_PUBLIC_MATCH_URL must be one exact HTTPS origin for public rooms');
@@ -38,7 +44,7 @@ try {
   fs.writeFileSync(project, fs.readFileSync(project, 'utf8')
     .replace('config/name="Battle for La Roma — RTS Prototype"', 'config/name="Battle for La Roma"')
     .replace('config/custom_user_dir_name="BattleForLaRomaPrototype"', 'config/custom_user_dir_name="BattleForLaRomaPublicExportQA"'));
-  fs.writeFileSync(path.join(game, 'alpha_config.gd'), `extends RefCounted\nconst ENDPOINT := ""\nconst MATCH_ENDPOINT := ${JSON.stringify(matchEndpoint)}\nconst TEST_ACCOUNT := true\nconst CHANNEL := "public"\nconst BUILD_ID := ${JSON.stringify(buildId)}\nconst SIMULATION_HASH := ${JSON.stringify(SkirmishVersions.simulationHash)}\n`);
+  fs.writeFileSync(path.join(game, 'alpha_config.gd'), `extends RefCounted\nconst ENDPOINT := ${JSON.stringify(ingestEndpoint)}\nconst MATCH_ENDPOINT := ${JSON.stringify(matchEndpoint)}\nconst TEST_ACCOUNT := false\nconst CHANNEL := "public"\nconst BUILD_ID := ${JSON.stringify(buildId)}\nconst SIMULATION_HASH := ${JSON.stringify(SkirmishVersions.simulationHash)}\n`);
   fs.mkdirSync(output, { recursive: true });
   run(godot, ['--headless', '--path', game, '--import']);
   const smokePath = path.join(game, 'public_channel_smoke.gd');

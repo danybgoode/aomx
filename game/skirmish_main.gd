@@ -54,6 +54,8 @@ var sim: Skirmish = Skirmish.new()
 var art = ArtCatalog.new()
 var faction_portraits: Dictionary = {}
 var outbox = FunnelOutbox.new()
+var funnel_sync: Node
+const FunnelSync = preload("res://funnel_sync.gd")
 var choosing_faction := true
 var setup_background: TextureRect
 var setup_logo: Label
@@ -243,6 +245,12 @@ func _ready() -> void:
 	outbox.game_version = Skirmish.GAME_VERSION
 	outbox.content_version = Skirmish.CONTENT_VERSION
 	outbox.queue_open_for_launch()
+	# Public builds send saved play on their own, with no invite (track-launch-play-funnel).
+	if AlphaConfig.CHANNEL == "public":
+		funnel_sync = FunnelSync.new()
+		funnel_sync.name = "FunnelSync"
+		funnel_sync.outbox = outbox
+		add_child(funnel_sync)
 	request = HTTPRequest.new()
 	request.timeout = 3.0
 	add_child(request)
@@ -1836,6 +1844,8 @@ func _process(delta: float) -> void:
 			sync_note = "Mission ended. You can retry from the chapter menu." if completion_queued else "Battle result could not be saved; check device storage."
 	if not campaign_mode and sim.result != "" and not completion_queued:
 		var saved: Dictionary = outbox.queue("match_completed", match_id, sim.result, false, "solo", "", sim.objective_id)
+		if funnel_sync != null:
+			funnel_sync.kick()
 		completion_queued = saved.ok
 		if saved.ok and sim.objective_id == "wonder":
 			completion_queued = outbox.queue("wonder_match_completed", match_id, sim.result, false, "solo", "", "wonder").ok
@@ -2903,7 +2913,7 @@ func _update_secondary() -> void:
 
 func _sync_brief() -> String:
 	if AlphaConfig.CHANNEL == "public":
-		return "Matches are saved on this device."
+		return "Matches are saved on this device. Anonymous play stats (a random device ID and match results, no name or account) help us improve the game."
 	if outbox.state.is_empty():
 		return "Local storage unavailable."
 	var pending := 0
@@ -2966,6 +2976,8 @@ func _wonder_status(side: int) -> String:
 
 func _send_next() -> void:
 	if AlphaConfig.CHANNEL == "public":
+		if funnel_sync != null:
+			funnel_sync.kick()
 		return
 	if syncing:
 		return

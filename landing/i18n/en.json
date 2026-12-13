@@ -404,6 +404,10 @@
         "a": "Yes, on your device, with no accounts or cloud. Clear your browser data and your progress goes with it; to move a match elsewhere, export it from Settings."
       },
       {
+        "q": "Do you collect anything about me?",
+        "a": "Only anonymous play stats: a random ID for your device, the matches you start and finish, and in La Roma Pocket which boards you open. No name, no email, no account, nothing you type. We use them to see whether people come back for another match, and we delete them after 30 days."
+      },
+      {
         "q": "Is the Cibeles roundabout really in it?",
         "a": "Yes: it's the heart of the La Roma map and the spot everyone wants to control. Of course the fight happens there."
       }

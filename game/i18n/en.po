@@ -5418,6 +5418,10 @@ msgid "8 min"
 msgstr "8 min"
 
 #: pocket/pocket_main.gd
+msgid "Anonymous play stats: the game sends a random device ID, the matches you start and finish, and which boards you look at. No name, no account, nothing you type. We use them to see whether people come back."
+msgstr "Anonymous play stats: the game sends a random device ID, the matches you start and finish, and which boards you look at. No name, no account, nothing you type. We use them to see whether people come back."
+
+#: pocket/pocket_main.gd
 msgid "Bichos"
 msgstr "Bichos"
 
@@ -7432,8 +7436,8 @@ msgid "Match state failed validation: "
 msgstr "Match state failed validation: "
 
 #: skirmish_main.gd
-msgid "Matches are saved on this device."
-msgstr "Matches are saved on this device."
+msgid "Matches are saved on this device. Anonymous play stats (a random device ID and match results, no name or account) help us improve the game."
+msgstr "Matches are saved on this device. Anonymous play stats (a random device ID and match results, no name or account) help us improve the game."
 
 #: skirmish_main.gd
 msgid "Missing required resources; inspect the cost."

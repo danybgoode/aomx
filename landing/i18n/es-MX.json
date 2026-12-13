@@ -404,6 +404,10 @@
         "a": "Sí, en tu dispositivo, sin cuentas ni nube. Si borras los datos del navegador, se va tu avance; para llevarte una partida a otro lado, expórtala desde Ajustes."
       },
       {
+        "q": "¿Recopilan algo sobre mí?",
+        "a": "Solo estadísticas anónimas de juego: un ID al azar de tu dispositivo, las partidas que empiezas y terminas y, en La Roma Pocket, qué tablas abres. Nada de nombre, correo, cuenta ni nada que escribas. Nos sirven para saber si la gente regresa a jugar otra partida, y las borramos a los 30 días."
+      },
+      {
         "q": "¿La Glorieta de Cibeles sí sale?",
         "a": "Sí: es el corazón del mapa de La Roma y el punto que todos quieren controlar. Ya sabías que la bronca iba a ser ahí."
       }

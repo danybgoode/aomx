@@ -36,7 +36,8 @@ const resolveWonderFlag = playerId => provider ? {
 const funnel = new PostgresFunnel(process.env.AOMX_DATABASE_URL, { resolveFlag, resolveCampaignFlag, resolveWonderFlag,
   verifyWonderExposure: (event, servedEnvironment) => growthKeyVerified &&
     verifyWonderExposure(growthKey, event, servedEnvironment),
-  requireInvite: true,
+  // AOMX_PUBLIC_EVENTS=1 (public launch): events without an invite are public play; invites keep working.
+  requireInvite: process.env.AOMX_PUBLIC_EVENTS === '1' ? 'optional' : true,
   forceExcludeReason: environment === 'preview' ? 'preview_environment' : null,
   supportedVersions });
 await funnel.health();
@@ -49,6 +50,9 @@ const growthForPlayer = growthKeyVerified ? playerId => createGrowthEngineClient
   fetchImpl: (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(2000) })
 }) : null;
 const server = serve(funnel, { host: '0.0.0.0', port: Number(process.env.AOMX_PORT ?? 8787), publicMode: true,
+  allowedOrigins: (process.env.AOMX_ALLOWED_ORIGINS ?? '').split(',').map(o => o.trim()).filter(Boolean),
+  clientIpHeader: process.env.AOMX_CLIENT_IP_HEADER || null,
+  globalRequestsPerMinute: Number(process.env.AOMX_GLOBAL_EVENTS_PER_MINUTE ?? 300),
   tallyKey: process.env.AOMX_TALLY_KEY || null,
   campaignDecision: campaignDecision({ provider, growthForPlayer, environment }),
   wonderDecision: wonderDecision({ provider, growthForPlayer, environment,

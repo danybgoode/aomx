@@ -155,6 +155,13 @@ test('Postgres keeps a stable receipt across service restart and hides operator 
   assert.equal((await restarted.pool.query(`select player_id from alpha_private.invite_tokens where token_hash=$1`, [hash])).rows[0].player_id, secondOpen.player_id);
   await assert.rejects(invited.accept({ ...secondOpen, player_id: 'player_gamma_01' }, { inviteToken: code }), { message: 'invite_invalid' });
   await invited.close();
+  // Public launch: an event without an invite is public play; one with an invite keeps every invite rule.
+  const optional = new PostgresFunnel(url, { ...options, requireInvite: 'optional' });
+  const publicOpen = { ...open, player_id: 'player_public_01', event_id: 'event_public_open_01' };
+  assert.equal((await optional.accept(publicOpen)).status, 'accepted', 'no invite: public play');
+  await assert.rejects(optional.accept({ ...secondOpen, event_id: 'event_beta_open_02', player_id: 'player_gamma_02' }, { inviteToken: code }),
+    { message: 'invite_invalid' }, 'a given invite is still checked');
+  await optional.close();
   const server = serve(restarted, { port: 0, publicMode: true });
   await new Promise(resolve => server.on('listening', resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;

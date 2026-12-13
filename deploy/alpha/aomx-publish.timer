@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily aomx North Star publish
+
+[Timer]
+OnCalendar=*-*-* 04:30:00 UTC
+Persistent=true
+Unit=aomx-publish.service
+
+[Install]
+WantedBy=timers.target
