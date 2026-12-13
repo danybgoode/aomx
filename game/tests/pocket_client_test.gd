@@ -134,6 +134,10 @@ func _board_flow() -> void:
 	await process_frame
 	check(fake.calls[-1][0] == "/v1/match/pocket/week" and sheet.find_child("DayStrip", true, false) != null, "the week shows the fight for Cibeles and your days")
 	check(fake.calls[-1][1].get("seen") == "week", "the week tab counts as a look")
+	sheet.find_child("Tab_today", true, false).pressed.emit()
+	await process_frame
+	var looks: Array = hub.outbox.state.events.filter(func(item: Dictionary) -> bool: return item.event.type == "board_viewed").map(func(item: Dictionary) -> String: return "%s:%s" % [item.event.mode, item.event.surface])
+	check(looks == ["pleito:today", "pleito:yesterday", "pleito:week"], "board_viewed goes to the funnel once per tab and day (%s)" % [looks])
 	check(hub.depa.owns("decor_cibeles"), "five days in a week put the Cibeles fountain in your flat")
 	check(hub.art.texture(hub.depa.item("decor_cibeles").art) != null, "the fountain has art")
 	Kit_close(sheet)

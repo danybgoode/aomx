@@ -72,6 +72,9 @@ static func show_board(host: Control, hub: Control, neighbors: Node, mode: Strin
 			for look in ["font_color", "font_hover_color"]:
 				buttons[key].add_theme_color_override(look, Kit.NIGHT if key == which else Kit.MUTED)
 		Kit.clear(content)
+		# board_viewed in the funnel (D5); the host keeps its own count too.
+		if hub.get("outbox") != null:
+			hub.outbox.queue("board_viewed", "", "", false, mode, "", "la_roma", -1, "", which)
 		if which == "week":
 			_fill_week(content, hub, neighbors)
 		else:

@@ -744,6 +744,7 @@ func _submit(status: Label) -> void:
 		status.text = tr("Checked. #%d of %d in today's chamba.") % [int(answer.board.mine.rank), int(answer.board.players)]
 		status.add_theme_color_override("font_color", Kit.GREEN)
 		Neighborhood.result_lines(status, answer)
+		hub.outbox.queue("board_viewed", "", "", false, MODE, "", "la_roma", -1, "", "result")
 	elif answer.get("status") == "verified":
 		status.text = tr("Checked. Your street is now someone else's neighbor.")
 		status.add_theme_color_override("font_color", Kit.GREEN)

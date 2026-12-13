@@ -113,7 +113,7 @@ Return loop             #27 ──► #29 apartment meta ──► #36 semestres
 | D2 | Code layout | One Godot project, two shells, shared canon | #27 |
 | D3 | Cultural portrayal | The builder ships each mode behind its flag; public release follows the owner's read-through of the roster and barks | every epic |
 | D4 | Pocket identity and names | Pseudonymous install id, no accounts; colonia names and emblems from a preset list (no free text, so no moderation) | #27, #36 |
-| D5 | Do pocket runs count toward the North Star? | **Owner decision** (it changes the agreed definition). Until then, emit events test-tagged with `mode` and report per mode | #27, #37 |
+| D5 | Do pocket runs count toward the North Star? | **Decided 2026-12-13: yes**, reported per game too (see the North Star and slice 39) | #27, #37 |
 | D6 | Where Pocket lives on itch | Its own mobile-first itch page, "La Roma Pocket" | #27 |
 | D7 | Hosting | Extend the existing ARM64 host and Postgres, no new vendors; watch PvP cost | #27, #33 |
 | D8 | Money | Cosmetics and the pass only. No ads, no paid power, no paid loot boxes; prices and premium currency set by the owner; store billing on native only, Web free. **Owner yes before #37 S1** | #35, #37 |

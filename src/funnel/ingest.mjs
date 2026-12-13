@@ -1,7 +1,10 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { objectiveVersions, campaignVersions, wonderContentVersions, pocketModes, pocketVersions } from '../alpha/versions.mjs';
 
-const TYPES = new Set(['game_opened', 'match_started', 'match_completed', 'campaign_mission_completed', 'wonder_match_completed']);
+const TYPES = new Set(['game_opened', 'match_started', 'match_completed', 'campaign_mission_completed', 'wonder_match_completed', 'board_viewed']);
+// board_viewed (Pocket only): a look at the neighborhood board. Not a funnel stage; it feeds the board read.
+const SURFACES = new Set(['result', 'today', 'yesterday', 'week']);
+const NO_MATCH = new Set(['game_opened', 'board_viewed']);
 const MODES = new Set(['solo', 'multiplayer', 'tutorial', 'campaign', ...pocketModes]);
 const MISSIONS = new Set(['arrival_copilco', 'foothold_narvarte', 'battle_la_roma']);
 const RESULTS = new Set(['win', 'loss', 'draw']);
@@ -9,7 +12,7 @@ const OBJECTIVES = new Set(['conquest', 'wonder']);
 const ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{7,127}$/;
 const UTC = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/;
 const FIELDS = new Set(['schema_version', 'type', 'event_id', 'player_id', 'match_id', 'claimed_at',
-  'local_sequence', 'game_version', 'content_version', 'mode', 'faction', 'test_account', 'bot', 'result', 'mission_id', 'objective_id', 'wonder_flag_version', 'wonder_exposure_proof']);
+  'local_sequence', 'game_version', 'content_version', 'mode', 'faction', 'test_account', 'bot', 'result', 'mission_id', 'objective_id', 'wonder_flag_version', 'wonder_exposure_proof', 'surface']);
 function canonical(value) {
   if (Array.isArray(value)) return value.map(canonical);
   if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(k => [k, canonical(value[k])]));
@@ -39,8 +42,9 @@ export function validate(event) {
   if (event.schema_version !== 1) return 'unsupported_version';
   if (!TYPES.has(event.type)) return 'unknown_event_type';
   if (!ID.test(event.event_id ?? '') || !ID.test(event.player_id ?? '')) return 'invalid_identity';
-  if (event.type !== 'game_opened' && !ID.test(event.match_id ?? '')) return 'invalid_match_id';
-  if (event.type === 'game_opened' && event.match_id != null) return 'unexpected_match_id';
+  if (!NO_MATCH.has(event.type) && !ID.test(event.match_id ?? '')) return 'invalid_match_id';
+  if (NO_MATCH.has(event.type) && event.match_id != null) return 'unexpected_match_id';
+  if (event.type === 'board_viewed' ? !SURFACES.has(event.surface) : event.surface != null) return 'invalid_surface';
   if (!validTime(event.claimed_at)) return 'invalid_claimed_time';
   if (!Number.isSafeInteger(event.local_sequence) || event.local_sequence < 1) return 'invalid_sequence';
   if (typeof event.game_version !== 'string' || !event.game_version.trim() || event.game_version.length > 80) return 'invalid_game_version';
@@ -48,8 +52,8 @@ export function validate(event) {
   if (!MODES.has(event.mode) || typeof event.faction !== 'string' || !event.faction.trim() || event.faction.length > 80) return 'invalid_context';
   const pocket = pocketVersions.some(v => v.game === event.game_version && v.content === event.content_version);
   if (pocketModes.includes(event.mode) ? !pocket : pocket && event.type !== 'game_opened') return 'invalid_context';
-  // Whether Pocket play counts toward returning commanders is the owner's call (D5). Until then it is test traffic only.
-  if (pocket && event.test_account !== true) return 'pocket_measurement_undecided';
+  // D5, decided 2026-12-13: Pocket play counts toward returning commanders, and the report splits it per game.
+  if (event.type === 'board_viewed' && !pocket) return 'invalid_context';
   if (event.objective_id != null && (!OBJECTIVES.has(event.objective_id) || event.mode !== 'solo' || event.type === 'game_opened')) return 'invalid_objective';
   if (event.objective_id != null && !objectiveVersions.includes(event.game_version)) return 'unsupported_objective_version';
   if (event.objective_id === 'wonder') {
@@ -69,7 +73,7 @@ export function validate(event) {
   return null;
 }
 
-const key = e => e.type === 'game_opened' ? null : `${e.player_id}|${e.match_id}|${e.type}`;
+const key = e => NO_MATCH.has(e.type) ? null : `${e.player_id}|${e.match_id}|${e.type}`;
 const exclusion = e => e.test_account ? 'test_account' : e.bot ? 'bot' : e.mode === 'tutorial' ? 'tutorial' : null;
 
 export class Ingest {

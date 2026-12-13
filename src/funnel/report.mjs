@@ -1,3 +1,5 @@
+import { pocketVersions } from '../alpha/versions.mjs';
+
 const DAY = 86_400_000;
 const date = value => value.slice(0, 10);
 const dayStart = value => Date.parse(`${value}T00:00:00.000Z`);
@@ -18,7 +20,7 @@ function reading(key, day, numerator, denominator, mature) {
     value: !mature || denominator === 0 && key !== 'new_players' ? null : key === 'new_players' ? numerator : pct(numerator, denominator) };
 }
 
-export function makeReport(rows, asOf = new Date().toISOString(), { observedDays = [] } = {}) {
+export function makeReport(rows, asOf = new Date().toISOString(), { observedDays = [], perGame = true } = {}) {
   const accepted = rows.filter(r => r.receipt.status === 'accepted').map(r => r.event);
   const excluded = rows.reduce((counts, r) => {
     if (r.receipt.status !== 'accepted') {
@@ -81,12 +83,41 @@ export function makeReport(rows, asOf = new Date().toISOString(), { observedDays
     denominator: players.filter(p => p.firstCompletion && Date.parse(asOf) >= dayStart(date(p.firstCompletion.claimed_at)) + 8 * DAY).length
   } : null;
   if (observedBaseline) observedBaseline.rate = pct(observedBaseline.numerator, observedBaseline.denominator);
+  // D5 (2026-12-13): Pocket counts toward returning commanders, and every report also splits the
+  // number per game, so a short Pocket match can't hide an RTS nobody comes back to.
+  const byGame = perGame ? Object.fromEntries(['rts', 'pocket'].map(game => {
+    const part = makeReport(rows.filter(r => gameOf(r.event) === game), asOf, { perGame: false });
+    return [game, { returning_commanders: part.returning_commanders, accepted_events: part.accepted_events,
+      observed_baseline: part.observed_baseline }];
+  })) : null;
+  if (byGame) byGame.pocket.board = boardRead(accepted.filter(e => gameOf(e) === 'pocket'), asOf);
   return { as_of: asOf, status: players.length || observedDays.length ? 'data' : 'no_data',
     observed_days: [...observedDays].sort(), stages_definition: STAGES,
     trust: 'client_reported', identity: 'pseudonymous_installation_proxy',
     accepted_events: accepted.length, exclusions: excluded, returning_commanders: players.filter(p => p.returning).length,
     stages, readings: readings.sort((a, b) => a.day.localeCompare(b.day) || a.key.localeCompare(b.key)),
-    observed_baseline: observedBaseline };
+    observed_baseline: observedBaseline, ...(byGame ? { by_game: byGame } : {}) };
+}
+
+const gameOf = event => event && pocketVersions.some(v => v.game === event.game_version && v.content === event.content_version) ? 'pocket' : 'rts';
+
+/** The board read in the funnel: Pocket players whose first finished match is a mature cohort, split by
+ * whether they opened a board tab (not just the result card) that UTC day, with how many finished another
+ * match on a later day within seven days. Under 100 players it's directional. */
+function boardRead(events, asOf) {
+  const groups = { looked: { players: 0, returned: 0 }, did_not_look: { players: 0, returned: 0 } };
+  for (const mine of Map.groupBy(events, e => e.player_id).values()) {
+    const finishes = mine.filter(e => e.type === 'match_completed').sort((a, b) => Date.parse(a.claimed_at) - Date.parse(b.claimed_at));
+    const first = finishes[0];
+    if (!first || Date.parse(asOf) < dayStart(date(first.claimed_at)) + 8 * DAY) continue;
+    const looked = mine.some(e => e.type === 'board_viewed' && e.surface !== 'result' && date(e.claimed_at) === date(first.claimed_at));
+    const group = looked ? groups.looked : groups.did_not_look;
+    group.players += 1;
+    if (finishes.some(f => laterDay(f.claimed_at, first.claimed_at) && within(f.claimed_at, first.claimed_at, 7 * DAY))) group.returned += 1;
+  }
+  const rate = g => g.players ? pct(g.returned, g.players) : null;
+  return { looked: { ...groups.looked, rate: rate(groups.looked) }, did_not_look: { ...groups.did_not_look, rate: rate(groups.did_not_look) },
+    directional: groups.looked.players + groups.did_not_look.players < 100 };
 }
 
 export function corrections(previous, current) {
