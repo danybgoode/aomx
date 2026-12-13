@@ -24,7 +24,7 @@ stories:
 
 # Track the launch play funnel — Sprint 2: Offline client outbox
 
-**Status:** The finishable Godot skirmish now saves test-tagged first-open, later-day open and real local match-start events, survives restart, retries automatically after loopback ingest returns and shows pending/synced states. The Godot-to-ingest check excludes test traffic with stable IDs and no public cohort count. The second review fixed later-day open omission and blocked upload behind an unresolved earlier receipt. Both stories remain in progress: there is no eligible released client or deployable authenticated ingest, and the rejected/quarantined rendered state still needs a walkthrough.
+**Status:** ✅ Public measurement live 2026-12-13 ([record](../../../docs/release/public-measurement-release-2026-12-13.md)): eligible released clients, hosted public ingest and daily publishing are in production; the first mature cohort's readings are pending. Earlier: The finishable Godot skirmish now saves test-tagged first-open, later-day open and real local match-start events, survives restart, retries automatically after loopback ingest returns and shows pending/synced states. The Godot-to-ingest check excludes test traffic with stable IDs and no public cohort count. The second review fixed later-day open omission and blocked upload behind an unresolved earlier receipt. Both stories remain in progress: there is no eligible released client or deployable authenticated ingest, and the rejected/quarantined rendered state still needs a walkthrough.
 
 ## Stories
 
