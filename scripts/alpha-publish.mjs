@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createGrowthEngineClient } from '@golden-frijoles/sdk';
 import { PostgresFunnel } from '../src/funnel/postgres.mjs';
-import { publishPlan } from '../src/funnel/publisher.mjs';
+import { publishPlan, pushFailure } from '../src/funnel/publisher.mjs';
 
 if (!process.env.AOMX_DATABASE_URL) throw new Error('AOMX_DATABASE_URL is required');
 const send = process.argv.includes('--send');
@@ -49,11 +49,14 @@ try {
     // different channel before enabling send; SDK writes do not identify project.
     // One deadline bounds the entire batch while the ingest lock is held.
     const deadline = AbortSignal.timeout(20_000);
-    const client = createGrowthEngineClient({ apiKey: key, baseUrl: process.env.GOLDEN_FRIJOLES_URL,
+    const client = createGrowthEngineClient({ apiKey: key,
+      // The SDK only uses its default URL when baseUrl is absent, not when it is undefined.
+      ...(process.env.GOLDEN_FRIJOLES_URL ? { baseUrl: process.env.GOLDEN_FRIJOLES_URL } : {}),
       fetchImpl: (url, options) => fetch(url, { ...options, signal: deadline }) });
     for (const item of pending) {
       const result = await client.pushInputValues(item.key, [{ occurredOn: item.occurredOn, value: item.value }]);
-      if (!result.ok || result.mismatchedDuplicates?.length) throw new Error(`Publish conflict for ${item.key}:${item.occurredOn}`);
+      const failure = pushFailure(result, item);
+      if (failure) throw new Error(failure);
       await lock.query(`insert into alpha_private.publication_days
         (metric_key,day,value,report_hash,numerator,denominator,reading_hash)
         values ($1,$2,$3,$4,$5,$6,$7)`, [item.key, item.occurredOn, item.value, reportHash,

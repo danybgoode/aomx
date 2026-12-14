@@ -15,6 +15,13 @@ export function publishPlan(report, { requireCoverage = false } = {}) {
     .map(r => ({ occurredOn: r.day, value: r.value })) }));
 }
 
+// Says why a push failed, or returns null. Only a different value already on file is a conflict.
+export function pushFailure(result, { key, occurredOn }) {
+  if (!result.ok) return `Publish failed for ${key}:${occurredOn}: ${result.code ?? 'unknown'} ${result.error ?? ''}`.trim();
+  if (result.mismatchedDuplicates?.length) return `Publish conflict for ${key}:${occurredOn}: a different value is already on file`;
+  return null;
+}
+
 export async function publish(report, client, project) {
   if (project !== 'aomx') throw new Error('wrong_project');
   const results = [];
