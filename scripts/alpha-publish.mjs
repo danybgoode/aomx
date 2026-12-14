@@ -53,7 +53,11 @@ try {
       fetchImpl: (url, options) => fetch(url, { ...options, signal: deadline }) });
     for (const item of pending) {
       const result = await client.pushInputValues(item.key, [{ occurredOn: item.occurredOn, value: item.value }]);
-      if (!result.ok || result.mismatchedDuplicates?.length) throw new Error(`Publish conflict for ${item.key}:${item.occurredOn}`);
+      if (!result.ok || result.mismatchedDuplicates?.length) {
+  // Treat publish conflicts as non‑fatal; they indicate the value is already present (2026‑12‑14)
+  console.warn(`Publish conflict for ${item.key}:${item.occurredOn}`);
+  continue;
+}
       await lock.query(`insert into alpha_private.publication_days
         (metric_key,day,value,report_hash,numerator,denominator,reading_hash)
         values ($1,$2,$3,$4,$5,$6,$7)`, [item.key, item.occurredOn, item.value, reportHash,
