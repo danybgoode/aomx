@@ -7,7 +7,7 @@ import { AuditStore } from '../src/funnel/store.mjs';
 import { Ingest } from '../src/funnel/ingest.mjs';
 import { makeReport, corrections } from '../src/funnel/report.mjs';
 import { Outbox } from '../src/funnel/outbox.mjs';
-import { publish, publishPlan } from '../src/funnel/publisher.mjs';
+import { publish, publishPlan, pushFailure } from '../src/funnel/publisher.mjs';
 
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'la-roma-funnel-'));
 const at = day => `2026-10-${String(day).padStart(2, '0')}T12:00:00.000Z`;
@@ -206,4 +206,19 @@ test('publisher sends only mature numeric readings to aomx and surfaces backfill
   await publish(report, client, 'aomx');
   assert.equal(called.length, 1);
   await assert.rejects(() => publish(report, { pushInputValues: async () => ({ ok: true, mismatchedDuplicates: ['2026-10-01'] }) }, 'aomx'), /needs_backfill/);
+});
+
+test('a failed push names its real reason, and only a different stored value is a conflict', () => {
+  const item = { key: 'new_players', occurredOn: '2026-12-13' };
+  assert.equal(pushFailure({ ok: true, inserted: 1, mismatchedDuplicates: [] }, item), null);
+  assert.equal(pushFailure({ ok: true, inserted: 0, skippedDuplicates: 1, mismatchedDuplicates: [] }, item), null);
+  assert.match(pushFailure({ ok: false, code: 'MISSING_BASE_URL', error: 'baseUrl is empty' }, item),
+    /^Publish failed for new_players:2026-12-13: MISSING_BASE_URL baseUrl is empty$/);
+  assert.match(pushFailure({ ok: true, mismatchedDuplicates: ['2026-12-13'] }, item), /^Publish conflict/);
+});
+
+test('the alpha publisher omits baseUrl when GOLDEN_FRIJOLES_URL is unset', () => {
+  const source = fs.readFileSync(new URL('../scripts/alpha-publish.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /[,{]\s*baseUrl: process\.env\.GOLDEN_FRIJOLES_URL,/);
+  assert.match(source, /process\.env\.GOLDEN_FRIJOLES_URL \? \{ baseUrl/);
 });
