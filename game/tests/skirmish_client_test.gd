@@ -229,17 +229,14 @@ func _run() -> void:
 		var source_tile: Vector2i = client.sim.resource_sources[Skirmish.HUMAN][resource_id].pos
 		var source_body: Vector2 = client._tile_to_screen(source_tile) + Vector2(0, -8)
 		var source_screen: Vector2 = Vector2(640, 305) + (source_body - Vector2(640, 305)) * client.board_zoom + client._board_view_offset()
-		check(client._pick_visual_source(source_screen) == (resource_id if client.sim.is_visible(Skirmish.HUMAN, source_tile) else ""), "%s source targetability follows sight" % resource_id)
-	var hidden_source: Dictionary = client.sim.resource_sources[Skirmish.HUMAN].terrenos
-	var original_source_pos: Vector2i = hidden_source.pos
-	hidden_source.pos = Vector2i(26, 2)
-	client.sim._refresh_visibility()
+		check(client._pick_visual_source(source_screen) == resource_id, "%s starting source can be targeted from the first second" % resource_id)
+	var hidden_source := {"pos": Vector2i(26, 2), "resource_id": "terrenos", "amount": 50, "refresh_remaining": 0, "refreshes_left": 2}
+	client.sim.map_sites.append(hidden_source)
 	var hidden_body: Vector2 = client._tile_to_screen(hidden_source.pos) + Vector2(0, -8)
 	var hidden_screen: Vector2 = Vector2(640, 305) + (hidden_body - Vector2(640, 305)) * client.board_zoom + client._board_view_offset()
 	check(not client.sim.is_visible(Skirmish.HUMAN, hidden_source.pos) and client._pick_visual_source(hidden_screen).is_empty() and client._source_at(hidden_screen, hidden_source.pos).is_empty(),
-		"fogged source cannot be hovered or ordered")
-	hidden_source.pos = original_source_pos
-	client.sim._refresh_visibility()
+		"unscouted source cannot be hovered or ordered")
+	client.sim.map_sites.erase(hidden_source)
 	var hidden_shot := {"origin": Vector2i(26, 2), "tile": Vector2i(4, 2), "launch": client.sim.tick_number, "arrival": client.sim.tick_number + 5}
 	check(not client._projectile_visible(hidden_shot), "projectile launch in fog does not reveal shooter position")
 	client.sim.tick_number += 5

@@ -6815,6 +6815,10 @@ msgid "A %d×%d La Roma battlefield with a bicitaxi scout, distant expansions an
 msgstr "Un campo de batalla de La Roma de %d×%d, con bicitaxi explorador, expansiones lejanas y puntos de recursos por descubrir. Cambian de lugar en cada partida nueva."
 
 #: skirmish_main.gd
+msgid "A field ran out. Send a worker to it to plant again."
+msgstr "Se acabó una milpa. Manda a un trabajador para volver a sembrarla."
+
+#: skirmish_main.gd
 msgid "A replay is read-only."
 msgstr "Una repetición es solo para ver."
 
@@ -7777,6 +7781,10 @@ msgid "Order stopped."
 msgstr "Orden detenida."
 
 #: skirmish_main.gd
+msgid "Out of sight. Workers can still go there."
+msgstr "Fuera de la vista. Tus trabajadores sí pueden ir."
+
+#: skirmish_main.gd
 msgid "Paid order canceled; refund returned."
 msgstr "Orden pagada cancelada; se devolvió el reembolso."
 
@@ -7901,10 +7909,6 @@ msgstr "Reparar: haz clic en un edificio tuyo dañado. Esc cancela."
 #: skirmish_main.gd
 msgid "Repairing building."
 msgstr "Reparando el edificio."
-
-#: skirmish_main.gd
-msgid "Replant to renew this field"
-msgstr "Vuelve a sembrar para renovar esta milpa"
 
 #: skirmish_main.gd
 #, c-format
@@ -8088,6 +8092,11 @@ msgstr "Selecciona a quién darle esa orden."
 #: skirmish_main.gd
 msgid "Select your unit or building."
 msgstr "Selecciona tu unidad o edificio."
+
+#: skirmish_main.gd
+#, c-format
+msgid "Send a worker here to plant again · %s"
+msgstr "Manda a un trabajador para volver a sembrar · %s"
 
 #: skirmish_main.gd
 msgid "Service unavailable. Events remain saved on this device."
@@ -8610,6 +8619,11 @@ msgid "GROUP +"
 msgstr "GRUPO +"
 
 #: ui/battle_hud.gd
+#, c-format
+msgid "Idle workers: %d"
+msgstr "Trabajadores sin chamba: %d"
+
+#: ui/battle_hud.gd
 msgid "Import save"
 msgstr "Importar partida"
 
@@ -8764,6 +8778,10 @@ msgstr "Guardar código"
 #: ui/battle_hud.gd
 msgid "SELECT AN ACTOR"
 msgstr "SELECCIONA A ALGUIEN"
+
+#: ui/battle_hud.gd
+msgid "Select the next idle worker • period key"
+msgstr "Selecciona al siguiente trabajador sin chamba • tecla punto"
 
 #: ui/battle_hud.gd
 #, c-format

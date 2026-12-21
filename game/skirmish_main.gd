@@ -30,8 +30,13 @@ const UNIT_ART_SCALE := 0.75
 const PICK_RADIUS := 22.0
 const EDGE_TILES := 16
 const CITY_BLOCKS := ["centro", "condesa", "coyoacan", "delvalle", "offices", "polanco", "romanorte", "santafe", "tepito"]
-const FOG_UNSEEN := Color(0.04, 0.06, 0.12, 0.74)
-const FOG_EXPLORED := Color(0.05, 0.07, 0.11, 0.5)
+const FOG_UNSEEN := Color(0.03, 0.045, 0.1, 0.9)
+const FOG_EXPLORED := Color(0.05, 0.07, 0.11, 0.42)
+const GROUND_ORDERS := ["move", "attack_move", "gather", "plant", "build", "attack", "repair", "assist"]
+const MARK_BLUE := Color("a7dbf2")
+const MARKER_SECONDS := 1.0
+const HIDDEN_SHARE := 0.4
+const HiddenUnitShader = preload("res://ui/hidden_unit.gdshader")
 const TERRAIN_MARGIN := 7
 const BUILDING_LINES := {"depot": "Workers drop Food, Materials and Varos here, so trips get shorter.", "housing": "Room for 4 more units.", "barracks": "Trains fighters. Build it before your first fight.", "registry": "Research upgrades. Workers also drop Land here.", "wonder": "Defend it for 90 seconds to win."}
 const RESULT_TIPS := {
@@ -144,6 +149,9 @@ var placing := false
 var build_kind := "barracks"
 var target_mode := ""
 var marker := Vector2i(-1, -1)
+var marker_seconds := 0.0
+var hidden_layer: Node2D
+var hidden_units: Array[Dictionary] = []
 var board_zoom := 1.1
 var zoom_adjustment := 0.0
 var board_pan := Vector2.ZERO
@@ -287,6 +295,12 @@ func _ready() -> void:
 	fog_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	fog_layer.draw.connect(_draw_fog)
 	add_child(fog_layer)
+	hidden_layer = Node2D.new()
+	var hidden_material := ShaderMaterial.new()
+	hidden_material.shader = HiddenUnitShader
+	hidden_layer.material = hidden_material
+	hidden_layer.draw.connect(_draw_hidden_units)
+	add_child(hidden_layer)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_build_match_hud(layer)
@@ -351,6 +365,7 @@ func _build_match_hud(layer: CanvasLayer) -> void:
 	hud_ui.subset_requested.connect(_select_subset)
 	hud_ui.navigate.connect(_navigate_minimap)
 	hud_ui.look_requested.connect(_navigate_minimap)
+	hud_ui.idle_requested.connect(_select_next_idle)
 	hud_ui.minimap.terrain_classifier = Callable(self, "_terrain_id")
 	hud_ui.menu_requested.connect(_toggle_diagnostics)
 	hud_ui.pause_requested.connect(_toggle_pause)
@@ -535,7 +550,9 @@ func _emit_cue(kind: String, key: String, tile: Vector2i = Vector2i(-1, -1)) -> 
 		return false
 	if not cue_policy.claim(kind, key, sim.tick_number):
 		return false
-	if not reduced_effects and tile.x >= 0 and kind not in ["order-confirm", "order-reject"]:
+	# Only trouble gets a ring on the board. Finished work already shows as a
+	# notice, a new unit or an income number.
+	if not reduced_effects and tile.x >= 0 and kind in ["threat", "destruction", "objective"]:
 		cue_effects.append({"tile": tile, "kind": kind, "seconds": 0.55})
 		if cue_effects.size() > 5:
 			cue_effects.pop_front()
@@ -1581,6 +1598,7 @@ func _on_online_order_ack(response: Dictionary) -> void:
 	var accepted: bool = bool(response.get("ok", false))
 	_flash_order(at, "Order accepted by host." if accepted else tr("Order rejected: ") + str(response.get("reason", "unknown")).replace("_", " "), accepted)
 	if accepted:
+		order_flash_seconds = 0.0
 		cue_serial += 1
 		_emit_cue("order-confirm", "%s:ack:%d" % [match_id, cue_serial], at)
 
@@ -1806,6 +1824,11 @@ func _process(delta: float) -> void:
 	if order_flash_seconds > 0.0:
 		order_flash_seconds = maxf(0.0, order_flash_seconds - delta)
 		queue_redraw()
+	if marker_seconds > 0.0:
+		marker_seconds = maxf(0.0, marker_seconds - delta)
+		if marker_seconds == 0.0:
+			marker = Vector2i(-1, -1)
+		queue_redraw()
 	if offline_replay:
 		accumulator += delta
 		if accumulator >= 1.0 and replay_frame_index + 1 < replay_frame_count:
@@ -1866,6 +1889,10 @@ func _process(delta: float) -> void:
 		_refresh_hover()
 		queue_redraw()
 
+func _is_empty_field(tile: Vector2i) -> bool:
+	var field: Dictionary = sim._field_at(Skirmish.HUMAN, tile)
+	return not field.is_empty() and int(field.amount) <= 0
+
 func _observe_events() -> void:
 	for id in sim.entities:
 		var entity: Dictionary = sim.entities[id]
@@ -1881,6 +1908,8 @@ func _observe_events() -> void:
 		else:
 			var before: Dictionary = last_event_entities[id]
 			if entity.kind == "worker":
+				if before.job in ["gather", "deliver"] and entity.job == "idle" and _is_empty_field(entity.order_pos):
+					hud_ui.show_notice("A field ran out. Send a worker to it to plant again.", true, entity.order_pos)
 				if int(before.carry) == 0 and int(entity.carry) > 0:
 					_emit_cue("economy", "%s:gather:%d:%d" % [match_id, id, sim.tick_number], entity.pos)
 				elif int(before.carry) > 0 and int(entity.carry) == 0:
@@ -1974,6 +2003,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_activate_command("move")
 			KEY_H:
 				_activate_command("gather")
+			KEY_PERIOD:
+				_select_next_idle()
 			KEY_P:
 				_activate_command("plant")
 			KEY_A:
@@ -2054,15 +2085,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				target_id = sim.entity_at(tile)
 			var source_site := _source_site_at(event.position, tile)
 			if _command_state("gather").visible and not source_site.is_empty():
-				_issue_order("gather", source_site.source.pos, source_site.source.pos)
+				_issue_source_order(source_site)
 			elif selected.kind == "worker" and target_id != -1 and sim.entities[target_id].side == Skirmish.HUMAN and sim.entities[target_id].kind in sim.content.buildings:
 				_issue_order("assist" if not sim.entities[target_id].complete else "repair", target_id, sim.entities[target_id].pos)
 			elif _command_state("attack").visible and target_id != -1 and sim._is_enemy(Skirmish.HUMAN, sim.entities[target_id].side) and sim.is_entity_visible(Skirmish.HUMAN, sim.entities[target_id]):
 				_issue_order("attack", target_id, sim.entities[target_id].pos)
 			elif _command_state("move").visible:
-				var moved: Dictionary = _issue_order("move", tile, tile)
-				if moved.ok:
-					marker = tile
+				_issue_order("move", tile, tile)
 			else:
 				_flash_order(selected.pos, "Select a unit to give an order.", false)
 			target_mode = ""
@@ -2130,7 +2159,7 @@ func _touch_hits_ui(point: Vector2) -> bool:
 	if hud_ui == null:
 		return false
 	for control: Control in [hud_ui.top, hud_ui.bottom, hud_ui.objective_panel,
-		hud_ui.minimap, hud_ui.diagnostics, hud_ui.choice_panel,
+		hud_ui.minimap, hud_ui.idle_button, hud_ui.diagnostics, hud_ui.choice_panel,
 		hud_ui.result_panel, hud_ui.restart_scrim]:
 		if control.is_visible_in_tree() and control.get_global_rect().has_point(point):
 			return true
@@ -2216,10 +2245,46 @@ func _issue_order(kind: String, target: Variant, tile: Vector2i) -> Dictionary:
 	var group_message := tr("%d workers assigned to %s.") % [accepted, GameText.name(sim._resource_at(Skirmish.HUMAN, target))] if kind == "gather" and target is Vector2i else tr("%d units ordered.") % accepted
 	var message := "Order sent; awaiting host." if online and result.ok else group_message if selected_ids.size() > 1 and accepted > 0 else _order_message(kind, target, result)
 	_flash_order(tile, message, result.ok, online and result.ok)
+	if result.ok and kind in GROUND_ORDERS:
+		marker = tile
+		marker_seconds = MARKER_SECONDS
+		# The blue marker is the confirmation; no banner repeats it.
+		order_flash_seconds = 0.0
 	if result.ok and not online:
 		cue_serial += 1
 		_emit_cue("order-confirm", "%s:order:%d" % [match_id, cue_serial], tile)
 	return result
+
+func _issue_source_order(site: Dictionary) -> Dictionary:
+	# An empty field is renewed, not harvested: the same click does the useful thing.
+	var at: Vector2i = site.source.pos
+	return _issue_order("plant" if site.get("field", false) and int(site.source.amount) <= 0 else "gather", at, at)
+
+func _idle_workers() -> Array[int]:
+	var idle: Array[int] = []
+	for id in sim.entities:
+		var e: Dictionary = sim.entities[id]
+		if e.side == Skirmish.HUMAN and e.kind == "worker" and e.hp > 0 and e.job == "idle":
+			idle.append(id)
+	idle.sort()
+	return idle
+
+func _select_next_idle() -> void:
+	var idle := _idle_workers()
+	if idle.is_empty():
+		return
+	var next: int = idle[0]
+	for id in idle:
+		if id > selected_id:
+			next = id
+			break
+	selected_ids = [next]
+	selected_id = next
+	selected_source_tile = Vector2i(-1, -1)
+	target_mode = ""
+	placing = false
+	_navigate_minimap(sim.entities[next].pos)
+	_update_hud()
 
 func _group_move_target(actor_id: int, requested: Vector2i, assigned: Dictionary) -> Vector2i:
 	if not sim.entities.has(actor_id):
@@ -2434,7 +2499,7 @@ func _command_state(action: String) -> Dictionary:
 		"attack_move": visible = fighter_group
 		"gather":
 			visible = worker_group
-			if visible and _source_sites(Skirmish.HUMAN).all(func(site: Dictionary) -> bool: return int(site.source.get("amount", 0)) <= 0):
+			if visible and _source_sites(Skirmish.HUMAN).all(func(site: Dictionary) -> bool: return int(site.source.get("amount", 0)) <= 0 and not site.get("field", false)):
 				reason = "Sources depleted; wait for renewal"
 		"plant":
 			visible = kind == "worker" and selected_ids.size() == 1
@@ -2641,15 +2706,16 @@ func _complete_target_order(screen: Vector2, tile: Vector2i) -> void:
 	match target_mode:
 		"move", "attack_move":
 			result = _issue_order(target_mode, tile, tile)
-			if result.ok:
-				marker = tile
 		"build": result = _issue_order("build", {"kind": build_kind, "pos": tile}, tile)
-		"plant": result = _issue_order("plant", tile, tile)
+		"plant":
+			# Clicking anywhere on a field's art means that field.
+			var field_site := _source_site_at(screen, tile)
+			var at: Vector2i = field_site.source.pos if field_site.get("field", false) else tile
+			result = _issue_order("plant", at, at)
 		"gather":
 			var source_site := _source_site_at(screen, tile)
 			if not source_site.is_empty():
-				var source_tile: Vector2i = source_site.source.pos
-				result = _issue_order("gather", source_tile, source_tile)
+				result = _issue_source_order(source_site)
 			else:
 				_flash_order(tile, "Click a labeled resource source.", false)
 		"repair", "assist":
@@ -2756,7 +2822,7 @@ func _update_hud() -> void:
 			ui.set_group(portraits)
 		else:
 			ui.set_group([])
-	if selected_source_tile.x >= 0 and not sim.is_visible(Skirmish.HUMAN, selected_source_tile):
+	if selected_source_tile.x >= 0 and not _knows_source(selected_source_tile):
 		selected_source_tile = Vector2i(-1, -1)
 	if selected_id == -1 and selected_source_tile.x >= 0:
 		var chosen_site := _source_site_at(Vector2(-999, -999), selected_source_tile)
@@ -2773,7 +2839,8 @@ func _update_hud() -> void:
 				refresh_ticks = int(sim.content.resources[resource_id].refresh_ticks)
 			var next_refresh := tr(" • next refresh in %ds") % ceili(float(refresh_ticks) / 10.0) if amount == 0 and refreshes > 0 and not is_field else ""
 			ui.set_selection(art.texture("prop_cdmx_food_field" if is_field else "prop_site_" + resource_id), tr("%s SOURCE") % GameText.name(resource_id).to_upper(), "Food field" if is_field else "Resource site", 0, 0,
-				tr("%s • %d remaining%s") % [state, amount, next_refresh], "Replant to renew this field" if is_field else tr("%d refreshes left • finite site") % refreshes)
+				tr("%s • %d remaining%s") % [state, amount, next_refresh] if sim.is_visible(Skirmish.HUMAN, source.pos) else "Out of sight. Workers can still go there.",
+				(tr("Send a worker here to plant again · %s") % _cost_text(Skirmish.FIELD_COST) if amount <= 0 else "") if is_field else tr("%d refreshes left • finite site") % refreshes)
 		else:
 			selected_source_tile = Vector2i(-1, -1)
 	if selected_id == -1 and selected_source_tile.x < 0:
@@ -2815,6 +2882,7 @@ func _update_hud() -> void:
 	ui.command_help.text = _target_prompt() if target_mode != "" else ""
 	ui.set_bar_visible(selected_id != -1 or selected_source_tile.x >= 0)
 	ui.reflow_commands()
+	ui.set_idle(_idle_workers().size() if sim.result == "" and not replay_active and not offline_replay else 0)
 	_update_secondary()
 	var queue: Array = sim.entities[selected_id].queue if sim.entities.has(selected_id) and _selected_kind() in ["command_post", "barracks", "registry"] else []
 	ui.set_queue(queue)
@@ -3141,13 +3209,18 @@ func _playfield_screen_rect() -> Rect2:
 	var bottom_edge: float = hud_ui.play_bottom()
 	return Rect2(Vector2(0, top_edge), Vector2(view.x, maxf(0.0, bottom_edge - top_edge)))
 
+func _draw_depth(e: Dictionary) -> int:
+	# A 2x2 building sits between the tiles behind it (sum 0 or less from its
+	# corner) and the ones in front of it (sum 2 or more).
+	return e.pos.x + e.pos.y + (1 if e.kind in sim.content.buildings else 0)
+
 func _sorted_entity_ids() -> Array:
 	var ids: Array = sim.entities.keys()
 	ids.sort_custom(func(a: int, b: int) -> bool:
 		var ea: Dictionary = sim.entities[a]
 		var eb: Dictionary = sim.entities[b]
-		var ya: int = ea.pos.x + ea.pos.y + (3 if ea.kind in sim.content.buildings else 0)
-		var yb: int = eb.pos.x + eb.pos.y + (3 if eb.kind in sim.content.buildings else 0)
+		var ya := _draw_depth(ea)
+		var yb := _draw_depth(eb)
 		return ya < yb if ya != yb else a < b)
 	return ids
 
@@ -3412,7 +3485,7 @@ func _pick_visual_site(screen: Vector2) -> Dictionary:
 	var board := _screen_to_board(screen)
 	for site in _pickable_source_sites():
 		var source: Dictionary = site.source
-		if not sim.is_visible(Skirmish.HUMAN, source.pos):
+		if not _knows_source(source.pos):
 			continue
 		var art_id := "prop_cdmx_food_field" if site.get("field", false) else "prop_site_" + str(site.id)
 		var rect := Rect2(_tile_to_screen(source.pos) - art.pivot(art_id), art.texture(art_id).get_size())
@@ -3421,12 +3494,15 @@ func _pick_visual_site(screen: Vector2) -> Dictionary:
 	var nearest: Dictionary = {}
 	var best := PICK_RADIUS + 6.0
 	for site in _pickable_source_sites():
-		if sim.is_visible(Skirmish.HUMAN, site.source.pos):
+		if _knows_source(site.source.pos):
 			var distance := board.distance_to(_tile_to_screen(site.source.pos) + Vector2(0, -14))
 			if distance < best:
 				best = distance
 				nearest = site
 	return nearest
+
+func _knows_source(tile: Vector2i) -> bool:
+	return hud_ui.minimap.knows_source(sim, tile)
 
 func _pick_visual_source(screen: Vector2) -> String:
 	return str(_pick_visual_site(screen).get("id", ""))
@@ -3437,7 +3513,7 @@ func _source_site_at(screen: Vector2, tile: Vector2i) -> Dictionary:
 		return site
 	for candidate in _pickable_source_sites():
 		var source: Dictionary = candidate.source
-		if source.get("pos", Vector2i(-1, -1)) == tile and sim.is_visible(Skirmish.HUMAN, tile):
+		if source.get("pos", Vector2i(-1, -1)) == tile and _knows_source(tile):
 			return candidate
 	return {}
 
@@ -3469,6 +3545,60 @@ func _refresh_hover() -> void:
 		hovered_entity_id = next_entity
 		hovered_source_id = next_source
 		queue_redraw()
+
+func _draw_ground_mark(center: Vector2, half_width: float, color: Color, fill: float, line: float = 2.0) -> void:
+	# Every mark on the ground is the same diamond; size and strength carry the meaning.
+	var points := PackedVector2Array([center + Vector2(0, -half_width * 0.5), center + Vector2(half_width, 0),
+		center + Vector2(0, half_width * 0.5), center + Vector2(-half_width, 0)])
+	var body := Color("4fa8e8") if color.b > color.r else color
+	draw_colored_polygon(points, Color(body, fill * color.a))
+	draw_polyline(points + PackedVector2Array([points[0], points[1]]), color, line)
+
+func _building_covers() -> Array[Dictionary]:
+	var covers: Array[Dictionary] = []
+	for e in sim.entities.values():
+		if e.kind not in sim.content.buildings or e.hp <= 0:
+			continue
+		if sim._is_enemy(Skirmish.HUMAN, e.side) and not sim.is_entity_visible(Skirmish.HUMAN, e):
+			continue
+		var art_id := _actor_art_id(e)
+		var corner := _actor_ground(e) - art.pivot(art_id)
+		covers.append({"art": art_id, "corner": corner, "rect": Rect2(corner, art.texture(art_id).get_size()), "depth": _draw_depth(e)})
+	return covers
+
+func _is_covered(e: Dictionary, art_id: String, rect: Rect2, covers: Array[Dictionary]) -> bool:
+	# Sample the sprite: is enough of it behind buildings drawn in front of it?
+	var in_front := covers.filter(func(cover: Dictionary) -> bool:
+		return cover.depth > _draw_depth(e) and cover.rect.intersects(rect))
+	if in_front.is_empty():
+		return false
+	var flip: bool = unit_facing.get(int(e.id), 1) < 0
+	var ground_x := _actor_ground(e).x
+	var total := 0
+	var covered := 0
+	for row in range(1, 8):
+		for column in range(1, 6):
+			var share := Vector2(column / 6.0, row / 8.0)
+			if not art.hit_test(art_id, share * art.texture(art_id).get_size(), 0):
+				continue
+			total += 1
+			var point := rect.position + share * rect.size
+			if flip:
+				point.x = 2.0 * ground_x - point.x
+			for cover in in_front:
+				if cover.rect.has_point(point) and art.hit_test(cover.art, point - cover.corner, 0):
+					covered += 1
+					break
+	return total > 0 and float(covered) / total >= HIDDEN_SHARE
+
+func _draw_hidden_units() -> void:
+	var view_origin := BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset()
+	for unit in hidden_units:
+		if unit.flip:
+			hidden_layer.draw_set_transform(view_origin + Vector2(unit.x * 2.0 * board_zoom, 0), 0.0, Vector2(-board_zoom, board_zoom))
+		else:
+			hidden_layer.draw_set_transform(view_origin, 0.0, Vector2.ONE * board_zoom)
+		hidden_layer.draw_texture_rect(unit.texture, unit.rect, false, unit.tint)
 
 func _diamond(center: Vector2) -> PackedVector2Array:
 	return PackedVector2Array([center + Vector2(0, -TILE_H * 0.5), center + Vector2(TILE_W * 0.5, 0),
@@ -3579,7 +3709,7 @@ func _draw_city_edge(visible_board: Rect2, front: bool) -> void:
 			terrain_layer.draw_texture(art.texture(id), block_at, Color(0.5, 0.54, 0.66, fade))
 
 func _scenery_tint(tile: Vector2i) -> Color:
-	return Color.WHITE if sim.is_visible(Skirmish.HUMAN, tile) else Color(0.55, 0.58, 0.66) if sim.is_explored(Skirmish.HUMAN, tile) else Color(0.36, 0.4, 0.5)
+	return Color.WHITE if sim.is_visible(Skirmish.HUMAN, tile) else Color(0.6, 0.63, 0.7) if sim.is_explored(Skirmish.HUMAN, tile) else Color(0.2, 0.23, 0.32)
 
 func _board_to_tile(point: Vector2) -> Vector2i:
 	var dx := (point.x - ORIGIN.x) / (TILE_W * 0.5)
@@ -3677,8 +3807,9 @@ func _draw() -> void:
 			if sim.is_explored(Skirmish.HUMAN, tile):
 				draw_colored_polygon(_diamond(_tile_to_screen(tile)), district_tint)
 	if marker.x >= 0:
-		var marked := _diamond(_tile_to_screen(marker))
-		draw_polyline(marked + PackedVector2Array([marked[0]]), Color("a7dbf2"), 2.0)
+		# One mark per order: it lands wide, settles on the tile and fades.
+		var left := clampf(marker_seconds / MARKER_SECONDS, 0.0, 1.0)
+		_draw_ground_mark(_tile_to_screen(marker), 24.0 if reduced_motion else 24.0 + 10.0 * maxf(0.0, left * 2.0 - 1.0), Color(MARK_BLUE, minf(1.0, left * 2.0)), 0.25)
 	if sim.map_id == "la_roma":
 		for tile in [Vector2i(2, 13), Vector2i(17, 5)]:
 			var tree_id := "prop_jacaranda"
@@ -3698,7 +3829,7 @@ func _draw() -> void:
 		for site in _source_sites(side):
 			var resource_id: String = site.id
 			var source: Dictionary = site.source
-			if source.is_empty() or not sim.is_explored(Skirmish.HUMAN, source.pos):
+			if source.is_empty() or not _knows_source(source.pos):
 				continue
 			var ground := _tile_to_screen(source.pos)
 			if not visible_board.grow(48).has_point(ground):
@@ -3712,9 +3843,9 @@ func _draw() -> void:
 			var resource_tint: Color = RESOURCE_COLORS[resource_id]
 			if visible:
 				_draw_resource_backplate(ground, resource_id, Color(resource_tint, 0.32))
-			if visible and (resource_id == hovered_source_id or source.pos == selected_source_tile):
-				_draw_sprite_outline(art_id, art_rect, Color("ffe391"))
-			draw_texture(art.texture(art_id), art_rect.position, Color.WHITE if visible and state == 2 else resource_tint.darkened(0.2) if visible and state == 1 else Color(0.43, 0.47, 0.5, 0.8) if visible else Color(0.3, 0.35, 0.4, 0.65))
+			if (resource_id == hovered_source_id or source.pos == selected_source_tile):
+				_draw_sprite_outline(art_id, art_rect, MARK_BLUE)
+			draw_texture(art.texture(art_id), art_rect.position, Color.WHITE if visible and state == 2 else resource_tint.darkened(0.2) if visible and state == 1 else Color(0.43, 0.47, 0.5, 0.8) if visible else Color(0.52, 0.57, 0.68, 0.9))
 			if visible:
 				var gauge := Rect2(ground + Vector2(-14, -art.pivot(art_id).y - 5.0), Vector2(28, 5))
 				draw_rect(gauge, Color("17212a"))
@@ -3725,6 +3856,9 @@ func _draw() -> void:
 	if art_style == "maqueta":
 		_draw_maqueta_ground(visible_board)
 	var ids := _sorted_entity_ids()
+	hidden_units.clear()
+	hidden_layer.queue_redraw()
+	var covers := _building_covers()
 	for id in ids:
 		var e: Dictionary = sim.entities[id]
 		if sim._is_enemy(Skirmish.HUMAN, e.side) and not sim.is_entity_visible(Skirmish.HUMAN, e):
@@ -3742,16 +3876,20 @@ func _draw() -> void:
 		var sprite_rect := Rect2(ground - art.pivot(art_id) * art_scale + Vector2(0, bob),
 			art.texture(art_id).get_size() * art_scale)
 		if not is_building:
-			var base := PackedVector2Array([ground + Vector2(0, -6), ground + Vector2(13, 0), ground + Vector2(0, 6), ground + Vector2(-13, 0)])
-			draw_colored_polygon(base, Color(_team_tint(e.side), 0.5))
-			draw_polyline(base + PackedVector2Array([base[0]]), _team_tint(e.side), 1.5)
+			if selected:
+				_draw_ground_mark(ground, 21.0, MARK_BLUE, 0.6)
+			else:
+				_draw_ground_mark(ground, 13.0, Color(_team_tint(e.side), 0.6), 0.55, 1.0)
+			if _is_covered(e, art_id, sprite_rect, covers):
+				hidden_units.append({"texture": _pose_texture(e, art_id, false), "rect": sprite_rect, "x": ground.x,
+					"flip": unit_facing.get(id, 1) < 0, "tint": MARK_BLUE if sim._team(e.side) == 0 else _team_tint(e.side)})
+		elif selected:
+			_draw_ground_mark(_tile_to_screen(e.pos) + Vector2(0, 12), 56.0, MARK_BLUE, 0.35)
 		if not is_building and unit_facing.get(id, 1) < 0:
 			draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset() + Vector2(ground.x * 2.0 * board_zoom, 0),
 				0.0, Vector2(-board_zoom, board_zoom))
-		if selected:
-			draw_arc(ground + Vector2(0, 2), 16 if not is_building else 30, 0, TAU, 32, Color("f4d78e"), 2.5)
-		elif id == hovered_entity_id:
-			_draw_sprite_outline(art_id, sprite_rect, Color("ffe391"))
+		if id == hovered_entity_id and not selected:
+			_draw_sprite_outline(art_id, sprite_rect, MARK_BLUE if sim._team(e.side) == 0 else _team_tint(e.side))
 		var hit_left: float = fx_hit.get(id, 0.0) if art_style == "maqueta" else 0.0
 		if hit_left > 0.0 and not reduced_motion:
 			sprite_rect.position.x += sin(float(Time.get_ticks_msec()) * 0.08) * 2.5 * hit_left / 0.22
@@ -3831,10 +3969,11 @@ func _draw() -> void:
 			for ox in range(2):
 				draw_colored_polygon(_diamond(_tile_to_screen(preview_tile + Vector2i(ox, oy))),
 					Color(0.8, 0.9, 0.3, 0.55) if valid else Color(0.9, 0.25, 0.2, 0.55))
-	if order_flash_seconds > 0.0 and order_flash_tile.x >= 0:
+	# Accepted orders get the blue marker. Only a refusal explains itself on the board.
+	if order_flash_seconds > 0.0 and order_flash_tile.x >= 0 and not order_flash_ok and not order_flash_pending:
 		var flash_center := _tile_to_screen(order_flash_tile)
-		var flash_color := Color("f0cb84") if order_flash_pending else Color("82e7d0") if order_flash_ok else Color("ff8b7e")
-		draw_arc(flash_center, 22, 0, TAU, 32, flash_color, 3.0)
+		var flash_color := Color("ff8b7e")
+		_draw_ground_mark(flash_center, 24.0, flash_color, 0.2)
 		draw_string(ThemeDB.fallback_font, flash_center + Vector2(-100, -26), tr(order_flash_text),
 			HORIZONTAL_ALIGNMENT_CENTER, 200, 18, flash_color)
 	if drag_active and drag_start.distance_to(drag_current) > 12:
