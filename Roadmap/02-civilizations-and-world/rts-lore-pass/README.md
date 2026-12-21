@@ -31,6 +31,8 @@ The review found the lore on the landing page and none of it in the rules. Units
 
 Needs #25 and #26. Bumps the content version again (D1). Branch: `feat/rts-lore-pass` (add `-sN` per sprint if useful). The builder may re-cut later sprints once an earlier one ships; record the re-cut here.
 
+**Carry in (2026-12-21):** slice 45 from [SLICES.md](../../SLICES.md) ships with this epic because both change rules and invalidate saves: new workers appear in front of the building, rally points (including onto a resource), and optional field auto-renew.
+
 ## Done means
 
 Merged to `main`; public Web and macOS builds from the merged commit uploaded through the [public release runbook](../../../docs/release/public-release-runbook.md) and `npm run public:verify` passing; the match host redeployed on the same content version when rules changed; ES and EN; owner read-through in a real match. Then set `status: shipped` here and sync the board.

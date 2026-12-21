@@ -286,16 +286,16 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Goal:** the board says each thing once, in blue.
 - **Deliverables:** every ground mark is the same diamond: soft under your units, larger and brighter when selected, 2×2 under a selected building. An accepted order leaves one blue diamond on its tile that fades in a second. Gone: the yellow selection circle, the marker that never cleared, the flash ring with text and the "+" rings. A refused order still explains itself in red.
 - **Acceptance:** `game/tests/readable_board_test.gd`; before and after renders in Maqueta and Classic.
-- **Status:** 🔨 in review
+- **Status:** ✅ shipped 2026-12-21 · [PR #225](https://github.com/danybgoode/aomx/pull/225), `fff5c0f`, client only (host stays `5b969cc`), Pages `699b1c07`, `public-fff5c0f77dba` #2811146 / #2811114 ([record](../docs/release/rts-readable-board-release-2026-12-21.md)). The owner's look still owed.
 
 ## Slice 43 — Fog you can read
 - **Goal:** know what you know, and see where to scout.
 - **Deliverables:** your four starting sources show dimmed on the board and minimap from 0:00 on every map; expansions, discoveries and enemy sources still need scouting. Unexplored ground is clearly darker than explored. Any known source can be clicked and gathered from in fog.
 - **Acceptance:** `readable_board_test.gd` on all five maps; `large_map_render_probe.gd` p95 within budget.
-- **Status:** 🔨 in review
+- **Status:** ✅ shipped 2026-12-21 · [PR #225](https://github.com/danybgoode/aomx/pull/225), `fff5c0f`, client only (host stays `5b969cc`), Pages `699b1c07`, `public-fff5c0f77dba` #2811146 / #2811114 ([record](../docs/release/rts-readable-board-release-2026-12-21.md)). The owner's look still owed.
 
 ## Slice 44 — Never lose a worker
 - **Goal:** find, select and employ every worker.
 - **Deliverables:** units at least 40% hidden by a building show an outline; units in front of a building are always drawn in front of it (they could be drawn behind); an "Idle workers" button and the period key cycle through idle workers; right-clicking an empty field (or Gather, then the field) plants it again, and a notice says when a field runs out. Online, the invited player now sees and renews their own fields (the two lists were swapped).
 - **Acceptance:** `readable_board_test.gd`.
-- **Status:** 🔨 in review
+- **Status:** ✅ shipped 2026-12-21 · [PR #225](https://github.com/danybgoode/aomx/pull/225), `fff5c0f`, client only (host stays `5b969cc`), Pages `699b1c07`, `public-fff5c0f77dba` #2811146 / #2811114 ([record](../docs/release/rts-readable-board-release-2026-12-21.md)). The owner's look still owed.
