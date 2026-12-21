@@ -279,3 +279,23 @@ Slices 40–41 come from the [La Tabla design](https://github.com/danybgoode/art
   Pleito and Hora Pico "Board" buttons open the leaderboard. The `pocket.mudanza_enabled` flag was created (on).
 - **Acceptance:** `npm test`, the Pocket Godot suite, `pocket:integration`, `i18n:check`; real recordings from all four modes re-simulated by headless Godot and scored.
 - **Status:** ✅ shipped 2026-12-13 · [PR #221](https://github.com/danybgoode/aomx/pull/221), `5b969cc`, migration 010, host `5b969cc`, Pages `8b78cf3e`, `pocket-5b969cc6ef72` #2703996 ([record](../docs/release/la-tabla-release-2026-12-13.md)).
+
+Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost workers, fields, duplicate marks). Owner calls the same day: starting resources show from 0:00, blue markers over yellow circles, release to production. They change no rules, so the match host stays as it is. Slice 45 (workers appear in front, rally points, optional field auto-renew) changes rules and invalidates saves; it waits to ship with the RTS lore pass (#30).
+
+## Slice 42 — One mark per action
+- **Goal:** the board says each thing once, in blue.
+- **Deliverables:** every ground mark is the same diamond: soft under your units, larger and brighter when selected, 2×2 under a selected building. An accepted order leaves one blue diamond on its tile that fades in a second. Gone: the yellow selection circle, the marker that never cleared, the flash ring with text and the "+" rings. A refused order still explains itself in red.
+- **Acceptance:** `game/tests/readable_board_test.gd`; before and after renders in Maqueta and Classic.
+- **Status:** 🔨 in review
+
+## Slice 43 — Fog you can read
+- **Goal:** know what you know, and see where to scout.
+- **Deliverables:** your four starting sources show dimmed on the board and minimap from 0:00 on every map; expansions, discoveries and enemy sources still need scouting. Unexplored ground is clearly darker than explored. Any known source can be clicked and gathered from in fog.
+- **Acceptance:** `readable_board_test.gd` on all five maps; `large_map_render_probe.gd` p95 within budget.
+- **Status:** 🔨 in review
+
+## Slice 44 — Never lose a worker
+- **Goal:** find, select and employ every worker.
+- **Deliverables:** units at least 40% hidden by a building show an outline; units in front of a building are always drawn in front of it (they could be drawn behind); an "Idle workers" button and the period key cycle through idle workers; right-clicking an empty field (or Gather, then the field) plants it again, and a notice says when a field runs out. Online, the invited player now sees and renews their own fields (the two lists were swapped).
+- **Acceptance:** `readable_board_test.gd`.
+- **Status:** 🔨 in review

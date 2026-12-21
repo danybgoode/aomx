@@ -6815,6 +6815,10 @@ msgid "A %d×%d La Roma battlefield with a bicitaxi scout, distant expansions an
 msgstr "A %d×%d La Roma battlefield with a bicitaxi scout, distant expansions and discoverable resource sites. Site locations vary each new match."
 
 #: skirmish_main.gd
+msgid "A field ran out. Send a worker to it to plant again."
+msgstr "A field ran out. Send a worker to it to plant again."
+
+#: skirmish_main.gd
 msgid "A replay is read-only."
 msgstr "A replay is read-only."
 
@@ -7777,6 +7781,10 @@ msgid "Order stopped."
 msgstr "Order stopped."
 
 #: skirmish_main.gd
+msgid "Out of sight. Workers can still go there."
+msgstr "Out of sight. Workers can still go there."
+
+#: skirmish_main.gd
 msgid "Paid order canceled; refund returned."
 msgstr "Paid order canceled; refund returned."
 
@@ -7901,10 +7909,6 @@ msgstr "Repair: click a damaged friendly building. Esc cancels."
 #: skirmish_main.gd
 msgid "Repairing building."
 msgstr "Repairing building."
-
-#: skirmish_main.gd
-msgid "Replant to renew this field"
-msgstr "Replant to renew this field"
 
 #: skirmish_main.gd
 #, c-format
@@ -8088,6 +8092,11 @@ msgstr "Select an actor for that order."
 #: skirmish_main.gd
 msgid "Select your unit or building."
 msgstr "Select your unit or building."
+
+#: skirmish_main.gd
+#, c-format
+msgid "Send a worker here to plant again · %s"
+msgstr "Send a worker here to plant again · %s"
 
 #: skirmish_main.gd
 msgid "Service unavailable. Events remain saved on this device."
@@ -8610,6 +8619,11 @@ msgid "GROUP +"
 msgstr "GROUP +"
 
 #: ui/battle_hud.gd
+#, c-format
+msgid "Idle workers: %d"
+msgstr "Idle workers: %d"
+
+#: ui/battle_hud.gd
 msgid "Import save"
 msgstr "Import save"
 
@@ -8764,6 +8778,10 @@ msgstr "Save invite code"
 #: ui/battle_hud.gd
 msgid "SELECT AN ACTOR"
 msgstr "SELECT AN ACTOR"
+
+#: ui/battle_hud.gd
+msgid "Select the next idle worker • period key"
+msgstr "Select the next idle worker • period key"
 
 #: ui/battle_hud.gd
 #, c-format

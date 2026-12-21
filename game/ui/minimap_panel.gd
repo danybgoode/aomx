@@ -19,6 +19,16 @@ func _ready() -> void:
 	custom_minimum_size = Vector2.ZERO
 	tooltip_text = "LA ROMA MAP • click to center view"
 
+static func knows_source(game: RefCounted, tile: Vector2i) -> bool:
+	# Everyone knows their own block: the four starting sources show from the
+	# first second. Expansions, discoveries and enemy sources need scouting.
+	if game.is_explored(Skirmish.HUMAN, tile) or game.is_visible(Skirmish.HUMAN, tile):
+		return true
+	for source in game.resource_sources[Skirmish.HUMAN].values():
+		if source.get("pos", Vector2i(-1, -1)) == tile:
+			return true
+	return false
+
 func ping(tile: Vector2i, seconds: float = 6.0) -> void:
 	ping_tile = tile
 	ping_seconds = seconds
@@ -56,14 +66,14 @@ func _draw() -> void:
 				if sim.expansion_sources[side].has(id):
 					sites.append(sim.expansion_sources[side][id])
 				for source in sites:
-					if sim.is_explored(Skirmish.HUMAN, source.pos):
+					if knows_source(sim, source.pos):
 						var visible: bool = sim.is_visible(Skirmish.HUMAN, source.pos)
-						var tint: Color = resource_colors[id] if visible else resource_colors[id].darkened(0.55)
+						var tint: Color = resource_colors[id] if visible else resource_colors[id].darkened(0.12)
 						_draw_resource_marker(_point(inner, source.pos), id, tint if not visible or int(source.amount) > 0 else Color("7d8489"), visible and int(source.amount) <= 0)
 		for source in sim.map_sites:
 			if sim.is_explored(Skirmish.HUMAN, source.pos):
 				var visible: bool = sim.is_visible(Skirmish.HUMAN, source.pos)
-				var tint: Color = resource_colors[source.resource_id] if visible else resource_colors[source.resource_id].darkened(0.55)
+				var tint: Color = resource_colors[source.resource_id] if visible else resource_colors[source.resource_id].darkened(0.12)
 				_draw_resource_marker(_point(inner, source.pos), source.resource_id, tint if not visible or int(source.amount) > 0 else Color("7d8489"), visible and int(source.amount) <= 0)
 		for field in sim.food_fields[Skirmish.HUMAN]:
 			_draw_resource_marker(_point(inner, field.pos), "comida", resource_colors.comida, int(field.amount) <= 0)

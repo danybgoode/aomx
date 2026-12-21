@@ -6815,6 +6815,10 @@ msgid "A %d×%d La Roma battlefield with a bicitaxi scout, distant expansions an
 msgstr ""
 
 #: skirmish_main.gd
+msgid "A field ran out. Send a worker to it to plant again."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "A replay is read-only."
 msgstr ""
 
@@ -7777,6 +7781,10 @@ msgid "Order stopped."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Out of sight. Workers can still go there."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Paid order canceled; refund returned."
 msgstr ""
 
@@ -7900,10 +7908,6 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Repairing building."
-msgstr ""
-
-#: skirmish_main.gd
-msgid "Replant to renew this field"
 msgstr ""
 
 #: skirmish_main.gd
@@ -8087,6 +8091,11 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Select your unit or building."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Send a worker here to plant again · %s"
 msgstr ""
 
 #: skirmish_main.gd
@@ -8610,6 +8619,11 @@ msgid "GROUP +"
 msgstr ""
 
 #: ui/battle_hud.gd
+#, c-format
+msgid "Idle workers: %d"
+msgstr ""
+
+#: ui/battle_hud.gd
 msgid "Import save"
 msgstr ""
 
@@ -8763,6 +8777,10 @@ msgstr ""
 
 #: ui/battle_hud.gd
 msgid "SELECT AN ACTOR"
+msgstr ""
+
+#: ui/battle_hud.gd
+msgid "Select the next idle worker • period key"
 msgstr ""
 
 #: ui/battle_hud.gd

@@ -17,6 +17,7 @@ signal reduced_effects_changed(value: bool)
 signal new_match_requested
 signal language_changed(locale: String)
 signal look_requested(tile: Vector2i)
+signal idle_requested
 
 const HudSkin = preload("res://ui/hud_skin.gd")
 const CommandButton = preload("res://ui/command_button.gd")
@@ -114,10 +115,12 @@ var queue_slots: Array[Panel] = []
 var secondary_cards: HBoxContainer
 var secondary_scroll: ScrollContainer
 var minimap: Control
+var idle_button: Button
 var compact_details: Button
 var secondary_toggle: Button
 var mobile_secondary_open := false
 var paused := false
+var idle_count := 0
 var last_notification := ""
 var notification_tile := Vector2i(-1, -1)
 var notification_look: Button
@@ -317,6 +320,12 @@ func _build() -> void:
 	menu_button = _icon_button(top_row, "menu", "MENU")
 	menu_button.tooltip_text = "Settings and return to the main menu"
 	menu_button.pressed.connect(func() -> void: menu_requested.emit())
+
+	idle_button = _button(self, "")
+	idle_button.tooltip_text = "Select the next idle worker • period key"
+	idle_button.focus_mode = Control.FOCUS_NONE
+	idle_button.pressed.connect(func() -> void: idle_requested.emit())
+	idle_button.hide()
 
 	choice_panel = _panel(self, 12, true)
 	choice_panel.z_index = 25
@@ -741,6 +750,10 @@ func _layout() -> void:
 	notification_label.position = Vector2(7, 5)
 	var notice_y := minimap.position.y + minimap.size.y + 8.0
 	_place_notice(Vector2(margin, notice_y), Vector2(w - 2.0 * margin, 60))
+	idle_button.position = Vector2(margin, notice_y + 68.0)
+	idle_button.size = Vector2(maxf(120.0, 84.0 * text_scale), 48.0)
+	_font(idle_button, 14)
+	_refresh_idle()
 	_layout_dialogs()
 	_refresh_text_scale()
 
@@ -857,6 +870,10 @@ func _layout_desktop() -> void:
 	objective_content.position = Vector2(5, 5)
 	objective_content.size = objective_panel.size - Vector2(10, 10)
 	set_objective_caption(objective_wonder)
+	idle_button.position = minimap.position + Vector2(0, map_size.y + gap)
+	idle_button.size = Vector2(map_size.x, 34.0 * k)
+	_font(idle_button, 14)
+	_refresh_idle()
 	var notice_w := minf(560.0 * k, w - 2.0 * (maxf(objective_panel.size.x, map_size.x) + 3.0 * gap))
 	_place_notice(Vector2((w - notice_w) * 0.5, bar_h + gap), Vector2(notice_w, 50.0 * k))
 	_font(notification_label, 14)
@@ -955,6 +972,17 @@ func _layout_action_bar() -> void:
 	selection_stats.clip_text = true
 	selection_stats.show()
 	compact_details.hide()
+
+func set_idle(count: int) -> void:
+	if idle_count == count:
+		return
+	idle_count = count
+	_refresh_idle()
+
+func _refresh_idle() -> void:
+	idle_button.text = tr("Idle workers: %d") % idle_count
+	# On small screens the open goals list needs the same corner.
+	idle_button.visible = idle_count > 0 and not (is_compact() and objective_body.visible)
 
 func set_bar_visible(value: bool) -> void:
 	if not is_compact():
