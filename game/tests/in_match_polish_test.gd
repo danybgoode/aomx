@@ -32,8 +32,8 @@ func _run() -> void:
 	check(delivered and actor.carry_resource == "" and actor.order_pos == food_tile,
 		"worker deposits the old resource then resumes the requested resource")
 	for map_id in Skirmish.MAP_IDS:
-		var chapter = Skirmish.new(Skirmish.REGIOS, {}, 1, "learner", map_id, "", "arrival_copilco")
-		check(chapter.map_id == map_id and chapter.mission_id == "arrival_copilco", "campaign chapter opens on " + map_id)
+		var chapter = Skirmish.new(Skirmish.REGIOS, {}, 1, "learner", map_id, "", "act_foranea")
+		check(chapter.map_id == map_id and chapter.mission_id == "act_foranea", "campaign chapter opens on " + map_id)
 		var saved := Save.capture(chapter, "solo_0123456789abcdef0123456789abcdef")
 		check(Save.restore(saved).ok, "campaign choice restores on " + map_id)
 	var client = Scene.instantiate()

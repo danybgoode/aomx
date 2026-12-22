@@ -62,6 +62,7 @@ var mission_hash := ""
 var mission_definition: Dictionary = {}
 var mission_steps: Array = []
 var mission_result := ""
+var mission_boss := -1
 var map_id := "la_roma"
 var objective_id := "la_roma"
 var team_mode := false
@@ -219,7 +220,24 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 			_add_entity(side, "bicitaxi", _team_start_point(content.map.scouts, side) if content.map.has("scouts") else _free_start_tile(side, first_worker))
 		for resource_id in RESOURCE_IDS:
 			_add_balance(side, resource_id, int(content.start.stockpile[resource_id]))
+	if not mission_id.is_empty():
+		_start_mission()
 	_refresh_visibility()
+
+func _start_mission() -> void:
+	# Each act picks up where the last one left the story, for both sides alike.
+	for side in _sides():
+		age_index[side] = int(mission_definition.start.age)
+		age_cards[side] = mission_definition.start.cards.duplicate()
+		for resource_id in mission_definition.start.stock:
+			_add_balance(side, resource_id, int(mission_definition.start.stock[resource_id]))
+	if not _twist("rush_hour").is_empty() or int(mission_definition.start.age) >= 2:
+		city_busy = true
+
+## The mission's twist when it is of this kind, or nothing.
+func _twist(kind: String) -> Dictionary:
+	var twist: Dictionary = mission_definition.get("twist", {})
+	return twist if twist.get("kind", "") == kind else {}
 
 func _sides() -> Array:
 	return [HUMAN, COMPUTER, ALLY, SECOND_OPPONENT] if team_mode else [HUMAN, COMPUTER]
@@ -664,6 +682,7 @@ func tick() -> void:
 				_ai_step(side)
 				_save_team_ai(side)
 			_load_team_ai(COMPUTER)
+	_tick_developer()
 	var damages: Dictionary = {}
 	var moved_ids: Dictionary = {}
 	var boarding: Array[int] = []
@@ -1015,10 +1034,78 @@ func rented_buildings(side: int) -> int:
 			count += 1
 	return count
 
+## Varos each uncovered building owes on the next rent day.
+func rent_rate(side: int) -> int:
+	var rate := int(content.city.rent_by_age[age_index[side]])
+	var hike := _twist("rent_hike")
+	if rate > 0 and not hike.is_empty():
+		rate += mini(int(hike.max_varos), maxi(0, tick_number - 1) / int(content.city.clock_ticks) * int(hike.varos))
+	return rate
+
+## Ticks the march still holds the avenues, 0 when there is none.
+func march_ticks_left() -> int:
+	var march := _twist("march")
+	if march.is_empty() or tick_number < int(march.first):
+		return 0
+	return maxi(0, int(march.ticks) - (tick_number - int(march.first)) % int(march.every))
+
+func ticks_to_march() -> int:
+	var march := _twist("march")
+	return int(march.first) - tick_number if tick_number < int(march.first) else int(march.every) - (tick_number - int(march.first)) % int(march.every)
+
+func boss_defeated() -> bool:
+	return mission_boss != -1 and not entities.has(mission_boss)
+
+func max_health(entity: Dictionary) -> int:
+	return int(_twist("developer").health) if mission_boss != -1 and int(entity.get("id", -1)) == mission_boss else _starting_health(entity.side, entity.kind)
+
+func _in_demolition(at: Vector2i, entity: Dictionary, radius: int) -> bool:
+	# A square block around him, the same diamond the board draws.
+	var size := Vector2i(2, 2) if entity.kind in content.buildings else Vector2i.ONE
+	return Rect2i(at - Vector2i(radius, radius), Vector2i.ONE * (radius * 2 + 1)).intersects(Rect2i(entity.pos, size))
+
+func _tick_developer() -> void:
+	# He is not part of the rival's army: he has a plan of his own, and it is your block.
+	var rule := _twist("developer")
+	if rule.is_empty() or boss_defeated():
+		return
+	if mission_boss == -1:
+		var office := _find(COMPUTER, "command_post")
+		var door := _metro_door(entities[office].pos + Vector2i.ONE) if office != -1 and tick_number >= int(rule.arrives) else NO_TILE
+		if door != NO_TILE:
+			mission_boss = _add_entity(COMPUTER, "siege", door)
+			entities[mission_boss].hp = int(rule.health)
+		return
+	var boss: Dictionary = entities[mission_boss]
+	if tick_number % int(rule.every) == 0:
+		for entity in entities.values():
+			if entity.side == HUMAN and entity.hp > 0 and _in_demolition(boss.pos, entity, int(rule.radius)):
+				entity.hp -= int(rule.demolish if entity.kind in content.buildings else rule.damage)
+	if tick_number % 20 != 0:
+		return
+	# The nearest building first; the Vecindad only once nothing else is standing.
+	var target := -1
+	var best := 100000
+	var ids: Array = entities.keys()
+	ids.sort()
+	for id in ids:
+		if entities[id].side != HUMAN or entities[id].kind not in content.buildings or entities[id].hp <= 0:
+			continue
+		var weight := _distance(boss.pos, entities[id].pos) + (10000 if entities[id].kind == "command_post" else 0)
+		if weight < best:
+			best = weight
+			target = id
+	if target == -1 or boss.order_pos == entities[target].pos and (not boss.path.is_empty() or _distance_to_entity(boss.pos, entities[target]) <= 2):
+		return
+	var lot: Dictionary = entities[target]
+	boss.job = "move"
+	boss.order_pos = lot.pos
+	boss.path = _route_until(boss.pos, func(tile: Vector2i) -> bool: return _distance_to_entity(tile, lot) <= 2)
+
 ## Varos the next rent day takes: buildings times the age's rate, less one
 ## building for every few Terrenos in the stockpile.
 func rent_due(side: int) -> int:
-	var rate := int(content.city.rent_by_age[age_index[side]])
+	var rate := rent_rate(side)
 	if rate == 0:
 		return 0
 	var owed := maxi(0, rented_buildings(side) - balance(side, "terrenos") / int(content.city.terrenos_per_building)) * rate
@@ -1077,6 +1164,8 @@ func _steps_now(entity: Dictionary) -> bool:
 	var interval := int(content.units[entity.kind].move_ticks) * (2 if entity.carry > 0 else 1) if entity.kind == RAIDER_KIND else int(content.factions[factions[entity.side]].move_ticks)
 	if entity.kind != RAIDER_KIND and rush_ticks_left() > 0 and is_avenue(entity.pos):
 		interval *= int(content.city.rush_slowdown)
+	elif march_ticks_left() > 0 and entity.kind not in [RAIDER_KIND, _twist("march").unit] and is_avenue(entity.pos):
+		interval *= int(content.city.rush_slowdown)
 	var percent := _card_amount(entity.side, "move_percent", 100)
 	if percent == 100:
 		return tick_number % interval == 0
@@ -1088,7 +1177,7 @@ func _shot_misses(attacker: Dictionary) -> bool:
 	return every > 0 and (tick_number / int(content.units[attacker.kind].cooldown_ticks) + int(attacker.id)) % every == 0
 
 func _metro_open(side: int) -> bool:
-	return age_index[side] >= int(content.city.metro_age)
+	return age_index[side] >= int(content.city.metro_age) or not _twist("rush_hour").is_empty()
 
 func metro_exit(station: Vector2i) -> Vector2i:
 	return metro_stations[(metro_stations.find(station) + 1) % metro_stations.size()]
@@ -1133,8 +1222,8 @@ func _metro_door(station: Vector2i) -> Vector2i:
 
 func hold_unlock_tick() -> int:
 	# Guided lessons teach the hold itself, so they open the center at once.
-	if mission_definition.get("tutorial", false):
-		return 0
+	if not mission_id.is_empty():
+		return int(mission_definition.center_opens)
 	return int(content.objectives.hold_unlock_ticks[ai_difficulty])
 
 func _tick_district() -> void:
@@ -1251,6 +1340,7 @@ func snapshot() -> Dictionary:
 		state["mission_hash"] = mission_hash
 		state["mission_steps"] = mission_steps.duplicate()
 		state["mission_result"] = mission_result
+		state["mission_boss"] = mission_boss
 	if objective_id != "la_roma":
 		state["objective_id"] = objective_id
 	if objective_id == "wonder":
@@ -1573,7 +1663,7 @@ func _most_hurt_ally(e: Dictionary, within: int) -> int:
 		var other: Dictionary = entities[id]
 		if id == e.id or other.hp <= 0 or other.kind not in content.units or _is_enemy(e.side, other.side) or _distance(e.pos, other.pos) > within:
 			continue
-		var missing: int = _starting_health(other.side, other.kind) - int(other.hp)
+		var missing: int = max_health(other) - int(other.hp)
 		if missing > best_missing:
 			best = id
 			best_missing = missing
@@ -1586,7 +1676,7 @@ func _tick_heal(e: Dictionary) -> bool:
 		return false
 	if e.cooldown == 0:
 		var other: Dictionary = entities[patient]
-		other.hp = mini(_starting_health(other.side, other.kind), int(other.hp) + int(rule.heal))
+		other.hp = mini(max_health(other), int(other.hp) + int(rule.heal))
 		e.cooldown = int(rule.cooldown_ticks)
 	return true
 
@@ -1788,7 +1878,8 @@ func _attack_damage(attacker: Dictionary, target: Dictionary) -> int:
 	var rule: Dictionary = content.units[attacker.kind]
 	var armor := int(content.buildings[target.kind].armor) + _card_amount(target.side, "building_armor", 0) if target.kind in content.buildings else int(content.units[target.kind].armor)
 	var bonus_key := "structure" if target.kind in content.buildings else str(target.kind)
-	return maxi(1, _unit_damage(attacker.side, attacker.kind) + int(rule.bonuses.get(bonus_key, 0)) - armor)
+	var damage := maxi(1, _unit_damage(attacker.side, attacker.kind) + int(rule.bonuses.get(bonus_key, 0)) - armor)
+	return damage * int(_twist("march").damage_percent) / 100 if march_ticks_left() > 0 and attacker.kind == _twist("march").unit else damage
 
 func _ai_profile() -> Dictionary:
 	return content.ai.levels[ai_difficulty]
@@ -1956,7 +2047,7 @@ func _ai_brew(side: int) -> void:
 func _count_fighters(side: int) -> int:
 	var count := 0
 	for entity in entities.values():
-		if entity.side == side and entity.hp > 0 and entity.kind in COMBAT_KINDS:
+		if entity.side == side and entity.hp > 0 and entity.kind in COMBAT_KINDS and entity.id != mission_boss:
 			count += 1
 	return count
 
@@ -2186,6 +2277,7 @@ func _ai_step(side: int = COMPUTER) -> void:
 			if ai_stall_reason.is_empty():
 				ai_stall_reason = "waiting_for_resource_refresh" if can_refresh else "all_sources_exhausted"
 	var ids: Array = entities.keys()
+	ids.erase(mission_boss)
 	ids.sort()
 	var assigned_to_needed := false
 	for id in ids:
@@ -2479,6 +2571,9 @@ func is_visible(side: int, tile: Vector2i) -> bool:
 	return team_mode and visible_tiles[ALLY if side == HUMAN else HUMAN if side == ALLY else SECOND_OPPONENT if side == COMPUTER else COMPUTER].has(tile)
 
 func is_entity_visible(side: int, entity: Dictionary) -> bool:
+	# Everybody hears the Developer coming.
+	if mission_boss != -1 and side == HUMAN and int(entity.get("id", -1)) == mission_boss:
+		return true
 	if entity.kind in content.buildings:
 		for offset in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i(1, 1)]:
 			if is_visible(side, entity.pos + offset):

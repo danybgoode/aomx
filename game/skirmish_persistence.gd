@@ -151,6 +151,7 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 	if not selected_mission.is_empty():
 		game.mission_steps = state.mission_steps.duplicate()
 		game.mission_result = state.mission_result
+		game.mission_boss = int(state.mission_boss)
 	game.tick_number = int(state.tick)
 	game.result = state.result
 	game.terminal_tick = int(state.terminal_tick)
@@ -296,10 +297,12 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String) ->
 		for i in s.mission_steps.size():
 			if s.mission_steps[i] != mission.data.steps[i].id:
 				return _bad("state_mission_invalid")
+		if not _integer(s.get("mission_boss"), -1) or int(s.mission_boss) != -1 and (mission.data.twist.kind != "developer" or int(s.mission_boss) >= int(s.get("next_id", 0))):
+			return _bad("state_mission_invalid")
 		if s.mission_result == "win" and s.mission_steps.size() != mission.data.steps.size():
 			return _bad("state_mission_invalid")
 	else:
-		for field in ["mission_hash", "mission_steps", "mission_result"]:
+		for field in ["mission_hash", "mission_steps", "mission_result", "mission_boss"]:
 			if s.has(field):
 				return _bad("state_mission_invalid")
 	for key in ["tick", "district_progress", "next_id", "next_command", "rng_state", "initial_seed"]:

@@ -6,7 +6,14 @@ const TYPES = new Set(['game_opened', 'match_started', 'match_completed', 'campa
 const SURFACES = new Set(['result', 'today', 'yesterday', 'week']);
 const NO_MATCH = new Set(['game_opened', 'board_viewed']);
 const MODES = new Set(['solo', 'multiplayer', 'tutorial', 'campaign', ...pocketModes]);
-const MISSIONS = new Set(['arrival_copilco', 'foothold_narvarte', 'battle_la_roma']);
+const MISSIONS = new Map([
+  // The first chapter, still sent by game versions players have not updated.
+  ['arrival_copilco', []], ['foothold_narvarte', ['arrival_copilco']], ['battle_la_roma', ['foothold_narvarte']],
+  // One act per age. Finishing the old lessons counts as Act I.
+  ['act_foranea', []], ['act_universitaria', ['act_foranea', 'foothold_narvarte']],
+  ['act_godin', ['act_universitaria']], ['act_gentrificacion', ['act_godin']]]);
+// Only a chapter's last mission is a full match in the funnel.
+const FINALES = new Set(['battle_la_roma', 'act_gentrificacion']);
 const RESULTS = new Set(['win', 'loss', 'draw']);
 const OBJECTIVES = new Set(['conquest', 'wonder']);
 const ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{7,127}$/;
@@ -64,7 +71,7 @@ export function validate(event) {
   if (event.mode === 'campaign') {
     if (!campaignVersions.some(v => v.game === event.game_version && v.content === event.content_version)) return 'unsupported_campaign_version';
     if (!MISSIONS.has(event.mission_id) || event.type === 'game_opened') return 'invalid_campaign_context';
-    if (event.type !== 'campaign_mission_completed' && event.mission_id !== 'battle_la_roma') return 'tutorial_match_ineligible';
+    if (event.type !== 'campaign_mission_completed' && !FINALES.has(event.mission_id)) return 'tutorial_match_ineligible';
   } else if (event.mission_id != null || event.type === 'campaign_mission_completed') return 'invalid_campaign_context';
   if (typeof event.test_account !== 'boolean' || typeof event.bot !== 'boolean') return 'invalid_actor_marker';
   if (['match_completed', 'wonder_match_completed'].includes(event.type) && !RESULTS.has(event.result)) return 'invalid_result';
@@ -116,8 +123,7 @@ export class Ingest {
       const firstOpen = player.find(e => e.type === 'game_opened');
       const start = match.find(e => e.type === 'match_started');
       const finish = match.find(e => e.type === 'match_completed');
-      const priorMission = event.mission_id === 'foothold_narvarte' ? 'arrival_copilco' :
-        event.mission_id === 'battle_la_roma' ? 'foothold_narvarte' : null;
+      const priorMissions = MISSIONS.get(event.mission_id) ?? [];
       const eligibleOpen = eligibleRows.find(r => r.event.player_id === event.player_id && r.event.type === 'game_opened');
       const eligibleStart = eligibleRows.find(r => r.event.player_id === event.player_id &&
         r.event.match_id === event.match_id && r.event.type === 'match_started');
@@ -132,13 +138,13 @@ export class Ingest {
       else if (event.type === 'campaign_mission_completed' && !firstOpen) reason = 'missing_first_open';
       else if (event.type === 'campaign_mission_completed' &&
         (event.test_account !== firstOpen.test_account || event.bot !== firstOpen.bot)) reason = 'open_context_mismatch';
-      else if (priorMission && !eligibleRows.some(r => r.event.player_id === event.player_id &&
-        r.event.type === 'campaign_mission_completed' && r.event.mission_id === priorMission)) reason = 'missing_mission_prerequisite';
+      else if (priorMissions.length && !eligibleRows.some(r => r.event.player_id === event.player_id &&
+        r.event.type === 'campaign_mission_completed' && priorMissions.includes(r.event.mission_id))) reason = 'missing_mission_prerequisite';
       else if (event.type === 'match_completed' && !start) reason = 'missing_match_start';
       else if (event.type === 'wonder_match_completed' && !finish) reason = 'missing_wonder_finish';
       else if (event.type === 'wonder_match_completed' && (finish.objective_id !== 'wonder' || finish.result !== event.result)) reason = 'wonder_finish_mismatch';
-      else if (event.type === 'campaign_mission_completed' && event.mission_id === 'battle_la_roma' && !finish) reason = 'missing_match_finish';
-      else if (event.type === 'campaign_mission_completed' && event.mission_id === 'battle_la_roma' && finish.result !== 'win') reason = 'mission_result_mismatch';
+      else if (event.type === 'campaign_mission_completed' && FINALES.has(event.mission_id) && !finish) reason = 'missing_match_finish';
+      else if (event.type === 'campaign_mission_completed' && FINALES.has(event.mission_id) && finish.result !== 'win') reason = 'mission_result_mismatch';
       else if (event.type === 'match_completed' && event.local_sequence <= start.local_sequence) reason = 'invalid_transition_sequence';
       else if (event.type === 'match_started' && event.local_sequence <= firstOpen.local_sequence) reason = 'invalid_transition_sequence';
       else if (event.type === 'campaign_mission_completed' && event.local_sequence <= firstOpen.local_sequence) reason = 'invalid_transition_sequence';
@@ -172,7 +178,7 @@ export class Ingest {
       } else if (this.forceExcludeReason) {
         status = 'excluded'; reason = this.forceExcludeReason;
       } else if (event.type === 'campaign_mission_completed') {
-        if (event.mission_id === 'battle_la_roma' && (!eligibleStart || !eligibleFinish)) {
+        if (FINALES.has(event.mission_id) && (!eligibleStart || !eligibleFinish)) {
           status = 'excluded'; reason = 'prior_event_excluded';
         }
       } else if (event.type === 'wonder_match_completed') {

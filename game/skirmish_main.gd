@@ -27,6 +27,7 @@ const ZOOM_STEP := 0.1
 const EDGE_PAN_MARGIN := 28.0
 const EDGE_PAN_SPEED := 480.0
 const UNIT_ART_SCALE := 0.75
+const BOSS_ART_SCALE := 1.35
 const PICK_RADIUS := 22.0
 const EDGE_TILES := 16
 const CITY_BLOCKS := ["centro", "condesa", "coyoacan", "delvalle", "offices", "polanco", "romanorte", "santafe", "tepito"]
@@ -88,7 +89,7 @@ var setup_objective: OptionButton
 var setup_objective_label: Label
 var campaign_mode := false
 var team_mode := false
-var selected_mission := "arrival_copilco"
+var selected_mission := "act_foranea"
 var selected_source_tile := Vector2i(-1, -1)
 var campaign_progress_path := CampaignProgress.PATH
 var campaign_flag_path := CampaignFlagCache.PATH
@@ -209,6 +210,11 @@ var terrain_sim := 0
 var fog_layer: Node2D
 var traffic_layer: Node2D
 var traffic_key := ""
+var last_marching := false
+var last_rent_rate := 0
+var last_boss: Dictionary = {}
+var boss_pulse := 0.0
+var boss_name_at := Vector2.INF
 var fog_image: Image
 var fog_texture: ImageTexture
 var fog_key := ""
@@ -394,6 +400,8 @@ func _build_match_hud(layer: CanvasLayer) -> void:
 	hud_ui.art_style_changed.connect(_set_art_style)
 	hud_ui.reduced_effects_changed.connect(_set_reduced_effects)
 	hud_ui.new_match_requested.connect(_show_setup)
+	hud_ui.next_act_requested.connect(_next_act)
+	hud_ui.story_closed.connect(func() -> void: accumulator = 0.0)
 	hud = hud_ui.diagnostics_label
 	selection_title = hud_ui.selection_title
 	selection_details = hud_ui.selection_details
@@ -560,6 +568,10 @@ func _baseline_presentation() -> void:
 	last_presented_tick = sim.tick_number
 	last_rent_due = sim.rent_due(Skirmish.HUMAN)
 	last_payday_due = sim.payday_due(Skirmish.HUMAN)
+	last_marching = sim.march_ticks_left() > 0
+	last_rent_rate = sim.rent_rate(Skirmish.HUMAN)
+	last_boss = sim.entities[sim.mission_boss].duplicate(true) if sim.entities.has(sim.mission_boss) else {}
+	boss_pulse = 0.0
 	riding_selection.clear()
 	last_group_out.clear()
 	last_riders.assign(sim.metro_riders.filter(func(rider: Dictionary) -> bool: return rider.entity.side == Skirmish.HUMAN).map(func(rider: Dictionary) -> int: return int(rider.entity.id)))
@@ -628,7 +640,7 @@ func _navigate_minimap(tile: Vector2i) -> void:
 	queue_redraw()
 
 func _pan_at_screen_edge(delta: float) -> void:
-	if not touch_points.is_empty() or drag_active or hud_ui.diagnostics.visible or hud_ui.choice_panel.visible or hud_ui.result_panel.visible:
+	if not touch_points.is_empty() or drag_active or hud_ui.diagnostics.visible or hud_ui.choice_panel.visible or hud_ui.result_panel.visible or hud_ui.story_panel.visible:
 		return
 	if not get_window().has_focus() or Input.get_mouse_mode() != Input.MOUSE_MODE_VISIBLE:
 		return
@@ -853,7 +865,7 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 	var chapter := CampaignMissions.load_manifest()
 	if chapter.ok:
 		for mission in chapter.data.missions:
-			setup_mission.add_item(mission.title)
+			setup_mission.add_item(_act_name(mission))
 	setup_mission.item_selected.connect(_choose_mission)
 	setup_mission.custom_minimum_size.y = 42
 	column.add_child(setup_mission)
@@ -1284,7 +1296,7 @@ func _refresh_campaign_setup() -> void:
 	for i in chapter.data.missions.size():
 		var mission: Dictionary = chapter.data.missions[i]
 		var available: bool = CampaignProgress.available(mission.id, progress.completed)
-		setup_mission.set_item_text(i, tr("%s · %s") % [tr(mission.title), tr("available") if available else tr("locked")])
+		setup_mission.set_item_text(i, tr("%s · %s") % [_act_name(mission), tr("available") if available else tr("locked")])
 	setup_mission.select(CampaignMissions.MISSION_IDS.find(selected_mission))
 	var selected := CampaignMissions.find_mission(selected_mission)
 	if not selected.ok:
@@ -1295,10 +1307,32 @@ func _refresh_campaign_setup() -> void:
 	setup_map.select(Skirmish.MAP_IDS.find(selected_map))
 	_choose_map(Skirmish.MAP_IDS.find(selected_map))
 	setup_goal.text = _campaign_description(selected.data)
-	setup_campaign_note.text = "Available now." if CampaignProgress.available(selected_mission, progress.completed) else tr("Locked: finish %s first.") % tr(_mission_title(selected.data.prerequisite))
+	setup_campaign_note.text = "%s\n%s" % [tr(selected.data.story.quote), tr(selected.data.story.who)] if CampaignProgress.available(selected_mission, progress.completed) else tr("Locked: finish %s first.") % tr(_mission_title(selected.data.prerequisite))
 
 func _campaign_description(mission: Dictionary) -> String:
-	return tr(str(mission.description)).replace(tr("La Roma Large"), tr(MAP_NAMES[selected_map]))
+	return "%s: %s" % [tr(str(mission.twist.headline)), tr(str(mission.twist.plain))]
+
+func _act_name(mission: Dictionary) -> String:
+	return "%s · %s" % [tr(str(mission.title)), tr(str(Canon.age(str(mission.age)).name))]
+
+func _story_texture(id: String) -> Texture2D:
+	return art.texture(id)
+
+func _show_act_story() -> void:
+	var mission: Dictionary = sim.mission_definition
+	hud_ui.show_story({"title": _act_name(mission), "stamp": tr(mission.story.stamp), "quote": tr(mission.story.quote), "who": tr(mission.story.who),
+		"body": tr(mission.story.body), "headline": tr(mission.twist.headline), "plain": tr(mission.twist.plain),
+		"art": _story_texture("stage_%d" % int(mission.act)), "icon": _story_texture(str(mission.twist.icon))})
+
+func _next_act() -> void:
+	# The next act after a win, the same one after a loss.
+	var faction: String = sim.factions[Skirmish.HUMAN]
+	if sim.mission_result == "win":
+		selected_mission = CampaignMissions.MISSION_IDS[mini(int(sim.mission_definition.act), CampaignMissions.MISSION_IDS.size() - 1)]
+		selected_map = CampaignMissions.find_mission(selected_mission).data.map_id
+		setup_map.select(Skirmish.MAP_IDS.find(selected_map))
+	campaign_mode = true
+	_start_match(faction)
 
 func _mission_title(id: String) -> String:
 	var found := CampaignMissions.find_mission(id)
@@ -1467,7 +1501,7 @@ func _resume_match() -> void:
 	campaign_mode = not sim.mission_id.is_empty()
 	selected_objective = sim.objective_id
 	setup_objective.select(Skirmish.OBJECTIVE_IDS.find(selected_objective))
-	selected_mission = sim.mission_id if campaign_mode else "arrival_copilco"
+	selected_mission = sim.mission_id if campaign_mode else "act_foranea"
 	selected_map = sim.map_id
 	selected_opponent = sim.factions[Skirmish.COMPUTER]
 	team_mode = sim.team_mode
@@ -1817,11 +1851,12 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	_navigate_minimap(_starting_camera_tile())
 	order_flash_seconds = 0.0
 	if campaign_mode:
-		if selected_mission == "battle_la_roma":
+		if selected_mission == CampaignMissions.FINALE:
 			var started := outbox.queue("match_started", match_id, "", false, "campaign", selected_mission)
 			sync_note = "Final battle start saved." if started.ok else "Battle start could not be saved; check device storage."
 		else:
 			sync_note = "Chapter mission started. Progress saves after a verified win."
+		_show_act_story()
 	else:
 		var saved: Dictionary = outbox.queue("match_started", match_id, "", false, "solo", "", sim.objective_id,
 			int(wonder_flag.get("flag_version", -1)), str(wonder_flag.get("exposure_proof", "")))
@@ -1857,12 +1892,15 @@ func _process(delta: float) -> void:
 		if bark.seconds <= 0.0:
 			bark = {}
 		queue_redraw()
+	if boss_pulse > 0.0:
+		boss_pulse = maxf(0.0, boss_pulse - delta * 1.4)
+		queue_redraw()
 	for i in range(income_floats.size() - 1, -1, -1):
 		income_floats[i].seconds = float(income_floats[i].seconds) - delta
 		if income_floats[i].seconds <= 0.0:
 			income_floats.remove_at(i)
 		queue_redraw()
-	if choosing_faction or paused or hud_ui.restart_scrim.visible:
+	if choosing_faction or paused or hud_ui.restart_scrim.visible or hud_ui.story_panel.visible:
 		return
 	_pan_at_screen_edge(delta)
 	_refresh_hover()
@@ -1898,8 +1936,8 @@ func _process(delta: float) -> void:
 		advanced = true
 	if campaign_mode and sim.mission_result != "" and not completion_queued:
 		var terminal_saved := true
-		if sim.mission_id == "battle_la_roma":
-			terminal_saved = outbox.queue("match_completed", match_id, sim.result, false, "campaign", sim.mission_id).ok
+		if sim.mission_id == CampaignMissions.FINALE:
+			terminal_saved = outbox.queue("match_completed", match_id, sim.mission_result, false, "campaign", sim.mission_id).ok
 		if sim.mission_result == "win":
 			var progress := CampaignProgress.record_verified(sim, campaign_progress_path)
 			var adoption_saved := false
@@ -1971,6 +2009,7 @@ func _say(id: int, moment: String, speaker: Dictionary = {}) -> void:
 func _observe_events() -> void:
 	var was_riding := last_riders.duplicate()
 	_observe_city()
+	_observe_twist()
 	_observe_metro()
 	for id in sim.entities:
 		var entity: Dictionary = sim.entities[id]
@@ -2049,6 +2088,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if hud_ui != null and hud_ui.restart_scrim.visible:
 		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 			hud_ui.cancel_restart()
+		return
+	if hud_ui != null and hud_ui.story_panel.visible and not choosing_faction:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ESCAPE, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+			hud_ui.close_story()
 		return
 	if paused:
 		if event is InputEventKey and event.pressed and event.keycode == KEY_SPACE:
@@ -2259,7 +2302,7 @@ func _touch_hits_ui(point: Vector2) -> bool:
 		return false
 	for control: Control in [hud_ui.top, hud_ui.bottom, hud_ui.objective_panel,
 		hud_ui.minimap, hud_ui.idle_button, hud_ui.diagnostics, hud_ui.choice_panel,
-		hud_ui.result_panel, hud_ui.restart_scrim]:
+		hud_ui.result_panel, hud_ui.story_panel, hud_ui.restart_scrim]:
 		if control.is_visible_in_tree() and control.get_global_rect().has_point(point):
 			return true
 	return false
@@ -2936,6 +2979,9 @@ func _update_city() -> void:
 	hud_ui.set_city(rent, sim.rent_late[Skirmish.HUMAN] or due > sim.balance(Skirmish.HUMAN, "varos"), next, rush > 0)
 	hud_ui.rent_label.tooltip_text = tr(Canon.city("rent").plain) if not sim.rent_late[Skirmish.HUMAN] else tr("Behind on rent: recruiting and research run at half speed until you pay in full.")
 	hud_ui.payday_label.tooltip_text = tr(Canon.city("rush_hour").plain if rush > 0 else Canon.city("payday").plain)
+	if sim.march_ticks_left() > 0:
+		hud_ui.set_city(rent, sim.rent_late[Skirmish.HUMAN] or due > sim.balance(Skirmish.HUMAN, "varos"), tr("March · %s") % _countdown(sim.march_ticks_left()), true)
+		hud_ui.payday_label.tooltip_text = tr(sim.mission_definition.twist.plain)
 	var picked: Array[String] = []
 	for card_id in sim.age_cards[Skirmish.HUMAN]:
 		picked.append("%s: %s" % [GameText.name(str(card_id)), tr(Canon.card(str(card_id)).plain)])
@@ -2966,6 +3012,50 @@ func _observe_city() -> void:
 			hud_ui.show_notice("Rush hour: avenues at half speed for 20 seconds.")
 	last_rent_due = sim.rent_due(Skirmish.HUMAN)
 	last_payday_due = sim.payday_due(Skirmish.HUMAN)
+
+func _observe_twist() -> void:
+	if sim.mission_id.is_empty():
+		return
+	var twist: Dictionary = sim.mission_definition.twist
+	match str(twist.kind):
+		"march":
+			var marching: bool = sim.march_ticks_left() > 0
+			if marching and not last_marching:
+				hud_ui.show_notice("The march is here: Asambleístas hit 50% harder for 30 seconds.", true)
+			last_marching = marching
+		"rent_hike":
+			var rate: int = sim.rent_rate(Skirmish.HUMAN)
+			if rate > last_rent_rate and last_rent_rate > 0:
+				hud_ui.show_notice(tr("The rent went up: %d Varos per building.") % rate, true)
+			last_rent_rate = rate
+		"developer":
+			var warning := int(twist.arrives) - 300
+			if last_presented_tick < warning and sim.tick_number >= warning:
+				hud_ui.show_notice("The Developer arrives in 30 seconds. Get your crew together.", true)
+			if sim.mission_boss == -1:
+				return
+			if last_boss.is_empty() and sim.entities.has(sim.mission_boss):
+				hud_ui.show_notice("The Developer is here, and he brought permits.", true, sim.entities[sim.mission_boss].pos)
+				hud_ui.minimap.ping(sim.entities[sim.mission_boss].pos, 12.0)
+				_say_boss("select", sim.entities[sim.mission_boss])
+			elif not last_boss.is_empty() and sim.boss_defeated():
+				hud_ui.show_notice("The Developer is gone. The neighborhood exhales.", true)
+				_say_boss("defeat", last_boss)
+			if sim.entities.has(sim.mission_boss):
+				if sim.tick_number / int(twist.every) > last_presented_tick / int(twist.every):
+					boss_pulse = 1.0
+					if sim.tick_number / int(twist.every) % 3 == 0:
+						_say_boss("ability", sim.entities[sim.mission_boss])
+				last_boss = sim.entities[sim.mission_boss].duplicate(true)
+			else:
+				last_boss = {"pos": last_boss.get("pos", Vector2i.ZERO)}
+
+func _say_boss(moment: String, who: Dictionary) -> void:
+	if replay_active or offline_replay:
+		return
+	bark = {"id": sim.mission_boss if moment != "defeat" else -1, "tile": who.pos, "text": Canon.fresh(Canon.boss("desarrollador"), moment), "seconds": BARK_SECONDS}
+	bark_ready_msec = Time.get_ticks_msec() + 4000
+	queue_redraw()
 
 func _observe_metro() -> void:
 	var riders: Array[int] = []
@@ -3023,7 +3113,7 @@ func _update_hud() -> void:
 		if mission.ok:
 			var step_index: int = mini(sim.mission_steps.size(), mission.data.steps.size() - 1)
 			ui.objective_title.text = mission.data.steps[step_index].label
-			ui.objective_title.tooltip_text = mission.data.title
+			ui.objective_title.tooltip_text = tr(mission.data.twist.plain)
 	ui.objective_progress.value = sim.district_progress
 	ui.objective_progress.tooltip_text = _district_note()
 	ui.objective_progress.max_value = int(sim.content.objectives.district_hold_ticks)
@@ -3038,10 +3128,13 @@ func _update_hud() -> void:
 		ui.objective_alternative.text = "or destroy enemy post"
 	if campaign_mode:
 		var chapter_goal := CampaignMissions.find_mission(sim.mission_id)
-		if chapter_goal.ok and chapter_goal.data.tutorial:
-			ui.objective_alternative.text = "Finish all tasks."
+		if chapter_goal.ok:
+			ui.objective_alternative.text = _twist_status()
 			ui.objective_progress.max_value = chapter_goal.data.steps.size()
 			ui.objective_progress.value = sim.mission_steps.size()
+			if sim.entities.has(sim.mission_boss):
+				ui.objective_progress.max_value = sim.max_health(sim.entities[sim.mission_boss])
+				ui.objective_progress.value = sim.entities[sim.mission_boss].hp
 	ui.minimap.sim = sim
 	var visible_view := get_viewport().get_visible_rect().size
 	var hud_bottom: float = (ui.get_global_transform() * ui.bottom.position).y
@@ -3163,6 +3256,13 @@ func _update_hud() -> void:
 	last_alert_state = "attention" if alert else "clear"
 	if campaign_mode and sim.mission_result != "":
 		ui.show_result(sim.mission_result, "Mission complete" if sim.mission_result == "win" else "Mission failed")
+		var story: Dictionary = sim.mission_definition.story
+		var last_act: bool = sim.mission_id == CampaignMissions.FINALE
+		if sim.mission_result == "win":
+			ui.show_act_result(tr("Act %s complete") % tr(str(sim.mission_definition.title)), tr(story.outro), "" if last_act else "NEXT ACT")
+		else:
+			ui.show_act_result(tr("DEFEAT"), tr(str(Canon.age(str(sim.mission_definition.age)).joke)), "TRY AGAIN")
+		ui._layout_dialogs()
 	elif sim.result != "":
 		ui.show_result(sim.result, sim.result_reason, str(RESULT_TIPS.get("%s_%s" % [sim.result_reason, sim.result], RESULT_TIPS.get(sim.result_reason, ""))))
 		if sim.objective_id == "conquest":
@@ -3283,7 +3383,9 @@ func _clock(ticks: int) -> String:
 func _objective_brief() -> String:
 	if campaign_mode:
 		var mission := CampaignMissions.find_mission(sim.mission_id)
-		return str(mission.data.steps[mini(sim.mission_steps.size(), mission.data.steps.size() - 1)].label) if mission.ok else ""
+		if not mission.ok:
+			return ""
+		return tr("%d/%d · %s") % [mini(sim.mission_steps.size() + 1, mission.data.steps.size()), mission.data.steps.size(), tr(mission.data.steps[mini(sim.mission_steps.size(), mission.data.steps.size() - 1)].label)]
 	if sim.objective_id == "conquest":
 		return "Destroy the enemy post"
 	if sim.objective_id == "wonder":
@@ -3296,6 +3398,22 @@ func _objective_brief() -> String:
 	if sim.tick_number < sim.hold_unlock_tick():
 		return tr("%s opens in %s") % [_center_name(), _clock(sim.hold_unlock_tick() - sim.tick_number)]
 	return tr("Hold %s with fighters") % _center_name()
+
+func _twist_status() -> String:
+	# One plain line on what the act's twist is doing right now.
+	match str(sim.mission_definition.twist.kind):
+		"march":
+			var left: int = sim.march_ticks_left()
+			return tr("The march holds the avenues: %s") % _countdown(left) if left > 0 else tr("Next march in %s") % _countdown(sim.ticks_to_march())
+		"rent_hike":
+			return tr("Rent per building: %d Varos. It goes up every rent day.") % sim.rent_rate(Skirmish.HUMAN)
+		"developer":
+			if sim.boss_defeated():
+				return tr("The Developer is gone. For now.")
+			if sim.mission_boss == -1:
+				return tr("The Developer arrives in %s") % _countdown(maxi(0, int(sim.mission_definition.twist.arrives) - sim.tick_number))
+			return tr("The Developer: %d of %d health") % [sim.entities[sim.mission_boss].hp, sim.max_health(sim.entities[sim.mission_boss])]
+	return tr("Rush hour · %s") % _countdown(sim.rush_ticks_left()) if sim.rush_ticks_left() > 0 else tr("Next rush hour in %s") % _countdown(sim.ticks_to_payday())
 
 func _wonder_status(side: int) -> String:
 	var id := sim._find(side, "wonder")
@@ -3819,8 +3937,9 @@ func _draw_ground_mark(center: Vector2, half_width: float, color: Color, fill: f
 
 func _draw_traffic() -> void:
 	# A jam on every avenue in sight. Decoration only: people walk through it, slowly.
-	if sim == null or sim.rush_ticks_left() == 0:
+	if sim == null or sim.rush_ticks_left() == 0 and sim.march_ticks_left() == 0:
 		return
+	var marching: bool = sim.march_ticks_left() > 0
 	var bounds := _view_tile_bounds().intersection(Rect2i(0, 0, sim.map_width, sim.map_height))
 	for y in range(bounds.position.y, bounds.end.y):
 		for x in range(bounds.position.x, bounds.end.x):
@@ -3828,10 +3947,27 @@ func _draw_traffic() -> void:
 			var ground := _tile_to_screen(tile)
 			if not sim.is_avenue(tile) or not sim.is_visible(Skirmish.HUMAN, tile) or not sim._walkable(tile) or sim._in_district(tile):
 				continue
-			traffic_layer.draw_colored_polygon(_diamond(ground), Color(0.91, 0.35, 0.29, 0.16))
+			traffic_layer.draw_colored_polygon(_diamond(ground), Color(0.55, 0.35, 0.85, 0.2) if marching else Color(0.91, 0.35, 0.29, 0.16))
+			if marching:
+				_draw_marchers(ground, posmod(tile.x * 5 + tile.y * 11, 4))
+				continue
 			var pick := posmod(tile.x * 7 + tile.y * 13, 9)
 			if pick < 4:
 				_draw_car(ground, not sim.is_avenue(tile + Vector2i.RIGHT) and not sim.is_avenue(tile + Vector2i.LEFT), CAR_COLORS[pick])
+
+func _draw_marchers(ground: Vector2, variant: int) -> void:
+	# Two or three people and one sign per tile. Small on purpose: the crowd is scenery, your crew isn't.
+	for i in 2 + variant % 2:
+		var at: Vector2 = ground + [Vector2(-9, 1), Vector2(6, 5), Vector2(3, -5)][i]
+		var shirt: Color = CAR_COLORS[(variant + i) % 4]
+		traffic_layer.draw_rect(Rect2(at + Vector2(-2.5, -9), Vector2(5, 7)), shirt)
+		traffic_layer.draw_circle(at + Vector2(0, -11.5), 2.6, Color("8a5a3c"))
+	if variant < 2:
+		var pole := ground + Vector2(6, 5)
+		traffic_layer.draw_line(pole + Vector2(3, -6), pole + Vector2(3, -23), Color("5b4632"), 1.5)
+		traffic_layer.draw_rect(Rect2(pole + Vector2(-5, -31), Vector2(16, 9)), Color("fff6df"))
+		traffic_layer.draw_line(pole + Vector2(-2, -28), pole + Vector2(8, -28), Color("c8394a"), 1.5)
+		traffic_layer.draw_line(pole + Vector2(-2, -25), pole + Vector2(5, -25), Color("c8394a"), 1.5)
 
 func _draw_car(ground: Vector2, along_y: bool, paint: Color) -> void:
 	# Two boxes on the tile's axes: a body and a cabin, with the brake lights on.
@@ -4063,7 +4199,7 @@ func _refresh_ground(view_origin: Vector2) -> void:
 		_update_fog(bounds)
 		fog_layer.queue_redraw()
 	# The jam only changes with what you can see: once a second is plenty.
-	var jam := "%d:%d:%s" % [sim.get_instance_id(), sim.tick_number / 10, bounds] if sim.rush_ticks_left() > 0 else ""
+	var jam := "%d:%d:%s" % [sim.get_instance_id(), sim.tick_number / 10, bounds] if sim.rush_ticks_left() > 0 or sim.march_ticks_left() > 0 else ""
 	if jam != traffic_key:
 		traffic_key = jam
 		traffic_layer.queue_redraw()
@@ -4211,13 +4347,18 @@ func _draw() -> void:
 		if not visible_board.grow(110).has_point(ground):
 			continue
 		var art_id := _actor_art_id(e)
-		var art_scale := 1.0 if is_building else UNIT_ART_SCALE
+		var is_boss: bool = id == sim.mission_boss
+		var art_scale := 1.0 if is_building else BOSS_ART_SCALE if is_boss else UNIT_ART_SCALE
 		var selected: bool = id == selected_id or id in selected_ids
 		var bob := 0.0
 		if not is_building and not reduced_motion:
 			bob = -3.0 if e.job in ["move", "attack", "gather", "deliver", "build"] and sim.tick_number % 4 < 2 else -1.0 if sim.tick_number % 12 < 6 else 0.0
 		var sprite_rect := Rect2(ground - art.pivot(art_id) * art_scale + Vector2(0, bob),
 			art.texture(art_id).get_size() * art_scale)
+		if is_boss:
+			# What his next demolition reaches.
+			var reach := float(sim.mission_definition.twist.radius)
+			_draw_ground_mark(ground, 24.0 * (reach * 2.0 + 1.0), Color(_team_tint(e.side), 0.4 + 0.5 * boss_pulse), 0.12 + 0.3 * boss_pulse, 2.0)
 		if not is_building:
 			if selected:
 				_draw_ground_mark(ground, 21.0, MARK_BLUE, 0.6)
@@ -4263,16 +4404,18 @@ func _draw() -> void:
 			draw_rect(Rect2(ground + Vector2(-22, -33), Vector2(44.0 * e.progress / maxi(1, int(sim.content.buildings[e.kind].build_ticks)), 4)), Color("e5c36f"))
 		if is_building and e.hp <= 0:
 			draw_rect(Rect2(ground - art.pivot(art_id), art.texture(art_id).get_size()), Color(0.15, 0.1, 0.1, 0.6))
-		var max_hp: int = sim._starting_health(e.side, e.kind)
+		var max_hp: int = sim.max_health(e)
 		if sim.map_id == "la_roma" and is_building and e.hp > 0 and e.hp < max_hp / 2 and not art.is_maqueta(art_id):
 			draw_line(ground + Vector2(-30, -54), ground + Vector2(24, -18), Color("f0a275"), 2.0)
 			draw_line(ground + Vector2(24, -53), ground + Vector2(-14, -16), Color("f0a275"), 2.0)
 		if selected or id == hovered_entity_id or e.hp < max_hp or e.job == "attack":
-			var bar_width := 42.0 if is_building else 24.0
+			var bar_width := 64.0 if is_boss else 42.0 if is_building else 24.0
 			var bar_y := -art.pivot(art_id).y * art_scale - 4.0
 			draw_rect(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width, 4)), Color("242a2b"))
 			draw_rect(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width * clampf(float(e.hp) / max_hp, 0, 1), 4)),
 				Color("67d69a") if sim._team(e.side) == 0 else Color("e76b62"))
+		if is_boss:
+			boss_name_at = ground + Vector2(-60, -art.pivot(art_id).y * art_scale - 10.0)
 		if not is_building and _is_striking(e):
 			draw_circle(ground + Vector2(10 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("ffe2a1"))
 		if not is_building and e.carry > 0:
@@ -4301,7 +4444,7 @@ func _draw() -> void:
 		var critical: bool = effect.kind in ["threat", "destruction", "objective"]
 		var tint := Color("ffb47c") if critical else Color("9ee7cf")
 		tint.a = clampf(float(effect.seconds) / 0.55, 0.0, 1.0)
-		draw_arc(center, 24 if critical else 18, 0, TAU, 28, tint, 3.0)
+		_draw_ground_mark(center, 30.0 if critical else 22.0, tint, 0.0, 3.0)
 		draw_rect(Rect2(center + Vector2(-9, -40), Vector2(18, 18)), Color(0.06, 0.09, 0.12, tint.a * 0.8))
 		draw_string(ThemeDB.fallback_font, center + Vector2(-7, -26), "!" if critical else "+",
 			HORIZONTAL_ALIGNMENT_CENTER, 14, 17, tint)
@@ -4319,6 +4462,10 @@ func _draw() -> void:
 		_draw_ground_mark(flash_center, 24.0, flash_color, 0.2)
 		draw_string(ThemeDB.fallback_font, flash_center + Vector2(-100, -26), tr(order_flash_text),
 			HORIZONTAL_ALIGNMENT_CENTER, 200, 18, flash_color)
+	if sim.entities.has(sim.mission_boss) and boss_name_at != Vector2.INF:
+		var boss_name := tr(str(Canon.boss("desarrollador").name))
+		draw_string_outline(ThemeDB.fallback_font, boss_name_at, boss_name, HORIZONTAL_ALIGNMENT_CENTER, 120, 15, 6, Color("1b2430"))
+		draw_string(ThemeDB.fallback_font, boss_name_at, boss_name, HORIZONTAL_ALIGNMENT_CENTER, 120, 15, Color("fff6df"))
 	_draw_bark()
 	if drag_active and drag_start.distance_to(drag_current) > 12:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

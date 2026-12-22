@@ -111,7 +111,7 @@ jobs:
             objective_mode_test.gd objective_full_match_test.gd wonder_mode_test.gd wonder_ai_match_test.gd \
             wonder_cross_platform_hash_test.gd wonder_flag_cache_test.gd wonder_save_client_test.gd \
             skirmish_client_test.gd in_match_polish_test.gd platform_touch_test.gd campaign_missions_test.gd \
-            campaign_progress_test.gd campaign_flag_cache_test.gd campaign_client_test.gd large_map_client_test.gd \
+            campaign_progress_test.gd campaign_acts_test.gd campaign_flag_cache_test.gd campaign_client_test.gd large_map_client_test.gd \
             newcomer_opening_test.gd first_match_client_test.gd large_map_layout_test.gd medium_map_test.gd \
             solo_team_skirmish_test.gd solo_team_client_test.gd crowded_worker_income_test.gd \
             small_resource_spacing_test.gd maqueta_art_test.gd geography_test.gd presentation_cues_test.gd \
