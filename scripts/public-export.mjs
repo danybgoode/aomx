@@ -99,7 +99,7 @@ func verify() -> void:
   };
   for (const zip of [macZip, webZip]) {
     const pattern = zip === macZip ? '*.app/Contents/Resources/*.pck' : 'index.pck';
-    packHas(zip, pattern, 'Obrero');
+    packHas(zip, pattern, 'Notaría');
     packHas(zip, pattern, 'QUICK MATCH');
   }
   const manifest = {
