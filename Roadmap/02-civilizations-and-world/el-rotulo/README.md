@@ -1,6 +1,6 @@
 ---
 status: in-progress
-phase: Building
+phase: Verifying
 slug: el-rotulo
 title: "El rótulo: brand kit, HUD and home"
 area: 02-civilizations-and-world

@@ -7,7 +7,7 @@ stories_total: 3
 
 # El rótulo: brand kit, HUD and home · Sprint 3: Home, setup, settings and pause
 
-**Status:** ✅ Built. The owner approved production on 2026-12-22. Owner look owed.
+**Status:** ✅ Live 2026-12-22 as `public-8c65b1b1153e` ([record](../../../docs/release/el-rotulo-s3-release-2026-12-22.md)). Owner look owed.
 
 ## Stories
 
