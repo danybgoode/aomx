@@ -12,6 +12,7 @@ static func restore_for_side(state: Dictionary, match_id: String, side: int) -> 
 			side_arrays.append("expansion_sources")
 		if local_state.has("food_fields"):
 			side_arrays.append("food_fields")
+		side_arrays.append("field_renewal")
 		for key in side_arrays:
 			if not local_state.get(key) is Array or local_state[key].size() != 2:
 				return {"ok": false, "reason": "network_state_invalid"}

@@ -6,7 +6,7 @@ const RulesContent = preload("res://rules_content.gd")
 const SAVE_PATH := "user://solo-skirmish-save.v1.json"
 const SAVE_SCHEMA_VERSION := 6
 const MAX_SAVE_BYTES := 16777216
-const JOBS := ["idle", "move", "gather", "plant", "deliver", "build", "attack", "assist", "repair", "attack_move", "hold"]
+const JOBS := ["idle", "move", "gather", "plant", "deliver", "build", "attack", "assist", "repair", "attack_move", "hold", "steal"]
 const RESOURCE_IDS := ["comida", "materiales", "varos", "terrenos"]
 const QUEUE_KINDS := ["unit", "tech", "age"]
 const RESULTS := ["", "win", "loss", "draw"]
@@ -182,6 +182,7 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 			var at := Vector2i(int(saved_field.pos[0]), int(saved_field.pos[1]))
 			game.food_fields[side].append({"pos": at, "amount": int(saved_field.amount), "progress": int(saved_field.progress)})
 			game.source_tiles[at] = true
+		game.field_renewal[side] = state.field_renewal[side]
 		game.age_index[side] = int(state.age_index[side])
 		game.researched[side] = state.researched[side].duplicate()
 	for index in game.map_sites.size():
@@ -219,6 +220,7 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 			"carry_resource": e.carry_resource, "source_resource": e.source_resource,
 			"job": e.job, "target_id": int(e.target_id), "cooldown": int(e.cooldown),
 			"blocked_ticks": int(e.blocked_ticks), "order_pos": Vector2i(int(e.order_pos[0]), int(e.order_pos[1])),
+			"rally": Vector2i(int(e.rally[0]), int(e.rally[1])),
 			"path": path, "queue": queue}
 	game.projectiles.clear()
 	for p in state.projectiles:
@@ -314,6 +316,8 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String) ->
 		return _bad("state_resource_sources_invalid")
 	if not s.get("food_fields") is Array or s.food_fields.size() != side_count:
 		return _bad("state_food_fields_invalid")
+	if not s.get("field_renewal") is Array or s.field_renewal.size() != side_count or not s.field_renewal.all(func(on: Variant) -> bool: return on is bool):
+		return _bad("state_field_renewal_invalid")
 	if not s.get("map_sites") is Array:
 		return _bad("state_map_sites_invalid")
 	if content.map_id in RulesContent.EXPANSION_MAP_IDS and (not s.get("expansion_sources") is Array or s.expansion_sources.size() != side_count):
@@ -441,6 +445,9 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String) ->
 			return _bad("state_entity_job_invalid")
 		if not _point(e.get("order_pos"), int(content.map.width), int(content.map.height)):
 			return _bad("state_entity_order_invalid")
+		var rally: Variant = e.get("rally")
+		if not _point(rally, int(content.map.width), int(content.map.height)) and not (rally is Array and rally.size() == 2 and rally[0] == -1 and rally[1] == -1):
+			return _bad("state_entity_rally_invalid")
 		if not _resource_or_empty(e.get("carry_resource")) or not _resource_or_empty(e.get("source_resource")):
 			return _bad("state_entity_resource_invalid")
 		if not e.get("path") is Array or e.path.size() > int(content.map.width) * int(content.map.height):
@@ -496,7 +503,7 @@ static func _command_target(kind: Variant, target: Variant, content: Dictionary)
 	var width := int(content.map.width)
 	var height := int(content.map.height)
 	match kind:
-		"move", "gather", "attack_move", "plant":
+		"move", "gather", "attack_move", "plant", "rally":
 			return _point(target, width, height)
 		"build":
 			if _point(target, width, height):
@@ -510,8 +517,10 @@ static func _command_target(kind: Variant, target: Variant, content: Dictionary)
 			return target is String and target in content.ages.transitions
 		"stop", "hold":
 			return target is String and target == ""
-		"attack", "assist", "repair":
+		"attack", "assist", "repair", "steal":
 			return _integer(target, 1)
+		"auto_renew":
+			return target is String and target in ["on", "off"]
 		"cancel":
 			return _integer(target, 0)
 	return false

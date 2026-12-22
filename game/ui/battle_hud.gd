@@ -35,13 +35,19 @@ const ACTIONS := {
 	"repair": {"name": "REPAIR", "key": "", "description": "Choose a damaged friendly building."},
 	"assist": {"name": "ASSIST", "key": "", "description": "Choose an unfinished friendly building."},
 	"attack": {"name": "ATTACK", "key": "A", "description": "Choose an enemy unit or building."},
+	"steal": {"name": "STEAL", "key": "", "description": "Choose an enemy worker. The Bicitaxista takes their cargo home and goes back for more."},
 	"research": {"name": "RESEARCH", "key": "", "description": "Choose an available technology at the registry."},
 	"advance": {"name": "AGE UP", "key": "", "description": "Start the next age at the command post."},
-	"train_worker": {"name": "WORKER", "key": "1", "description": "Recruit a worker at the command post."},
-	"train_melee": {"name": "FIGHTER", "key": "2", "description": "Recruit a melee fighter at the recruitment post."},
-	"train_ranged": {"name": "RANGED", "key": "3", "description": "Recruit a ranged fighter at the recruitment post."},
-	"train_armored": {"name": "ARMORED", "key": "", "description": "Recruit a durable armored counter."},
-	"train_siege": {"name": "SIEGE", "key": "", "description": "Recruit a costly structure attacker."},
+	# Recruits take their name and plain rule from the canon (see set_action).
+	"train_worker": {"name": "", "key": "1", "description": ""},
+	"train_melee": {"name": "", "key": "2", "description": ""},
+	"train_ranged": {"name": "", "key": "3", "description": ""},
+	"train_bicitaxi": {"name": "", "key": "", "description": ""},
+	"train_support": {"name": "", "key": "", "description": ""},
+	"train_armored": {"name": "", "key": "", "description": ""},
+	"train_siege": {"name": "", "key": "", "description": ""},
+	"rally": {"name": "MEET AT", "key": "", "description": "Choose where new people go. On a resource, new workers start gathering it."},
+	"auto_renew": {"name": "REPLANT", "key": "", "description": "When a field runs out, its worker pays 4 Materials and 2 Varos to plant it again."},
 	"cancel": {"name": "CANCEL", "key": "", "description": "Leave target mode or choose a paid order to cancel with its shown refund."}
 }
 
@@ -387,7 +393,7 @@ func _build() -> void:
 	for action in ACTIONS:
 		var b := CommandButton.new()
 		b.glyph = action
-		b.caption = ACTIONS[action].name
+		b.caption = Canon.rts(action.trim_prefix("train_")).name if action.begins_with("train_") else ACTIONS[action].name
 		b.pressed.connect(func() -> void: command.emit(action))
 		command_strip.add_child(b)
 		command_buttons[action] = b
@@ -894,7 +900,10 @@ func _layout_action_bar() -> void:
 	var pad := 6.0
 	var inner := bar_h - pad * 2.0
 	var actions := _visible_actions()
-	var rows := 1 if actions.size() <= 6 else 2
+	var queue_w := 3.0 * 62.0 * k + 16.0 if queue_title.visible else 0.0
+	# One row shows faces and prices, so keep it whenever the screen has room.
+	var one_row := float(actions.size()) * (92.0 * k + 4.0) + 292.0 * k + queue_w + pad * 4.0
+	var rows := 1 if actions.size() <= 6 or one_row <= size.x - 12.0 else 2
 	var columns := ceili(float(actions.size()) / float(rows))
 	var item := Vector2(92.0 * k, inner) if rows == 1 else Vector2(88.0 * k, (inner - 4.0) * 0.5)
 	for index in actions.size():
@@ -906,7 +915,6 @@ func _layout_action_bar() -> void:
 	command_strip.custom_minimum_size = Vector2(commands_w, inner)
 	command_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	command_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var queue_w := 3.0 * 62.0 * k + 16.0 if queue_title.visible else 0.0
 	var select_w := 292.0 * k
 	var total := pad * 2.0 + select_w + (commands_w + pad if commands_w > 0.0 else 0.0) + (queue_w + pad if queue_w > 0.0 else 0.0)
 	bottom.size = Vector2(minf(total, size.x - 12.0), bar_h)
@@ -1055,8 +1063,14 @@ func set_action(action: String, state: Dictionary, costs: Dictionary, missing: A
 	b.disabled = not state.enabled
 	b.set("active", active)
 	var meta: Dictionary = ACTIONS[action]
-	b.set("caption", meta.name)
-	var tip := "%s\n%s" % [tr(meta.name), tr(meta.description)]
+	var caption: String = state.get("caption", meta.name)
+	var description: String = meta.description
+	if action.begins_with("train_"):
+		var recruit: Dictionary = Canon.rts(action.trim_prefix("train_"))
+		caption = recruit.name
+		description = recruit.plain
+	b.set("caption", caption)
+	var tip := "%s\n%s" % [tr(caption), tr(description)]
 	b.set("costs", costs)
 	b.set("missing", missing)
 	b.set("art", icon)

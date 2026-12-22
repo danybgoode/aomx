@@ -133,6 +133,7 @@ func _think(game: RefCounted, bought: int) -> int:
 		if e.side == Skirmish.HUMAN and e.kind == "worker" and e.job in ["gather", "deliver"]:
 			load[e.source_resource] = int(load.get(e.source_resource, 0)) + 1
 	# Work on what the next purchase is short of; move one hand at a time.
+	# A loaded worker drops its cargo off first, as a click in the match does.
 	var short := ""
 	for resource_id in Skirmish.RESOURCE_IDS:
 		var missing: int = int(costs.get(resource_id, 0)) - game.balance(Skirmish.HUMAN, resource_id)
@@ -144,7 +145,7 @@ func _think(game: RefCounted, bought: int) -> int:
 		if e.side != Skirmish.HUMAN or e.kind != "worker":
 			continue
 		var idle: bool = e.job == "idle"
-		var spare: bool = e.job == "gather" and e.carry == 0 and not moved and not short.is_empty() and int(costs.get(e.source_resource, 0)) <= game.balance(Skirmish.HUMAN, e.source_resource)
+		var spare: bool = e.job == "gather" and not moved and not short.is_empty() and int(costs.get(e.source_resource, 0)) <= game.balance(Skirmish.HUMAN, e.source_resource)
 		if idle or spare:
 			var best: String = short if not short.is_empty() else "varos"
 			if game.issue(Skirmish.HUMAN, "gather", id, game.resource_sources[Skirmish.HUMAN][best].pos).ok:

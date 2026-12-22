@@ -64,6 +64,7 @@ func _run() -> void:
 	check(client._actor_art_id(worker).ends_with("_t3"), "the last age shows the final form")
 	client.sim.age_index[worker.side] = 0
 	worker.job = "move"
+	worker.path = [worker.pos + Vector2i(1, 0)] as Array[Vector2i]
 	check(client._pose_texture(worker, client._actor_art_id(worker), false) != client.art.texture(client._actor_art_id(worker)) or client.reduced_motion, "moving units walk")
 	# Sprint 2: damage, rubble, critters and the Rótulo HUD, all outside the simulation.
 	var before := JSON.stringify(client.sim.entities)

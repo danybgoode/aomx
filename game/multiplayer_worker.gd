@@ -126,6 +126,8 @@ func _view(side: int) -> Dictionary:
 	var visible: Array = []
 	for entity in state.entities:
 		if entity.side == side or game.is_entity_visible(side, game.entities[int(entity.id)]):
+			if entity.side != side:
+				entity.rally = [-1, -1]
 			visible.append(entity)
 	state.entities = visible
 	state.balances[enemy] = {"comida": 0, "materiales": 0, "varos": 0, "terrenos": 0}
@@ -135,6 +137,7 @@ func _view(side: int) -> Dictionary:
 		for source in state.expansion_sources[enemy]:
 			state.expansion_sources[enemy][source] = {"amount": 0, "refresh_remaining": 0, "refreshes_left": 0}
 	state.researched[enemy] = []
+	state.field_renewal[enemy] = true
 	state.explored[enemy] = []
 	state.last_seen[enemy] = []
 	state.projectiles = state.projectiles.filter(func(projectile: Dictionary) -> bool:

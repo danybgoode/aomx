@@ -69,9 +69,9 @@ func _run() -> void:
 	# These checks cover the Classic pack; maqueta_art_test.gd covers the Maqueta default.
 	client._set_art_style(false)
 	check(client._terrain_id(Vector2i(0, 0)).begins_with("terrain_cdmx_"), "La Roma uses the traced CDMX ground pack")
-	for kind in ["worker", "melee", "ranged", "armored", "siege"]:
+	for kind in client.sim.content.units:
 		var own_art: String = client._actor_art_id({"kind": kind, "side": Skirmish.HUMAN})
-		check(own_art == ("unit_%s_blue" % kind if kind in ["worker", "melee", "ranged"] else "unit_cdmx_" + kind), "unit role and team color: " + kind)
+		check(own_art == "unit_canon_%s_blue" % Canon.rts(kind).archetype and client.art.records.has(own_art), "unit role and team color: " + kind)
 	for kind in ["command_post", "barracks", "depot", "housing", "registry"]:
 		var expected: String = "roma_command_post" if kind == "command_post" else kind
 		check(client._actor_art_id({"kind": kind, "side": Skirmish.HUMAN}) == "building_cdmx_" + expected, "La Roma maps building: " + kind)
@@ -84,7 +84,7 @@ func _run() -> void:
 	client.sim.entities[enemy_post].hp = 0
 	client._process(0.1)
 	check(client.sim.result == "win", "terminal result displayed from simulation")
-	check(client.hud_ui.result_panel.visible and client.hud_ui.result_title.text == "VICTORY" and client.hud_ui.result_reason.text.contains("command"),
+	check(client.hud_ui.result_panel.visible and client.hud_ui.result_title.text == "VICTORY" and client.hud_ui.result_reason.text.contains("Vecindad"),
 		"terminal result names the outcome and cause in the interface")
 	check(client.outbox.state.events.size() == 3, "one terminal event saved")
 	var finish: Dictionary = client.outbox.state.events[2].event
@@ -211,7 +211,7 @@ func _run() -> void:
 	select_click.pressed = true
 	client._unhandled_input(select_click)
 	check(client.selected_id == worker_id, "clicking the worker body selects it")
-	check(client.selection_title.text.contains("Worker") and client.selection_portrait.texture != null and client.hud_ui.selection_hp_label.text.contains("/"),
+	check(client.selection_title.text == GameText.name("worker") and client.selection_portrait.texture != null and client.hud_ui.selection_hp_label.text.contains("/"),
 		"selection panel follows the active board actor")
 	check(client.command_buttons["gather"].visible and client.command_buttons["plant"].visible and client.command_buttons["move"].visible and not client.command_buttons["attack"].visible,
 		"worker sees only relevant commands")

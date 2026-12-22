@@ -1,6 +1,6 @@
 ---
-status: scaffolded
-phase: Shaping
+status: in-progress
+phase: Building
 slug: rts-lore-pass
 title: "RTS lore pass: archetypes, the city economy and the four-act campaign"
 area: 02-civilizations-and-world

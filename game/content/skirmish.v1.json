@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "content_id": "la-roma-world-7",
+  "content_id": "la-roma-world-8",
   "tick_ms": 100,
   "map": {
     "width": 28,
@@ -85,18 +85,33 @@
       "costs": {"comida": 6, "materiales": 22, "varos": 22, "terrenos": 6},
       "min_age": "godin"
     },
+    "support": {
+      "health": 9,
+      "cost": 9,
+      "train_ticks": 55,
+      "heal": 2,
+      "range": 3,
+      "cooldown_ticks": 20,
+      "costs": {"comida": 8, "materiales": 4, "varos": 9, "terrenos": 0},
+      "min_age": "foranea",
+      "armor": 0,
+      "attack_class": "none",
+      "bonuses": {},
+      "projectile_ticks": 0
+    },
     "bicitaxi": {
-      "health": 6,
-      "cost": 0,
-      "train_ticks": 1,
-      "costs": {"comida": 0, "materiales": 0, "varos": 0, "terrenos": 0},
+      "health": 8,
+      "cost": 7,
+      "train_ticks": 45,
+      "costs": {"comida": 5, "materiales": 4, "varos": 7, "terrenos": 0},
       "min_age": "foranea",
       "armor": 0,
       "attack_class": "none",
       "bonuses": {},
       "projectile_ticks": 0,
       "sight": 7,
-      "move_ticks": 2
+      "move_ticks": 2,
+      "steal": 3
     }
   },
   "buildings": {
@@ -114,7 +129,7 @@
       "health": 30,
       "cost": 14,
       "build_ticks": 40,
-      "trains": ["melee", "ranged", "armored", "siege"],
+      "trains": ["melee", "ranged", "bicitaxi", "support", "armored", "siege"],
       "costs": {"comida": 0, "materiales": 14, "varos": 14, "terrenos": 0},
       "min_age": "foranea",
       "population_bonus": 0,
@@ -175,7 +190,7 @@
         "memory_ticks": 400,
         "raid_tick": 1900,
         "raid_ticks": 150,
-        "raid_size": 1
+        "raid_size": 1, "steal_tick": 3600
       },
       "standard": {
         "step_ticks": 20,
@@ -188,7 +203,7 @@
         "memory_ticks": 600,
         "raid_tick": 1700,
         "raid_ticks": 160,
-        "raid_size": 2
+        "raid_size": 2, "steal_tick": 2400
       },
       "challenger": {
         "step_ticks": 10,
@@ -201,7 +216,7 @@
         "memory_ticks": 800,
         "raid_tick": 1400,
         "raid_ticks": 240,
-        "raid_size": 3
+        "raid_size": 3, "steal_tick": 1500
       }
     }
   },

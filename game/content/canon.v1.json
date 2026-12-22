@@ -25,6 +25,7 @@
         "defeat": ["Tell my mom I'm eating well.", "At least I have a roommate.", "Tell the group chat I tried.", "I'll be back. After rent.", "At least the tacos were good.", "I miss my mom's cooking.", "Is there a bus home from here?", "Fine. I'll sublet."],
         "merge": ["Three of us now. Like a real flatshare.", "We pooled the deposit.", "Strength in roommates.", "Now we can afford the big room."]
       },
+      "rts": {"name": "Foráneo", "plain": "Your worker. Gathers, builds, repairs and plants. Does not fight."},
       "art": {"portrait": "card_foraneo", "sprite": "unit_canon_foraneo"}
     },
     {
@@ -48,6 +49,7 @@
         "defeat": ["Flat tire. Every time.", "I'll still charge you the ride.", "Flat tire. Again.", "Somebody watch my bike.", "I'll walk it home.", "That pothole was new.", "No tip? Fine.", "The chain came off."],
         "merge": ["Three bikes, one convoy.", "Now with a sound system.", "Upgraded to a cargo bike.", "We're a cooperative now."]
       },
+      "rts": {"name": "Bicitaxista", "plain": "Fast scout. Steals cargo from enemy workers and rides home with it. Slower when loaded, and does not fight."},
       "art": {"portrait": "card_bicitaxista", "sprite": "unit_canon_bicitaxista"}
     },
     {
@@ -117,6 +119,7 @@
         "defeat": ["Home office request denied.", "I had vacation days left.", "Calling in sick… on Teams.", "My Excel crashed.", "I need a vacation day.", "Out of office.", "Was that a layoff?", "Saving… not responding."],
         "merge": ["Promoted. Same desk.", "Now I have an assistant.", "Middle management unlocked.", "Three spreadsheets became one."]
       },
+      "rts": {"name": "Godín", "plain": "Attacks from a distance. Good against Mirreyes. Keep someone sturdy in front."},
       "art": {"portrait": "card_godin", "sprite": "unit_canon_godin"}
     },
     {
@@ -140,6 +143,7 @@
         "defeat": ["The assembly continues without me.", "Note my dissent.", "The assembly is adjourned.", "We'll regroup at the esplanade.", "Quorum lost.", "This isn't over.", "I have an exam tomorrow.", "Someone grab the banner!"],
         "merge": ["Now it's a march.", "The whole faculty showed up.", "Three votes in favor.", "Bigger banner."]
       },
+      "rts": {"name": "Asambleísta", "plain": "Cheap front-line fighter. Good against Brokers."},
       "art": {"portrait": "card_asambleista", "sprite": "unit_canon_asambleista"}
     },
     {
@@ -163,6 +167,7 @@
         "defeat": ["Close the grinder for me.", "It was single origin…", "The grinder broke.", "We're out of oat milk.", "Closing early today.", "My shift's over.", "Spilled the cold brew.", "Tips jar's empty."],
         "merge": ["Now we roast our own.", "Three baristas, one bar.", "Specialty coffee unlocked.", "We opened a second branch."]
       },
+      "rts": {"name": "Barista", "plain": "Heals the most hurt person nearby. Does not fight, so keep one behind your crew."},
       "art": {"portrait": "card_barista", "sprite": "unit_canon_barista"}
     },
     {
@@ -232,6 +237,7 @@
         "defeat": ["I'm calling my lawyer.", "The card was declined.", "My dad will hear about this.", "Get my driver.", "This isn't the VIP area.", "My sneakers!", "I'm moving to Miami.", "Bro… not cool."],
         "merge": ["Now with three cars.", "The whole table is VIP.", "Dad bought me an upgrade.", "Entourage assembled."]
       },
+      "rts": {"name": "Mirrey", "plain": "Very tough and expensive fighter. Good against Asambleístas; weak against Godínez."},
       "art": {"portrait": "card_mirrey", "sprite": "unit_canon_mirrey"}
     },
     {
@@ -278,8 +284,16 @@
         "defeat": ["The market is correcting.", "You'll regret not buying.", "The deal fell through.", "Market correction.", "I'll relist it.", "My commission!", "The neighbors said no.", "Fine. Long-term lease."],
         "merge": ["Now I'm an agency.", "Three listings, one tower.", "Premium portfolio.", "I bought the competition."]
       },
+      "rts": {"name": "Broker", "plain": "Long range and slow. Tears down buildings. Needs protection."},
       "art": {"portrait": "card_broker", "sprite": "unit_canon_broker"}
     }
+  ],
+  "buildings": [
+    {"id": "command_post", "name": "Vecindad", "joke": "Everyone came for a month. Everyone is still here.", "plain": "Your home base. Recruits Foráneos and starts the next age. Lose it and you lose the match."},
+    {"id": "barracks", "name": "Cantina", "joke": "Every plan in this city was made at the back table.", "plain": "Recruits everyone else: fighters, Bicitaxistas and Baristas."},
+    {"id": "depot", "name": "Bodega", "joke": "Rented by the month. Priced by the box.", "plain": "Workers drop Food, Materials and Varos here, so trips get shorter."},
+    {"id": "housing", "name": "Rooftop room", "joke": "A room with a view of forty water tanks.", "plain": "Room for 4 more people."},
+    {"id": "registry", "name": "Notary", "joke": "Three copies, two witnesses and a window that closes at two.", "plain": "Research here. Workers can drop Land here too."}
   ],
   "traits": [
     {
@@ -340,6 +354,7 @@
       "effects": [{"kind": "scale", "stat": "damage", "percent": 120, "target": "all"}],
       "joke": "The grill was lit before the plan existed.",
       "plain": "With 2 different ones, the whole crew deals 20% more damage.",
+      "rts": {"verb": "Haul", "plain": "Workers carry 5 instead of 4. Fighters cost 1 more Varo."},
       "art": {"icon": "trait_regios"}
     },
     {
@@ -350,6 +365,7 @@
       "effects": [{"kind": "armor", "amount": 20, "target": "all"}],
       "joke": "Walls in blue and white. They match the plates.",
       "plain": "With 2 different ones, every hit on the crew does less damage.",
+      "rts": {"verb": "Endure", "plain": "Buildings have 20% more health. Workers carry 4."},
       "art": {"icon": "trait_poblanos"}
     },
     {
@@ -360,6 +376,7 @@
       "effects": [{"kind": "on_ally_fall_heal", "amount": 50}],
       "joke": "Nobody carries it alone. That's the whole system.",
       "plain": "With 2 different ones, when an ally falls the rest recover health.",
+      "rts": {"verb": "Pitch in", "plain": "Workers gather a third faster, and a shared tech speeds up building. Buildings have 10% less health."},
       "art": {"icon": "trait_oaxaquenos"}
     },
     {
@@ -370,6 +387,7 @@
       "effects": [{"kind": "scale", "stat": "attack_speed", "percent": 130, "target": "all"}],
       "joke": "The speakers arrived before the furniture.",
       "plain": "With 2 different ones, the whole crew attacks 30% faster.",
+      "rts": {"verb": "Rush", "plain": "Everyone walks 50% faster, and a trade tech earns extra Varos. Fighters cost 1 more Varo; buildings have 15% less health."},
       "art": {"icon": "trait_veracruzanos"}
     }
   ],
