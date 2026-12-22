@@ -8287,11 +8287,6 @@ msgid "Rent paid: %d Varos."
 msgstr ""
 
 #: skirmish_main.gd
-#, c-format
-msgid "Rent per building: %d Varos. It goes up every rent day."
-msgstr ""
-
-#: skirmish_main.gd
 msgid "Repair: click a damaged friendly building. Esc cancels."
 msgstr ""
 
@@ -8677,6 +8672,11 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "unseen"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Varos of rent per building: %d. It goes up every rent day."
 msgstr ""
 
 #: skirmish_main.gd

@@ -8287,11 +8287,6 @@ msgid "Rent paid: %d Varos."
 msgstr "Rent paid: %d Varos."
 
 #: skirmish_main.gd
-#, c-format
-msgid "Rent per building: %d Varos. It goes up every rent day."
-msgstr "Rent per building: %d Varos. It goes up every rent day."
-
-#: skirmish_main.gd
 msgid "Repair: click a damaged friendly building. Esc cancels."
 msgstr "Repair: click a damaged friendly building. Esc cancels."
 
@@ -8678,6 +8673,11 @@ msgstr "Two teams, four independent economies. Destroy both rival Vecindades to 
 #: skirmish_main.gd
 msgid "unseen"
 msgstr "unseen"
+
+#: skirmish_main.gd
+#, c-format
+msgid "Varos of rent per building: %d. It goes up every rent day."
+msgstr "Varos of rent per building: %d. It goes up every rent day."
 
 #: skirmish_main.gd
 msgid "Wait for construction to finish."

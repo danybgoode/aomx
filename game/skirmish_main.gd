@@ -3406,7 +3406,7 @@ func _twist_status() -> String:
 			var left: int = sim.march_ticks_left()
 			return tr("The march holds the avenues: %s") % _countdown(left) if left > 0 else tr("Next march in %s") % _countdown(sim.ticks_to_march())
 		"rent_hike":
-			return tr("Rent per building: %d Varos. It goes up every rent day.") % sim.rent_rate(Skirmish.HUMAN)
+			return tr("Varos of rent per building: %d. It goes up every rent day.") % sim.rent_rate(Skirmish.HUMAN)
 		"developer":
 			if sim.boss_defeated():
 				return tr("The Developer is gone. For now.")
