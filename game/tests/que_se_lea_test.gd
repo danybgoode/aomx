@@ -41,8 +41,7 @@ func _run() -> void:
 	quit(1 if failed else 0)
 
 func _lit() -> Array:
-	return client.setup_nav_buttons.keys().filter(func(id: String) -> bool:
-		return client.setup_nav_buttons[id].get_theme_stylebox("normal").bg_color.is_equal_approx(client.HudSkin.BUTTONS.chosen[0]))
+	return client.setup_nav_buttons.keys().filter(func(id: String) -> bool: return client.setup_nav_buttons[id].lit)
 
 func _check_home(locale: String) -> void:
 	client._show_setup()
@@ -51,7 +50,7 @@ func _check_home(locale: String) -> void:
 		await process_frame
 		check(_lit() == [section], "%s: only %s is lit, got %s" % [locale, section, _lit()])
 		check(client.hud_ui.diagnostics.is_visible_in_tree() == (section == "settings"), "%s: settings opens only from its button (%s)" % [locale, section])
-		check(client.setup_choice_grid.is_visible_in_tree() == (section != "settings"), "%s: settings replaces the match form" % locale)
+		check(client.home.scroll.is_visible_in_tree() == (section != "settings"), "%s: settings replaces the match form" % locale)
 		check(client.setup_background.visible, "%s: home stays behind %s" % [locale, section])
 		check(client.setup_start.is_visible_in_tree() == (section in ["quick", "campaign"]), "%s: start shows only where a match starts (%s)" % [locale, section])
 		check(client.campaign_mode == (section == "campaign") or section == "settings", "%s: %s picks its mode" % [locale, section])

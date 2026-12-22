@@ -1,0 +1,346 @@
+extends Control
+
+# Home: the street behind, the Metro line on the side and one sheet of paper per section.
+# It only builds and places things. What each choice means stays in skirmish_main.gd.
+const HudSkin = preload("res://ui/hud_skin.gd")
+const HomeRail = preload("res://ui/home_rail.gd")
+const PictureChoice = preload("res://ui/picture_choice.gd")
+const Skirmish = preload("res://skirmish.gd")
+const Canon = preload("res://canon.gd")
+const TITLES := {"quick": "PICK YOUR FIGHT", "campaign": "FROM ROOFTOP ROOM TO ROOFTOP BAR", "multiplayer": "PLAY A FRIEND", "help": "FOUR THINGS AND YOU KNOW IT"}
+const CLUB_WORDS := {"regios": "Carry more", "poblanos": "Tougher walls", "oaxaquenos": "Gather faster", "veracruzanos": "Walk faster"}
+const SALSAS := [preload("res://assets/brand/salsa-verde.svg"), preload("res://assets/brand/salsa-roja.svg"), preload("res://assets/brand/salsa-habanero.svg")]
+const BOARDS := {"la_roma": preload("res://assets/ui/board-la_roma.png"), "narvarte": preload("res://assets/ui/board-narvarte.png"),
+	"copilco": preload("res://assets/ui/board-copilco.png"), "la_roma_medium": preload("res://assets/ui/board-la_roma_medium.png"),
+	"la_roma_large": preload("res://assets/ui/board-la_roma_large.png")}
+
+var background: TextureRect
+var logo: TextureRect
+var rail: Control
+var panel: PanelContainer
+var title: Label
+var scroll: ScrollContainer
+var column: VBoxContainer
+var pair: GridContainer
+var duo: GridContainer
+var steps: GridContainer
+var blocks: Dictionary = {}
+var club: Container
+var club_rule: Label
+var board: Container
+var spice: Container
+var acts: Container
+var twist: Label
+var act_words: Label
+var teams: Container
+var goal: Container
+var rival: Container
+var more: Button
+var more_open := false
+var resume: Button
+var goal_words: Label
+var status: Label
+var start: Button
+var code: LineEdit
+var join: Button
+var create: Button
+var copy: Button
+var replay: Button
+var note: Label
+var step_pictures: Array[TextureRect] = []
+var friends: Array[TextureRect] = []
+var section := "quick"
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	background = _fill(preload("res://assets/menu/roma-home-background.png"))
+	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	add_child(background)
+	rail = HomeRail.new()
+	background.add_child(rail)
+	logo = _fill(HudSkin.LOGO)
+	background.add_child(logo)
+	panel = PanelContainer.new()
+	add_child(panel)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 18)
+	margin.add_theme_constant_override("margin_top", 16)
+	panel.add_child(margin)
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 8)
+	margin.add_child(root)
+	title = Label.new()
+	HudSkin.title(title, 30, HudSkin.PAPER_INK)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root.add_child(title)
+	scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
+	column = VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 12)
+	var gutter := MarginContainer.new()
+	gutter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gutter.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gutter.add_child(column)
+	scroll.add_child(gutter)
+	# The bar gets its own air, only while there is one.
+	var bar := scroll.get_v_scroll_bar()
+	bar.visibility_changed.connect(func() -> void: gutter.add_theme_constant_override("margin_right", 10 if bar.visible else 0))
+	_build_match()
+	_build_online()
+	_build_help()
+	note = _words(column, "These are fictional strategies, not descriptions of regional people.", 13, HudSkin.PAPER_MUTED)
+	status = _words(root, "", 16, HudSkin.PAPER_RED)
+	goal_words = _words(root, "", 16)
+	start = _button(root, "")
+	HudSkin.set_kind(start, "go")
+	start.custom_minimum_size.y = 60
+	start.add_theme_font_override("font", HudSkin.SIGN)
+	start.add_theme_font_size_override("font_size", 22)
+
+## Messages are set from many places; an empty one takes no room.
+func _process(_delta: float) -> void:
+	status.visible = not status.text.is_empty()
+
+func _fill(texture: Texture2D) -> TextureRect:
+	var picture := TextureRect.new()
+	picture.texture = texture
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return picture
+
+func _words(parent: Node, value: String, size_: int = 15, color: Color = HudSkin.PAPER_INK) -> Label:
+	var words := Label.new()
+	words.text = value
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	HudSkin.label(words, size_, color)
+	parent.add_child(words)
+	return words
+
+func _button(parent: Node, value: String) -> Button:
+	var button := Button.new()
+	button.text = value
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	HudSkin.apply_button(button, "card")
+	button.custom_minimum_size.y = 48
+	parent.add_child(button)
+	return button
+
+func _block(id: String, parent: Node, heading: String) -> VBoxContainer:
+	var block := VBoxContainer.new()
+	block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	block.add_theme_constant_override("separation", 5)
+	parent.add_child(block)
+	if not heading.is_empty():
+		_words(block, heading, 17)
+	blocks[id] = block
+	return block
+
+func _choice(parent: Node, card_width: float, picture_height: float) -> Container:
+	var choice := PictureChoice.new()
+	choice.card_width = card_width
+	choice.picture_height = picture_height
+	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(choice)
+	return choice
+
+func _grid(parent: Node) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 20)
+	grid.add_theme_constant_override("v_separation", 12)
+	parent.add_child(grid)
+	return grid
+
+func _build_match() -> void:
+	resume = _button(_block("resume", column, ""), "Resume saved match")
+	HudSkin.set_icon(resume, "resume", 20)
+	var act_block := _block("acts", column, "")
+	acts = _choice(act_block, 150, 130)
+	twist = _words(act_block, "", 16)
+	act_words = _words(act_block, "", 15, HudSkin.PAPER_MUTED)
+	var club_block := _block("club", column, "Your club")
+	club = _choice(club_block, 130, 78)
+	for faction in Skirmish.FACTION_IDS:
+		var rule: Dictionary = Canon.trait_of(faction).rts
+		club.add_item(GameText.source(faction), CLUB_WORDS[faction], [HudSkin.CRESTS[faction]], rule.plain)
+	club_rule = _words(club_block, "", 15, HudSkin.PAPER_MUTED)
+	pair = _grid(column)
+	var board_block := _block("board", pair, "Map")
+	board_block.size_flags_stretch_ratio = 1.65
+	board = _choice(board_block, 80, 52)
+	for entry in [["La Roma", "Small"], ["Narvarte", "Small"], ["Copilco", "Small"], ["La Roma", "Medium"], ["La Roma", "Large"]]:
+		board.add_item(entry[0], entry[1], [BOARDS[Skirmish.MAP_IDS[board.get_item_count()]]])
+	var spice_block := _block("spice", pair, "How spicy?")
+	spice = _choice(spice_block, 92, 52)
+	for entry in [["Verde", "Slow rival"], ["Roja", "Fair fight"], ["Habanero", "“It isn't spicy”"]]:
+		spice.add_item(entry[0], entry[1], [SALSAS[spice.get_item_count()]])
+	more = _button(_block("more", column, ""), "")
+	more.pressed.connect(func() -> void:
+		more_open = not more_open
+		refresh())
+	var extra := _grid(column)
+	duo = extra
+	teams = _choice(_block("teams", extra, "Teams"), 120, 48)
+	teams.add_item("1 v 1", "You and a rival")
+	teams.add_item("Campaign", "")
+	teams.add_item("2 v 2", "You and an AI friend")
+	teams.cards[1].hide()
+	goal = _choice(_block("goal", extra, "How you win"), 120, 48)
+	goal.add_item("La Roma", "Take Cibeles or their Vecindad")
+	goal.add_item("Conquest", "Only their Vecindad")
+	goal.add_item("Wonder", "Build it, hold it 90 s")
+	rival = _choice(_block("rival", column, "Your rival"), 120, 48)
+	rival.add_item("Classic rival", "No club, no mercy")
+	for faction in Skirmish.FACTION_IDS:
+		rival.add_item(GameText.source(faction), CLUB_WORDS[faction], [HudSkin.CRESTS[faction]])
+
+func _build_online() -> void:
+	var block := _block("online", column, "")
+	var friends_row := HBoxContainer.new()
+	friends_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	friends_row.add_theme_constant_override("separation", 14)
+	block.add_child(friends_row)
+	for i in 3:
+		if i == 1:
+			var versus := Label.new()
+			versus.text = "VS"
+			versus.add_theme_font_override("font", HudSkin.SIGN)
+			HudSkin.label(versus, 26, HudSkin.STATIONS.multiplayer)
+			friends_row.add_child(versus)
+			continue
+		var friend := _fill(null)
+		friend.custom_minimum_size = Vector2(96, 110)
+		friend.flip_h = i == 2
+		friends_row.add_child(friend)
+		friends.append(friend)
+	var sides := _grid(block)
+	sides.name = "Sides"
+	var host := _block("host", sides, "Start a room")
+	_words(host, "You get a code. Send it to the group chat and wait for someone to answer.", 15, HudSkin.PAPER_MUTED)
+	create = _button(host, "Create private room")
+	HudSkin.set_kind(create, "go")
+	copy = _button(host, "Copy room code")
+	var guest := _block("guest", sides, "Got a code?")
+	_words(guest, "Paste it here. Same resources for both, so no excuses.", 15, HudSkin.PAPER_MUTED)
+	code = LineEdit.new()
+	code.custom_minimum_size.y = 48
+	HudSkin.field(code)
+	code.expand_to_text_length = false
+	guest.add_child(code)
+	join = _button(guest, "Join room")
+	replay = _button(block, "")
+
+func _build_help() -> void:
+	var block := _block("help", column, "")
+	steps = _grid(block)
+	for words in ["1. Click a person", "2. Right-click food", "3. Build a Cantina", "4. Take La Roma"]:
+		var step := VBoxContainer.new()
+		step.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		steps.add_child(step)
+		var picture := _fill(null)
+		picture.custom_minimum_size = Vector2(60, 130)
+		step.add_child(picture)
+		step_pictures.append(picture)
+		_words(step, words, 17).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_words(block, "On a phone, tap where it says click. To look around, drag the board, push the edge of the screen or click the little map.", 15, HudSkin.PAPER_MUTED)
+
+## Pictures of people and buildings follow the art style in use.
+func dress(art: RefCounted) -> void:
+	var blue: Texture2D = art.texture("unit_worker_blue")
+	var red: Texture2D = art.texture("unit_worker_red")
+	var post: Texture2D = art.texture("building_command_post_blue")
+	teams.set_pictures(0, [blue, red])
+	teams.set_pictures(2, [blue, blue, red, red])
+	goal.set_pictures(0, [art.texture("mq_prop_cibeles")])
+	goal.set_pictures(1, [post])
+	goal.set_pictures(2, [art.texture("mq_landmark_roma")])
+	rival.set_pictures(0, [red])
+	for i in 4:
+		if i < acts.get_item_count():
+			acts.set_pictures(i, [art.texture("stage_%d" % (i + 1))])
+	for i in 4:
+		step_pictures[i].texture = [blue, art.texture("prop_cdmx_resource_comida"), art.texture("building_barracks_blue"), art.texture("mq_prop_cibeles")][i]
+	friends[0].texture = art.texture("unit_melee_blue")
+	friends[1].texture = art.texture("unit_melee_red")
+
+## Shows only what the open section uses.
+func refresh(team_match: bool = teams.selected == 2) -> void:
+	var fight := section in ["quick", "campaign"]
+	var solo := section == "quick"
+	var strip: Color = HudSkin.STATIONS[section]
+	panel.add_theme_stylebox_override("panel", HudSkin.page(strip))
+	title.text = TITLES[section]
+	title.add_theme_color_override("font_color", strip)
+	blocks.resume.visible = solo and not resume.disabled
+	blocks.acts.visible = section == "campaign"
+	blocks.club.visible = fight
+	pair.visible = solo or (fight and more_open)
+	blocks.more.visible = fight
+	more.text = "THAT'S ENOUGH" if more_open else "WITH EVERYTHING? · Teams, how you win and rival" if solo else "WITH EVERYTHING? · Map, spice and rival"
+	duo.visible = solo and more_open
+	blocks.teams.visible = solo
+	blocks.goal.visible = solo and not team_match
+	blocks.rival.visible = fight and more_open
+	blocks.online.visible = section == "multiplayer"
+	blocks.help.visible = section == "help"
+	note.visible = fight
+	twist.text = goal_words.text
+	goal_words.visible = solo and size.y > 500.0
+	# A short page sits in the middle of its sheet.
+	column.alignment = BoxContainer.ALIGNMENT_BEGIN if fight else BoxContainer.ALIGNMENT_CENTER
+	start.visible = section != "multiplayer"
+
+## Three shapes: words beside the line, icons beside it on a low screen, icons on top on a phone.
+func layout(view: Vector2, ui_scale: float) -> void:
+	size = view
+	background.size = view
+	var factor := clampf(view.x / 1280.0, 0.92, 1.2) * ui_scale
+	var mode := "wide" if view.x >= 1000.0 and view.y >= 600.0 else "side" if view.x > view.y else "tall"
+	var place := Rect2()
+	match mode:
+		"wide":
+			var rail_width := view.x * (0.235 + (ui_scale - 1.0) * 0.1)
+			var k := minf(factor, minf(rail_width / 262.0, view.y / 580.0))
+			logo.position = Vector2(12, 12) * k
+			logo.size = Vector2(rail_width - 24.0 * k, 124.0 * k)
+			rail.layout(mode, Vector2(rail_width, view.y), 152.0 * k, k)
+			place = Rect2(rail_width + 20.0, 20.0, minf(view.x - rail_width - 40.0, 1120.0 * factor), minf(view.y - 40.0, 860.0 * factor))
+			place.position.y = (view.y - place.size.y) * 0.5
+		"side":
+			logo.position = Vector2(4, 6)
+			logo.size = Vector2(76, 46)
+			rail.layout(mode, Vector2(84, view.y), 60.0, 1.0)
+			place = Rect2(94, 10, view.x - 104.0, view.y - 20.0)
+		"tall":
+			logo.position = Vector2(12, 8)
+			logo.size = Vector2(view.x - 24.0, 86)
+			rail.layout(mode, Vector2(view.x, 164), 102.0, 1.0)
+			place = Rect2(10, 174, view.x - 20.0, view.y - 184.0)
+	panel.scale = Vector2.ONE * factor
+	panel.position = place.position
+	panel.size = place.size / factor
+	set_meta("place", place)
+	var inner := panel.size.x - 36.0
+	pair.columns = 2 if inner > 720.0 else 1
+	duo.columns = pair.columns
+	steps.columns = 4 if inner > 620.0 else 2
+	for picture in step_pictures:
+		picture.custom_minimum_size.y = 190.0 if panel.size.y > 560.0 and steps.columns == 4 else 120.0
+	for friend in friends:
+		friend.custom_minimum_size = Vector2(130, 150) if panel.size.y > 560.0 else Vector2(84 if inner > 300.0 else 56, 90)
+	# A tall sheet has room for bigger pictures.
+	var roomy := panel.size.y > 640.0 and pair.columns == 2
+	for row in [[club, 100.0, 78.0], [board, 70.0, 52.0], [spice, 70.0, 52.0]]:
+		row[0].set_picture_height(row[1] if roomy else row[2])
+	blocks.host.get_parent().columns = 2 if inner > 560.0 else 1
+	title.add_theme_font_size_override("font_size", 30 if inner > 480.0 else 24)
+	start.custom_minimum_size.y = 60 if view.y > 500.0 else 48
+	goal_words.add_theme_font_size_override("font_size", 16 if inner > 480.0 else 14)

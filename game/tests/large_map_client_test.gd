@@ -14,7 +14,7 @@ func _run() -> void:
 	client.outbox = Outbox.new(path)
 	root.add_child(client)
 	client._choose_map(Skirmish.MAP_IDS.find("la_roma_large"))
-	check(client.selected_map == "la_roma_large" and "bicitaxi" in client.setup_map_details.text, "large map is selectable with clear scout copy")
+	check(client.selected_map == "la_roma_large" and "bicitaxi" in client.setup_map.cards[4].tooltip_text, "large map is selectable with clear scout copy")
 	client._choose_faction(Skirmish.REGIOS)
 	check(client.sim.map_width == 96 and client.hud_ui.minimap.camera_tile == client._starting_camera_tile(), "camera opens on readable home view")
 	var scout_id: int = client.sim._find(Skirmish.HUMAN, "bicitaxi")

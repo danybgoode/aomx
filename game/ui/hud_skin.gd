@@ -19,7 +19,21 @@ const BUTTONS := {
 	"plain": [Color("fff3dc"), Color("c9ab72"), Color("1b1712")],
 	"go": [Color("e4007c"), Color("8f004e"), Color("ffffff")],
 	"chosen": [Color("ffc72c"), Color("b57f00"), Color("1b1712")],
-	"danger": [Color("cf3323"), Color("7d1a10"), Color("ffffff")]}
+	"danger": [Color("cf3323"), Color("7d1a10"), Color("ffffff")],
+	# On paper (home, setup, settings) an action is a white card; switches are green or gray.
+	"card": [Color("ffffff"), Color("d3bd92"), Color("1b1712")],
+	"on": [Color("008a57"), Color("00573a"), Color("ffffff")],
+	"off": [Color("c4b69f"), Color("8f836f"), Color("1b1712")]}
+const PAPER := Color("fff3dc")
+const PAPER_FLAT := Color("e6d9bd")
+const PAPER_INK := Color("1b1712")
+const PAPER_MUTED := Color("65594a")
+const PAPER_RED := Color("a3200f")
+# Each home section is a Metro station with its own color.
+const STATIONS := {"quick": Color("e4007c"), "campaign": Color("cf3323"), "multiplayer": Color("1f4bb8"),
+	"help": Color("008a57"), "settings": Color("7a45c6"), "exit": Color("5b5470")}
+const DISPLAY := preload("res://assets/fonts/anton-latin.woff2")
+const SIGN := preload("res://assets/fonts/bungee-regular.ttf")
 const FLAT := Color("a9a1bd")
 const FLAT_INK := Color("2b2344")
 
@@ -58,6 +72,29 @@ static func bar(fill: Color, padding: int = 0, radius: int = 8) -> StyleBoxFlat:
 	s.set_content_margin_all(padding)
 	return s
 
+## A sheet of paper with its station's color along the top.
+static func page(strip: Color) -> StyleBoxFlat:
+	var s := bar(PAPER, 0, 12)
+	s.border_width_top = 10
+	s.border_color = strip
+	return s
+
+## A place to type: sunken, never a lip.
+static func field(input: LineEdit) -> void:
+	for state in ["normal", "focus", "read_only"]:
+		var s := bar(Color("ffffff"), 10)
+		s.set_border_width_all(2)
+		s.border_color = Color("5ad1ff") if state == "focus" else Color("a78451")
+		input.add_theme_stylebox_override(state, s)
+	input.add_theme_color_override("font_color", PAPER_INK)
+	input.add_theme_color_override("caret_color", PAPER_INK)
+	input.add_theme_color_override("font_placeholder_color", PAPER_MUTED)
+	input.add_theme_font_size_override("font_size", 18)
+
+static func title(l: Label, size: int, color: Color) -> Label:
+	l.add_theme_font_override("font", DISPLAY)
+	return label(l, size, color)
+
 static func button(kind: String = "plain", state: String = "normal") -> StyleBoxFlat:
 	var look: Array = BUTTONS[kind]
 	var s := bar(look[0], 0)
@@ -77,7 +114,7 @@ static func button(kind: String = "plain", state: String = "normal") -> StyleBox
 			s.content_margin_top = 2 + LIP
 			s.content_margin_bottom = 4
 		"disabled":
-			s.bg_color = FLAT
+			s.bg_color = FLAT if kind not in ["card", "on", "off"] else PAPER_FLAT
 			s.border_width_bottom = 0
 			s.expand_margin_bottom = -LIP
 	return s

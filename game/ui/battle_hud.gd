@@ -23,6 +23,8 @@ signal look_requested(tile: Vector2i)
 signal idle_requested
 
 const HudSkin = preload("res://ui/hud_skin.gd")
+const PictureChoice = preload("res://ui/picture_choice.gd")
+const SwitchButton = preload("res://ui/switch_button.gd")
 const CommandButton = preload("res://ui/command_button.gd")
 const MinimapPanel = preload("res://ui/minimap_panel.gd")
 const RESOURCE_TINTS := {"comida": Color("9bdc89"), "materiales": Color("d1d8e0"), "varos": Color("ffd06f"), "terrenos": Color("c8a4ee")}
@@ -91,7 +93,7 @@ var event_log: Array[String] = []
 var event_log_label: Label
 var diagnostics: Panel
 var diagnostics_label: Label
-var sound_mute: CheckButton
+var sound_mute: Button
 var sound_volume: HSlider
 var invite_input: LineEdit
 var invite_save: Button
@@ -101,6 +103,12 @@ var resume_button: Button
 var export_save_button: Button
 var import_save_button: Button
 var close_diagnostics: Button
+var menu_title: Label
+var match_grid: GridContainer
+var continue_button: Button
+var leave_button: Button
+var support_toggle: Button
+var support_box: VBoxContainer
 var match_only: Array[Control] = []
 var home_rect := Rect2()
 var at_home := false
@@ -160,11 +168,11 @@ var choice_panel: Panel
 var choice_title: Label
 var choice_list: VBoxContainer
 var choice_scroll: ScrollContainer
-var ui_scale_choice: OptionButton
-var language_choice: OptionButton
-var reduced_motion_choice: CheckButton
-var art_style_choice: CheckButton
-var reduced_effects_choice: CheckButton
+var ui_scale_choice: Container
+var language_choice: Container
+var reduced_motion_choice: Button
+var art_style_choice: Button
+var reduced_effects_choice: Button
 var user_scale := 1.0
 var result_panel: Panel
 var result_next: Button
@@ -479,111 +487,7 @@ func _build() -> void:
 	command_help.name = "Help"
 	notification_panel.hide()
 
-	diagnostics = _panel(self, 14, true)
-	diagnostics.z_index = 20
-	var diag_scroll := ScrollContainer.new()
-	diag_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	diagnostics.add_child(diag_scroll)
-	var diag_col := VBoxContainer.new()
-	diag_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	diag_col.add_theme_constant_override("separation", 8)
-	diag_scroll.add_child(diag_col)
-	var head := HBoxContainer.new()
-	diag_col.add_child(head)
-	_label(head, "SETTINGS / ALPHA SUPPORT", 19, HudSkin.GOLD)
-	var grow := Control.new()
-	grow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(grow)
-	close_diagnostics = _button(head, "Close")
-	close_diagnostics.pressed.connect(func() -> void: diagnostics.hide())
-	var scale_row := HBoxContainer.new()
-	diag_col.add_child(scale_row)
-	_label(scale_row, "Interface size", 16)
-	ui_scale_choice = OptionButton.new()
-	for label in ["100%", "125%", "150%"]:
-		ui_scale_choice.add_item(label)
-	ui_scale_choice.custom_minimum_size = Vector2(130, 44)
-	HudSkin.apply_button(ui_scale_choice)
-	ui_scale_choice.add_theme_font_size_override("font_size", 16)
-	ui_scale_choice.item_selected.connect(func(index: int) -> void: ui_scale_changed.emit([1.0, 1.25, 1.5][index]))
-	scale_row.add_child(ui_scale_choice)
-	var language_row := HBoxContainer.new()
-	diag_col.add_child(language_row)
-	_label(language_row, "Language", 16)
-	language_choice = OptionButton.new()
-	for code in GameText.SUPPORTED:
-		language_choice.add_item(GameText.LABELS[code])
-	language_choice.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	language_choice.select(GameText.SUPPORTED.find(GameText.current()))
-	language_choice.custom_minimum_size = Vector2(150, 44)
-	HudSkin.apply_button(language_choice)
-	language_choice.add_theme_font_size_override("font_size", 16)
-	language_choice.item_selected.connect(func(index: int) -> void: language_changed.emit(GameText.SUPPORTED[index]))
-	language_row.add_child(language_choice)
-	art_style_choice = CheckButton.new()
-	art_style_choice.text = "Maqueta art (new look)"
-	art_style_choice.button_pressed = true
-	art_style_choice.add_theme_font_size_override("font_size", 16)
-	art_style_choice.custom_minimum_size.y = 44
-	art_style_choice.toggled.connect(func(value: bool) -> void: art_style_changed.emit(value))
-	diag_col.add_child(art_style_choice)
-	reduced_motion_choice = CheckButton.new()
-	reduced_motion_choice.text = "Reduce unit motion"
-	reduced_motion_choice.add_theme_font_size_override("font_size", 16)
-	reduced_motion_choice.custom_minimum_size.y = 44
-	reduced_motion_choice.toggled.connect(func(value: bool) -> void: reduced_motion_changed.emit(value))
-	diag_col.add_child(reduced_motion_choice)
-	reduced_effects_choice = CheckButton.new()
-	reduced_effects_choice.text = "Reduce effects"
-	reduced_effects_choice.add_theme_font_size_override("font_size", 16)
-	reduced_effects_choice.custom_minimum_size.y = 44
-	reduced_effects_choice.toggled.connect(func(value: bool) -> void: reduced_effects_changed.emit(value))
-	diag_col.add_child(reduced_effects_choice)
-	_label(diag_col, "Gameplay cues also appear as text and shapes.", 16, HudSkin.MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var sound_row := HBoxContainer.new()
-	diag_col.add_child(sound_row)
-	sound_mute = CheckButton.new()
-	sound_mute.text = "Mute cues"
-	sound_mute.add_theme_font_size_override("font_size", 16)
-	sound_mute.custom_minimum_size.y = 44
-	sound_row.add_child(sound_mute)
-	sound_volume = HSlider.new()
-	sound_volume.min_value = 0
-	sound_volume.max_value = 100
-	sound_volume.step = 5
-	sound_volume.value = 55
-	sound_volume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sound_volume.tooltip_text = "Gameplay cue volume"
-	sound_row.add_child(sound_volume)
-	diagnostics_label = _label(diag_col, "", 16)
-	diagnostics_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	save_button = _button(diag_col, "Save current match")
-	save_button.pressed.connect(func() -> void: save_requested.emit())
-	resume_button = _button(diag_col, "Resume saved match")
-	restart_button = _button(diag_col, "Reset match")
-	HudSkin.set_kind(restart_button, "danger")
-	restart_button.pressed.connect(func() -> void:
-		diagnostics.hide()
-		restart_scrim.show())
-	var return_home := _button(diag_col, "End current match and return to main menu")
-	return_home.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return_home.pressed.connect(func() -> void: new_match_requested.emit())
-	resume_button.pressed.connect(func() -> void: resume_requested.emit())
-	var transfer_row := HBoxContainer.new()
-	diag_col.add_child(transfer_row)
-	export_save_button = _button(transfer_row, "Export save")
-	export_save_button.pressed.connect(func() -> void: export_save_requested.emit())
-	import_save_button = _button(transfer_row, "Import save")
-	import_save_button.pressed.connect(func() -> void: import_save_requested.emit())
-	event_log_label = _label(diag_col, "EVENTS", 16, HudSkin.MUTED)
-	event_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	match_only = [save_button, resume_button, restart_button, return_home, event_log_label]
-	invite_input = LineEdit.new()
-	invite_input.placeholder_text = "Private alpha invite code"
-	invite_input.secret = true
-	diag_col.add_child(invite_input)
-	invite_save = _button(diag_col, "Save invite code")
-	support_copy = _button(diag_col, "Copy support ID")
+	_build_settings()
 	diagnostics.hide()
 
 	result_panel = _panel(self, 16, true)
@@ -806,19 +710,28 @@ func _layout_dialogs() -> void:
 	var w := size.x
 	var h := size.y
 	var text_scale := _desired_scale(size)
-	diagnostics.size = Vector2(minf(950.0, w - 24.0), minf(720.0, h - 24.0))
+	diagnostics.size = Vector2(minf(680.0 * maxf(1.0, text_scale), w - 24.0), minf(720.0 * maxf(1.0, text_scale), h - 24.0))
 	diagnostics.position = (size - diagnostics.size) * 0.5
 	if at_home and home_rect.has_area():
-		diagnostics.size = Vector2(minf(950.0, home_rect.size.x), minf(720.0, home_rect.size.y))
-		diagnostics.position = Vector2(home_rect.position.x, home_rect.get_center().y - diagnostics.size.y * 0.5)
+		diagnostics.size = home_rect.size
+		diagnostics.position = home_rect.position
+	_apply_text_scale(diagnostics, text_scale / scale.x)
 	var diag_scroll: ScrollContainer = diagnostics.get_child(0)
 	var diag_content: VBoxContainer = diag_scroll.get_child(0)
 	# Width comes from the panel: measuring the scroll box would never let it shrink again.
-	diag_content.custom_minimum_size.x = diagnostics.size.x - 44.0
+	var inside := diagnostics.size.x - (54.0 if diag_scroll.get_v_scroll_bar().visible else 36.0)
+	diag_content.custom_minimum_size.x = inside
+	# The choices need the width their bigger letters ask for.
+	var wider := minf(maxf(1.0, text_scale / scale.x), inside / 340.0)
+	ui_scale_choice.custom_minimum_size.x = 168.0 * wider
+	language_choice.custom_minimum_size.x = 212.0 * wider
+	ui_scale_choice.card_width = 34.0
+	language_choice.card_width = 60.0
 	diag_content.position = Vector2.ZERO
-	diag_content.size.x = diagnostics.size.x - 44.0
-	diag_scroll.position = Vector2(12, 12)
-	diag_scroll.size = diagnostics.size - Vector2(24, 24)
+	diag_content.size.x = inside
+	diag_scroll.position = Vector2(18, 22)
+	diag_scroll.size = diagnostics.size - Vector2(30, 34)
+	match_grid.columns = 4 if diagnostics.size.x > 520.0 * maxf(1.0, text_scale) else 2
 	restart_scrim.position = Vector2.ZERO
 	restart_scrim.size = size
 	restart_dialog.size = Vector2(minf(560.0, w - 24.0), 210.0 if text_scale > 1.3 else 148.0)
@@ -1301,6 +1214,142 @@ func show_act_result(title: String, story: String, next: String) -> void:
 	result_tip.hide()
 	result_next.text = next
 	result_next.visible = not next.is_empty()
+
+## One sheet for settings: from home and, with the match buttons on top, from a match.
+func _build_settings() -> void:
+	diagnostics = Panel.new()
+	diagnostics.add_theme_stylebox_override("panel", HudSkin.page(HudSkin.STATIONS.settings))
+	diagnostics.z_index = 20
+	add_child(diagnostics)
+	var sheet := ScrollContainer.new()
+	sheet.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	diagnostics.add_child(sheet)
+	var bar := sheet.get_v_scroll_bar()
+	bar.visibility_changed.connect(_layout_dialogs.call_deferred)
+	var column := VBoxContainer.new()
+	# Its width is set by hand, so the scroll bar never touches the switches.
+	column.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	column.add_theme_constant_override("separation", 8)
+	sheet.add_child(column)
+	var head := HBoxContainer.new()
+	column.add_child(head)
+	menu_title = HudSkin.title(_label(head, "SETTINGS"), 30, HudSkin.STATIONS.settings)
+	menu_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	close_diagnostics = _paper_button(head, "")
+	close_diagnostics.tooltip_text = "Close"
+	close_diagnostics.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	HudSkin.set_icon(close_diagnostics, "cancel", 20)
+	close_diagnostics.pressed.connect(func() -> void: diagnostics.hide())
+
+	match_grid = GridContainer.new()
+	match_grid.add_theme_constant_override("h_separation", 8)
+	match_grid.add_theme_constant_override("v_separation", 8)
+	column.add_child(match_grid)
+	continue_button = _paper_button(column, "Continue", "resume", "go")
+	column.move_child(continue_button, 1)
+	continue_button.pressed.connect(func() -> void: diagnostics.hide())
+	save_button = _paper_button(match_grid, "Save")
+	save_button.tooltip_text = "Save current match"
+	save_button.pressed.connect(func() -> void: save_requested.emit())
+	resume_button = _paper_button(match_grid, "Load")
+	resume_button.tooltip_text = "Resume saved match"
+	resume_button.pressed.connect(func() -> void: resume_requested.emit())
+	leave_button = _paper_button(match_grid, "Main menu")
+	leave_button.tooltip_text = "End current match and return to main menu"
+	leave_button.pressed.connect(func() -> void: new_match_requested.emit())
+	restart_button = _paper_button(match_grid, "Reset match", "", "danger")
+	restart_button.pressed.connect(func() -> void:
+		diagnostics.hide()
+		restart_scrim.show())
+	for button in match_grid.get_children():
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	art_style_choice = _switch(column, "New art style")
+	art_style_choice.set_quietly(true)
+	art_style_choice.toggled.connect(func(value: bool) -> void: art_style_changed.emit(value))
+	sound_mute = _switch(column, "Sound", true)
+	sound_volume = HSlider.new()
+	sound_volume.min_value = 0
+	sound_volume.max_value = 100
+	sound_volume.step = 5
+	sound_volume.value = 55
+	sound_volume.custom_minimum_size = Vector2(180, 44)
+	sound_volume.tooltip_text = "Gameplay cue volume"
+	for part in [["slider", HudSkin.STATIONS.settings.lightened(0.6)], ["grabber_area", HudSkin.STATIONS.settings], ["grabber_area_highlight", HudSkin.STATIONS.settings]]:
+		sound_volume.add_theme_stylebox_override(part[0], HudSkin.bar(part[1], 5, 5))
+	_setting(column, "Volume", sound_volume)
+	reduced_motion_choice = _switch(column, "Less movement")
+	reduced_motion_choice.toggled.connect(func(value: bool) -> void: reduced_motion_changed.emit(value))
+	reduced_effects_choice = _switch(column, "Fewer effects")
+	reduced_effects_choice.toggled.connect(func(value: bool) -> void: reduced_effects_changed.emit(value))
+	ui_scale_choice = PictureChoice.new()
+	ui_scale_choice.card_width = 44
+	ui_scale_choice.custom_minimum_size.x = 168
+	for entry in [["100%", 14.0], ["125%", 19.0], ["150%", 25.0]]:
+		ui_scale_choice.add_item("A", "", [], entry[0])
+		ui_scale_choice.cards.back().title_size = entry[1]
+	ui_scale_choice.item_selected.connect(func(index: int) -> void: ui_scale_changed.emit([1.0, 1.25, 1.5][index]))
+	_setting(column, "Text size", ui_scale_choice)
+	language_choice = PictureChoice.new()
+	# Each language name stays in its own language, whatever the current locale.
+	language_choice.translated = false
+	language_choice.card_width = 90
+	language_choice.custom_minimum_size.x = 212
+	for code in GameText.SUPPORTED:
+		language_choice.add_item(GameText.LABELS[code])
+		language_choice.cards.back().auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	language_choice.select(GameText.SUPPORTED.find(GameText.current()))
+	language_choice.item_selected.connect(func(index: int) -> void: language_changed.emit(GameText.SUPPORTED[index]))
+	_setting(column, "Language", language_choice)
+
+	support_toggle = _paper_button(column, "Boring technical stuff")
+	support_toggle.pressed.connect(func() -> void: support_box.visible = not support_box.visible)
+	support_box = VBoxContainer.new()
+	support_box.add_theme_constant_override("separation", 8)
+	column.add_child(support_box)
+	var transfer_row := HBoxContainer.new()
+	support_box.add_child(transfer_row)
+	export_save_button = _paper_button(transfer_row, "Export save")
+	export_save_button.pressed.connect(func() -> void: export_save_requested.emit())
+	import_save_button = _paper_button(transfer_row, "Import save")
+	import_save_button.pressed.connect(func() -> void: import_save_requested.emit())
+	support_copy = _paper_button(support_box, "Copy support ID")
+	invite_input = LineEdit.new()
+	invite_input.placeholder_text = "Private alpha invite code"
+	invite_input.secret = true
+	HudSkin.field(invite_input)
+	support_box.add_child(invite_input)
+	invite_save = _paper_button(support_box, "Save invite code")
+	diagnostics_label = _label(support_box, "", 14, HudSkin.PAPER_MUTED)
+	diagnostics_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	event_log_label = _label(support_box, "EVENTS", 14, HudSkin.PAPER_MUTED)
+	event_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	support_box.hide()
+	match_only = [match_grid, continue_button, save_button, resume_button, restart_button, leave_button, event_log_label]
+
+func set_menu_title(value: String) -> void:
+	menu_title.text = value
+
+func _paper_button(parent: Node, value: String, icon: String = "", kind: String = "card") -> Button:
+	var button := _button(parent, value)
+	HudSkin.set_kind(button, kind)
+	if not icon.is_empty():
+		HudSkin.set_icon(button, icon, 18)
+	return button
+
+## A setting is its name on the left and its control on the right.
+func _setting(parent: Node, value: String, control: Control) -> void:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	var words := _label(row, value, 17, HudSkin.PAPER_INK)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(control)
+
+func _switch(parent: Node, value: String, inverted: bool = false) -> Button:
+	var control := SwitchButton.new(inverted)
+	_setting(parent, value, control)
+	return control
 
 ## A story card: art, a quote, what happens, and the rule that changes. The match waits behind it.
 func _build_story() -> void:
