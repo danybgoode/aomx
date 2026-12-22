@@ -52,3 +52,17 @@ Name
 Amount
 Face
 Tag
+Q
+W
+E
+R
+T
+Y
+S
+D
+F
+G
+Esc
+%d · %s
+ • %d
+%d/%d

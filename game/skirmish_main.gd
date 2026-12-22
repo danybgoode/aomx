@@ -168,7 +168,6 @@ var touch_pinch_distance := 0.0
 var touch_group_mode := false
 var hud_ui: Control
 var paused := false
-var last_ui_signature := ""
 var last_group_signature := ""
 var last_event_entities: Dictionary = {}
 var last_district_state := "neutral"
@@ -403,6 +402,7 @@ func _build_match_hud(layer: CanvasLayer) -> void:
 	hud_ui = BattleHud.new()
 	layer.add_child(hud_ui)
 	hud_ui.command.connect(_activate_command)
+	hud_ui.dequeue.connect(_take_from_queue)
 	hud_ui.subset_requested.connect(_select_subset)
 	hud_ui.navigate.connect(_navigate_minimap)
 	hud_ui.look_requested.connect(_navigate_minimap)
@@ -669,7 +669,7 @@ func _pan_at_screen_edge(delta: float) -> void:
 	if mouse.x < 0.0 or mouse.y < 0.0 or mouse.x >= view.x or mouse.y >= view.y or _touch_hits_ui(mouse):
 		return
 	var play_top: float = hud_ui.top.get_global_rect().end.y
-	var play_bottom: float = hud_ui.bottom.get_global_rect().position.y if hud_ui.is_compact() else view.y
+	var play_bottom: float = hud_ui.play_bottom() if hud_ui.is_compact() else view.y
 	var direction := _edge_pan_direction(mouse, view, play_top, play_bottom)
 	if direction == Vector2.ZERO:
 		return
@@ -1234,7 +1234,6 @@ func _show_setup() -> void:
 	selected_id = -1
 	selected_ids.clear()
 	last_group_signature = ""
-	last_ui_signature = ""
 	bark = {}
 	hovered_entity_id = -1
 	hovered_source_id = ""
@@ -1589,7 +1588,6 @@ func _resume_match() -> void:
 	selected_id = -1
 	selected_ids.clear()
 	last_group_signature = ""
-	last_ui_signature = ""
 	bark = {}
 	hovered_entity_id = -1
 	hovered_source_id = ""
@@ -1890,7 +1888,6 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	selected_ids.clear()
 	selected_source_tile = Vector2i(-1, -1)
 	last_group_signature = ""
-	last_ui_signature = ""
 	bark = {}
 	hovered_entity_id = -1
 	hovered_source_id = ""
@@ -2176,7 +2173,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if (event is InputEventMouseButton or event is InputEventMouseMotion) and event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		# The letters work the command bar, by place. A letter with an empty place keeps its older use.
+		var order: String = hud_ui.action_for_key(event.keycode)
+		if not order.is_empty() and not event.is_command_or_control_pressed():
+			_activate_command(order)
+			return
 		match event.keycode:
+			KEY_B:
+				_activate_command("build")
+			KEY_G:
+				get_window().mode = Window.MODE_WINDOWED if get_window().mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+			KEY_R:
+				if sim.result != "":
+					_show_setup()
+			KEY_F:
+				_send_next()
 			KEY_EQUAL, KEY_PLUS, KEY_KP_ADD:
 				_change_zoom(ZOOM_STEP)
 			KEY_MINUS, KEY_KP_SUBTRACT:
@@ -2184,38 +2195,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_0:
 				_reset_zoom()
 				sim.feedback = "Board zoom fit to window."
-			KEY_G:
-				get_window().mode = Window.MODE_WINDOWED if get_window().mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
-			KEY_B:
-				_activate_command("build")
-			KEY_M:
-				_activate_command("move")
-			KEY_H:
-				_activate_command("gather")
 			KEY_PERIOD:
 				_select_next_idle()
-			KEY_P:
-				_activate_command("plant")
-			KEY_A:
-				_activate_command("attack")
 			KEY_SPACE:
 				_toggle_pause()
 			KEY_ESCAPE:
+				if target_mode.is_empty() and not touch_group_mode and not hud_ui.choice_panel.visible and not hud_ui.need_panel.visible and _command_state("cancel").enabled:
+					_activate_command("cancel")
+					return
 				placing = false
 				target_mode = ""
 				touch_group_mode = false
 				hud_ui.choice_panel.hide()
+				hud_ui.hide_needs()
 				sim.feedback = "Order canceled."
-			KEY_1:
-				_train("worker")
-			KEY_2:
-				_train("melee")
-			KEY_3:
-				_train("ranged")
-			KEY_R:
-				_show_setup()
-			KEY_F:
-				_send_next()
+				_update_hud()
 			KEY_TAB:
 				_toggle_diagnostics()
 	elif event is InputEventMouseMotion and drag_active:
@@ -2359,7 +2353,7 @@ func _touch_hits_ui(point: Vector2) -> bool:
 	if hud_ui == null:
 		return false
 	for control: Control in [hud_ui.top, hud_ui.bottom, hud_ui.objective_panel,
-		hud_ui.minimap, hud_ui.idle_button, hud_ui.diagnostics, hud_ui.choice_panel,
+		hud_ui.minimap, hud_ui.idle_button, hud_ui.diagnostics, hud_ui.choice_panel, hud_ui.need_panel, hud_ui.notification_panel,
 		hud_ui.result_panel, hud_ui.story_panel, hud_ui.restart_scrim]:
 		if control.is_visible_in_tree() and control.get_global_rect().has_point(point):
 			return true
@@ -2570,7 +2564,7 @@ func _order_message(kind: String, target: Variant, result: Dictionary) -> String
 		"unreachable_tile", "building_unreachable", "target_unreachable", "resource_unreachable": return "No route to target."
 		"building_incomplete": return "Wait for construction to finish."
 		"queue_full": return "Production queue is full."
-		"match_finished": return "Match finished. Press R to restart."
+		"match_finished": return "Match finished. Start a new one from the menu."
 	return str(result.get("reason", "Order failed.")).replace("_", " ").capitalize() + "."
 
 func _flash_order(tile: Vector2i, message: String, ok: bool, pending: bool = false) -> void:
@@ -2640,8 +2634,9 @@ func _canon_art_id(kind: String, color: String) -> String:
 	return "unit_canon_%s_%s" % [Canon.rts(kind).get("archetype", ""), color]
 
 func _action_costs(action: String) -> Dictionary:
-	if action.begins_with("train_"):
-		return sim._costs(Skirmish.HUMAN, action.trim_prefix("train_"))
+	if action.begins_with("train_") or action.begins_with("build_"):
+		var made := action.get_slice("_", 1)
+		return sim._costs(Skirmish.HUMAN, made) if made in sim.content.units or made in sim.content.buildings else {}
 	if action == "plant":
 		return Skirmish.FIELD_COST
 	if action == "advance" and not _next_age_id().is_empty():
@@ -2728,7 +2723,8 @@ func _command_state(action: String) -> Dictionary:
 		"group_select":
 			visible = mobile_group and (hud_ui.is_compact() or touch_group_mode)
 			label = "Finish group" if touch_group_mode else "Add to group"
-		"move", "stop", "hold": visible = mobile_group
+		"move", "stop": visible = mobile_group
+		"hold": visible = mobile_group and not worker_group
 		"attack_move": visible = fighter_group or kind == Skirmish.SUPPORT_KIND
 		"gather":
 			visible = worker_group
@@ -2742,7 +2738,12 @@ func _command_state(action: String) -> Dictionary:
 		"build":
 			visible = worker_group
 			label = "Choose building"
-		"repair", "assist":
+		"build_depot", "build_housing", "build_barracks", "build_registry", "build_wonder":
+			var building := action.trim_prefix("build_")
+			visible = worker_group and (building != "wonder" or sim.objective_id == "wonder")
+			if visible:
+				reason = _building_reason(building)
+		"repair":
 			visible = worker_group
 			label = "Choose friendly building"
 		"attack": visible = fighter_group
@@ -2788,6 +2789,10 @@ func _command_state(action: String) -> Dictionary:
 	var state := {"visible": visible, "enabled": visible and reason.is_empty(), "reason": reason, "label": label}
 	if not caption.is_empty():
 		state["caption"] = caption
+	if action == "advance" and visible and sim.result == "":
+		state["explains"] = true
+	if action == "build_wonder":
+		state["plain"] = WONDER_LINE
 	return state
 
 func _activate_command(action: String) -> void:
@@ -2803,6 +2808,9 @@ func _activate_command(action: String) -> void:
 		return
 	if action != "cancel":
 		touch_group_mode = false
+	if action.begins_with("need_"):
+		_go_get(action.trim_prefix("need_"))
+		return
 	if action.begins_with("build_"):
 		build_kind = action.trim_prefix("build_")
 		if sim.result != "" or _selected_kind() != "worker" or build_kind not in BUILD_CHOICES + (["wonder"] if sim.objective_id == "wonder" else []):
@@ -2810,6 +2818,7 @@ func _activate_command(action: String) -> void:
 			return
 		var build_reason := _building_reason(build_kind)
 		if not build_reason.is_empty():
+			hud_ui.flash_short(_short_of(sim._costs(Skirmish.HUMAN, build_kind)))
 			_flash_order(sim.entities[selected_id].pos, build_reason, false)
 			return
 		target_mode = "build"
@@ -2863,12 +2872,17 @@ func _activate_command(action: String) -> void:
 			touch_group_mode = false
 			placing = false
 			hud_ui.choice_panel.hide()
+			hud_ui.hide_needs()
 			sim.feedback = "Order canceled."
 		else:
 			_show_cancel_choices()
 	else:
 		var state := _command_state(action)
-		if not state.enabled:
+		hud_ui.hide_needs()
+		if action == "advance" and state.get("explains", false) and not state.enabled:
+			hud_ui.show_needs(_age_needs())
+		elif not state.enabled:
+			hud_ui.flash_short(_short_of(_action_costs(action)))
 			var message: String = state.reason if not state.reason.is_empty() else "Select an actor for that order."
 			_flash_order(sim.entities[selected_id].pos if sim.entities.has(selected_id) else Vector2i(-1, -1), message, false)
 		elif action.begins_with("train_"):
@@ -2906,6 +2920,116 @@ func _activate_command(action: String) -> void:
 			sim.feedback = _target_prompt()
 	_update_hud()
 	queue_redraw()
+
+## The line of the selected building, by the order that filled it.
+func _queued_by_action() -> Dictionary:
+	var waiting := {}
+	if not sim.entities.has(selected_id) or selected_ids.size() > 1 or _selected_kind() not in ["command_post", "barracks", "registry"]:
+		return waiting
+	var queue: Array = sim.entities[selected_id].queue
+	for index in queue.size():
+		var order: Dictionary = queue[index]
+		var action := _queue_action(order)
+		if not waiting.has(action):
+			waiting[action] = {"count": 0, "progress": 0.0, "last": index}
+		waiting[action].count += 1
+		waiting[action].last = index
+		if index == 0:
+			var total: int = sim.train_ticks(Skirmish.HUMAN, order.role) if order.kind == "unit" else int(sim.content.techs[order.role].duration_ticks) if order.kind == "tech" else int(sim.content.ages.transitions[_next_age_id()].duration_ticks)
+			waiting[action].progress = 1.0 - float(order.remaining) / maxf(1.0, float(total))
+	return waiting
+
+func _queue_action(order: Dictionary) -> String:
+	return {"tech": "research", "age": "advance"}.get(order.kind, "train_" + str(order.role))
+
+## Right-click or long press on a button: the last one of those leaves the line.
+func _take_from_queue(action: String) -> void:
+	if paused:
+		hud_ui.show_notice("Resume to issue orders")
+		return
+	var waiting := _queued_by_action()
+	if waiting.has(action):
+		_activate_command("cancel_queue_%d" % waiting[action].last)
+
+## Everything the next age asks for, met or not, in the words of the "what is missing" panel.
+func _age_needs() -> Dictionary:
+	var id := _next_age_id()
+	var needs := {"title": "", "note": "", "ready": false, "costs": {}, "have": {}, "things": []}
+	if id.is_empty():
+		needs.title = "FINAL AGE"
+		needs.note = "There is no age after this one. All that's left is winning."
+		return needs
+	needs.title = tr("TO REACH THE %s AGE") % _age_display(id).to_upper()
+	if sim._queued(Skirmish.HUMAN, "age", id):
+		needs.note = "It's on its way. Paperwork takes a moment."
+		return needs
+	var transition: Dictionary = sim.content.ages.transitions[id]
+	for resource_id in RESOURCE_IDS:
+		if int(transition.costs.get(resource_id, 0)) > 0:
+			needs.costs[resource_id] = int(transition.costs[resource_id])
+			needs.have[resource_id] = sim.balance(Skirmish.HUMAN, resource_id)
+	for building: String in transition.get("requires_buildings", []):
+		var thing := {"name": GameText.name(building), "texture": _card_art(building), "ok": false, "status": "Missing", "action": "", "label": "Build it"}
+		var mine := sim.entities.values().filter(func(e: Dictionary) -> bool: return e.side == Skirmish.HUMAN and e.kind == building)
+		if mine.any(func(e: Dictionary) -> bool: return e.complete):
+			thing.ok = true
+			thing.status = "Done"
+		elif not mine.is_empty():
+			thing.status = "Being built"
+		else:
+			var reason := _building_reason(building)
+			if reason.is_empty():
+				thing.action = "need_build_" + building
+			else:
+				thing.status = reason
+		needs.things.append(thing)
+	for tech: String in transition.get("requires_techs", []):
+		var study := {"name": GameText.name(tech), "texture": HudSkin.ICONS.research, "ok": tech in sim.researched[Skirmish.HUMAN], "status": "Done", "action": "", "label": "Research it"}
+		if not study.ok:
+			var desk := _open_registry()
+			var short := _missing_costs(sim.tech_costs(Skirmish.HUMAN, tech))
+			study.status = "Missing"
+			if sim._queued(Skirmish.HUMAN, "tech", tech):
+				study.status = "Being researched"
+			elif desk == -1:
+				study.status = tr("Requires a completed %s") % GameText.name("registry").to_lower()
+			elif sim.entities[desk].queue.size() >= 3:
+				study.status = "Queue full"
+			elif not short.is_empty():
+				study.status = short
+			else:
+				study.action = "need_research_" + tech
+		needs.things.append(study)
+	var full: bool = sim.entities.has(selected_id) and sim.entities[selected_id].queue.size() >= 3
+	needs.ready = not full and _short_of(transition.costs).is_empty() and needs.things.all(func(thing: Dictionary) -> bool: return thing.ok)
+	if full:
+		needs.note = "Three in line is the limit. Wait for one to come out, or cancel one."
+	elif needs.ready:
+		needs.note = "It's all here, stamps and copies included."
+	return needs
+
+func _open_registry() -> int:
+	for id in sim.entities:
+		if sim.entities[id].side == Skirmish.HUMAN and sim.entities[id].kind == "registry" and sim.entities[id].complete:
+			return id
+	return -1
+
+## A button in the "what is missing" panel: pick who can do it and start.
+func _go_get(what: String) -> void:
+	hud_ui.hide_needs()
+	var who := -1
+	if what.begins_with("build_"):
+		var idle := _idle_workers()
+		who = idle[0] if not idle.is_empty() else sim._find(Skirmish.HUMAN, "worker")
+	else:
+		who = _open_registry()
+	if who == -1:
+		hud_ui.show_notice("Nobody is free for that. Recruit a worker first.", true)
+		return
+	selected_id = who
+	selected_ids.assign([who])
+	selected_source_tile = Vector2i(-1, -1)
+	_activate_command(what)
 
 func _nearest_station(from: Vector2i) -> Vector2i:
 	var nearest: Vector2i = sim.metro_stations[0]
@@ -2974,8 +3098,7 @@ func _target_prompt() -> String:
 		"gather": return "Gather: click a Comida, Materiales, Varos or Terrenos source. Esc cancels."
 		"plant": return "Plant field: click clear ground or a depleted field. Costs 4 Materiales and 2 Varos."
 		"build": return tr("Build %s: click a clear 2×2 site. Esc cancels.") % GameText.name(build_kind).to_lower()
-		"repair": return "Repair: click a damaged friendly building. Esc cancels."
-		"assist": return "Assist: click an unfinished friendly building. Esc cancels."
+		"repair": return "Repair: click a damaged building to fix it, or an unfinished one to help. Esc cancels."
 		"attack": return "Attack: click an enemy unit or post. Esc cancels."
 		"steal": return "Steal: click an enemy worker. Esc cancels."
 		"rally": return "Meet at: click ground or a resource. Click the building itself to clear it."
@@ -3002,12 +3125,14 @@ func _complete_target_order(screen: Vector2, tile: Vector2i) -> void:
 			var meet_site := _source_site_at(screen, tile)
 			var meet_at: Vector2i = meet_site.source.pos if not meet_site.is_empty() else tile
 			result = _issue_order("rally", meet_at, meet_at)
-		"repair", "assist":
+		"repair":
 			var building_id: int = _pick_visual_entity(screen, Skirmish.HUMAN)
 			if building_id == -1:
 				building_id = sim.entity_at(tile)
 			if building_id != -1 and sim.entities[building_id].side == Skirmish.HUMAN and sim.entities[building_id].kind in sim.content.buildings:
-				result = _issue_order(target_mode, building_id, sim.entities[building_id].pos)
+				# One button: an unfinished building gets a hand, a finished one gets repaired.
+				var job := "repair" if sim.entities[building_id].complete else "assist"
+				result = _issue_order(job, building_id, sim.entities[building_id].pos)
 			else:
 				_flash_order(tile, "Click a friendly building.", false)
 		"attack", "steal":
@@ -3029,22 +3154,22 @@ func _update_city() -> void:
 	var due := sim.rent_due(Skirmish.HUMAN)
 	var rush := sim.rush_ticks_left()
 	if int(sim.age_index[Skirmish.HUMAN]) > 0:
-		rent = tr("Rent %d · %s") % [due, _countdown(sim.ticks_to_rent())]
+		rent = "%d · %s" % [due, _countdown(sim.ticks_to_rent())]
 	if rush > 0:
-		next = tr("Rush hour · %s") % _countdown(rush)
+		next = _countdown(rush)
 	elif int(sim.age_index[Skirmish.HUMAN]) >= int(sim.content.city.payday_age):
-		next = tr("Payday %d · %s") % [sim.payday_due(Skirmish.HUMAN), _countdown(sim.ticks_to_payday())]
-	hud_ui.set_city(rent, sim.rent_late[Skirmish.HUMAN] or due > sim.balance(Skirmish.HUMAN, "varos"), next, rush > 0)
-	hud_ui.rent_label.tooltip_text = tr(Canon.city("rent").plain) if not sim.rent_late[Skirmish.HUMAN] else tr("Behind on rent: recruiting and research run at half speed until you pay in full.")
-	hud_ui.payday_label.tooltip_text = tr(Canon.city("rush_hour").plain if rush > 0 else Canon.city("payday").plain)
+		next = "%d · %s" % [sim.payday_due(Skirmish.HUMAN), _countdown(sim.ticks_to_payday())]
+	hud_ui.set_city(rent, sim.rent_late[Skirmish.HUMAN] or due > sim.balance(Skirmish.HUMAN, "varos"), next, rush > 0, "rush" if rush > 0 else "payday")
+	hud_ui.rent_badge.tooltip_text = tr("Rent: how much, and when") + "\n" + tr(Canon.city("rent").plain) if not sim.rent_late[Skirmish.HUMAN] else tr("Behind on rent: recruiting and research run at half speed until you pay in full.")
+	hud_ui.payday_badge.tooltip_text = tr("Rush hour: time left" if rush > 0 else "Payday: how much, and when") + "\n" + tr(Canon.city("rush_hour").plain if rush > 0 else Canon.city("payday").plain)
 	if sim.march_ticks_left() > 0:
-		hud_ui.set_city(rent, sim.rent_late[Skirmish.HUMAN] or due > sim.balance(Skirmish.HUMAN, "varos"), tr("March · %s") % _countdown(sim.march_ticks_left()), true)
-		hud_ui.payday_label.tooltip_text = tr(sim.mission_definition.twist.plain)
+		hud_ui.set_city(rent, sim.rent_late[Skirmish.HUMAN] or due > sim.balance(Skirmish.HUMAN, "varos"), _countdown(sim.march_ticks_left()), true, "alert")
+		hud_ui.payday_badge.tooltip_text = tr("March: time left") + "\n" + tr(sim.mission_definition.twist.plain)
 	var picked: Array[String] = []
 	for card_id in sim.age_cards[Skirmish.HUMAN]:
 		picked.append("%s: %s" % [GameText.name(str(card_id)), tr(Canon.card(str(card_id)).plain)])
 	if not picked.is_empty():
-		hud_ui.age_label.tooltip_text = "\n".join(picked)
+		hud_ui.age_badge.tooltip_text += "\n" + "\n".join(picked)
 
 func _countdown(ticks: int) -> String:
 	return "%d:%02d" % [ceili(ticks / 10.0) / 60, ceili(ticks / 10.0) % 60]
@@ -3150,10 +3275,9 @@ func _update_hud() -> void:
 		selected_ids.clear()
 	var seconds := floori(float(sim.tick_number) / 10.0)
 	ui.timer_label.text = "%02d:%02d" % [seconds / 60, seconds % 60]
-	ui.faction_label.text = tr("YOU · %s") % GameText.name(sim.factions[Skirmish.HUMAN]).to_upper()
 	ui.faction_icon.texture = HudSkin.CRESTS[sim.factions[Skirmish.HUMAN]]
 	ui.age_icon.texture = art.texture(["building_command_post_blue", "building_barracks_blue", "building_cdmx_registry", "building_cdmx_roma_command_post"][sim.age_index[Skirmish.HUMAN]])
-	ui.faction_label.tooltip_text = tr("%s · %s") % [GameText.name(sim.factions[Skirmish.HUMAN]), tr(MAP_NAMES[sim.map_id])]
+	ui.faction_badge.tooltip_text = tr("%s · %s") % [GameText.name(sim.factions[Skirmish.HUMAN]), tr(MAP_NAMES[sim.map_id])]
 	ui.minimap.tooltip_text = tr("%s map • click to center view") % tr(MAP_NAMES[sim.map_id])
 	var stockpiles := {}
 	var source_notes := {}
@@ -3161,7 +3285,7 @@ func _update_hud() -> void:
 		stockpiles[resource_id] = sim.balance(Skirmish.HUMAN, resource_id)
 		var source: Dictionary = _source(resource_id)
 		source_notes[resource_id] = tr("%d at source; %d refreshes left") % [int(source.get("amount", 0)), int(source.get("refreshes_left", 0))]
-	ui.set_economy(stockpiles, _age_display(_age_id()), sim._population_used(Skirmish.HUMAN), sim._population_cap(Skirmish.HUMAN), source_notes)
+	ui.set_economy(stockpiles, _age_display(_age_id()), "%d/%d" % [int(sim.age_index[Skirmish.HUMAN]) + 1, sim.content.ages.order.size()], sim._population_used(Skirmish.HUMAN), sim._population_cap(Skirmish.HUMAN), source_notes)
 	_update_city()
 	ui.objective_brief = _objective_brief()
 	ui.set_objective_caption(not campaign_mode and sim.objective_id == "wonder")
@@ -3179,7 +3303,7 @@ func _update_hud() -> void:
 	if not campaign_mode and sim.objective_id == "conquest":
 		ui.objective_progress.value = 0
 		ui.objective_progress.max_value = 1
-		ui.objective_alternative.text = "Destroy both enemy posts." if sim.team_mode else "Center hold is disabled."
+		ui.objective_alternative.text = _posts_note() if sim.team_mode else "Center hold is disabled."
 	if not campaign_mode and sim.objective_id == "wonder":
 		ui.objective_progress.max_value = int(sim.content.objectives.wonder_hold_ticks)
 		ui.objective_progress.value = sim.wonder_progress[Skirmish.HUMAN]
@@ -3195,26 +3319,9 @@ func _update_hud() -> void:
 				ui.objective_progress.value = sim.entities[sim.mission_boss].hp
 	ui.minimap.sim = sim
 	var visible_view := get_viewport().get_visible_rect().size
-	var hud_bottom: float = (ui.get_global_transform() * ui.bottom.position).y
+	var hud_bottom: float = ui.play_bottom()
 	ui.minimap.view_span = Vector2(20, 20) if visible_view.x >= 1000 else Vector2(clampf(visible_view.x / 48.0, 5, 20), clampf((hud_bottom - 60.0) / 24.0, 5, 20))
 	ui.minimap.queue_redraw()
-	var own_post := sim._find(Skirmish.HUMAN, "command_post")
-	var enemy_post := sim._find(Skirmish.COMPUTER, "command_post")
-	var own_hp: int = maxi(0, sim.entities[own_post].hp) if own_post != -1 else 0
-	var enemy_hp: int = maxi(0, sim.entities[enemy_post].hp) if enemy_post != -1 and sim.is_entity_visible(Skirmish.HUMAN, sim.entities[enemy_post]) else -1
-	var hold_seconds: int = int(sim.content.objectives.district_hold_ticks) / 10
-	ui.secondary_status.text = tr("%s %s\nHold %02d:%02d / %02d:%02d\nPosts: %d HP / %s") % ["Cibeles" if sim.map_id == "la_roma" else tr("Center"), GameText.name(sim.district_state),
-		int(sim.district_progress / 600), int(sim.district_progress / 10) % 60, int(hold_seconds / 60), hold_seconds % 60, own_hp, tr("%d HP") % enemy_hp if enemy_hp >= 0 else tr("unseen")]
-	if not campaign_mode and sim.objective_id == "conquest":
-		ui.secondary_status.text = tr("Conquest: destroy enemy post\nCenter hold disabled\nPosts: %d HP / %s") % [own_hp, tr("%d HP") % enemy_hp if enemy_hp >= 0 else tr("unseen")]
-		if sim.team_mode:
-			var ally_post := sim._find(Skirmish.ALLY, "command_post")
-			var second_post := sim._find(Skirmish.SECOND_OPPONENT, "command_post")
-			var ally_hp: int = maxi(0, sim.entities[ally_post].hp) if ally_post != -1 else 0
-			var second_hp: int = maxi(0, sim.entities[second_post].hp) if second_post != -1 and sim.is_entity_visible(Skirmish.HUMAN, sim.entities[second_post]) else -1
-			ui.secondary_status.text = tr("2 v 2 Conquest · destroy both enemy posts\nOur posts: %d / %d HP\nEnemy posts: %s / %s") % [own_hp, ally_hp, tr("%d HP") % enemy_hp if enemy_hp >= 0 else tr("unseen"), tr("%d HP") % second_hp if second_hp >= 0 else tr("unseen")]
-	if not campaign_mode and sim.objective_id == "wonder":
-		ui.secondary_status.text = tr("You: %s\nAI: %s\nPosts: %d HP / %s") % [_wonder_status(Skirmish.HUMAN), _wonder_status(Skirmish.COMPUTER), own_hp, tr("%d HP") % enemy_hp if enemy_hp >= 0 else tr("unseen")]
 	var group_signature := str(selected_ids)
 	if group_signature != last_group_signature:
 		last_group_signature = group_signature
@@ -3230,7 +3337,7 @@ func _update_hud() -> void:
 		selected_source_tile = Vector2i(-1, -1)
 	if selected_id == -1 and selected_source_tile in sim.metro_stations:
 		var metro: Dictionary = Canon.city("metro")
-		ui.set_selection(art.texture("prop_metro"), tr(metro.name), "", 0, 0, tr("Open now") if sim._metro_open(Skirmish.HUMAN) else tr("Requires %s age") % _age_display("godin"), tr("Go in here, come out at the other station."))
+		ui.set_selection(art.texture("prop_metro"), tr(metro.name), 0, 0, tr("Open now") if sim._metro_open(Skirmish.HUMAN) else tr("Requires %s age") % _age_display("godin"), tr("Go in here, come out at the other station."))
 	elif selected_id == -1 and selected_source_tile.x >= 0:
 		var chosen_site := _source_site_at(Vector2(-999, -999), selected_source_tile)
 		if not chosen_site.is_empty():
@@ -3245,13 +3352,13 @@ func _update_hud() -> void:
 			if refresh_ticks <= 0:
 				refresh_ticks = int(sim.content.resources[resource_id].refresh_ticks)
 			var next_refresh := tr(" • next refresh in %ds") % ceili(float(refresh_ticks) / 10.0) if amount == 0 and refreshes > 0 and not is_field else ""
-			ui.set_selection(art.texture("prop_cdmx_food_field" if is_field else "prop_site_" + resource_id), tr("%s SOURCE") % GameText.name(resource_id).to_upper(), "Food field" if is_field else "Resource site", 0, 0,
+			ui.set_selection(art.texture("prop_cdmx_food_field" if is_field else "prop_site_" + resource_id), tr("%s SOURCE") % GameText.name(resource_id).to_upper(), 0, 0,
 				tr("%s • %d remaining%s") % [state, amount, next_refresh] if sim.is_visible(Skirmish.HUMAN, source.pos) else "Out of sight. Workers can still go there.",
 				(tr("Send a worker here to plant again · %s") % _cost_text(Skirmish.FIELD_COST) if amount <= 0 else tr("Replants itself · %s") % _cost_text(Skirmish.FIELD_COST) if sim.field_renewal[Skirmish.HUMAN] else "") if is_field else tr("%d refreshes left • finite site") % refreshes)
 		else:
 			selected_source_tile = Vector2i(-1, -1)
 	if selected_id == -1 and selected_source_tile.x < 0:
-		ui.set_selection(art.texture("building_cdmx_roma_command_post"), "NO SELECTION", GameText.name(sim.factions[Skirmish.HUMAN]), 0, 0,
+		ui.set_selection(art.texture("building_cdmx_roma_command_post"), "NO SELECTION", 0, 0,
 			"" if visible_view.x < 620.0 else ("Select a unit" if visible_view.y < 720.0 else "Select a unit or post"), "")
 	elif selected_id != -1:
 		var actor: Dictionary = sim.entities[selected_id]
@@ -3259,11 +3366,13 @@ func _update_hud() -> void:
 		var activity: String = GameText.name(str(actor.job))
 		if int(actor.blocked_ticks) >= 90:
 			activity = tr("Route blocked • rechecking")
+		var load_note := ""
 		if actor.kind in ["worker", Skirmish.RAIDER_KIND]:
 			if actor.carry > 0:
-				activity += tr("  •  carrying %d %s") % [actor.carry, GameText.name(str(actor.get("carry_resource", "resource")))]
+				activity += " • %d" % actor.carry
+				load_note = tr("Carrying %d %s") % [actor.carry, GameText.name(str(actor.get("carry_resource", "resource")))]
 			elif not str(actor.get("source_resource", "")).is_empty():
-				activity += tr("  •  %s source") % GameText.name(str(actor.source_resource))
+				load_note = tr("%s source") % GameText.name(str(actor.source_resource))
 		var stats := ""
 		if actor.kind in Skirmish.COMBAT_KINDS:
 			var rule: Dictionary = sim.content.units[actor.kind]
@@ -3272,6 +3381,8 @@ func _update_hud() -> void:
 				stats += tr(" • counter: %s") % ", ".join(rule.bonuses.keys().map(func(k: String) -> String: return GameText.name(k).to_lower()))
 		elif actor.kind == "worker":
 			stats = tr("Carry cap %d") % sim._carry_limit(Skirmish.HUMAN)
+			if not load_note.is_empty():
+				stats = load_note + "\n" + stats
 		elif actor.kind == "bicitaxi":
 			stats = tr("Steals %d per trip • sight %d • fast") % [int(sim.content.units.bicitaxi.steal), int(sim.content.units.bicitaxi.sight)]
 		elif actor.kind == Skirmish.SUPPORT_KIND:
@@ -3282,7 +3393,7 @@ func _update_hud() -> void:
 				var first: Dictionary = actor.queue[0]
 				stats = tr("Queue %d: %s %ds") % [actor.queue.size(), GameText.name(str(first.role)), ceili(float(first.remaining) / 10.0)]
 		ui.set_selection(_actor_texture(actor), tr("%d UNITS") % selected_ids.size() if selected_ids.size() > 1 else GameText.name(str(actor.kind)),
-			GameText.name(sim.factions[Skirmish.HUMAN]), actor.hp if selected_ids.size() <= 1 else 0, max_hp if selected_ids.size() <= 1 else 0,
+			actor.hp if selected_ids.size() <= 1 else 0, max_hp if selected_ids.size() <= 1 else 0,
 			"Group selected" if selected_ids.size() > 1 else activity, tr("%d selected • tap a portrait for one") % selected_ids.size() if selected_ids.size() > 1 else stats)
 		var about: Dictionary = Canon.rts(str(actor.kind))
 		var about_text := "%s\n%s" % [tr(about.plain), tr(about.joke)] if not about.is_empty() and selected_ids.size() <= 1 else ""
@@ -3292,14 +3403,17 @@ func _update_hud() -> void:
 	for action in command_buttons:
 		var state := _command_state(action)
 		var costs := _action_costs(action)
-		ui.set_action(action, state, costs, _short_of(costs), target_mode == action, _card_art(action.trim_prefix("train_")) if action.begins_with("train_") else null)
-	ui.command_help.text = _target_prompt() if target_mode != "" else ""
+		ui.set_action(action, state, costs, _short_of(costs), target_mode == action or (placing and action == "build_" + build_kind), _card_art(action.get_slice("_", 1)) if action.begins_with("train_") or action.begins_with("build_") else null)
+	ui.set_prompt(tr(_target_prompt()) if target_mode != "" else "")
 	ui.set_bar_visible(selected_id != -1 or selected_source_tile.x >= 0)
 	ui.reflow_commands()
 	ui.set_idle(_idle_workers().size() if sim.result == "" and not replay_active and not offline_replay else 0)
-	_update_secondary()
-	var queue: Array = sim.entities[selected_id].queue if sim.entities.has(selected_id) and _selected_kind() in ["command_post", "barracks", "registry"] else []
-	ui.set_queue(queue)
+	ui.set_queued(_queued_by_action())
+	if ui.need_panel.visible:
+		if _selected_kind() == "command_post" and selected_ids.size() <= 1 and sim.result == "":
+			ui.show_needs(_age_needs())
+		else:
+			ui.hide_needs()
 	var support := "%s · %s\n%s\n%s" % [AlphaConfig.CHANNEL, AlphaConfig.BUILD_ID, _sync_brief(), tr(sync_note)]
 	ui.diagnostics_label.text = support
 	var attention := false
@@ -3339,67 +3453,6 @@ func _update_hud() -> void:
 		if order_flash_seconds > 0 and not order_flash_text.is_empty():
 			ui.show_notice(order_flash_text, not order_flash_ok and not order_flash_pending)
 
-func _update_secondary() -> void:
-	var ui = hud_ui
-	var kind := _selected_kind()
-	var balances: Array[String] = []
-	for id in RESOURCE_IDS:
-		balances.append(str(sim.balance(Skirmish.HUMAN, id)))
-	var actor_state := ""
-	if sim.entities.has(selected_id):
-		actor_state = "%s:%d" % [str(sim.entities[selected_id].complete), sim.entities[selected_id].queue.size()]
-	var building_state: Array[String] = []
-	for entity in sim.entities.values():
-		if entity.side == Skirmish.HUMAN and entity.kind in sim.content.buildings:
-			building_state.append("%s:%s" % [entity.kind, str(entity.complete)])
-	var signature := "%s:%d:%d:%s:%d:%s:%s:%s" % [kind, selected_id, selected_ids.size(), ",".join(balances), int(sim.age_index[Skirmish.HUMAN]), str(sim.researched[Skirmish.HUMAN]), actor_state, ",".join(building_state)]
-	if signature == last_ui_signature:
-		return
-	last_ui_signature = signature
-	var cards: Array[Dictionary] = []
-	var title := "TACTICAL VIEW"
-	if selected_ids.size() > 1:
-		title = tr("GROUP • %d") % selected_ids.size()
-	elif kind == "worker":
-		title = "CONSTRUCTION"
-		var state := _command_state("build")
-		cards.append({"texture": art.texture("building_barracks_blue"), "label": "BUILD\nB", "enabled": state.enabled, "reason": state.reason, "tooltip": "Choose depot, housing, registry or recruitment post", "action": "build"})
-	elif kind in ["command_post", "barracks"]:
-		title = "PRODUCTION"
-		for role: String in sim.content.buildings[kind].trains:
-			var action: String = "train_" + role
-			var state := _command_state(action)
-			cards.append({"texture": _card_art(role), "label": "%s\n%s" % [GameText.name(role).to_upper(), _cost_text(sim._costs(Skirmish.HUMAN, role))],
-				"enabled": state.enabled, "reason": state.reason, "tooltip": tr("%s • %s\n%s") % [GameText.name(role), _cost_text(sim._costs(Skirmish.HUMAN, role)), tr(state.reason) if not state.reason.is_empty() else tr(Canon.rts(role).plain)], "action": action})
-		if kind == "command_post" and not _next_age_id().is_empty():
-			var age_state := _command_state("advance")
-			cards.append({"label": "AGE\nUP", "enabled": age_state.enabled, "reason": age_state.reason, "tooltip": tr("%s • %s") % [age_state.label, _cost_text(sim.content.ages.transitions[_next_age_id()].costs)], "action": "advance"})
-	elif kind == "registry":
-		title = "RESEARCH"
-		var research_state := _command_state("research")
-		cards.append({"label": "TECH\nTREE", "enabled": research_state.enabled, "reason": research_state.reason, "tooltip": "Choose an available technology", "action": "research"})
-	elif kind in Skirmish.COMBAT_KINDS:
-		title = "FIELD ORDERS"
-		cards.append({"texture": art.texture(_actor_art_id(sim.entities[selected_id])), "label": "ATTACK\nA", "enabled": true, "tooltip": "Choose an enemy target • A", "action": "attack"})
-		cards.append({"label": "ADVANCE", "enabled": true, "tooltip": "Move and engage visible enemies", "action": "attack_move"})
-		cards.append({"label": "HOLD", "enabled": true, "tooltip": "Stay and defend this position", "action": "hold"})
-		cards.append({"label": "STOP", "enabled": true, "tooltip": "Cancel current order", "action": "stop"})
-	else:
-		title = tr(MAP_NAMES[sim.map_id]).to_upper()
-	ui.set_secondary(title, cards)
-	if kind == "worker":
-		ui.secondary_details.text = "EXPAND\nBuild, assist or repair"
-	elif kind == "bicitaxi":
-		ui.secondary_details.text = "SCOUT\nSteals cargo from enemy workers"
-	elif kind in ["command_post", "barracks"]:
-		ui.secondary_details.text = "RECRUIT UNITS\nOr advance the age"
-	elif kind == "registry":
-		ui.secondary_details.text = "RESEARCH\nInspect costs and prerequisites"
-	elif kind in Skirmish.COMBAT_KINDS:
-		ui.secondary_details.text = tr("COMBAT • armor %d\n%s") % [int(sim.content.units[kind].armor), tr("Siege targets structures") if kind == "siege" else tr("Armor absorbs damage") if kind == "armored" else tr("Choose an enemy target")]
-	else:
-		ui.secondary_details.text = ""
-
 func _sync_brief() -> String:
 	if AlphaConfig.CHANNEL == "public":
 		return "Matches are saved on this device. Anonymous play stats (a random device ID and match results, no name or account) help us improve the game."
@@ -3419,6 +3472,15 @@ func _sync_brief() -> String:
 					synced += 1
 			"needs_attention": attention += 1
 	return tr("%d pending · %d synced · %d excluded · %d need attention.") % [pending, synced, excluded, attention]
+
+## In 2 v 2, how the four posts are doing; enemy ones only while someone sees them.
+func _posts_note() -> String:
+	var health: Array[String] = []
+	for side in [Skirmish.HUMAN, Skirmish.ALLY, Skirmish.COMPUTER, Skirmish.SECOND_OPPONENT]:
+		var post: int = sim._find(side, "command_post")
+		var known: bool = post != -1 and (side in [Skirmish.HUMAN, Skirmish.ALLY] or sim.is_entity_visible(Skirmish.HUMAN, sim.entities[post]))
+		health.append(str(sim.entities[post].hp) if known else "0" if post == -1 else tr("unseen"))
+	return tr("Our posts: %s / %s HP\nEnemy posts: %s / %s") % health
 
 func _district_note() -> String:
 	if sim.objective_id == "conquest":

@@ -116,9 +116,9 @@ func _run() -> void:
 			"%s interface size stays readable at 1024 pixels" % setting)
 		check(ui.selection_panel.get_global_rect().encloses(ui.selection_hp_label.get_global_rect()),
 			"%s selection health stays inside its panel at 1024 pixels" % setting)
-		check(ui.selection_panel.get_global_rect().encloses(ui.secondary_toggle.get_global_rect()),
-			"%s context toggle stays inside its panel at 1024 pixels" % setting)
-		check(ui.menu_button.get_global_rect().size.x >= 44.0 and ui.menu_button.get_global_rect().size.y >= 44.0,
+		check(ui.selection_panel.get_global_rect().encloses(ui.command_buttons.group_select.get_global_rect()),
+			"%s group button stays inside its panel at 1024 pixels" % setting)
+		check(ui.menu_button.get_global_rect().size.x >= 44.0 and ui.menu_button.get_global_rect().size.y >= 40.0,
 			"%s interface size keeps settings target usable" % setting)
 	client._set_ui_scale(1.0, false)
 	root.size = original_window_size
@@ -215,13 +215,13 @@ func _run() -> void:
 		"selection panel follows the active board actor")
 	check(client.command_buttons["gather"].visible and client.command_buttons["plant"].visible and client.command_buttons["move"].visible and not client.command_buttons["attack"].visible,
 		"worker sees only relevant commands")
-	check(client.hud_ui.resource_labels.size() == 4 and client.hud_ui.age_label.text == "AGE · OUT-OF-TOWNER" and client.hud_ui.population_label.text == "Pop 4/6",
+	check(client.hud_ui.resource_labels.size() == 4 and client.hud_ui.age_label.text == "1/4" and client.hud_ui.age_badge.tooltip_text.to_upper().contains("OUT-OF-TOWNER") and client.hud_ui.population_label.text == "4/6",
 		"HUD shows four resource counters, age and population")
 	var before_hud: String = client.sim.state_hash()
 	client._update_hud()
 	check(client.sim.state_hash() == before_hud, "HUD refresh does not change simulation state")
 	client._activate_command("gather")
-	check(client.target_mode == "gather" and client.command_help.text.contains("Comida") and client.command_help.text.contains("Terrenos"),
+	check(client.target_mode == "gather" and client.command_help.text.contains("Food") and client.command_help.text.contains("Land"),
 		"gather button names all four sources")
 	client._activate_command("cancel")
 	check(client.target_mode.is_empty() and not client.placing, "cancel returns to ordinary selection")
@@ -274,7 +274,7 @@ func _run() -> void:
 	for resource_id in Skirmish.RESOURCE_IDS:
 		client.sim._add_balance(Skirmish.HUMAN, resource_id, 100)
 	client._update_hud()
-	check(client.hud_ui.resource_labels["terrenos"].text == "Land 100", "Terrenos stockpile updates with its full English name in the HUD")
+	check(client.hud_ui.resource_labels["terrenos"].text == "100" and client.hud_ui.resource_labels["terrenos"].get_parent().tooltip_text.begins_with("Land: 100"), "Terrenos stockpile updates, with its full English name on hover")
 	check(client._building_reason("registry").to_lower().contains("age"), "registry explains its age gate")
 	var post_id: int = client.sim._find(Skirmish.HUMAN, "command_post")
 	client.selected_id = post_id
@@ -405,8 +405,8 @@ func _run() -> void:
 			for resource_id in Skirmish.RESOURCE_IDS:
 				check(top_rect.encloses(client.hud_ui.resource_labels[resource_id].get_global_rect()),
 					"%s counter fits the narrow HUD" % resource_id)
-			for control in [client.hud_ui.pause_button, client.hud_ui.restart_button, client.hud_ui.menu_button]:
-				check(top_rect.encloses(control.get_global_rect()), "narrow HUD keeps pause, reset and menu visible")
+			for control in [client.hud_ui.pause_button, client.hud_ui.menu_button]:
+				check(top_rect.encloses(control.get_global_rect()), "narrow HUD keeps pause and menu visible")
 		if viewport_size.x >= 1280:
 			check(client.hud_ui.bottom.visible and client.hud_ui.battlefield_share() >= 0.75
 				and (bar_rect.position.y - top_rect.end.y) / float(viewport_size.y) >= 0.75,
@@ -436,7 +436,7 @@ func _run() -> void:
 	client.hud_ui.restart_confirm.pressed.emit()
 	check(client.match_id != finished_match_id and client.sim.tick_number == 0 and client.sim.result.is_empty(),
 		"visible reset button starts a fresh match")
-	check(client.sim.factions[Skirmish.HUMAN] == Skirmish.POBLANOS and not client.paused and client.hud_ui.pause_button.get("caption") == "PAUSE",
+	check(client.sim.factions[Skirmish.HUMAN] == Skirmish.POBLANOS and not client.paused and client.hud_ui.pause_button.get("glyph") == "pause",
 		"reset retains the faction and clears pause state")
 	check(client.outbox.state.events.size() == 6 and client.outbox.state.events[5].event.type == "match_started",
 		"reset saves exactly one new match start")

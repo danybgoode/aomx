@@ -5807,7 +5807,7 @@ msgstr "Defend your flat from the 6 p. m. wave."
 msgid "Doesn't beat your 2 best here today"
 msgstr "Doesn't beat your 2 best here today"
 
-#: pocket/pocket_main.gd
+#: pocket/pocket_main.gd skirmish_main.gd
 msgid "Done"
 msgstr "Done"
 
@@ -6966,16 +6966,6 @@ msgid "Your room is ready"
 msgstr "Your room is ready"
 
 #: skirmish_main.gd
-#, c-format
-msgid "  •  %s source"
-msgstr "  •  %s source"
-
-#: skirmish_main.gd
-#, c-format
-msgid "  •  carrying %d %s"
-msgstr "  •  carrying %d %s"
-
-#: skirmish_main.gd
 msgid " · Small 28×28"
 msgstr " · Small 28×28"
 
@@ -7001,11 +6991,6 @@ msgstr "START BATTLE!"
 #, c-format
 msgid "%d at source; %d refreshes left"
 msgstr "%d at source; %d refreshes left"
-
-#: skirmish_main.gd
-#, c-format
-msgid "%d HP"
-msgstr "%d HP"
 
 #: skirmish_main.gd
 #, c-format
@@ -7041,11 +7026,6 @@ msgstr "%d workers assigned to %s."
 #, c-format
 msgid "%d/%d · %s"
 msgstr "%d/%d · %s"
-
-#: skirmish_main.gd
-#, c-format
-msgid "%s %s\nHold %02d:%02d / %02d:%02d\nPosts: %d HP / %s"
-msgstr "%s %s\nHold %02d:%02d / %02d:%02d\nVecindades: %d HP / %s"
 
 #: skirmish_main.gd
 #, c-format
@@ -7094,6 +7074,11 @@ msgstr "%s ready"
 
 #: skirmish_main.gd
 #, c-format
+msgid "%s source"
+msgstr "%s source"
+
+#: skirmish_main.gd
+#, c-format
 msgid "%s SOURCE"
 msgstr "%s SOURCE"
 
@@ -7104,11 +7089,6 @@ msgstr "1. CHOOSE YOUR FACTION"
 #: skirmish_main.gd
 msgid "2 v 2 · You + AI ally vs two AI opponents"
 msgstr "2 v 2 · You + AI ally vs two AI opponents"
-
-#: skirmish_main.gd
-#, c-format
-msgid "2 v 2 Conquest · destroy both enemy posts\nOur posts: %d / %d HP\nEnemy posts: %s / %s"
-msgstr "2 v 2 Conquest · destroy both enemy Vecindades\nOur Vecindades: %d / %d HP\nEnemy Vecindades: %s / %s"
 
 #: skirmish_main.gd
 msgid "2 v 2 Conquest: destroy both opposing command posts. Your AI ally has its own economy."
@@ -7156,10 +7136,6 @@ msgstr "Act %s complete"
 msgid "Add to group"
 msgstr "Add to group"
 
-#: skirmish_main.gd ui/battle_hud.gd
-msgid "ADVANCE"
-msgstr "ADVANCE"
-
 #: skirmish_main.gd
 #, c-format
 msgid "Advance to %s"
@@ -7177,10 +7153,6 @@ msgstr "Advancing and engaging visible enemies."
 #, c-format
 msgid "Advancing to %s: %s."
 msgstr "Advancing to %s: %s."
-
-#: skirmish_main.gd
-msgid "AGE\nUP"
-msgstr "AGE\nUP"
 
 #: skirmish_main.gd
 msgid "AJUSTES"
@@ -7203,20 +7175,8 @@ msgid "An enemy Bicitaxista is stealing from your workers"
 msgstr "An enemy Bicitaxista is stealing from your workers"
 
 #: skirmish_main.gd
-msgid "Armor absorbs damage"
-msgstr "Armor absorbs damage"
-
-#: skirmish_main.gd
-msgid "Assist: click an unfinished friendly building. Esc cancels."
-msgstr "Assist: click an unfinished friendly building. Esc cancels."
-
-#: skirmish_main.gd
 msgid "Assisting construction."
 msgstr "Assisting construction."
-
-#: skirmish_main.gd
-msgid "ATTACK\nA"
-msgstr "ATTACK\nA"
 
 #: skirmish_main.gd
 #, c-format
@@ -7265,6 +7225,14 @@ msgid "Behind on rent: recruiting and research run at half speed until you pay i
 msgstr "Behind on rent: recruiting and research run at half speed until you pay in full."
 
 #: skirmish_main.gd
+msgid "Being built"
+msgstr "Being built"
+
+#: skirmish_main.gd
+msgid "Being researched"
+msgstr "Being researched"
+
+#: skirmish_main.gd
 msgid "Board zoom fit to window."
 msgstr "Board zoom fit to window."
 
@@ -7282,10 +7250,6 @@ msgid "Both projects finished together."
 msgstr "Both projects finished together."
 
 #: skirmish_main.gd
-msgid "BUILD\nB"
-msgstr "BUILD\nB"
-
-#: skirmish_main.gd
 #, c-format
 msgid "Build %s: click a clear 2×2 site. Esc cancels."
 msgstr "Build %s: click a clear 2×2 site. Esc cancels."
@@ -7297,6 +7261,10 @@ msgstr "Build and defend a Wonder for 90 seconds."
 #: skirmish_main.gd
 msgid "Build and defend the project"
 msgstr "Build and defend the project"
+
+#: skirmish_main.gd
+msgid "Build it"
+msgstr "Build it"
 
 #: skirmish_main.gd
 #, c-format
@@ -7343,10 +7311,6 @@ msgid "Cancel %s · refund %s"
 msgstr "Cancel %s · refund %s"
 
 #: skirmish_main.gd
-msgid "Cancel current order"
-msgstr "Cancel current order"
-
-#: skirmish_main.gd
 msgid "Cancel paid order"
 msgstr "Cancel paid order"
 
@@ -7364,8 +7328,9 @@ msgid "Carry cap %d"
 msgstr "Carry cap %d"
 
 #: skirmish_main.gd
-msgid "Center"
-msgstr "Center"
+#, c-format
+msgid "Carrying %d %s"
+msgstr "Carrying %d %s"
 
 #: skirmish_main.gd
 msgid "Center hold is disabled."
@@ -7397,18 +7362,6 @@ msgid "Choose a faction and battle settings, then start · Press 1–4 to choose
 msgstr "Choose a faction and battle settings, then start · Press 1–4 to choose a faction"
 
 #: skirmish_main.gd
-msgid "Choose an available technology"
-msgstr "Choose an available technology"
-
-#: skirmish_main.gd
-msgid "Choose an enemy target"
-msgstr "Choose an enemy target"
-
-#: skirmish_main.gd
-msgid "Choose an enemy target • A"
-msgstr "Choose an enemy target • A"
-
-#: skirmish_main.gd
 msgid "Choose building"
 msgstr "Choose building"
 
@@ -7419,10 +7372,6 @@ msgstr "CHOOSE BUILDING"
 #: skirmish_main.gd
 msgid "Choose clear ground outside the center."
 msgstr "Choose clear ground outside the center."
-
-#: skirmish_main.gd
-msgid "Choose depot, housing, registry or recruitment post"
-msgstr "Choose Bodega, Rooftop room, Notary or Cantina"
 
 #: skirmish_main.gd
 msgid "Choose friendly building"
@@ -7465,11 +7414,6 @@ msgid "Click to select · Right-click to order · B choose building · HQ age up
 msgstr "Click to select · Right-click to order · B choose building · Vecindad age up · Notary research · 1/2/3 recruit · Esc cancel · +/- zoom · G fullscreen · R factions · F sync"
 
 #: skirmish_main.gd
-#, c-format
-msgid "COMBAT • armor %d\n%s"
-msgstr "COMBAT • armor %d\n%s"
-
-#: skirmish_main.gd
 msgid "CÓMO JUGAR"
 msgstr "HOW TO PLAY"
 
@@ -7496,21 +7440,12 @@ msgid "Conquest • %s"
 msgstr "Conquest • %s"
 
 #: skirmish_main.gd
-#, c-format
-msgid "Conquest: destroy enemy post\nCenter hold disabled\nPosts: %d HP / %s"
-msgstr "Conquest: destroy enemy Vecindad\nCenter hold disabled\nVecindades: %d HP / %s"
-
-#: skirmish_main.gd
 msgid "Conquest: destroy the opposing command post. Holding the center does not win."
 msgstr "Conquest: destroy the opposing Vecindad. Holding the center does not win."
 
 #: skirmish_main.gd
 msgid "CONQUISTA LA CIUDAD\nSOBREVIVE A LA GENTRIFICACIÓN"
 msgstr "CONQUER THE CITY\nSURVIVE GENTRIFICATION"
-
-#: skirmish_main.gd
-msgid "CONSTRUCTION"
-msgstr "CONSTRUCTION"
 
 #: skirmish_main.gd
 #, c-format
@@ -7579,10 +7514,6 @@ msgid "Depleted"
 msgstr "Depleted"
 
 #: skirmish_main.gd
-msgid "Destroy both enemy posts."
-msgstr "Destroy both enemy Vecindades."
-
-#: skirmish_main.gd
 #, c-format
 msgid "Destroy enemy post or hold Cibeles for %ds."
 msgstr "Destroy enemy Vecindad or hold Cibeles for %ds."
@@ -7639,10 +7570,6 @@ msgid "Event synced to the audit."
 msgstr "Event synced to the audit."
 
 #: skirmish_main.gd
-msgid "EXPAND\nBuild, assist or repair"
-msgstr "EXPAND\nBuild, assist or repair"
-
-#: skirmish_main.gd
 #, c-format
 msgid "Explore the larger district; destroy the opposing post or hold the center for %d seconds."
 msgstr "Explore the larger district; destroy the opposing Vecindad or hold the center for %d seconds."
@@ -7663,10 +7590,6 @@ msgstr "Export failed: %s."
 #: skirmish_main.gd
 msgid "Fictional faction bonuses."
 msgstr "Fictional faction bonuses."
-
-#: skirmish_main.gd
-msgid "FIELD ORDERS"
-msgstr "FIELD ORDERS"
 
 #: skirmish_main.gd
 msgid "Fields will be planted again when they run out."
@@ -7691,6 +7614,10 @@ msgid "Final age"
 msgstr "Final age"
 
 #: skirmish_main.gd
+msgid "FINAL AGE"
+msgstr "FINAL AGE"
+
+#: skirmish_main.gd
 msgid "Final age reached"
 msgstr "Final age reached"
 
@@ -7701,10 +7628,6 @@ msgstr "Final battle start saved."
 #: skirmish_main.gd
 msgid "Finish group"
 msgstr "Finish group"
-
-#: skirmish_main.gd
-msgid "Food field"
-msgstr "Food field"
 
 #: skirmish_main.gd
 msgid "Full"
@@ -7728,11 +7651,6 @@ msgid "Going after their cargo."
 msgstr "Going after their cargo."
 
 #: skirmish_main.gd
-#, c-format
-msgid "GROUP • %d"
-msgstr "GROUP • %d"
-
-#: skirmish_main.gd
 msgid "Group ready for a command."
 msgstr "Group ready for a command."
 
@@ -7748,10 +7666,6 @@ msgstr "Half"
 #, c-format
 msgid "Heals %d every %d s • range %d"
 msgstr "Heals %d every %d s • range %d"
-
-#: skirmish_main.gd ui/battle_hud.gd
-msgid "HOLD"
-msgstr "HOLD"
 
 #: skirmish_main.gd
 #, c-format
@@ -7786,6 +7700,14 @@ msgstr "Invite code was not accepted for this campaign. Saved progress is kept."
 #: skirmish_main.gd
 msgid "Invite code was not accepted. Re-enter it; saved play is still pending."
 msgstr "Invite code was not accepted. Re-enter it; saved play is still pending."
+
+#: skirmish_main.gd
+msgid "It's all here, stamps and copies included."
+msgstr "It's all here, stamps and copies included."
+
+#: skirmish_main.gd
+msgid "It's on its way. Paperwork takes a moment."
+msgstr "It's on its way. Paperwork takes a moment."
 
 #: skirmish_main.gd
 msgid "Join private match · invite and host required"
@@ -7870,17 +7792,16 @@ msgid "Lost: %s"
 msgstr "Lost: %s"
 
 #: skirmish_main.gd
-#, c-format
-msgid "March · %s"
-msgstr "March · %s"
+msgid "March: time left"
+msgstr "March: time left"
 
 #: skirmish_main.gd
 msgid "Match finished"
 msgstr "Match finished"
 
 #: skirmish_main.gd
-msgid "Match finished. Press R to restart."
-msgstr "Match finished. Press R to restart."
+msgid "Match finished. Start a new one from the menu."
+msgstr "Match finished. Start a new one from the menu."
 
 #: skirmish_main.gd
 msgid "Match saved. Resume it from the faction screen or menu."
@@ -7909,6 +7830,10 @@ msgstr "Matches are saved on this device. Anonymous play stats (a random device 
 #: skirmish_main.gd
 msgid "Meet at: click ground or a resource. Click the building itself to clear it."
 msgstr "Meet at: click ground or a resource. Click the building itself to clear it."
+
+#: skirmish_main.gd
+msgid "Missing"
+msgstr "Missing"
 
 #: skirmish_main.gd
 msgid "Missing required resources; inspect the cost."
@@ -7941,10 +7866,6 @@ msgstr "Mission failed"
 #: skirmish_main.gd
 msgid "Mission is locked or chapter progress could not be read. Your saved match is unchanged."
 msgstr "Mission is locked or chapter progress could not be read. Your saved match is unchanged."
-
-#: skirmish_main.gd
-msgid "Move and engage visible enemies"
-msgstr "Move and engage visible enemies"
 
 #: skirmish_main.gd
 msgid "Move up an age and attack before minute 10."
@@ -8033,6 +7954,10 @@ msgstr "No saved match yet"
 #: skirmish_main.gd ui/battle_hud.gd
 msgid "NO SELECTION"
 msgstr "NO SELECTION"
+
+#: skirmish_main.gd
+msgid "Nobody is free for that. Recruit a worker first."
+msgstr "Nobody is free for that. Recruit a worker first."
 
 #: skirmish_main.gd
 msgid "none"
@@ -8152,6 +8077,11 @@ msgid "Order stopped."
 msgstr "Order stopped."
 
 #: skirmish_main.gd
+#, c-format
+msgid "Our posts: %s / %s HP\nEnemy posts: %s / %s"
+msgstr "Our Vecindades: %s / %s HP\nEnemy Vecindades: %s / %s"
+
+#: skirmish_main.gd
 msgid "Out of sight. Workers can still go there."
 msgstr "Out of sight. Workers can still go there."
 
@@ -8173,13 +8103,12 @@ msgstr "Paused"
 
 #: skirmish_main.gd
 #, c-format
-msgid "Payday %d · %s"
-msgstr "Payday %d · %s"
-
-#: skirmish_main.gd
-#, c-format
 msgid "Payday: %d Varos. And 20 seconds of rush hour."
 msgstr "Payday: %d Varos. And 20 seconds of rush hour."
+
+#: skirmish_main.gd
+msgid "Payday: how much, and when"
+msgstr "Payday: how much, and when"
 
 #: skirmish_main.gd
 msgid "Plant field: click clear ground or a depleted field. Costs 4 Materiales and 2 Varos."
@@ -8218,10 +8147,6 @@ msgstr "Private matches save on the host. Open the replay after the result."
 msgid "Private replay saved. Open it from the faction screen."
 msgstr "Private replay saved. Open it from the faction screen."
 
-#: skirmish_main.gd ui/battle_hud.gd
-msgid "PRODUCTION"
-msgstr "PRODUCTION"
-
 #: skirmish_main.gd
 msgid "Production queue is full."
 msgstr "Production queue is full."
@@ -8253,17 +8178,8 @@ msgid "Recruit %s · %s"
 msgstr "Recruit %s · %s"
 
 #: skirmish_main.gd
-msgid "RECRUIT UNITS\nOr advance the age"
-msgstr "RECRUIT UNITS\nOr advance the age"
-
-#: skirmish_main.gd
 msgid "Refreshing"
 msgstr "Refreshing"
-
-#: skirmish_main.gd
-#, c-format
-msgid "Rent %d · %s"
-msgstr "Rent %d · %s"
 
 #: skirmish_main.gd
 msgid "Rent came up short: recruiting and research at half speed."
@@ -8275,8 +8191,12 @@ msgid "Rent paid: %d Varos."
 msgstr "Rent paid: %d Varos."
 
 #: skirmish_main.gd
-msgid "Repair: click a damaged friendly building. Esc cancels."
-msgstr "Repair: click a damaged friendly building. Esc cancels."
+msgid "Rent: how much, and when"
+msgstr "Rent: how much, and when"
+
+#: skirmish_main.gd
+msgid "Repair: click a damaged building to fix it, or an unfinished one to help. Esc cancels."
+msgstr "Repair: click a damaged building to fix it, or an unfinished one to help. Esc cancels."
 
 #: skirmish_main.gd
 msgid "Repairing building."
@@ -8332,22 +8252,14 @@ msgstr "Requires the %s Age"
 msgid "Requires a completed %s"
 msgstr "Requires a completed %s"
 
-#: skirmish_main.gd ui/battle_hud.gd
-msgid "RESEARCH"
-msgstr "RESEARCH"
-
 #: skirmish_main.gd
-msgid "RESEARCH\nInspect costs and prerequisites"
-msgstr "RESEARCH\nInspect costs and prerequisites"
+msgid "Research it"
+msgstr "Research it"
 
 #: skirmish_main.gd
 #, c-format
 msgid "Research started: %s."
 msgstr "Research started: %s."
-
-#: skirmish_main.gd
-msgid "Resource site"
-msgstr "Resource site"
 
 #: skirmish_main.gd
 msgid "Result could not be saved locally."
@@ -8391,6 +8303,10 @@ msgid "Rush hour: avenues at half speed for 20 seconds."
 msgstr "Rush hour: avenues at half speed for 20 seconds."
 
 #: skirmish_main.gd
+msgid "Rush hour: time left"
+msgstr "Rush hour: time left"
+
+#: skirmish_main.gd
 msgid "SALIR"
 msgstr "QUIT"
 
@@ -8424,10 +8340,6 @@ msgstr "Saved match could not load: %s. File kept."
 #: skirmish_main.gd
 msgid "Saved match resumed"
 msgstr "Saved match resumed"
-
-#: skirmish_main.gd
-msgid "SCOUT\nSteals cargo from enemy workers"
-msgstr "SCOUT\nSteals cargo from enemy workers"
 
 #: skirmish_main.gd
 msgid "Scout for the rival project and attack it while it counts down."
@@ -8488,10 +8400,6 @@ msgid "Share this room code with one friend: "
 msgstr "Share this room code with one friend: "
 
 #: skirmish_main.gd
-msgid "Siege targets structures"
-msgstr "Siege targets structures"
-
-#: skirmish_main.gd
 msgid "Siege units finish a post much faster."
 msgstr "Brokers finish a Vecindad much faster."
 
@@ -8524,10 +8432,6 @@ msgid "Start an active match before saving"
 msgstr "Start an active match before saving"
 
 #: skirmish_main.gd
-msgid "Stay and defend this position"
-msgstr "Stay and defend this position"
-
-#: skirmish_main.gd
 msgid "Steal: click an enemy worker. Esc cancels."
 msgstr "Steal: click an enemy worker. Esc cancels."
 
@@ -8535,10 +8439,6 @@ msgstr "Steal: click an enemy worker. Esc cancels."
 #, c-format
 msgid "Steals %d per trip • sight %d • fast"
 msgstr "Steals %d per trip • sight %d • fast"
-
-#: skirmish_main.gd ui/battle_hud.gd
-msgid "STOP"
-msgstr "STOP"
 
 #: skirmish_main.gd
 msgid "Support ID copied. Share it only with the alpha operator for help or deletion."
@@ -8549,20 +8449,12 @@ msgid "Sync needs attention • open menu"
 msgstr "Sync needs attention • open menu"
 
 #: skirmish_main.gd
-msgid "TACTICAL VIEW"
-msgstr "TACTICAL VIEW"
-
-#: skirmish_main.gd
 msgid "Taking the Metro."
 msgstr "Taking the Metro."
 
 #: skirmish_main.gd
 msgid "Tap units to add or remove; tap Finish group when done."
 msgstr "Tap units to add or remove; tap Finish group when done."
-
-#: skirmish_main.gd
-msgid "TECH\nTREE"
-msgstr "TECH\nTREE"
 
 #: skirmish_main.gd
 msgid "That saved match already finished. Start a new match; the save file is kept."
@@ -8635,6 +8527,10 @@ msgid "The worker cannot reach this field."
 msgstr "The worker cannot reach this field."
 
 #: skirmish_main.gd
+msgid "There is no age after this one. All that's left is winning."
+msgstr "There is no age after this one. All that's left is winning."
+
+#: skirmish_main.gd
 msgid "These are fictional strategies, not descriptions of regional people."
 msgstr "These are fictional strategies, not descriptions of regional people."
 
@@ -8649,6 +8545,15 @@ msgstr "This field is still growing or has food."
 #: skirmish_main.gd
 msgid "This resource site is depleted. Check its refresh status."
 msgstr "This resource site is depleted. Check its refresh status."
+
+#: skirmish_main.gd
+msgid "Three in line is the limit. Wait for one to come out, or cancel one."
+msgstr "Three in line is the limit. Wait for one to come out, or cancel one."
+
+#: skirmish_main.gd
+#, c-format
+msgid "TO REACH THE %s AGE"
+msgstr "TO REACH THE %s AGE"
 
 #: skirmish_main.gd
 msgid "TRY AGAIN"
@@ -8710,11 +8615,6 @@ msgid "Wonder: build at Godín, defend for 90 seconds, or destroy the enemy post
 msgstr "Wonder: build it in the Godín Age and defend it for 90 seconds, or destroy the enemy Vecindad."
 
 #: skirmish_main.gd
-#, c-format
-msgid "YOU · %s"
-msgstr "YOU · %s"
-
-#: skirmish_main.gd
 msgid "You can also win by destroying the rival post."
 msgstr "You can also win by destroying the rival Vecindad."
 
@@ -8727,11 +8627,6 @@ msgstr "You hold %s. Keep a fighter there for %d seconds to win."
 #, c-format
 msgid "You: %s\nAI: %s"
 msgstr "You: %s\nAI: %s"
-
-#: skirmish_main.gd
-#, c-format
-msgid "You: %s\nAI: %s\nPosts: %d HP / %s"
-msgstr "You: %s\nAI: %s\nVecindades: %d HP / %s"
 
 #: skirmish_main.gd
 #, c-format
@@ -8861,8 +8756,8 @@ msgstr "\nUnavailable: %s"
 
 #: ui/battle_hud.gd
 #, c-format
-msgid "%d / %d HP"
-msgstr "%d / %d HP"
+msgid "%d / %d"
+msgstr "%d / %d"
 
 #: ui/battle_hud.gd
 #, c-format
@@ -8871,30 +8766,16 @@ msgstr "%s Choose a new match when ready."
 
 #: ui/battle_hud.gd
 #, c-format
-msgid "%s in stockpile"
-msgstr "%s in stockpile"
-
-#: ui/battle_hud.gd
-#, c-format
 msgid "%s: %d in stockpile. %s"
 msgstr "%s: %d in stockpile. %s"
 
 #: ui/battle_hud.gd
-#, c-format
-msgid "AGE · %s"
-msgstr "AGE · %s"
-
-#: ui/battle_hud.gd
-msgid "AGE · FORÁNEA"
-msgstr "AGE · OUT-OF-TOWNER"
+msgid "ADVANCE"
+msgstr "ADVANCE"
 
 #: ui/battle_hud.gd
 msgid "AGE UP"
 msgstr "AGE UP"
-
-#: ui/battle_hud.gd
-msgid "ASSIST"
-msgstr "ASSIST"
 
 #: ui/battle_hud.gd
 msgid "ATTACK"
@@ -8903,10 +8784,6 @@ msgstr "ATTACK"
 #: ui/battle_hud.gd
 msgid "Both command posts were destroyed."
 msgstr "Both Vecindades were destroyed."
-
-#: ui/battle_hud.gd
-msgid "BUILD"
-msgstr "BUILD"
 
 #: ui/battle_hud.gd
 msgid "CANCEL"
@@ -8925,12 +8802,8 @@ msgid "CHOOSE"
 msgstr "CHOOSE"
 
 #: ui/battle_hud.gd
-msgid "Choose a building and place it on clear ground."
-msgstr "Choose a building and place it on clear ground."
-
-#: ui/battle_hud.gd
-msgid "Choose a damaged friendly building."
-msgstr "Choose a damaged friendly building."
+msgid "Choose a damaged building to fix it, or an unfinished one to help."
+msgstr "Choose a damaged building to fix it, or an unfinished one to help."
 
 #: ui/battle_hud.gd
 msgid "Choose a new match"
@@ -8953,10 +8826,6 @@ msgid "Choose an enemy worker. The Bicitaxista takes their cargo home and goes b
 msgstr "Choose an enemy worker. The Bicitaxista takes their cargo home and goes back for more."
 
 #: ui/battle_hud.gd
-msgid "Choose an unfinished friendly building."
-msgstr "Choose an unfinished friendly building."
-
-#: ui/battle_hud.gd
 msgid "Choose clear ground for this unit."
 msgstr "Choose clear ground for this unit."
 
@@ -8969,33 +8838,8 @@ msgid "Close"
 msgstr "Close"
 
 #: ui/battle_hud.gd
-msgid "COMMANDS"
-msgstr "COMMANDS"
-
-#: ui/battle_hud.gd
-msgid "COMMANDS  •  SCROLL DOWN"
-msgstr "COMMANDS  •  SCROLL DOWN"
-
-#: ui/battle_hud.gd
-msgid "COMMANDS  •  SCROLL FOR MORE →"
-msgstr "COMMANDS  •  SCROLL FOR MORE →"
-
-#: ui/battle_hud.gd
-msgid "COMMANDS  •  SCROLL RIGHT"
-msgstr "COMMANDS  •  SCROLL RIGHT"
-
-#: ui/battle_hud.gd
-msgid "CONTEXT"
-msgstr "CONTEXT"
-
-#: ui/battle_hud.gd
 msgid "Copy support ID"
 msgstr "Copy support ID"
-
-#: ui/battle_hud.gd
-#, c-format
-msgid "Cost %d gold"
-msgstr "Cost %d Varos"
 
 #: ui/battle_hud.gd
 #, c-format
@@ -9019,10 +8863,6 @@ msgid "EVENTS\n"
 msgstr "EVENTS\n"
 
 #: ui/battle_hud.gd
-msgid "Expand selection details"
-msgstr "Expand selection details"
-
-#: ui/battle_hud.gd
 msgid "Export save"
 msgstr "Export save"
 
@@ -9039,12 +8879,12 @@ msgid "GATHER"
 msgstr "GATHER"
 
 #: ui/battle_hud.gd
-msgid "GOALS"
-msgstr "GOALS"
-
-#: ui/battle_hud.gd
 msgid "GROUP +"
 msgstr "GROUP +"
+
+#: ui/battle_hud.gd
+msgid "HOLD"
+msgstr "HOLD"
 
 #: ui/battle_hud.gd
 #, c-format
@@ -9064,16 +8904,12 @@ msgid "LOOK"
 msgstr "LOOK"
 
 #: ui/battle_hud.gd
+msgid "Match time"
+msgstr "Match time"
+
+#: ui/battle_hud.gd
 msgid "MEET AT"
 msgstr "MEET AT"
-
-#: ui/battle_hud.gd
-msgid "MENU"
-msgstr "MENU"
-
-#: ui/battle_hud.gd
-msgid "MENU !"
-msgstr "MENU !"
 
 #: ui/battle_hud.gd
 msgid "METRO"
@@ -9100,14 +8936,6 @@ msgid "OBJECTIVES"
 msgstr "OBJECTIVES"
 
 #: ui/battle_hud.gd
-msgid "OPTIONS ^"
-msgstr "OPTIONS ^"
-
-#: ui/battle_hud.gd
-msgid "PAUSE"
-msgstr "PAUSE"
-
-#: ui/battle_hud.gd
 msgid "Pause / resume • Space"
 msgstr "Pause / resume • Space"
 
@@ -9120,40 +8948,13 @@ msgid "PLANT FIELD"
 msgstr "PLANT FIELD"
 
 #: ui/battle_hud.gd
-msgid "PLAY"
-msgstr "PLAY"
-
-#: ui/battle_hud.gd
-#, c-format
-msgid "Pop %d/%d"
-msgstr "Pop %d/%d"
-
-#: ui/battle_hud.gd
 #, c-format
 msgid "Population used / capacity: %d / %d"
 msgstr "Population used / capacity: %d / %d"
 
 #: ui/battle_hud.gd
-msgid "Population used / housing capacity"
-msgstr "Population used / capacity"
-
-#: ui/battle_hud.gd
 msgid "Private alpha invite code"
 msgstr "Private alpha invite code"
-
-#: ui/battle_hud.gd
-#, c-format
-msgid "QUEUE  %d / 3"
-msgstr "QUEUE  %d / 3"
-
-#: ui/battle_hud.gd
-msgid "QUEUE  0 / 3"
-msgstr "QUEUE  0 / 3"
-
-#: ui/battle_hud.gd
-#, c-format
-msgid "Queue %d / 3"
-msgstr "Queue %d / 3"
 
 #: ui/battle_hud.gd
 msgid "Reduce effects"
@@ -9172,8 +8973,12 @@ msgid "REPLANT"
 msgstr "REPLANT"
 
 #: ui/battle_hud.gd
-msgid "RESET"
-msgstr "RESET"
+msgid "RESEARCH"
+msgstr "RESEARCH"
+
+#: ui/battle_hud.gd
+msgid "Reset match"
+msgstr "Reset match"
 
 #: ui/battle_hud.gd
 msgid "RESET MATCH"
@@ -9184,16 +8989,16 @@ msgid "RESET MATCH?"
 msgstr "RESET MATCH?"
 
 #: ui/battle_hud.gd
+msgid "Right-click takes the last one out of the line."
+msgstr "Right-click takes the last one out of the line."
+
+#: ui/battle_hud.gd
 msgid "Save current match"
 msgstr "Save current match"
 
 #: ui/battle_hud.gd
 msgid "Save invite code"
 msgstr "Save invite code"
-
-#: ui/battle_hud.gd
-msgid "SELECT AN ACTOR"
-msgstr "SELECT AN ACTOR"
 
 #: ui/battle_hud.gd
 msgid "Select the next idle worker • period key"
@@ -9209,16 +9014,12 @@ msgid "SETTINGS / ALPHA SUPPORT"
 msgstr "SETTINGS / ALPHA SUPPORT"
 
 #: ui/battle_hud.gd
-msgid "Settings and return to the main menu"
-msgstr "Settings and return to the main menu"
+msgid "Settings, new match and main menu"
+msgstr "Settings, new match and main menu"
 
 #: ui/battle_hud.gd
 msgid "Show or hide match objectives"
 msgstr "Show or hide match objectives"
-
-#: ui/battle_hud.gd
-msgid "Start a fresh match as the same faction • R opens faction choice"
-msgstr "Start a fresh match as the same faction • R opens faction choice"
 
 #: ui/battle_hud.gd
 msgid "Start over with the same faction?\nCurrent match progress will be lost."
@@ -9239,6 +9040,10 @@ msgstr "Stay here and attack enemies in range."
 #: ui/battle_hud.gd
 msgid "STEAL"
 msgstr "STEAL"
+
+#: ui/battle_hud.gd
+msgid "STOP"
+msgstr "STOP"
 
 #: ui/battle_hud.gd
 msgid "Tap more units to add or remove them, then finish the group."
@@ -9276,10 +9081,6 @@ msgstr "When a field runs out, its worker pays 4 Materials and 2 Varos to plant 
 #: ui/battle_hud.gd
 msgid "WONDER"
 msgstr "WONDER"
-
-#: ui/battle_hud.gd
-msgid "YOU · LA ROMA"
-msgstr "YOU · LA ROMA"
 
 #: ui/battle_hud.gd
 msgid "Your command post was destroyed."
