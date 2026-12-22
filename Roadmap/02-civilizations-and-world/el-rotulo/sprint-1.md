@@ -7,7 +7,7 @@ stories_total: 2
 
 # El rótulo: brand kit, HUD and home · Sprint 1: Brand kit
 
-**Status:** ✅ Built; the owner approved the [kit](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-12-22-el-rotulo-brand-kit) and chose the Ángel icon on 2026-12-22. Not released yet.
+**Status:** ✅ Built; the owner approved the [kit](https://github.com/danybgoode/artifacts/tree/main/laroma/2026-12-22-el-rotulo-brand-kit) and chose the Ángel icon on 2026-12-22. Live as `public-fdca3c6d841c` ([record](../../../docs/release/el-rotulo-s1-release-2026-12-22.md)).
 
 ## Stories
 

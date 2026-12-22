@@ -7,7 +7,7 @@ stories_total: 3
 
 # El rótulo: brand kit, HUD and home · Sprint 2: The HUD
 
-**Status:** ⬜ Planned
+**Status:** 🏗 In progress
 
 ## Stories
 
