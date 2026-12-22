@@ -6,7 +6,7 @@
   24
  ],
  "scale": 2,
- "source_sha256": "ffe00d72a05dfa871b3cff7a29c99f5458fe16ed6199621218437a925f6e3f3b",
+ "source_sha256": "6c997ecd93503f3c8847cc696a946429f4cfcb7c14bd89c3709a04783aabf0d2",
  "sources": [
   "art/maqueta/engine.js",
   "art/maqueta/sprites.js",
@@ -1518,17 +1518,17 @@
    "category": "prop",
    "path": "res://assets/render/maqueta/mq_prop_metro.png",
    "canvas": [
-    92,
-    106
+    112,
+    112
    ],
    "scale": 2,
    "pivot": [
-    23,
-    41
+    28,
+    45
    ],
    "rights": "project-original-procedural",
    "runtime_use": "match",
-   "export_sha256": "1f1402518425d0617a6b4bbc84287c17df24e891cd1e3cb5d28ab46a2af7ab83",
+   "export_sha256": "79ce83768af7c06529583e1b902c5b9720cf45069dda0b0c0e978852c46659b9",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_metro"
   },
   {

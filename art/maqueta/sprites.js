@@ -225,7 +225,9 @@ function spec() {
   for (const [k, fn] of Object.entries(SITES)) out.push(Object.assign({ id: k === 'field' ? 'mq_prop_food_field' : `mq_prop_site_${k}`, category: 'prop' }, pack([shoot(TILE_S * 1.1, R => fn(R), 0.5, 0.5)])));
   out.push(Object.assign({ id: 'mq_prop_jacaranda', category: 'prop' }, pack([shoot(TILE_S, treeProp, 0.5, 0.5)])));
   out.push(Object.assign({ id: 'mq_prop_owned_flowers', category: 'prop' }, pack([shoot(TILE_S, flowersProp, 0.5, 0.5)])));
-  out.push(Object.assign({ id: 'mq_prop_metro', category: 'prop' }, pack([shoot(TILE_S * 1.1, metroStation, 0.5, 0.5)])));
+  // Same 56x56 frame and foot point as the Classic station, so the two styles swap without moving.
+  const metro = shoot(TILE_S * 1.1, metroStation, 0.5, 0.5);
+  out.push({ id: 'mq_prop_metro', category: 'prop', png: crop(metro, 112, 112, 56, 90).toDataURL('image/png'), canvas: [112, 112], pivot: [28, 45] });
   out.push(Object.assign({ id: 'mq_prop_barricade', category: 'prop' }, pack([shoot(TILE_S, barricade, 0.5, 0.5)])));
   for (let i = 0; i < BLOCK_STYLES.length; i++) out.push(Object.assign({ id: `mq_prop_block_${i}`, category: 'prop' }, pack([shoot(TILE_S, R => { R.shadow(1, 1, 1.4, 0.2); block(R, i); }, 2, 2)])));
   // Critters wander the La Roma maps (view-only). Idle at t=0, legs out at t=0.098 / 0.29.
