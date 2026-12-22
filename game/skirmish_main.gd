@@ -4295,7 +4295,7 @@ func _draw() -> void:
 		var landmark_tint := Color.WHITE if sim.is_visible(Skirmish.HUMAN, center_tile) else Color(0.5, 0.55, 0.64)
 		draw_texture(art.texture(medallion_id), _tile_to_screen(center_tile) - art.pivot(medallion_id), landmark_tint)
 	if sim.map_id in ["narvarte", "copilco"]:
-		draw_string(ThemeDB.fallback_font, _tile_to_screen(Vector2i(10, 9)) + Vector2(-58, -30), tr(MAP_NAMES[sim.map_id]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 116, 15, Color.WHITE)
+		draw_string(ThemeDB.fallback_font, _tile_to_screen(Vector2i(10, 9)) + Vector2(-120, -30), tr(MAP_NAMES[sim.map_id]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 240, 15, Color.WHITE)
 	for side in sim._sides():
 		for site in _source_sites(side):
 			var resource_id: String = site.id
