@@ -7,7 +7,7 @@ stories_total: 3
 
 # RTS lore pass: archetypes, the city economy and the four-act campaign · Sprint 1: Archetypes on the battlefield
 
-**Status:** 🚧 In review · branch `feat/rts-lore-pass-s1`, with [slice 45](../../SLICES.md#slice-45--workers-in-front-meeting-points-fields-that-replant)
+**Status:** ✅ Shipped 2026-12-21 · [PR #227](https://github.com/danybgoode/aomx/pull/227), [record](../../../docs/release/rts-lore-pass-s1-release-2026-12-21.md), owner playthrough owed · with [slice 45](../../SLICES.md#slice-45--workers-in-front-meeting-points-fields-that-replant)
 
 ## Stories
 
