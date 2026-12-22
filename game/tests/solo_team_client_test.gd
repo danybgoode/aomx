@@ -18,7 +18,7 @@ func _run() -> void:
 	client._choose_mode(2)
 	check(client.team_mode and client.selected_map == "la_roma_large" and client.selected_objective == "conquest",
 		"2v2 setup pins the large Conquest battlefield")
-	check(client.setup_map.disabled and not client.setup_objective.visible and client.setup_goal.text.contains("both opposing command posts"),
+	check(client.setup_map.disabled and not client.setup_objective.is_visible_in_tree() and client.setup_goal.text.contains("both opposing command posts"),
 		"2v2 setup explains team victory")
 	client._choose_faction(Skirmish.REGIOS)
 	check(client.sim.team_mode and client.sim._sides().size() == 4 and not client.choosing_faction,

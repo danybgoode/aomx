@@ -24,7 +24,7 @@ func _run() -> void:
 	for action in client.command_buttons:
 		check(client.command_buttons[action]._glyph_icon() is Texture2D, action + " has an icon")
 	for faction in Skirmish.FACTION_IDS:
-		check(client.setup_factions[faction].get_node("Row/Face").texture == skin.CRESTS[faction], faction + " shows its crest")
+		check(client.setup_factions[faction].pictures == [skin.CRESTS[faction]], faction + " shows its crest")
 	for maqueta in [true, false]:
 		client._set_art_style(maqueta)
 		for locale in ["es", "en"]:
@@ -32,7 +32,7 @@ func _run() -> void:
 			var where := "%s/%s" % ["maqueta" if maqueta else "classic", locale]
 			root.size = Vector2i(1280, 800)
 			client._show_setup()
-			for section in ["quick", "campaign", "multiplayer", "settings"]:
+			for section in ["quick", "campaign", "multiplayer", "help", "settings"]:
 				client.setup_nav_buttons[section].pressed.emit()
 				await process_frame
 				_check_rule(where + " " + section)
@@ -69,7 +69,7 @@ func _check_rule(where: String) -> void:
 	for node in client.find_children("*", "Control", true, false):
 		if not node.is_visible_in_tree():
 			continue
-		if node is Button and not node is CheckButton:
+		if node is Button:
 			buttons_seen += 1
 			var box := node.get_theme_stylebox("normal") as StyleBoxFlat
 			check(box != null and box.border_width_bottom == client.HudSkin.LIP, "%s: %s '%s' looks pressable" % [where, node.name, node.text])

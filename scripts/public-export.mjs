@@ -68,11 +68,7 @@ func verify() -> void:
   assert(scene.tr("Notary") == "Notaría", "Spanish translation must load")
   TranslationServer.set_locale("en")
   assert(scene.tr("PARTIDA RÁPIDA") == "QUICK MATCH", "English translation must load")
-  var has_multiplayer := false
-  for button in scene.setup_navigation.get_children():
-    if button.text == "MULTIJUGADOR":
-      has_multiplayer = true
-  assert(has_multiplayer, "Public navigation must include multiplayer")
+  assert(scene.setup_nav_buttons.has("multiplayer"), "Public navigation must include multiplayer")
   scene._choose_map(3)
   scene._choose_objective(2)
   assert(scene.selected_objective == "wonder", "Medium map Wonder must remain available")

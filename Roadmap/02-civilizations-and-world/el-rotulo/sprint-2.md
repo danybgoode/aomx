@@ -7,7 +7,7 @@ stories_total: 3
 
 # El rótulo: brand kit, HUD and home · Sprint 2: The HUD
 
-**Status:** ✅ Built, not released. Owner look owed.
+**Status:** ✅ Live 2026-12-22 as `public-9ce491aebe16` ([record](../../../docs/release/el-rotulo-s2-release-2026-12-22.md)). Owner look owed.
 
 ## Stories
 

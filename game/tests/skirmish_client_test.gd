@@ -40,7 +40,7 @@ func _run() -> void:
 	var migrated_settings = JSON.parse_string(FileAccess.get_file_as_string(ui_settings))
 	check(migrated_settings is Dictionary and migrated_settings.get("version") == 2 and migrated_settings.get("scale") == 1.0,
 		"migrated interface preference is saved in v2 format")
-	check("Roma Norte" in client.setup_map.get_item_text(0) and "stylized" in client.setup_map_details.text and "Cibeles" in client.setup_goal.text,
+	check("La Roma" in client.setup_map.get_item_text(0) and "stylized" in client.setup_map.cards[0].tooltip_text and "Cibeles" in client.setup_goal.text,
 		"La Roma setup gives sourced place context and both win routes")
 	check(client.setup_map.get_item_text(0).contains("Small") and client.setup_map.get_item_text(3).contains("Medium") and client.setup_map.get_item_text(4).contains("Large"),
 		"match setup offers small, medium and large battlegrounds")

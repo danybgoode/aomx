@@ -5,6 +5,7 @@ const FunnelOutbox = preload("res://funnel_outbox.gd")
 const AlphaConfig = preload("res://alpha_config.gd")
 const ArtCatalog = preload("res://art_catalog.gd")
 const BattleHud = preload("res://ui/battle_hud.gd")
+const HomeScreen = preload("res://ui/home_screen.gd")
 const MatchSave = preload("res://skirmish_persistence.gd")
 const MultiplayerClient = preload("res://multiplayer_client.gd")
 const MultiplayerState = preload("res://multiplayer_state.gd")
@@ -65,30 +66,23 @@ var outbox = FunnelOutbox.new()
 var funnel_sync: Node
 const FunnelSync = preload("res://funnel_sync.gd")
 var choosing_faction := true
+var home: Control
+# Shortcuts into the home screen, where the pictures live.
 var setup_background: TextureRect
 var setup_logo: TextureRect
-var setup_tagline_panel: PanelContainer
-var setup_navigation: VBoxContainer
+var setup_navigation: Control
 var setup_nav_buttons: Dictionary = {}
-var setup_sections: Dictionary = {}
 var home_section := "quick"
-var setup_campaign_nav: Button
-var setup_scroll: ScrollContainer
-var setup_help_dialog: AcceptDialog
-var setup_choice_grid: GridContainer
 var setup_start: Button
-var setup_column: VBoxContainer
 var selected_faction := Skirmish.REGIOS
 var setup_panel: PanelContainer
 var setup_goal: Label
-var setup_difficulty: OptionButton
-var setup_difficulty_details: Label
+var setup_difficulty: Container
 var selected_difficulty := "standard"
 var selected_map := "la_roma"
 var next_map_seed := 1
 var selected_objective := "la_roma"
-var setup_objective: OptionButton
-var setup_objective_label: Label
+var setup_objective: Container
 var campaign_mode := false
 var team_mode := false
 var selected_mission := "act_foranea"
@@ -104,27 +98,23 @@ var wonder_flag_path := WonderFlagCache.PATH
 var wonder_flag: Dictionary = {"enabled": false, "served": false}
 var wonder_flag_request: HTTPRequest
 var wonder_check_pending := false
-var setup_mode: OptionButton
-var setup_mission: OptionButton
+var setup_mode: Container
+var setup_mission: Container
 var setup_campaign_note: Label
 var selected_opponent := ""
 var setup_factions: Dictionary = {}
 # What someone on the board is saying: {id, tile, text, seconds}. One voice at a time.
 var bark: Dictionary = {}
 var bark_ready_msec := 0
-var setup_map: OptionButton
-var setup_map_details: Label
-var setup_opponent: OptionButton
+var setup_map: Container
+var setup_opponent: Container
 var setup_resume: Button
-var setup_import: Button
-var setup_note: Label
 var setup_save_error: Label
 var setup_online_code: LineEdit
 var setup_online_button: Button
 var setup_online_create: Button
 var setup_online_copy: Button
 var setup_replay_button: Button
-var setup_ui_scale: OptionButton
 var replay_file_dialog: FileDialog
 var save_import_dialog: FileDialog
 var save_export_dialog: FileDialog
@@ -168,6 +158,8 @@ var touch_pinch_distance := 0.0
 var touch_group_mode := false
 var hud_ui: Control
 var paused := false
+# The menu stopped the match, so closing it starts it again.
+var menu_paused := false
 var last_group_signature := ""
 var last_event_entities: Dictionary = {}
 var last_district_state := "neutral"
@@ -237,7 +229,6 @@ var legacy_ui_settings_path := "user://ui-settings.v1.json"
 var ui_scale := 1.0
 ## The language the player picked; empty means follow the device or browser language.
 var chosen_locale := ""
-var setup_language: OptionButton
 var reduced_motion := false
 ## The owner-approved Maqueta art (2026-12-09) is the default; Classic keeps the previous sprites.
 var art_style := "maqueta"
@@ -346,7 +337,8 @@ func _ready() -> void:
 	hover_hint.add_theme_font_size_override("font_size", 14)
 	hover_hint.add_theme_color_override("font_color", Color("ffe391"))
 	layer.add_child(hover_hint)
-	_build_faction_setup(layer)
+	_build_home(layer)
+	_refresh_setup_tips()
 	if outbox.state.has("player_id"):
 		campaign_flag = CampaignFlagCache.read(str(outbox.state.player_id), AlphaConfig.CHANNEL, campaign_flag_path)
 		wonder_flag = WonderFlagCache.read(str(outbox.state.player_id), AlphaConfig.CHANNEL, wonder_flag_path)
@@ -463,9 +455,9 @@ func _load_ui_settings() -> void:
 		else:
 			reduced_effects = reduced_motion
 	_set_ui_scale(ui_scale, false)
-	hud_ui.reduced_motion_choice.button_pressed = reduced_motion
-	hud_ui.reduced_effects_choice.button_pressed = reduced_effects
-	hud_ui.art_style_choice.set_pressed_no_signal(art_style == "maqueta")
+	hud_ui.reduced_motion_choice.set_quietly(reduced_motion)
+	hud_ui.reduced_effects_choice.set_quietly(reduced_effects)
+	hud_ui.art_style_choice.set_quietly(art_style == "maqueta")
 	_apply_art_style()
 	if legacy:
 		_save_ui_settings()
@@ -475,8 +467,6 @@ func _set_ui_scale(value: float, persist: bool = true) -> void:
 	var index := allowed.find(value)
 	ui_scale = allowed[index] if index >= 0 else 1.0
 	hud_ui.set_ui_scale(ui_scale)
-	if setup_ui_scale != null:
-		setup_ui_scale.select(allowed.find(ui_scale))
 	_layout_setup()
 	if persist:
 		_save_ui_settings()
@@ -496,6 +486,8 @@ func _apply_art_style() -> void:
 	critters.clear()
 	if terrain_layer != null:
 		terrain_layer.queue_redraw()
+	if home != null:
+		home.dress(art)
 	queue_redraw()
 
 func _set_reduced_motion(value: bool) -> void:
@@ -533,27 +525,27 @@ func _set_locale(locale: String) -> void:
 
 ## Plain Control text re-translates by itself; text composed at runtime is rebuilt here.
 func _refresh_language() -> void:
-	var index := GameText.SUPPORTED.find(GameText.current())
-	if setup_language != null:
-		setup_language.select(index)
 	if hud_ui != null:
-		hud_ui.language_choice.select(index)
-	if setup_map != null:
-		var entries := _map_entries()
-		for i in entries.size():
-			setup_map.set_item_text(i, entries[i])
+		hud_ui.language_choice.select(GameText.SUPPORTED.find(GameText.current()))
+	if home != null:
+		_refresh_setup_tips()
 		_choose_map(Skirmish.MAP_IDS.find(selected_map))
-		_choose_difficulty(Skirmish.AI_LEVELS.find(selected_difficulty))
 		_refresh_campaign_setup()
 		_layout_setup()
 	if sim != null:
 		_update_hud()
 	queue_redraw()
 
-func _map_entries() -> Array[String]:
-	var roma_copy: Dictionary = MapGeography.map_copy("la_roma", GameText.current())
-	var roma_label := str(roma_copy.get("label", "La Roma — Roma Norte / Cibeles"))
-	return [tr(roma_label) + tr(" · Small 28×28"), tr("Narvarte · Small 28×28"), tr("Copilco · Small 28×28"), tr("La Roma · Medium 56×56"), tr("La Roma · Large 96×96")]
+## The long explanations wait behind the pictures.
+func _refresh_setup_tips() -> void:
+	setup_map.set_item_tooltip(0, str(MapGeography.map_copy("la_roma", GameText.current()).get("description", "")))
+	for i in [1, 2]:
+		setup_map.set_item_tooltip(i, "An authored CDMX-inspired skirmish. Any faction can play here.")
+	for entry in [[3, 56], [4, 96]]:
+		setup_map.set_item_tooltip(entry[0], tr("A %d×%d La Roma battlefield with a bicitaxi scout, distant expansions and discoverable resource sites. Site locations vary each new match.") % [entry[1], entry[1]])
+	var levels := ["Builds at a measured pace so you can practice counters.", "Scouts and changes plans when you show a threat.", "Reacts sooner and presses an advantage."]
+	for i in levels.size():
+		setup_difficulty.set_item_tooltip(i, tr(levels[i]) + tr(" Same rules and sight."))
 
 func _load_audio_settings() -> void:
 	if FileAccess.file_exists(audio_settings_path):
@@ -629,6 +621,10 @@ func _emit_cue(kind: String, key: String, tile: Vector2i = Vector2i(-1, -1)) -> 
 	return true
 
 func _toggle_pause() -> void:
+	if menu_paused:
+		# The pause button under an open menu means "go on".
+		hud_ui.diagnostics.hide()
+		return
 	if online or offline_replay:
 		if replay_active:
 			paused = not paused
@@ -715,500 +711,149 @@ func _starting_camera_tile() -> Vector2i:
 		return home + (_center_tile() - home) * 5 / 9
 	return Vector2i(7, 7)
 
-func _build_faction_setup(layer: CanvasLayer) -> void:
-	setup_background = TextureRect.new()
-	setup_background.texture = preload("res://assets/menu/roma-home-background.png")
-	setup_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	setup_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	setup_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(setup_background)
-	setup_logo = TextureRect.new()
-	setup_logo.texture = HudSkin.LOGO
-	setup_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	setup_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	setup_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	setup_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	setup_background.add_child(setup_logo)
-	setup_tagline_panel = PanelContainer.new()
-	setup_tagline_panel.add_theme_stylebox_override("panel", HudSkin.panel(8, true))
-	setup_background.add_child(setup_tagline_panel)
-	var tagline := Label.new()
-	tagline.text = "CONQUISTA LA CIUDAD\nSOBREVIVE A LA GENTRIFICACIÓN"
-	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tagline.add_theme_color_override("font_color", Color("f7d47b"))
-	tagline.add_theme_font_size_override("font_size", 15)
-	setup_tagline_panel.add_child(tagline)
-	setup_navigation = VBoxContainer.new()
-	setup_navigation.add_theme_constant_override("separation", 8)
-	setup_background.add_child(setup_navigation)
-	for entry in [["PARTIDA RÁPIDA", "quick"], ["CAMPAÑA", "campaign"], ["MULTIJUGADOR", "multiplayer"], ["CÓMO JUGAR", "help"], ["AJUSTES", "settings"], ["SALIR", "exit"]]:
-		if entry[1] == "exit" and OS.has_feature("web"):
+func _build_home(layer: CanvasLayer) -> void:
+	home = HomeScreen.new()
+	layer.add_child(home)
+	setup_background = home.background
+	setup_logo = home.logo
+	setup_navigation = home.rail
+	setup_nav_buttons = home.rail.stations
+	setup_panel = home.panel
+	setup_goal = home.goal_words
+	setup_difficulty = home.spice
+	setup_objective = home.goal
+	setup_mode = home.teams
+	setup_mission = home.acts
+	setup_campaign_note = home.act_words
+	setup_map = home.board
+	setup_opponent = home.rival
+	setup_resume = home.resume
+	setup_save_error = home.status
+	setup_online_code = home.code
+	setup_online_button = home.join
+	setup_online_create = home.create
+	setup_online_copy = home.copy
+	setup_replay_button = home.replay
+	setup_start = home.start
+	for i in Skirmish.FACTION_IDS.size():
+		setup_factions[Skirmish.FACTION_IDS[i]] = home.club.cards[i]
+	for entry in [["quick", "PARTIDA RÁPIDA", "play"], ["campaign", "CAMPAÑA", "campaign"], ["multiplayer", "MULTIJUGADOR", "online"],
+		["help", "CÓMO JUGAR", "howto"], ["settings", "AJUSTES", "settings"], ["exit", "SALIR", "exit"]]:
+		if entry[0] == "exit" and OS.has_feature("web"):
 			continue
-		var nav_button := Button.new()
-		nav_button.text = entry[0]
-		nav_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		nav_button.custom_minimum_size.y = 50
-		nav_button.add_theme_font_size_override("font_size", 19)
-		HudSkin.apply_button(nav_button)
-		HudSkin.set_icon(nav_button, {"quick": "play", "multiplayer": "online", "help": "howto"}.get(entry[1], entry[1]), 26)
-		setup_nav_buttons[entry[1]] = nav_button
-		if entry[1] == "campaign":
-			setup_campaign_nav = nav_button
-			nav_button.disabled = not _campaign_allowed()
-			nav_button.tooltip_text = "Campaign opens when its private alpha flag is enabled." if nav_button.disabled else "Open the campaign chapter."
-		nav_button.pressed.connect(_setup_navigation_action.bind(entry[1]))
-		setup_navigation.add_child(nav_button)
-	setup_help_dialog = AcceptDialog.new()
-	setup_help_dialog.title = "CÓMO JUGAR"
-	setup_help_dialog.dialog_text = "Select a worker with left click. Right click a resource to gather it. Build a post to recruit units. Use the minimap or move the pointer to any screen edge to pan the camera. Win by meeting the selected objective."
-	add_child(setup_help_dialog)
-	setup_panel = PanelContainer.new()
-	setup_panel.position = Vector2(235, 105)
-	setup_panel.size = Vector2(810, 420)
-	setup_panel.add_theme_stylebox_override("panel", HudSkin.panel(10, true))
-	layer.add_child(setup_panel)
-	setup_panel.visibility_changed.connect(_refresh_home)
-	hud_ui.diagnostics.visibility_changed.connect(_refresh_home)
-	var margin := MarginContainer.new()
-	for side in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 24)
-	setup_panel.add_child(margin)
-	var scroll := ScrollContainer.new()
-	setup_scroll = scroll
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	margin.add_child(scroll)
-	var column := VBoxContainer.new()
-	setup_column = column
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 10)
-	scroll.add_child(column)
-	var title := Label.new()
-	title.text = "Choose a faction"
-	title.add_theme_font_size_override("font_size", 30)
-	column.add_child(title)
-	var scale_row := HFlowContainer.new()
-	column.add_child(scale_row)
-	var scale_label := Label.new()
-	scale_label.text = "Interface size"
-	scale_label.add_theme_font_size_override("font_size", 18)
-	scale_row.add_child(scale_label)
-	setup_ui_scale = OptionButton.new()
-	for label in ["100%", "125%", "150%"]:
-		setup_ui_scale.add_item(label)
-	setup_ui_scale.custom_minimum_size = Vector2(130, 44)
-	setup_ui_scale.add_theme_font_size_override("font_size", 16)
-	setup_ui_scale.item_selected.connect(func(index: int) -> void: _set_ui_scale([1.0, 1.25, 1.5][index]))
-	scale_row.add_child(setup_ui_scale)
-	# Language sits in the interface row: the setup layout regroups the column's other children.
-	var language_row := scale_row
-	var gap := Control.new()
-	gap.custom_minimum_size.x = 24
-	language_row.add_child(gap)
-	var language_label := Label.new()
-	language_label.text = "Language"
-	language_label.add_theme_font_size_override("font_size", 18)
-	language_row.add_child(language_label)
-	setup_language = OptionButton.new()
-	for code in GameText.SUPPORTED:
-		setup_language.add_item(GameText.LABELS[code])
-	# Each language name stays in its own language, whatever the current locale.
-	setup_language.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	setup_language.select(GameText.SUPPORTED.find(GameText.current()))
-	setup_language.custom_minimum_size = Vector2(150, 44)
-	setup_language.add_theme_font_size_override("font_size", 16)
-	setup_language.item_selected.connect(func(index: int) -> void: _set_locale(GameText.SUPPORTED[index]))
-	language_row.add_child(setup_language)
-	setup_ui_scale.select([1.0, 1.25, 1.5].find(ui_scale))
-	setup_goal = Label.new()
-	setup_goal.text = tr("Win by destroying the opposing command post or holding the center for %d seconds.") % int(sim.content.objectives.district_hold_ticks / 10)
-	setup_goal.add_theme_font_size_override("font_size", 18)
-	column.add_child(setup_goal)
-	var difficulty_label := Label.new()
-	difficulty_label.text = "Opponent difficulty"
-	difficulty_label.add_theme_font_size_override("font_size", 18)
-	column.add_child(difficulty_label)
-	setup_difficulty = OptionButton.new()
-	for level in Skirmish.AI_LEVELS:
-		setup_difficulty.add_item(GameText.source(level))
-	setup_difficulty.select(1)
-	setup_difficulty.item_selected.connect(_choose_difficulty)
-	setup_difficulty.custom_minimum_size.y = 42
-	column.add_child(setup_difficulty)
-	setup_difficulty_details = Label.new()
-	setup_difficulty_details.text = "Standard: Scouts and changes plans when you show a threat. Same rules and sight."
-	setup_difficulty_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(setup_difficulty_details)
-	var map_label := Label.new()
-	map_label.text = "Battlefield / map size"
-	map_label.add_theme_font_size_override("font_size", 18)
-	column.add_child(map_label)
-	setup_map = OptionButton.new()
-	for entry in _map_entries():
-		setup_map.add_item(entry)
-	setup_map.item_selected.connect(_choose_map)
-	setup_map.custom_minimum_size.y = 42
-	column.add_child(setup_map)
-	setup_map_details = Label.new()
-	setup_map_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(setup_map_details)
-	_choose_map(0)
-	var mode_label := Label.new()
-	mode_label.text = "Play mode"
-	mode_label.add_theme_font_size_override("font_size", 18)
-	column.add_child(mode_label)
-	setup_mode = OptionButton.new()
-	setup_mode.add_item("Solo skirmish")
-	setup_mode.add_item("Campaign chapter")
-	setup_mode.add_item("2 v 2 · You + AI ally vs two AI opponents")
-	setup_mode.set_item_disabled(1, not _campaign_allowed())
-	setup_mode.item_selected.connect(_choose_mode)
-	setup_mode.custom_minimum_size.y = 42
-	column.add_child(setup_mode)
-	setup_objective_label = Label.new()
-	setup_objective_label.text = "Solo objective"
-	setup_objective_label.add_theme_font_size_override("font_size", 18)
-	column.add_child(setup_objective_label)
-	setup_objective = OptionButton.new()
-	for label in ["La Roma — post or center", "Conquest — post only", "Wonder — build and defend"]:
-		setup_objective.add_item(label)
-	setup_objective.set_item_disabled(2, true)
-	setup_objective.set_item_tooltip(2, "Wonder is off until a served alpha decision enables it on La Roma.")
-	setup_objective.item_selected.connect(_choose_objective)
-	setup_objective.custom_minimum_size.y = 42
-	column.add_child(setup_objective)
-	setup_mission = OptionButton.new()
+		home.rail.add_station(entry[0], entry[1], entry[2])
+	home.rail.go.connect(_setup_navigation_action)
 	var chapter := CampaignMissions.load_manifest()
 	if chapter.ok:
 		for mission in chapter.data.missions:
-			setup_mission.add_item(_act_name(mission))
+			setup_mission.add_item(str(mission.title))
+	setup_difficulty.select(1)
+	home.club.item_selected.connect(func(index: int) -> void: _select_faction(Skirmish.FACTION_IDS[index]))
+	setup_difficulty.item_selected.connect(_choose_difficulty)
+	setup_map.item_selected.connect(_choose_map)
+	setup_mode.item_selected.connect(_choose_mode)
+	setup_objective.item_selected.connect(_choose_objective)
 	setup_mission.item_selected.connect(_choose_mission)
-	setup_mission.custom_minimum_size.y = 42
-	column.add_child(setup_mission)
-	setup_campaign_note = Label.new()
-	setup_campaign_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(setup_campaign_note)
-	column.move_child(mode_label, 2)
-	column.move_child(setup_mode, 3)
-	column.move_child(setup_objective_label, 4)
-	column.move_child(setup_objective, 5)
-	column.move_child(setup_mission, 6)
-	column.move_child(setup_campaign_note, 7)
-	_refresh_campaign_setup()
-	var opponent_label := Label.new()
-	opponent_label.text = "Opponent faction"
-	opponent_label.add_theme_font_size_override("font_size", 18)
-	column.add_child(opponent_label)
-	setup_opponent = OptionButton.new()
-	for entry in ["Opponent: Classic rival", "Opponent: Regios", "Opponent: Poblanos", "Opponent: Oaxaqueños", "Opponent: Veracruzanos"]:
-		setup_opponent.add_item(entry)
 	setup_opponent.item_selected.connect(_choose_opponent)
-	setup_opponent.custom_minimum_size.y = 42
-	column.add_child(setup_opponent)
-	for faction in Skirmish.FACTION_IDS:
-		setup_factions[faction] = _faction_card(faction)
-		column.add_child(setup_factions[faction])
-	setup_resume = Button.new()
-	setup_resume.text = "Resume saved match"
-	setup_resume.custom_minimum_size.y = 50
 	setup_resume.pressed.connect(_resume_match)
-	HudSkin.apply_button(setup_resume)
-	var recovery_label := Label.new()
-	recovery_label.text = "Continue or join privately"
-	recovery_label.add_theme_font_size_override("font_size", 18)
-	column.add_child(recovery_label)
-	column.add_child(setup_resume)
-	setup_import = Button.new()
-	setup_import.text = "Import saved solo match"
-	setup_import.custom_minimum_size.y = 50
-	setup_import.pressed.connect(_choose_save_import)
-	HudSkin.apply_button(setup_import)
-	column.add_child(setup_import)
-	setup_online_code = LineEdit.new()
-	setup_online_code.placeholder_text = "Room code from a friend" if AlphaConfig.CHANNEL == "public" else "Private match invite code"
-	setup_online_code.secret = AlphaConfig.CHANNEL != "public"
-	setup_online_code.text = invite_code
-	setup_online_code.custom_minimum_size.y = 42
-	column.add_child(setup_online_code)
-	setup_online_code.visible = true
-	setup_online_create = Button.new()
-	setup_online_create.text = "Create private room"
-	setup_online_create.custom_minimum_size.y = 50
-	setup_online_create.pressed.connect(_create_online_room)
-	HudSkin.apply_button(setup_online_create)
-	column.add_child(setup_online_create)
-	setup_online_create.visible = AlphaConfig.CHANNEL == "public"
-	setup_online_copy = Button.new()
-	setup_online_copy.text = "Copy room code"
-	setup_online_copy.custom_minimum_size.y = 50
-	setup_online_copy.pressed.connect(func() -> void: DisplayServer.clipboard_set(setup_online_code.text.strip_edges()))
-	HudSkin.apply_button(setup_online_copy)
-	column.add_child(setup_online_copy)
-	setup_online_copy.visible = AlphaConfig.CHANNEL == "public"
-	setup_online_copy.disabled = true
-	setup_online_button = Button.new()
-	setup_online_button.text = "Join room" if AlphaConfig.CHANNEL == "public" else "Join private match · invite and host required"
-	setup_online_button.custom_minimum_size.y = 50
-	setup_online_button.pressed.connect(_join_online_match)
-	HudSkin.apply_button(setup_online_button)
-	column.add_child(setup_online_button)
-	setup_online_button.visible = true
-	setup_replay_button = Button.new()
-	setup_replay_button.text = "Open saved replay" if AlphaConfig.CHANNEL == "public" else "Open saved private replay"
-	setup_replay_button.custom_minimum_size.y = 50
+	setup_start.pressed.connect(_press_start)
 	setup_replay_button.pressed.connect(_choose_replay_file)
-	HudSkin.apply_button(setup_replay_button)
-	column.add_child(setup_replay_button)
-	var note := Label.new()
-	note.text = "These are fictional strategies, not descriptions of regional people."
-	note.add_theme_font_size_override("font_size", 17)
-	column.add_child(note)
-	column.move_child(note, 7)
-	setup_note = note
-	setup_save_error = Label.new()
-	setup_save_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	setup_save_error.add_theme_color_override("font_color", Color("ffb49f"))
-	column.add_child(setup_save_error)
-	setup_choice_grid = GridContainer.new()
-	setup_choice_grid.columns = 2
-	setup_choice_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	setup_choice_grid.add_theme_constant_override("h_separation", 12)
-	setup_choice_grid.add_theme_constant_override("v_separation", 12)
-	column.add_child(setup_choice_grid)
-	var factions := _setup_section(setup_choice_grid, "1. ELIGE TU FACCIÓN")
-	var battle := _setup_section(setup_choice_grid, "2. DEFINE TU BATALLA")
-	var rival := _setup_section(setup_choice_grid, "3. ELIGE A TU OPONENTE")
-	var continue_section := _setup_section(setup_choice_grid, "CONTINÚA O ÚNETE")
-	setup_sections = {"factions": factions.get_parent(), "battle": battle.get_parent(), "rival": rival.get_parent()}
-	for control in setup_factions.values() + [note]:
-		control.reparent(factions, false)
-	for control in [mode_label, setup_mode, setup_objective_label, setup_objective, setup_mission, setup_campaign_note,
-		map_label, setup_map, setup_map_details]:
-		control.reparent(battle, false)
-	for control in [opponent_label, setup_opponent, difficulty_label, setup_difficulty, setup_difficulty_details]:
-		control.reparent(rival, false)
-	for control in [recovery_label, setup_resume, setup_import, setup_online_code, setup_online_create,
-		setup_online_copy, setup_online_button,
-		setup_replay_button, setup_save_error]:
-		control.reparent(continue_section, false)
-	column.move_child(setup_goal, 2)
-	column.move_child(setup_choice_grid, 3)
-	for picker: OptionButton in [setup_ui_scale, setup_language, setup_mode, setup_objective, setup_mission, setup_map, setup_opponent, setup_difficulty]:
-		HudSkin.apply_button(picker)
-	setup_start = Button.new()
-	setup_start.text = "¡INICIAR BATALLA!"
-	setup_start.custom_minimum_size.y = 64
-	setup_start.pressed.connect(func() -> void: _choose_faction(selected_faction))
-	HudSkin.apply_button(setup_start, "go")
-	setup_start.add_theme_font_size_override("font_size", 24)
-	var setup_root := VBoxContainer.new()
-	setup_root.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	margin.add_child(setup_root)
-	scroll.reparent(setup_root, false)
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	setup_root.add_child(setup_start)
+	setup_online_create.pressed.connect(_create_online_room)
+	setup_online_copy.pressed.connect(func() -> void: DisplayServer.clipboard_set(setup_online_code.text.strip_edges()))
+	setup_online_button.pressed.connect(_join_online_match)
+	setup_online_code.text_submitted.connect(_join_online_match.unbind(1))
+	var public := AlphaConfig.CHANNEL == "public"
+	setup_online_code.placeholder_text = "Room code from a friend" if public else "Private match invite code"
+	setup_online_code.secret = not public
+	setup_online_code.text = invite_code
+	setup_online_create.visible = public
+	setup_online_copy.visible = public
+	setup_online_copy.disabled = true
+	setup_online_button.text = "Join room" if public else "Join private match · invite and host required"
+	setup_replay_button.text = "Open saved replay" if public else "Open saved private replay"
+	setup_panel.visibility_changed.connect(_refresh_home)
+	hud_ui.diagnostics.visibility_changed.connect(_menu_changed)
+	home.dress(art)
 	_select_faction(selected_faction)
+	_choose_map(0)
+	_refresh_campaign_setup()
 
 func _setup_navigation_action(action: String) -> void:
 	match action:
-		"quick", "campaign", "multiplayer":
+		"quick", "campaign", "multiplayer", "help":
 			hud_ui.diagnostics.hide()
 			home_section = action
-			_choose_mode(1 if action == "campaign" else 0)
-			setup_scroll.scroll_vertical = 0
-			if action == "multiplayer":
+			home.more_open = false
+			setup_save_error.text = ""
+			if action != "help":
+				_choose_mode(1 if action == "campaign" else 0)
+			home.scroll.scroll_vertical = 0
+			_refresh_home()
+			if action == "multiplayer" and not DisplayServer.is_touchscreen_available():
 				setup_online_code.grab_focus()
-		"help":
-			setup_help_dialog.popup_centered(Vector2i(520, 280))
 		"settings":
 			_update_hud()
 			hud_ui.diagnostics.show()
 		"exit":
 			get_tree().quit()
 
-## Which home section is open: its button is lit and only its controls show.
+func _press_start() -> void:
+	if home_section == "help":
+		_practice()
+	else:
+		_choose_faction(selected_faction)
+
+## The first act teaches the game, so that is where practice goes.
+func _practice() -> void:
+	_choose_mode(1 if _campaign_allowed() else 0)
+	if campaign_mode:
+		_choose_mission(0)
+	_start_match(selected_faction, "learner")
+
+## Which home section is open: its station is lit and only its choices show.
 func _refresh_home() -> void:
-	if setup_panel == null or setup_start == null or setup_background == null:
+	if home == null:
 		return
-	var home := setup_panel.visible
-	var settings: bool = home and hud_ui.diagnostics.visible
-	setup_background.visible = home
-	# The settings panel takes this one's place; it must also stop catching clicks.
+	var at_home := setup_panel.visible
+	var settings: bool = at_home and hud_ui.diagnostics.visible
+	setup_background.visible = at_home
+	# Settings takes this sheet's place; the sheet must also stop catching clicks.
 	setup_panel.modulate.a = 0.0 if settings else 1.0
 	setup_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE if settings else Control.MOUSE_FILTER_STOP
 	setup_panel.get_child(0).visible = not settings
-	hud_ui.set_home(home, setup_panel.get_parent())
-	var online_section := home_section == "multiplayer"
-	for id in setup_sections:
-		setup_sections[id].visible = not online_section
-	setup_start.visible = not online_section
-	setup_goal.visible = not online_section
-	var lit := "settings" if settings else home_section
-	for id in setup_nav_buttons:
-		var on: bool = id == lit
-		var button: Button = setup_nav_buttons[id]
-		HudSkin.set_kind(button, "chosen" if on else "plain")
+	hud_ui.set_home(at_home, home)
+	home.section = home_section
+	home.refresh(team_mode)
+	setup_start.text = "PRACTICE NOW" if home_section == "help" else tr("PLAY ACT %s") % ["I", "II", "III", "IV"][maxi(0, CampaignMissions.MISSION_IDS.find(selected_mission))] if campaign_mode else "¡INICIAR BATALLA!"
+	home.rail.light("settings" if settings else home_section)
 
-func _setup_factor() -> float:
-	return clampf(get_viewport().get_visible_rect().size.x / 1280.0, 0.78, 1.2) * ui_scale
-
-func _setup_section(grid: GridContainer, heading: String) -> VBoxContainer:
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", HudSkin.panel(12, true))
-	grid.add_child(panel)
-	var section := VBoxContainer.new()
-	section.add_theme_constant_override("separation", 6)
-	panel.add_child(section)
-	var title := Label.new()
-	title.text = heading
-	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", Color("f1cf88"))
-	section.add_child(title)
-	return section
+## Opening the menu stops a solo match; closing it goes on. A shared match can't wait.
+func _menu_changed() -> void:
+	var open: bool = hud_ui.diagnostics.visible
+	if open and not choosing_faction and not online and not offline_replay and not paused:
+		menu_paused = true
+		paused = true
+		hud_ui.set_play_state(true)
+	elif not open and menu_paused:
+		menu_paused = false
+		paused = false
+		accumulator = 0.0
+		hud_ui.set_play_state(false)
+	hud_ui.set_menu_title("SETTINGS" if choosing_faction else "MENU" if online or offline_replay else "PAUSE")
+	_refresh_home()
 
 func _select_faction(faction: String) -> void:
 	selected_faction = faction
-	for id in setup_factions:
-		HudSkin.set_kind(setup_factions[id], "chosen" if id == faction else "plain")
-
-func _faction_card(faction: String) -> Button:
-	# Face, one verb and the plain rule. The verb is the whole plan in one word.
-	var rule: Dictionary = Canon.trait_of(faction).rts
-	var card := Button.new()
-	HudSkin.apply_button(card)
-	card.pressed.connect(_select_faction.bind(faction))
-	var row := HBoxContainer.new()
-	row.name = "Row"
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
-	row.add_theme_constant_override("separation", 12)
-	card.add_child(row)
-	var face := TextureRect.new()
-	face.name = "Face"
-	face.texture = HudSkin.CRESTS[faction]
-	face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	face.custom_minimum_size = Vector2(76, 72)
-	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(face)
-	var words := VBoxContainer.new()
-	words.name = "Words"
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	words.add_theme_constant_override("separation", 1)
-	row.add_child(words)
-	var head := HFlowContainer.new()
-	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_theme_constant_override("h_separation", 10)
-	head.add_theme_constant_override("v_separation", 0)
-	words.add_child(head)
-	for part in [[GameText.source(faction), HudSkin.ink("plain")], [str(rule.verb), Color("a3005a")]]:
-		var label := Label.new()
-		label.text = part[0]
-		label.add_theme_font_size_override("font_size", 19)
-		label.add_theme_color_override("font_color", part[1])
-		head.add_child(label)
-	var plain := Label.new()
-	plain.name = "Plain"
-	plain.text = rule.plain
-	plain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	plain.add_theme_font_size_override("font_size", 14)
-	plain.add_theme_color_override("font_color", HudSkin.ink("plain"))
-	words.add_child(plain)
-	# A button doesn't grow with its children, so follow the wrapped text.
-	row.minimum_size_changed.connect(func() -> void: card.custom_minimum_size.y = row.get_combined_minimum_size().y + 16.0)
-	return card
+	home.club.select(Skirmish.FACTION_IDS.find(faction))
+	home.club_rule.text = Canon.trait_of(faction).rts.plain
 
 func _layout_setup() -> void:
-	if setup_panel == null or get_viewport() == null:
+	if home == null or get_viewport() == null:
 		return
 	var view := get_viewport().get_visible_rect().size
-	setup_background.size = view
-	var setup_factor := _setup_factor()
-	var layout_view := view / setup_factor
-	var mobile := view.x < 1000.0 or view.y < 650.0
-	var landscape := layout_view.x > layout_view.y
-	setup_logo.position = Vector2(12, 8)
-	setup_logo.size = Vector2(view.x - 24.0, 114)
-	setup_tagline_panel.visible = not mobile
-	setup_navigation.visible = not mobile
-	# The rail follows the interface size as far as the window has room for it.
-	var rail_share := minf(0.3, 0.23 + (ui_scale - 1.0) * 0.14)
-	if not mobile:
-		var rail_width := view.x * rail_share - 42.0
-		var k := minf(setup_factor, minf(rail_width / 236.0, (view.y - 16.0) / 640.0))
-		setup_logo.position = Vector2(14, 12)
-		setup_logo.size = Vector2(rail_width + 12.0, 138.0 * k)
-		var tagline: Label = setup_tagline_panel.get_child(0)
-		tagline.add_theme_font_size_override("font_size", roundi(13.0 * k))
-		setup_tagline_panel.position = Vector2(20, 16.0 + 146.0 * k)
-		setup_tagline_panel.size = Vector2(rail_width, 56.0 * k)
-		setup_navigation.position = Vector2(20, 16.0 + 236.0 * k)
-		setup_navigation.size = Vector2(rail_width, 370.0 * k)
-		for button: Button in setup_nav_buttons.values():
-			button.custom_minimum_size.y = 50.0 * k
-			button.add_theme_font_size_override("font_size", roundi(19.0 * k))
-			button.add_theme_constant_override("icon_max_width", roundi(26.0 * k))
-	var hold_seconds := int(sim.content.objectives.district_hold_ticks / 10)
-	if selected_map == "la_roma":
-		setup_goal.text = (tr("Destroy enemy post or hold Cibeles for %ds.") % hold_seconds) if mobile else str(MapGeography.map_copy("la_roma", GameText.current()).get("wins", "Destroy the opposing command post or hold Cibeles for 75 seconds."))
-	elif selected_map in ["la_roma_medium", "la_roma_large"]:
-		setup_goal.text = (tr("Scout, expand, hold center for %ds.") % hold_seconds) if mobile else (tr("Explore the larger district; destroy the opposing post or hold the center for %d seconds.") % hold_seconds)
-	else:
-		setup_goal.text = (tr("Destroy enemy post or hold the center for %ds.") % hold_seconds) if mobile else (tr("Win by destroying the opposing command post or holding the center for %d seconds.") % hold_seconds)
-	if campaign_mode:
-		var selected := CampaignMissions.find_mission(selected_mission)
-		if selected.ok:
-			setup_goal.text = _campaign_description(selected.data)
-	elif team_mode:
-		setup_goal.text = "2 v 2 Conquest: destroy both opposing command posts. Your AI ally has its own economy."
-	elif selected_objective == "conquest":
-		setup_goal.text = "Conquest: destroy the opposing command post. Holding the center does not win."
-	elif selected_objective == "wonder":
-		setup_goal.text = "Wonder: build at Godín, defend for 90 seconds, or destroy the enemy post."
-	setup_goal.add_theme_font_size_override("font_size", 14 if mobile else 18)
-	setup_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	setup_map_details.add_theme_font_size_override("font_size", 12 if mobile else 16)
-	setup_note.text = "Fictional faction bonuses." if mobile and not landscape else "These are fictional strategies, not descriptions of regional people."
-	for b in [setup_resume, setup_import, setup_online_button, setup_replay_button]:
-		b.custom_minimum_size.y = 48 if mobile else 52
-		b.add_theme_font_size_override("font_size", 15 if mobile else 20)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	setup_note.add_theme_font_size_override("font_size", 12 if mobile else 17)
-	setup_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var column: VBoxContainer = setup_column
-	column.add_theme_constant_override("separation", 6 if mobile else 7)
-	for picker: OptionButton in [setup_mode, setup_objective, setup_mission, setup_opponent, setup_map, setup_difficulty]:
-		# The longest entry must not push the panel wider than the screen.
-		picker.fit_to_longest_item = false
-		picker.clip_text = true
-	var title: Label = column.get_child(0)
-	title.text = "MULTIJUGADOR" if home_section == "multiplayer" else "CAMPAÑA" if campaign_mode else "NUEVA BATALLA"
-	title.add_theme_font_size_override("font_size", 22 if mobile else 30)
-	setup_difficulty.custom_minimum_size.y = 32 if mobile else 38
-	setup_map.custom_minimum_size.y = 32 if mobile else 38
-	setup_objective.custom_minimum_size.y = 32 if mobile else 38
-	setup_opponent.custom_minimum_size.y = 32 if mobile else 38
-	setup_difficulty_details.add_theme_font_size_override("font_size", 12 if mobile else 16)
-	setup_panel.scale = Vector2.ONE * setup_factor
-	if mobile:
-		setup_panel.size = Vector2(layout_view.x - 24, minf(layout_view.y - 24, (view.y - 142.0) / setup_factor))
-		setup_panel.position = Vector2((view.x - setup_panel.size.x * setup_factor) * 0.5, 130)
-	else:
-		var left_space := view.x * rail_share / setup_factor
-		setup_panel.size = Vector2(minf(1080.0, layout_view.x - left_space - 24), minf(700.0, layout_view.y - 40))
-		setup_panel.position = Vector2(left_space * setup_factor, (view.y - setup_panel.size.y * setup_factor) * 0.5)
-	# Two columns need room: a large interface size or one open section reads better in one.
-	var form_width := layout_view.x - 24.0 - (0.0 if mobile else view.x * rail_share / setup_factor)
-	var columns := 1 if mobile or home_section == "multiplayer" or form_width < 760.0 else 2
-	if setup_choice_grid.columns != columns:
-		setup_choice_grid.columns = columns
-		# The panel can only shrink once the narrower grid has been measured.
-		_layout_setup.call_deferred()
-	hud_ui.home_rect = Rect2() if mobile else Rect2(view.x * rail_share, 20, view.x * (1.0 - rail_share) - 24.0, view.y - 40.0)
+	setup_goal.text = _goal_text()
+	home.layout(view, ui_scale)
+	hud_ui.home_rect = home.get_meta("place")
 	_refresh_home()
 	if replay_button != null:
 		var objectives: Panel = hud_ui.objective_panel
@@ -1220,6 +865,24 @@ func _layout_setup() -> void:
 		replay_button.position = Vector2(replay_x, replay_y)
 	_apply_resize_zoom(view)
 	queue_redraw()
+
+## One sentence: how this match is won, or what this act changes.
+func _goal_text() -> String:
+	if campaign_mode:
+		var selected := CampaignMissions.find_mission(selected_mission)
+		return _campaign_description(selected.data) if selected.ok else ""
+	if team_mode:
+		return "2 v 2 Conquest: destroy both opposing command posts. Your AI ally has its own economy."
+	if selected_objective == "conquest":
+		return "Conquest: destroy the opposing command post. Holding the center does not win."
+	if selected_objective == "wonder":
+		return "Wonder: build at Godín, defend for 90 seconds, or destroy the enemy post."
+	if selected_map == "la_roma":
+		return str(MapGeography.map_copy("la_roma", GameText.current()).get("wins", "Destroy the opposing command post or hold Cibeles for 75 seconds."))
+	var hold_seconds := int(sim.content.objectives.district_hold_ticks / 10)
+	if selected_map in ["la_roma_medium", "la_roma_large"]:
+		return tr("Explore the larger district; destroy the opposing post or hold the center for %d seconds.") % hold_seconds
+	return tr("Win by destroying the opposing command post or holding the center for %d seconds.") % hold_seconds
 
 func _show_setup() -> void:
 	choosing_faction = true
@@ -1263,8 +926,6 @@ func _show_setup() -> void:
 	if replay_button != null:
 		replay_button.hide()
 	setup_resume.disabled = not FileAccess.file_exists(save_path)
-	setup_resume.text = "Resume saved match" if not setup_resume.disabled else "No saved match yet"
-	setup_resume.tooltip_text = "Save an active solo match from Settings to resume it here." if setup_resume.disabled else "Continue the saved solo match."
 	setup_save_error.text = ""
 	_refresh_campaign_setup()
 	_check_campaign_flag()
@@ -1330,16 +991,12 @@ func _refresh_campaign_setup() -> void:
 	if setup_mission == null or setup_campaign_note == null:
 		return
 	setup_mode.set_item_disabled(1, not _campaign_allowed())
-	if setup_campaign_nav != null:
-		setup_campaign_nav.disabled = not _campaign_allowed()
+	setup_nav_buttons.campaign.disabled = not _campaign_allowed()
+	setup_nav_buttons.campaign.tooltip_text = "CAMPAÑA" if _campaign_allowed() else "Campaign opens when its private alpha flag is enabled."
 	if campaign_mode and not _campaign_allowed():
 		campaign_mode = false
 		setup_mode.select(0)
 	setup_map.disabled = team_mode
-	setup_objective_label.visible = not campaign_mode and not team_mode
-	setup_objective.visible = not campaign_mode and not team_mode
-	setup_mission.visible = campaign_mode
-	setup_campaign_note.visible = campaign_mode
 	if not campaign_mode:
 		return
 	var progress := CampaignProgress.read(campaign_progress_path)
@@ -1353,7 +1010,8 @@ func _refresh_campaign_setup() -> void:
 	for i in chapter.data.missions.size():
 		var mission: Dictionary = chapter.data.missions[i]
 		var available: bool = CampaignProgress.available(mission.id, progress.completed)
-		setup_mission.set_item_text(i, tr("%s · %s") % [_act_name(mission), tr("available") if available else tr("locked")])
+		setup_mission.set_item(i, str(mission.title), str(mission.twist.headline) if available else tr("Finish act %s first") % ["", "I", "II", "III"][i])
+		setup_mission.set_item_disabled(i, not available)
 	setup_mission.select(CampaignMissions.MISSION_IDS.find(selected_mission))
 	var selected := CampaignMissions.find_mission(selected_mission)
 	if not selected.ok:
@@ -1363,7 +1021,6 @@ func _refresh_campaign_setup() -> void:
 		selected_map = selected.data.map_id
 	setup_map.select(Skirmish.MAP_IDS.find(selected_map))
 	_choose_map(Skirmish.MAP_IDS.find(selected_map))
-	setup_goal.text = _campaign_description(selected.data)
 	setup_campaign_note.text = "%s\n%s" % [tr(selected.data.story.quote), tr(selected.data.story.who)] if CampaignProgress.available(selected_mission, progress.completed) else tr("Locked: finish %s first.") % tr(_mission_title(selected.data.prerequisite))
 
 func _campaign_description(mission: Dictionary) -> String:
@@ -1398,20 +1055,9 @@ func _mission_title(id: String) -> String:
 func _choose_map(index: int) -> void:
 	if index >= 0 and index < Skirmish.MAP_IDS.size():
 		selected_map = Skirmish.MAP_IDS[index]
-		if selected_map == "la_roma":
-			var roma_copy: Dictionary = MapGeography.map_copy(selected_map, GameText.current())
-			setup_map_details.text = str(roma_copy.get("description", "A stylized Roma Norte battlefield. Any faction can play here."))
-			setup_goal.text = str(roma_copy.get("wins", "Destroy the opposing command post or hold Cibeles for 75 seconds."))
-		elif selected_map in ["la_roma_medium", "la_roma_large"]:
-			var board_size := 56 if selected_map == "la_roma_medium" else 96
-			setup_map_details.text = tr("A %d×%d La Roma battlefield with a bicitaxi scout, distant expansions and discoverable resource sites. Site locations vary each new match.") % [board_size, board_size]
-			setup_goal.text = "Two teams, four independent economies. Destroy both opposing command posts to win." if team_mode else "Explore, expand, then destroy the opposing post or hold the central district for 75 seconds."
-		else:
-			setup_map_details.text = "An authored CDMX-inspired skirmish. Any faction can play here."
-			setup_goal.text = tr("Win by destroying the opposing command post or holding the center for %d seconds.") % int(sim.content.objectives.district_hold_ticks / 10)
-		if setup_objective != null:
-			_refresh_wonder_setup()
-			_layout_setup()
+		setup_map.select(index)
+		_refresh_wonder_setup()
+		_layout_setup()
 
 func _wonder_allowed() -> bool:
 	return AlphaConfig.CHANNEL == "public" or (bool(wonder_flag.get("served", false)) and bool(wonder_flag.get("enabled", false)))
@@ -1420,7 +1066,6 @@ func _refresh_wonder_setup() -> void:
 	if setup_objective == null:
 		return
 	setup_objective.set_item_disabled(2, not _wonder_allowed())
-	setup_objective_label.text = "Solo objective" if _wonder_allowed() else "Solo objective · Wonder unavailable until enabled"
 	setup_objective.set_item_tooltip(2, "Wonder requires access enabled for this build." if not _wonder_allowed() else "Build and defend a Wonder for 90 seconds.")
 	if selected_objective == "wonder" and not _wonder_allowed():
 		selected_objective = "la_roma"
@@ -1433,12 +1078,7 @@ func _choose_difficulty(index: int) -> void:
 	if index < 0 or index >= Skirmish.AI_LEVELS.size():
 		return
 	selected_difficulty = Skirmish.AI_LEVELS[index]
-	var descriptions := {
-		"learner": "Learner: Builds at a measured pace so you can practice counters.",
-		"standard": "Standard: Scouts and changes plans when you show a threat.",
-		"challenger": "Challenger: Reacts sooner and presses an advantage."
-	}
-	setup_difficulty_details.text = tr(descriptions[selected_difficulty]) + tr(" Same rules and sight.")
+	setup_difficulty.select(index)
 
 func _save_match() -> void:
 	if offline_replay:
@@ -1531,6 +1171,7 @@ func _handle_import_result(result: Dictionary) -> void:
 func _report_import_error(reason: String) -> void:
 	var message := tr("Save could not import: %s. Existing save kept.") % reason.replace("_", " ")
 	if choosing_faction:
+		hud_ui.diagnostics.hide()
 		setup_save_error.text = message
 	else:
 		hud_ui.show_notice(message, true)
@@ -2148,6 +1789,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ESCAPE, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 			hud_ui.close_story()
 		return
+	if hud_ui != null and hud_ui.diagnostics.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ESCAPE, KEY_TAB]:
+		_toggle_diagnostics()
+		return
+	if menu_paused:
+		return
 	if paused:
 		if event is InputEventKey and event.pressed and event.keycode == KEY_SPACE:
 			_toggle_pause()
@@ -2155,7 +1801,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_diagnostics()
 		return
 	if choosing_faction:
-		if event is InputEventKey and event.pressed and not event.echo:
+		if event is InputEventKey and event.pressed and not event.echo and setup_start.is_visible_in_tree():
 			if event.keycode == KEY_1:
 				_select_faction(Skirmish.REGIOS)
 			elif event.keycode == KEY_2:
@@ -2165,7 +1811,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event.keycode == KEY_4:
 				_select_faction(Skirmish.VERACRUZANOS)
 			elif event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
-				_choose_faction(selected_faction)
+				_press_start()
 		return
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		_handle_board_touch(event)

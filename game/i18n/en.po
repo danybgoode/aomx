@@ -3863,7 +3863,7 @@ msgstr "Veracruzanos"
 msgid "Victory"
 msgstr "Victory"
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd ui/home_screen.gd
 msgid "Wonder"
 msgstr "Wonder"
 
@@ -4386,15 +4386,15 @@ msgstr "Hold ten waves"
 msgid "Hold the corner"
 msgstr "Hold the corner"
 
-#: pocket/hora_pico/hora_pico.gd pocket/pocket_main.gd
+#: pocket/hora_pico/hora_pico.gd pocket/pocket_main.gd skirmish_main.gd
 msgid "I"
 msgstr "I"
 
-#: pocket/hora_pico/hora_pico.gd pocket/pocket_main.gd
+#: pocket/hora_pico/hora_pico.gd pocket/pocket_main.gd skirmish_main.gd
 msgid "II"
 msgstr "II"
 
-#: pocket/hora_pico/hora_pico.gd pocket/pocket_main.gd
+#: pocket/hora_pico/hora_pico.gd pocket/pocket_main.gd skirmish_main.gd
 msgid "III"
 msgstr "III"
 
@@ -5859,7 +5859,7 @@ msgstr "It was all you had. He'll be back next week."
 msgid "It's in your collection."
 msgstr "It's in your collection."
 
-#: pocket/pocket_main.gd
+#: pocket/pocket_main.gd skirmish_main.gd
 msgid "IV"
 msgstr "IV"
 
@@ -5871,7 +5871,7 @@ msgstr "La Roma en 30 Turnos"
 msgid "LA ROMA POCKET"
 msgstr "LA ROMA POCKET"
 
-#: pocket/pocket_main.gd skirmish_main.gd ui/battle_hud.gd
+#: pocket/pocket_main.gd ui/battle_hud.gd
 msgid "Language"
 msgstr "Language"
 
@@ -5892,7 +5892,7 @@ msgstr "Less motion"
 msgid "Live street duel around Cibeles."
 msgstr "Live street duel around Cibeles."
 
-#: pocket/pocket_main.gd ui/battle_hud.gd
+#: pocket/pocket_main.gd
 msgid "Maqueta art (new look)"
 msgstr "Maqueta art (new look)"
 
@@ -6006,7 +6006,7 @@ msgstr "Silver"
 msgid "Soon"
 msgstr "Soon"
 
-#: pocket/pocket_main.gd pocket/sound_button.gd
+#: pocket/pocket_main.gd pocket/sound_button.gd ui/battle_hud.gd
 msgid "Sound"
 msgstr "Sound"
 
@@ -6564,7 +6564,7 @@ msgstr "How do you want to play?"
 msgid "How good are they?"
 msgstr "How good are they?"
 
-#: pocket/turnos/turnos.gd
+#: pocket/turnos/turnos.gd ui/home_screen.gd
 msgid "How you win"
 msgstr "How you win"
 
@@ -6966,10 +6966,6 @@ msgid "Your room is ready"
 msgstr "Your room is ready"
 
 #: skirmish_main.gd
-msgid " · Small 28×28"
-msgstr " · Small 28×28"
-
-#: skirmish_main.gd
 #, c-format
 msgid " • counter: %s"
 msgstr " • counter: %s"
@@ -7083,24 +7079,8 @@ msgid "%s SOURCE"
 msgstr "%s SOURCE"
 
 #: skirmish_main.gd
-msgid "1. ELIGE TU FACCIÓN"
-msgstr "1. CHOOSE YOUR FACTION"
-
-#: skirmish_main.gd
-msgid "2 v 2 · You + AI ally vs two AI opponents"
-msgstr "2 v 2 · You + AI ally vs two AI opponents"
-
-#: skirmish_main.gd
 msgid "2 v 2 Conquest: destroy both opposing command posts. Your AI ally has its own economy."
 msgstr "2 v 2 Conquest: destroy both rival Vecindades. Your AI ally has its own economy."
-
-#: skirmish_main.gd
-msgid "2. DEFINE TU BATALLA"
-msgstr "2. SET UP YOUR BATTLE"
-
-#: skirmish_main.gd
-msgid "3. ELIGE A TU OPONENTE"
-msgstr "3. CHOOSE YOUR OPPONENT"
 
 #: skirmish_main.gd
 #, c-format
@@ -7118,10 +7098,6 @@ msgstr "A replay is read-only."
 #: skirmish_main.gd
 msgid "A shared match keeps running for both players."
 msgstr "A shared match keeps running for both players."
-
-#: skirmish_main.gd
-msgid "A stylized Roma Norte battlefield. Any faction can play here."
-msgstr "A stylized Roma Norte battlefield. Any faction can play here."
 
 #: skirmish_main.gd
 msgid "A worker is needed to cancel construction"
@@ -7192,10 +7168,6 @@ msgid "Attacking target."
 msgstr "Attacking target."
 
 #: skirmish_main.gd
-msgid "available"
-msgstr "available"
-
-#: skirmish_main.gd
 #, c-format
 msgid "Available to %s only"
 msgstr "Available to %s only"
@@ -7215,10 +7187,6 @@ msgstr "Battle result could not be saved; check device storage."
 #: skirmish_main.gd
 msgid "Battle start could not be saved; check device storage."
 msgstr "Battle start could not be saved; check device storage."
-
-#: skirmish_main.gd
-msgid "Battlefield / map size"
-msgstr "Battlefield / map size"
 
 #: skirmish_main.gd
 msgid "Behind on rent: recruiting and research run at half speed until you pay in full."
@@ -7277,13 +7245,13 @@ msgid "Building %s."
 msgstr "Building %s."
 
 #: skirmish_main.gd
+msgid "Builds at a measured pace so you can practice counters."
+msgstr "Builds at a measured pace so you can practice counters."
+
+#: skirmish_main.gd
 #, c-format
 msgid "built · %ds left"
 msgstr "built · %ds left"
-
-#: skirmish_main.gd
-msgid "Campaign chapter"
-msgstr "Campaign chapter"
 
 #: skirmish_main.gd
 msgid "Campaign content could not be read."
@@ -7337,10 +7305,6 @@ msgid "Center hold is disabled."
 msgstr "Center hold is disabled."
 
 #: skirmish_main.gd
-msgid "Challenger: Reacts sooner and presses an advantage."
-msgstr "Challenger: Reacts sooner and presses an advantage."
-
-#: skirmish_main.gd
 msgid "Chapter mission started. Progress saves after a verified win."
 msgstr "Chapter mission started. Progress saves after a verified win."
 
@@ -7352,10 +7316,6 @@ msgstr "Chapter progress could not be read: %s. The file and saved match are kep
 #: skirmish_main.gd
 msgid "Check the invite code and try again."
 msgstr "Check the invite code and try again."
-
-#: skirmish_main.gd
-msgid "Choose a faction"
-msgstr "Choose a faction"
 
 #: skirmish_main.gd
 msgid "Choose a faction and battle settings, then start · Press 1–4 to choose a faction"
@@ -7431,10 +7391,6 @@ msgid "Conquest — destroy enemy command post"
 msgstr "Conquest — destroy enemy Vecindad"
 
 #: skirmish_main.gd
-msgid "Conquest — post only"
-msgstr "Conquest — Vecindad only"
-
-#: skirmish_main.gd
 #, c-format
 msgid "Conquest • %s"
 msgstr "Conquest • %s"
@@ -7442,10 +7398,6 @@ msgstr "Conquest • %s"
 #: skirmish_main.gd
 msgid "Conquest: destroy the opposing command post. Holding the center does not win."
 msgstr "Conquest: destroy the opposing Vecindad. Holding the center does not win."
-
-#: skirmish_main.gd
-msgid "CONQUISTA LA CIUDAD\nSOBREVIVE A LA GENTRIFICACIÓN"
-msgstr "CONQUER THE CITY\nSURVIVE GENTRIFICATION"
 
 #: skirmish_main.gd
 #, c-format
@@ -7461,36 +7413,12 @@ msgid "Contested — hold reset"
 msgstr "Contested — hold reset"
 
 #: skirmish_main.gd
-msgid "CONTINÚA O ÚNETE"
-msgstr "CONTINUE OR JOIN"
-
-#: skirmish_main.gd
-msgid "Continue or join privately"
-msgstr "Continue or join privately"
-
-#: skirmish_main.gd
-msgid "Continue the saved solo match."
-msgstr "Continue the saved solo match."
-
-#: skirmish_main.gd
-msgid "Copilco · Small 28×28"
-msgstr "Copilco · Small 28×28"
-
-#: skirmish_main.gd
 msgid "Copilco Small"
 msgstr "Copilco Small"
 
 #: skirmish_main.gd
-msgid "Copy room code"
-msgstr "Copy room code"
-
-#: skirmish_main.gd
 msgid "Could not save the invite code. Check device storage."
 msgstr "Could not save the invite code. Check device storage."
-
-#: skirmish_main.gd
-msgid "Create private room"
-msgstr "Create private room"
 
 #: skirmish_main.gd
 msgid "Creating room…"
@@ -7512,16 +7440,6 @@ msgstr "Delivering cargo, then gathering %s."
 #: skirmish_main.gd
 msgid "Depleted"
 msgstr "Depleted"
-
-#: skirmish_main.gd
-#, c-format
-msgid "Destroy enemy post or hold Cibeles for %ds."
-msgstr "Destroy enemy Vecindad or hold Cibeles for %ds."
-
-#: skirmish_main.gd
-#, c-format
-msgid "Destroy enemy post or hold the center for %ds."
-msgstr "Destroy enemy Vecindad or hold the center for %ds."
 
 #: skirmish_main.gd
 msgid "Destroy the enemy post"
@@ -7579,17 +7497,9 @@ msgid "Explore this resource site before gathering."
 msgstr "Explore this resource site before gathering."
 
 #: skirmish_main.gd
-msgid "Explore, expand, then destroy the opposing post or hold the central district for 75 seconds."
-msgstr "Explore, expand, then destroy the opposing Vecindad or hold the central district for 75 seconds."
-
-#: skirmish_main.gd
 #, c-format
 msgid "Export failed: %s."
 msgstr "Export failed: %s."
-
-#: skirmish_main.gd
-msgid "Fictional faction bonuses."
-msgstr "Fictional faction bonuses."
 
 #: skirmish_main.gd
 msgid "Fields will be planted again when they run out."
@@ -7624,6 +7534,11 @@ msgstr "Final age reached"
 #: skirmish_main.gd
 msgid "Final battle start saved."
 msgstr "Final battle start saved."
+
+#: skirmish_main.gd
+#, c-format
+msgid "Finish act %s first"
+msgstr "Finish act %s first"
 
 #: skirmish_main.gd
 msgid "Finish group"
@@ -7682,14 +7597,6 @@ msgid "Holding this position."
 msgstr "Holding this position."
 
 #: skirmish_main.gd
-msgid "Import saved solo match"
-msgstr "Import saved solo match"
-
-#: skirmish_main.gd ui/battle_hud.gd
-msgid "Interface size"
-msgstr "Interface size"
-
-#: skirmish_main.gd
 msgid "Invite code saved. Saved play will sync when online."
 msgstr "Invite code saved. Saved play will sync when online."
 
@@ -7713,7 +7620,7 @@ msgstr "It's on its way. Paperwork takes a moment."
 msgid "Join private match · invite and host required"
 msgstr "Join private match · invite and host required"
 
-#: skirmish_main.gd
+#: skirmish_main.gd ui/home_screen.gd
 msgid "Join room"
 msgstr "Join room"
 
@@ -7730,22 +7637,6 @@ msgid "Keep two fighters near your post. Idle fighters defend what they can see.
 msgstr "Keep two fighters near your Vecindad. Idle fighters defend what they can see."
 
 #: skirmish_main.gd
-msgid "La Roma — post or center"
-msgstr "La Roma — Vecindad or center"
-
-#: skirmish_main.gd
-msgid "La Roma — Roma Norte / Cibeles"
-msgstr "La Roma — Roma Norte / Cibeles"
-
-#: skirmish_main.gd
-msgid "La Roma · Large 96×96"
-msgstr "La Roma · Large 96×96"
-
-#: skirmish_main.gd
-msgid "La Roma · Medium 56×56"
-msgstr "La Roma · Medium 56×56"
-
-#: skirmish_main.gd
 msgid "La Roma Large"
 msgstr "La Roma Large"
 
@@ -7756,10 +7647,6 @@ msgstr "La Roma Medium"
 #: skirmish_main.gd
 msgid "La Roma Small"
 msgstr "La Roma Small"
-
-#: skirmish_main.gd
-msgid "Learner: Builds at a measured pace so you can practice counters."
-msgstr "Learner: Builds at a measured pace so you can practice counters."
 
 #: skirmish_main.gd
 msgid "Leave a fighter at home when you attack."
@@ -7776,10 +7663,6 @@ msgstr "Local player ID is unavailable. Check device storage."
 #: skirmish_main.gd
 msgid "Local storage unavailable."
 msgstr "Local storage unavailable."
-
-#: skirmish_main.gd
-msgid "locked"
-msgstr "locked"
 
 #: skirmish_main.gd
 #, c-format
@@ -7832,6 +7715,10 @@ msgid "Meet at: click ground or a resource. Click the building itself to clear i
 msgstr "Meet at: click ground or a resource. Click the building itself to clear it."
 
 #: skirmish_main.gd
+msgid "MENU"
+msgstr "MENU"
+
+#: skirmish_main.gd
 msgid "Missing"
 msgstr "Missing"
 
@@ -7882,10 +7769,6 @@ msgstr "Moving here."
 #: skirmish_main.gd
 msgid "MULTIJUGADOR"
 msgstr "MULTIPLAYER"
-
-#: skirmish_main.gd
-msgid "Narvarte · Small 28×28"
-msgstr "Narvarte · Small 28×28"
 
 #: skirmish_main.gd
 msgid "Narvarte Small"
@@ -7947,10 +7830,6 @@ msgstr "No route to target."
 msgid "No route to this Metro station."
 msgstr "No route to this Metro station."
 
-#: skirmish_main.gd
-msgid "No saved match yet"
-msgstr "No saved match yet"
-
 #: skirmish_main.gd ui/battle_hud.gd
 msgid "NO SELECTION"
 msgstr "NO SELECTION"
@@ -7970,10 +7849,6 @@ msgstr "not holding"
 #: skirmish_main.gd
 msgid "Nothing pending."
 msgstr "Nothing pending."
-
-#: skirmish_main.gd
-msgid "NUEVA BATALLA"
-msgstr "NEW BATTLE"
 
 #: skirmish_main.gd
 msgid "One active Wonder per side"
@@ -8008,41 +7883,9 @@ msgid "Open saved replay"
 msgstr "Open saved replay"
 
 #: skirmish_main.gd
-msgid "Open the campaign chapter."
-msgstr "Open the campaign chapter."
-
-#: skirmish_main.gd
 #, c-format
 msgid "Opens in %s. Then a fighter inside for %d seconds wins."
 msgstr "Opens in %s. Then a fighter inside for %d seconds wins."
-
-#: skirmish_main.gd
-msgid "Opponent difficulty"
-msgstr "Opponent difficulty"
-
-#: skirmish_main.gd
-msgid "Opponent faction"
-msgstr "Opponent faction"
-
-#: skirmish_main.gd
-msgid "Opponent: Classic rival"
-msgstr "Opponent: Classic rival"
-
-#: skirmish_main.gd
-msgid "Opponent: Oaxaqueños"
-msgstr "Opponent: Oaxaqueños"
-
-#: skirmish_main.gd
-msgid "Opponent: Poblanos"
-msgstr "Opponent: Poblanos"
-
-#: skirmish_main.gd
-msgid "Opponent: Regios"
-msgstr "Opponent: Regios"
-
-#: skirmish_main.gd
-msgid "Opponent: Veracruzanos"
-msgstr "Opponent: Veracruzanos"
 
 #: skirmish_main.gd ui/battle_hud.gd
 msgid "or destroy enemy command post"
@@ -8094,6 +7937,10 @@ msgid "PARTIDA RÁPIDA"
 msgstr "QUICK MATCH"
 
 #: skirmish_main.gd
+msgid "PAUSE"
+msgstr "PAUSE"
+
+#: skirmish_main.gd
 msgid "Pause replay"
 msgstr "Pause replay"
 
@@ -8124,8 +7971,9 @@ msgid "Planting a food field."
 msgstr "Planting a food field."
 
 #: skirmish_main.gd
-msgid "Play mode"
-msgstr "Play mode"
+#, c-format
+msgid "PLAY ACT %s"
+msgstr "PLAY ACT %s"
 
 #: skirmish_main.gd
 msgid "Play replay"
@@ -8134,6 +7982,10 @@ msgstr "Play replay"
 #: skirmish_main.gd
 msgid "Population cap; build housing"
 msgstr "Population cap; build a Rooftop room"
+
+#: skirmish_main.gd
+msgid "PRACTICE NOW"
+msgstr "PRACTICE NOW"
 
 #: skirmish_main.gd
 msgid "Private match invite code"
@@ -8163,6 +8015,10 @@ msgstr "Queue %d: %s %ds"
 #: skirmish_main.gd
 msgid "Queue full"
 msgstr "Queue full"
+
+#: skirmish_main.gd
+msgid "Reacts sooner and presses an advantage."
+msgstr "Reacts sooner and presses an advantage."
 
 #: skirmish_main.gd
 msgid "Ready"
@@ -8269,10 +8125,6 @@ msgstr "Result could not be saved locally."
 msgid "Result could not be saved; check device storage."
 msgstr "Result could not be saved; check device storage."
 
-#: skirmish_main.gd ui/battle_hud.gd
-msgid "Resume saved match"
-msgstr "Resume saved match"
-
 #: skirmish_main.gd
 msgid "Resume to issue orders"
 msgstr "Resume to issue orders"
@@ -8311,10 +8163,6 @@ msgid "SALIR"
 msgstr "QUIT"
 
 #: skirmish_main.gd
-msgid "Save an active solo match from Settings to resume it here."
-msgstr "Save an active solo match from Settings to resume it here."
-
-#: skirmish_main.gd
 #, c-format
 msgid "Save could not import: %s. Existing save kept."
 msgstr "Save could not import: %s. Existing save kept."
@@ -8346,9 +8194,8 @@ msgid "Scout for the rival project and attack it while it counts down."
 msgstr "Scout for the rival project and attack it while it counts down."
 
 #: skirmish_main.gd
-#, c-format
-msgid "Scout, expand, hold center for %ds."
-msgstr "Scout, expand, hold center for %ds."
+msgid "Scouts and changes plans when you show a threat."
+msgstr "Scouts and changes plans when you show a threat."
 
 #: skirmish_main.gd
 msgid "Select a completed registry to research."
@@ -8375,10 +8222,6 @@ msgid "Select a unit to give an order."
 msgstr "Select a unit to give an order."
 
 #: skirmish_main.gd
-msgid "Select a worker with left click. Right click a resource to gather it. Build a post to recruit units. Use the minimap or move the pointer to any screen edge to pan the camera. Win by meeting the selected objective."
-msgstr "Select a worker with left click. Right click a resource to gather it. Build a Cantina to recruit units. Use the minimap or move the pointer to any screen edge to pan the camera. Win by meeting the selected objective."
-
-#: skirmish_main.gd
 msgid "Select an actor for that order."
 msgstr "Select an actor for that order."
 
@@ -8395,6 +8238,10 @@ msgstr "Send a worker here to plant again · %s"
 msgid "Service unavailable. Events remain saved on this device."
 msgstr "Service unavailable. Events remain saved on this device."
 
+#: skirmish_main.gd ui/battle_hud.gd
+msgid "SETTINGS"
+msgstr "SETTINGS"
+
 #: skirmish_main.gd
 msgid "Share this room code with one friend: "
 msgstr "Share this room code with one friend: "
@@ -8404,28 +8251,8 @@ msgid "Siege units finish a post much faster."
 msgstr "Brokers finish a Vecindad much faster."
 
 #: skirmish_main.gd
-msgid "Solo objective"
-msgstr "Solo objective"
-
-#: skirmish_main.gd
-msgid "Solo objective · Wonder unavailable until enabled"
-msgstr "Solo objective · Wonder unavailable until enabled"
-
-#: skirmish_main.gd
-msgid "Solo skirmish"
-msgstr "Solo skirmish"
-
-#: skirmish_main.gd
 msgid "Sources depleted; wait for renewal"
 msgstr "Sources depleted; wait for renewal"
-
-#: skirmish_main.gd
-msgid "Standard: Scouts and changes plans when you show a threat."
-msgstr "Standard: Scouts and changes plans when you show a threat."
-
-#: skirmish_main.gd
-msgid "Standard: Scouts and changes plans when you show a threat. Same rules and sight."
-msgstr "Standard: Scouts and changes plans when you show a threat. Same rules and sight."
 
 #: skirmish_main.gd
 msgid "Start an active match before saving"
@@ -8531,10 +8358,6 @@ msgid "There is no age after this one. All that's left is winning."
 msgstr "There is no age after this one. All that's left is winning."
 
 #: skirmish_main.gd
-msgid "These are fictional strategies, not descriptions of regional people."
-msgstr "These are fictional strategies, not descriptions of regional people."
-
-#: skirmish_main.gd
 msgid "This 2x2 site is blocked."
 msgstr "This 2x2 site is blocked."
 
@@ -8558,10 +8381,6 @@ msgstr "TO REACH THE %s AGE"
 #: skirmish_main.gd
 msgid "TRY AGAIN"
 msgstr "TRY AGAIN"
-
-#: skirmish_main.gd
-msgid "Two teams, four independent economies. Destroy both opposing command posts to win."
-msgstr "Two teams, four independent economies. Destroy both rival Vecindades to win."
 
 #: skirmish_main.gd
 msgid "unseen"
@@ -8590,10 +8409,6 @@ msgid "Win by destroying the opposing command post or holding the center for %d 
 msgstr "Win by destroying the opposing Vecindad or holding the center for %d seconds."
 
 #: skirmish_main.gd
-msgid "Wonder — build and defend"
-msgstr "Wonder — build and defend"
-
-#: skirmish_main.gd
 #, c-format
 msgid "Wonder • %s"
 msgstr "Wonder • %s"
@@ -8601,10 +8416,6 @@ msgstr "Wonder • %s"
 #: skirmish_main.gd
 msgid "Wonder is currently unavailable. Choose La Roma or Conquest."
 msgstr "Wonder is currently unavailable. Choose La Roma or Conquest."
-
-#: skirmish_main.gd
-msgid "Wonder is off until a served alpha decision enables it on La Roma."
-msgstr "Wonder is off until a served alpha decision enables it on La Roma."
 
 #: skirmish_main.gd
 msgid "Wonder requires access enabled for this build."
@@ -8782,6 +8593,10 @@ msgid "ATTACK"
 msgstr "ATTACK"
 
 #: ui/battle_hud.gd
+msgid "Boring technical stuff"
+msgstr "Boring technical stuff"
+
+#: ui/battle_hud.gd
 msgid "Both command posts were destroyed."
 msgstr "Both Vecindades were destroyed."
 
@@ -8838,6 +8653,10 @@ msgid "Close"
 msgstr "Close"
 
 #: ui/battle_hud.gd
+msgid "Continue"
+msgstr "Continue"
+
+#: ui/battle_hud.gd
 msgid "Copy support ID"
 msgstr "Copy support ID"
 
@@ -8867,12 +8686,12 @@ msgid "Export save"
 msgstr "Export save"
 
 #: ui/battle_hud.gd
-msgid "Gameplay cue volume"
-msgstr "Gameplay cue volume"
+msgid "Fewer effects"
+msgstr "Fewer effects"
 
 #: ui/battle_hud.gd
-msgid "Gameplay cues also appear as text and shapes."
-msgstr "Gameplay cues also appear as text and shapes."
+msgid "Gameplay cue volume"
+msgstr "Gameplay cue volume"
 
 #: ui/battle_hud.gd
 msgid "GATHER"
@@ -8900,8 +8719,20 @@ msgid "Leave target mode or choose a paid order to cancel with its shown refund.
 msgstr "Leave target mode or choose a paid order to cancel with its shown refund."
 
 #: ui/battle_hud.gd
+msgid "Less movement"
+msgstr "Less movement"
+
+#: ui/battle_hud.gd
+msgid "Load"
+msgstr "Load"
+
+#: ui/battle_hud.gd
 msgid "LOOK"
 msgstr "LOOK"
+
+#: ui/battle_hud.gd
+msgid "Main menu"
+msgstr "Main menu"
 
 #: ui/battle_hud.gd
 msgid "Match time"
@@ -8928,8 +8759,8 @@ msgid "Move the camera there"
 msgstr "Move the camera there"
 
 #: ui/battle_hud.gd
-msgid "Mute cues"
-msgstr "Mute cues"
+msgid "New art style"
+msgstr "New art style"
 
 #: ui/battle_hud.gd
 msgid "OBJECTIVES"
@@ -8957,14 +8788,6 @@ msgid "Private alpha invite code"
 msgstr "Private alpha invite code"
 
 #: ui/battle_hud.gd
-msgid "Reduce effects"
-msgstr "Reduce effects"
-
-#: ui/battle_hud.gd
-msgid "Reduce unit motion"
-msgstr "Reduce unit motion"
-
-#: ui/battle_hud.gd
 msgid "REPAIR"
 msgstr "REPAIR"
 
@@ -8988,9 +8811,17 @@ msgstr "RESET MATCH"
 msgid "RESET MATCH?"
 msgstr "RESET MATCH?"
 
+#: ui/battle_hud.gd ui/home_screen.gd
+msgid "Resume saved match"
+msgstr "Resume saved match"
+
 #: ui/battle_hud.gd
 msgid "Right-click takes the last one out of the line."
 msgstr "Right-click takes the last one out of the line."
+
+#: ui/battle_hud.gd
+msgid "Save"
+msgstr "Save"
 
 #: ui/battle_hud.gd
 msgid "Save current match"
@@ -9008,10 +8839,6 @@ msgstr "Select the next idle worker • period key"
 #, c-format
 msgid "Select unit #%d"
 msgstr "Select unit #%d"
-
-#: ui/battle_hud.gd
-msgid "SETTINGS / ALPHA SUPPORT"
-msgstr "SETTINGS / ALPHA SUPPORT"
 
 #: ui/battle_hud.gd
 msgid "Settings, new match and main menu"
@@ -9050,6 +8877,10 @@ msgid "Tap more units to add or remove them, then finish the group."
 msgstr "Tap more units to add or remove them, then finish the group."
 
 #: ui/battle_hud.gd
+msgid "Text size"
+msgstr "Text size"
+
+#: ui/battle_hud.gd
 msgid "The enemy command post was destroyed."
 msgstr "The enemy Vecindad was destroyed."
 
@@ -9071,6 +8902,10 @@ msgid "VICTORY"
 msgstr "VICTORY"
 
 #: ui/battle_hud.gd
+msgid "Volume"
+msgstr "Volume"
+
+#: ui/battle_hud.gd
 msgid "Walk to the nearest station and come out at the other one. Traffic can't slow you down there."
 msgstr "Walk to the nearest station and come out at the other one. Traffic can't slow you down there."
 
@@ -9090,6 +8925,222 @@ msgstr "Your Vecindad was destroyed."
 msgid "Your side held the center long enough."
 msgstr "Your side held the center long enough."
 
+#: ui/home_screen.gd
+msgid "“It isn't spicy”"
+msgstr "“It isn't spicy”"
+
+#: ui/home_screen.gd
+msgid "1 v 1"
+msgstr "1 v 1"
+
+#: ui/home_screen.gd
+msgid "1. Click a person"
+msgstr "1. Click a person"
+
+#: ui/home_screen.gd
+msgid "2 v 2"
+msgstr "2 v 2"
+
+#: ui/home_screen.gd
+msgid "2. Right-click food"
+msgstr "2. Right-click food"
+
+#: ui/home_screen.gd
+msgid "3. Build a Cantina"
+msgstr "3. Build a Cantina"
+
+#: ui/home_screen.gd
+msgid "4. Take La Roma"
+msgstr "4. Take La Roma"
+
+#: ui/home_screen.gd
+msgid "Build it, hold it 90 s"
+msgstr "Build it, hold it 90 s"
+
+#: ui/home_screen.gd
+msgid "Campaign"
+msgstr "Campaign"
+
+#: ui/home_screen.gd
+msgid "Carry more"
+msgstr "Carry more"
+
+#: ui/home_screen.gd
+msgid "Classic rival"
+msgstr "Classic rival"
+
+#: ui/home_screen.gd
+msgid "Conquest"
+msgstr "Conquest"
+
+#: ui/home_screen.gd
+msgid "Copilco"
+msgstr "Copilco"
+
+#: ui/home_screen.gd
+msgid "Copy room code"
+msgstr "Copy room code"
+
+#: ui/home_screen.gd
+msgid "Create private room"
+msgstr "Create private room"
+
+#: ui/home_screen.gd
+msgid "Fair fight"
+msgstr "Fair fight"
+
+#: ui/home_screen.gd
+msgid "FOUR THINGS AND YOU KNOW IT"
+msgstr "FOUR THINGS AND YOU KNOW IT"
+
+#: ui/home_screen.gd
+msgid "FROM ROOFTOP ROOM TO ROOFTOP BAR"
+msgstr "FROM ROOFTOP ROOM TO ROOFTOP BAR"
+
+#: ui/home_screen.gd
+msgid "Gather faster"
+msgstr "Gather faster"
+
+#: ui/home_screen.gd
+msgid "Got a code?"
+msgstr "Got a code?"
+
+#: ui/home_screen.gd
+msgid "Habanero"
+msgstr "Habanero"
+
+#: ui/home_screen.gd
+msgid "How spicy?"
+msgstr "How spicy?"
+
+#: ui/home_screen.gd
+msgid "La Roma"
+msgstr "La Roma"
+
+#: ui/home_screen.gd
+msgid "Large"
+msgstr "Large"
+
+#: ui/home_screen.gd
+msgid "Map"
+msgstr "Map"
+
+#: ui/home_screen.gd
+msgid "Medium"
+msgstr "Medium"
+
+#: ui/home_screen.gd
+msgid "Narvarte"
+msgstr "Narvarte"
+
+#: ui/home_screen.gd
+msgid "No club, no mercy"
+msgstr "No club, no mercy"
+
+#: ui/home_screen.gd
+msgid "On a phone, tap where it says click. To look around, drag the board, push the edge of the screen or click the little map."
+msgstr "On a phone, tap where it says click. To look around, drag the board, push the edge of the screen or click the little map."
+
+#: ui/home_screen.gd
+msgid "Only their Vecindad"
+msgstr "Only their Vecindad"
+
+#: ui/home_screen.gd
+msgid "Paste it here. Same resources for both, so no excuses."
+msgstr "Paste it here. Same resources for both, so no excuses."
+
+#: ui/home_screen.gd
+msgid "PICK YOUR FIGHT"
+msgstr "PICK YOUR FIGHT"
+
+#: ui/home_screen.gd
+msgid "PLAY A FRIEND"
+msgstr "PLAY A FRIEND"
+
+#: ui/home_screen.gd
+msgid "Roja"
+msgstr "Roja"
+
+#: ui/home_screen.gd
+msgid "Slow rival"
+msgstr "Slow rival"
+
+#: ui/home_screen.gd
+msgid "Small"
+msgstr "Small"
+
+#: ui/home_screen.gd
+msgid "Start a room"
+msgstr "Start a room"
+
+#: ui/home_screen.gd
+msgid "Take Cibeles or their Vecindad"
+msgstr "Take Cibeles or their Vecindad"
+
+#: ui/home_screen.gd
+msgid "Teams"
+msgstr "Teams"
+
+#: ui/home_screen.gd
+msgid "THAT'S ENOUGH"
+msgstr "THAT'S ENOUGH"
+
+#: ui/home_screen.gd
+msgid "These are fictional strategies, not descriptions of regional people."
+msgstr "These are fictional strategies, not descriptions of regional people."
+
+#: ui/home_screen.gd
+msgid "Tougher walls"
+msgstr "Tougher walls"
+
+#: ui/home_screen.gd
+msgid "Verde"
+msgstr "Verde"
+
+#: ui/home_screen.gd
+msgid "VS"
+msgstr "VS"
+
+#: ui/home_screen.gd
+msgid "Walk faster"
+msgstr "Walk faster"
+
+#: ui/home_screen.gd
+msgid "WITH EVERYTHING? · Map, spice and rival"
+msgstr "WITH EVERYTHING? · Map, spice and rival"
+
+#: ui/home_screen.gd
+msgid "WITH EVERYTHING? · Teams, how you win and rival"
+msgstr "WITH EVERYTHING? · Teams, how you win and rival"
+
+#: ui/home_screen.gd
+msgid "You and a rival"
+msgstr "You and a rival"
+
+#: ui/home_screen.gd
+msgid "You and an AI friend"
+msgstr "You and an AI friend"
+
+#: ui/home_screen.gd
+msgid "You get a code. Send it to the group chat and wait for someone to answer."
+msgstr "You get a code. Send it to the group chat and wait for someone to answer."
+
+#: ui/home_screen.gd
+msgid "Your club"
+msgstr "Your club"
+
+#: ui/home_screen.gd
+msgid "Your rival"
+msgstr "Your rival"
+
 #: ui/minimap_panel.gd
 msgid "LA ROMA MAP • click to center view"
 msgstr "LA ROMA MAP • click to center view"
+
+#: ui/switch_button.gd
+msgid "OFF"
+msgstr "OFF"
+
+#: ui/switch_button.gd
+msgid "ON"
+msgstr "ON"

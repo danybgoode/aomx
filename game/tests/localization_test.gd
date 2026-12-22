@@ -2,6 +2,7 @@ extends SceneTree
 ## Proves the game reads in Spanish and English: catalogs load, names translate, the language
 ## choice persists, and no English source text leaks into the Spanish setup screen or HUD.
 
+const PictureCard = preload("res://ui/picture_card.gd")
 const Scene = preload("res://skirmish_main.tscn")
 const Skirmish = preload("res://skirmish.gd")
 var failed := false
@@ -30,7 +31,7 @@ func _run() -> void:
 	var previous: String = client.chosen_locale
 	client._set_locale("es")
 	await process_frame
-	check(GameText.current() == "es" and client.setup_language.selected == GameText.SUPPORTED.find("es"), "setup language picker switches to Spanish")
+	check(GameText.current() == "es" and client.hud_ui.language_choice.selected == GameText.SUPPORTED.find("es"), "setup language picker switches to Spanish")
 	check(client.chosen_locale == "es", "explicit language choice is remembered")
 	_expect_no_leaks(client, "setup screen")
 	check(scanned > 40, "setup scan covered the visible controls (%d texts)" % scanned)
@@ -122,6 +123,9 @@ func _displayed_texts(node: Node) -> Array[String]:
 		raw.append(node.text)
 	if node is LineEdit:
 		raw.append(node.placeholder_text)
+	# Picture cards draw their own words.
+	if node is PictureCard and node.translated:
+		raw.append_array([node.title, node.caption])
 	if node is OptionButton:
 		for i in node.item_count:
 			raw.append(node.get_item_text(i))

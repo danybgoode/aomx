@@ -18,8 +18,8 @@ func _run() -> void:
 	client.campaign_progress_path = progress_path
 	root.add_child(client)
 	client._choose_mode(1)
-	check(client.campaign_mode and client.setup_mission.visible and not client.setup_map.disabled, "campaign exposes all map sizes")
-	check("available" in client.setup_mission.get_item_text(0) and "locked" in client.setup_mission.get_item_text(1), "chapter shows locks")
+	check(client.campaign_mode and client.setup_mission.is_visible_in_tree() and not client.setup_map.disabled, "campaign exposes all map sizes")
+	check(not client.setup_mission.is_item_disabled(0) and client.setup_mission.is_item_disabled(1) and "Finish act I" in client.setup_mission.get_item_text(1), "chapter shows locks")
 	client._choose_mission(1)
 	check("Locked" in client.setup_campaign_note.text, "mission explains prerequisite")
 	client._choose_faction(Skirmish.REGIOS)
@@ -46,7 +46,7 @@ func _run() -> void:
 	client.hud_ui.close_story()
 	client._show_setup()
 	client._choose_mode(1)
-	check("available" in client.setup_mission.get_item_text(1), "new setup reads saved unlock")
+	check(not client.setup_mission.is_item_disabled(1), "new setup reads saved unlock")
 	for entry in [["act_universitaria", ["enroll", "assembly", "occupy"]], ["act_godin", ["badge", "cushion", "terms"]]]:
 		var won = Skirmish.new(Skirmish.REGIOS, {}, 1, "learner", "narvarte", "", entry[0])
 		won.mission_steps = entry[1]
@@ -55,7 +55,7 @@ func _run() -> void:
 		check(Progress.record_verified(won, progress_path).ok, "verified win unlocks the act after " + entry[0])
 	client._refresh_campaign_setup()
 	client._choose_mission(3)
-	check(client.selected_map == "la_roma_medium" and "available" in client.setup_mission.get_item_text(3), "finale suggests the medium map")
+	check(client.selected_map == "la_roma_medium" and not client.setup_mission.is_item_disabled(3), "finale suggests the medium map")
 	client._choose_map(0)
 	client._choose_faction(Skirmish.REGIOS)
 	client.hud_ui.close_story()
@@ -68,7 +68,7 @@ func _run() -> void:
 	check(client.outbox.state.events[3].event.type == "match_completed" and client.outbox.state.events[4].event.type == "campaign_mission_completed", "finale queues terminal before adoption")
 	client._show_setup()
 	client._choose_mode(0)
-	check(not client.setup_map.disabled and not client.setup_mission.visible, "skirmish map choice remains separate")
+	check(not client.setup_map.disabled and not client.setup_mission.is_visible_in_tree(), "skirmish map choice remains separate")
 	check(client.outbox.state.events.size() == 5, "chapter did not queue tutorial match events")
 	DirAccess.remove_absolute(progress_path)
 	DirAccess.remove_absolute(outbox_path)
