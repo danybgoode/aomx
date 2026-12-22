@@ -7,7 +7,7 @@ stories_total: 1
 
 # RTS lore pass: archetypes, the city economy and the four-act campaign · Sprint 3: De la caguama al maridaje
 
-**Status:** 🟨 In review
+**Status:** ✅ Shipped 2026-12-21 · [PR #232](https://github.com/danybgoode/aomx/pull/232) · `public-0cadd50807c3` · [record](../../../docs/release/rts-lore-pass-s3-release-2026-12-21.md)
 
 ## Stories
 
