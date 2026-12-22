@@ -38,6 +38,14 @@ static func button(fill: Color, border: Color = BRONZE) -> StyleBoxFlat:
 	s.set_content_margin_all(3)
 	return _rotulo_box(s) if rotulo else s
 
+## Paper for what people on the board say.
+static func bubble(paper: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = paper
+	s.set_corner_radius_all(9)
+	s.anti_aliasing = true
+	return s
+
 static func apply_button(b: Button) -> void:
 	b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, 44.0)
 	b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, 44.0)

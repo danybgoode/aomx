@@ -67,7 +67,8 @@ func _run() -> void:
 	client._process(1.1)
 	check(client.marker == Vector2i(-1, -1), "the marker fades away")
 	client.set_process(false)
-	# Fields: one right-click plants again.
+	# Fields: with replanting off, one right-click plants again.
+	check(sim.issue(Skirmish.HUMAN, "auto_renew", hq.id, "off").ok, "replanting can be turned off")
 	var spot := Vector2i(-1, -1)
 	for offset in [Vector2i(3, 0), Vector2i(3, 1), Vector2i(0, 3), Vector2i(1, 3), Vector2i(3, 3)]:
 		if sim._walkable(hq.pos + offset) and sim._unit_at(hq.pos + offset) == -1:

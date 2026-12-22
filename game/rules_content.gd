@@ -11,8 +11,9 @@ const WONDER_CONTENT_IDS := {
 	"la_roma_large": "la-roma-large-wonder-1",
 }
 const RESOURCE_IDS := ["comida", "materiales", "varos", "terrenos"]
-const UNIT_IDS := ["worker", "melee", "ranged", "armored", "siege"]
+const UNIT_IDS := ["worker", "melee", "ranged", "armored", "siege", "support"]
 const SCOUT_ID := "bicitaxi"
+const SUPPORT_ID := "support"
 const BUILDING_IDS := ["command_post", "barracks", "depot", "housing", "registry"]
 const FACTION_IDS := ["regios", "poblanos", "oaxaquenos", "veracruzanos"]
 const MAP_IDS := ["la_roma", "narvarte", "copilco", "la_roma_medium", "la_roma_large"]
@@ -182,10 +183,10 @@ static func validate(value: Variant) -> Dictionary:
 			return _bad("invalid_%s_costs" % id)
 		if u.get("min_age") not in AGE_IDS:
 			return _bad("invalid_%s_min_age" % id)
-		if id == SCOUT_ID and (not _whole(u.get("sight"), 6) or not _whole(u.get("move_ticks"), 1)):
+		if id == SCOUT_ID and (not _whole(u.get("sight"), 6) or not _whole(u.get("move_ticks"), 1) or not _whole(u.get("steal"), 1)):
 			return _bad("invalid_scout_mobility")
 		if id not in ["worker", SCOUT_ID]:
-			for key in ["damage", "range", "cooldown_ticks"]:
+			for key in ["heal" if id == SUPPORT_ID else "damage", "range", "cooldown_ticks"]:
 				if not _whole(u.get(key), 1):
 					return _bad("invalid_%s_%s" % [id, key])
 	var is_wonder: bool = d.content_id in WONDER_CONTENT_IDS.values()
@@ -201,7 +202,7 @@ static func validate(value: Variant) -> Dictionary:
 		if not _whole(b.get("health"), 1) or not b.get("trains") is Array:
 			return _bad("invalid_building_" + id)
 		for role in b.trains:
-			if role not in UNIT_IDS:
+			if role not in UNIT_IDS + [SCOUT_ID]:
 				return _bad("invalid_train_role_" + str(role))
 		if not _whole(b.get("cost"), 0) or not _whole(b.get("build_ticks"), 1):
 			return _bad("invalid_%s_rules" % id)
@@ -250,7 +251,7 @@ static func validate(value: Variant) -> Dictionary:
 		return _bad("invalid_ai_levels")
 	for level in AI_LEVELS:
 		var profile: Dictionary = d.ai.levels[level]
-		for key in ["step_ticks", "scout_tick", "district_tick", "attack_tick", "army_cap", "workers", "memory_ticks", "raid_tick", "raid_ticks", "raid_size"]:
+		for key in ["step_ticks", "scout_tick", "district_tick", "attack_tick", "army_cap", "workers", "memory_ticks", "raid_tick", "raid_ticks", "raid_size", "steal_tick"]:
 			if not _whole(profile.get(key), 1):
 				return _bad("invalid_ai_%s_%s" % [level, key])
 		if not profile.get("counter") is bool or int(profile.scout_tick) > int(profile.district_tick) or int(profile.district_tick) > int(profile.attack_tick):

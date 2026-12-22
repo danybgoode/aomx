@@ -20,12 +20,8 @@ const NAMES := {
 	"regios": "Regios", "poblanos": "Poblanos", "oaxaquenos": "Oaxaqueños", "veracruzanos": "Veracruzanos",
 	# Ages
 	"foranea": "Foránea", "universitaria": "Universitaria", "godin": "Godín", "gentrificacion": "Gentrificación",
-	# Buildings
-	"command_post": "Command post", "barracks": "Recruitment post", "depot": "Depot", "housing": "Housing",
-	"registry": "Registry", "wonder": "Wonder",
-	# Units
-	"worker": "Worker", "melee": "Melee fighter", "ranged": "Ranged fighter", "armored": "Armored fighter",
-	"siege": "Siege unit", "bicitaxi": "Bicitaxi scout", "scout": "Scout",
+	# Units and the other buildings are named by the canon (see source()).
+	"wonder": "Wonder", "scout": "Scout",
 	# Technologies
 	"carry_capacity_i": "Carry capacity", "construction_rate_i": "Construction rate",
 	"combat_training_i": "Combat training", "cooperative_build_i": "Cooperative build",
@@ -33,7 +29,7 @@ const NAMES := {
 	# Unit activity
 	"idle": "Idle", "move": "Moving", "gather": "Gathering", "deliver": "Delivering", "build": "Building",
 	"repair": "Repairing", "assist": "Assisting", "attack": "Attacking", "attack_move": "Advancing",
-	"hold": "Holding", "plant": "Planting", "train": "Training",
+	"hold": "Holding", "steal": "Stealing", "plant": "Planting", "train": "Training",
 	# Attack classes
 	"blunt": "Blunt", "piercing": "Piercing", "none": "None",
 	# Center states
@@ -48,7 +44,9 @@ const NAMES := {
 ## Untranslated source text for an id. Assign this to a Control's text so Godot's
 ## auto-translate re-renders it when the language changes.
 static func source(id: String) -> String:
-	return NAMES.get(id, id.replace("_", " ").capitalize())
+	if NAMES.has(id):
+		return NAMES[id]
+	return Canon.rts(id).get("name", id.replace("_", " ").capitalize())
 
 ## Translated display name for an id, for text composed at runtime.
 static func name(id: String) -> String:

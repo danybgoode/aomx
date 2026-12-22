@@ -4,7 +4,7 @@ import { SkirmishVersions } from './versions.mjs';
 const accessToken = () => randomBytes(32).toString('base64url');
 const MATCH_ID = /^online_[0-9a-f]{32}$/;
 const COMMAND_KINDS = new Set(['move', 'gather', 'attack_move', 'build', 'attack', 'assist',
-  'repair', 'cancel', 'train', 'research', 'advance', 'stop', 'hold']);
+  'repair', 'cancel', 'train', 'research', 'advance', 'stop', 'hold', 'plant', 'steal', 'rally', 'auto_renew']);
 
 export class MatchSession {
   constructor({ store, workerFactory, evaluateAdmission, now = () => Date.now(),

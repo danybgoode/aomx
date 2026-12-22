@@ -211,7 +211,7 @@ for (const asset of ilustrado.assets ?? []) {
   if (asset.category === "unit" && (asset.frames?.join() !== (asset.id.includes("_club") ? "idle,attack" : "idle,walk_a,walk_b,attack") || asset.faces !== "right")) errors.push(asset.id + ": frames missing");
 }
 if (ilustradoBytes > 3 * 1024 * 1024) errors.push("Ilustrado pack exceeds its 3 MB budget");
-for (const kind of ["worker", "melee", "ranged", "armored", "siege", "bicitaxi"]) for (const color of ["blue", "red"]) for (let tier = 1; tier <= 3; tier++)
+for (const kind of ["worker", "melee", "ranged", "armored", "siege", "bicitaxi", "support"]) for (const color of ["blue", "red"]) for (let tier = 1; tier <= 3; tier++)
   if (!ids.has(`mq_unit_${kind}_${color}_t${tier}`)) errors.push(`Maqueta unit ${kind}/${color}/t${tier} missing`);
 for (const kind of ["roma_command_post", "barracks", "depot", "housing", "registry"]) for (const state of ["", "_d1", "_d2"])
   if (!ids.has(`mq_building_${kind}${state}`)) errors.push(`Maqueta building ${kind}${state} missing`);

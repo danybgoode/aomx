@@ -72,6 +72,9 @@ func _initialize() -> void:
 	check(changed_lane.entities[lane_unit].pos == Vector2i(6, 10), "new static obstacle causes a legal detour")
 	var cargo_wait = Skirmish.new()
 	cargo_wait.ai_enabled = false
+	for id in cargo_wait.entities.keys():
+		if cargo_wait.entities[id].kind == "worker":
+			cargo_wait.entities.erase(id)
 	var cargo_worker := cargo_wait._add_entity(Skirmish.HUMAN, "worker", Vector2i(4, 4))
 	cargo_wait.entities[cargo_worker].carry = 2
 	cargo_wait.entities[cargo_worker].carry_resource = "comida"

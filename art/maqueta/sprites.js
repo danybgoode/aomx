@@ -6,7 +6,7 @@ const SCALE = 2;
 const TILE_S = 1.2;          // engine px -> game px for world pieces
 const UNIT_S = 2.3;          // units are exaggerated (Clash-style); the game draws them at 0.75
 const TEAMS = { blue: '#3d7bff', red: '#ff4f45' };
-const KIND_ARCH = { worker: 'foraneo', melee: 'asambleista', ranged: 'godin', armored: 'mirrey', siege: 'broker', bicitaxi: 'bicitaxista' };
+const KIND_ARCH = { worker: 'foraneo', melee: 'asambleista', ranged: 'godin', armored: 'mirrey', siege: 'broker', bicitaxi: 'bicitaxista', support: 'barista' };
 const ST = STYLES.maqueta;
 const QUIET = { grass: '#7fb866', plaza: '#e8d3a4', street: '#596079', sidewalk: '#cfc3ae' };
 

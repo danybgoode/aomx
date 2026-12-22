@@ -299,3 +299,10 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Deliverables:** units at least 40% hidden by a building show an outline; units in front of a building are always drawn in front of it (they could be drawn behind); an "Idle workers" button and the period key cycle through idle workers; right-clicking an empty field (or Gather, then the field) plants it again, and a notice says when a field runs out. Online, the invited player now sees and renews their own fields (the two lists were swapped).
 - **Acceptance:** `readable_board_test.gd`.
 - **Status:** ✅ shipped 2026-12-21 · [PR #225](https://github.com/danybgoode/aomx/pull/225), `fff5c0f`, client only (host stays `5b969cc`), Pages `699b1c07`, `public-fff5c0f77dba` #2811146 / #2811114 ([record](../docs/release/rts-readable-board-release-2026-12-21.md)). The owner's look still owed.
+
+## Slice 45 — Workers in front, meeting points, fields that replant
+- **Goal:** new people are where you can see them, and routine work repeats itself.
+- **Deliverables:** units come out in front of their building; the Vecindad and the Cantina have a meeting point (right-click or the button), and workers sent to a resource start gathering it; an empty field is planted again by its worker for the usual 4 Materials and 2 Varos, on by default with a switch on the Vecindad. Online rooms now accept planting, which the match service was refusing.
+- **Rules:** `godot-4.7.2-skirmish-14`, `la-roma-world-8`, command schema 4, state schema 9. Older saves and replays no longer load; the host goes first.
+- **Acceptance:** `game/tests/rts_roles_test.gd`, `npm run multiplayer:integration` (planting, meeting points and privacy online), `newcomer_opening_test.gd`, `opponent_scenario_report.gd`.
+- **Status:** 🚧 in review with [#30 sprint 1](02-civilizations-and-world/rts-lore-pass/sprint-1.md).

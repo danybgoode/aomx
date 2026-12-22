@@ -112,7 +112,7 @@ func _run() -> void:
 	client.sim._refresh_visibility()
 	check(not client.sim.is_visible(Skirmish.HUMAN, Vector2i(27, 27)), "isolated fighter death tile returns to fog")
 	client._observe_events()
-	check(client.hud_ui.event_log.has("Friendly unit lost") and client.cue_policy.last_kind_tick.has("destruction"),
+	check(client.hud_ui.event_log.has("Lost: " + GameText.name("melee")) and client.cue_policy.last_kind_tick.has("destruction"),
 		"owned loss remains announced without revealing a fogged location")
 	check(client.cue_effects.is_empty(), "fogged owned loss has no positional marker")
 	client._set_reduced_effects(true)

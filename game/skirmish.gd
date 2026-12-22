@@ -18,6 +18,13 @@ const MAP_IDS := RulesContent.MAP_IDS
 const RESOURCE_IDS := ["comida", "materiales", "varos", "terrenos"]
 const BUILDING_KINDS := ["command_post", "barracks", "depot", "housing", "registry"]
 const COMBAT_KINDS := ["melee", "ranged", "armored", "siege"]
+const RAIDER_KIND := "bicitaxi"
+const SUPPORT_KIND := "support"
+const NO_TILE := Vector2i(-1, -1)
+# Tiles around a 2x2 building, the ones in front of it first: a unit that
+# appears behind its own building is easy to lose.
+const SPAWN_STEPS := [Vector2i(2, 1), Vector2i(1, 2), Vector2i(2, 0), Vector2i(0, 2), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(0, -1), Vector2i(-1, 0)]
+const PREY_TILES := 5
 const ROUTE_STEPS := [Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN]
 const DRAW_TICK := 9000
 const RESOURCE_POS := {HUMAN: Vector2i(8, 2), COMPUTER: Vector2i(19, 12)}
@@ -40,10 +47,10 @@ const AI_DISTRICT_TICK := 2400
 const DISTRICT_MIN := Vector2i(8, 8)
 const DISTRICT_MAX := Vector2i(11, 11)
 const HOLD_TICKS := 750
-const GAME_VERSION := "godot-4.7.2-skirmish-13"
-const CONTENT_VERSION := "la-roma-world-7"
-const COMMAND_SCHEMA_VERSION := 3
-const STATE_SCHEMA_VERSION := 8
+const GAME_VERSION := "godot-4.7.2-skirmish-14"
+const CONTENT_VERSION := "la-roma-world-8"
+const COMMAND_SCHEMA_VERSION := 4
+const STATE_SCHEMA_VERSION := 9
 const AI_LEVELS := ["learner", "standard", "challenger"]
 const OBJECTIVE_IDS := ["la_roma", "conquest", "wonder"]
 
@@ -84,6 +91,8 @@ var resource_sources: Dictionary = {}
 var expansion_sources: Dictionary = {}
 var map_sites: Array[Dictionary] = []
 var food_fields: Dictionary = {HUMAN: [], COMPUTER: []}
+# Per side: a worker whose field runs out pays to plant it again.
+var field_renewal: Dictionary = {HUMAN: true, COMPUTER: true}
 var source_tiles: Dictionary = {}
 var other_stockpiles: Dictionary = {}
 var age_index: Dictionary = {HUMAN: 0, COMPUTER: 0}
@@ -165,6 +174,7 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 			visibility_counts[side] = {}
 			stockpile[side] = 0
 			food_fields[side] = []
+			field_renewal[side] = true
 			age_index[side] = 0
 			researched[side] = []
 			team_ai_state[side] = {"next_role": "melee", "opening": posmod(initial_seed + side, 2), "plan": "opening", "stall_reason": "", "rejections": 0, "last_rejection": ""}
@@ -207,8 +217,12 @@ func _team_start_point(points: Array, side: int) -> Vector2i:
 func _free_start_tile(side: int, near: Vector2i) -> Vector2i:
 	# The opening crew lines up around its own post, closest to the authored
 	# worker first, and never on a tile another unit already holds.
-	var tiles := _perimeter(entities[_find(side, "command_post")].pos)
+	var post: Vector2i = entities[_find(side, "command_post")].pos
+	var tiles := _spawn_tiles(post)
 	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var a_front := a.x + a.y > post.x + post.y
+		if a_front != (b.x + b.y > post.x + post.y):
+			return a_front
 		var da := _distance(a, near)
 		var db := _distance(b, near)
 		return da < db or da == db and (a.x < b.x or a.x == b.x and a.y < b.y))
@@ -260,7 +274,7 @@ func issue_command(command: Dictionary) -> Dictionary:
 	if not _whole_number(command.side) or not _whole_number(command.actor_id) or not command.kind is String:
 		return {"ok": false, "reason": "command_type_invalid"}
 	var target: Variant = command.target
-	if command.kind in ["move", "gather", "attack_move", "plant"]:
+	if command.kind in ["move", "gather", "attack_move", "plant", "rally"]:
 		if not target is Array or target.size() != 2 or not _whole_number(target[0]) or not _whole_number(target[1]):
 			return {"ok": false, "reason": "command_target_invalid"}
 		target = Vector2i(int(target[0]), int(target[1]))
@@ -271,11 +285,11 @@ func issue_command(command: Dictionary) -> Dictionary:
 			target = {"kind": target.kind, "pos": Vector2i(int(target.pos[0]), int(target.pos[1]))}
 		else:
 			return {"ok": false, "reason": "command_target_invalid"}
-	elif command.kind in ["attack", "assist", "repair", "cancel"]:
+	elif command.kind in ["attack", "assist", "repair", "cancel", "steal"]:
 		if not _whole_number(target):
 			return {"ok": false, "reason": "command_target_invalid"}
 		target = int(target)
-	elif command.kind in ["train", "research", "advance", "stop", "hold"]:
+	elif command.kind in ["train", "research", "advance", "stop", "hold", "auto_renew"]:
 		if not target is String:
 			return {"ok": false, "reason": "command_target_invalid"}
 	else:
@@ -301,7 +315,7 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 				actor.target_id = -1
 				rejected = {"ok": true, "reason": "holding" if kind == "hold" else "stopped"}
 		"attack_move":
-			if actor.kind not in COMBAT_KINDS or not target is Vector2i or not _walkable(target):
+			if actor.kind not in COMBAT_KINDS + [SUPPORT_KIND] or not target is Vector2i or not _walkable(target):
 				rejected.reason = "combat_unit_and_tile_required"
 			else:
 				var route := _route_to(actor.pos, target)
@@ -551,6 +565,42 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 					actor.job = "attack"
 					actor.target_id = target
 					rejected = {"ok": true, "reason": "attacking"}
+		"steal":
+			if actor.kind != RAIDER_KIND or not target is int or not entities.has(target) or entities[target].kind != "worker":
+				rejected.reason = "raider_and_worker_required"
+			elif not _is_enemy(side, entities[target].side) or entities[target].hp <= 0:
+				rejected.reason = "invalid_enemy_target"
+			elif not is_entity_visible(side, entities[target]):
+				rejected.reason = "target_not_visible"
+			else:
+				var prey: Dictionary = entities[target]
+				var route := _route_until(actor.pos, func(tile: Vector2i) -> bool: return _distance(tile, prey.pos) == 1)
+				if route.is_empty() and _distance(actor.pos, prey.pos) != 1:
+					rejected.reason = "target_unreachable"
+				else:
+					actor.order_pos = prey.pos
+					if actor.carry > 0:
+						# Bank the last haul first; the delivery comes back here.
+						_begin_delivery(actor)
+					else:
+						actor.path = route
+						actor.job = "steal"
+						actor.target_id = target
+					rejected = {"ok": true, "reason": "stealing"}
+		"rally":
+			if actor.kind not in content.buildings or content.buildings[actor.kind].trains.is_empty():
+				rejected.reason = "production_building_required"
+			elif not target is Vector2i or target.x < 0 or target.y < 0 or target.x >= map_width or target.y >= map_height or _wall(target):
+				rejected.reason = "blocked_or_invalid_tile"
+			else:
+				actor.rally = NO_TILE if _contains(actor.pos, target) else target
+				rejected = {"ok": true, "reason": "rally_cleared" if actor.rally == NO_TILE else "rally_set"}
+		"auto_renew":
+			if actor.kind != "command_post" or not target is String or target not in ["on", "off"]:
+				rejected.reason = "command_post_required"
+			else:
+				field_renewal[side] = target == "on"
+				rejected = {"ok": true, "reason": "fields_renew_" + target}
 	if rejected.ok:
 		if actor.kind in content.units:
 			actor.blocked_ticks = 0
@@ -628,8 +678,12 @@ func tick() -> void:
 			entity.target_id = -1
 			if entity.side == HUMAN:
 				feedback = "Target lost from sight. Scout before attacking again."
-		if entity.job in ["attack_move", "hold", "idle"] and _tick_auto_attack(entity, damages):
+		if entity.job in ["attack_move", "hold", "idle"] and (_tick_heal(entity) if entity.kind == SUPPORT_KIND else _tick_auto_attack(entity, damages)):
 			continue
+		if entity.kind == SUPPORT_KIND and entity.job == "idle" and tick_number % 5 == 0:
+			_seek_patient(entity)
+		if entity.job == "steal":
+			_track_prey(entity)
 		if entity.job == "idle" and entity.kind in COMBAT_KINDS and tick_number % 5 == 0:
 			_guard_nearby(entity)
 		if entity.job == "attack" and not entity.path.is_empty() and _distance_to_entity(entity.pos, entities[entity.target_id]) <= int(content.units[entity.kind].range):
@@ -638,7 +692,8 @@ func tick() -> void:
 			entity.path.clear()
 			entity.blocked_ticks = 0
 		if not entity.path.is_empty():
-			var movement_interval := int(content.units[entity.kind].move_ticks) if entity.kind == "bicitaxi" else int(content.factions[factions[entity.side]].move_ticks)
+			# A loaded bicitaxi rides at half speed: that is when to catch it.
+			var movement_interval := int(content.units[entity.kind].move_ticks) * (2 if entity.carry > 0 else 1) if entity.kind == RAIDER_KIND else int(content.factions[factions[entity.side]].move_ticks)
 			if tick_number % movement_interval == 0:
 				if moved_ids.has(id):
 					continue
@@ -684,7 +739,7 @@ func tick() -> void:
 			if tick_number % 30 == 0:
 				_retry_waiting_job(entity)
 			continue
-		if entity.kind == "worker" and entity.job == "idle" and entity.carry > 0:
+		if entity.kind in ["worker", RAIDER_KIND] and entity.job == "idle" and entity.carry > 0:
 			_begin_delivery(entity)
 		match entity.job:
 			"gather": _tick_gather(entity)
@@ -693,6 +748,7 @@ func tick() -> void:
 			"build": _tick_build(entity)
 			"repair": _tick_repair(entity)
 			"attack": _tick_attack(entity, damages)
+			"steal": _tick_steal(entity)
 			"attack_move", "hold": _tick_auto_attack(entity, damages)
 			"move": entity.job = "idle"
 	var damage_ids: Array = damages.keys()
@@ -769,7 +825,7 @@ func _reroute_occupied(entity: Dictionary) -> void:
 				var source: Dictionary = _ordered_source(entity)
 				if not source.is_empty() and (source.amount > 0 or entity.job == "plant") and _has_free_approach(source.pos, false):
 					route = _route_until(entity.pos, func(tile: Vector2i) -> bool: return _distance(tile, source.pos) == 1, true)
-		"deliver", "build", "repair", "attack":
+		"deliver", "build", "repair", "attack", "steal":
 			if entities.has(entity.target_id):
 				var target: Dictionary = entities[entity.target_id]
 				var reach := int(content.units[entity.kind].range) if entity.job == "attack" else 1
@@ -795,7 +851,7 @@ func _direct_route(entity: Dictionary) -> Array[Vector2i]:
 				var source: Dictionary = _ordered_source(entity)
 				if not source.is_empty():
 					return _route_until(entity.pos, func(tile: Vector2i) -> bool: return _distance(tile, source.pos) == 1)
-		"deliver", "build", "repair", "attack":
+		"deliver", "build", "repair", "attack", "steal":
 			if entities.has(entity.target_id):
 				var target: Dictionary = entities[entity.target_id]
 				var reach := int(content.units[entity.kind].range) if entity.job == "attack" else 1
@@ -849,7 +905,7 @@ func _retry_waiting_job(entity: Dictionary) -> void:
 			if ordered.is_empty() or (entity.job == "gather" and ordered.amount <= 0):
 				if entity.carry > 0:
 					_begin_delivery(entity)
-				else:
+				elif not _renew_field(entity):
 					entity.job = "idle"
 					entity.path.clear()
 				entity.blocked_ticks = 0
@@ -857,7 +913,7 @@ func _retry_waiting_job(entity: Dictionary) -> void:
 			if _distance(entity.pos, ordered.pos) == 1:
 				entity.blocked_ticks = 0
 				return
-		"build", "repair", "attack":
+		"build", "repair", "attack", "steal":
 			if not entities.has(entity.target_id):
 				entity.job = "idle"
 				entity.path.clear()
@@ -939,7 +995,7 @@ func snapshot() -> Dictionary:
 			"hp": e.hp, "complete": e.complete, "progress": e.progress, "carry": e.carry,
 			"carry_resource": e.carry_resource, "source_resource": e.source_resource,
 			"job": e.job, "target_id": e.target_id, "cooldown": e.cooldown,
-			"blocked_ticks": e.blocked_ticks, "order_pos": [e.order_pos.x, e.order_pos.y],
+			"blocked_ticks": e.blocked_ticks, "order_pos": [e.order_pos.x, e.order_pos.y], "rally": [e.rally.x, e.rally.y],
 			"path": e.path.map(func(p: Vector2i) -> Array: return [p.x, p.y]), "queue": e.queue.duplicate(true)})
 	var balances: Array = []
 	var source_states: Array = []
@@ -968,7 +1024,7 @@ func snapshot() -> Dictionary:
 		"state_schema_version": STATE_SCHEMA_VERSION, "content_version": content.content_id, "map_id": map_id,
 		"content_hash": content_hash, "rng_state": rng_state, "initial_seed": initial_seed,
 		"factions": _sides().map(func(side: int) -> String: return factions[side]),
-		"balances": balances, "resource_sources": source_states, "food_fields": field_states, "map_sites": discovered_source_states,
+		"balances": balances, "resource_sources": source_states, "food_fields": field_states, "field_renewal": _sides().map(func(side: int) -> bool: return field_renewal[side]), "map_sites": discovered_source_states,
 		"age_index": _sides().map(func(side: int) -> int: return age_index[side]),
 		"researched": _sides().map(func(side: int) -> Array: return researched[side].duplicate()),
 		"entities": list, "projectiles": projectiles.map(func(p: Dictionary) -> Dictionary: return {"target_id": p.target_id, "tile": [p.tile.x, p.tile.y], "origin": [p.origin.x, p.origin.y], "damage": p.damage, "launch": p.launch, "arrival": p.arrival}),
@@ -1015,7 +1071,7 @@ func _add_entity(side: int, kind: String, pos: Vector2i) -> int:
 	entities[id] = {"id": id, "side": side, "kind": kind, "pos": pos, "hp": _starting_health(side, kind),
 		"complete": true, "progress": 0, "carry": 0, "carry_resource": "", "source_resource": "",
 		"job": "idle", "path": [],
-		"target_id": -1, "cooldown": 0, "queue": [], "blocked_ticks": 0, "order_pos": pos}
+		"target_id": -1, "cooldown": 0, "queue": [], "blocked_ticks": 0, "order_pos": pos, "rally": NO_TILE}
 	if kind in content.buildings:
 		_occupy_building(pos)
 	return id
@@ -1173,13 +1229,41 @@ func _tick_gather(e: Dictionary) -> void:
 			e.carry_resource = resource_id
 	elif e.carry > 0:
 		_begin_delivery(e)
-	else:
+	elif not _renew_field(e):
 		e.job = "idle"
+
+func renews_fields(side: int) -> bool:
+	# The computer replants through _ai_plant_field, which keeps a reserve.
+	return field_renewal[side] and not (ai_enabled and side != HUMAN)
+
+func _renew_field(e: Dictionary) -> bool:
+	# The worker whose field ran out pays the usual price to plant it again.
+	if not renews_fields(e.side) or e.source_resource != "comida":
+		return false
+	var field := _field_at(e.side, e.order_pos)
+	if field.is_empty() or field.amount > 0:
+		return false
+	var needs_seed: bool = field.progress == FIELD_BUILD_TICKS
+	if needs_seed and not _can_pay(e.side, FIELD_COST):
+		return false
+	var route := _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance(tile, field.pos) == 1)
+	if route.is_empty() and _distance(e.pos, field.pos) != 1:
+		return false
+	if needs_seed:
+		_pay(e.side, FIELD_COST)
+		field.progress = 0
+	e.path = route
+	e.job = "plant"
+	return true
 
 func _tick_plant(e: Dictionary) -> void:
 	var field := _field_at(e.side, e.order_pos)
-	if field.is_empty() or field.amount > 0:
+	if field.is_empty():
 		e.job = "idle"
+		return
+	if field.amount > 0:
+		# Someone else finished planting it; there is food to pick.
+		e.job = "gather"
 		return
 	if _distance(e.pos, field.pos) != 1:
 		e.job = "idle"
@@ -1206,14 +1290,117 @@ func _tick_deliver(e: Dictionary) -> void:
 	if e.carry_resource != "varos" and "street_exchange_i" in researched[e.side]:
 		_add_balance(e.side, "varos", int(content.techs.street_exchange_i.effect.amount))
 	e.carry = 0
+	_resume_work(e)
+
+func _resume_work(e: Dictionary) -> void:
 	e.carry_resource = ""
 	e.target_id = -1
-	if e.source_resource in RESOURCE_IDS and _ordered_source(e).amount > 0:
+	if e.kind == RAIDER_KIND:
+		# Back to where the last haul came from, to look for another.
+		e.path = _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance(tile, e.order_pos) <= 1)
+		e.job = "steal"
+	elif e.source_resource in RESOURCE_IDS and _ordered_source(e).amount > 0:
 		var source: Dictionary = _ordered_source(e)
 		e.path = _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance(tile, source.pos) == 1)
 		e.job = "gather" if not e.path.is_empty() or _distance(e.pos, source.pos) == 1 else "idle"
-	else:
+	elif not _renew_field(e):
+		e.path = []
 		e.job = "idle"
+
+func _nearest_enemy_worker(e: Dictionary, within: int) -> int:
+	var best := -1
+	var best_distance := within + 1
+	var ids: Array = entities.keys()
+	ids.sort()
+	for id in ids:
+		var other: Dictionary = entities[id]
+		if other.kind != "worker" or other.hp <= 0 or not _is_enemy(e.side, other.side):
+			continue
+		var distance := _distance(e.pos, other.pos)
+		if distance < best_distance and is_entity_visible(e.side, other):
+			best = id
+			best_distance = distance
+	return best
+
+func _track_prey(e: Dictionary) -> void:
+	if e.target_id == -1:
+		return
+	if not entities.has(e.target_id) or entities[e.target_id].hp <= 0 or not is_entity_visible(e.side, entities[e.target_id]):
+		# Ride on to where it was last seen, then look around.
+		e.target_id = -1
+		return
+	var prey: Dictionary = entities[e.target_id]
+	if _distance(e.pos, prey.pos) == 1:
+		e.path.clear()
+		e.blocked_ticks = 0
+	elif not e.path.is_empty() and tick_number % 10 == 0 and _distance(e.path[-1], prey.pos) > 1:
+		var route := _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance(tile, prey.pos) == 1)
+		if not route.is_empty():
+			e.path = route
+
+func _tick_steal(e: Dictionary) -> void:
+	if e.target_id == -1:
+		e.target_id = _nearest_enemy_worker(e, PREY_TILES)
+		if e.target_id == -1:
+			e.job = "idle"
+			return
+	var prey: Dictionary = entities[e.target_id]
+	if _distance(e.pos, prey.pos) != 1:
+		e.path = _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance(tile, prey.pos) == 1)
+		if e.path.is_empty():
+			e.target_id = -1
+			e.job = "idle"
+		return
+	if prey.carry <= 0:
+		return
+	var haul := mini(prey.carry, int(content.units[RAIDER_KIND].steal))
+	prey.carry -= haul
+	e.carry = haul
+	e.carry_resource = prey.carry_resource
+	e.order_pos = prey.pos
+	if prey.carry == 0:
+		if prey.job == "deliver":
+			_resume_work(prey)
+		else:
+			prey.carry_resource = ""
+	_begin_delivery(e)
+
+func _most_hurt_ally(e: Dictionary, within: int) -> int:
+	var best := -1
+	var best_missing := 0
+	var ids: Array = entities.keys()
+	ids.sort()
+	for id in ids:
+		var other: Dictionary = entities[id]
+		if id == e.id or other.hp <= 0 or other.kind not in content.units or _is_enemy(e.side, other.side) or _distance(e.pos, other.pos) > within:
+			continue
+		var missing: int = _starting_health(other.side, other.kind) - int(other.hp)
+		if missing > best_missing:
+			best = id
+			best_missing = missing
+	return best
+
+func _tick_heal(e: Dictionary) -> bool:
+	var rule: Dictionary = content.units[SUPPORT_KIND]
+	var patient := _most_hurt_ally(e, int(rule.range))
+	if patient == -1:
+		return false
+	if e.cooldown == 0:
+		var other: Dictionary = entities[patient]
+		other.hp = mini(_starting_health(other.side, other.kind), int(other.hp) + int(rule.heal))
+		e.cooldown = int(rule.cooldown_ticks)
+	return true
+
+func _seek_patient(e: Dictionary) -> void:
+	var patient := _most_hurt_ally(e, PREY_TILES + 2)
+	if patient == -1:
+		return
+	var reach := int(content.units[SUPPORT_KIND].range)
+	var route := _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance(tile, entities[patient].pos) <= reach, true)
+	if not route.is_empty():
+		e.path = route
+		e.order_pos = route[-1]
+		e.job = "move"
 
 func _tick_build(e: Dictionary) -> void:
 	if not entities.has(e.target_id):
@@ -1267,9 +1454,11 @@ func _tick_production(e: Dictionary) -> void:
 		"unit":
 			if _population_alive(e.side) >= _population_cap(e.side):
 				return
-			for tile in _perimeter(e.pos):
+			for tile in _spawn_tiles(e.pos):
 				if _walkable(tile) and _unit_at(tile) == -1:
-					_add_entity(e.side, order.role, tile)
+					var recruit := _add_entity(e.side, order.role, tile)
+					if e.rally != NO_TILE:
+						_follow_rally(entities[recruit], e.rally)
 					e.queue.pop_front()
 					return
 		"tech":
@@ -1281,6 +1470,34 @@ func _tick_production(e: Dictionary) -> void:
 			if age_index[e.side] + 1 < content.ages.order.size() and content.ages.order[age_index[e.side] + 1] == order.role:
 				age_index[e.side] += 1
 			e.queue.pop_front()
+
+func _spawn_tiles(at: Vector2i) -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	for step in SPAWN_STEPS:
+		tiles.append(at + step)
+	return tiles
+
+func _follow_rally(e: Dictionary, at: Vector2i) -> void:
+	# Part of the building's standing order, so nothing new enters the log.
+	var resource_id := _resource_at(e.side, at)
+	if e.kind == "worker" and not resource_id.is_empty() and (not _is_map_site(at) or is_explored(e.side, at)):
+		e.source_resource = resource_id
+		e.order_pos = at
+		if int(_source_for_tile(e.side, resource_id, at).amount) > 0:
+			var work_route := _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance(tile, at) == 1)
+			if not work_route.is_empty() or _distance(e.pos, at) == 1:
+				e.path = work_route
+				e.job = "gather"
+				return
+		elif _renew_field(e):
+			return
+	var destination := _free_move_destination(e, at) if _walkable(at) else NO_TILE
+	var route: Array[Vector2i] = _route_until(e.pos, func(tile: Vector2i) -> bool: return tile == destination, true) if destination != NO_TILE \
+		else _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance(tile, at) <= 2, true)
+	if not route.is_empty():
+		e.path = route
+		e.order_pos = route[-1]
+		e.job = "move"
 
 func _tick_attack(e: Dictionary, damages: Dictionary) -> void:
 	if not entities.has(e.target_id) or entities[e.target_id].hp <= 0:
@@ -1432,6 +1649,9 @@ func _ai_goal(observed: Array[Dictionary] = [], side: int = COMPUTER) -> Diction
 		if role.is_empty():
 			role = ai_next_role
 		return {"kind": "train", "id": role, "costs": _costs(side, role)}
+	var helper := _ai_helper_role(side)
+	if not helper.is_empty() and barracks_id != -1 and entities[barracks_id].complete and _population_used(side) < _population_cap(side):
+		return {"kind": "train", "id": helper, "costs": _costs(side, helper)}
 	if age_index[side] == 0 and not _queued(side, "age", "universitaria"):
 		return {"kind": "advance", "id": "universitaria", "costs": content.ages.transitions.universitaria.costs}
 	if age_index[side] >= 1:
@@ -1471,6 +1691,45 @@ func _ai_goal(observed: Array[Dictionary] = [], side: int = COMPUTER) -> Diction
 			role = "siege" if age_index[side] >= 2 and _find(side, "siege") == -1 and _count_queued_role(side, "siege") == 0 else "armored" if age_index[side] >= 1 and _find(side, "armored") == -1 and _count_queued_role(side, "armored") == 0 else ai_next_role
 		return {"kind": "train", "id": role, "costs": _costs(side, role)}
 	return {}
+
+func _ai_helper_role(side: int) -> String:
+	# One Barista behind the crew, and one Bicitaxista to live off the rival.
+	if age_index[side] < 1:
+		return ""
+	var fighters := _count_fighters(side)
+	if fighters >= 2 and _find(side, SUPPORT_KIND) == -1 and _count_queued_role(side, SUPPORT_KIND) == 0:
+		return SUPPORT_KIND
+	if fighters >= 3 and tick_number >= int(_ai_profile().steal_tick) and _find(side, RAIDER_KIND) == -1 and _count_queued_role(side, RAIDER_KIND) == 0:
+		return RAIDER_KIND
+	return ""
+
+func _ai_ride(side: int) -> void:
+	var id := _find(side, RAIDER_KIND)
+	if id == -1 or mission_definition.get("tutorial", false) or tick_number < int(_ai_profile().steal_tick) or entities[id].job != "idle":
+		return
+	var prey := _nearest_enemy_worker(entities[id], 7)
+	if prey != -1:
+		issue(side, "steal", id, prey)
+		return
+	var stall := _team_start_point(content.resources.varos.source_positions, _ai_target_side(side))
+	if _distance(entities[id].pos, stall) > 3:
+		_ai_issue_move(side, id, stall)
+
+func _ai_brew(side: int) -> void:
+	# The Barista keeps close to whoever is out working.
+	var id := _find(side, SUPPORT_KIND)
+	if id == -1:
+		return
+	var lead := -1
+	var ids: Array = entities.keys()
+	ids.sort()
+	for other in ids:
+		if entities[other].side != side or entities[other].hp <= 0 or entities[other].kind not in COMBAT_KINDS:
+			continue
+		if lead == -1 or entities[lead].job == "idle" and entities[other].job != "idle":
+			lead = other
+	if lead != -1 and _distance(entities[id].pos, entities[lead].pos) > 3 and (entities[id].job != "move" or _distance(entities[id].order_pos, entities[lead].pos) > 3):
+		_ai_issue_move(side, id, entities[lead].pos)
 
 func _count_fighters(side: int) -> int:
 	var count := 0
@@ -1569,7 +1828,7 @@ func _ai_issue_waypoint(actor_id: int, preferred: Vector2i, side: int = COMPUTER
 func _ai_scout_expansion(side: int = COMPUTER) -> void:
 	if map_id not in RulesContent.EXPANSION_MAP_IDS:
 		return
-	var scout_id := _find(side, "bicitaxi")
+	var scout_id := _find(side, RAIDER_KIND)
 	if scout_id == -1 or entities[scout_id].job != "idle":
 		return
 	# These geometric waypoints are map knowledge, not hidden enemy or source
@@ -1646,6 +1905,8 @@ func _ai_step(side: int = COMPUTER) -> void:
 	ai_stall_reason = ""
 	ai_plan = str(goal.get("kind", "hold"))
 	_ai_scout_expansion(side)
+	_ai_ride(side)
+	_ai_brew(side)
 	if _ai_source(side, "comida").is_empty() and _ai_plant_field(side):
 		ai_plan = "plant_food"
 	if not goal.is_empty() and _can_pay(side, goal.costs):
@@ -1800,23 +2061,25 @@ func _ai_raid(side: int, ids: Array) -> bool:
 			continue
 		if raiders >= int(profile.raid_size):
 			break
-		raiders += 1
 		var prey := _nearest_enemy_unit(unit, 5)
 		if prey != -1:
 			if (unit.job != "attack" or unit.target_id != prey) and issue(side, "attack", id, prey).ok:
 				ai_plan = "raid"
 		elif unit.job != "move" and _distance(unit.pos, target) > 2:
 			# Plain movement: advancing would stop the raid to batter the post.
-			_ai_issue_move(side, id, target)
+			if not _ai_issue_move(side, id, target):
+				# Boxed in by its own column: someone else rides.
+				continue
 			ai_plan = "raid"
+		raiders += 1
 	return raiders > 0
 
-func _ai_issue_move(side: int, actor_id: int, preferred: Vector2i) -> void:
+func _ai_issue_move(side: int, actor_id: int, preferred: Vector2i) -> bool:
 	for offset in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i(-2, 0), Vector2i(0, -2), Vector2i(2, 0), Vector2i(0, 2)]:
 		var at: Vector2i = preferred + offset
 		if _walkable(at) and _unit_at(at) == -1 and not _route_until(entities[actor_id].pos, func(tile: Vector2i) -> bool: return tile == at, true).is_empty():
-			issue(side, "move", actor_id, at)
-			return
+			return issue(side, "move", actor_id, at).ok
+	return false
 
 func _other_computer_fighter_in_district(except_id: int, side: int = COMPUTER) -> bool:
 	for id in entities:
@@ -1999,7 +2262,7 @@ func _refresh_visibility() -> void:
 		if observer.hp <= 0:
 			continue
 		live_observers[id] = true
-		var radius := int(content.units.bicitaxi.sight) if observer.kind == "bicitaxi" else (7 if elevated_tiles.has(observer.pos) else 5)
+		var radius := int(content.units.bicitaxi.sight) if observer.kind == RAIDER_KIND else (7 if elevated_tiles.has(observer.pos) else 5)
 		if observer.kind in content.buildings:
 			radius = 6
 		if observer_sight.has(id):

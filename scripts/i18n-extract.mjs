@@ -117,7 +117,7 @@ function collectJson(file) {
 for (const f of ['content/campaign.v1.json', 'content/wonder.v1.json', 'content/skirmish.v1.json', 'content/geography/cdmx.v1.json', 'content/colonias.v1.json']) collectJson(join(game, f));
 // Canon copy: names, both lines of every rule and everything anyone says, even one-word lines.
 {
-  const CANON_FIELDS = new Set(['name', 'joke', 'plain', 'select', 'order', 'ability', 'defeat', 'merge']);
+  const CANON_FIELDS = new Set(['name', 'joke', 'plain', 'verb', 'select', 'order', 'ability', 'defeat', 'merge']);
   const visit = (v, key) => {
     if (Array.isArray(v)) v.forEach((x) => visit(x, key));
     else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) visit(x, k);

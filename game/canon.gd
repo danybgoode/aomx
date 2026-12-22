@@ -11,6 +11,7 @@ const PATH := "res://content/canon.v1.json"
 const CLASSES := ["foraneo", "godin", "activista", "hipster", "mirrey"]
 const FACTIONS := ["regios", "poblanos", "oaxaquenos", "veracruzanos"]
 const AGES := ["foranea", "universitaria", "godin", "gentrificacion"]
+const RTS_BUILDINGS := ["command_post", "barracks", "depot", "housing", "registry"]
 const MODES := ["pleito", "hora_pico", "bronca", "turnos", "rts"]
 const ROLES := ["tank", "raider", "skirmisher", "finisher", "ranged", "control", "healer", "splash", "economy", "aura", "siege"]
 const RTS_ROLES := ["worker", "scout", "melee", "ranged", "armored", "siege", "support", "none"]
@@ -26,13 +27,14 @@ const TARGETS := ["all", "ranged", "melee"]
 
 static var _data: Dictionary = {}
 static var _index: Dictionary = {}
+static var _rts: Dictionary = {}
 
 static func data() -> Dictionary:
 	if _data.is_empty():
 		var loaded := load_path(PATH)
 		assert(loaded.ok, "Canon is invalid: " + str(loaded.get("reason", "")))
 		_data = loaded.data
-		for section in ["archetypes", "traits", "events", "ages", "rivals", "bosses"]:
+		for section in ["archetypes", "buildings", "traits", "events", "ages", "rivals", "bosses"]:
 			for entry in _data[section]:
 				_index["%s/%s" % [section, entry.id]] = entry
 	return _data
@@ -77,6 +79,18 @@ static func for_rts(role: String) -> Dictionary:
 			return entry
 	return {}
 
+## What the RTS calls one of its unit or building ids, with the plain rule and the joke:
+## {name, plain, joke}. Empty for anything that isn't one. Source text; translate when shown.
+static func rts(id: String) -> Dictionary:
+	if _rts.is_empty():
+		for entry in data().archetypes:
+			if entry.has("rts"):
+				var role: String = "bicitaxi" if entry.rts_role == "scout" else entry.rts_role
+				_rts[role] = {"name": entry.rts.name, "plain": entry.rts.plain, "joke": entry.joke, "archetype": entry.id}
+		for entry in data().buildings:
+			_rts[entry.id] = {"name": entry.name, "plain": entry.plain, "joke": entry.joke}
+	return _rts.get(id, {})
+
 ## One translated line of what someone says. The caller owns the variety: pass any
 ## growing number and lines rotate without repeating back to back.
 static func bark(source: Dictionary, moment: String, turn: int) -> String:
@@ -120,7 +134,7 @@ static func validate(value: Variant) -> String:
 		return "canon_schema"
 	var d: Dictionary = value
 	var seen := {}
-	for rule in [["archetypes", 12], ["traits", 9], ["events", 12], ["ages", 4], ["rivals", 24], ["bosses", 2]]:
+	for rule in [["archetypes", 12], ["buildings", 5], ["traits", 9], ["events", 12], ["ages", 4], ["rivals", 24], ["bosses", 2]]:
 		if not d.get(rule[0]) is Array or d[rule[0]].size() < rule[1]:
 			return "too_few_" + rule[0]
 		for entry in d[rule[0]]:
@@ -147,9 +161,16 @@ static func validate(value: Variant) -> String:
 			return "archetype_barks_" + a.id
 		if not a.get("art") is Dictionary or not _text(a.art.get("portrait")) or not _text(a.art.get("sprite")):
 			return "archetype_art_" + a.id
+		if a.rts_role != "none" and (not a.get("rts") is Dictionary or not _text(a.rts.get("name")) or not _text(a.rts.get("plain"))):
+			return "archetype_rts_" + a.id
 		for group in [a["class"], a.faction]:
 			members[group] = int(members.get(group, 0)) + 1
+	for id in RTS_BUILDINGS:
+		if not seen.has("buildings/" + id):
+			return "building_missing_" + id
 	for t in d.traits:
+		if t.get("kind") == "faction" and (not t.get("rts") is Dictionary or not _text(t.rts.get("verb")) or not _text(t.rts.get("plain"))):
+			return "trait_rts_" + t.id
 		if t.get("kind") not in ["class", "faction"] or t.id not in (CLASSES if t.kind == "class" else FACTIONS):
 			return "trait_reference_" + t.id
 		if not _whole(t.get("needs"), 1) or int(members.get(t.id, 0)) < int(t.needs) or not _effects(t.get("effects"), seen) or t.effects.is_empty():

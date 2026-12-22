@@ -6,7 +6,7 @@ msgstr ""
 
 #: content/campaign.v1.json (description)
 msgid "Gather resources, build a recruitment post, and train a fighter. Each task uses the normal match rules."
-msgstr "Junta recursos, levanta un puesto de reclutamiento y entrena a un peleador. Cada tarea usa las reglas normales de partida."
+msgstr "Junta recursos, levanta una cantina y entrena a un peleador. Cada tarea usa las reglas normales de partida."
 
 #: content/campaign.v1.json (description)
 msgid "Place a resource depot, then hold the marked center while your opponent can contest it."
@@ -14,11 +14,11 @@ msgstr "Coloca una bodega y luego aguanta el centro marcado mientras tu rival in
 
 #: content/campaign.v1.json (description)
 msgid "Win a full La Roma Large match by destroying the rival command post or holding the center."
-msgstr "Gana una partida completa en La Roma Grande tumbando el puesto de mando rival o aguantando el centro."
+msgstr "Gana una partida completa en La Roma Grande tumbando la vecindad rival o aguantando el centro."
 
 #: content/campaign.v1.json (label)
 msgid "Build a recruitment post"
-msgstr "Construye un puesto de reclutamiento"
+msgstr "Construye una cantina"
 
 #: content/campaign.v1.json (label)
 msgid "Build a resource depot"
@@ -877,6 +877,10 @@ msgid "\"We're going to honor the neighborhood's essence.\" The essence is now a
 msgstr "«Vamos a respetar la esencia del barrio». La esencia ahora es un lobby."
 
 #: content/canon.v1.json (joke)
+msgid "A room with a view of forty water tanks."
+msgstr "Cuarto con vista a cuarenta tinacos."
+
+#: content/canon.v1.json (joke)
 msgid "Already has a mixed-use render of your kitchen."
 msgstr "Ya tiene un render de usos mixtos de tu cocina."
 
@@ -887,6 +891,14 @@ msgstr "Pidió valet. Para su tanque."
 #: content/canon.v1.json (joke)
 msgid "Estimated completion: yes."
 msgstr "Fecha de entrega: sí."
+
+#: content/canon.v1.json (joke)
+msgid "Every plan in this city was made at the back table."
+msgstr "Todos los planes de esta ciudad salieron de la mesa del fondo."
+
+#: content/canon.v1.json (joke)
+msgid "Everyone came for a month. Everyone is still here."
+msgstr "Todos venían por un mes. Aquí siguen."
 
 #: content/canon.v1.json (joke)
 msgid "Everyone outside. Nobody brought keys."
@@ -957,6 +969,10 @@ msgid "Punctual. Unlike everyone it soaks."
 msgstr "Puntual. No como la gente que moja."
 
 #: content/canon.v1.json (joke)
+msgid "Rented by the month. Priced by the box."
+msgstr "Se renta por mes. Se cobra por caja."
+
+#: content/canon.v1.json (joke)
 msgid "Rooftop room, shared bathroom, infinite plans."
 msgstr "Cuarto de azotea, baño compartido, planes infinitos."
 
@@ -1003,6 +1019,10 @@ msgstr "Dividieron la cuenta. Con tu tarjeta."
 #: content/canon.v1.json (joke)
 msgid "This could have been an email."
 msgstr "Esto pudo ser un correo."
+
+#: content/canon.v1.json (joke)
+msgid "Three copies, two witnesses and a window that closes at two."
+msgstr "Tres copias, dos testigos y una ventanilla que cierra a las dos."
 
 #: content/canon.v1.json (joke)
 msgid "Today the avenue belongs to the people on foot."
@@ -1229,6 +1249,10 @@ msgid "Aguas locas"
 msgstr "Aguas locas"
 
 #: content/canon.v1.json (name)
+msgid "Asambleísta"
+msgstr "Asambleísta"
+
+#: content/canon.v1.json (name)
 msgid "Asambleísta de CU"
 msgstr "Asambleísta de CU"
 
@@ -1240,9 +1264,17 @@ msgstr "Barista"
 msgid "Bicitaxista"
 msgstr "Bicitaxista"
 
+#: content/canon.v1.json (name)
+msgid "Bodega"
+msgstr "Bodega"
+
 #: content/canon.v1.json (name) content/hora_pico.v1.json (name)
 msgid "Broker"
 msgstr "Broker"
+
+#: content/canon.v1.json (name)
+msgid "Cantina"
+msgstr "Cantina"
 
 #: content/canon.v1.json (name)
 msgid "Ciclista de Reforma"
@@ -1351,6 +1383,10 @@ msgstr "Turno nocturno de la farmacia"
 #: content/canon.v1.json (name)
 msgid "No water"
 msgstr "Se fue el agua"
+
+#: content/canon.v1.json (name)
+msgid "Notary"
+msgstr "Notaría"
 
 #: content/canon.v1.json (name)
 msgid "Out-of-Towner Age"
@@ -1467,6 +1503,10 @@ msgstr "Los del tercer piso"
 #: content/canon.v1.json (name)
 msgid "University Age"
 msgstr "Edad Universitaria"
+
+#: content/canon.v1.json (name)
+msgid "Vecindad"
+msgstr "Vecindad"
 
 #: content/canon.v1.json (order)
 msgid "Adding it to the backlog."
@@ -1677,12 +1717,24 @@ msgid "Attacks from a distance. Every attack heals the most hurt ally."
 msgstr "Ataca a distancia. Cada ataque cura a quien esté más herido."
 
 #: content/canon.v1.json (plain)
+msgid "Attacks from a distance. Good against Mirreyes. Keep someone sturdy in front."
+msgstr "Ataca de lejos. Bueno contra Mirreyes. Ponle a alguien aguantador enfrente."
+
+#: content/canon.v1.json (plain)
 msgid "Attacks from a distance. Keep someone sturdy in front."
 msgstr "Ataca a distancia. Ponle a alguien que aguante enfrente."
 
 #: content/canon.v1.json (plain)
 msgid "Boss. Every 5 seconds he damages your whole crew."
 msgstr "Jefe. Cada 5 segundos daña a toda tu banda."
+
+#: content/canon.v1.json (plain)
+msgid "Buildings have 20% more health. Workers carry 4."
+msgstr "Los edificios tienen 20% más de vida. Los obreros cargan 4."
+
+#: content/canon.v1.json (plain)
+msgid "Cheap front-line fighter. Good against Brokers."
+msgstr "Peleador de primera línea, barato. Bueno contra Brokers."
 
 #: content/canon.v1.json (plain)
 msgid "Each hit also damages enemies next to the target."
@@ -1709,8 +1761,16 @@ msgid "Everyone moves 40% slower, except Bicitaxistas."
 msgstr "Todos se mueven 40% más lento, menos los Bicitaxistas."
 
 #: content/canon.v1.json (plain)
+msgid "Everyone walks 50% faster, and a trade tech earns extra Varos. Fighters cost 1 more Varo; buildings have 15% less health."
+msgstr "Todos caminan 50% más rápido y una tecnología de comercio da Varos extra. Los peleadores cuestan 1 Varo más; los edificios tienen 15% menos de vida."
+
+#: content/canon.v1.json (plain)
 msgid "Fast raider. Starts the fight behind the enemy's back line."
 msgstr "Rápido. Empieza la pelea detrás de la última fila rival."
+
+#: content/canon.v1.json (plain)
+msgid "Fast scout. Steals cargo from enemy workers and rides home with it. Slower when loaded, and does not fight."
+msgstr "Explorador rápido. Les roba la carga a los obreros rivales y se la trae a casa. Cargado va más lento, y no pelea."
 
 #: content/canon.v1.json (plain)
 msgid "Final boss. Every 6 seconds he hits the biggest group of your crew."
@@ -1723,6 +1783,14 @@ msgstr "Los Godínez pegan la mitad."
 #: content/canon.v1.json (plain)
 msgid "Healing works at half strength."
 msgstr "Curar sirve la mitad."
+
+#: content/canon.v1.json (plain)
+msgid "Heals the most hurt person nearby. Does not fight, so keep one behind your crew."
+msgstr "Cura a quien esté más lastimado cerca. No pelea: déjalo atrás de tu banda."
+
+#: content/canon.v1.json (plain)
+msgid "Long range and slow. Tears down buildings. Needs protection."
+msgstr "Largo alcance y lento. Tumba edificios. Necesita que lo cuiden."
 
 #: content/canon.v1.json (plain)
 msgid "Long range. Hits a wide area around the target."
@@ -1749,6 +1817,10 @@ msgid "Quick and cheap melee fighter."
 msgstr "Peleador cuerpo a cuerpo, rápido y barato."
 
 #: content/canon.v1.json (plain)
+msgid "Recruits everyone else: fighters, Bicitaxistas and Baristas."
+msgstr "Recluta a todos los demás: peleadores, Bicitaxistas y Baristas."
+
+#: content/canon.v1.json (plain)
 msgid "Rent costs 1 extra Varo this round."
 msgstr "Esta ronda la renta cuesta 1 Varo más."
 
@@ -1765,6 +1837,14 @@ msgid "Rent is 3 Varos a round, and the boss arrives."
 msgstr "La renta es de 3 Varos por ronda y llega el jefe."
 
 #: content/canon.v1.json (plain)
+msgid "Research here. Workers can drop Land here too."
+msgstr "Aquí se investiga. Los obreros también pueden dejar Terrenos."
+
+#: content/canon.v1.json (plain)
+msgid "Room for 4 more people."
+msgstr "Lugar para 4 personas más."
+
+#: content/canon.v1.json (plain)
 msgid "Sturdy front-line fighter. Takes less damage from every hit."
 msgstr "Aguanta al frente. Cada golpe le hace menos daño."
 
@@ -1775,6 +1855,10 @@ msgstr "El primer cambio de puestos es gratis."
 #: content/canon.v1.json (plain)
 msgid "Units that attack from a distance reach one tile less."
 msgstr "Quienes atacan a distancia alcanzan una casilla menos."
+
+#: content/canon.v1.json (plain)
+msgid "Very tough and expensive fighter. Good against Asambleístas; weak against Godínez."
+msgstr "Peleador muy aguantador y caro. Bueno contra Asambleístas; débil contra Godínez."
 
 #: content/canon.v1.json (plain)
 msgid "Very tough front-line fighter."
@@ -1817,8 +1901,28 @@ msgid "With 2 different ones, when an ally falls the rest recover health."
 msgstr "Con 2 distintos, cuando cae alguien el resto recupera vida."
 
 #: content/canon.v1.json (plain)
+msgid "Workers carry 5 instead of 4. Fighters cost 1 more Varo."
+msgstr "Los obreros cargan 5 en vez de 4. Los peleadores cuestan 1 Varo más."
+
+#: content/canon.v1.json (plain)
+msgid "Workers drop Food, Materials and Varos here, so trips get shorter."
+msgstr "Aquí se dejan Comida, Materiales y Varos. Viajes más cortos."
+
+#: content/canon.v1.json (plain)
+msgid "Workers gather a third faster, and a shared tech speeds up building. Buildings have 10% less health."
+msgstr "Los obreros juntan un tercio más rápido y una tecnología compartida acelera las obras. Los edificios tienen 10% menos de vida."
+
+#: content/canon.v1.json (plain)
 msgid "You get 3 Varos right away."
 msgstr "Recibes 3 Varos de inmediato."
+
+#: content/canon.v1.json (plain)
+msgid "Your home base. Recruits Foráneos and starts the next age. Lose it and you lose the match."
+msgstr "Tu base. Recluta Foráneos y empieza la siguiente edad. Si la pierdes, pierdes la partida."
+
+#: content/canon.v1.json (plain)
+msgid "Your worker. Gathers, builds, repairs and plants. Does not fight."
+msgstr "Tu obrero. Junta, construye, repara y siembra. No pelea."
 
 #: content/canon.v1.json (select)
 msgid "Annual return is due."
@@ -2223,6 +2327,22 @@ msgstr "Tu edificio es mi estacionamiento."
 #: content/canon.v1.json (select)
 msgid "Your deductibles look sad."
 msgstr "Tus deducibles se ven tristes."
+
+#: content/canon.v1.json (verb)
+msgid "Endure"
+msgstr "Aguantar"
+
+#: content/canon.v1.json (verb)
+msgid "Haul"
+msgstr "Cargar"
+
+#: content/canon.v1.json (verb)
+msgid "Pitch in"
+msgstr "Echar la mano"
+
+#: content/canon.v1.json (verb)
+msgid "Rush"
+msgstr "Correr"
 
 #: content/colonias.v1.json (name)
 msgid "Another city"
@@ -3332,20 +3452,12 @@ msgid "Advancing"
 msgstr "Avanzando"
 
 #: i18n/game_text.gd
-msgid "Armored fighter"
-msgstr "Blindado"
-
-#: i18n/game_text.gd
 msgid "Assisting"
 msgstr "Ayudando"
 
 #: i18n/game_text.gd
 msgid "Attacking"
 msgstr "Atacando"
-
-#: i18n/game_text.gd
-msgid "Bicitaxi scout"
-msgstr "Bicitaxi explorador"
 
 #: i18n/game_text.gd
 msgid "Blunt"
@@ -3372,10 +3484,6 @@ msgid "Comida"
 msgstr "Comida"
 
 #: i18n/game_text.gd
-msgid "Command post"
-msgstr "Puesto de mando"
-
-#: i18n/game_text.gd
 msgid "Construction rate"
 msgstr "Ritmo de obra"
 
@@ -3394,10 +3502,6 @@ msgstr "Derrota"
 #: i18n/game_text.gd
 msgid "Delivering"
 msgstr "Entregando"
-
-#: i18n/game_text.gd
-msgid "Depot"
-msgstr "Bodega"
 
 #: i18n/game_text.gd
 msgid "Draw"
@@ -3427,17 +3531,13 @@ msgstr "Juntando"
 msgid "Gentrificación"
 msgstr "Gentrificación"
 
-#: i18n/game_text.gd skirmish_main.gd
+#: i18n/game_text.gd skirmish_main.gd content/canon.v1.json (name)
 msgid "Godín"
 msgstr "Godín"
 
 #: i18n/game_text.gd
 msgid "Holding"
 msgstr "Aguantando"
-
-#: i18n/game_text.gd
-msgid "Housing"
-msgstr "Vivienda"
 
 #: i18n/game_text.gd
 msgid "Idle"
@@ -3450,10 +3550,6 @@ msgstr "Aprendiz"
 #: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Materiales"
 msgstr "Materiales"
-
-#: i18n/game_text.gd
-msgid "Melee fighter"
-msgstr "Peleador"
 
 #: i18n/game_text.gd
 msgid "Moving"
@@ -3487,21 +3583,9 @@ msgstr "Sembrando"
 msgid "Poblanos"
 msgstr "Poblanos"
 
-#: i18n/game_text.gd
-msgid "Ranged fighter"
-msgstr "Tirador"
-
-#: i18n/game_text.gd
-msgid "Recruitment post"
-msgstr "Puesto de reclutamiento"
-
 #: i18n/game_text.gd skirmish_main.gd content/canon.v1.json (name)
 msgid "Regios"
 msgstr "Regios"
-
-#: i18n/game_text.gd
-msgid "Registry"
-msgstr "Registro"
 
 #: i18n/game_text.gd
 msgid "Repairing"
@@ -3515,13 +3599,13 @@ msgstr "Reiniciado"
 msgid "Scout"
 msgstr "Explorador"
 
-#: i18n/game_text.gd
-msgid "Siege unit"
-msgstr "Ariete"
-
 #: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Standard"
 msgstr "Estándar"
+
+#: i18n/game_text.gd
+msgid "Stealing"
+msgstr "Robando"
 
 #: i18n/game_text.gd
 msgid "Street exchange"
@@ -3554,10 +3638,6 @@ msgstr "Victoria"
 #: i18n/game_text.gd
 msgid "Wonder"
 msgstr "Maravilla"
-
-#: i18n/game_text.gd
-msgid "Worker"
-msgstr "Obrero"
 
 #: i18n/game_text.gd
 msgid "Your hold"
@@ -3744,7 +3824,7 @@ msgstr "Azotea"
 msgid "Rooftop bar, reservations only"
 msgstr "Rooftop con reservación"
 
-#: pocket/depa.gd
+#: pocket/depa.gd content/canon.v1.json (name)
 msgid "Rooftop room"
 msgstr "Cuarto de azotea"
 
@@ -6668,11 +6748,6 @@ msgid "  •  carrying %d %s"
 msgstr "  •  carga %d de %s"
 
 #: skirmish_main.gd
-#, c-format
-msgid "  •  Queue %d: %s %ds"
-msgstr "  •  Cola %d: %s %d s"
-
-#: skirmish_main.gd
 msgid " · Small 28×28"
 msgstr " · Chica 28×28"
 
@@ -6737,7 +6812,7 @@ msgstr "%d obreros a juntar %s."
 #: skirmish_main.gd
 #, c-format
 msgid "%s %s\nHold %02d:%02d / %02d:%02d\nPosts: %d HP / %s"
-msgstr "%s · %s\nAguante %02d:%02d / %02d:%02d\nPuestos: %d de vida / %s"
+msgstr "%s · %s\nAguante %02d:%02d / %02d:%02d\nVecindades: %d de vida / %s"
 
 #: skirmish_main.gd
 #, c-format
@@ -6795,11 +6870,11 @@ msgstr "2 contra 2 · Tú + una IA aliada contra dos IA"
 #: skirmish_main.gd
 #, c-format
 msgid "2 v 2 Conquest · destroy both enemy posts\nOur posts: %d / %d HP\nEnemy posts: %s / %s"
-msgstr "Conquista 2 contra 2 · tumba los dos puestos rivales\nNuestros puestos: %d / %d de vida\nPuestos rivales: %s / %s"
+msgstr "Conquista 2 contra 2 · tumba las dos vecindades rivales\nNuestras vecindades: %d / %d de vida\nVecindades rivales: %s / %s"
 
 #: skirmish_main.gd
 msgid "2 v 2 Conquest: destroy both opposing command posts. Your AI ally has its own economy."
-msgstr "Conquista 2 contra 2: tumba los dos puestos de mando rivales. Tu IA aliada tiene su propia economía."
+msgstr "Conquista 2 contra 2: tumba las dos vecindades rivales. Tu IA aliada tiene su propia economía."
 
 #: skirmish_main.gd
 msgid "2. DEFINE TU BATALLA"
@@ -6881,6 +6956,10 @@ msgid "An authored CDMX-inspired skirmish. Any faction can play here."
 msgstr "Una escaramuza diseñada a mano, inspirada en la CDMX. Aquí puede jugar cualquier bando."
 
 #: skirmish_main.gd
+msgid "An enemy Bicitaxista is stealing from your workers"
+msgstr "Un Bicitaxista rival les está robando a tus obreros"
+
+#: skirmish_main.gd
 msgid "Armor absorbs damage"
 msgstr "La armadura absorbe daño"
 
@@ -6903,7 +6982,7 @@ msgstr "Ataque %d • alcance %d • armadura %d • %s"
 
 #: skirmish_main.gd
 msgid "Attack: click an enemy unit or post. Esc cancels."
-msgstr "Atacar: haz clic en una unidad o puesto enemigo. Esc cancela."
+msgstr "Atacar: haz clic en una unidad o edificio enemigo. Esc cancela."
 
 #: skirmish_main.gd
 msgid "Attacking target."
@@ -7108,7 +7187,7 @@ msgstr "Elige terreno libre fuera del centro."
 
 #: skirmish_main.gd
 msgid "Choose depot, housing, registry or recruitment post"
-msgstr "Elige bodega, vivienda, registro o puesto de reclutamiento"
+msgstr "Elige bodega, cuarto de azotea, notaría o cantina"
 
 #: skirmish_main.gd
 msgid "Choose friendly building"
@@ -7121,6 +7200,10 @@ msgstr "ELIGE INVESTIGACIÓN"
 #: skirmish_main.gd
 msgid "Choose technology"
 msgstr "Elige tecnología"
+
+#: skirmish_main.gd
+msgid "Choose where new people meet"
+msgstr "Elige dónde se junta la gente nueva"
 
 #: skirmish_main.gd
 msgid "Cibeles"
@@ -7136,11 +7219,15 @@ msgstr "Haz clic en una fuente de recursos marcada."
 
 #: skirmish_main.gd
 msgid "Click an enemy unit or post."
-msgstr "Haz clic en una unidad o puesto enemigo."
+msgstr "Haz clic en una unidad o edificio enemigo."
+
+#: skirmish_main.gd
+msgid "Click an enemy worker."
+msgstr "Haz clic en un obrero rival."
 
 #: skirmish_main.gd
 msgid "Click to select · Right-click to order · B choose building · HQ age up · Registry research · 1/2/3 recruit · Esc cancel · +/- zoom · G fullscreen · R factions · F sync"
-msgstr "Clic para seleccionar · Clic derecho para ordenar · B elegir edificio · Puesto de mando: subir de edad · Registro: investigar · 1/2/3 reclutar · Esc cancelar · +/- zoom · G pantalla completa · R bandos · F sincronizar"
+msgstr "Clic para seleccionar · Clic derecho para ordenar · B elegir edificio · Vecindad: subir de edad · Notaría: investigar · 1/2/3 reclutar · Esc cancelar · +/- zoom · G pantalla completa · R bandos · F sincronizar"
 
 #: skirmish_main.gd
 #, c-format
@@ -7162,11 +7249,11 @@ msgstr "Conectando con el servidor privado…"
 
 #: skirmish_main.gd
 msgid "Conquest — destroy enemy command post"
-msgstr "Conquista — tumba el puesto de mando rival"
+msgstr "Conquista — tumba la vecindad rival"
 
 #: skirmish_main.gd
 msgid "Conquest — post only"
-msgstr "Conquista — solo el puesto"
+msgstr "Conquista — solo la vecindad"
 
 #: skirmish_main.gd
 #, c-format
@@ -7176,11 +7263,11 @@ msgstr "Conquista • %s"
 #: skirmish_main.gd
 #, c-format
 msgid "Conquest: destroy enemy post\nCenter hold disabled\nPosts: %d HP / %s"
-msgstr "Conquista: tumba el puesto rival\nAguantar el centro desactivado\nPuestos: %d de vida / %s"
+msgstr "Conquista: tumba la vecindad rival\nAguantar el centro desactivado\nVecindades: %d de vida / %s"
 
 #: skirmish_main.gd
 msgid "Conquest: destroy the opposing command post. Holding the center does not win."
-msgstr "Conquista: tumba el puesto de mando rival. Aguantar el centro no da la victoria."
+msgstr "Conquista: tumba la vecindad rival. Aguantar el centro no da la victoria."
 
 #: skirmish_main.gd
 msgid "CONQUISTA LA CIUDAD\nSOBREVIVE A LA GENTRIFICACIÓN"
@@ -7254,25 +7341,25 @@ msgstr "Agotado"
 
 #: skirmish_main.gd
 msgid "Destroy both enemy posts."
-msgstr "Tumba los dos puestos rivales."
+msgstr "Tumba las dos vecindades rivales."
 
 #: skirmish_main.gd
 #, c-format
 msgid "Destroy enemy post or hold Cibeles for %ds."
-msgstr "Tumba el puesto rival o aguanta Cibeles %d s."
+msgstr "Tumba la vecindad rival o aguanta Cibeles %d s."
 
 #: skirmish_main.gd
 #, c-format
 msgid "Destroy enemy post or hold the center for %ds."
-msgstr "Tumba el puesto rival o aguanta el centro %d s."
+msgstr "Tumba la vecindad rival o aguanta el centro %d s."
 
 #: skirmish_main.gd
 msgid "Destroy the enemy post"
-msgstr "Tumba el puesto rival"
+msgstr "Tumba la vecindad rival"
 
 #: skirmish_main.gd
 msgid "Destroy the opposing command post or hold Cibeles for 75 seconds."
-msgstr "Tumba el puesto de mando rival o aguanta la Glorieta de Cibeles 75 segundos."
+msgstr "Tumba la vecindad rival o aguanta la Glorieta de Cibeles 75 segundos."
 
 #: skirmish_main.gd
 msgid "Empty — hold reset"
@@ -7280,7 +7367,7 @@ msgstr "Vacío — el aguante se reinicia"
 
 #: skirmish_main.gd
 msgid "Enemy command post destroyed."
-msgstr "Tumbaste el puesto de mando rival."
+msgstr "Tumbaste la vecindad rival."
 
 #: skirmish_main.gd
 #, c-format
@@ -7319,7 +7406,7 @@ msgstr "EXPÁNDETE\nConstruye, ayuda o repara"
 #: skirmish_main.gd
 #, c-format
 msgid "Explore the larger district; destroy the opposing post or hold the center for %d seconds."
-msgstr "Explora el barrio más grande; tumba el puesto rival o aguanta el centro %d segundos."
+msgstr "Explora el barrio más grande; tumba la vecindad rival o aguanta el centro %d segundos."
 
 #: skirmish_main.gd
 msgid "Explore this resource site before gathering."
@@ -7327,7 +7414,7 @@ msgstr "Explora este punto de recursos antes de juntar."
 
 #: skirmish_main.gd
 msgid "Explore, expand, then destroy the opposing post or hold the central district for 75 seconds."
-msgstr "Explora, expándete y luego tumba el puesto rival o aguanta el barrio central 75 segundos."
+msgstr "Explora, expándete y luego tumba la vecindad rival o aguanta el barrio central 75 segundos."
 
 #: skirmish_main.gd
 #, c-format
@@ -7341,6 +7428,14 @@ msgstr "Ventajas de bandos de ficción."
 #: skirmish_main.gd
 msgid "FIELD ORDERS"
 msgstr "ÓRDENES"
+
+#: skirmish_main.gd
+msgid "Fields will be planted again when they run out."
+msgstr "Las milpas se vuelven a sembrar cuando se acaben."
+
+#: skirmish_main.gd
+msgid "Fields will stay empty when they run out."
+msgstr "Las milpas se quedan vacías cuando se acaben."
 
 #: skirmish_main.gd
 #, c-format
@@ -7377,10 +7472,6 @@ msgid "Food field"
 msgstr "Milpa"
 
 #: skirmish_main.gd
-msgid "Friendly unit lost"
-msgstr "Perdiste una unidad"
-
-#: skirmish_main.gd
 msgid "Full"
 msgstr "Lleno"
 
@@ -7392,6 +7483,10 @@ msgstr "Juntar: haz clic en una fuente de Comida, Materiales, Varos o Terrenos. 
 #, c-format
 msgid "Gathering %s."
 msgstr "Juntando %s."
+
+#: skirmish_main.gd
+msgid "Going after their cargo."
+msgstr "Va por la carga."
 
 #: skirmish_main.gd
 #, c-format
@@ -7409,6 +7504,11 @@ msgstr "Grupo seleccionado"
 #: skirmish_main.gd
 msgid "Half"
 msgstr "A la mitad"
+
+#: skirmish_main.gd
+#, c-format
+msgid "Heals %d every %d s • range %d"
+msgstr "Cura %d cada %d s • alcance %d"
 
 #: skirmish_main.gd ui/battle_hud.gd
 msgid "HOLD"
@@ -7466,7 +7566,7 @@ msgstr "Deja peleadores junto al proyecto mientras corre el tiempo."
 
 #: skirmish_main.gd
 msgid "Keep two fighters near your post. Idle fighters defend what they can see."
-msgstr "Deja dos peleadores cerca de tu puesto. Aunque no hagan nada, defienden lo que ven."
+msgstr "Deja dos peleadores cerca de tu vecindad. Aunque no hagan nada, defienden lo que ven."
 
 #: skirmish_main.gd
 msgid "LA ROMA"
@@ -7474,7 +7574,7 @@ msgstr "LA ROMA"
 
 #: skirmish_main.gd
 msgid "La Roma — post or center"
-msgstr "La Roma — puesto o centro"
+msgstr "La Roma — vecindad o centro"
 
 #: skirmish_main.gd
 msgid "La Roma — Roma Norte / Cibeles"
@@ -7530,6 +7630,11 @@ msgid "Locked: finish %s first."
 msgstr "Bloqueada: primero termina «%s»."
 
 #: skirmish_main.gd
+#, c-format
+msgid "Lost: %s"
+msgstr "Perdiste a: %s"
+
+#: skirmish_main.gd
 msgid "Match finished"
 msgstr "Terminó la partida"
 
@@ -7560,6 +7665,10 @@ msgstr "El estado de la partida no pasó la validación: "
 #: skirmish_main.gd
 msgid "Matches are saved on this device. Anonymous play stats (a random device ID and match results, no name or account) help us improve the game."
 msgstr "Las partidas se guardan en este dispositivo. Las estadísticas anónimas (un ID al azar del dispositivo y los resultados, sin nombre ni cuenta) nos ayudan a mejorar el juego."
+
+#: skirmish_main.gd
+msgid "Meet at: click ground or a resource. Click the building itself to clear it."
+msgstr "Punto de reunión: haz clic en el suelo o en un recurso. Haz clic en el mismo edificio para quitarlo."
 
 #: skirmish_main.gd
 msgid "Missing required resources; inspect the cost."
@@ -7639,6 +7748,14 @@ msgid "New match started"
 msgstr "Empezó una nueva partida"
 
 #: skirmish_main.gd
+msgid "New people will meet here."
+msgstr "La gente nueva llega aquí."
+
+#: skirmish_main.gd
+msgid "New people will wait by the door."
+msgstr "La gente nueva espera en la puerta."
+
+#: skirmish_main.gd
 #, c-format
 msgid "No compatible solo save to export: %s."
 msgstr "No hay partida compatible para exportar: %s."
@@ -7676,18 +7793,6 @@ msgid "NUEVA BATALLA"
 msgstr "NUEVA BATALLA"
 
 #: skirmish_main.gd
-msgid "OAXAQUEÑOS  •  gather faster; lighter buildings"
-msgstr "OAXAQUEÑOS  •  juntan más rápido; edificios ligeros"
-
-#: skirmish_main.gd
-msgid "Oaxaqueños — faster gathering and building support; lighter buildings"
-msgstr "Oaxaqueños — juntan más rápido y apoyan la obra; edificios más ligeros"
-
-#: skirmish_main.gd
-msgid "Oaxaqueños — gather faster, support construction; lighter buildings"
-msgstr "Oaxaqueños — juntan rápido y apoyan la obra; edificios ligeros"
-
-#: skirmish_main.gd
 msgid "One active Wonder per side"
 msgstr "Solo una Maravilla activa por bando"
 
@@ -7702,6 +7807,10 @@ msgstr "Solo los peleadores aguantan el centro. Uno tuyo adentro les reinicia la
 #: skirmish_main.gd
 msgid "Only solo matches can be exported."
 msgstr "Solo se pueden exportar partidas en solitario."
+
+#: skirmish_main.gd
+msgid "Only workers carry something to steal."
+msgstr "Solo los obreros traen algo que robar."
 
 #: skirmish_main.gd
 msgid "Open saved private replay"
@@ -7750,11 +7859,11 @@ msgstr "Rival: Veracruzanos"
 
 #: skirmish_main.gd ui/battle_hud.gd
 msgid "or destroy enemy command post"
-msgstr "o tumba el puesto de mando rival"
+msgstr "o tumba la vecindad rival"
 
 #: skirmish_main.gd
 msgid "or destroy enemy post"
-msgstr "o tumba el puesto rival"
+msgstr "o tumba la vecindad rival"
 
 #: skirmish_main.gd
 msgid "Order accepted by host."
@@ -7822,20 +7931,8 @@ msgid "Play replay"
 msgstr "Reproducir repetición"
 
 #: skirmish_main.gd
-msgid "POBLANOS  •  tougher buildings"
-msgstr "POBLANOS  •  edificios más duros"
-
-#: skirmish_main.gd
-msgid "POBLANOS  •  tougher buildings; carry 4"
-msgstr "POBLANOS  •  edificios más duros; cargan 4"
-
-#: skirmish_main.gd
-msgid "Poblanos — buildings +20% HP; workers carry 4"
-msgstr "Poblanos — edificios +20% de vida; cargan 4"
-
-#: skirmish_main.gd
 msgid "Population cap; build housing"
-msgstr "Tope de población; construye vivienda"
+msgstr "Tope de población; construye un cuarto de azotea"
 
 #: skirmish_main.gd
 msgid "Private match invite code"
@@ -7862,6 +7959,11 @@ msgid "Project defended for 90 seconds."
 msgstr "La obra aguantó 90 segundos."
 
 #: skirmish_main.gd
+#, c-format
+msgid "Queue %d: %s %ds"
+msgstr "Fila %d: %s %ds"
+
+#: skirmish_main.gd
 msgid "Queue full"
 msgstr "Cola llena"
 
@@ -7879,10 +7981,6 @@ msgid "Recruit %s · %s"
 msgstr "Reclutar %s · %s"
 
 #: skirmish_main.gd
-msgid "Recruit here"
-msgstr "Recluta aquí"
-
-#: skirmish_main.gd
 msgid "RECRUIT UNITS\nOr advance the age"
 msgstr "RECLUTA UNIDADES\nO sube de edad"
 
@@ -7891,24 +7989,25 @@ msgid "Refreshing"
 msgstr "Renovándose"
 
 #: skirmish_main.gd
-msgid "REGIOS  •  carry 5"
-msgstr "REGIOS  •  cargan 5"
-
-#: skirmish_main.gd
-msgid "REGIOS  •  carry 5; fighters cost +1 Varos"
-msgstr "REGIOS  •  cargan 5; peleadores +1 Varo"
-
-#: skirmish_main.gd
-msgid "Regios — workers carry 5; fighters cost +1 Varos"
-msgstr "Regios — cargan 5; peleadores +1 Varo"
-
-#: skirmish_main.gd
 msgid "Repair: click a damaged friendly building. Esc cancels."
 msgstr "Reparar: haz clic en un edificio tuyo dañado. Esc cancela."
 
 #: skirmish_main.gd
 msgid "Repairing building."
 msgstr "Reparando el edificio."
+
+#: skirmish_main.gd
+msgid "REPLANT: NO"
+msgstr "RESEMBRAR: NO"
+
+#: skirmish_main.gd
+msgid "REPLANT: YES"
+msgstr "RESEMBRAR: SÍ"
+
+#: skirmish_main.gd
+#, c-format
+msgid "Replants itself · %s"
+msgstr "Se resiembra sola · %s"
 
 #: skirmish_main.gd
 #, c-format
@@ -7961,10 +8060,6 @@ msgid "Research started: %s."
 msgstr "Investigación iniciada: %s."
 
 #: skirmish_main.gd
-msgid "Research upgrades. Workers also drop Land here."
-msgstr "Investiga mejoras. También recibe Terrenos."
-
-#: skirmish_main.gd
 msgid "Resource site"
 msgstr "Punto de recursos"
 
@@ -7995,10 +8090,6 @@ msgstr "Regresa a la pantalla de bandos antes de importar una partida."
 #: skirmish_main.gd
 msgid "Room code from a friend"
 msgstr "Código de sala de un amigo"
-
-#: skirmish_main.gd
-msgid "Room for 4 more units."
-msgstr "Espacio para 4 unidades más."
 
 #: skirmish_main.gd
 msgid "Route blocked • rechecking"
@@ -8040,13 +8131,8 @@ msgid "Saved match resumed"
 msgstr "Partida guardada reanudada"
 
 #: skirmish_main.gd
-msgid "SCOUT\nFast sight and movement · move only"
-msgstr "EXPLORA\nVisión y movimiento rápidos · solo se mueve"
-
-#: skirmish_main.gd
-#, c-format
-msgid "Scout • sight %d • fast movement"
-msgstr "Explorador • visión %d • movimiento rápido"
+msgid "SCOUT\nSteals cargo from enemy workers"
+msgstr "EXPLORADOR\nLes roba la carga a los obreros rivales"
 
 #: skirmish_main.gd
 msgid "Scout for the rival project and attack it while it counts down."
@@ -8059,7 +8145,7 @@ msgstr "Explora, expándete y aguanta el centro %d s."
 
 #: skirmish_main.gd
 msgid "Select a completed registry to research."
-msgstr "Selecciona un registro terminado para investigar."
+msgstr "Selecciona una notaría terminada para investigar."
 
 #: skirmish_main.gd
 msgid "Select a living worker to build."
@@ -8075,7 +8161,7 @@ msgstr "Selecciona una unidad"
 
 #: skirmish_main.gd
 msgid "Select a unit or post"
-msgstr "Selecciona una unidad o un puesto"
+msgstr "Selecciona una unidad o un edificio"
 
 #: skirmish_main.gd
 msgid "Select a unit to give an order."
@@ -8083,7 +8169,7 @@ msgstr "Selecciona una unidad para darle una orden."
 
 #: skirmish_main.gd
 msgid "Select a worker with left click. Right click a resource to gather it. Build a post to recruit units. Use the minimap or move the pointer to any screen edge to pan the camera. Win by meeting the selected objective."
-msgstr "Selecciona a un obrero con clic izquierdo. Haz clic derecho en un recurso para juntarlo. Construye un puesto para reclutar unidades. Usa el minimapa o lleva el puntero a cualquier orilla de la pantalla para mover la cámara. Gana cumpliendo el objetivo elegido."
+msgstr "Selecciona a un obrero con clic izquierdo. Haz clic derecho en un recurso para juntarlo. Construye una cantina para reclutar unidades. Usa el minimapa o lleva el puntero a cualquier orilla de la pantalla para mover la cámara. Gana cumpliendo el objetivo elegido."
 
 #: skirmish_main.gd
 msgid "Select an actor for that order."
@@ -8112,7 +8198,7 @@ msgstr "El ariete va contra edificios"
 
 #: skirmish_main.gd
 msgid "Siege units finish a post much faster."
-msgstr "Las unidades de asedio tumban un puesto mucho más rápido."
+msgstr "Los Brokers tumban una vecindad mucho más rápido."
 
 #: skirmish_main.gd
 msgid "Solo objective"
@@ -8145,6 +8231,15 @@ msgstr "Empieza una partida antes de guardar"
 #: skirmish_main.gd
 msgid "Stay and defend this position"
 msgstr "Quédate y defiende esta posición"
+
+#: skirmish_main.gd
+msgid "Steal: click an enemy worker. Esc cancels."
+msgstr "Robar: haz clic en un obrero rival. Esc cancela."
+
+#: skirmish_main.gd
+#, c-format
+msgid "Steals %d per trip • sight %d • fast"
+msgstr "Roba %d por viaje • visión %d • rápido"
 
 #: skirmish_main.gd ui/battle_hud.gd
 msgid "STOP"
@@ -8213,28 +8308,12 @@ msgid "This resource site is depleted. Check its refresh status."
 msgstr "Este punto de recursos se agotó. Revisa cuándo se renueva."
 
 #: skirmish_main.gd
-msgid "Trains fighters. Build it before your first fight."
-msgstr "Entrena peleadores. Constrúyelo antes de tu primera pelea."
-
-#: skirmish_main.gd
 msgid "Two teams, four independent economies. Destroy both opposing command posts to win."
-msgstr "Dos equipos, cuatro economías independientes. Tumba los dos puestos de mando rivales para ganar."
+msgstr "Dos equipos, cuatro economías independientes. Tumba las dos vecindades rivales para ganar."
 
 #: skirmish_main.gd
 msgid "unseen"
 msgstr "sin ver"
-
-#: skirmish_main.gd
-msgid "VERACRUZANOS  •  move faster; lighter buildings"
-msgstr "VERACRUZANOS  •  más rápidos; edificios ligeros"
-
-#: skirmish_main.gd
-msgid "Veracruzanos — faster movement and trade income; lighter buildings"
-msgstr "Veracruzanos — más velocidad y ganancias por comercio; edificios más ligeros"
-
-#: skirmish_main.gd
-msgid "Veracruzanos — move faster, earn from trade; lighter buildings"
-msgstr "Veracruzanos — más rápidos y ganan con el comercio; edificios ligeros"
 
 #: skirmish_main.gd
 msgid "Wait for construction to finish."
@@ -8251,7 +8330,7 @@ msgstr "Ver repetición"
 #: skirmish_main.gd
 #, c-format
 msgid "Win by destroying the opposing command post or holding the center for %d seconds."
-msgstr "Gana tumbando el puesto de mando rival o aguantando el centro %d segundos."
+msgstr "Gana tumbando la vecindad rival o aguantando el centro %d segundos."
 
 #: skirmish_main.gd
 msgid "Wonder — build and defend"
@@ -8276,11 +8355,7 @@ msgstr "La Maravilla necesita acceso activado en esta versión."
 
 #: skirmish_main.gd
 msgid "Wonder: build at Godín, defend for 90 seconds, or destroy the enemy post."
-msgstr "Maravilla: constrúyela en la Edad Godín y defiéndela 90 segundos, o tumba el puesto rival."
-
-#: skirmish_main.gd
-msgid "Workers drop Food, Materials and Varos here, so trips get shorter."
-msgstr "Aquí se dejan Comida, Materiales y Varos. Viajes más cortos."
+msgstr "Maravilla: constrúyela en la Edad Godín y defiéndela 90 segundos, o tumba la vecindad rival."
 
 #: skirmish_main.gd
 #, c-format
@@ -8289,7 +8364,7 @@ msgstr "TÚ · %s"
 
 #: skirmish_main.gd
 msgid "You can also win by destroying the rival post."
-msgstr "También ganas si tumbas el puesto rival."
+msgstr "También ganas si tumbas la vecindad rival."
 
 #: skirmish_main.gd
 #, c-format
@@ -8304,11 +8379,16 @@ msgstr "Tú: %s\nIA: %s"
 #: skirmish_main.gd
 #, c-format
 msgid "You: %s\nAI: %s\nPosts: %d HP / %s"
-msgstr "Tú: %s\nIA: %s\nPuestos: %d de vida / %s"
+msgstr "Tú: %s\nIA: %s\nVecindades: %d de vida / %s"
+
+#: skirmish_main.gd
+#, c-format
+msgid "Your Bicitaxista took %d %s."
+msgstr "Tu Bicitaxista se llevó %d de %s."
 
 #: skirmish_main.gd
 msgid "Your command post fell."
-msgstr "Cayó tu puesto de mando."
+msgstr "Cayó tu vecindad."
 
 #: skirmish_main.gd
 #, c-format
@@ -8374,7 +8454,7 @@ msgstr "La milpa está lista."
 
 #: skirmish.gd
 msgid "Gather resource, build a recruitment post, then train an army."
-msgstr "Junta recursos, construye un puesto de reclutamiento y entrena a tu banda."
+msgstr "Junta recursos, construye una cantina y entrena a tu banda."
 
 #: skirmish.gd
 msgid "Invalid skirmish content: "
@@ -8461,10 +8541,6 @@ msgid "AGE UP"
 msgstr "SUBIR EDAD"
 
 #: ui/battle_hud.gd
-msgid "ARMORED"
-msgstr "BLINDADO"
-
-#: ui/battle_hud.gd
 msgid "ASSIST"
 msgstr "AYUDAR"
 
@@ -8474,7 +8550,7 @@ msgstr "ATACAR"
 
 #: ui/battle_hud.gd
 msgid "Both command posts were destroyed."
-msgstr "Cayeron los dos puestos de mando."
+msgstr "Cayeron las dos vecindades."
 
 #: ui/battle_hud.gd
 msgid "BUILD"
@@ -8514,11 +8590,15 @@ msgstr "Elige una fuente de recursos para este obrero."
 
 #: ui/battle_hud.gd
 msgid "Choose an available technology at the registry."
-msgstr "Elige una tecnología disponible en el registro."
+msgstr "Elige una tecnología disponible en la notaría."
 
 #: ui/battle_hud.gd
 msgid "Choose an enemy unit or building."
 msgstr "Elige una unidad o edificio enemigo."
+
+#: ui/battle_hud.gd
+msgid "Choose an enemy worker. The Bicitaxista takes their cargo home and goes back for more."
+msgstr "Elige un obrero rival. El Bicitaxista se trae su carga a casa y regresa por más."
 
 #: ui/battle_hud.gd
 msgid "Choose an unfinished friendly building."
@@ -8527,6 +8607,10 @@ msgstr "Elige un edificio tuyo sin terminar."
 #: ui/battle_hud.gd
 msgid "Choose clear ground for this unit."
 msgstr "Elige terreno libre para esta unidad."
+
+#: ui/battle_hud.gd
+msgid "Choose where new people go. On a resource, new workers start gathering it."
+msgstr "Elige a dónde va la gente nueva. En un recurso, los obreros nuevos empiezan a juntarlo."
 
 #: ui/battle_hud.gd
 msgid "Close"
@@ -8595,10 +8679,6 @@ msgid "Export save"
 msgstr "Exportar partida"
 
 #: ui/battle_hud.gd
-msgid "FIGHTER"
-msgstr "PELEADOR"
-
-#: ui/battle_hud.gd
 msgid "Gameplay cue volume"
 msgstr "Volumen de los avisos"
 
@@ -8634,6 +8714,10 @@ msgstr "Sal del modo de objetivo o elige una orden pagada para cancelarla con el
 #: ui/battle_hud.gd
 msgid "LOOK"
 msgstr "VER"
+
+#: ui/battle_hud.gd
+msgid "MEET AT"
+msgstr "REUNIÓN"
 
 #: ui/battle_hud.gd
 msgid "MENU"
@@ -8699,7 +8783,7 @@ msgstr "Población / capacidad: %d / %d"
 
 #: ui/battle_hud.gd
 msgid "Population used / housing capacity"
-msgstr "Población / capacidad de vivienda"
+msgstr "Población / capacidad"
 
 #: ui/battle_hud.gd
 msgid "Private alpha invite code"
@@ -8720,30 +8804,6 @@ msgid "Queue %d / 3"
 msgstr "Cola %d / 3"
 
 #: ui/battle_hud.gd
-msgid "RANGED"
-msgstr "TIRADOR"
-
-#: ui/battle_hud.gd
-msgid "Recruit a costly structure attacker."
-msgstr "Recluta un ariete caro que tumba edificios."
-
-#: ui/battle_hud.gd
-msgid "Recruit a durable armored counter."
-msgstr "Recluta a un blindado resistente para contrarrestar."
-
-#: ui/battle_hud.gd
-msgid "Recruit a melee fighter at the recruitment post."
-msgstr "Recluta a un peleador en el puesto de reclutamiento."
-
-#: ui/battle_hud.gd
-msgid "Recruit a ranged fighter at the recruitment post."
-msgstr "Recluta a un tirador en el puesto de reclutamiento."
-
-#: ui/battle_hud.gd
-msgid "Recruit a worker at the command post."
-msgstr "Recluta a un obrero en el puesto de mando."
-
-#: ui/battle_hud.gd
 msgid "Reduce effects"
 msgstr "Reducir efectos"
 
@@ -8754,6 +8814,10 @@ msgstr "Reducir movimiento de unidades"
 #: ui/battle_hud.gd
 msgid "REPAIR"
 msgstr "REPARAR"
+
+#: ui/battle_hud.gd
+msgid "REPLANT"
+msgstr "RESEMBRAR"
 
 #: ui/battle_hud.gd
 msgid "RESET"
@@ -8801,10 +8865,6 @@ msgid "Show or hide match objectives"
 msgstr "Mostrar u ocultar los objetivos"
 
 #: ui/battle_hud.gd
-msgid "SIEGE"
-msgstr "ARIETE"
-
-#: ui/battle_hud.gd
 msgid "Start a fresh match as the same faction • R opens faction choice"
 msgstr "Empieza otra partida con el mismo bando • R abre la elección de bando"
 
@@ -8814,11 +8874,15 @@ msgstr "¿Empezar de nuevo con el mismo bando?\nSe perderá el avance de esta pa
 
 #: ui/battle_hud.gd
 msgid "Start the next age at the command post."
-msgstr "Empieza la siguiente edad en el puesto de mando."
+msgstr "Empieza la siguiente edad en la vecindad."
 
 #: ui/battle_hud.gd
 msgid "Stay here and attack enemies in range."
 msgstr "Quédate aquí y ataca a los enemigos a tu alcance."
+
+#: ui/battle_hud.gd
+msgid "STEAL"
+msgstr "ROBAR"
 
 #: ui/battle_hud.gd
 msgid "Tap more units to add or remove them, then finish the group."
@@ -8826,7 +8890,7 @@ msgstr "Toca más unidades para agregarlas o quitarlas y luego termina el grupo.
 
 #: ui/battle_hud.gd
 msgid "The enemy command post was destroyed."
-msgstr "Tumbaste el puesto de mando rival."
+msgstr "Tumbaste la vecindad rival."
 
 #: ui/battle_hud.gd
 msgid "The enemy held the center long enough."
@@ -8846,12 +8910,12 @@ msgid "VICTORY"
 msgstr "VICTORIA"
 
 #: ui/battle_hud.gd
-msgid "WONDER"
-msgstr "MARAVILLA"
+msgid "When a field runs out, its worker pays 4 Materials and 2 Varos to plant it again."
+msgstr "Cuando una milpa se acaba, su obrero paga 4 Materiales y 2 Varos para volver a sembrarla."
 
 #: ui/battle_hud.gd
-msgid "WORKER"
-msgstr "OBRERO"
+msgid "WONDER"
+msgstr "MARAVILLA"
 
 #: ui/battle_hud.gd
 msgid "YOU · LA ROMA"
@@ -8859,7 +8923,7 @@ msgstr "TÚ · LA ROMA"
 
 #: ui/battle_hud.gd
 msgid "Your command post was destroyed."
-msgstr "Tumbaron tu puesto de mando."
+msgstr "Tumbaron tu vecindad."
 
 #: ui/battle_hud.gd
 msgid "Your side held the center long enough."

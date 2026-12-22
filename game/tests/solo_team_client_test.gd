@@ -24,7 +24,7 @@ func _run() -> void:
 	check(client.sim.team_mode and client.sim._sides().size() == 4 and not client.choosing_faction,
 		"faction choice starts a four-side match")
 	client._update_hud()
-	check(client.hud_ui.secondary_status.text.contains("Our posts") and client.hud_ui.secondary_status.text.contains("Enemy posts"),
+	check(client.hud_ui.secondary_status.text.contains("Our Vecindades") and client.hud_ui.secondary_status.text.contains("Enemy Vecindades"),
 		"HUD reports both team posts")
 	client._show_setup()
 	check(client.choosing_faction and client.match_id.is_empty() and client.setup_panel.visible,

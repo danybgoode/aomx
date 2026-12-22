@@ -32,13 +32,14 @@ const EDGE_TILES := 16
 const CITY_BLOCKS := ["centro", "condesa", "coyoacan", "delvalle", "offices", "polanco", "romanorte", "santafe", "tepito"]
 const FOG_UNSEEN := Color(0.03, 0.045, 0.1, 0.9)
 const FOG_EXPLORED := Color(0.05, 0.07, 0.11, 0.42)
-const GROUND_ORDERS := ["move", "attack_move", "gather", "plant", "build", "attack", "repair", "assist"]
+const GROUND_ORDERS := ["move", "attack_move", "gather", "plant", "build", "attack", "repair", "assist", "steal", "rally"]
 const MARK_BLUE := Color("a7dbf2")
 const MARKER_SECONDS := 1.0
 const HIDDEN_SHARE := 0.4
 const HiddenUnitShader = preload("res://ui/hidden_unit.gdshader")
 const TERRAIN_MARGIN := 7
-const BUILDING_LINES := {"depot": "Workers drop Food, Materials and Varos here, so trips get shorter.", "housing": "Room for 4 more units.", "barracks": "Trains fighters. Build it before your first fight.", "registry": "Research upgrades. Workers also drop Land here.", "wonder": "Defend it for 90 seconds to win."}
+const WONDER_LINE := "Defend it for 90 seconds to win."
+const BARK_SECONDS := 2.4
 const RESULT_TIPS := {
 	"district_loss": "Only fighters hold the center. One fighter of yours inside resets their count.",
 	"district_win": "You can also win by destroying the rival post.",
@@ -103,10 +104,10 @@ var setup_mode: OptionButton
 var setup_mission: OptionButton
 var setup_campaign_note: Label
 var selected_opponent := ""
-var setup_regios: Button
-var setup_poblanos: Button
-var setup_oaxaquenos: Button
-var setup_veracruzanos: Button
+var setup_factions: Dictionary = {}
+# What someone on the board is saying: {id, tile, text, seconds}. One voice at a time.
+var bark: Dictionary = {}
+var bark_ready_msec := 0
 var setup_map: OptionButton
 var setup_map_details: Label
 var setup_opponent: OptionButton
@@ -740,7 +741,7 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 	title.text = "Choose a faction"
 	title.add_theme_font_size_override("font_size", 30)
 	column.add_child(title)
-	var scale_row := HBoxContainer.new()
+	var scale_row := HFlowContainer.new()
 	column.add_child(scale_row)
 	var scale_label := Label.new()
 	scale_label.text = "Interface size"
@@ -858,40 +859,9 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 	setup_opponent.item_selected.connect(_choose_opponent)
 	setup_opponent.custom_minimum_size.y = 42
 	column.add_child(setup_opponent)
-	var regios := Button.new()
-	regios.text = "Regios — workers carry 5; fighters cost +1 Varos"
-	regios.custom_minimum_size.y = 72
-	regios.add_theme_font_size_override("font_size", 20)
-	regios.pressed.connect(_select_faction.bind(Skirmish.REGIOS))
-	regios.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	preload("res://ui/hud_skin.gd").apply_button(regios)
-	column.add_child(regios)
-	setup_regios = regios
-	var poblanos := Button.new()
-	poblanos.text = "Poblanos — buildings +20% HP; workers carry 4"
-	poblanos.custom_minimum_size.y = 72
-	poblanos.add_theme_font_size_override("font_size", 20)
-	poblanos.pressed.connect(_select_faction.bind(Skirmish.POBLANOS))
-	poblanos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	preload("res://ui/hud_skin.gd").apply_button(poblanos)
-	column.add_child(poblanos)
-	setup_poblanos = poblanos
-	var oaxaquenos := Button.new()
-	oaxaquenos.text = "Oaxaqueños — gather faster, support construction; lighter buildings"
-	oaxaquenos.custom_minimum_size.y = 60
-	oaxaquenos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	oaxaquenos.pressed.connect(_select_faction.bind(Skirmish.OAXAQUENOS))
-	preload("res://ui/hud_skin.gd").apply_button(oaxaquenos)
-	column.add_child(oaxaquenos)
-	setup_oaxaquenos = oaxaquenos
-	var veracruzanos := Button.new()
-	veracruzanos.text = "Veracruzanos — move faster, earn from trade; lighter buildings"
-	veracruzanos.custom_minimum_size.y = 60
-	veracruzanos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	veracruzanos.pressed.connect(_select_faction.bind(Skirmish.VERACRUZANOS))
-	preload("res://ui/hud_skin.gd").apply_button(veracruzanos)
-	column.add_child(veracruzanos)
-	setup_veracruzanos = veracruzanos
+	for faction in Skirmish.FACTION_IDS:
+		setup_factions[faction] = _faction_card(faction)
+		column.add_child(setup_factions[faction])
 	setup_resume = Button.new()
 	setup_resume.text = "Resume saved match"
 	setup_resume.custom_minimum_size.y = 50
@@ -963,7 +933,7 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 	var battle := _setup_section(setup_choice_grid, "2. DEFINE TU BATALLA")
 	var rival := _setup_section(setup_choice_grid, "3. ELIGE A TU OPONENTE")
 	var continue_section := _setup_section(setup_choice_grid, "CONTINÚA O ÚNETE")
-	for control in [regios, poblanos, oaxaquenos, veracruzanos, note]:
+	for control in setup_factions.values() + [note]:
 		control.reparent(factions, false)
 	for control in [mode_label, setup_mode, setup_objective_label, setup_objective, setup_mission, setup_campaign_note,
 		map_label, setup_map, setup_map_details]:
@@ -1026,12 +996,58 @@ func _setup_section(grid: GridContainer, heading: String) -> VBoxContainer:
 
 func _select_faction(faction: String) -> void:
 	selected_faction = faction
-	for pair in [[setup_regios, Skirmish.REGIOS], [setup_poblanos, Skirmish.POBLANOS],
-		[setup_oaxaquenos, Skirmish.OAXAQUENOS], [setup_veracruzanos, Skirmish.VERACRUZANOS]]:
-		var button: Button = pair[0]
-		button.add_theme_stylebox_override("normal", preload("res://ui/hud_skin.gd").button(
-			Color("263b4e") if pair[1] == faction else Color("34383a"),
-			Color("ffe1a0") if pair[1] == faction else Color("a78451")))
+	for id in setup_factions:
+		setup_factions[id].add_theme_stylebox_override("normal", HudSkin.button(
+			Color("263b4e") if id == faction else Color("34383a"),
+			Color("ffe1a0") if id == faction else Color("a78451")))
+
+func _faction_card(faction: String) -> Button:
+	# Face, one verb and the plain rule. The verb is the whole plan in one word.
+	var rule: Dictionary = Canon.trait_of(faction).rts
+	var card := Button.new()
+	HudSkin.apply_button(card)
+	card.pressed.connect(_select_faction.bind(faction))
+	var row := HBoxContainer.new()
+	row.name = "Row"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+	row.add_theme_constant_override("separation", 12)
+	card.add_child(row)
+	var face := TextureRect.new()
+	face.name = "Face"
+	face.texture = _faction_portrait(faction)
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.custom_minimum_size = Vector2(76, 72)
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(face)
+	var words := VBoxContainer.new()
+	words.name = "Words"
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.add_theme_constant_override("separation", 1)
+	row.add_child(words)
+	var head := HFlowContainer.new()
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_theme_constant_override("h_separation", 10)
+	head.add_theme_constant_override("v_separation", 0)
+	words.add_child(head)
+	for part in [[GameText.source(faction), HudSkin.TEXT], [str(rule.verb), HudSkin.GOLD]]:
+		var label := Label.new()
+		label.text = part[0]
+		label.add_theme_font_size_override("font_size", 19)
+		label.add_theme_color_override("font_color", part[1])
+		head.add_child(label)
+	var plain := Label.new()
+	plain.name = "Plain"
+	plain.text = rule.plain
+	plain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	plain.add_theme_font_size_override("font_size", 14)
+	words.add_child(plain)
+	# A button doesn't grow with its children, so follow the wrapped text.
+	row.minimum_size_changed.connect(func() -> void: card.custom_minimum_size.y = row.get_combined_minimum_size().y + 16.0)
+	return card
 
 func _layout_setup() -> void:
 	if setup_panel == null or get_viewport() == null:
@@ -1079,18 +1095,19 @@ func _layout_setup() -> void:
 	setup_goal.add_theme_font_size_override("font_size", 14 if mobile else 18)
 	setup_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	setup_map_details.add_theme_font_size_override("font_size", 12 if mobile else 16)
-	setup_regios.text = ("REGIOS  •  carry 5" if not landscape else "REGIOS  •  carry 5; fighters cost +1 Varos") if mobile else "Regios — workers carry 5; fighters cost +1 Varos"
-	setup_poblanos.text = ("POBLANOS  •  tougher buildings" if not landscape else "POBLANOS  •  tougher buildings; carry 4") if mobile else "Poblanos — buildings +20% HP; workers carry 4"
-	setup_oaxaquenos.text = "OAXAQUEÑOS  •  gather faster; lighter buildings" if mobile else "Oaxaqueños — faster gathering and building support; lighter buildings"
-	setup_veracruzanos.text = "VERACRUZANOS  •  move faster; lighter buildings" if mobile else "Veracruzanos — faster movement and trade income; lighter buildings"
 	setup_note.text = "Fictional faction bonuses." if mobile and not landscape else "These are fictional strategies, not descriptions of regional people."
-	for b in [setup_regios, setup_poblanos, setup_oaxaquenos, setup_veracruzanos, setup_resume, setup_import, setup_online_button, setup_replay_button]:
+	for b in [setup_resume, setup_import, setup_online_button, setup_replay_button]:
 		b.custom_minimum_size.y = 48 if mobile else 52
 		b.add_theme_font_size_override("font_size", 15 if mobile else 20)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	setup_note.add_theme_font_size_override("font_size", 12 if mobile else 17)
 	setup_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var column: VBoxContainer = setup_column
 	column.add_theme_constant_override("separation", 6 if mobile else 7)
+	for picker: OptionButton in [setup_mode, setup_objective, setup_mission, setup_opponent, setup_map, setup_difficulty]:
+		# The longest entry must not push the panel wider than the screen.
+		picker.fit_to_longest_item = false
+		picker.clip_text = true
 	var title: Label = column.get_child(0)
 	title.text = "CAMPAÑA" if campaign_mode else "NUEVA BATALLA"
 	title.add_theme_font_size_override("font_size", 22 if mobile else 30)
@@ -1132,6 +1149,7 @@ func _show_setup() -> void:
 	selected_ids.clear()
 	last_group_signature = ""
 	last_ui_signature = ""
+	bark = {}
 	hovered_entity_id = -1
 	hovered_source_id = ""
 	placing = false
@@ -1462,6 +1480,7 @@ func _resume_match() -> void:
 	selected_ids.clear()
 	last_group_signature = ""
 	last_ui_signature = ""
+	bark = {}
 	hovered_entity_id = -1
 	hovered_source_id = ""
 	placing = false
@@ -1760,6 +1779,7 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	selected_source_tile = Vector2i(-1, -1)
 	last_group_signature = ""
 	last_ui_signature = ""
+	bark = {}
 	hovered_entity_id = -1
 	hovered_source_id = ""
 	placing = false
@@ -1811,6 +1831,11 @@ func _process(delta: float) -> void:
 		cue_effects[i].seconds = float(cue_effects[i].seconds) - delta
 		if cue_effects[i].seconds <= 0.0:
 			cue_effects.remove_at(i)
+		queue_redraw()
+	if not bark.is_empty():
+		bark.seconds = float(bark.seconds) - delta
+		if bark.seconds <= 0.0:
+			bark = {}
 		queue_redraw()
 	for i in range(income_floats.size() - 1, -1, -1):
 		income_floats[i].seconds = float(income_floats[i].seconds) - delta
@@ -1893,13 +1918,41 @@ func _is_empty_field(tile: Vector2i) -> bool:
 	var field: Dictionary = sim._field_at(Skirmish.HUMAN, tile)
 	return not field.is_empty() and int(field.amount) <= 0
 
+func _robbed(before: Dictionary, victim: Dictionary) -> bool:
+	# Cargo that left without reaching a drop-off, with a loaded rival cart next to it.
+	for id in sim.entities:
+		var rider: Dictionary = sim.entities[id]
+		if rider.kind == Skirmish.RAIDER_KIND and rider.carry > 0 and sim._is_enemy(victim.side, rider.side) and sim._distance(rider.pos, before.pos) <= 2 and (not last_event_entities.has(id) or int(last_event_entities[id].carry) == 0):
+			return true
+	return false
+
+func _say_healer(patient: Vector2i) -> void:
+	for id in sim.entities:
+		var healer: Dictionary = sim.entities[id]
+		if healer.side == Skirmish.HUMAN and healer.kind == Skirmish.SUPPORT_KIND and sim._distance(healer.pos, patient) <= int(sim.content.units[healer.kind].range) and healer.cooldown >= int(sim.content.units[healer.kind].cooldown_ticks) - 1:
+			_say(id, "ability")
+			return
+
+func _say(id: int, moment: String, speaker: Dictionary = {}) -> void:
+	# Text barks from the canon. A click always gets an answer; what happens on its own waits its turn.
+	var who: Dictionary = speaker if not speaker.is_empty() else sim.entities.get(id, {})
+	if who.is_empty() or replay_active or offline_replay:
+		return
+	var archetype := str(Canon.rts(str(who.kind)).get("archetype", ""))
+	var now := Time.get_ticks_msec()
+	if archetype.is_empty() or moment in ["ability", "defeat"] and now < bark_ready_msec:
+		return
+	bark = {"id": id if moment != "defeat" else -1, "tile": who.pos, "text": Canon.fresh(Canon.archetype(archetype), moment), "seconds": BARK_SECONDS}
+	bark_ready_msec = now + (6000 if moment in ["ability", "defeat"] else 2500)
+	queue_redraw()
+
 func _observe_events() -> void:
 	for id in sim.entities:
 		var entity: Dictionary = sim.entities[id]
 		if entity.side != Skirmish.HUMAN:
 			continue
 		if not last_event_entities.has(id):
-			if entity.kind in ["worker", "melee", "ranged", "armored", "siege"]:
+			if entity.kind in sim.content.units:
 				hud_ui.show_notice(tr("%s ready") % GameText.name(str(entity.kind)))
 				_emit_cue("construction", "%s:ready:%d" % [match_id, id], entity.pos)
 		elif not last_event_entities[id].complete and entity.complete:
@@ -1907,16 +1960,25 @@ func _observe_events() -> void:
 			_emit_cue("construction", "%s:complete:%d" % [match_id, id], entity.pos)
 		else:
 			var before: Dictionary = last_event_entities[id]
-			if entity.kind == "worker":
+			if entity.kind in ["worker", Skirmish.RAIDER_KIND]:
 				if before.job in ["gather", "deliver"] and entity.job == "idle" and _is_empty_field(entity.order_pos):
 					hud_ui.show_notice("A field ran out. Send a worker to it to plant again.", true, entity.order_pos)
 				if int(before.carry) == 0 and int(entity.carry) > 0:
 					_emit_cue("economy", "%s:gather:%d:%d" % [match_id, id, sim.tick_number], entity.pos)
+					if entity.kind == Skirmish.RAIDER_KIND:
+						hud_ui.log_event(tr("Your Bicitaxista took %d %s.") % [int(entity.carry), GameText.name(str(entity.carry_resource))])
+						_say(id, "ability")
+				elif int(before.carry) > int(entity.carry) and _robbed(before, entity):
+					hud_ui.show_notice("An enemy Bicitaxista is stealing from your workers", true, entity.pos)
+					hud_ui.minimap.ping(entity.pos)
 				elif int(before.carry) > 0 and int(entity.carry) == 0:
 					if _emit_cue("economy", "%s:deliver:%d:%d" % [match_id, id, sim.tick_number], entity.pos):
 						# Income floats over the drop-off; the banner stays free for alerts.
 						hud_ui.log_event(tr("%s delivered") % GameText.name(str(before.carry_resource)))
 					income_floats.append({"tile": entity.pos, "text": "+%d" % int(before.carry), "color": RESOURCE_COLORS.get(str(before.carry_resource), Color.WHITE), "seconds": 1.1})
+			if entity.hp > before.hp and entity.kind in sim.content.units:
+				income_floats.append({"tile": entity.pos, "text": "+%d" % (int(entity.hp) - int(before.hp)), "color": Color("67d69a"), "seconds": 1.1})
+				_say_healer(entity.pos)
 			if entity.hp < before.hp:
 				_emit_cue("threat", "%s:hit:%d:%d" % [match_id, id, sim.tick_number], entity.pos)
 				if sim.tick_number - last_attack_notice_tick > 50:
@@ -1927,8 +1989,9 @@ func _observe_events() -> void:
 		if sim.entities.has(id):
 			continue
 		var previous: Dictionary = last_event_entities[id]
-		if previous.side == Skirmish.HUMAN and previous.kind in Skirmish.COMBAT_KINDS:
-			hud_ui.show_notice("Friendly unit lost", true, previous.pos)
+		if previous.side == Skirmish.HUMAN and previous.kind in sim.content.units:
+			hud_ui.show_notice(tr("Lost: %s") % GameText.name(str(previous.kind)), true, previous.pos)
+			_say(id, "defeat", previous)
 			var visible_tile: Vector2i = previous.pos if sim.is_visible(Skirmish.HUMAN, previous.pos) else Vector2i(-1, -1)
 			_emit_cue("destruction", "%s:lost:%d" % [match_id, id], visible_tile)
 	if sim.district_state != last_district_state:
@@ -2076,6 +2139,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				selected_source_tile = clicked_source.source.pos if selected_id == -1 and not clicked_source.is_empty() else Vector2i(-1, -1)
 				target_mode = ""
 				placing = false
+				if selected_id != -1:
+					_say(id if id in selected_ids else selected_id, "select")
 				if selected_id == -1:
 					sim.feedback = "Select your unit or building."
 		elif event.button_index == MOUSE_BUTTON_RIGHT and selected_id != -1 and sim.entities.has(selected_id):
@@ -2086,8 +2151,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			var source_site := _source_site_at(event.position, tile)
 			if _command_state("gather").visible and not source_site.is_empty():
 				_issue_source_order(source_site)
+			elif selected.kind in sim.content.buildings and _command_state("rally").visible and not source_site.is_empty():
+				_issue_order("rally", source_site.source.pos, source_site.source.pos)
 			elif selected.kind == "worker" and target_id != -1 and sim.entities[target_id].side == Skirmish.HUMAN and sim.entities[target_id].kind in sim.content.buildings:
 				_issue_order("assist" if not sim.entities[target_id].complete else "repair", target_id, sim.entities[target_id].pos)
+			elif selected.kind in sim.content.buildings and _command_state("rally").visible:
+				_issue_order("rally", tile, tile)
+			elif _command_state("steal").visible and target_id != -1 and sim.entities[target_id].kind == "worker" and sim._is_enemy(Skirmish.HUMAN, sim.entities[target_id].side) and sim.is_entity_visible(Skirmish.HUMAN, sim.entities[target_id]):
+				_issue_order("steal", target_id, sim.entities[target_id].pos)
 			elif _command_state("attack").visible and target_id != -1 and sim._is_enemy(Skirmish.HUMAN, sim.entities[target_id].side) and sim.is_entity_visible(Skirmish.HUMAN, sim.entities[target_id]):
 				_issue_order("attack", target_id, sim.entities[target_id].pos)
 			elif _command_state("move").visible:
@@ -2181,6 +2252,8 @@ func _select_drag(rect: Rect2, additive: bool) -> void:
 	selected_id = selected_ids[0] if not selected_ids.is_empty() else -1
 	target_mode = ""
 	placing = false
+	if selected_id != -1:
+		_say(selected_id, "select")
 	_update_hud()
 
 func _same_kind_on_screen(id: int) -> Array[int]:
@@ -2216,16 +2289,16 @@ func _issue_order(kind: String, target: Variant, tile: Vector2i) -> Dictionary:
 	var group_move := move_order and selected_ids.size() > 1
 	var assigned: Dictionary = {}
 	var first_target: Variant = _group_move_target(selected_id, target, assigned) if move_order else target
-	var result: Dictionary = _send_game_order(kind, selected_id, first_target)
+	var result: Dictionary = _send_crew_order(kind, selected_id, first_target, assigned)
 	var accepted := 1 if result.ok else 0
 	if group_move and result.ok:
 		assigned[first_target] = true
-	if kind in ["move", "gather", "attack", "attack_move", "stop", "hold"] and selected_ids.size() > 1:
+	if kind in ["move", "gather", "attack", "attack_move", "stop", "hold", "steal"] and selected_ids.size() > 1:
 		for id in selected_ids:
 			if id == selected_id or not sim.entities.has(id):
 				continue
 			var next_target: Variant = _group_move_target(id, target, assigned) if group_move else target
-			var next: Dictionary = _send_game_order(kind, id, next_target)
+			var next: Dictionary = _send_crew_order(kind, id, next_target, assigned)
 			if next.ok:
 				accepted += 1
 				if group_move:
@@ -2250,10 +2323,27 @@ func _issue_order(kind: String, target: Variant, tile: Vector2i) -> Dictionary:
 		marker_seconds = MARKER_SECONDS
 		# The blue marker is the confirmation; no banner repeats it.
 		order_flash_seconds = 0.0
+		if sim.entities.has(selected_id) and kind != "rally":
+			_say(selected_id, "order")
 	if result.ok and not online:
 		cue_serial += 1
 		_emit_cue("order-confirm", "%s:order:%d" % [match_id, cue_serial], tile)
 	return result
+
+func _send_crew_order(kind: String, id: int, target: Variant, assigned: Dictionary) -> Dictionary:
+	# One order for a mixed crew: whoever can't fight does the closest useful thing.
+	var role: String = sim.entities[id].kind if sim.entities.has(id) else ""
+	if kind == "attack" and role in [Skirmish.SUPPORT_KIND, Skirmish.RAIDER_KIND] and target is int and sim.entities.has(target):
+		if role == Skirmish.RAIDER_KIND and sim.entities[target].kind == "worker":
+			return _send_game_order("steal", id, target)
+		if role == Skirmish.RAIDER_KIND:
+			return {"ok": false, "reason": "combat_unit_and_target_required"}
+		var near := _group_move_target(id, sim.entities[target].pos, assigned)
+		assigned[near] = true
+		return _send_game_order("attack_move", id, near)
+	if kind == "attack_move" and role == Skirmish.RAIDER_KIND:
+		return _send_game_order("move", id, target)
+	return _send_game_order(kind, id, target)
 
 func _issue_source_order(site: Dictionary) -> Dictionary:
 	# An empty field is renewed, not harvested: the same click does the useful thing.
@@ -2328,10 +2418,14 @@ func _order_message(kind: String, target: Variant, result: Dictionary) -> String
 			"train": return tr("%s queued.") % GameText.name(str(target))
 			"cancel": return "Paid order canceled; refund returned."
 			"attack": return "Attacking target."
+			"steal": return "Going after their cargo."
+			"rally": return "New people will meet here." if str(result.get("reason")) != "rally_cleared" else "New people will wait by the door."
+			"auto_renew": return "Fields will be planted again when they run out." if str(target) == "on" else "Fields will stay empty when they run out."
 			"attack_move": return "Advancing and engaging visible enemies."
 			"stop": return "Order stopped."
 			"hold": return "Holding this position."
 	match str(result.get("reason", "invalid_order")):
+		"raider_and_worker_required": return "Only workers carry something to steal."
 		"insufficient_stockpile": return "Missing required resources; inspect the cost."
 		"blocked_footprint": return "This 2x2 site is blocked."
 		"field_site_unavailable": return "Choose clear ground outside the center."
@@ -2405,10 +2499,13 @@ func _short_of(costs: Dictionary) -> Array:
 	return RESOURCE_IDS.filter(func(id: String) -> bool: return sim.balance(Skirmish.HUMAN, id) < int(costs.get(id, 0)))
 
 func _card_art(kind: String) -> Texture2D:
-	for id in ["building_cdmx_" + kind, "unit_cdmx_" + kind, "unit_%s_blue" % kind]:
+	for id in ["building_cdmx_" + kind, "mq_unit_%s_blue_t1" % kind if art.style == "maqueta" else "", _canon_art_id(kind, "blue")]:
 		if art.records.has(id):
 			return art.texture(id)
 	return art.texture("building_cdmx_registry")
+
+func _canon_art_id(kind: String, color: String) -> String:
+	return "unit_canon_%s_%s" % [Canon.rts(kind).get("archetype", ""), color]
 
 func _action_costs(action: String) -> Dictionary:
 	if action.begins_with("train_"):
@@ -2485,7 +2582,11 @@ func _command_state(action: String) -> Dictionary:
 	if roles.is_empty() and not kind.is_empty():
 		roles.append(kind)
 	var mobile_group := not roles.is_empty() and roles.all(func(role_name: String) -> bool: return role_name in sim.content.units)
-	var fighter_group := not roles.is_empty() and roles.all(func(role_name: String) -> bool: return role_name in Skirmish.COMBAT_KINDS)
+	# Baristas and Bicitaxistas ride along with fighters; a crew needs one to attack.
+	var crew := not roles.is_empty() and roles.all(func(role_name: String) -> bool: return role_name in Skirmish.COMBAT_KINDS + [Skirmish.SUPPORT_KIND, Skirmish.RAIDER_KIND])
+	var fighter_group := crew and roles.any(func(role_name: String) -> bool: return role_name in Skirmish.COMBAT_KINDS)
+	var raider_group := not roles.is_empty() and roles.all(func(role_name: String) -> bool: return role_name == Skirmish.RAIDER_KIND)
+	var caption := ""
 	var worker_group := not roles.is_empty() and roles.all(func(role_name: String) -> bool: return role_name == "worker")
 	var role := action.trim_prefix("train_")
 	var visible := false
@@ -2496,7 +2597,7 @@ func _command_state(action: String) -> Dictionary:
 			visible = mobile_group and (hud_ui.is_compact() or touch_group_mode)
 			label = "Finish group" if touch_group_mode else "Add to group"
 		"move", "stop", "hold": visible = mobile_group
-		"attack_move": visible = fighter_group
+		"attack_move": visible = fighter_group or kind == Skirmish.SUPPORT_KIND
 		"gather":
 			visible = worker_group
 			if visible and _source_sites(Skirmish.HUMAN).all(func(site: Dictionary) -> bool: return int(site.source.get("amount", 0)) <= 0 and not site.get("field", false)):
@@ -2513,6 +2614,13 @@ func _command_state(action: String) -> Dictionary:
 			visible = worker_group
 			label = "Choose friendly building"
 		"attack": visible = fighter_group
+		"steal": visible = raider_group
+		"rally":
+			visible = kind in ["command_post", "barracks"] and selected_ids.size() <= 1
+			label = "Choose where new people meet"
+		"auto_renew":
+			visible = kind == "command_post" and selected_ids.size() <= 1
+			caption = "REPLANT: YES" if sim.field_renewal[Skirmish.HUMAN] else "REPLANT: NO"
 		"research":
 			visible = kind == "registry" and selected_ids.size() <= 1
 			label = "Choose technology"
@@ -2523,8 +2631,8 @@ func _command_state(action: String) -> Dictionary:
 			label = tr("Advance to %s") % _age_display(_next_age_id()) if not _next_age_id().is_empty() else "Final age"
 			if visible:
 				reason = _advance_reason(_next_age_id())
-		"train_worker", "train_melee", "train_ranged", "train_armored", "train_siege":
-			visible = (kind == "command_post" and role == "worker") or (kind == "barracks" and role in Skirmish.COMBAT_KINDS)
+		"train_worker", "train_melee", "train_ranged", "train_armored", "train_siege", "train_bicitaxi", "train_support":
+			visible = kind in ["command_post", "barracks"] and role in sim.content.buildings[kind].trains
 			label = tr("Recruit %s · %s") % [GameText.name(role), _cost_text(sim._costs(Skirmish.HUMAN, role))]
 			if visible and not sim.entities[selected_id].complete:
 				reason = "Construction in progress"
@@ -2544,7 +2652,10 @@ func _command_state(action: String) -> Dictionary:
 				reason = "A worker is needed to cancel construction"
 	if visible and sim.result != "" and (action != "cancel" or target_mode == ""):
 		reason = "Match finished"
-	return {"visible": visible, "enabled": visible and reason.is_empty(), "reason": reason, "label": label}
+	var state := {"visible": visible, "enabled": visible and reason.is_empty(), "reason": reason, "label": label}
+	if not caption.is_empty():
+		state["caption"] = caption
+	return state
 
 func _activate_command(action: String) -> void:
 	if paused:
@@ -2625,7 +2736,7 @@ func _activate_command(action: String) -> void:
 			for id in BUILD_CHOICES + (["wonder"] if sim.objective_id == "wonder" else []):
 				var reason := _building_reason(id)
 				var costs: Dictionary = sim._costs(Skirmish.HUMAN, id)
-				choices.append({"id": "build_" + id, "name": GameText.name(id), "text": BUILDING_LINES[id], "costs": costs, "missing": _short_of(costs),
+				choices.append({"id": "build_" + id, "name": GameText.name(id), "text": Canon.rts(id).get("plain", WONDER_LINE), "costs": costs, "missing": _short_of(costs),
 					"texture": _card_art(id), "enabled": reason.is_empty(), "reason": reason})
 			hud_ui.show_choices("CHOOSE BUILDING", choices)
 		elif action == "research":
@@ -2636,6 +2747,8 @@ func _activate_command(action: String) -> void:
 			hud_ui.show_choices("CHOOSE RESEARCH", choices)
 		elif action == "advance":
 			_issue_order("advance", _next_age_id(), sim.entities[selected_id].pos)
+		elif action == "auto_renew":
+			_issue_order("auto_renew", "off" if sim.field_renewal[Skirmish.HUMAN] else "on", sim.entities[selected_id].pos)
 		elif action in ["stop", "hold"]:
 			_issue_order(action, "", sim.entities[selected_id].pos)
 		else:
@@ -2699,6 +2812,8 @@ func _target_prompt() -> String:
 		"repair": return "Repair: click a damaged friendly building. Esc cancels."
 		"assist": return "Assist: click an unfinished friendly building. Esc cancels."
 		"attack": return "Attack: click an enemy unit or post. Esc cancels."
+		"steal": return "Steal: click an enemy worker. Esc cancels."
+		"rally": return "Meet at: click ground or a resource. Click the building itself to clear it."
 	return ""
 
 func _complete_target_order(screen: Vector2, tile: Vector2i) -> void:
@@ -2718,6 +2833,10 @@ func _complete_target_order(screen: Vector2, tile: Vector2i) -> void:
 				result = _issue_source_order(source_site)
 			else:
 				_flash_order(tile, "Click a labeled resource source.", false)
+		"rally":
+			var meet_site := _source_site_at(screen, tile)
+			var meet_at: Vector2i = meet_site.source.pos if not meet_site.is_empty() else tile
+			result = _issue_order("rally", meet_at, meet_at)
 		"repair", "assist":
 			var building_id: int = _pick_visual_entity(screen, Skirmish.HUMAN)
 			if building_id == -1:
@@ -2726,14 +2845,14 @@ func _complete_target_order(screen: Vector2, tile: Vector2i) -> void:
 				result = _issue_order(target_mode, building_id, sim.entities[building_id].pos)
 			else:
 				_flash_order(tile, "Click a friendly building.", false)
-		"attack":
+		"attack", "steal":
 			var enemy_id: int = _pick_visual_entity(screen, -1)
 			if enemy_id == -1:
 				enemy_id = sim.entity_at(tile)
 			if enemy_id != -1 and sim._is_enemy(Skirmish.HUMAN, sim.entities[enemy_id].side) and sim.is_entity_visible(Skirmish.HUMAN, sim.entities[enemy_id]):
-				result = _issue_order("attack", enemy_id, sim.entities[enemy_id].pos)
+				result = _issue_order(target_mode, enemy_id, sim.entities[enemy_id].pos)
 			else:
-				_flash_order(tile, "Click an enemy unit or post.", false)
+				_flash_order(tile, "Click an enemy unit or post." if target_mode == "attack" else "Click an enemy worker.", false)
 	if result.ok:
 		target_mode = ""
 		placing = false
@@ -2840,7 +2959,7 @@ func _update_hud() -> void:
 			var next_refresh := tr(" • next refresh in %ds") % ceili(float(refresh_ticks) / 10.0) if amount == 0 and refreshes > 0 and not is_field else ""
 			ui.set_selection(art.texture("prop_cdmx_food_field" if is_field else "prop_site_" + resource_id), tr("%s SOURCE") % GameText.name(resource_id).to_upper(), "Food field" if is_field else "Resource site", 0, 0,
 				tr("%s • %d remaining%s") % [state, amount, next_refresh] if sim.is_visible(Skirmish.HUMAN, source.pos) else "Out of sight. Workers can still go there.",
-				(tr("Send a worker here to plant again · %s") % _cost_text(Skirmish.FIELD_COST) if amount <= 0 else "") if is_field else tr("%d refreshes left • finite site") % refreshes)
+				(tr("Send a worker here to plant again · %s") % _cost_text(Skirmish.FIELD_COST) if amount <= 0 else tr("Replants itself · %s") % _cost_text(Skirmish.FIELD_COST) if sim.field_renewal[Skirmish.HUMAN] else "") if is_field else tr("%d refreshes left • finite site") % refreshes)
 		else:
 			selected_source_tile = Vector2i(-1, -1)
 	if selected_id == -1 and selected_source_tile.x < 0:
@@ -2852,7 +2971,7 @@ func _update_hud() -> void:
 		var activity: String = GameText.name(str(actor.job))
 		if int(actor.blocked_ticks) >= 90:
 			activity = tr("Route blocked • rechecking")
-		if actor.kind == "worker":
+		if actor.kind in ["worker", Skirmish.RAIDER_KIND]:
 			if actor.carry > 0:
 				activity += tr("  •  carrying %d %s") % [actor.carry, GameText.name(str(actor.get("carry_resource", "resource")))]
 			elif not str(actor.get("source_resource", "")).is_empty():
@@ -2866,15 +2985,22 @@ func _update_hud() -> void:
 		elif actor.kind == "worker":
 			stats = tr("Carry cap %d") % sim._carry_limit(Skirmish.HUMAN)
 		elif actor.kind == "bicitaxi":
-			stats = tr("Scout • sight %d • fast movement") % int(sim.content.units.bicitaxi.sight)
+			stats = tr("Steals %d per trip • sight %d • fast") % [int(sim.content.units.bicitaxi.steal), int(sim.content.units.bicitaxi.sight)]
+		elif actor.kind == Skirmish.SUPPORT_KIND:
+			stats = tr("Heals %d every %d s • range %d") % [int(sim.content.units.support.heal), int(sim.content.units.support.cooldown_ticks) / 10, int(sim.content.units.support.range)]
 		else:
-			stats = tr("Construction %d%%") % roundi(100.0 * actor.progress / maxi(1, int(sim.content.buildings[actor.kind].build_ticks))) if not actor.complete else tr("Ready")
+			stats = tr("Construction %d%%") % roundi(100.0 * actor.progress / maxi(1, int(sim.content.buildings[actor.kind].build_ticks))) if not actor.complete else tr(Canon.rts(str(actor.kind)).get("plain", "Ready"))
 			if not actor.queue.is_empty():
 				var first: Dictionary = actor.queue[0]
-				stats += tr("  •  Queue %d: %s %ds") % [actor.queue.size(), GameText.name(str(first.role)), ceili(float(first.remaining) / 10.0)]
-		ui.set_selection(_actor_texture(actor), tr("%d UNITS") % selected_ids.size() if selected_ids.size() > 1 else tr("%s #%d") % [GameText.name(str(actor.kind)), selected_id],
+				stats = tr("Queue %d: %s %ds") % [actor.queue.size(), GameText.name(str(first.role)), ceili(float(first.remaining) / 10.0)]
+		ui.set_selection(_actor_texture(actor), tr("%d UNITS") % selected_ids.size() if selected_ids.size() > 1 else GameText.name(str(actor.kind)),
 			GameText.name(sim.factions[Skirmish.HUMAN]), actor.hp if selected_ids.size() <= 1 else 0, max_hp if selected_ids.size() <= 1 else 0,
 			"Group selected" if selected_ids.size() > 1 else activity, tr("%d selected • tap a portrait for one") % selected_ids.size() if selected_ids.size() > 1 else stats)
+		var about: Dictionary = Canon.rts(str(actor.kind))
+		var about_text := "%s\n%s" % [tr(about.plain), tr(about.joke)] if not about.is_empty() and selected_ids.size() <= 1 else ""
+		for spot: Control in [ui.selection_portrait, ui.selection_stats]:
+			spot.mouse_filter = Control.MOUSE_FILTER_PASS
+			spot.tooltip_text = about_text
 	for action in command_buttons:
 		var state := _command_state(action)
 		var costs := _action_costs(action)
@@ -2945,11 +3071,11 @@ func _update_secondary() -> void:
 		cards.append({"texture": art.texture("building_barracks_blue"), "label": "BUILD\nB", "enabled": state.enabled, "reason": state.reason, "tooltip": "Choose depot, housing, registry or recruitment post", "action": "build"})
 	elif kind in ["command_post", "barracks"]:
 		title = "PRODUCTION"
-		for role: String in (["worker"] if kind == "command_post" else ["melee", "ranged", "armored", "siege"]):
+		for role: String in sim.content.buildings[kind].trains:
 			var action: String = "train_" + role
 			var state := _command_state(action)
-			cards.append({"texture": art.texture("unit_%s_blue" % role) if art.records.has("unit_%s_blue" % role) else art.texture("unit_melee_blue"), "label": "%s\n%s" % [GameText.name(role).to_upper(), _cost_text(sim._costs(Skirmish.HUMAN, role))],
-				"enabled": state.enabled, "reason": state.reason, "tooltip": tr("%s • %s\n%s") % [GameText.name(role), _cost_text(sim._costs(Skirmish.HUMAN, role)), tr(state.reason) if not state.reason.is_empty() else tr("Recruit here")], "action": action})
+			cards.append({"texture": _card_art(role), "label": "%s\n%s" % [GameText.name(role).to_upper(), _cost_text(sim._costs(Skirmish.HUMAN, role))],
+				"enabled": state.enabled, "reason": state.reason, "tooltip": tr("%s • %s\n%s") % [GameText.name(role), _cost_text(sim._costs(Skirmish.HUMAN, role)), tr(state.reason) if not state.reason.is_empty() else tr(Canon.rts(role).plain)], "action": action})
 		if kind == "command_post" and not _next_age_id().is_empty():
 			var age_state := _command_state("advance")
 			cards.append({"label": "AGE\nUP", "enabled": age_state.enabled, "reason": age_state.reason, "tooltip": tr("%s • %s") % [age_state.label, _cost_text(sim.content.ages.transitions[_next_age_id()].costs)], "action": "advance"})
@@ -2969,7 +3095,7 @@ func _update_secondary() -> void:
 	if kind == "worker":
 		ui.secondary_details.text = "EXPAND\nBuild, assist or repair"
 	elif kind == "bicitaxi":
-		ui.secondary_details.text = "SCOUT\nFast sight and movement · move only"
+		ui.secondary_details.text = "SCOUT\nSteals cargo from enemy workers"
 	elif kind in ["command_post", "barracks"]:
 		ui.secondary_details.text = "RECRUIT UNITS\nOr advance the age"
 	elif kind == "registry":
@@ -3247,10 +3373,7 @@ func _actor_art_id(entity: Dictionary) -> String:
 		var maqueta_id := "mq_unit_%s_%s_t%d" % [kind, _faction_color(entity.side), tier]
 		if art.records.has(maqueta_id):
 			return maqueta_id
-	for id in ["unit_%s_%s" % [kind, _faction_color(entity.side)], "unit_cdmx_" + kind]:
-		if art.records.has(id):
-			return id
-	return "unit_melee_" + _faction_color(entity.side)
+	return _canon_art_id(kind, _faction_color(entity.side))
 
 func _step_maqueta_life(delta: float) -> void:
 	if art_style != "maqueta" or sim == null:
@@ -3395,14 +3518,17 @@ func _draw_maqueta_ground(visible_board: Rect2) -> void:
 
 ## Maqueta units carry idle, walk and attack poses; Classic sprites have one pose.
 func _pose_texture(e: Dictionary, art_id: String, is_building: bool) -> Texture2D:
-	if is_building or not art.is_maqueta(art_id):
+	if is_building:
 		return art.texture(art_id)
 	var pose := "idle"
-	if e.job == "attack" and e.cooldown > Skirmish.COOLDOWN.get(e.kind, 1) - 2:
+	if _is_striking(e):
 		pose = "attack"
-	elif e.job in ["move", "attack", "gather", "deliver", "build"] and not reduced_motion:
+	elif (e.job in ["gather", "build", "plant", "repair"] or not e.path.is_empty()) and not reduced_motion:
 		pose = "walk_a" if (sim.tick_number / 2) % 2 == 0 else "walk_b"
 	return art.frame(art_id, pose)
+
+func _is_striking(e: Dictionary) -> bool:
+	return (e.job == "attack" or e.kind == Skirmish.SUPPORT_KIND) and e.cooldown > 0 and e.cooldown > int(sim.content.units[e.kind].get("cooldown_ticks", 1)) - 3
 
 func _team_tint(side: int) -> Color:
 	return Color("4fa8e8") if sim._team(side) == 0 else Color("e8584a")
@@ -3539,7 +3665,7 @@ func _refresh_hover() -> void:
 	if next_entity == -1:
 		next_site = _pick_visual_site(screen)
 	var next_source: String = str(next_site.get("id", ""))
-	if next_entity == -1 and next_site.is_empty() and _selected_kind() in Skirmish.COMBAT_KINDS:
+	if next_entity == -1 and next_site.is_empty() and (_command_state("attack").visible or _command_state("steal").visible):
 		next_entity = _pick_visual_entity(screen, -1)
 	if next_entity != hovered_entity_id or next_source != hovered_source_id:
 		hovered_entity_id = next_entity
@@ -3553,6 +3679,41 @@ func _draw_ground_mark(center: Vector2, half_width: float, color: Color, fill: f
 	var body := Color("4fa8e8") if color.b > color.r else color
 	draw_colored_polygon(points, Color(body, fill * color.a))
 	draw_polyline(points + PackedVector2Array([points[0], points[1]]), color, line)
+
+func _draw_rally() -> void:
+	if not sim.entities.has(selected_id) or sim.entities[selected_id].side != Skirmish.HUMAN or sim.entities[selected_id].rally == Skirmish.NO_TILE:
+		return
+	var door := _tile_to_screen(sim.entities[selected_id].pos) + Vector2(0, 24)
+	var spot := _tile_to_screen(sim.entities[selected_id].rally)
+	draw_dashed_line(door, spot, Color(MARK_BLUE, 0.7), 2.0, 7.0)
+	_draw_ground_mark(spot, 15.0, MARK_BLUE, 0.35)
+	draw_line(spot, spot + Vector2(0, -30), Color("2a2320"), 2.0)
+	draw_colored_polygon(PackedVector2Array([spot + Vector2(1, -30), spot + Vector2(17, -25), spot + Vector2(1, -19)]), _team_tint(Skirmish.HUMAN))
+
+func _draw_bark() -> void:
+	if bark.is_empty() or str(bark.text).is_empty():
+		return
+	var speaker: Dictionary = sim.entities.get(int(bark.id), {})
+	if not speaker.is_empty():
+		bark.tile = speaker.pos
+	elif int(bark.id) != -1:
+		return
+	# Drawn in screen pixels, so the line stays readable at any zoom.
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var font := ThemeDB.fallback_font
+	var font_size := roundi(15.0 * ui_scale)
+	var view := get_viewport_rect().size
+	var width := minf(260.0 * ui_scale, view.x - 24.0)
+	var words := font.get_multiline_string_size(bark.text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size)
+	var box := Vector2(words.x + 20.0, words.y + 12.0)
+	var foot := _board_to_screen(_tile_to_screen(bark.tile) + Vector2(0, -44))
+	var at := Vector2(clampf(foot.x - box.x * 0.5, 8.0, maxf(8.0, view.x - box.x - 8.0)), foot.y - box.y - 8.0)
+	var fade := clampf(float(bark.seconds) * 3.0, 0.0, 1.0)
+	var paper := Color("fff3dc", 0.96 * fade)
+	draw_style_box(HudSkin.bubble(paper), Rect2(at, box))
+	var tail := clampf(foot.x, at.x + 12.0, at.x + box.x - 12.0)
+	draw_colored_polygon(PackedVector2Array([Vector2(tail - 6, at.y + box.y - 1), Vector2(tail + 6, at.y + box.y - 1), Vector2(tail, at.y + box.y + 8)]), paper)
+	draw_multiline_string(font, at + Vector2(10.0, 6.0 + font.get_ascent(font_size)), bark.text, HORIZONTAL_ALIGNMENT_CENTER, box.x - 20.0, font_size, -1, Color("231a3d", fade))
 
 func _building_covers() -> Array[Dictionary]:
 	var covers: Array[Dictionary] = []
@@ -3608,7 +3769,7 @@ func _update_unit_facing() -> void:
 	var present := {}
 	for id in sim.entities:
 		var e: Dictionary = sim.entities[id]
-		if e.kind not in ["worker", "melee", "ranged", "bicitaxi"]:
+		if e.kind not in sim.content.units:
 			continue
 		present[id] = true
 		if prior_unit_positions.has(id):
@@ -3855,6 +4016,7 @@ func _draw() -> void:
 					draw_line(gauge.position, gauge.end, Color("a3a9ae"), 1.5)
 	if art_style == "maqueta":
 		_draw_maqueta_ground(visible_board)
+	_draw_rally()
 	var ids := _sorted_entity_ids()
 	hidden_units.clear()
 	hidden_layer.queue_redraw()
@@ -3930,9 +4092,9 @@ func _draw() -> void:
 			draw_rect(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width, 4)), Color("242a2b"))
 			draw_rect(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width * clampf(float(e.hp) / max_hp, 0, 1), 4)),
 				Color("67d69a") if sim._team(e.side) == 0 else Color("e76b62"))
-		if not is_building and e.job == "attack" and e.cooldown > Skirmish.COOLDOWN.get(e.kind, 1) - 2:
+		if not is_building and _is_striking(e):
 			draw_circle(ground + Vector2(10 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("ffe2a1"))
-		if not is_building and e.kind == "worker" and e.carry > 0:
+		if not is_building and e.carry > 0:
 			draw_circle(ground + Vector2(-11 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("f9c45e"))
 	if art_style == "maqueta":
 		for chip in fx_debris:
@@ -3976,6 +4138,7 @@ func _draw() -> void:
 		_draw_ground_mark(flash_center, 24.0, flash_color, 0.2)
 		draw_string(ThemeDB.fallback_font, flash_center + Vector2(-100, -26), tr(order_flash_text),
 			HORIZONTAL_ALIGNMENT_CENTER, 200, 18, flash_color)
+	_draw_bark()
 	if drag_active and drag_start.distance_to(drag_current) > 12:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		draw_rect(Rect2(drag_start, drag_current - drag_start).abs(), Color("7eeaff"), false, 2.0)

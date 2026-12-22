@@ -52,6 +52,30 @@ try {
   const duplicate = await post('/v1/match/order', { ...envelope, side: 0, sequence: 1, kind: 'stop',
     actor_id: ownedActor.id, target: '' }, joins[0].token);
   assert(duplicate.ok && duplicate.duplicate);
+  // Every order the client can send has to get through, and meeting points stay private.
+  const home = left.state.entities.find(entity => entity.side === 0 && entity.kind === 'command_post');
+  const send = (sequence, kind, actor_id, target) => post('/v1/match/order',
+    { ...envelope, side: 0, sequence, kind, actor_id, target }, joins[0].token);
+  const [x, y] = home.pos;
+  let planted;
+  let sequence = 2;
+  for (const spot of [[x + 3, y], [x + 3, y + 1], [x, y + 3], [x + 1, y + 3], [x + 3, y + 3]]) {
+    planted = await send(sequence++, 'plant', ownedActor.id, spot);
+    if (planted.ok) break;
+  }
+  assert(planted.ok, `plant_failed:${JSON.stringify(planted)}`);
+  const rallied = await send(sequence++, 'rally', home.id, [x + 4, y + 4]);
+  assert(rallied.ok, `rally_failed:${JSON.stringify(rallied)}`);
+  const renewal = await send(sequence++, 'auto_renew', home.id, 'off');
+  assert(renewal.ok, `auto_renew_failed:${JSON.stringify(renewal)}`);
+  const steal = await send(sequence, 'steal', ownedActor.id, ownedActor.id);
+  assert.notEqual(steal.reason, 'invalid_order');
+  await new Promise(done => setTimeout(done, 1500)); // the state is published on the next tick
+  const [mine, theirs] = await Promise.all(joins.map(join => state(join.token)));
+  assert.deepEqual(mine.state.entities.find(entity => entity.id === home.id).rally, [x + 4, y + 4]);
+  assert.deepEqual(mine.state.field_renewal, [false, true]);
+  assert.deepEqual(theirs.state.field_renewal, [true, true]);
+  assert(theirs.state.entities.filter(entity => entity.side === 0).every(entity => entity.rally[0] === -1));
   const rejoin = await post('/v1/match/join', { invite_code: codes[0],
     player_id: 'player0001', ...SkirmishVersions.public() });
   assert(rejoin.ok && rejoin.side === 0 && rejoin.token !== joins[0].token);

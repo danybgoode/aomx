@@ -175,9 +175,22 @@ func _draw_glyph(c: Color) -> void:
 			draw_rect(Rect2(1, -11, 12, 22), c, false, 2)
 			for y in [-5, 0, 5]:
 				draw_line(Vector2(4, y), Vector2(10, y), c, 2)
-		"train_worker", "train_melee", "train_ranged", "train_armored", "train_siege":
+		"train_worker", "train_melee", "train_ranged", "train_armored", "train_siege", "train_bicitaxi", "train_support":
 			draw_circle(Vector2(0, -9), 6, c)
 			draw_rect(Rect2(-10, -1, 20, 14), c)
+		"steal":
+			draw_rect(Rect2(-12, -3, 16, 14), c)
+			draw_line(Vector2(-4, -3), Vector2(-4, 11), HudSkin.INK, 2)
+			draw_line(Vector2(3, -11), Vector2(15, -11), HudSkin.GOLD if not disabled else c, 3)
+			poly([Vector2(17, -11), Vector2(9, -17), Vector2(9, -5)], HudSkin.GOLD if not disabled else c)
+		"rally":
+			draw_line(Vector2(-7, -15), Vector2(-7, 14), c, 3)
+			poly([Vector2(-6, -15), Vector2(13, -8), Vector2(-6, -1)], c)
+			draw_line(Vector2(-14, 14), Vector2(2, 14), c, 3)
+		"auto_renew":
+			draw_arc(Vector2.ZERO, 14, -0.4, 4.4, 25, c, 3)
+			poly([Vector2(8, -13), Vector2(18, -4), Vector2(7, -1)], c)
+			poly([Vector2(0, 7), Vector2(-7, -1), Vector2(0, -9), Vector2(5, -1)], c)
 		"cancel":
 			draw_arc(Vector2.ZERO, 13, 0, TAU, 24, c, 3)
 			draw_line(Vector2(-9, -9), Vector2(9, 9), c, 3)
