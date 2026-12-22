@@ -62,7 +62,7 @@ _scaffolded (or a fixed-scope seed), in build order — pull from the top._
 - [La Mudanza: the packing puzzle with a renovation meta](../04-pocket-la-roma/la-mudanza/README.md) — #37 · 04 Pocket La Roma · 5/5 stories · risk: Low · _docs: status in-progress_
 - [Semestres y colonias: seasons, clans and sharing](../03-multiplayer-and-retention/semestres-y-colonias/README.md) — #38 · 03 Multiplayer And Retention · 0/6 stories · risk: High · _docs: status scaffolded_
 - [La Roma Pocket in the stores, measured and fair](../09-platform-and-measurement/pocket-store-launch/README.md) — #39 · 09 Platform And Measurement · 0/5 stories · risk: High · _docs: status scaffolded_
-- [Que se lea: the RTS at a readable size](../02-civilizations-and-world/que-se-lea/README.md) — #40 · 02 Civilizations And World · 0/4 stories · risk: Low · _docs: status in-progress_
+- [Que se lea: the RTS at a readable size](../02-civilizations-and-world/que-se-lea/README.md) — #40 · 02 Civilizations And World · 4/4 stories · risk: Low · _docs: status in-progress_
 - [El rótulo: brand kit, HUD and home](../02-civilizations-and-world/el-rotulo/README.md) — #41 · 02 Civilizations And World · 0/8 stories · risk: Low · _docs: status scaffolded_
 - [Con permiso: units give way and small boards get room](../01-core-play/con-permiso/README.md) — #42 · 01 Core Play · 0/4 stories · risk: High · _docs: status scaffolded_
 - [Play the game in Spanish or English](../09-platform-and-measurement/game-localization/README.md) — 09 Platform And Measurement · 4/4 stories · risk: Low · _docs: status in-progress_
