@@ -645,6 +645,20 @@
       "art": {"stage": "stage_4"}
     }
   ],
+  "cards": [
+    {"id": "fotocopias", "name": "Photocopies", "age": "universitaria", "joke": "The whole degree, two-sided, for thirty pesos.", "plain": "Research costs 30% less.", "art": {"icon": "age_card_fotocopias"}},
+    {"id": "aguas_locas", "name": "Aguas locas", "age": "universitaria", "joke": "Nobody knows what's in the bucket. Everyone knows how it ends.", "plain": "Everyone walks 25% faster, but 1 attack in 5 misses.", "art": {"icon": "age_card_aguas_locas"}},
+    {"id": "vales", "name": "Food vouchers", "age": "godin", "joke": "Not money. Accepted everywhere except where you want to go.", "plain": "Each payday also brings 2 Food per worker.", "art": {"icon": "age_card_vales"}},
+    {"id": "horas_extra", "name": "Unpaid overtime", "age": "godin", "joke": "\"It's just this once.\" It has been three years.", "plain": "New people are ready 30% sooner.", "art": {"icon": "age_card_horas_extra"}},
+    {"id": "renta_congelada", "name": "Frozen rent", "age": "gentrificacion", "joke": "A 1994 lease. The landlord asks about your health a lot.", "plain": "You pay half the rent.", "art": {"icon": "age_card_renta_congelada"}},
+    {"id": "caseta", "name": "Security booth", "age": "gentrificacion", "joke": "Sign in, leave an ID, say who you're visiting. You live here.", "plain": "Every hit on your buildings does 2 less damage.", "art": {"icon": "age_card_caseta"}}
+  ],
+  "city": [
+    {"id": "rent", "name": "Rent", "joke": "The landlord has never been late. Not once.", "plain": "Every 90 seconds each building except your Vecindad costs Varos: 1, then 2, then 3 as the ages go by. Every 8 Land you hold covers one building. Fall short and your recruiting and research run at half speed until you pay in full."},
+    {"id": "payday", "name": "Payday", "joke": "It arrived. It's already gone.", "plain": "From the Godín age, every 90 seconds each worker brings 2 Varos."},
+    {"id": "rush_hour", "name": "Rush hour", "joke": "Insurgentes is a parking lot with ambition.", "plain": "For 20 seconds after payday, everyone on an avenue walks at half speed, except Bicitaxistas."},
+    {"id": "metro", "name": "Metro", "joke": "Excuse me, are you getting off at the next one?", "plain": "From the Godín age, send people in here and they come out at the other station 4 seconds later. No traffic below."}
+  ],
   "rivals": [
     {"id": "rival_01", "name": "The roommates across the hall"},
     {"id": "rival_02", "name": "The CCH crew"},

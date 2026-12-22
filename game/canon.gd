@@ -34,7 +34,7 @@ static func data() -> Dictionary:
 		var loaded := load_path(PATH)
 		assert(loaded.ok, "Canon is invalid: " + str(loaded.get("reason", "")))
 		_data = loaded.data
-		for section in ["archetypes", "buildings", "traits", "events", "ages", "rivals", "bosses"]:
+		for section in ["archetypes", "buildings", "traits", "events", "ages", "cards", "city", "rivals", "bosses"]:
 			for entry in _data[section]:
 				_index["%s/%s" % [section, entry.id]] = entry
 	return _data
@@ -55,6 +55,14 @@ static func event(id: String) -> Dictionary:
 
 static func age(id: String) -> Dictionary:
 	return _entry("ages", id)
+
+## A card picked with an RTS age: {name, plain, joke, art.icon}.
+static func card(id: String) -> Dictionary:
+	return _entry("cards", id)
+
+## The city's own rules in the RTS: rent, payday, rush_hour, metro.
+static func city(id: String) -> Dictionary:
+	return _entry("city", id)
 
 static func boss(id: String) -> Dictionary:
 	return _entry("bosses", id)
@@ -134,7 +142,7 @@ static func validate(value: Variant) -> String:
 		return "canon_schema"
 	var d: Dictionary = value
 	var seen := {}
-	for rule in [["archetypes", 12], ["buildings", 5], ["traits", 9], ["events", 12], ["ages", 4], ["rivals", 24], ["bosses", 2]]:
+	for rule in [["archetypes", 12], ["buildings", 5], ["traits", 9], ["events", 12], ["ages", 4], ["cards", 6], ["city", 4], ["rivals", 24], ["bosses", 2]]:
 		if not d.get(rule[0]) is Array or d[rule[0]].size() < rule[1]:
 			return "too_few_" + rule[0]
 		for entry in d[rule[0]]:
@@ -190,6 +198,9 @@ static func validate(value: Variant) -> String:
 		if age_entry.id != AGES[i] or not _whole(age_entry.get("rent"), 0) or int(age_entry.rent) <= rent or not _whole(age_entry.get("max_cost"), 1) or not age_entry.get("rounds") is Array:
 			return "age_rules_" + str(age_entry.id)
 		rent = int(age_entry.rent)
+	for c in d.cards:
+		if c.get("age") not in AGES or not c.get("art") is Dictionary or not _text(c.art.get("icon")):
+			return "card_rules_" + c.id
 	for b in d.bosses:
 		if not seen.has("archetypes/" + str(b.get("archetype"))) or not _whole(b.get("health_percent"), 100) or not _whole(b.get("damage_percent"), 100) or not _ability(b.get("ability")) or not _barks(b.get("barks"), 1):
 			return "boss_rules_" + b.id

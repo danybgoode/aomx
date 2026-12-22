@@ -75,6 +75,10 @@ func _draw() -> void:
 				var visible: bool = sim.is_visible(Skirmish.HUMAN, source.pos)
 				var tint: Color = resource_colors[source.resource_id] if visible else resource_colors[source.resource_id].darkened(0.12)
 				_draw_resource_marker(_point(inner, source.pos), source.resource_id, tint if not visible or int(source.amount) > 0 else Color("7d8489"), visible and int(source.amount) <= 0)
+		for station in sim.metro_stations:
+			var spot := _point(inner, station)
+			draw_rect(Rect2(spot - Vector2(4, 4), Vector2(8, 8)), Color("e8672a"))
+			draw_polyline(PackedVector2Array([spot + Vector2(-2.5, 2.5), spot + Vector2(-2.5, -2.5), spot, spot + Vector2(2.5, -2.5), spot + Vector2(2.5, 2.5)]), Color.WHITE, 1.0)
 		for field in sim.food_fields[Skirmish.HUMAN]:
 			_draw_resource_marker(_point(inner, field.pos), "comida", resource_colors.comida, int(field.amount) <= 0)
 		for entity in sim.entities.values():

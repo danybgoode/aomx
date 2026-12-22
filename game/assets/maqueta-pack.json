@@ -6,7 +6,7 @@
   24
  ],
  "scale": 2,
- "source_sha256": "954cd68a17b74ce548272baff3dd2974e35316790ec2dfa313393fe370f39385",
+ "source_sha256": "ffe00d72a05dfa871b3cff7a29c99f5458fe16ed6199621218437a925f6e3f3b",
  "sources": [
   "art/maqueta/engine.js",
   "art/maqueta/sprites.js",
@@ -1512,6 +1512,24 @@
    "runtime_use": "match",
    "export_sha256": "cc2291e00bd7fb5a26e29930e906fb5222e11de22bf33fc351a8f4cd8accf0c0",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_owned_flowers"
+  },
+  {
+   "id": "mq_prop_metro",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_metro.png",
+   "canvas": [
+    92,
+    106
+   ],
+   "scale": 2,
+   "pivot": [
+    23,
+    41
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "1f1402518425d0617a6b4bbc84287c17df24e891cd1e3cb5d28ab46a2af7ab83",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_metro"
   },
   {
    "id": "mq_prop_barricade",
@@ -6567,6 +6585,114 @@
    "runtime_use": "match",
    "export_sha256": "b1555112a66ecaeaf67f1008fda347667dc1526002ddcada1b2afcb03caf6aa7",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_trait_veracruzanos"
+  },
+  {
+   "id": "mq_age_card_fotocopias",
+   "category": "icon",
+   "path": "res://assets/render/maqueta/mq_age_card_fotocopias.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    32
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "abf59571114479585713b6ff90f8921fb4553b52f411f730c656bcb15ec6de05",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_age_card_fotocopias"
+  },
+  {
+   "id": "mq_age_card_aguas_locas",
+   "category": "icon",
+   "path": "res://assets/render/maqueta/mq_age_card_aguas_locas.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    32
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "5d06aae4f686680d36851f12bce48a699f7360977cf4a32204d28e363454d9b3",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_age_card_aguas_locas"
+  },
+  {
+   "id": "mq_age_card_vales",
+   "category": "icon",
+   "path": "res://assets/render/maqueta/mq_age_card_vales.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    32
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "2cb06256b36027a182da51e639c99a32026c917ceb52eff933b13fab12e50219",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_age_card_vales"
+  },
+  {
+   "id": "mq_age_card_horas_extra",
+   "category": "icon",
+   "path": "res://assets/render/maqueta/mq_age_card_horas_extra.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    32
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "d036cd970acf1f94a2aac135e8da783cf422d81b16dd6818ee9cc3dd64d6b0cf",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_age_card_horas_extra"
+  },
+  {
+   "id": "mq_age_card_renta_congelada",
+   "category": "icon",
+   "path": "res://assets/render/maqueta/mq_age_card_renta_congelada.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    32
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "09cadf60cfbfa465e81c97a0fba43e27d7c0b40fd7a8c6bdf09865f738ab2c42",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_age_card_renta_congelada"
+  },
+  {
+   "id": "mq_age_card_caseta",
+   "category": "icon",
+   "path": "res://assets/render/maqueta/mq_age_card_caseta.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    32
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "a61f95598b34cc7e590e2d73e05580d2b38ff5be92fc81f24bde48b9b6dbdb1e",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_age_card_caseta"
   },
   {
    "id": "mq_event_hora_pico",

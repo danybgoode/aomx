@@ -47,10 +47,10 @@ const AI_DISTRICT_TICK := 2400
 const DISTRICT_MIN := Vector2i(8, 8)
 const DISTRICT_MAX := Vector2i(11, 11)
 const HOLD_TICKS := 750
-const GAME_VERSION := "godot-4.7.2-skirmish-14"
-const CONTENT_VERSION := "la-roma-world-8"
-const COMMAND_SCHEMA_VERSION := 4
-const STATE_SCHEMA_VERSION := 9
+const GAME_VERSION := "godot-4.7.2-skirmish-15"
+const CONTENT_VERSION := "la-roma-world-9"
+const COMMAND_SCHEMA_VERSION := 5
+const STATE_SCHEMA_VERSION := 10
 const AI_LEVELS := ["learner", "standard", "challenger"]
 const OBJECTIVE_IDS := ["la_roma", "conquest", "wonder"]
 
@@ -97,6 +97,15 @@ var source_tiles: Dictionary = {}
 var other_stockpiles: Dictionary = {}
 var age_index: Dictionary = {HUMAN: 0, COMPUTER: 0}
 var researched: Dictionary = {HUMAN: [], COMPUTER: []}
+# Per side: the card picked with each age, in order.
+var age_cards: Dictionary = {HUMAN: [], COMPUTER: []}
+# Per side: the last rent came up short, so queues run at half speed.
+var rent_late: Dictionary = {HUMAN: false, COMPUTER: false}
+# The first side to reach the Godín age brings paydays' traffic to the whole city.
+var city_busy := false
+var metro_stations: Array[Vector2i] = []
+# People underground: {"entity", "arrival", "exit"}. They are not in `entities`.
+var metro_riders: Array[Dictionary] = []
 var next_id := 1
 var tick_number := 0
 var result := ""
@@ -177,6 +186,8 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 			field_renewal[side] = true
 			age_index[side] = 0
 			researched[side] = []
+			age_cards[side] = []
+			rent_late[side] = false
 			team_ai_state[side] = {"next_role": "melee", "opening": posmod(initial_seed + side, 2), "plan": "opening", "stall_reason": "", "rejections": 0, "last_rejection": ""}
 	for side in _sides():
 		resource_sources[side] = {}
@@ -194,6 +205,9 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 				expansion_sources[side][resource_id] = {"pos": expansion_pos,
 					"amount": int(rule.amount), "refresh_remaining": 0, "refreshes_left": int(rule.refresh_count)}
 		sources[side] = resource_sources[side].varos
+	for point in content.map.metro_stations:
+		metro_stations.append(_point(point))
+		source_tiles[_point(point)] = true
 	_init_discovery_sources()
 	for side in _sides():
 		_add_entity(side, "command_post", _team_start_point(content.map.command_posts, side))
@@ -274,7 +288,7 @@ func issue_command(command: Dictionary) -> Dictionary:
 	if not _whole_number(command.side) or not _whole_number(command.actor_id) or not command.kind is String:
 		return {"ok": false, "reason": "command_type_invalid"}
 	var target: Variant = command.target
-	if command.kind in ["move", "gather", "attack_move", "plant", "rally"]:
+	if command.kind in ["move", "gather", "attack_move", "plant", "rally", "metro"]:
 		if not target is Array or target.size() != 2 or not _whole_number(target[0]) or not _whole_number(target[1]):
 			return {"ok": false, "reason": "command_target_invalid"}
 		target = Vector2i(int(target[0]), int(target[1]))
@@ -487,7 +501,7 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 				rejected.reason = "queue_full"
 			else:
 				_pay(side, _costs(side, target))
-				actor.queue.append({"kind": "unit", "role": target, "remaining": int(content.units[target].train_ticks)})
+				actor.queue.append({"kind": "unit", "role": target, "remaining": train_ticks(side, target)})
 				rejected = {"ok": true, "reason": "training_queued"}
 		"research":
 			if actor.kind != "registry" or not actor.complete or not target is String or target not in content.techs:
@@ -500,19 +514,34 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 				rejected.reason = "age_required"
 			elif not _has_techs(side, content.techs[target].requires_techs):
 				rejected.reason = "tech_prerequisite_missing"
-			elif not _can_pay(side, content.techs[target].costs):
+			elif not _can_pay(side, tech_costs(side, target)):
 				rejected.reason = "insufficient_stockpile"
 			elif actor.queue.size() >= 3:
 				rejected.reason = "queue_full"
 			else:
-				_pay(side, content.techs[target].costs)
+				_pay(side, tech_costs(side, target))
 				actor.queue.append({"kind": "tech", "role": target, "remaining": int(content.techs[target].duration_ticks)})
 				rejected = {"ok": true, "reason": "research_queued"}
+		"metro":
+			if actor.kind in content.buildings or not target is Vector2i or target not in metro_stations:
+				rejected.reason = "metro_station_required"
+			elif not _metro_open(side):
+				rejected.reason = "metro_closed"
+			else:
+				var route := _route_until(actor.pos, func(tile: Vector2i) -> bool: return _distance(tile, target) == 1)
+				if route.is_empty() and _distance(actor.pos, target) != 1:
+					rejected.reason = "metro_unreachable"
+				else:
+					actor.path = route
+					actor.job = "metro"
+					actor.target_id = -1
+					actor.order_pos = target
+					rejected = {"ok": true, "reason": "taking_metro"}
 		"advance":
 			var next_age := ""
 			if age_index[side] < content.ages.order.size() - 1:
 				next_age = content.ages.order[age_index[side] + 1]
-			if actor.kind != "command_post" or not actor.complete or target != next_age or next_age.is_empty():
+			if actor.kind != "command_post" or not actor.complete or next_age.is_empty() or not target is String or card_age(target) != next_age:
 				rejected.reason = "next_age_required"
 			else:
 				var transition: Dictionary = content.ages.transitions[next_age]
@@ -528,7 +557,7 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 					rejected.reason = "queue_full"
 				else:
 					_pay(side, transition.costs)
-					actor.queue.append({"kind": "age", "role": next_age, "remaining": int(transition.duration_ticks)})
+					actor.queue.append({"kind": "age", "role": target, "remaining": int(transition.duration_ticks)})
 					rejected = {"ok": true, "reason": "age_queued"}
 		"cancel":
 			if actor.kind in content.buildings and actor.complete and target is int and target >= 0 and target < actor.queue.size():
@@ -623,6 +652,8 @@ func tick() -> void:
 	tick_number += 1
 	wonder_built_this_tick.clear()
 	_tick_sources()
+	_tick_city()
+	_tick_metro_arrivals()
 	if ai_enabled and tick_number % int(_ai_profile().step_ticks) == 0:
 		_refresh_visibility()
 		_ai_step(COMPUTER)
@@ -635,6 +666,7 @@ func tick() -> void:
 			_load_team_ai(COMPUTER)
 	var damages: Dictionary = {}
 	var moved_ids: Dictionary = {}
+	var boarding: Array[int] = []
 	for projectile in projectiles:
 		if int(projectile.arrival) <= tick_number and entities.has(int(projectile.target_id)) and entities[projectile.target_id].hp > 0 and entities[projectile.target_id].pos == projectile.tile:
 			damages[projectile.target_id] = int(damages.get(projectile.target_id, 0)) + int(projectile.damage)
@@ -692,9 +724,7 @@ func tick() -> void:
 			entity.path.clear()
 			entity.blocked_ticks = 0
 		if not entity.path.is_empty():
-			# A loaded bicitaxi rides at half speed: that is when to catch it.
-			var movement_interval := int(content.units[entity.kind].move_ticks) * (2 if entity.carry > 0 else 1) if entity.kind == RAIDER_KIND else int(content.factions[factions[entity.side]].move_ticks)
-			if tick_number % movement_interval == 0:
+			if _steps_now(entity):
 				if moved_ids.has(id):
 					continue
 				var occupied_by := int(occupied.get(entity.path[0], -1))
@@ -749,6 +779,13 @@ func tick() -> void:
 			"repair": _tick_repair(entity)
 			"attack": _tick_attack(entity, damages)
 			"steal": _tick_steal(entity)
+			"metro":
+				if _distance(entity.pos, entity.order_pos) == 1:
+					boarding.append(id)
+				else:
+					entity.path = _direct_route(entity)
+					if entity.path.is_empty():
+						entity.job = "idle"
 			"attack_move", "hold": _tick_auto_attack(entity, damages)
 			"move": entity.job = "idle"
 	var damage_ids: Array = damages.keys()
@@ -761,6 +798,8 @@ func tick() -> void:
 			if entities[id].kind in content.buildings:
 				_release_building(entities[id].pos)
 			entities.erase(id)
+	for id in boarding:
+		_board_metro(id)
 	var human_dead := _team_posts_dead(0)
 	var computer_dead := _team_posts_dead(1)
 	if human_dead and computer_dead:
@@ -820,6 +859,9 @@ func _reroute_occupied(entity: Dictionary) -> void:
 		"move", "attack_move":
 			if _unit_at(entity.order_pos) == -1 and _walkable(entity.order_pos):
 				route = _route_until(entity.pos, func(tile: Vector2i) -> bool: return tile == entity.order_pos, true)
+		"metro":
+			if _has_free_approach(entity.order_pos, false):
+				route = _route_until(entity.pos, func(tile: Vector2i) -> bool: return _distance(tile, entity.order_pos) == 1, true)
 		"gather", "plant":
 			if entity.source_resource in RESOURCE_IDS:
 				var source: Dictionary = _ordered_source(entity)
@@ -846,6 +888,8 @@ func _direct_route(entity: Dictionary) -> Array[Vector2i]:
 	match entity.job:
 		"move", "attack_move":
 			return _route_until(entity.pos, func(tile: Vector2i) -> bool: return tile == entity.order_pos) if _walkable(entity.order_pos) and _unit_at(entity.order_pos) == -1 else none
+		"metro":
+			return _route_until(entity.pos, func(tile: Vector2i) -> bool: return _distance(tile, entity.order_pos) == 1)
 		"gather", "plant":
 			if entity.source_resource in RESOURCE_IDS:
 				var source: Dictionary = _ordered_source(entity)
@@ -928,6 +972,10 @@ func _retry_waiting_job(entity: Dictionary) -> void:
 			if entity.pos == entity.order_pos:
 				entity.blocked_ticks = 0
 				return
+		"metro":
+			if _distance(entity.pos, entity.order_pos) == 1:
+				entity.blocked_ticks = 0
+				return
 	_reroute_occupied(entity)
 
 func _has_free_approach(target: Vector2i, is_building: bool) -> bool:
@@ -936,6 +984,152 @@ func _has_free_approach(target: Vector2i, is_building: bool) -> bool:
 		if _walkable(tile) and _unit_at(tile) == -1:
 			return true
 	return false
+
+## The avenues drawn on each map. Rush hour slows whoever is standing on one.
+func is_avenue(tile: Vector2i) -> bool:
+	if map_id in RulesContent.EXPANSION_MAP_IDS:
+		var block_size := 16 if map_id == "la_roma_medium" else 24
+		return posmod(tile.x - 16, block_size) < 2 or posmod(tile.y - 16, block_size) < 2
+	match map_id:
+		"la_roma": return tile.y in [4, 15] or tile.x in [5, 14]
+		"narvarte": return tile.y in [4, 11, 18] or tile.x in [5, 12, 19]
+		"copilco": return tile.y in [5, 12, 19] or tile.x in [4, 9, 15]
+	return false
+
+## Ticks of rush hour left, 0 when traffic flows. It starts with every payday.
+func rush_ticks_left() -> int:
+	var since := posmod(tick_number - int(content.city.payday_tick), int(content.city.clock_ticks))
+	return maxi(0, int(content.city.rush_ticks) - since) if city_busy and tick_number >= int(content.city.payday_tick) else 0
+
+func ticks_to_rent() -> int:
+	return int(content.city.clock_ticks) - tick_number % int(content.city.clock_ticks)
+
+func ticks_to_payday() -> int:
+	return int(content.city.clock_ticks) - posmod(tick_number - int(content.city.payday_tick), int(content.city.clock_ticks))
+
+## Buildings that owe rent: everything finished except the home base.
+func rented_buildings(side: int) -> int:
+	var count := 0
+	for entity in entities.values():
+		if entity.side == side and entity.kind in content.buildings and entity.kind != "command_post" and entity.hp > 0 and entity.complete:
+			count += 1
+	return count
+
+## Varos the next rent day takes: buildings times the age's rate, less one
+## building for every few Terrenos in the stockpile.
+func rent_due(side: int) -> int:
+	var rate := int(content.city.rent_by_age[age_index[side]])
+	if rate == 0:
+		return 0
+	var owed := maxi(0, rented_buildings(side) - balance(side, "terrenos") / int(content.city.terrenos_per_building)) * rate
+	return ceili(owed * _card_amount(side, "rent_percent", 100) / 100.0)
+
+## Varos the next payday brings, 0 before the Godín age.
+func payday_due(side: int) -> int:
+	return _worker_count(side) * int(content.city.payday_varos) if age_index[side] >= int(content.city.payday_age) else 0
+
+func _worker_count(side: int) -> int:
+	var count := 0
+	for entity in entities.values():
+		if entity.side == side and entity.kind == "worker" and entity.hp > 0:
+			count += 1
+	for rider in metro_riders:
+		if rider.entity.side == side and rider.entity.kind == "worker":
+			count += 1
+	return count
+
+func _tick_city() -> void:
+	if ticks_to_payday() == int(content.city.clock_ticks):
+		for side in _sides():
+			if age_index[side] >= int(content.city.payday_age):
+				_add_balance(side, "varos", payday_due(side))
+				_add_balance(side, "comida", _worker_count(side) * _card_amount(side, "payday_food", 0))
+	if ticks_to_rent() == int(content.city.clock_ticks):
+		for side in _sides():
+			var due := rent_due(side)
+			rent_late[side] = due > balance(side, "varos")
+			_add_balance(side, "varos", -mini(due, balance(side, "varos")))
+
+func card_age(card_id: String) -> String:
+	return str(content.ages.cards[card_id].age) if content.ages.cards.has(card_id) else ""
+
+func cards_for(age_id: String) -> Array:
+	return content.ages.cards.keys().filter(func(id: String) -> bool: return content.ages.cards[id].age == age_id)
+
+func _card_amount(side: int, effect: String, fallback: int) -> int:
+	for card_id in age_cards[side]:
+		if content.ages.cards[card_id].effects.has(effect):
+			return int(content.ages.cards[card_id].effects[effect])
+	return fallback
+
+func tech_costs(side: int, tech_id: String) -> Dictionary:
+	var costs: Dictionary = content.techs[tech_id].costs.duplicate()
+	var percent := _card_amount(side, "tech_cost_percent", 100)
+	for resource_id in costs:
+		costs[resource_id] = ceili(int(costs[resource_id]) * percent / 100.0)
+	return costs
+
+func train_ticks(side: int, role: String) -> int:
+	return int(content.units[role].train_ticks) * _card_amount(side, "train_percent", 100) / 100
+
+func _steps_now(entity: Dictionary) -> bool:
+	# A loaded bicitaxi rides at half speed: that is when to catch it.
+	var interval := int(content.units[entity.kind].move_ticks) * (2 if entity.carry > 0 else 1) if entity.kind == RAIDER_KIND else int(content.factions[factions[entity.side]].move_ticks)
+	if entity.kind != RAIDER_KIND and rush_ticks_left() > 0 and is_avenue(entity.pos):
+		interval *= int(content.city.rush_slowdown)
+	var percent := _card_amount(entity.side, "move_percent", 100)
+	if percent == 100:
+		return tick_number % interval == 0
+	return tick_number * percent / (interval * 100) > (tick_number - 1) * percent / (interval * 100)
+
+func _shot_misses(attacker: Dictionary) -> bool:
+	# No dice: the same shot misses on every device and in every replay.
+	var every := _card_amount(attacker.side, "miss_every", 0)
+	return every > 0 and (tick_number / int(content.units[attacker.kind].cooldown_ticks) + int(attacker.id)) % every == 0
+
+func _metro_open(side: int) -> bool:
+	return age_index[side] >= int(content.city.metro_age)
+
+func metro_exit(station: Vector2i) -> Vector2i:
+	return metro_stations[(metro_stations.find(station) + 1) % metro_stations.size()]
+
+func _board_metro(id: int) -> void:
+	if not entities.has(id) or entities[id].hp <= 0 or entities[id].job != "metro":
+		return
+	var rider: Dictionary = entities[id]
+	rider.path.clear()
+	rider.blocked_ticks = 0
+	metro_riders.append({"entity": rider, "arrival": tick_number + int(content.city.metro_ticks), "exit": metro_exit(rider.order_pos)})
+	entities.erase(id)
+
+func _tick_metro_arrivals() -> void:
+	if metro_riders.is_empty():
+		return
+	var waiting: Array[Dictionary] = []
+	for rider in metro_riders:
+		var tile := _metro_door(rider.exit) if int(rider.arrival) <= tick_number else NO_TILE
+		if tile == NO_TILE:
+			waiting.append(rider)
+			continue
+		var person: Dictionary = rider.entity
+		person.pos = tile
+		person.order_pos = tile
+		person.job = "idle"
+		entities[person.id] = person
+	if waiting.size() == metro_riders.size():
+		return
+	metro_riders = waiting
+	# Saves list people by id, so the live order has to match after a ride.
+	entities.sort()
+
+func _metro_door(station: Vector2i) -> Vector2i:
+	for radius in range(1, 5):
+		for x in range(station.x - radius, station.x + radius + 1):
+			for y in range(station.y - radius, station.y + radius + 1):
+				var tile := Vector2i(x, y)
+				if _distance(tile, station) == radius and _walkable(tile) and _unit_at(tile) == -1:
+					return tile
+	return NO_TILE
 
 func hold_unlock_tick() -> int:
 	# Guided lessons teach the hold itself, so they open the center at once.
@@ -985,18 +1179,20 @@ func _tick_wonder() -> void:
 	elif wonder_progress[COMPUTER] >= goal:
 		_finish("loss", "wonder")
 
+func _entity_state(e: Dictionary) -> Dictionary:
+	return {"id": e.id, "side": e.side, "kind": e.kind, "pos": [e.pos.x, e.pos.y],
+		"hp": e.hp, "complete": e.complete, "progress": e.progress, "carry": e.carry,
+		"carry_resource": e.carry_resource, "source_resource": e.source_resource,
+		"job": e.job, "target_id": e.target_id, "cooldown": e.cooldown,
+		"blocked_ticks": e.blocked_ticks, "order_pos": [e.order_pos.x, e.order_pos.y], "rally": [e.rally.x, e.rally.y],
+		"path": e.path.map(func(p: Vector2i) -> Array: return [p.x, p.y]), "queue": e.queue.duplicate(true)}
+
 func snapshot() -> Dictionary:
 	var list: Array = []
 	var ids: Array = entities.keys()
 	ids.sort()
 	for id in ids:
-		var e: Dictionary = entities[id]
-		list.append({"id": id, "side": e.side, "kind": e.kind, "pos": [e.pos.x, e.pos.y],
-			"hp": e.hp, "complete": e.complete, "progress": e.progress, "carry": e.carry,
-			"carry_resource": e.carry_resource, "source_resource": e.source_resource,
-			"job": e.job, "target_id": e.target_id, "cooldown": e.cooldown,
-			"blocked_ticks": e.blocked_ticks, "order_pos": [e.order_pos.x, e.order_pos.y], "rally": [e.rally.x, e.rally.y],
-			"path": e.path.map(func(p: Vector2i) -> Array: return [p.x, p.y]), "queue": e.queue.duplicate(true)})
+		list.append(_entity_state(entities[id]))
 	var balances: Array = []
 	var source_states: Array = []
 	var field_states: Array = []
@@ -1027,6 +1223,9 @@ func snapshot() -> Dictionary:
 		"balances": balances, "resource_sources": source_states, "food_fields": field_states, "field_renewal": _sides().map(func(side: int) -> bool: return field_renewal[side]), "map_sites": discovered_source_states,
 		"age_index": _sides().map(func(side: int) -> int: return age_index[side]),
 		"researched": _sides().map(func(side: int) -> Array: return researched[side].duplicate()),
+		"age_cards": _sides().map(func(side: int) -> Array: return age_cards[side].duplicate()),
+		"rent_late": _sides().map(func(side: int) -> bool: return rent_late[side]), "city_busy": city_busy,
+		"metro_riders": metro_riders.map(func(rider: Dictionary) -> Dictionary: return {"entity": _entity_state(rider.entity), "arrival": rider.arrival, "exit": [rider.exit.x, rider.exit.y]}),
 		"entities": list, "projectiles": projectiles.map(func(p: Dictionary) -> Dictionary: return {"target_id": p.target_id, "tile": [p.tile.x, p.tile.y], "origin": [p.origin.x, p.origin.y], "damage": p.damage, "launch": p.launch, "arrival": p.arrival}),
 		"explored": _sides().map(func(side: int) -> Array: return _sorted_points(explored_tiles[side])),
 		"last_seen": _sides().map(func(side: int) -> Array: return _sorted_sight_memory(side)),
@@ -1448,6 +1647,8 @@ func _tick_production(e: Dictionary) -> void:
 		return
 	var order: Dictionary = e.queue[0]
 	if order.remaining > 0:
+		if rent_late[e.side] and tick_number % 2 == 1:
+			return
 		order.remaining -= 1
 		return
 	match order.kind:
@@ -1467,8 +1668,11 @@ func _tick_production(e: Dictionary) -> void:
 				researched[e.side].sort()
 			e.queue.pop_front()
 		"age":
-			if age_index[e.side] + 1 < content.ages.order.size() and content.ages.order[age_index[e.side] + 1] == order.role:
+			if age_index[e.side] + 1 < content.ages.order.size() and content.ages.order[age_index[e.side] + 1] == card_age(order.role):
 				age_index[e.side] += 1
+				age_cards[e.side].append(order.role)
+				if age_index[e.side] >= int(content.city.payday_age):
+					city_busy = true
 			e.queue.pop_front()
 
 func _spawn_tiles(at: Vector2i) -> Array[Vector2i]:
@@ -1515,7 +1719,9 @@ func _tick_attack(e: Dictionary, damages: Dictionary) -> void:
 		if e.path.is_empty():
 			e.job = "idle"
 		return
-	if e.cooldown == 0:
+	if e.cooldown == 0 and _shot_misses(e):
+		e.cooldown = int(content.units[e.kind].cooldown_ticks)
+	elif e.cooldown == 0:
 		var damage := _attack_damage(e, target)
 		var travel := int(content.units[e.kind].projectile_ticks)
 		if travel > 0:
@@ -1580,7 +1786,7 @@ func _nearest_enemy_unit(e: Dictionary, within: int) -> int:
 
 func _attack_damage(attacker: Dictionary, target: Dictionary) -> int:
 	var rule: Dictionary = content.units[attacker.kind]
-	var armor := int(content.buildings[target.kind].armor) if target.kind in content.buildings else int(content.units[target.kind].armor)
+	var armor := int(content.buildings[target.kind].armor) + _card_amount(target.side, "building_armor", 0) if target.kind in content.buildings else int(content.units[target.kind].armor)
 	var bonus_key := "structure" if target.kind in content.buildings else str(target.kind)
 	return maxi(1, _unit_damage(attacker.side, attacker.kind) + int(rule.bonuses.get(bonus_key, 0)) - armor)
 
@@ -1653,7 +1859,7 @@ func _ai_goal(observed: Array[Dictionary] = [], side: int = COMPUTER) -> Diction
 	if not helper.is_empty() and barracks_id != -1 and entities[barracks_id].complete and _population_used(side) < _population_cap(side):
 		return {"kind": "train", "id": helper, "costs": _costs(side, helper)}
 	if age_index[side] == 0 and not _queued(side, "age", "universitaria"):
-		return {"kind": "advance", "id": "universitaria", "costs": content.ages.transitions.universitaria.costs}
+		return {"kind": "advance", "id": _ai_card(side, "universitaria"), "costs": content.ages.transitions.universitaria.costs}
 	if age_index[side] >= 1:
 		var registry_id := _find(side, "registry")
 		if registry_id == -1:
@@ -1661,14 +1867,14 @@ func _ai_goal(observed: Array[Dictionary] = [], side: int = COMPUTER) -> Diction
 		if not entities[registry_id].complete:
 			return {"kind": "wait", "id": registry_id, "costs": {}}
 	if age_index[side] >= 1 and "carry_capacity_i" not in researched[side] and not _queued(side, "tech", "carry_capacity_i"):
-		return {"kind": "research", "id": "carry_capacity_i", "costs": content.techs.carry_capacity_i.costs}
+		return {"kind": "research", "id": "carry_capacity_i", "costs": tech_costs(side, "carry_capacity_i")}
 	for faction_tech in ["cooperative_build_i", "street_exchange_i"]:
 		if content.techs[faction_tech].requires_faction == factions[side] and faction_tech not in researched[side] and not _queued(side, "tech", faction_tech):
-			return {"kind": "research", "id": faction_tech, "costs": content.techs[faction_tech].costs}
+			return {"kind": "research", "id": faction_tech, "costs": tech_costs(side, faction_tech)}
 	if age_index[side] == 1 and "carry_capacity_i" not in researched[side]:
 		return {"kind": "hold", "id": "carry_capacity_i", "costs": {}}
 	if age_index[side] == 1 and not _queued(side, "age", "godin"):
-		return {"kind": "advance", "id": "godin", "costs": content.ages.transitions.godin.costs}
+		return {"kind": "advance", "id": _ai_card(side, "godin"), "costs": content.ages.transitions.godin.costs}
 	if objective_id == "wonder" and age_index[side] >= 2:
 		var wonder_id := _find(side, "wonder")
 		if wonder_id == -1:
@@ -1676,13 +1882,13 @@ func _ai_goal(observed: Array[Dictionary] = [], side: int = COMPUTER) -> Diction
 		if not entities[wonder_id].complete:
 			return {"kind": "wait", "id": wonder_id, "costs": {}}
 	if age_index[side] >= 2 and "construction_rate_i" not in researched[side] and not _queued(side, "tech", "construction_rate_i"):
-		return {"kind": "research", "id": "construction_rate_i", "costs": content.techs.construction_rate_i.costs}
+		return {"kind": "research", "id": "construction_rate_i", "costs": tech_costs(side, "construction_rate_i")}
 	if age_index[side] == 2 and "construction_rate_i" not in researched[side]:
 		return {"kind": "hold", "id": "construction_rate_i", "costs": {}}
 	if age_index[side] == 2 and not _queued(side, "age", "gentrificacion"):
-		return {"kind": "advance", "id": "gentrificacion", "costs": content.ages.transitions.gentrificacion.costs}
+		return {"kind": "advance", "id": _ai_card(side, "gentrificacion"), "costs": content.ages.transitions.gentrificacion.costs}
 	if age_index[side] >= 3 and "combat_training_i" not in researched[side] and not _queued(side, "tech", "combat_training_i"):
-		return {"kind": "research", "id": "combat_training_i", "costs": content.techs.combat_training_i.costs}
+		return {"kind": "research", "id": "combat_training_i", "costs": tech_costs(side, "combat_training_i")}
 	if barracks_id != -1 and entities[barracks_id].complete and _count_fighters(side) + _queued_fighters(side) < int(profile.army_cap):
 		if _population_used(side) >= _population_cap(side) and _population_cap(side) < int(content.population.max_cap):
 			return {"kind": "build", "id": "housing", "costs": _costs(side, "housing")}
@@ -1691,6 +1897,22 @@ func _ai_goal(observed: Array[Dictionary] = [], side: int = COMPUTER) -> Diction
 			role = "siege" if age_index[side] >= 2 and _find(side, "siege") == -1 and _count_queued_role(side, "siege") == 0 else "armored" if age_index[side] >= 1 and _find(side, "armored") == -1 and _count_queued_role(side, "armored") == 0 else ai_next_role
 		return {"kind": "train", "id": role, "costs": _costs(side, role)}
 	return {}
+
+func _ai_card(side: int, age_id: String) -> String:
+	match age_id:
+		"universitaria":
+			# Half the openings study, the other half party.
+			return "aguas_locas" if ai_opening == 1 else "fotocopias"
+		"godin":
+			return "horas_extra" if _count_fighters(side) < 3 else "vales"
+	return "renta_congelada" if rented_buildings(side) >= 5 else "caseta"
+
+func _ai_affords(side: int, costs: Dictionary) -> bool:
+	# With rent day close, spend only what is left after the rent.
+	return _can_pay(side, costs) and (ticks_to_rent() > int(content.city.ai_rent_notice) or int(costs.get("varos", 0)) == 0 or balance(side, "varos") - int(costs.varos) >= rent_due(side))
+
+func _ai_rent_reserve(side: int) -> int:
+	return rent_due(side) if ticks_to_rent() <= int(content.city.ai_rent_notice) else 0
 
 func _ai_helper_role(side: int) -> String:
 	# One Barista behind the crew, and one Bicitaxista to live off the rival.
@@ -1757,7 +1979,8 @@ func _ai_shortage(costs: Dictionary, side: int = COMPUTER) -> String:
 	var resource_id := "varos"
 	var shortage := -1
 	for id in RESOURCE_IDS:
-		var missing: int = maxi(0, int(costs.get(id, 0)) - balance(side, id))
+		var reserve := _ai_rent_reserve(side) if id == "varos" else 0
+		var missing: int = maxi(0, int(costs.get(id, 0)) + reserve - balance(side, id))
 		if missing > shortage:
 			shortage = missing
 			resource_id = id
@@ -1818,11 +2041,23 @@ func _ai_sites_stay_reachable(side: int) -> bool:
 	return true
 
 func _ai_issue_waypoint(actor_id: int, preferred: Vector2i, side: int = COMPUTER) -> bool:
+	if _ai_take_metro(side, actor_id, preferred):
+		return true
 	for offset in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN,
 		Vector2i(-2, 0), Vector2i(0, -2), Vector2i(2, 0), Vector2i(0, 2)]:
 		var at: Vector2i = preferred + offset
 		if _walkable(at) and issue(side, "attack_move", actor_id, at).ok:
 			return true
+	return false
+
+func _ai_take_metro(side: int, actor_id: int, goal: Vector2i) -> bool:
+	# Only when the ride clearly beats walking.
+	if not _metro_open(side):
+		return false
+	var from: Vector2i = entities[actor_id].pos
+	for station in metro_stations:
+		if _distance(from, station) + _distance(metro_exit(station), goal) + 12 < _distance(from, goal):
+			return issue(side, "metro", actor_id, station).ok
 	return false
 
 func _ai_scout_expansion(side: int = COMPUTER) -> void:
@@ -1909,7 +2144,7 @@ func _ai_step(side: int = COMPUTER) -> void:
 	_ai_brew(side)
 	if _ai_source(side, "comida").is_empty() and _ai_plant_field(side):
 		ai_plan = "plant_food"
-	if not goal.is_empty() and _can_pay(side, goal.costs):
+	if not goal.is_empty() and _ai_affords(side, goal.costs):
 		var actor_id := -1
 		match goal.kind:
 			"build":
@@ -2130,8 +2365,8 @@ func _refund(side: int, costs: Dictionary, percent: int) -> void:
 func _order_costs(side: int, order: Dictionary) -> Dictionary:
 	match order.kind:
 		"unit": return _costs(side, order.role)
-		"tech": return content.techs[order.role].costs
-		"age": return content.ages.transitions[order.role].costs
+		"tech": return tech_costs(side, order.role)
+		"age": return content.ages.transitions[card_age(order.role)].costs
 	return {}
 
 func _age_allows(side: int, age_id: String) -> bool:
@@ -2159,7 +2394,7 @@ func _queued(side: int, kind: String, role: String) -> bool:
 	for entity in entities.values():
 		if entity.side == side and entity.kind in content.buildings:
 			for order in entity.queue:
-				if order.kind == kind and order.role == role:
+				if order.kind == kind and (card_age(order.role) if kind == "age" else order.role) == role:
 					return true
 	return false
 
@@ -2167,6 +2402,9 @@ func _population_alive(side: int) -> int:
 	var count := 0
 	for entity in entities.values():
 		if entity.side == side and entity.hp > 0 and entity.kind in content.units:
+			count += 1
+	for rider in metro_riders:
+		if rider.entity.side == side:
 			count += 1
 	return count
 

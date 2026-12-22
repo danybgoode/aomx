@@ -20,6 +20,9 @@ const MAP_IDS := ["la_roma", "narvarte", "copilco", "la_roma_medium", "la_roma_l
 const EXPANSION_MAP_IDS := ["la_roma_medium", "la_roma_large"]
 const AGE_IDS := ["foranea", "universitaria", "godin", "gentrificacion"]
 const TECH_IDS := ["carry_capacity_i", "construction_rate_i", "combat_training_i", "cooperative_build_i", "street_exchange_i"]
+const CARD_IDS := ["fotocopias", "aguas_locas", "vales", "horas_extra", "renta_congelada", "caseta"]
+const CARD_EFFECTS := ["tech_cost_percent", "move_percent", "miss_every", "payday_food", "train_percent", "rent_percent", "building_armor"]
+const CITY_KEYS := ["clock_ticks", "payday_tick", "rush_ticks", "rush_slowdown", "payday_age", "payday_varos", "terrenos_per_building", "metro_age", "metro_ticks", "ai_rent_notice"]
 const EFFECT_IDS := ["carry_capacity", "construction_rate", "combat_training", "trade_bonus"]
 const AI_LEVELS := ["learner", "standard", "challenger"]
 
@@ -101,7 +104,7 @@ static func validate(value: Variant) -> Dictionary:
 	var map_check := _map(d.get("map"))
 	if not map_check.ok:
 		return map_check
-	for section in ["resources", "units", "buildings", "factions", "objectives", "ai", "population", "ages", "techs"]:
+	for section in ["resources", "units", "buildings", "factions", "objectives", "ai", "population", "city", "ages", "techs"]:
 		if not d.get(section) is Dictionary:
 			return _bad("missing_" + section)
 	if not _known_keys(d.resources, RESOURCE_IDS):
@@ -145,6 +148,11 @@ static func validate(value: Variant) -> Dictionary:
 				if tile.x >= int(d.map.width) or tile.y >= int(d.map.height) or not map_check.reachable.has(tile) or source_tiles.has(tile) or occupied_anchors.has(tile):
 					return _bad("map_building_footprint_invalid")
 				occupied_anchors[tile] = true
+	for point in d.map.metro_stations:
+		var tile := Vector2i(int(point[0]), int(point[1]))
+		if not map_check.reachable.has(tile) or source_tiles.has(tile) or occupied_anchors.has(tile):
+			return _bad("map_metro_stations_invalid")
+		source_tiles[tile] = true
 	if d.map_id in EXPANSION_MAP_IDS:
 		if not d.map.get("discovery_sources") is Dictionary or d.map.discovery_sources.size() != RESOURCE_IDS.size():
 			return _bad("map_discovery_sources_invalid")
@@ -258,6 +266,13 @@ static func validate(value: Variant) -> Dictionary:
 			return _bad("invalid_ai_" + level)
 	if not d.ages.get("order") is Array or d.ages.order != AGE_IDS or not d.ages.get("transitions") is Dictionary:
 		return _bad("age_order_invalid")
+	for key in CITY_KEYS:
+		if not _whole(d.city.get(key), 1):
+			return _bad("invalid_city_" + key)
+	if int(d.city.payday_tick) + int(d.city.rush_ticks) > int(d.city.clock_ticks) or not d.city.get("rent_by_age") is Array or d.city.rent_by_age.size() != AGE_IDS.size() or not d.city.rent_by_age.all(func(rate: Variant) -> bool: return _whole(rate, 0)):
+		return _bad("invalid_city_clock")
+	if not _known_keys(d.ages.get("cards"), CARD_IDS):
+		return _bad("age_cards_invalid")
 	if not _known_keys(d.ages.transitions, AGE_IDS.slice(1)):
 		return _bad("age_transition_ids_invalid")
 	if not _known_keys(d.techs, TECH_IDS):
@@ -282,6 +297,15 @@ static func validate(value: Variant) -> Dictionary:
 			return _bad("tech_cycle")
 	for index in range(1, AGE_IDS.size()):
 		var id: String = AGE_IDS[index]
+		var cards: Array = d.ages.cards.values().filter(func(card: Dictionary) -> bool: return card.get("age") == id)
+		if cards.size() != 2:
+			return _bad("invalid_%s_cards" % id)
+		for card in cards:
+			if not card.get("effects") is Dictionary or card.effects.is_empty():
+				return _bad("invalid_%s_cards" % id)
+			for effect in card.effects:
+				if effect not in CARD_EFFECTS or not _whole(card.effects[effect], 1):
+					return _bad("invalid_%s_cards" % id)
 		var transition: Dictionary = d.ages.transitions[id]
 		if not _costs(transition.get("costs")) or not _whole(transition.get("duration_ticks"), 1):
 			return _bad("invalid_%s_transition" % id)
@@ -305,7 +329,7 @@ static func _map(value: Variant) -> Dictionary:
 	var h := int(m.height)
 	if w > 128 or h > 128:
 		return _bad("map_size_unsupported")
-	for key in ["blocked_tiles", "resource_positions", "command_posts", "workers", "barracks_positions", "district_min", "district_max", "ai_district_target"]:
+	for key in ["blocked_tiles", "resource_positions", "command_posts", "workers", "barracks_positions", "metro_stations", "district_min", "district_max", "ai_district_target"]:
 		if key == "blocked_tiles":
 			if not m.get(key) is Array:
 				return _bad("map_" + key + "_invalid")

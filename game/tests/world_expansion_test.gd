@@ -63,6 +63,7 @@ func _initialize() -> void:
 		var game = Skirmish.new(faction)
 		game.ai_enabled = false
 		game.age_index[Skirmish.HUMAN] = 1
+		game.age_cards[Skirmish.HUMAN] = ["fotocopias"]
 		for resource_id in Skirmish.RESOURCE_IDS:
 			game._add_balance(Skirmish.HUMAN, resource_id, 100)
 		var registry: int = game._add_entity(Skirmish.HUMAN, "registry", Vector2i(3, 7))

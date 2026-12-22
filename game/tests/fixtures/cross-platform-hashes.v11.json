@@ -1,0 +1,28 @@
+{
+    "cases": {
+        "copilco_oaxaquenos_700": "6d96d8ec3e9efdfef8688df41b3d3c5a5b0cb2cb9cc1d8cf45c841ab613642fd",
+        "copilco_poblanos_700": "8d62f78973ea95af9aed5a96d38038e69e7b700cdd1c07b7db8363849a0d0534",
+        "copilco_regios_700": "e4588d3e4b17abb561838738239c74ca70b4a315950002a4ba161fc1ee969c68",
+        "copilco_veracruzanos_700": "6c0b5c56157d3447dc17f0d1096ab9eb440ffa32617a0ee2efdb3aa4c3e7121e",
+        "la_roma_large_oaxaquenos_700": "68fd8ddcf7ee682332ddcd47b1574851445a56919be5cc7cd742fec0333e2c1e",
+        "la_roma_large_poblanos_700": "88e091e00451a2dfac29208d36077c5f70e1a5603796b19f7859875add91322e",
+        "la_roma_large_regios_700": "79906a021b8b8b4becc3c666469c6fd8d6f3edd0330837acaeeb2f3984ad6eea",
+        "la_roma_large_veracruzanos_700": "d020aec76b7ed509f8dca41b9dab23795c0c94b31267e5bfed2de21ede6228b1",
+        "la_roma_medium_oaxaquenos_700": "b0ca27b28ce0d63d884e239f0b3a855f21192a09178d3f552d39a04cf8a5b274",
+        "la_roma_medium_poblanos_700": "f41c49c2759c09d34a2d84be4e77a1242623b88b8e6ca973f0b430bb2c84380d",
+        "la_roma_medium_regios_700": "debf03b5dd762ad09d8c363bf795151d6784dde86d21b0210c6432a1ee2cbcdd",
+        "la_roma_medium_veracruzanos_700": "e10098b6223e2933df2371e942712aed74718d00183cf6abe57e9217fb50f7f0",
+        "la_roma_oaxaquenos_700": "287b3be931ee61ce79293089298f3b90a6dfc0cc6c03cd914558862ccdd91d03",
+        "la_roma_poblanos_700": "12e980c65a78f9015f22aca7f305d2d771d85b70d7c68a9a2d5d2332c533994a",
+        "la_roma_regios_700": "922b2e50e342599c25a8e179b0e1720d77e3615e70091c3e7924d36cd22e7a49",
+        "la_roma_veracruzanos_700": "146401b08d6a28420c90f40f0c5446ac406ef8a79a5ac5dce4cffd8e2d3c28d1",
+        "narvarte_oaxaquenos_700": "ef7ce78685f4dbb195fef4e2423a7c8112024d2254e1b27d20ddc2e540f2b342",
+        "narvarte_poblanos_700": "85656d6e5c92c2e1babf273d45772bc8fda6362232356f527962d74da69c722b",
+        "narvarte_regios_700": "d1fab3f27185e1987636c3f76458433e213268eca99bdd55a91754f9d2bd1424",
+        "narvarte_veracruzanos_700": "d454a503b768fe1887016b3e7da78a77e73c8dc2d52fb1bd8d9b9ac84a180d3f"
+    },
+    "content_version": "la-roma-world-9",
+    "game_version": "godot-4.7.2-skirmish-15",
+    "godot": "4.7.2",
+    "schema_version": 11
+}

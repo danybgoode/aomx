@@ -4,9 +4,9 @@ const Skirmish = preload("res://skirmish.gd")
 const CampaignMissions = preload("res://campaign_missions.gd")
 const RulesContent = preload("res://rules_content.gd")
 const SAVE_PATH := "user://solo-skirmish-save.v1.json"
-const SAVE_SCHEMA_VERSION := 6
+const SAVE_SCHEMA_VERSION := 7
 const MAX_SAVE_BYTES := 16777216
-const JOBS := ["idle", "move", "gather", "plant", "deliver", "build", "attack", "assist", "repair", "attack_move", "hold", "steal"]
+const JOBS := ["idle", "move", "gather", "plant", "deliver", "build", "attack", "assist", "repair", "attack_move", "hold", "steal", "metro"]
 const RESOURCE_IDS := ["comida", "materiales", "varos", "terrenos"]
 const QUEUE_KINDS := ["unit", "tech", "age"]
 const RESULTS := ["", "win", "loss", "draw"]
@@ -185,6 +185,8 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 		game.field_renewal[side] = state.field_renewal[side]
 		game.age_index[side] = int(state.age_index[side])
 		game.researched[side] = state.researched[side].duplicate()
+		game.age_cards[side] = state.age_cards[side].duplicate()
+		game.rent_late[side] = state.rent_late[side]
 	for index in game.map_sites.size():
 		game.map_sites[index].amount = int(state.map_sites[index].amount)
 		game.map_sites[index].refresh_remaining = int(state.map_sites[index].refresh_remaining)
@@ -205,23 +207,13 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 			"plan": game.ai_plan, "stall_reason": game.ai_stall_reason, "rejections": game.ai_rejections,
 			"last_rejection": game.ai_last_rejection}
 	game.rng_state = int(state.rng_state)
+	game.city_busy = state.city_busy
 	game.entities.clear()
 	for raw_entity in state.entities:
-		var e: Dictionary = raw_entity
-		var path: Array[Vector2i] = []
-		for p in e.path:
-			path.append(Vector2i(int(p[0]), int(p[1])))
-		var queue: Array = []
-		for order in e.queue:
-			queue.append({"kind": order.kind, "role": order.role, "remaining": int(order.remaining)})
-		game.entities[int(e.id)] = {"id": int(e.id), "side": int(e.side), "kind": e.kind,
-			"pos": Vector2i(int(e.pos[0]), int(e.pos[1])), "hp": int(e.hp),
-			"complete": e.complete, "progress": int(e.progress), "carry": int(e.carry),
-			"carry_resource": e.carry_resource, "source_resource": e.source_resource,
-			"job": e.job, "target_id": int(e.target_id), "cooldown": int(e.cooldown),
-			"blocked_ticks": int(e.blocked_ticks), "order_pos": Vector2i(int(e.order_pos[0]), int(e.order_pos[1])),
-			"rally": Vector2i(int(e.rally[0]), int(e.rally[1])),
-			"path": path, "queue": queue}
+		game.entities[int(raw_entity.id)] = _entity(raw_entity)
+	game.metro_riders.clear()
+	for rider in state.metro_riders:
+		game.metro_riders.append({"entity": _entity(rider.entity), "arrival": int(rider.arrival), "exit": Vector2i(int(rider.exit[0]), int(rider.exit[1]))})
 	game.projectiles.clear()
 	for p in state.projectiles:
 		game.projectiles.append({"target_id": int(p.target_id), "tile": Vector2i(int(p.tile[0]), int(p.tile[1])), "origin": Vector2i(int(p.origin[0]), int(p.origin[1])), "damage": int(p.damage), "launch": int(p.launch), "arrival": int(p.arrival)})
@@ -247,6 +239,22 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 		return _bad("save_hash_mismatch")
 	return {"ok": true, "game": game, "match_id": payload.match_id,
 		"completion_queued": payload.completion_queued, "state_hash": payload.state_hash}
+
+static func _entity(e: Dictionary) -> Dictionary:
+	var path: Array[Vector2i] = []
+	for p in e.path:
+		path.append(Vector2i(int(p[0]), int(p[1])))
+	var queue: Array = []
+	for order in e.queue:
+		queue.append({"kind": order.kind, "role": order.role, "remaining": int(order.remaining)})
+	return {"id": int(e.id), "side": int(e.side), "kind": e.kind,
+		"pos": Vector2i(int(e.pos[0]), int(e.pos[1])), "hp": int(e.hp),
+		"complete": e.complete, "progress": int(e.progress), "carry": int(e.carry),
+		"carry_resource": e.carry_resource, "source_resource": e.source_resource,
+		"job": e.job, "target_id": int(e.target_id), "cooldown": int(e.cooldown),
+		"blocked_ticks": int(e.blocked_ticks), "order_pos": Vector2i(int(e.order_pos[0]), int(e.order_pos[1])),
+		"rally": Vector2i(int(e.rally[0]), int(e.rally[1])),
+		"path": path, "queue": queue}
 
 static func restore_network(state: Dictionary, match_id: String) -> Dictionary:
 	if not _match_id(match_id) or not state.get("content_hash") is String:
@@ -326,6 +334,8 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String) ->
 		return _bad("state_age_index_invalid")
 	if not s.get("researched") is Array or s.researched.size() != side_count:
 		return _bad("state_researched_invalid")
+	if not s.get("age_cards") is Array or s.age_cards.size() != side_count or not s.get("rent_late") is Array or s.rent_late.size() != side_count or not s.rent_late.all(func(late: Variant) -> bool: return late is bool) or not s.get("city_busy") is bool:
+		return _bad("state_city_invalid")
 	var field_layout = Skirmish.new(s.factions[0], {}, int(s.initial_seed), "standard", content.map_id, s.factions[1], "", str(s.get("objective_id", "la_roma")), team_mode)
 	if team_mode and (s.factions[2] != field_layout.factions[2] or s.factions[3] != field_layout.factions[3]):
 		return _bad("state_factions_invalid")
@@ -391,6 +401,12 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String) ->
 			used_field_tiles[at] = true
 		if not _integer(s.age_index[side], 0) or int(s.age_index[side]) >= content.ages.order.size():
 			return _bad("state_age_index_invalid")
+		if not s.age_cards[side] is Array or s.age_cards[side].size() != int(s.age_index[side]):
+			return _bad("state_age_cards_invalid")
+		for index in s.age_cards[side].size():
+			var card_id: Variant = s.age_cards[side][index]
+			if not card_id is String or not content.ages.cards.has(card_id) or content.ages.cards[card_id].age != content.ages.order[index + 1]:
+				return _bad("state_age_cards_invalid")
 		if not s.researched[side] is Array or s.researched[side].size() > content.techs.size():
 			return _bad("state_researched_invalid")
 		var seen_techs: Dictionary = {}
@@ -434,47 +450,65 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String) ->
 		if not _integer(e.get("id"), 1) or int(e.id) <= last_id or not _integer(e.get("side"), 0) or int(e.side) >= side_count:
 			return _bad("state_entity_id_invalid")
 		last_id = int(e.id)
-		if e.get("kind") not in content.units and e.get("kind") not in content.buildings:
-			return _bad("state_entity_kind_invalid")
-		if not _point(e.get("pos"), int(content.map.width), int(content.map.height)):
-			return _bad("state_entity_position_invalid")
-		for key in ["hp", "progress", "carry", "cooldown", "blocked_ticks"]:
-			if not _integer(e.get(key), -10000 if key == "hp" else 0):
-				return _bad("state_entity_" + key + "_invalid")
-		if not _integer(e.get("target_id"), -1) or not e.get("complete") is bool or e.get("job") not in JOBS:
-			return _bad("state_entity_job_invalid")
-		if not _point(e.get("order_pos"), int(content.map.width), int(content.map.height)):
-			return _bad("state_entity_order_invalid")
-		var rally: Variant = e.get("rally")
-		if not _point(rally, int(content.map.width), int(content.map.height)) and not (rally is Array and rally.size() == 2 and rally[0] == -1 and rally[1] == -1):
-			return _bad("state_entity_rally_invalid")
-		if not _resource_or_empty(e.get("carry_resource")) or not _resource_or_empty(e.get("source_resource")):
-			return _bad("state_entity_resource_invalid")
-		if not e.get("path") is Array or e.path.size() > int(content.map.width) * int(content.map.height):
-			return _bad("state_entity_path_invalid")
-		for p in e.path:
-			if not _point(p, int(content.map.width), int(content.map.height)):
-				return _bad("state_entity_path_invalid")
-		if not e.get("queue") is Array or e.queue.size() > 3:
-			return _bad("state_entity_queue_invalid")
-		for order in e.queue:
-			if not _keys_exact(order, ["kind", "role", "remaining"]) or order.kind not in QUEUE_KINDS or not _integer(order.remaining, 0):
-				return _bad("state_entity_queue_invalid")
-			match order.kind:
-				"unit":
-					if order.role not in content.units:
-						return _bad("state_entity_queue_invalid")
-				"tech":
-					if order.role not in content.techs:
-						return _bad("state_entity_queue_invalid")
-					if content.techs[order.role].get("requires_faction", "") not in ["", s.factions[int(e.side)]]:
-						return _bad("state_entity_queue_invalid")
-				"age":
-					if order.role not in content.ages.transitions:
-						return _bad("state_entity_queue_invalid")
+		var problem := _entity_problem(e, s, content)
+		if not problem.is_empty():
+			return _bad(problem)
+	if not s.get("metro_riders") is Array or s.metro_riders.size() > 1000:
+		return _bad("state_metro_invalid")
+	var known_ids := {}
+	for e in s.entities:
+		known_ids[int(e.id)] = true
+	for rider in s.metro_riders:
+		if not _keys_exact(rider, ["entity", "arrival", "exit"]) or not rider.entity is Dictionary or not _integer(rider.arrival, 1) or not _point(rider.exit, int(content.map.width), int(content.map.height)) or Vector2i(int(rider.exit[0]), int(rider.exit[1])) not in field_layout.metro_stations:
+			return _bad("state_metro_invalid")
+		var person: Dictionary = rider.entity
+		if not _integer(person.get("id"), 1) or known_ids.has(int(person.id)) or int(person.id) >= int(s.next_id) or not _integer(person.get("side"), 0) or int(person.side) >= side_count or person.get("kind") not in content.units or not _entity_problem(person, s, content).is_empty() or int(person.hp) <= 0:
+			return _bad("state_metro_invalid")
+		known_ids[int(person.id)] = true
 	if int(s.next_id) <= last_id:
 		return _bad("state_next_id_invalid")
 	return {"ok": true}
+
+static func _entity_problem(e: Dictionary, s: Dictionary, content: Dictionary) -> String:
+	if e.get("kind") not in content.units and e.get("kind") not in content.buildings:
+		return "state_entity_kind_invalid"
+	if not _point(e.get("pos"), int(content.map.width), int(content.map.height)):
+		return "state_entity_position_invalid"
+	for key in ["hp", "progress", "carry", "cooldown", "blocked_ticks"]:
+		if not _integer(e.get(key), -10000 if key == "hp" else 0):
+			return "state_entity_" + key + "_invalid"
+	if not _integer(e.get("target_id"), -1) or not e.get("complete") is bool or e.get("job") not in JOBS:
+		return "state_entity_job_invalid"
+	if not _point(e.get("order_pos"), int(content.map.width), int(content.map.height)):
+		return "state_entity_order_invalid"
+	var rally: Variant = e.get("rally")
+	if not _point(rally, int(content.map.width), int(content.map.height)) and not (rally is Array and rally.size() == 2 and rally[0] == -1 and rally[1] == -1):
+		return "state_entity_rally_invalid"
+	if not _resource_or_empty(e.get("carry_resource")) or not _resource_or_empty(e.get("source_resource")):
+		return "state_entity_resource_invalid"
+	if not e.get("path") is Array or e.path.size() > int(content.map.width) * int(content.map.height):
+		return "state_entity_path_invalid"
+	for p in e.path:
+		if not _point(p, int(content.map.width), int(content.map.height)):
+			return "state_entity_path_invalid"
+	if not e.get("queue") is Array or e.queue.size() > 3:
+		return "state_entity_queue_invalid"
+	for order in e.queue:
+		if not _keys_exact(order, ["kind", "role", "remaining"]) or order.kind not in QUEUE_KINDS or not _integer(order.remaining, 0):
+			return "state_entity_queue_invalid"
+		match order.kind:
+			"unit":
+				if order.role not in content.units:
+					return "state_entity_queue_invalid"
+			"tech":
+				if order.role not in content.techs:
+					return "state_entity_queue_invalid"
+				if content.techs[order.role].get("requires_faction", "") not in ["", s.factions[int(e.side)]]:
+					return "state_entity_queue_invalid"
+			"age":
+				if order.role not in content.ages.cards:
+					return "state_entity_queue_invalid"
+	return ""
 
 static func _validate_history(commands: Array, checkpoints: Array, state: Dictionary, content: Dictionary) -> bool:
 	if commands.size() > 200000 or checkpoints.size() > 200000 or int(state.next_command) != commands.size() + 1:
@@ -503,7 +537,7 @@ static func _command_target(kind: Variant, target: Variant, content: Dictionary)
 	var width := int(content.map.width)
 	var height := int(content.map.height)
 	match kind:
-		"move", "gather", "attack_move", "plant", "rally":
+		"move", "gather", "attack_move", "plant", "rally", "metro":
 			return _point(target, width, height)
 		"build":
 			if _point(target, width, height):
@@ -514,7 +548,7 @@ static func _command_target(kind: Variant, target: Variant, content: Dictionary)
 		"research":
 			return target is String and target in content.techs
 		"advance":
-			return target is String and target in content.ages.transitions
+			return target is String and target in content.ages.cards
 		"stop", "hold":
 			return target is String and target == ""
 		"attack", "assist", "repair", "steal":

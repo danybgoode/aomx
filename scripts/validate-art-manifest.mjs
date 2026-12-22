@@ -171,7 +171,7 @@ let maquetaBytes = 0;
 for (const asset of maqueta.assets ?? []) {
   if (ids.has(asset.id)) errors.push("duplicate ID " + asset.id);
   ids.add(asset.id);
-  if (!asset.id.startsWith("mq_" + asset.category + "_") && !(asset.category === "icon" && /^mq_(trait|event)_/.test(asset.id))) errors.push(asset.id + ": ID/category mismatch");
+  if (!asset.id.startsWith("mq_" + asset.category + "_") && !(asset.category === "icon" && /^mq_(trait|event|age_card)_/.test(asset.id))) errors.push(asset.id + ": ID/category mismatch");
   if (asset.rights !== "project-original-procedural" || asset.runtime_use !== "match" || asset.scale !== 2) errors.push(asset.id + ": contract mismatch");
   if (asset.export_recipe !== `scripts/render-maqueta-art.mjs:${asset.id}`) errors.push(asset.id + ": export recipe missing");
   const file = path.join(root, "game", String(asset.path).slice("res://".length));

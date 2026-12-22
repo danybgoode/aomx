@@ -7,7 +7,7 @@ static func restore_for_side(state: Dictionary, match_id: String, side: int) -> 
 		return {"ok": false, "reason": "invalid_slot"}
 	var local_state: Dictionary = state.duplicate(true)
 	if side == 1:
-		var side_arrays := ["factions", "balances", "resource_sources", "age_index", "researched", "explored", "last_seen"]
+		var side_arrays := ["factions", "balances", "resource_sources", "age_index", "age_cards", "rent_late", "researched", "explored", "last_seen"]
 		if local_state.has("expansion_sources"):
 			side_arrays.append("expansion_sources")
 		if local_state.has("food_fields"):
@@ -17,7 +17,10 @@ static func restore_for_side(state: Dictionary, match_id: String, side: int) -> 
 			if not local_state.get(key) is Array or local_state[key].size() != 2:
 				return {"ok": false, "reason": "network_state_invalid"}
 			local_state[key].reverse()
-		for entity in local_state.get("entities", []):
+		var riders: Variant = local_state.get("metro_riders")
+		if not riders is Array or not riders.all(func(rider: Variant) -> bool: return rider is Dictionary):
+			return {"ok": false, "reason": "network_state_invalid"}
+		for entity in local_state.get("entities", []) + riders.map(func(rider: Dictionary) -> Variant: return rider.get("entity")):
 			if not entity is Dictionary or not _whole(entity.get("side")) or int(entity.side) not in [0, 1]:
 				return {"ok": false, "reason": "network_state_invalid"}
 			entity.side = 1 - int(entity.side)
