@@ -7241,14 +7241,6 @@ msgid "Available to %s only"
 msgstr "Available to %s only"
 
 #: skirmish_main.gd
-msgid "BATTLE FOR"
-msgstr "BATTLE FOR"
-
-#: skirmish_main.gd
-msgid "BATTLE FOR LA ROMA"
-msgstr "BATTLE FOR LA ROMA"
-
-#: skirmish_main.gd
 msgid "Battle for La Roma replay"
 msgstr "Battle for La Roma replay"
 
@@ -7814,10 +7806,6 @@ msgstr "Keep fighters next to the project while it counts."
 #: skirmish_main.gd
 msgid "Keep two fighters near your post. Idle fighters defend what they can see."
 msgstr "Keep two fighters near your Vecindad. Idle fighters defend what they can see."
-
-#: skirmish_main.gd
-msgid "LA ROMA"
-msgstr "LA ROMA"
 
 #: skirmish_main.gd
 msgid "La Roma — post or center"

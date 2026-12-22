@@ -93,11 +93,9 @@ func _run() -> void:
 	client.sim.entities[house] = {}
 	client.sim.entities.erase(house)
 	check(JSON.stringify(client.sim.entities) == before, "effects and critters never change the simulation")
-	check(client.HudSkin.rotulo, "the HUD wears the Rótulo skin with Maqueta")
-	var panel_box: StyleBoxFlat = client.HudSkin.panel()
-	check(panel_box.get_corner_radius(CORNER_TOP_LEFT) >= 8 and panel_box.shadow_offset == Vector2(3, 3), "Rótulo panels have round corners and a hard shadow")
+	var skin_before: StyleBoxFlat = client.hud_ui.menu_button.get_theme_stylebox("normal")
 	client._set_art_style(false)
-	check(not client.HudSkin.rotulo and client.HudSkin.panel().get_corner_radius(CORNER_TOP_LEFT) == 3, "Classic brings back the old HUD")
+	check(client.hud_ui.menu_button.get_theme_stylebox("normal") == skin_before, "the interface is the same in both art styles")
 	check(client.art.style == "classic" and not client.art.is_maqueta(client._actor_art_id(worker)), "Classic brings back the old art")
 	check(client.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Classic stays pixel-sharp")
 	client._set_art_style(true)

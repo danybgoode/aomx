@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8cy60xjmyb3d"
-path="res://.godot/imported/faction-poblanos.webp-56cd1cf843bb048b9de5acfd7625fb58.ctex"
+uid="uid://cw3jxe47nk2pk"
+path="res://.godot/imported/steal.svg-f5fa9c7671ee8e1ef1b7dcb76c151b49.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/faction-poblanos.webp"
-dest_files=["res://.godot/imported/faction-poblanos.webp-56cd1cf843bb048b9de5acfd7625fb58.ctex"]
+source_file="res://assets/brand/icons/steal.svg"
+dest_files=["res://.godot/imported/steal.svg-f5fa9c7671ee8e1ef1b7dcb76c151b49.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=4.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

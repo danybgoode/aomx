@@ -1,25 +1,14 @@
 # Complete the game interfaces — Retrospective
 
-_Closed: <date>_
-_Intent: yes | mostly | no_
-<!-- Did we build what the product owner meant? One word, THEIR answer: yes, mostly or no. Required by `epic-dod` only
-     when the epic's seed or README carries a numeric `intent_match:` (intent-match D17); the calibration learns from
-     it. Keep the line and leave exactly one of the three words between `_Intent: ` and the closing underscore. -->
-_Quote vs actual: <quote $lo–hi (basis), or "not quoted"> → <actual ≈$n> (<Δ% vs the quote's top, or "—">)_
-<!-- The actual is STAMPED, never typed: `node scripts/epic-actuals.mjs --epic <slug> --write` writes actual_* into
-     the README (finops S2.5); copy its numbers here. -->
-_Crew (actual): <each model and its ≈$, from actual_models> · reviewers <from the PR's review records> · prose <who wrote it> — <one line: where it differed from the plan, and why>_
-<!-- The models are STAMPED, never typed: `node scripts/epic-actuals.mjs --epic <slug> --write` writes actual_models
-     into the README (why-as-a-story D6). Codex, agy, Devin and other outside tools are not in the transcripts; name
-     them from the PR's review records. -->
+_Closed: 2026-12-22_
+_Intent: yes_
 
 ## What shipped
-<!-- The capability now live, by sprint, with commit/PR refs. -->
-
-## What went well
+Setup, match HUD, selection, orders, minimap, result, text scaling and reduced motion, all live in the public builds. Later work replaced parts of it: the 2026-12-22 Que se lea release fixed the Mac window size, moving buttons and home sections.
 
 ## What we learned
-<!-- Promote the durable, generalizable items to Roadmap/LEARNINGS.md (one-liner + why + date). Dedupe. -->
+- Local captures passed while the owner's real window showed clipped, overlapping panels. Check at the player's real window size and pixel density.
+- Adding screens one at a time, with no shared rules for color, buttons and icons, produced an interface that felt pieced together. El rótulo writes the rules first.
 
 ## Gaps / follow-ups
-<!-- Smoke gaps owed to the product owner, deferred slices, known limitations. -->
+Stories 3.2 (operate without color or audio alone) and 3.3 (human read) were not completed. They moved to El rótulo with the owner and uncoached readability tasks, the downloaded-build walkthrough and the ten-heuristic findings.

@@ -42,7 +42,7 @@ func _run() -> void:
 
 func _lit() -> Array:
 	return client.setup_nav_buttons.keys().filter(func(id: String) -> bool:
-		return client.setup_nav_buttons[id].get_theme_stylebox("normal").bg_color.is_equal_approx(Color("a32542")))
+		return client.setup_nav_buttons[id].get_theme_stylebox("normal").bg_color.is_equal_approx(client.HudSkin.BUTTONS.chosen[0]))
 
 func _check_home(locale: String) -> void:
 	client._show_setup()

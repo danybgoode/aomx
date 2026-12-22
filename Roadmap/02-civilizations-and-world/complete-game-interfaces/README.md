@@ -1,6 +1,6 @@
 ---
-status: in-progress   # AUTHORITATIVE epic status (SSOT) — scaffolded | in-progress | shipped | archived. Set shipped at epic close.
-phase: Verifying       # the executive ladder — Shaping | Locking architecture | Building | Verifying | In review | Shipped.
+status: shipped   # AUTHORITATIVE epic status (SSOT) — scaffolded | in-progress | shipped | archived. Set shipped at epic close.
+phase: Shipped       # the executive ladder — Shaping | Locking architecture | Building | Verifying | In review | Shipped.
                      # WRITTEN at each cadence event, never inferred. Shipped = merged AND deployed.
 slug: complete-game-interfaces
 title: "Complete the game interfaces"
@@ -50,6 +50,10 @@ build_order: 20      # integer position in the ONE global build sequence — the
      in a folder path (see 00-ideas/README.md). If this epic was scaffolded from a doc that has no seeds/
      entry, link that doc instead and migrate it to seeds/ when convenient — don't fabricate a seeds/ file
      that doesn't exist. -->
+
+## Closed · 2026-12-22
+
+The owner closed this epic on 2026-12-22. Its interface is live in the public Web and macOS builds. **The human checks left unticked below were never run**: they are not passed, they moved to [El rótulo](../el-rotulo/README.md#readability-checks-moved-here), which redesigns the same screens. Testing the old layout first would measure something about to be replaced.
 
 ## Why
 Players need to read and operate the game at a normal viewing distance. The current small HUD hides otherwise playable choices, commands and recovery paths. This epic makes the existing rules understandable from setup to result.

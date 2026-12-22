@@ -295,7 +295,7 @@ func _build() -> void:
 	faction_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	faction_icon.custom_minimum_size = Vector2(50, 37)
 	faction_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	faction_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	faction_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	faction_badge.add_child(faction_icon)
 	faction_label = _label(faction_badge, "YOU · LA ROMA", 13, HudSkin.GOLD)
 	faction_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -317,7 +317,7 @@ func _build() -> void:
 		icon.texture = load("res://assets/ui/res-%s.webp" % id)
 		icon.custom_minimum_size = Vector2(28, 28)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		badge.add_child(icon)
 		var label := _label(badge, tr("%s 0") % GameText.name(id), 16, RESOURCE_TINTS[id])
 		label.tooltip_text = tr("%s in stockpile") % GameText.name(id)
@@ -407,8 +407,8 @@ func _build() -> void:
 	selection_faction = _label(selection_panel, "", 16, HudSkin.MUTED)
 	selection_hp = ProgressBar.new()
 	selection_hp.show_percentage = false
-	selection_hp.add_theme_stylebox_override("background", HudSkin.button(HudSkin.INK, HudSkin.BRONZE))
-	selection_hp.add_theme_stylebox_override("fill", HudSkin.button(HudSkin.GREEN, HudSkin.GREEN))
+	selection_hp.add_theme_stylebox_override("background", HudSkin.bar(HudSkin.INK))
+	selection_hp.add_theme_stylebox_override("fill", HudSkin.bar(HudSkin.GREEN))
 	selection_panel.add_child(selection_hp)
 	selection_hp_label = _label(selection_panel, "", 16)
 	selection_details = _label(selection_panel, "", 16, HudSkin.MUTED)
@@ -434,6 +434,7 @@ func _build() -> void:
 		command_strip.add_child(b)
 		command_buttons[action] = b
 	cancel_slot = _panel(command_strip, 3)
+	cancel_slot.add_theme_stylebox_override("panel", HudSkin.bar(HudSkin.INK, 3))
 	cancel_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cancel_slot.modulate.a = 0.35
 	cancel_slot.hide()
@@ -451,6 +452,7 @@ func _build() -> void:
 	queue_title = _label(secondary_panel, "QUEUE  0 / 3", 16, HudSkin.GOLD)
 	for i in 3:
 		var slot := _panel(secondary_panel, 3)
+		slot.add_theme_stylebox_override("panel", HudSkin.bar(HudSkin.INK, 3))
 		var slot_label := _label(slot, "—", 11, HudSkin.MUTED)
 		slot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		queue_slots.append(slot)
@@ -488,8 +490,8 @@ func _build() -> void:
 	objective_progress.max_value = 600
 	objective_progress.show_percentage = false
 	objective_progress.custom_minimum_size.y = 10
-	objective_progress.add_theme_stylebox_override("background", HudSkin.button(HudSkin.INK))
-	objective_progress.add_theme_stylebox_override("fill", HudSkin.button(HudSkin.GOLD))
+	objective_progress.add_theme_stylebox_override("background", HudSkin.bar(HudSkin.INK))
+	objective_progress.add_theme_stylebox_override("fill", HudSkin.bar(HudSkin.GOLD))
 	objective_body.add_child(objective_progress)
 
 	minimap = MinimapPanel.new()
@@ -527,6 +529,7 @@ func _build() -> void:
 	for label in ["100%", "125%", "150%"]:
 		ui_scale_choice.add_item(label)
 	ui_scale_choice.custom_minimum_size = Vector2(130, 44)
+	HudSkin.apply_button(ui_scale_choice)
 	ui_scale_choice.add_theme_font_size_override("font_size", 16)
 	ui_scale_choice.item_selected.connect(func(index: int) -> void: ui_scale_changed.emit([1.0, 1.25, 1.5][index]))
 	scale_row.add_child(ui_scale_choice)
@@ -539,6 +542,7 @@ func _build() -> void:
 	language_choice.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	language_choice.select(GameText.SUPPORTED.find(GameText.current()))
 	language_choice.custom_minimum_size = Vector2(150, 44)
+	HudSkin.apply_button(language_choice)
 	language_choice.add_theme_font_size_override("font_size", 16)
 	language_choice.item_selected.connect(func(index: int) -> void: language_changed.emit(GameText.SUPPORTED[index]))
 	language_row.add_child(language_choice)
@@ -561,7 +565,7 @@ func _build() -> void:
 	reduced_effects_choice.custom_minimum_size.y = 44
 	reduced_effects_choice.toggled.connect(func(value: bool) -> void: reduced_effects_changed.emit(value))
 	diag_col.add_child(reduced_effects_choice)
-	_label(diag_col, "Gameplay cues also appear as text and shapes.", 16, HudSkin.MUTED)
+	_label(diag_col, "Gameplay cues also appear as text and shapes.", 16, HudSkin.MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var sound_row := HBoxContainer.new()
 	diag_col.add_child(sound_row)
 	sound_mute = CheckButton.new()
@@ -583,6 +587,7 @@ func _build() -> void:
 	save_button.pressed.connect(func() -> void: save_requested.emit())
 	resume_button = _button(diag_col, "Resume saved match")
 	var return_home := _button(diag_col, "End current match and return to main menu")
+	return_home.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return_home.pressed.connect(func() -> void: new_match_requested.emit())
 	resume_button.pressed.connect(func() -> void: resume_requested.emit())
 	var transfer_row := HBoxContainer.new()
@@ -614,6 +619,7 @@ func _build() -> void:
 	result_tip = _label(result_column, "", 16, HudSkin.GOLD)
 	result_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result_next = _button(result_column, "NEXT ACT")
+	HudSkin.set_kind(result_next, "go")
 	result_next.custom_minimum_size.y = 44
 	result_next.pressed.connect(func() -> void: next_act_requested.emit())
 	result_next.hide()
@@ -637,6 +643,7 @@ func _build() -> void:
 	cancel_reset.size = Vector2(120, 36)
 	cancel_reset.pressed.connect(cancel_restart)
 	restart_confirm = _button(restart_dialog, "RESET MATCH")
+	HudSkin.set_kind(restart_confirm, "danger")
 	restart_confirm.position = Vector2(142, 99)
 	restart_confirm.size = Vector2(150, 36)
 	restart_confirm.pressed.connect(func() -> void:
@@ -856,12 +863,13 @@ func _layout_dialogs() -> void:
 		diagnostics.size = Vector2(minf(950.0, home_rect.size.x), minf(720.0, home_rect.size.y))
 		diagnostics.position = Vector2(home_rect.position.x, home_rect.get_center().y - diagnostics.size.y * 0.5)
 	var diag_scroll: ScrollContainer = diagnostics.get_child(0)
+	var diag_content: VBoxContainer = diag_scroll.get_child(0)
+	# Width comes from the panel: measuring the scroll box would never let it shrink again.
+	diag_content.custom_minimum_size.x = diagnostics.size.x - 44.0
+	diag_content.position = Vector2.ZERO
+	diag_content.size.x = diagnostics.size.x - 44.0
 	diag_scroll.position = Vector2(12, 12)
 	diag_scroll.size = diagnostics.size - Vector2(24, 24)
-	var diag_content: VBoxContainer = diag_scroll.get_child(0)
-	diag_content.position = Vector2.ZERO
-	diag_content.custom_minimum_size.x = diag_scroll.size.x - 20.0
-	diag_content.size.x = diag_scroll.size.x - 20.0
 	restart_scrim.position = Vector2.ZERO
 	restart_scrim.size = size
 	restart_dialog.size = Vector2(minf(560.0, w - 24.0), 210.0 if text_scale > 1.3 else 148.0)
@@ -932,9 +940,11 @@ func _layout_desktop() -> void:
 	top_divider.hide()
 	top_row.position = Vector2(8, 3)
 	top_row.size = Vector2(w - 16.0, bar_h - 6.0)
-	top_row.add_theme_constant_override("separation", 14)
+	# Spanish words are longer: a normal window needs the tighter row to keep MENU on screen.
+	var roomy := w / k >= 1400.0
+	top_row.add_theme_constant_override("separation", 14 if roomy else 8)
 	resource_row.columns = 4
-	resource_row.add_theme_constant_override("h_separation", roundi(16.0 * k))
+	resource_row.add_theme_constant_override("h_separation", roundi((16.0 if roomy else 9.0) * k))
 	resource_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	faction_badge.custom_minimum_size.x = 0
 	age_badge.custom_minimum_size.x = 0

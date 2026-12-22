@@ -30,7 +30,7 @@ stories:
 ---
 # Complete the game interfaces — Sprint 3: Finish and verify
 
-**Status:** 🏗 In progress — owner scale and battlefield-cue failures reopen S3.2; S3.3 human QA remains owed
+**Status:** ✅ Closed by the owner on 2026-12-22; S3.2 and S3.3 were not completed here and moved to [El rótulo](../el-rotulo/README.md#readability-checks-moved-here)
 
 ## Stories
 

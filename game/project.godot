@@ -3,6 +3,7 @@ config_version=5
 [application]
 config/name="Battle for La Roma — RTS Prototype"
 run/main_scene="res://skirmish_main.tscn"
+config/icon="res://assets/brand/app-icon.svg"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/use_custom_user_dir=true
 config/custom_user_dir_name="BattleForLaRomaPrototype"

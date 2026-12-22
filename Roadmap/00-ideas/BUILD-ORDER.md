@@ -22,7 +22,7 @@ _a pitch is waiting at the approval gate._
 
 _None._
 
-## Ready (40)
+## Ready (38)
 
 _scaffolded (or a fixed-scope seed), in build order — pull from the top._
 
@@ -35,7 +35,6 @@ _scaffolded (or a fixed-scope seed), in build order — pull from the top._
 - [Enable a measured private alpha](../09-platform-and-measurement/enable-measured-private-alpha/README.md) — #7 · 09 Platform And Measurement · 0/7 stories · risk: High · appetite M · _docs: status in-progress_
 - [Prove the La Roma promise](../02-civilizations-and-world/prove-la-roma-promise/README.md) — #9 · 02 Civilizations And World · 3/4 stories · risk: Low · appetite M · _docs: status in-progress_
 - [La Roma battlefield art pack v0.1](../02-civilizations-and-world/la-roma-battlefield-art-pack/README.md) — #10 · 02 Civilizations And World · 5/6 stories · risk: Low · appetite L · _docs: status in-progress_
-- [Readable battlefield HUD](../02-civilizations-and-world/readable-battlefield-hud/README.md) — #11 · 02 Civilizations And World · 6/6 stories · risk: Low · appetite M · _docs: status in-progress_
 - [Integrate the owned art library](../02-civilizations-and-world/integrate-owned-art-library/README.md) — #12 · 02 Civilizations And World · 2/3 stories · risk: Low · appetite M · _docs: status in-progress_
 - [Expand warfare and world](../01-core-play/expand-warfare-and-world/README.md) — #13 · 01 Core Play · 0/6 stories · risk: High · appetite L · _docs: status in-progress_
 - [Build a strategic opponent](../01-core-play/build-strategic-opponent/README.md) — #15 · 01 Core Play · 0/6 stories · risk: High · appetite L · _docs: status in-progress_
@@ -43,7 +42,6 @@ _scaffolded (or a fixed-scope seed), in build order — pull from the top._
 - [Produce cohesive CDMX game art](../02-civilizations-and-world/produce-cohesive-cdmx-art/README.md) — #17 · 02 Civilizations And World · 1/6 stories · risk: Low · appetite L · _docs: status in-progress_
 - [Establish CDMX geography and map data](../02-civilizations-and-world/establish-cdmx-geography-and-maps/README.md) — #18 · 02 Civilizations And World · 4/6 stories · risk: High · appetite M · _docs: status in-progress_
 - [Audit gameplay fidelity against a pinned RTS reference](../01-core-play/audit-gameplay-fidelity/README.md) — #19 · 01 Core Play · 3/3 stories · risk: Low · appetite M · _docs: status in-progress_
-- [Complete the game interfaces](../02-civilizations-and-world/complete-game-interfaces/README.md) — #20 · 02 Civilizations And World · 6/8 stories · risk: Low · appetite L · _docs: status in-progress_
 - [Build the audio and effects identity](../02-civilizations-and-world/build-audio-and-effects-identity/README.md) — #21 · 02 Civilizations And World · 4/6 stories · risk: Low · appetite M · _docs: status in-progress_
 - [Build a large La Roma battlefield](../01-core-play/build-large-la-roma-battlefield/README.md) — #22 · 01 Core Play · 0/3 stories · risk: High · appetite L · _docs: status in-progress_
 - [Create the first campaign chapter](../03-multiplayer-and-retention/create-campaigns-and-scenarios/README.md) — #24 · 03 Multiplayer And Retention · 1/7 stories · risk: High · appetite M · _docs: status in-progress_
@@ -63,7 +61,7 @@ _scaffolded (or a fixed-scope seed), in build order — pull from the top._
 - [Semestres y colonias: seasons, clans and sharing](../03-multiplayer-and-retention/semestres-y-colonias/README.md) — #38 · 03 Multiplayer And Retention · 0/6 stories · risk: High · _docs: status scaffolded_
 - [La Roma Pocket in the stores, measured and fair](../09-platform-and-measurement/pocket-store-launch/README.md) — #39 · 09 Platform And Measurement · 0/5 stories · risk: High · _docs: status scaffolded_
 - [Que se lea: the RTS at a readable size](../02-civilizations-and-world/que-se-lea/README.md) — #40 · 02 Civilizations And World · 4/4 stories · risk: Low · _docs: status in-progress_
-- [El rótulo: brand kit, HUD and home](../02-civilizations-and-world/el-rotulo/README.md) — #41 · 02 Civilizations And World · 0/8 stories · risk: Low · _docs: status scaffolded_
+- [El rótulo: brand kit, HUD and home](../02-civilizations-and-world/el-rotulo/README.md) — #41 · 02 Civilizations And World · 2/8 stories · risk: Low · _docs: status in-progress_
 - [Con permiso: units give way and small boards get room](../01-core-play/con-permiso/README.md) — #42 · 01 Core Play · 0/4 stories · risk: High · _docs: status scaffolded_
 - [Play the game in Spanish or English](../09-platform-and-measurement/game-localization/README.md) — 09 Platform And Measurement · 4/4 stories · risk: Low · _docs: status in-progress_
 
@@ -75,11 +73,13 @@ _a work branch is on origin. Not in this committed file: `node scripts/build-ord
 
 _a PR is ready for review, or merged and waiting for its close-out. Not in this committed file: `node scripts/build-order.mjs --live` or the Hub board._
 
-## Shipped (2)
+## Shipped (4)
 
 _merged, deployed and closed._
 
+- [Complete the game interfaces](../02-civilizations-and-world/complete-game-interfaces/README.md) — #20 · 02 Civilizations And World · 8/8 stories · risk: Low · appetite L · _docs: status shipped_
 - [Prove multiplayer and replays](../03-multiplayer-and-retention/prove-multiplayer/README.md) — #14 · 03 Multiplayer And Retention · 7/7 stories · risk: High · appetite L · _docs: status shipped_
+- [Readable battlefield HUD](../02-civilizations-and-world/readable-battlefield-hud/README.md) — #11 · 02 Civilizations And World · 6/6 stories · risk: Low · appetite M · _docs: status shipped_
 - [Harden the RTS simulation](../01-core-play/harden-rts-simulation/README.md) — #8 · 01 Core Play · 3/3 stories · risk: High · appetite L · _docs: status shipped_
 
 ---
