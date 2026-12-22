@@ -7,7 +7,7 @@ stories_total: 2
 
 # El rótulo: brand kit, HUD and home · Sprint 1: Brand kit
 
-**Status:** ⬜ Planned
+**Status:** 🏗 In progress. The kit is drawn and in the artifacts hub for the owner to see; nothing goes into the game before that.
 
 ## Stories
 
