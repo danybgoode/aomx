@@ -1,6 +1,7 @@
 extends Control
 
 signal command(action: String)
+signal dequeue(action: String)
 signal subset_requested(id: int)
 signal navigate(tile: Vector2i)
 signal menu_requested
@@ -26,33 +27,49 @@ const CommandButton = preload("res://ui/command_button.gd")
 const MinimapPanel = preload("res://ui/minimap_panel.gd")
 const RESOURCE_TINTS := {"comida": Color("9bdc89"), "materiales": Color("d1d8e0"), "varos": Color("ffd06f"), "terrenos": Color("c8a4ee")}
 const ACTIONS := {
-	"group_select": {"name": "GROUP +", "key": "", "description": "Tap more units to add or remove them, then finish the group."},
-	"move": {"name": "MOVE", "key": "M", "description": "Choose clear ground for this unit."},
-	"attack_move": {"name": "ADVANCE", "key": "", "description": "Move and engage visible enemies in range."},
-	"stop": {"name": "STOP", "key": "", "description": "Cancel this unit's current order."},
-	"hold": {"name": "HOLD", "key": "", "description": "Stay here and attack enemies in range."},
-	"gather": {"name": "GATHER", "key": "H", "description": "Choose a resource source for this worker."},
-	"plant": {"name": "PLANT FIELD", "key": "P", "description": "Place a renewable food field for this worker."},
-	"build": {"name": "BUILD", "key": "B", "description": "Choose a building and place it on clear ground."},
-	"repair": {"name": "REPAIR", "key": "", "description": "Choose a damaged friendly building."},
-	"assist": {"name": "ASSIST", "key": "", "description": "Choose an unfinished friendly building."},
-	"attack": {"name": "ATTACK", "key": "A", "description": "Choose an enemy unit or building."},
-	"steal": {"name": "STEAL", "key": "", "description": "Choose an enemy worker. The Bicitaxista takes their cargo home and goes back for more."},
-	"metro": {"name": "METRO", "key": "", "description": "Walk to the nearest station and come out at the other one. Traffic can't slow you down there."},
-	"research": {"name": "RESEARCH", "key": "", "description": "Choose an available technology at the registry."},
-	"advance": {"name": "AGE UP", "key": "", "description": "Start the next age at the command post."},
-	# Recruits take their name and plain rule from the canon (see set_action).
-	"train_worker": {"name": "", "key": "1", "description": ""},
-	"train_melee": {"name": "", "key": "2", "description": ""},
-	"train_ranged": {"name": "", "key": "3", "description": ""},
-	"train_bicitaxi": {"name": "", "key": "", "description": ""},
-	"train_support": {"name": "", "key": "", "description": ""},
-	"train_armored": {"name": "", "key": "", "description": ""},
-	"train_siege": {"name": "", "key": "", "description": ""},
-	"rally": {"name": "MEET AT", "key": "", "description": "Choose where new people go. On a resource, new workers start gathering it."},
-	"auto_renew": {"name": "REPLANT", "key": "", "description": "When a field runs out, its worker pays 4 Materials and 2 Varos to plant it again."},
-	"cancel": {"name": "CANCEL", "key": "", "description": "Leave target mode or choose a paid order to cancel with its shown refund."}
+	"group_select": {"name": "GROUP +", "description": "Tap more units to add or remove them, then finish the group."},
+	"move": {"name": "MOVE", "description": "Choose clear ground for this unit."},
+	"attack_move": {"name": "ADVANCE", "description": "Move and engage visible enemies in range."},
+	"stop": {"name": "STOP", "description": "Cancel this unit's current order."},
+	"hold": {"name": "HOLD", "description": "Stay here and attack enemies in range."},
+	"gather": {"name": "GATHER", "description": "Choose a resource source for this worker."},
+	"plant": {"name": "PLANT FIELD", "description": "Place a renewable food field for this worker."},
+	"repair": {"name": "REPAIR", "description": "Choose a damaged building to fix it, or an unfinished one to help."},
+	"attack": {"name": "ATTACK", "description": "Choose an enemy unit or building."},
+	"steal": {"name": "STEAL", "description": "Choose an enemy worker. The Bicitaxista takes their cargo home and goes back for more."},
+	"metro": {"name": "METRO", "description": "Walk to the nearest station and come out at the other one. Traffic can't slow you down there."},
+	"research": {"name": "RESEARCH", "description": "Choose an available technology at the registry."},
+	"advance": {"name": "AGE UP", "description": "Start the next age at the command post."},
+	# Recruits and buildings take their name and plain rule from the canon (see set_action).
+	"train_worker": {"name": "", "description": ""},
+	"train_melee": {"name": "", "description": ""},
+	"train_ranged": {"name": "", "description": ""},
+	"train_bicitaxi": {"name": "", "description": ""},
+	"train_support": {"name": "", "description": ""},
+	"train_armored": {"name": "", "description": ""},
+	"train_siege": {"name": "", "description": ""},
+	"build_depot": {"name": "", "description": ""},
+	"build_housing": {"name": "", "description": ""},
+	"build_barracks": {"name": "", "description": ""},
+	"build_registry": {"name": "", "description": ""},
+	"build_wonder": {"name": "", "description": ""},
+	"rally": {"name": "MEET AT", "description": "Choose where new people go. On a resource, new workers start gathering it."},
+	"auto_renew": {"name": "REPLANT", "description": "When a field runs out, its worker pays 4 Materials and 2 Varos to plant it again."},
+	"cancel": {"name": "CANCEL", "description": "Leave target mode or choose a paid order to cancel with its shown refund."}
 }
+# Every order has one place, whatever is selected: what you make on top, what you
+# tell people to do below. The keys sit in the same shape on the keyboard.
+const SLOTS := {
+	"train_worker": 0, "advance": 1, "research": 0,
+	"train_melee": 0, "train_ranged": 1, "train_support": 2, "train_bicitaxi": 3, "train_armored": 4, "train_siege": 5,
+	"build_depot": 0, "build_housing": 1, "build_barracks": 2, "build_registry": 3, "plant": 4, "build_wonder": 5,
+	"attack": 0, "attack_move": 1, "steal": 0,
+	"move": 6, "rally": 6, "stop": 7, "auto_renew": 7, "hold": 8, "gather": 8, "metro": 9, "repair": 10, "cancel": 11}
+const SLOT_COUNT := 12
+# On a phone the same twelve places make three rows, with the walking orders by the thumb.
+const PHONE_PLACES := [0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 6, 7]
+const SLOT_KEYS := ["Q", "W", "E", "R", "T", "Y", "A", "S", "D", "F", "G", "Esc"]
+const HOLD_SECONDS := 0.55
 
 var top: Panel
 var bottom: Panel
@@ -87,18 +104,21 @@ var close_diagnostics: Button
 var match_only: Array[Control] = []
 var home_rect := Rect2()
 var at_home := false
-var cancel_slot: Panel
 var gold_label: Label
 var resource_row: GridContainer
-var top_actions: HBoxContainer
-var top_divider: VSeparator
 var resource_labels: Dictionary = {}
 var age_label: Label
 var population_label: Label
-var faction_label: Label
-var faction_badge: VBoxContainer
+var faction_badge: Control
 var faction_icon: TextureRect
-var age_badge: VBoxContainer
+var age_badge: HBoxContainer
+var people_badge: HBoxContainer
+var rent_badge: HBoxContainer
+var payday_badge: HBoxContainer
+var payday_icon: TextureRect
+var top_low: HBoxContainer
+var short_ids: Array = []
+var short_age := 0.0
 var age_icon: TextureRect
 var timer_label: Label
 var pause_button: Button
@@ -111,31 +131,23 @@ var selection_panel: Panel
 var selection_portrait: TextureRect
 var group_grid: GridContainer
 var selection_title: Label
-var selection_faction: Label
 var selection_hp: ProgressBar
 var selection_hp_label: Label
 var selection_details: Label
 var selection_stats: Label
 var command_panel: Panel
 var command_help: Label
-var command_empty: Label
 var command_buttons: Dictionary = {}
-var command_scroll: ScrollContainer
-var command_strip: Control
-var secondary_panel: Panel
-var secondary_title: Label
-var secondary_status: Label
-var secondary_reason: Label
-var secondary_details: Label
-var queue_title: Label
-var queue_slots: Array[Panel] = []
-var secondary_cards: HBoxContainer
-var secondary_scroll: ScrollContainer
+var slot_wells: Array[Panel] = []
+var held_action := ""
+var held_for := 0.0
+var hold_used := false
+var need_panel: Panel
+var need_column: VBoxContainer
+var need_shape := ""
+var need_bars: Dictionary = {}
 var minimap: Control
 var idle_button: Button
-var compact_details: Button
-var secondary_toggle: Button
-var mobile_secondary_open := false
 var paused := false
 var idle_count := 0
 var last_notification := ""
@@ -204,9 +216,9 @@ func is_compact() -> bool:
 	return _is_stacked(size)
 
 func play_bottom() -> float:
-	# Where the battlefield ends for camera framing. The desktop action bar
-	# floats, so this stays put when a selection opens or closes it.
-	return bottom.position.y if is_compact() else size.y - 130.0 * _desired_scale(size)
+	# Where the battlefield ends for camera framing. The bar floats and hides, so
+	# this stays put when a selection opens or closes it.
+	return size.y - _bar_height() - 8.0
 
 func battlefield_share() -> float:
 	# Part of the window that no match HUD panel covers.
@@ -223,9 +235,9 @@ func _font(label: Control, value: int) -> void:
 func _refresh_text_scale() -> void:
 	var boost := _desired_scale(get_viewport().get_visible_rect().size) / scale.x
 	_apply_text_scale(self, boost)
-	for button in command_buttons.values():
-		button.caption_scale = minf(boost, 1.4)
-		button.queue_redraw()
+	_apply_text_scale(top, _top_scale() / scale.x)
+	objective_button.caption_scale = minf(boost, 1.4)
+	objective_button.queue_redraw()
 
 func _apply_text_scale(node: Node, boost: float) -> void:
 	if node is Control:
@@ -263,6 +275,31 @@ func _button(parent: Node, value: String) -> Button:
 	parent.add_child(b)
 	return b
 
+func _picture(texture: Texture2D) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	icon.texture = texture
+	return icon
+
+## A picture and its number. The words are in the tooltip, or one tap away on a phone.
+func _chip(parent: Node, texture: Texture2D, font_size: int) -> HBoxContainer:
+	var chip := HBoxContainer.new()
+	chip.add_theme_constant_override("separation", 4)
+	chip.mouse_filter = Control.MOUSE_FILTER_STOP
+	parent.add_child(chip)
+	chip.add_child(_picture(texture))
+	_label(chip, "", font_size).mouse_filter = Control.MOUSE_FILTER_PASS
+	_explains(chip)
+	return chip
+
+func _explains(control: Control) -> void:
+	control.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not control.tooltip_text.is_empty():
+			show_notice(tr(control.tooltip_text)))
+
 func _icon_button(parent: Node, glyph: String, caption: String) -> Button:
 	var b := CommandButton.new()
 	b.glyph = glyph
@@ -272,95 +309,62 @@ func _icon_button(parent: Node, glyph: String, caption: String) -> Button:
 	return b
 
 func set_play_state(is_paused: bool) -> void:
-	(pause_button as CommandButton).glyph = "play" if is_paused else "pause"
-	(pause_button as CommandButton).caption = "PLAY" if is_paused else "PAUSE"
+	(pause_button as CommandButton).glyph = "resume" if is_paused else "pause"
 
 func set_menu_alert(alert: bool) -> void:
-	(menu_button as CommandButton).caption = "MENU !" if alert else "MENU"
+	(menu_button as CommandButton).glyph = "alert" if alert else "menu"
 
 func set_objective_caption(wonder: bool) -> void:
 	objective_wonder = wonder
-	(objective_button as CommandButton).caption = objective_brief if not is_compact() and not objective_brief.is_empty() else "WONDER" if wonder else "GOALS" if is_compact() else "OBJECTIVES"
+	(objective_button as CommandButton).caption = objective_brief if not objective_brief.is_empty() else "WONDER" if wonder else "OBJECTIVES"
 
 func _build() -> void:
 	top = _panel(self, 5, true)
 	var top_row := HBoxContainer.new()
 	top_row.name = "TopRow"
-	top_row.add_theme_constant_override("separation", 12)
 	top.add_child(top_row)
-	faction_badge = VBoxContainer.new()
-	faction_badge.add_theme_constant_override("separation", 0)
+	top_low = HBoxContainer.new()
+	top_low.add_theme_constant_override("separation", 10)
+	top.add_child(top_low)
+	faction_icon = _picture(HudSkin.CRESTS.regios)
+	faction_badge = faction_icon
+	faction_badge.mouse_filter = Control.MOUSE_FILTER_STOP
+	_explains(faction_badge)
 	top_row.add_child(faction_badge)
-	faction_icon = TextureRect.new()
-	faction_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	faction_icon.custom_minimum_size = Vector2(50, 37)
-	faction_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	faction_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	faction_badge.add_child(faction_icon)
-	faction_label = _label(faction_badge, "YOU · LA ROMA", 13, HudSkin.GOLD)
-	faction_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	resource_row = GridContainer.new()
 	resource_row.columns = 4
-	resource_row.add_theme_constant_override("h_separation", 10)
-	resource_row.add_theme_constant_override("v_separation", 2)
 	top_row.add_child(resource_row)
-	top_actions = HBoxContainer.new()
-	top_actions.add_theme_constant_override("separation", 6)
-	top.add_child(top_actions)
-	top_actions.hide()
-	for id in ["comida", "materiales", "varos", "terrenos"]:
-		var badge := HBoxContainer.new()
-		badge.add_theme_constant_override("separation", 3)
-		resource_row.add_child(badge)
-		var icon := TextureRect.new()
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.texture = load("res://assets/ui/res-%s.webp" % id)
-		icon.custom_minimum_size = Vector2(28, 28)
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		badge.add_child(icon)
-		var label := _label(badge, tr("%s 0") % GameText.name(id), 16, RESOURCE_TINTS[id])
-		label.tooltip_text = tr("%s in stockpile") % GameText.name(id)
-		resource_labels[id] = label
+	for id: String in RESOURCE_TINTS:
+		resource_labels[id] = _chip(resource_row, load("res://assets/ui/res-%s.webp" % id), 18).get_child(1)
 	gold_label = resource_labels["varos"]
-	age_badge = VBoxContainer.new()
-	age_badge.add_theme_constant_override("separation", 0)
-	top_row.add_child(age_badge)
-	age_icon = TextureRect.new()
-	age_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	age_icon.custom_minimum_size = Vector2(38, 32)
-	age_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	age_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	age_badge.add_child(age_icon)
-	age_label = _label(age_badge, "AGE · FORÁNEA", 13, HudSkin.GOLD)
-	age_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	population_label = _label(top_row, "0/0", 18, HudSkin.TEXT)
-	city_badge = BoxContainer.new()
-	city_badge.vertical = true
-	city_badge.add_theme_constant_override("separation", 0)
-	city_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	top_row.add_child(city_badge)
-	rent_label = _label(city_badge, "", 13, HudSkin.TEXT)
-	payday_label = _label(city_badge, "", 13, HudSkin.GOLD)
-	for city_label: Label in [rent_label, payday_label]:
-		city_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	city_badge.hide()
+	people_badge = _chip(top_row, HudSkin.ICONS.people, 18)
+	population_label = people_badge.get_child(1)
+	age_badge = _chip(top_row, null, 18)
+	age_icon = age_badge.get_child(0)
+	age_label = age_badge.get_child(1)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_row.add_child(spacer)
-	population_label.tooltip_text = "Population used / housing capacity"
-	top_divider = VSeparator.new()
-	top_row.add_child(top_divider)
-	timer_label = _label(top_row, "00:00", 18)
-	timer_label.custom_minimum_size.x = 58
-	pause_button = _icon_button(top_row, "pause", "PAUSE")
+	# What the city is about to do sits beside the clock.
+	city_badge = BoxContainer.new()
+	city_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top_row.add_child(city_badge)
+	rent_badge = _chip(city_badge, HudSkin.ICONS.rent, 16)
+	rent_label = rent_badge.get_child(1)
+	payday_badge = _chip(city_badge, HudSkin.ICONS.payday, 16)
+	payday_icon = payday_badge.get_child(0)
+	payday_label = payday_badge.get_child(1)
+	city_badge.hide()
+	var clock := _chip(top_row, HudSkin.ICONS.time, 18)
+	clock.tooltip_text = "Match time"
+	timer_label = clock.get_child(1)
+	timer_label.text = "00:00"
+	pause_button = _icon_button(top_row, "pause", "")
 	pause_button.tooltip_text = "Pause / resume • Space"
 	pause_button.pressed.connect(func() -> void: pause_requested.emit())
-	restart_button = _icon_button(top_row, "reset", "RESET")
-	restart_button.tooltip_text = "Start a fresh match as the same faction • R opens faction choice"
-	restart_button.pressed.connect(func() -> void: restart_scrim.show())
-	menu_button = _icon_button(top_row, "menu", "MENU")
-	menu_button.tooltip_text = "Settings and return to the main menu"
+	menu_button = _icon_button(top_row, "menu", "")
+	menu_button.tooltip_text = "Settings, new match and main menu"
 	menu_button.pressed.connect(func() -> void: menu_requested.emit())
 
 	idle_button = _button(self, "")
@@ -404,7 +408,6 @@ func _build() -> void:
 	selection_panel.add_child(group_grid)
 	group_grid.hide()
 	selection_title = _label(selection_panel, "NO SELECTION", 18, HudSkin.GOLD)
-	selection_faction = _label(selection_panel, "", 16, HudSkin.MUTED)
 	selection_hp = ProgressBar.new()
 	selection_hp.show_percentage = false
 	selection_hp.add_theme_stylebox_override("background", HudSkin.bar(HudSkin.INK))
@@ -413,60 +416,28 @@ func _build() -> void:
 	selection_hp_label = _label(selection_panel, "", 16)
 	selection_details = _label(selection_panel, "", 16, HudSkin.MUTED)
 	selection_stats = _label(selection_panel, "", 16, HudSkin.TEXT)
-	compact_details = _button(selection_panel, "^")
-	compact_details.tooltip_text = "Expand selection details"
-	compact_details.pressed.connect(func() -> void: selection_stats.visible = not selection_stats.visible)
 
-	command_panel = _panel(bottom, 7)
-	var command_heading := _label(command_panel, "COMMANDS", 16, HudSkin.GOLD)
-	command_heading.name = "Heading"
-	command_scroll = ScrollContainer.new()
-	command_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	command_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	command_panel.add_child(command_scroll)
-	command_strip = Control.new()
-	command_scroll.add_child(command_strip)
-	for action in ACTIONS:
+	command_panel = _panel(bottom, 0)
+	command_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	for index in SLOT_COUNT:
+		var well := _panel(command_panel, 0)
+		well.add_theme_stylebox_override("panel", HudSkin.bar(HudSkin.INK))
+		well.modulate.a = 0.35
+		well.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot_wells.append(well)
+	for action: String in ACTIONS:
 		var b := CommandButton.new()
 		b.glyph = action
-		b.caption = Canon.rts(action.trim_prefix("train_")).name if action.begins_with("train_") else ACTIONS[action].name
-		b.pressed.connect(func() -> void: command.emit(action))
-		command_strip.add_child(b)
+		b.caption = _canon_of(action).get("name", ACTIONS[action].name)
+		b.slotted = SLOTS.has(action)
+		b.key_hint = SLOT_KEYS[SLOTS[action]] if SLOTS.has(action) else ""
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(_press.bind(action))
+		b.gui_input.connect(_slot_input.bind(action))
+		# Grouping is about who is selected, so it sits with the selection.
+		(command_panel if SLOTS.has(action) else selection_panel).add_child(b)
 		command_buttons[action] = b
-	cancel_slot = _panel(command_strip, 3)
-	cancel_slot.add_theme_stylebox_override("panel", HudSkin.bar(HudSkin.INK, 3))
-	cancel_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cancel_slot.modulate.a = 0.35
-	cancel_slot.hide()
-	command_help = _label(command_panel, "", 16, HudSkin.GOLD)
-	command_help.name = "Help"
-	command_empty = _label(command_panel, "SELECT AN ACTOR", 18, HudSkin.MUTED)
-	command_help.clip_text = true
-	secondary_panel = _panel(bottom, 7)
-	secondary_title = _label(secondary_panel, "CONTEXT", 16, HudSkin.GOLD)
-	secondary_status = _label(secondary_panel, "", 14, HudSkin.TEXT)
-	secondary_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	secondary_reason = _label(secondary_panel, "", 16, HudSkin.MUTED)
-	secondary_details = _label(secondary_panel, "", 16, HudSkin.TEXT)
-	secondary_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	queue_title = _label(secondary_panel, "QUEUE  0 / 3", 16, HudSkin.GOLD)
-	for i in 3:
-		var slot := _panel(secondary_panel, 3)
-		slot.add_theme_stylebox_override("panel", HudSkin.bar(HudSkin.INK, 3))
-		var slot_label := _label(slot, "—", 11, HudSkin.MUTED)
-		slot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		queue_slots.append(slot)
-	secondary_scroll = ScrollContainer.new()
-	secondary_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	secondary_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	secondary_panel.add_child(secondary_scroll)
-	secondary_cards = HBoxContainer.new()
-	secondary_cards.add_theme_constant_override("separation", 6)
-	secondary_scroll.add_child(secondary_cards)
-	secondary_toggle = _button(bottom, "OPTIONS ^")
-	secondary_toggle.pressed.connect(func() -> void:
-		mobile_secondary_open = not mobile_secondary_open
-		_layout())
+	_build_needs()
 
 	objective_panel = _panel(self, 6)
 	var objectives := VBoxContainer.new()
@@ -503,6 +474,9 @@ func _build() -> void:
 	notification_look.tooltip_text = "Move the camera there"
 	notification_look.pressed.connect(func() -> void: look_requested.emit(notification_tile))
 	notification_look.hide()
+	# The one place for messages: news first, then what the game is waiting for you to click.
+	command_help = _label(notification_panel, "", 16, HudSkin.GOLD)
+	command_help.name = "Help"
 	notification_panel.hide()
 
 	diagnostics = _panel(self, 14, true)
@@ -586,6 +560,11 @@ func _build() -> void:
 	save_button = _button(diag_col, "Save current match")
 	save_button.pressed.connect(func() -> void: save_requested.emit())
 	resume_button = _button(diag_col, "Resume saved match")
+	restart_button = _button(diag_col, "Reset match")
+	HudSkin.set_kind(restart_button, "danger")
+	restart_button.pressed.connect(func() -> void:
+		diagnostics.hide()
+		restart_scrim.show())
 	var return_home := _button(diag_col, "End current match and return to main menu")
 	return_home.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return_home.pressed.connect(func() -> void: new_match_requested.emit())
@@ -598,7 +577,7 @@ func _build() -> void:
 	import_save_button.pressed.connect(func() -> void: import_save_requested.emit())
 	event_log_label = _label(diag_col, "EVENTS", 16, HudSkin.MUTED)
 	event_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	match_only = [save_button, resume_button, return_home, event_log_label]
+	match_only = [save_button, resume_button, restart_button, return_home, event_log_label]
 	invite_input = LineEdit.new()
 	invite_input.placeholder_text = "Private alpha invite code"
 	invite_input.secret = true
@@ -657,182 +636,135 @@ func top_row_node() -> HBoxContainer:
 func cancel_restart() -> void:
 	restart_scrim.hide()
 
+func _top_scale() -> float:
+	# The top bar is one line (two on a phone): it grows until it fills the width.
+	return minf(_desired_scale(size), size.x / (390.0 if size.x < 620.0 else 1000.0))
+
+func _slot_height() -> float:
+	# A normal window keeps three quarters of its height for the city.
+	var rows := 3.0 if size.x < 620.0 else 2.0
+	var k := _desired_scale(size)
+	if size.x < 620.0:
+		return 60.0
+	var room := size.y * 0.36 if is_compact() else size.y * 0.25 - _top_row_height() - 6.0
+	return clampf((room - 16.0) / rows, 44.0, 74.0 * k)
+
+func _bar_height() -> float:
+	if size.x < 620.0:
+		return 3.0 * _slot_height() + 8.0 + 72.0 + 18.0
+	return 2.0 * _slot_height() + 4.0 + 12.0
+
 func _layout() -> void:
 	if top == null:
 		return
+	_layout_top()
+	_layout_field()
+	_layout_bar()
+	_layout_dialogs()
+	_refresh_text_scale()
+	_settle_top()
+	_settle_top.call_deferred()
+
+## A row never shrinks below its words, so it takes its size once they have theirs.
+func _settle_top() -> void:
+	top_row_node().size = Vector2(size.x - 16.0, _top_row_height() - 4.0)
+	top_low.size = Vector2(size.x - 16.0, 30.0 * _top_scale())
+
+func _top_row_height() -> float:
+	return maxf(48.0, 46.0 * _top_scale())
+
+func _layout_top() -> void:
 	var w := size.x
-	var h := size.y
-	var text_scale := _desired_scale(size)
-	var stacked := _is_stacked(size)
-	if not stacked:
-		_layout_desktop()
-		_layout_dialogs()
-		_refresh_text_scale()
-		return
-	bottom.show()
-	for label in resource_labels.values():
-		_font(label, 16)
-	_font(selection_title, 18)
-	_font(selection_hp_label, 16)
-	_font(selection_details, 16)
-	_font(selection_stats, 16)
-	_font(command_help, 16)
-	_font(notification_label, 16)
-	(top_row_node()).position = Vector2(10, 6)
-	var narrow_top := w < 620
-	var compact_top := w < 1750 or text_scale > 1.6
-	var tight_landscape := w >= 620 and w < 1000 and h < 500
-	var margin := 8.0 if stacked else 12.0
-	var top_h := 232.0 if narrow_top else (maxf(100.0, 38.0 * text_scale + 24.0) if compact_top else 84.0)
-	if tight_landscape:
-		top_h = 82.0
-	top.position = Vector2(margin, margin)
-	top.size = Vector2(w - margin * 2.0, top_h)
-	var top_row: HBoxContainer = top.get_node("TopRow")
-	if compact_top and resource_row.get_parent() != top:
-		resource_row.reparent(top)
-	elif not compact_top and resource_row.get_parent() != top_row:
-		resource_row.reparent(top_row)
-		top_row.move_child(resource_row, 1)
-	if narrow_top and timer_label.get_parent() != top_actions:
-		for control in [timer_label, pause_button, restart_button, menu_button]:
-			control.reparent(top_actions)
-	elif not narrow_top and timer_label.get_parent() != top_row:
-		for control in [timer_label, pause_button, restart_button, menu_button]:
-			control.reparent(top_row)
-	top_actions.visible = narrow_top
-	# On a small screen the city clock sits under the resources or beside them.
-	var loose_clock := w < 1000
-	if loose_clock and city_badge.get_parent() != top:
-		city_badge.reparent(top)
-	elif not loose_clock and city_badge.get_parent() != top_row:
-		city_badge.reparent(top_row)
-		top_row.move_child(city_badge, population_label.get_index() + 1)
-	city_badge.vertical = narrow_top or not loose_clock
-	city_badge.add_theme_constant_override("separation", 0 if city_badge.vertical else 14)
-	if loose_clock:
-		city_badge.position = Vector2(14, 194) if narrow_top else Vector2(562, 61)
-		city_badge.size = Vector2.ZERO
-	top_divider.visible = not narrow_top
-	top_actions.position = Vector2(6, 65 if narrow_top else 49)
-	top_actions.size = Vector2(top.size.x - 12, 64 if narrow_top else 46)
-	top_row.position = Vector2(10, 6)
-	top_row.size = Vector2(top.size.x - 20, 50.0 if compact_top else 58.0)
-	top_row.add_theme_constant_override("separation", 4 if narrow_top else (18 if compact_top else 9))
-	resource_row.columns = 2 if narrow_top else 4
-	resource_row.position = Vector2(10, 139 if narrow_top else 53) if compact_top else Vector2.ZERO
-	resource_row.size = Vector2(top.size.x - 20, 86 if narrow_top else top_h - 58) if compact_top else Vector2.ZERO
-	resource_row.add_theme_constant_override("h_separation", 3 if narrow_top else (12 if compact_top else 10))
-	faction_badge.custom_minimum_size.x = 120 if narrow_top else (160 if compact_top else 130)
-	faction_label.clip_text = true
-	faction_label.add_theme_font_size_override("font_size", 13)
+	var k := _top_scale()
+	var narrow := w < 620.0
+	var row_h := _top_row_height()
+	var row := top_row_node()
+	top.position = Vector2.ZERO
+	top.size = Vector2(w, row_h + (34.0 * k if narrow else 0.0))
+	row.position = Vector2(8, 2)
+	top_low.visible = narrow
+	top_low.position = Vector2(8, row_h)
+	var home: Node = top_low if narrow else row
+	if resource_row.get_parent() != home:
+		resource_row.reparent(home, false)
+		people_badge.reparent(home, false)
+		if not narrow:
+			row.move_child(resource_row, 1)
+			row.move_child(people_badge, 2)
+	row.add_theme_constant_override("separation", roundi((8.0 if narrow else 16.0) * k))
+	resource_row.add_theme_constant_override("h_separation", roundi((12.0 if narrow else 16.0) * k))
+	resource_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	city_badge.vertical = narrow
+	city_badge.add_theme_constant_override("separation", 0 if narrow else roundi(14.0 * k))
+	faction_icon.custom_minimum_size = Vector2(32, 34) * k
 	for id in resource_labels:
-		(resource_labels[id] as Label).add_theme_font_size_override("font_size", 16 if narrow_top else 18)
-	age_label.add_theme_font_size_override("font_size", 13)
-	age_badge.custom_minimum_size.x = 125 if narrow_top else (165 if compact_top else 130)
-	population_label.add_theme_font_size_override("font_size", 18)
-	timer_label.add_theme_font_size_override("font_size", 18)
-	timer_label.custom_minimum_size.x = 58
-	var selection_h := maxf(88.0, 53.0 * text_scale)
-	var bottom_h := selection_h + 170.0 if stacked else clampf(maxf(275.0, h * 0.33), 235.0, minf(350.0, h * 0.42))
-	if tight_landscape:
-		selection_h = 48.0
-		bottom_h = 150.0
-	if narrow_top:
-		bottom_h = maxf(220.0, selection_h + 132.0)
-	var bottom_w := w - 2.0 * margin
-	bottom.position = Vector2((w - bottom_w) * 0.5, h - bottom_h - margin)
-	bottom.size = Vector2(bottom_w, bottom_h)
-	var available := bottom.size.x - 16.0
-	var content_h := bottom_h - 16.0
-	var left_w := minf(maxf(460.0, 225.0 * text_scale), available * 0.38)
-	var right_w := clampf(available * 0.25, 300.0, 450.0)
-	var gap := 10.0
-	var center_w := available - left_w - right_w - 2.0 * gap
-	command_panel.show()
-	command_panel.add_theme_stylebox_override("panel", HudSkin.panel(7))
-	command_panel.get_node("Heading").show()
-	if stacked:
-		selection_panel.position = Vector2(8, 8)
-		selection_panel.size = Vector2(available, selection_h)
-		command_panel.position = Vector2(8, selection_h + 15.0)
-		command_panel.size = Vector2(available, content_h - selection_h - 7.0)
-		secondary_panel.position = Vector2(8, -190)
-		secondary_panel.size = Vector2(available, 182)
-		secondary_panel.visible = mobile_secondary_open
-		var toggle_w := maxf(134.0, 90.0 * text_scale)
-		secondary_toggle.position = Vector2(available - toggle_w - 8.0, 19)
-		secondary_toggle.size = Vector2(toggle_w, maxf(50.0, 24.0 * text_scale))
-		if tight_landscape:
-			secondary_toggle.position.y = 4.0
-			secondary_toggle.size.y = 40.0
-		secondary_toggle.show()
-	else:
-		selection_panel.position = Vector2(8, 8)
-		selection_panel.size = Vector2(left_w, content_h)
-		command_panel.position = Vector2(8 + left_w + gap, 8)
-		command_panel.size = Vector2(center_w, content_h)
-		secondary_panel.position = Vector2(8 + left_w + gap + center_w + gap, 8)
-		secondary_panel.size = Vector2(right_w, content_h)
-		secondary_panel.show()
-		secondary_toggle.hide()
-	_layout_selection(stacked)
-	_layout_commands(stacked)
-	var secondary_heading_h := maxf(44.0, 22.0 * text_scale)
-	var secondary_card_h := maxf(106.0, 55.0 * text_scale)
-	secondary_title.position = Vector2(8, 5)
-	secondary_title.size = Vector2(secondary_panel.size.x - 16, secondary_heading_h)
-	secondary_scroll.position = Vector2(6, secondary_heading_h + 5.0)
-	secondary_scroll.size = Vector2(secondary_panel.size.x - 12, secondary_card_h)
-	secondary_status.position = Vector2(8, secondary_heading_h + 7.0)
-	secondary_status.size = secondary_panel.size - Vector2(16, secondary_heading_h + 15.0)
-	secondary_reason.position = Vector2(8, secondary_heading_h + secondary_card_h + 8.0)
-	secondary_reason.size = Vector2(secondary_panel.size.x - 16, 32)
-	var queue_visible := not stacked and queue_title.visible
-	secondary_details.hide()
-	secondary_reason.visible = secondary_reason.visible and not queue_visible
-	var queue_y := secondary_heading_h + secondary_card_h + 14.0
-	queue_title.position = Vector2(8, queue_y)
-	queue_title.size = Vector2(secondary_panel.size.x - 16, maxf(34.0, 18.0 * text_scale))
-	queue_title.visible = queue_visible
-	for i in 3:
-		var slot: Panel = queue_slots[i]
-		slot.position = Vector2(8 + i * 86, queue_y + queue_title.size.y + 4.0)
-		slot.size = Vector2(80, maxf(58.0, 27.0 * text_scale))
-		slot.visible = queue_visible
-		var slot_label: Label = slot.get_child(0)
-		slot_label.position = Vector2(2, 5)
-		slot_label.size = slot.size - Vector2(4, 10)
-	var map_w := 210.0 if not stacked else 112.0
-	var map_h := 175.0 if not stacked else 105.0
-	minimap.position = Vector2(w - margin - map_w, top.position.y + top_h + 8)
-	minimap.size = Vector2(map_w, map_h)
-	objective_panel.position = Vector2(margin, top.position.y + top_h + 8)
+		_picture_size(resource_labels[id], 28.0 * k)
+	_picture_size(population_label, 22.0 * k)
+	_picture_size(age_label, 34.0 * k)
+	_picture_size(timer_label, 20.0 * k)
+	_picture_size(rent_label, (17.0 if narrow else 22.0) * k)
+	_picture_size(payday_label, (17.0 if narrow else 22.0) * k)
+	_font(rent_label, 14 if narrow else 16)
+	_font(payday_label, 14 if narrow else 16)
+	for button: Button in [pause_button, menu_button]:
+		button.custom_minimum_size = Vector2(maxf(44.0, 46.0 * k), 40.0 * maxf(1.0, k))
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+func _picture_size(number: Label, side: float) -> void:
+	(number.get_parent().get_child(0) as Control).custom_minimum_size = Vector2(side, side)
+
+func _layout_field() -> void:
+	# What floats over the city: goal on the left, map on the right, one message in the middle.
+	var w := size.x
+	var k := _desired_scale(size)
+	var compact := is_compact()
+	var narrow := w < 620.0
+	var gap := 8.0
+	var y := top.size.y + gap
+	var map_size := Vector2(112, 105) * (1.0 if narrow else minf(k, 1.4)) if compact else Vector2(184, 150) * k
+	minimap.position = Vector2(w - map_size.x - gap, y)
+	minimap.size = map_size
 	if not objective_panel.has_meta("initially_collapsed"):
 		objective_body.hide()
 		objective_panel.set_meta("initially_collapsed", true)
-	objective_panel.size = Vector2(minf(560.0, w - map_w - 3.0 * margin - 12.0) if not stacked else minf(300.0, w - map_w - 3.0 * margin - 12.0),
-		clampf(120.0 * text_scale + 20.0, 190.0, minf(365.0, h * 0.5)) if objective_body.visible else 74.0)
-	objective_panel.clip_contents = false
-	set_objective_caption(objective_wonder)
+	var open := objective_body.visible
+	# Closed, it is only a button: no empty board behind it.
+	objective_panel.add_theme_stylebox_override("panel", HudSkin.panel(6) if open else StyleBoxEmpty.new())
+	var button_h := maxf(44.0, 34.0 * k) if compact else 34.0 * k
+	objective_button.custom_minimum_size = Vector2(0, button_h)
+	objective_button.size_flags_horizontal = Control.SIZE_FILL
+	var pad := 6.0 if open else 0.0
+	objective_panel.position = Vector2(gap, y)
+	objective_panel.size = Vector2(minf(330.0 * k, w - map_size.x - 3.0 * gap), button_h + 2.0 * pad + (106.0 * k if open else 0.0))
 	var objective_content: VBoxContainer = objective_panel.get_child(0)
-	objective_content.position = Vector2(6, 5)
-	objective_content.size = objective_panel.size - Vector2(12, 10)
-	objective_title.clip_text = false
-	notification_label.position = Vector2(7, 5)
-	var notice_y := minimap.position.y + minimap.size.y + 8.0
-	_place_notice(Vector2(margin, notice_y), Vector2(w - 2.0 * margin, 60))
-	idle_button.position = Vector2(margin, notice_y + 68.0)
-	idle_button.size = Vector2(maxf(120.0, 84.0 * text_scale), 48.0)
+	objective_content.position = Vector2(pad, pad)
+	objective_content.size = objective_panel.size - Vector2(pad, pad) * 2.0
+	set_objective_caption(objective_wonder)
 	_font(idle_button, 14)
+	if narrow:
+		_place_notice(Vector2(gap, minimap.position.y + map_size.y + gap), Vector2(w - 2.0 * gap, 60.0))
+		idle_button.position = objective_panel.position + Vector2(0, objective_panel.size.y + gap)
+		idle_button.size = Vector2(objective_panel.size.x, 44.0)
+	else:
+		var notice_w := minf(560.0 * k, w - 2.0 * (maxf(objective_panel.size.x, map_size.x) + 2.0 * gap))
+		var notice_y := y
+		if notice_w < 300.0 * k:
+			# No room in the middle: under the goal instead.
+			notice_w = w - map_size.x - 3.0 * gap
+			notice_y = objective_panel.position.y + objective_panel.size.y + gap
+			_place_notice(Vector2(gap, notice_y), Vector2(notice_w, 56.0 * k))
+		else:
+			_place_notice(Vector2((w - notice_w) * 0.5, notice_y), Vector2(notice_w, 56.0 * k))
+		idle_button.position = minimap.position + Vector2(0, map_size.y + gap)
+		idle_button.size = Vector2(map_size.x, maxf(34.0 * k, 44.0 if compact else 0.0))
+	_font(notification_label, 14)
+	_font(command_help, 14)
 	_refresh_idle()
-	_layout_dialogs()
-	_refresh_text_scale()
 
 func _place_notice(at: Vector2, area: Vector2) -> void:
 	notification_panel.position = at
 	notification_panel.size = area
-	notification_look.visible = notification_tile.x >= 0
+	notification_look.visible = notification_age > 0.0 and notification_tile.x >= 0
 	var look_w := 92.0 if notification_look.visible else 0.0
 	notification_look.position = Vector2(area.x - look_w - 5.0, 5.0)
 	notification_look.size = Vector2(look_w, area.y - 10.0)
@@ -841,6 +773,23 @@ func _place_notice(at: Vector2, area: Vector2) -> void:
 	notification_label.clip_text = true
 	notification_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	notification_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	command_help.position = Vector2(12, 5)
+	command_help.size = Vector2(area.x - 24.0, area.y - 10.0)
+	command_help.clip_text = true
+	command_help.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	command_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+## Say what the game is waiting for, for as long as it waits.
+func set_prompt(text: String) -> void:
+	command_help.text = text
+	_refresh_notice()
+
+func _refresh_notice() -> void:
+	var news := notification_age > 0.0
+	notification_label.visible = news
+	notification_look.visible = news and notification_tile.x >= 0
+	command_help.visible = not news and not command_help.text.is_empty()
+	notification_panel.visible = news or command_help.visible
 
 ## From the home screen the same settings open beside the navigation, without the match-only actions.
 ## The match HUD is hidden there, so the panel moves to `host` until the match starts.
@@ -915,175 +864,53 @@ func _layout_dialogs() -> void:
 	result_column.position = Vector2(15, 15)
 	result_column.size = result_panel.size - Vector2(30, 30)
 
-func _layout_desktop() -> void:
-	# A thin strip on top, a floating bar for the selection, and the city
-	# everywhere else.
+func _layout_bar() -> void:
 	var w := size.x
-	var h := size.y
 	var k := _desired_scale(size)
-	var bar_h := 46.0 * k
-	top.position = Vector2.ZERO
-	top.size = Vector2(w, bar_h)
-	var top_row := top_row_node()
-	if resource_row.get_parent() != top_row:
-		resource_row.reparent(top_row)
-		top_row.move_child(resource_row, 1)
-	for control in [timer_label, pause_button, restart_button, menu_button]:
-		if control.get_parent() != top_row:
-			control.reparent(top_row)
-	city_badge.vertical = true
-	city_badge.add_theme_constant_override("separation", 0)
-	if city_badge.get_parent() != top_row:
-		city_badge.reparent(top_row)
-		top_row.move_child(city_badge, population_label.get_index() + 1)
-	top_actions.hide()
-	top_divider.hide()
-	top_row.position = Vector2(8, 3)
-	top_row.size = Vector2(w - 16.0, bar_h - 6.0)
-	# Spanish words are longer: a normal window needs the tighter row to keep MENU on screen.
-	var roomy := w / k >= 1400.0
-	top_row.add_theme_constant_override("separation", 14 if roomy else 8)
-	resource_row.columns = 4
-	resource_row.add_theme_constant_override("h_separation", roundi((16.0 if roomy else 9.0) * k))
-	resource_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	faction_badge.custom_minimum_size.x = 0
-	age_badge.custom_minimum_size.x = 0
-	for badge_label in [faction_label, age_label, rent_label, payday_label]:
-		_font(badge_label, 12)
-		badge_label.clip_text = false
-	faction_icon.custom_minimum_size = Vector2(30, 22) * k
-	age_icon.custom_minimum_size = Vector2(30, 22) * k
-	for label in resource_labels.values():
-		_font(label, 16)
-	_font(population_label, 16)
-	_font(timer_label, 16)
-	for button: Button in [pause_button, restart_button, menu_button]:
-		button.custom_minimum_size = Vector2(74, 36) * k
-		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var gap := 8.0
-	var map_size := Vector2(184, 150) * k
-	minimap.position = Vector2(w - map_size.x - gap, bar_h + gap)
-	minimap.size = map_size
-	if not objective_panel.has_meta("initially_collapsed"):
-		objective_body.hide()
-		objective_panel.set_meta("initially_collapsed", true)
-	objective_button.custom_minimum_size = Vector2(0, 34.0 * k)
-	objective_button.size_flags_horizontal = Control.SIZE_FILL
-	objective_panel.position = Vector2(gap, bar_h + gap)
-	objective_panel.size = Vector2(330.0 * k, (150.0 if objective_body.visible else 44.0) * k)
-	var objective_content: VBoxContainer = objective_panel.get_child(0)
-	objective_content.position = Vector2(5, 5)
-	objective_content.size = objective_panel.size - Vector2(10, 10)
-	set_objective_caption(objective_wonder)
-	idle_button.position = minimap.position + Vector2(0, map_size.y + gap)
-	idle_button.size = Vector2(map_size.x, 34.0 * k)
-	_font(idle_button, 14)
-	_refresh_idle()
-	var notice_w := minf(560.0 * k, w - 2.0 * (maxf(objective_panel.size.x, map_size.x) + 3.0 * gap))
-	_place_notice(Vector2((w - notice_w) * 0.5, bar_h + gap), Vector2(notice_w, 50.0 * k))
-	_font(notification_label, 14)
-	secondary_toggle.hide()
-	mobile_secondary_open = false
-	_layout_action_bar()
-
-func _visible_actions() -> Array[String]:
-	var visible: Array[String] = []
-	for action: String in ACTIONS:
-		if command_buttons[action].visible:
-			visible.append(action)
-	return visible
-
-func _layout_action_bar() -> void:
-	var k := _desired_scale(size)
-	var bar_h := 122.0 * k
+	var narrow := w < 620.0
 	var pad := 6.0
-	var inner := bar_h - pad * 2.0
-	var actions := _visible_actions()
-	# Cancel comes and goes with every order and queue: its place is always kept, so nothing slides.
-	var slots := actions.size() + (1 if not actions.is_empty() and not command_buttons.cancel.visible else 0)
-	var queue_w := 3.0 * 62.0 * k + 16.0 if queue_title.visible else 0.0
-	# One row shows faces and prices, so keep it whenever the screen has room.
-	var one_row := float(slots) * (92.0 * k + 4.0) + 292.0 * k + queue_w + pad * 4.0
-	var rows := 1 if slots <= 6 or one_row <= size.x - 12.0 else 2
-	var columns := ceili(float(slots) / float(rows))
-	var item := Vector2(92.0 * k, inner) if rows == 1 else Vector2(88.0 * k, (inner - 4.0) * 0.5)
-	for index in actions.size():
-		var button: Button = command_buttons[actions[index]]
-		button.custom_minimum_size = Vector2.ZERO
-		button.position = Vector2(float(index % maxi(1, columns)) * (item.x + 4.0), float(index / maxi(1, columns)) * (item.y + 4.0))
-		button.size = item
-	cancel_slot.visible = slots > actions.size()
-	cancel_slot.position = Vector2(float((slots - 1) % maxi(1, columns)) * (item.x + 4.0), float((slots - 1) / maxi(1, columns)) * (item.y + 4.0))
-	cancel_slot.size = item
-	var commands_w := maxf(0.0, float(columns) * (item.x + 4.0) - 4.0)
-	command_strip.custom_minimum_size = Vector2(commands_w, inner)
-	command_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	command_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var select_w := 292.0 * k
-	var total := pad * 2.0 + select_w + (commands_w + pad if commands_w > 0.0 else 0.0) + (queue_w + pad if queue_w > 0.0 else 0.0)
-	bottom.size = Vector2(minf(total, size.x - 12.0), bar_h)
-	bottom.position = Vector2((size.x - bottom.size.x) * 0.5, size.y - bar_h - 6.0)
+	var gap := 4.0
+	var columns := 4 if narrow else 6
+	var item_h := _slot_height()
+	var bar_h := _bar_height()
+	var select := Vector2(w - 12.0 - pad * 2.0, 72.0)
+	var item := Vector2((select.x - gap * 3.0) / 4.0, item_h)
+	if not narrow:
+		select = Vector2(minf(272.0 * k, w * 0.28), bar_h - pad * 2.0)
+		item.x = minf(108.0 * k, (w - 12.0 - pad * 3.0 - select.x + gap) / 6.0 - gap)
+	var grid := Vector2(float(columns) * (item.x + gap) - gap, bar_h - pad * 2.0)
+	# The bar is the same size for everyone, so no order ever moves.
+	bottom.size = Vector2(w - 12.0 if narrow else pad * 3.0 + select.x + grid.x, bar_h)
+	bottom.position = Vector2((w - bottom.size.x) * 0.5, size.y - bar_h - 6.0)
 	selection_panel.position = Vector2(pad, pad)
-	selection_panel.size = Vector2(select_w, inner)
-	command_panel.position = Vector2(pad * 2.0 + select_w, pad)
-	command_panel.size = Vector2(commands_w, inner)
-	command_panel.visible = commands_w > 0.0
-	command_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	command_panel.get_node("Heading").hide()
-	command_scroll.position = Vector2.ZERO
-	command_scroll.size = command_panel.size
-	command_empty.hide()
-	_font(command_help, 15)
-	command_help.position = Vector2(0, -34.0 * k)
-	command_help.size = Vector2(maxf(commands_w, 420.0 * k), 26.0 * k)
-	command_help.clip_text = false
-	command_help.add_theme_constant_override("outline_size", 6)
-	command_help.add_theme_color_override("font_outline_color", HudSkin.INK)
-	command_help.visible = not command_help.text.is_empty()
-	secondary_panel.position = Vector2(pad * 2.0 + select_w + (commands_w + pad if commands_w > 0.0 else 0.0), pad)
-	secondary_panel.size = Vector2(queue_w, inner)
-	secondary_panel.visible = queue_w > 0.0
-	for hidden: Control in [secondary_title, secondary_status, secondary_reason, secondary_details, secondary_scroll]:
-		hidden.hide()
-	queue_title.position = Vector2(8, 4)
-	queue_title.size = Vector2(queue_w - 16.0, 24.0 * k)
-	for i in 3:
-		queue_slots[i].position = Vector2(8.0 + float(i) * 62.0 * k, 34.0 * k)
-		queue_slots[i].size = Vector2(58, 62) * k
-		queue_slots[i].visible = queue_w > 0.0
-		var slot_label: Label = queue_slots[i].get_child(0)
-		slot_label.position = Vector2(2, 8)
-		slot_label.size = queue_slots[i].size - Vector2(4, 12)
-	# Selection card: portrait, name and health on one glance, details below.
-	var portrait := 76.0 * k
-	selection_portrait.position = Vector2(6, 6)
-	selection_portrait.size = Vector2(portrait, inner - 12.0)
-	group_grid.columns = 3
-	group_grid.position = Vector2(5, 6)
-	var x := (150.0 if group_grid.visible else portrait + 14.0)
-	var text_w := select_w - x - 8.0
+	selection_panel.size = select
+	command_panel.position = Vector2(pad, pad * 2.0 + select.y) if narrow else Vector2(pad * 2.0 + select.x, pad)
+	command_panel.size = grid if not narrow else Vector2(select.x, 3.0 * item_h + 2.0 * gap)
+	for index in SLOT_COUNT:
+		var place: int = PHONE_PLACES[index] if narrow else index
+		slot_wells[index].position = Vector2(float(place % columns) * (item.x + gap), float(place / columns) * (item_h + gap))
+		slot_wells[index].size = item
+	for action: String in SLOTS:
+		var button: CommandButton = command_buttons[action]
+		button.custom_minimum_size = Vector2.ZERO
+		button.position = slot_wells[SLOTS[action]].position
+		button.size = item
+		button.caption_scale = clampf(minf(item.x / 100.0, item_h / 62.0), 0.85, 1.6)
+		button.touch = narrow
+		button.queue_redraw()
 	_font(selection_title, 18)
-	_font(selection_hp_label, 12)
-	_font(selection_details, 13)
-	_font(selection_stats, 12)
-	selection_title.position = Vector2(x, 4)
-	selection_title.size = Vector2(text_w, 24.0 * k)
-	selection_title.clip_text = true
-	selection_faction.hide()
-	selection_hp.position = Vector2(x, 31.0 * k)
-	selection_hp.size = Vector2(text_w - 58.0 * k, 9.0 * k)
-	selection_hp_label.position = Vector2(x + text_w - 54.0 * k, 25.0 * k)
-	selection_hp_label.size = Vector2(54.0 * k, 18.0 * k)
-	selection_details.position = Vector2(x, 44.0 * k)
-	selection_details.size = Vector2(text_w, 20.0 * k)
-	selection_details.clip_text = true
-	selection_details.show()
-	selection_stats.position = Vector2(x, 64.0 * k)
-	selection_stats.size = Vector2(text_w, inner - 68.0 * k)
-	selection_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	selection_stats.clip_text = true
-	selection_stats.show()
-	compact_details.hide()
+	_font(selection_hp_label, 13)
+	_font(selection_details, 14)
+	_font(selection_stats, 13)
+	_layout_selection(narrow, k)
+	_refresh_wells()
+
+func _refresh_wells() -> void:
+	for well in slot_wells:
+		well.show()
+	for action: String in SLOTS:
+		if command_buttons[action].visible:
+			slot_wells[SLOTS[action]].hide()
 
 func set_idle(count: int) -> void:
 	if idle_count == count:
@@ -1097,85 +924,106 @@ func _refresh_idle() -> void:
 	idle_button.visible = idle_count > 0 and not (is_compact() and objective_body.visible)
 
 func set_bar_visible(value: bool) -> void:
-	if not is_compact():
-		bottom.visible = value
+	bottom.visible = value
 
-func _layout_selection(stacked: bool) -> void:
+func _layout_selection(narrow: bool, k: float) -> void:
+	# Portrait, name and health on one glance, details below.
 	var s := selection_panel.size
-	var text_scale := _desired_scale(size)
-	var p := 64.0 if stacked else clampf(56.0 * text_scale, 112.0, 150.0)
-	selection_portrait.position = Vector2(6, 7)
-	selection_portrait.size = Vector2(p, minf(p, s.y - 14))
-	group_grid.columns = 6 if stacked else 3
-	group_grid.position = Vector2(5, 7)
-	group_grid.size = Vector2(312 if stacked else p + 38.0, 64 if stacked else p)
-	var x := (320.0 if group_grid.visible else p + 16.0) if stacked else (162.0 if group_grid.visible else p + 16.0)
-	var title_h := maxf(42.0, 23.0 * text_scale)
-	selection_title.position = Vector2(x, 5)
-	selection_title.clip_text = true
-	selection_title.size = Vector2(maxf(0, s.x - x - (148 if stacked else 8)), title_h)
-	selection_faction.position = Vector2(x, title_h + 8.0)
-	selection_faction.size = Vector2(maxf(0, s.x - x - 8), maxf(32.0, 20.0 * text_scale))
-	selection_faction.visible = not stacked
-	selection_hp.position = Vector2(x, selection_faction.position.y + selection_faction.size.y + 8.0)
-	selection_hp.size = Vector2(s.x - x - 10, 15)
-	selection_hp_label.position = Vector2(x, selection_hp.position.y + 20.0)
-	selection_hp_label.size = Vector2(s.x - x - 10, maxf(34.0, 18.0 * text_scale))
-	if stacked:
-		selection_hp.position.y = s.y - 17.0
-		selection_hp.size.x = minf(180, maxf(0, s.x - x - 170))
-		var hp_offset := minf(250.0, maxf(140.0, s.x - x - 180.0))
-		selection_hp_label.position = Vector2(x + hp_offset, title_h + 8.0)
-		selection_hp_label.size = Vector2(180, maxf(30.0, 18.0 * text_scale))
-		if s.x < 500.0:
-			selection_hp_label.position.x = x + 68.0
-			selection_hp_label.size.x = 74.0
-	selection_details.position = Vector2(8, selection_hp_label.position.y + selection_hp_label.size.y + 6.0) if not stacked else Vector2(x, title_h + 8.0)
-	selection_details.size = Vector2(s.x - 16, maxf(38.0, 19.0 * text_scale)) if not stacked else Vector2(maxf(0, selection_hp_label.position.x - x - 8.0), maxf(32.0, 19.0 * text_scale))
-	selection_details.clip_text = stacked
-	selection_details.visible = not (size.x >= 620 and size.x < 1000 and size.y < 500)
-	selection_stats.position = Vector2(8, selection_details.position.y + selection_details.size.y + 6.0)
-	selection_stats.size = Vector2(s.x - 16, maxf(0.0, s.y - selection_stats.position.y - 7.0))
-	selection_stats.visible = not stacked
+	var inner := s.y - 12.0
+	var line := minf(k, inner / 92.0) if not narrow else 1.0
+	var group: CommandButton = command_buttons.group_select
+	group.custom_minimum_size = Vector2.ZERO
+	group.size = Vector2(84, minf(56.0, inner))
+	group.position = Vector2(s.x - 90.0, s.y - group.size.y - 6.0)
+	var right := 96.0 if group.visible and narrow else 8.0
+	var portrait := minf(76.0 * k, minf(inner, s.x * 0.3))
+	selection_portrait.position = Vector2(6, 6)
+	selection_portrait.size = Vector2(portrait, inner)
+	# Six faces: two rows beside the text, or one row on a phone.
+	group_grid.columns = 6 if narrow else 3
+	group_grid.position = Vector2(5, 6)
+	var face := minf(44.0, (s.x - right - 20.0) / 6.0) if narrow else minf(44.0, (inner - 2.0) * 0.5)
+	for child: Control in group_grid.get_children():
+		child.custom_minimum_size = Vector2(face, 44.0 if narrow else face)
+	var x := face * 3.0 + 16.0 if group_grid.visible else portrait + 14.0
+	var text_w := maxf(0.0, s.x - x - right)
+	var words := not (narrow and group_grid.visible)
+	for label: Control in [selection_title, selection_details]:
+		label.visible = words
+	selection_title.position = Vector2(x, 2)
+	selection_title.size = Vector2(text_w, 25.0 * line)
+	selection_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var hp_w := minf(62.0 * k, text_w * 0.42)
+	selection_hp.position = Vector2(x, 32.0 * line)
+	selection_hp.size = Vector2(maxf(0.0, text_w - hp_w - 4.0), 9.0 * line)
+	selection_hp_label.position = Vector2(x + text_w - hp_w, 26.0 * line)
+	selection_hp_label.size = Vector2(hp_w, 19.0 * line)
+	selection_hp_label.clip_text = true
+	selection_details.position = Vector2(x, 45.0 * line)
+	selection_details.size = Vector2(text_w, 21.0 * line)
+	selection_details.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var stats_y := 66.0 * line
+	selection_stats.position = Vector2(x, stats_y)
+	selection_stats.size = Vector2(maxf(0.0, text_w - (90.0 if group.visible and not narrow else 0.0)), maxf(0.0, s.y - stats_y - 4.0))
+	selection_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	selection_stats.clip_text = true
-	compact_details.visible = false
+	selection_stats.visible = not narrow and selection_stats.size.y >= 17.0 * k
 
-func _layout_commands(stacked: bool) -> void:
-	var s := command_panel.size
-	var text_scale := _desired_scale(size)
-	var heading_h := maxf(38.0, 20.0 * text_scale)
-	if size.x >= 620 and size.x < 1000 and size.y < 500:
-		heading_h = 28.0
-	var heading: Label = command_panel.get_node("Heading")
-	heading.position = Vector2(6, 4)
-	heading.size = Vector2(s.x - 12, heading_h)
-	heading.text = "COMMANDS  •  SCROLL FOR MORE →" if stacked else "COMMANDS"
-	command_scroll.position = Vector2(5, heading_h + 5.0)
-	command_scroll.size = Vector2(s.x - 10, s.y - command_scroll.position.y - (2.0 if stacked else 39.0))
-	command_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if stacked else ScrollContainer.SCROLL_MODE_DISABLED
-	command_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if stacked else ScrollContainer.SCROLL_MODE_AUTO
-	command_help.position = Vector2(5, s.y - 37)
-	command_help.size = Vector2(s.x - 10, 34)
-	command_help.visible = not stacked
-	command_empty.position = Vector2(8, heading_h + 8.0)
-	command_empty.size = Vector2(s.x - 16, 40)
-	reflow_commands()
+func _canon_of(action: String) -> Dictionary:
+	if action == "build_wonder":
+		return {"name": GameText.name("wonder"), "plain": ""}
+	return Canon.rts(action.get_slice("_", 1)) if action.begins_with("train_") or action.begins_with("build_") else {}
+
+func _press(action: String) -> void:
+	# A long press already took one person out of the line.
+	if hold_used:
+		hold_used = false
+		return
+	command.emit(action)
+
+func _slot_input(event: InputEvent, action: String) -> void:
+	if not event is InputEventMouseButton:
+		return
+	var button: CommandButton = command_buttons[action]
+	if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed and button.count > 0:
+		dequeue.emit(action)
+	elif event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			hold_used = false
+			held_for = 0.0
+			held_action = action if event.device == InputEvent.DEVICE_ID_EMULATION and button.count > 0 else ""
+		else:
+			held_action = ""
+			# A flat button still says why it is flat.
+			if button.disabled and not hold_used and Rect2(Vector2.ZERO, button.size).has_point(event.position):
+				command.emit(action)
+
+## Which order a key means right now, or "" when its place is empty.
+func action_for_key(keycode: Key) -> String:
+	var index := SLOT_KEYS.find(OS.get_keycode_string(keycode))
+	for action: String in SLOTS:
+		if SLOTS[action] == index and action != "cancel" and bottom.visible and command_buttons[action].visible:
+			return action
+	return ""
 
 func set_action(action: String, state: Dictionary, costs: Dictionary, missing: Array, active: bool, icon: Texture2D = null) -> void:
 	var b: Button = command_buttons[action]
 	b.visible = state.visible
-	b.disabled = not state.enabled
+	# Moving up is always worth a press: what is missing opens instead.
+	b.disabled = not state.enabled and not state.get("explains", false)
+	b.set("locked", not state.enabled)
 	b.set("active", active)
 	var meta: Dictionary = ACTIONS[action]
 	var caption: String = state.get("caption", meta.name)
 	var description: String = meta.description
-	if action.begins_with("train_"):
-		var recruit: Dictionary = Canon.rts(action.trim_prefix("train_"))
-		caption = recruit.name
-		description = recruit.plain
+	var canon := _canon_of(action)
+	if not canon.is_empty():
+		caption = canon.name
+		description = canon.plain if not canon.plain.is_empty() else str(state.get("plain", ""))
 	b.set("caption", caption)
 	var tip := "%s\n%s" % [tr(caption), tr(description)]
-	b.set("costs", costs)
+	# The age-up panel lists its prices in full.
+	b.set("costs", costs if action != "advance" else {})
 	b.set("missing", missing)
 	b.set("art", icon)
 	if not costs.is_empty():
@@ -1183,8 +1031,10 @@ func set_action(action: String, state: Dictionary, costs: Dictionary, missing: A
 	if not state.reason.is_empty():
 		tip += tr("\nUnavailable: %s") % tr(state.reason)
 	else:
-		if not meta.key.is_empty():
-			tip += tr("\nShortcut: %s") % meta.key
+		if SLOTS.has(action):
+			tip += tr("\nShortcut: %s") % SLOT_KEYS[SLOTS[action]]
+		if b.count > 0:
+			tip += "\n" + tr("Right-click takes the last one out of the line.")
 	b.tooltip_text = tip
 
 func cost_line(costs: Dictionary) -> String:
@@ -1194,25 +1044,142 @@ func cost_line(costs: Dictionary) -> String:
 			parts.append("%s %d" % [GameText.name(id), int(costs[id])])
 	return ", ".join(parts)
 
-func set_economy(stockpiles: Dictionary, age_name: String, population: int, capacity: int, source_notes: Dictionary) -> void:
+func set_economy(stockpiles: Dictionary, age_name: String, age_step: String, population: int, capacity: int, source_notes: Dictionary) -> void:
 	for id in resource_labels:
 		var label: Label = resource_labels[id]
-		label.text = "%s %d" % [GameText.name(id), int(stockpiles.get(id, 0))]
-		label.tooltip_text = tr("%s: %d in stockpile. %s") % [GameText.name(id), int(stockpiles.get(id, 0)), str(source_notes.get(id, ""))]
-	age_label.text = tr("AGE · %s") % age_name.to_upper()
-	age_label.tooltip_text = tr("Current age: %s") % age_name
-	population_label.text = tr("Pop %d/%d") % [population, capacity]
-	population_label.tooltip_text = tr("Population used / capacity: %d / %d") % [population, capacity]
+		label.text = str(int(stockpiles.get(id, 0)))
+		label.get_parent().tooltip_text = tr("%s: %d in stockpile. %s") % [GameText.name(id), int(stockpiles.get(id, 0)), str(source_notes.get(id, ""))]
+	age_label.text = age_step
+	age_badge.tooltip_text = tr("Current age: %s") % age_name
+	population_label.text = "%d/%d" % [population, capacity]
+	population_label.add_theme_color_override("font_color", HudSkin.RED if population >= capacity else HudSkin.TEXT)
+	people_badge.tooltip_text = tr("Population used / capacity: %d / %d") % [population, capacity]
 
 ## The city clock: what rent day takes, then the next payday or the rush hour left.
-func set_city(rent: String, rent_alert: bool, next: String, next_alert: bool) -> void:
+func set_city(rent: String, rent_alert: bool, next: String, next_alert: bool, next_icon: String = "payday") -> void:
 	city_badge.visible = not (rent + next).is_empty()
 	rent_label.text = rent
-	rent_label.visible = not rent.is_empty()
+	rent_badge.visible = not rent.is_empty()
 	payday_label.text = next
-	payday_label.visible = not next.is_empty()
-	rent_label.add_theme_color_override("font_color", HudSkin.RED if rent_alert else HudSkin.TEXT)
-	payday_label.add_theme_color_override("font_color", HudSkin.RED if next_alert else HudSkin.GOLD)
+	payday_badge.visible = not next.is_empty()
+	payday_icon.texture = HudSkin.ICONS[next_icon]
+	for look: Array in [[rent_badge, rent_alert, HudSkin.TEXT], [payday_badge, next_alert, HudSkin.GOLD]]:
+		var tint: Color = HudSkin.RED if look[1] else look[2]
+		look[0].get_child(0).modulate = tint
+		look[0].get_child(1).add_theme_color_override("font_color", tint)
+
+## Blink the counters an order just came up short on.
+func flash_short(ids: Array) -> void:
+	short_ids = ids.duplicate()
+	short_age = 0.9
+	_tint_resources()
+
+func _tint_resources() -> void:
+	for id in resource_labels:
+		var short: bool = short_age > 0.0 and id in short_ids
+		resource_labels[id].add_theme_color_override("font_color", HudSkin.RED if short else RESOURCE_TINTS[id])
+		resource_labels[id].get_parent().modulate = Color(1.35, 1.1, 1.1) if short and fmod(short_age, 0.3) > 0.15 else Color.WHITE
+
+func _build_needs() -> void:
+	need_panel = _panel(self, 12, true)
+	need_panel.z_index = 24
+	need_column = VBoxContainer.new()
+	need_column.add_theme_constant_override("separation", 8)
+	need_panel.add_child(need_column)
+	need_panel.hide()
+
+## What the next age asks for: a bar per resource, a picture per building or study,
+## and a button for whatever is left to do.
+func show_needs(needs: Dictionary) -> void:
+	var shape := str([needs.title, needs.note, needs.ready, needs.things, GameText.current(), size])
+	if shape != need_shape or not need_panel.visible:
+		need_shape = shape
+		_fill_needs(needs)
+	for id in needs.costs:
+		var have := int(needs.have[id])
+		var want := int(needs.costs[id])
+		var enough := have >= want
+		var row: Dictionary = need_bars[id]
+		row.bar.value = mini(have, want)
+		row.bar.add_theme_stylebox_override("fill", HudSkin.bar(HudSkin.GREEN if enough else HudSkin.RED, 0, 5))
+		row.number.text = "%d / %d" % [have, want]
+		row.number.add_theme_color_override("font_color", HudSkin.TEXT if enough else HudSkin.RED)
+	need_panel.show()
+
+func hide_needs() -> void:
+	need_panel.hide()
+
+func _fill_needs(needs: Dictionary) -> void:
+	for child in need_column.get_children():
+		need_column.remove_child(child)
+		child.queue_free()
+	need_bars.clear()
+	var k := minf(_desired_scale(size), 1.5)
+	var panel_w := minf(440.0 * k, size.x - 24.0)
+	var head := HBoxContainer.new()
+	need_column.add_child(head)
+	var title := _label(head, needs.title, 18, HudSkin.GOLD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var close := _button(head, "Close")
+	close.pressed.connect(hide_needs)
+	for id: String in needs.costs:
+		var row := _need_row(load("res://assets/ui/res-%s.webp" % id), 30.0 * k)
+		row.tooltip_text = GameText.name(id)
+		var bar := ProgressBar.new()
+		bar.show_percentage = false
+		bar.max_value = int(needs.costs[id])
+		bar.custom_minimum_size.y = 14.0 * k
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bar.add_theme_stylebox_override("background", HudSkin.bar(HudSkin.INK, 0, 5))
+		row.add_child(bar)
+		var number := _label(row, "", 16)
+		number.custom_minimum_size.x = 84.0 * k
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		need_bars[id] = {"bar": bar, "number": number}
+	for thing: Dictionary in needs.things:
+		var row := _need_row(thing.texture, 48.0 * k)
+		var words := VBoxContainer.new()
+		words.add_theme_constant_override("separation", 0)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(words)
+		_label(words, thing.name, 16)
+		var status := _label(words, thing.status, 14, HudSkin.GREEN if thing.ok else HudSkin.RED)
+		status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if not str(thing.action).is_empty():
+			var go := _button(row, thing.label)
+			go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			go.pressed.connect(func() -> void: command.emit(thing.action))
+	if not str(needs.note).is_empty():
+		_label(need_column, needs.note, 15, HudSkin.TEXT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if needs.ready:
+		var up := _button(need_column, "AGE UP")
+		HudSkin.set_kind(up, "go")
+		up.pressed.connect(func() -> void: command.emit("advance"))
+	_apply_text_scale(need_panel, k)
+	need_column.position = Vector2(14, 12)
+	need_column.custom_minimum_size.x = panel_w - 28.0
+	need_column.size = Vector2(panel_w - 28.0, 0)
+	need_panel.size.x = panel_w
+	_place_needs()
+
+func _place_needs() -> void:
+	# Wrapped lines settle a frame after they are filled, so this follows along.
+	var panel_w := need_panel.size.x
+	need_column.size = Vector2(panel_w - 28.0, need_column.get_combined_minimum_size().y)
+	need_panel.size = Vector2(panel_w, need_column.size.y + 26.0)
+	need_panel.position = Vector2((size.x - panel_w) * 0.5, maxf(8.0, minf((size.y - need_panel.size.y) * 0.5, size.y - _bar_height() - 14.0 - need_panel.size.y)))
+
+func _need_row(texture: Texture2D, side: float) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	need_column.add_child(row)
+	var icon := _picture(texture)
+	icon.custom_minimum_size = Vector2(side, side)
+	row.add_child(icon)
+	return row
 
 func show_choices(title: String, entries: Array[Dictionary]) -> void:
 	choice_title.text = title
@@ -1265,35 +1232,16 @@ func _choose_entry(id: String) -> void:
 	command.emit(id)
 
 func reflow_commands() -> void:
-	var stacked := is_compact()
-	if not stacked:
-		_layout_action_bar()
-		return
-	cancel_slot.hide()
-	var item_w := 112.0 if stacked else minf(128.0, (command_scroll.size.x - 20.0) / 4.0)
-	var item_h := (72.0 if size.x < 620 else (44.0 if size.x < 1000 and size.y < 500 else 82.0)) if stacked else 64.0
-	var i := 0
-	for action in ACTIONS:
-		var b: Button = command_buttons[action]
-		if not b.visible:
-			continue
-		b.custom_minimum_size.y = item_h
-		b.position = Vector2(float(i if stacked else i % 4) * (item_w + 6), 0 if stacked else float(i / 4) * (item_h + 6))
-		b.size = Vector2(item_w, item_h)
-		i += 1
-	command_strip.custom_minimum_size = Vector2(maxf(command_scroll.size.x, float(i) * (item_w + 6)) if stacked else command_scroll.size.x, item_h if stacked else maxf(item_h, float(ceili(float(i) / 4.0)) * (item_h + 6)))
-	var heading: Label = command_panel.get_node("Heading")
-	heading.text = "COMMANDS  •  SCROLL RIGHT" if stacked else "COMMANDS  •  SCROLL DOWN" if command_strip.custom_minimum_size.y > command_scroll.size.y else "COMMANDS"
-	command_empty.visible = i == 0
+	_refresh_wells()
+	_layout_selection(size.x < 620.0, _desired_scale(size))
 
-func set_selection(portrait: Texture2D, title: String, faction: String, hp: int, max_hp: int, activity: String, stats: String) -> void:
+func set_selection(portrait: Texture2D, title: String, hp: int, max_hp: int, activity: String, stats: String) -> void:
 	selection_portrait.texture = portrait
 	selection_title.text = title
-	selection_faction.text = faction
 	selection_hp.max_value = max_hp
 	selection_hp.value = hp
 	selection_hp.visible = max_hp > 0
-	selection_hp_label.text = (tr("%d / %d HP") if is_compact() else "%d/%d") % [hp, max_hp] if max_hp > 0 else ""
+	selection_hp_label.text = "%d/%d" % [hp, max_hp] if max_hp > 0 else ""
 	selection_details.text = activity
 	selection_details.tooltip_text = activity
 	selection_stats.text = stats
@@ -1306,59 +1254,22 @@ func set_group(items: Array) -> void:
 	for item in items.slice(0, 6):
 		var b := Button.new()
 		HudSkin.apply_button(b)
-		b.custom_minimum_size = Vector2(44, 44)
+		# A portrait keeps its own colors; only icons take the button's ink.
+		for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color", "icon_focus_color"]:
+			b.add_theme_color_override(state, Color.WHITE)
+		b.add_theme_constant_override("h_separation", 0)
 		b.icon = item.texture
 		b.expand_icon = true
 		b.tooltip_text = tr("Select unit #%d") % item.id
 		b.pressed.connect(func() -> void: subset_requested.emit(item.id))
 		group_grid.add_child(b)
 
-func set_secondary(title: String, cards: Array[Dictionary]) -> void:
-	secondary_title.text = title
-	for child in secondary_cards.get_children():
-		child.queue_free()
-	secondary_status.visible = cards.is_empty() and is_compact()
-	secondary_reason.visible = not cards.is_empty() and is_compact()
-	secondary_details.visible = not cards.is_empty() and size.x >= 950 and is_compact()
-	secondary_title.visible = is_compact()
-	secondary_scroll.visible = is_compact()
-	secondary_reason.text = ""
-	for card in cards:
-		var b := Button.new()
-		HudSkin.apply_button(b)
-		var card_scale := _desired_scale(size)
-		b.custom_minimum_size = Vector2(maxf(150.0, 65.0 * card_scale), maxf(104.0, 52.0 * card_scale))
-		b.icon = card.get("texture")
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.expand_icon = true
-		b.text = tr(str(card.get("label", ""))).get_slice("\n", 0) if size.x < 1200 else card.get("label", "")
-		b.add_theme_font_size_override("font_size", 12)
-		b.disabled = not card.get("enabled", false)
-		b.tooltip_text = card.get("tooltip", "")
-		if card.has("action"):
-			b.pressed.connect(func() -> void: command.emit(card.action))
-		secondary_cards.add_child(b)
-		if secondary_reason.text.is_empty():
-			secondary_reason.text = tr(str(card.get("reason", ""))) if not card.get("enabled", true) else (tr("Cost %d gold") % int(card.get("cost", 0)) if card.get("cost", 0) > 0 else "")
-	_refresh_text_scale()
-	_layout()
-
-func set_queue(entries: Array) -> void:
-	var show_queue := not entries.is_empty() or secondary_title.text in ["PRODUCTION", "RESEARCH"]
-	queue_title.visible = show_queue and size.x >= 950
-	queue_title.text = tr("QUEUE  %d / 3") % entries.size()
-	for i in 3:
-		var slot: Panel = queue_slots[i]
-		slot.visible = show_queue and size.x >= 950
-		var label: Label = slot.get_child(0)
-		if i < entries.size():
-			label.text = "%s\n%ds" % [GameText.name(str(entries[i].role)).substr(0, 3).to_upper(), ceili(float(entries[i].remaining) / 10.0)]
-		else:
-			label.text = "—"
-	if size.x < 950 and show_queue:
-		secondary_reason.text = tr("Queue %d / 3") % entries.size()
-	_layout()
+## How many of each order wait in line, and how far along the first one is.
+func set_queued(waiting: Dictionary) -> void:
+	for action: String in SLOTS:
+		var entry: Dictionary = waiting.get(action, {})
+		command_buttons[action].count = int(entry.get("count", 0))
+		command_buttons[action].progress = float(entry.get("progress", 0.0))
 
 func show_notice(message: String, important: bool = false, look_at: Vector2i = Vector2i(-1, -1)) -> void:
 	if message.is_empty() or message == last_notification:
@@ -1368,12 +1279,12 @@ func show_notice(message: String, important: bool = false, look_at: Vector2i = V
 		return
 	last_notification = message
 	notification_tile = look_at
+	notification_age = 9.0 if look_at.x >= 0 else 5.0 if important else 3.0
 	_place_notice(notification_panel.position, notification_panel.size)
 	# The mark in front hides plain text from auto-translate, so translate it here.
 	notification_label.text = ("! " if important else "* ") + tr(message)
-	notification_panel.show()
+	_refresh_notice()
 	log_event(tr(message))
-	notification_age = 9.0 if look_at.x >= 0 else 5.0 if important else 3.0
 
 func log_event(message: String) -> void:
 	event_log.push_front(message)
@@ -1480,9 +1391,21 @@ func show_result(outcome: String, reason: String, tip: String = "") -> void:
 	result_tip.visible = not tip.is_empty()
 
 func _process(delta: float) -> void:
+	if need_panel.visible:
+		_place_needs()
+	if short_age > 0.0:
+		short_age -= delta
+		_tint_resources()
+	if not held_action.is_empty():
+		held_for += delta
+		if held_for >= HOLD_SECONDS:
+			var action := held_action
+			held_action = ""
+			hold_used = true
+			dequeue.emit(action)
 	if notification_age > 0:
 		notification_age -= delta
 		if notification_age <= 0:
-			notification_panel.hide()
 			notification_tile = Vector2i(-1, -1)
+			_refresh_notice()
 			last_notification = ""

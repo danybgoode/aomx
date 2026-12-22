@@ -78,9 +78,7 @@ func _run() -> void:
 		"phone landscape starts the camera at the player's command post")
 	check(ui.bottom.position.y - (ui.top.position.y + ui.top.size.y) >= 120.0,
 		"phone landscape keeps a pickable board band between top and commands")
-	check(ui.command_scroll.size.y >= 44.0 and ui.secondary_toggle.get_global_rect().end.y <= ui.command_panel.get_global_rect().position.y,
-		"phone landscape keeps a complete command row and context toggle")
-	check(ui.command_buttons["move"].size.y <= 44.0 and ui.command_buttons["move"].get_global_rect().end.y <= ui.command_panel.get_global_rect().end.y,
+	check(ui.command_buttons["move"].size.y >= 44.0 and ui.command_buttons["move"].get_global_rect().end.y <= ui.command_panel.get_global_rect().end.y,
 		"phone landscape command labels stay inside their tap targets")
 	root.size = Vector2i(390, 844)
 	await process_frame

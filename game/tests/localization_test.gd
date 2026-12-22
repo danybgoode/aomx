@@ -58,8 +58,8 @@ func _run() -> void:
 	client.selected_ids.append(client.selected_id)
 	client._update_hud()
 	await process_frame
-	check(client.hud_ui.age_label.text.begins_with("EDAD"), "HUD age reads in Spanish")
-	check(client.hud_ui.faction_label.text == "TÚ · POBLANOS", "HUD faction badge reads in Spanish")
+	check(client.hud_ui.age_badge.tooltip_text.begins_with("Edad"), "HUD age reads in Spanish")
+	check(client.hud_ui.faction_badge.tooltip_text.begins_with("Poblanos") and client.hud_ui.menu_button.tooltip_text == "Settings, new match and main menu" and tr("Settings, new match and main menu").begins_with("Ajustes"), "HUD badge and menu explain themselves in Spanish")
 	_expect_no_leaks(client, "match HUD")
 	client.hud_ui.diagnostics.show()
 	await process_frame
@@ -70,7 +70,7 @@ func _run() -> void:
 	client._set_locale("en")
 	await process_frame
 	client._update_hud()
-	check(client.hud_ui.age_label.text.begins_with("AGE · OUT-OF-TOWNER"), "switching back to English updates the HUD live")
+	check(client.hud_ui.age_badge.tooltip_text.to_upper().begins_with("CURRENT AGE: OUT-OF-TOWNER"), "switching back to English updates the HUD live")
 	client.chosen_locale = previous
 	client._save_ui_settings()
 	GameText.apply(GameText.initial_locale(previous))
