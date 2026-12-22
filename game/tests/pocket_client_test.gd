@@ -648,7 +648,8 @@ func _check_cuadra(field: Control) -> void:
 	# Start from no clean streak too: on a fast runner the bot has already cleared waves by now.
 	run.clean = 0
 	check(field.cuadra_target() == 0.0, "a fresh run's block is still ours")
-	run.lives = lives - 6
+	# From the starting lives: the trique is random and one of them adds lives (that made this flaky too).
+	run.lives = int(field.Run.content().start.lives) - 6
 	var hurt: float = field.cuadra_target()
 	run.clean = 2
 	var healed: float = field.cuadra_target()
