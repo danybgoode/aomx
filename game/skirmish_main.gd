@@ -31,14 +31,15 @@ const BOSS_ART_SCALE := 1.35
 const PICK_RADIUS := 22.0
 const EDGE_TILES := 16
 const CITY_BLOCKS := ["centro", "condesa", "coyoacan", "delvalle", "offices", "polanco", "romanorte", "santafe", "tepito"]
-const FOG_UNSEEN := Color(0.03, 0.045, 0.1, 0.9)
-const FOG_EXPLORED := Color(0.05, 0.07, 0.11, 0.42)
+const FOG_UNSEEN := Color(0.07, 0.06, 0.16, 0.9)
+const FOG_EXPLORED := Color(0.10, 0.10, 0.24, 0.24)
 const CAR_COLORS := [Color("e2557f"), Color("f2efe8"), Color("4c86c6"), Color("d9b03c")]
 const GROUND_ORDERS := ["move", "attack_move", "gather", "plant", "build", "attack", "repair", "assist", "steal", "rally", "metro"]
 const MARK_BLUE := Color("a7dbf2")
 const MARKER_SECONDS := 1.0
 const HIDDEN_SHARE := 0.4
 const HiddenUnitShader = preload("res://ui/hidden_unit.gdshader")
+const FogShader = preload("res://ui/fog.gdshader")
 const TERRAIN_MARGIN := 7
 const WONDER_LINE := "Defend it for 90 seconds to win."
 const BARK_SECONDS := 2.4
@@ -70,6 +71,9 @@ var setup_logo: Label
 var setup_logo_accent: Label
 var setup_tagline_panel: PanelContainer
 var setup_navigation: VBoxContainer
+var setup_nav_buttons: Dictionary = {}
+var setup_sections: Dictionary = {}
+var home_section := "quick"
 var setup_campaign_nav: Button
 var setup_scroll: ScrollContainer
 var setup_help_dialog: AcceptDialog
@@ -262,8 +266,7 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	_apply_saved_locale()
-	if OS.has_feature("web"):
-		get_tree().root.content_scale_factor = clampf(DisplayServer.screen_get_scale(), 1.0, 4.0)
+	_apply_display_scale(true)
 	art.load_manifest()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	outbox.game_version = Skirmish.GAME_VERSION
@@ -309,6 +312,9 @@ func _ready() -> void:
 	fog_layer = Node2D.new()
 	fog_layer.show_behind_parent = true
 	fog_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var fog_material := ShaderMaterial.new()
+	fog_material.shader = FogShader
+	fog_layer.material = fog_material
 	fog_layer.draw.connect(_draw_fog)
 	add_child(fog_layer)
 	traffic_layer = Node2D.new()
@@ -377,6 +383,23 @@ func _ready() -> void:
 	_show_setup()
 	_update_hud()
 	call_deferred("_layout_setup")
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_DPI_CHANGE and is_node_ready():
+		_apply_display_scale(false)
+
+## Web and macOS report window pixels, so a Retina screen needs its scale or everything draws at half size.
+func _apply_display_scale(opening: bool) -> void:
+	if DisplayServer.get_name() == "headless" or not (OS.has_feature("web") or OS.has_feature("macos")):
+		return
+	var window := get_tree().root
+	var factor := clampf(DisplayServer.screen_get_scale(window.current_screen), 1.0, 4.0)
+	window.content_scale_factor = factor
+	# The project's window size is in points: give it the same room on a Retina screen.
+	if opening and factor > 1.0 and OS.has_feature("macos") and window.mode == Window.MODE_WINDOWED:
+		var usable := DisplayServer.screen_get_usable_rect(window.current_screen)
+		window.size = Vector2i(Vector2(window.size) * factor).min(usable.size)
+		window.position = usable.position + (usable.size - window.size) / 2
 
 func _build_match_hud(layer: CanvasLayer) -> void:
 	hud_ui = BattleHud.new()
@@ -735,8 +758,7 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 		nav_button.custom_minimum_size.y = 50
 		nav_button.add_theme_font_size_override("font_size", 19)
 		preload("res://ui/hud_skin.gd").apply_button(nav_button)
-		if entry[1] == "quick":
-			nav_button.add_theme_stylebox_override("normal", preload("res://ui/hud_skin.gd").button(Color("a32542"), Color("ffd78a")))
+		setup_nav_buttons[entry[1]] = nav_button
 		if entry[1] == "campaign":
 			setup_campaign_nav = nav_button
 			nav_button.disabled = not _campaign_allowed()
@@ -752,7 +774,8 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 	setup_panel.size = Vector2(810, 420)
 	setup_panel.add_theme_stylebox_override("panel", preload("res://ui/hud_skin.gd").panel(10, true))
 	layer.add_child(setup_panel)
-	setup_panel.visibility_changed.connect(func() -> void: setup_background.visible = setup_panel.visible)
+	setup_panel.visibility_changed.connect(_refresh_home)
+	hud_ui.diagnostics.visibility_changed.connect(_refresh_home)
 	var margin := MarginContainer.new()
 	for side in ["left", "top", "right", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 24)
@@ -963,6 +986,7 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 	var battle := _setup_section(setup_choice_grid, "2. DEFINE TU BATALLA")
 	var rival := _setup_section(setup_choice_grid, "3. ELIGE A TU OPONENTE")
 	var continue_section := _setup_section(setup_choice_grid, "CONTINÚA O ÚNETE")
+	setup_sections = {"factions": factions.get_parent(), "battle": battle.get_parent(), "rival": rival.get_parent()}
 	for control in setup_factions.values() + [note]:
 		control.reparent(factions, false)
 	for control in [mode_label, setup_mode, setup_objective_label, setup_objective, setup_mission, setup_campaign_note,
@@ -994,20 +1018,47 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 
 func _setup_navigation_action(action: String) -> void:
 	match action:
-		"quick":
-			_choose_mode(0)
+		"quick", "campaign", "multiplayer":
+			hud_ui.diagnostics.hide()
+			home_section = action
+			_choose_mode(1 if action == "campaign" else 0)
 			setup_scroll.scroll_vertical = 0
-		"campaign":
-			_choose_mode(1)
-			setup_scroll.scroll_vertical = 0
-		"multiplayer":
-			setup_online_code.grab_focus()
+			if action == "multiplayer":
+				setup_online_code.grab_focus()
 		"help":
 			setup_help_dialog.popup_centered(Vector2i(520, 280))
 		"settings":
-			setup_ui_scale.grab_focus()
+			_update_hud()
+			hud_ui.diagnostics.show()
 		"exit":
 			get_tree().quit()
+
+## Which home section is open: its button is lit and only its controls show.
+func _refresh_home() -> void:
+	if setup_panel == null or setup_start == null or setup_background == null:
+		return
+	var home := setup_panel.visible
+	var settings: bool = home and hud_ui.diagnostics.visible
+	setup_background.visible = home
+	# The settings panel takes this one's place; it must also stop catching clicks.
+	setup_panel.modulate.a = 0.0 if settings else 1.0
+	setup_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE if settings else Control.MOUSE_FILTER_STOP
+	setup_panel.get_child(0).visible = not settings
+	hud_ui.set_home(home, setup_panel.get_parent())
+	var online_section := home_section == "multiplayer"
+	for id in setup_sections:
+		setup_sections[id].visible = not online_section
+	setup_start.visible = not online_section
+	setup_goal.visible = not online_section
+	var lit := "settings" if settings else home_section
+	for id in setup_nav_buttons:
+		var on: bool = id == lit
+		var button: Button = setup_nav_buttons[id]
+		button.add_theme_stylebox_override("normal", HudSkin.button(Color("a32542") if on else HudSkin.STONE_LIGHT, Color("ffd78a") if on else HudSkin.BRONZE))
+		button.add_theme_stylebox_override("hover", HudSkin.button(Color("c2364d") if on else Color("4b483b"), HudSkin.GOLD))
+
+func _setup_factor() -> float:
+	return clampf(get_viewport().get_visible_rect().size.x / 1280.0, 0.78, 1.2) * ui_scale
 
 func _setup_section(grid: GridContainer, heading: String) -> VBoxContainer:
 	var panel := PanelContainer.new()
@@ -1084,11 +1135,10 @@ func _layout_setup() -> void:
 		return
 	var view := get_viewport().get_visible_rect().size
 	setup_background.size = view
-	var setup_factor := clampf(view.x / 1280.0, 0.78, 1.2) * ui_scale
+	var setup_factor := _setup_factor()
 	var layout_view := view / setup_factor
 	var mobile := view.x < 1000.0 or view.y < 650.0
 	var landscape := layout_view.x > layout_view.y
-	setup_choice_grid.columns = 1 if mobile else 2
 	setup_logo.text = "BATTLE FOR LA ROMA" if mobile else "BATTLE FOR"
 	setup_logo.position = Vector2(20, 16)
 	setup_logo.size = Vector2(view.x - 36 if mobile else view.x * 0.22 - 20, 70)
@@ -1096,15 +1146,25 @@ func _layout_setup() -> void:
 	setup_logo_accent.visible = not mobile
 	setup_tagline_panel.visible = not mobile
 	setup_navigation.visible = not mobile
+	# The rail follows the interface size as far as the window has room for it.
+	var rail_share := minf(0.3, 0.23 + (ui_scale - 1.0) * 0.14)
 	if not mobile:
-		var rail_width := minf(360.0, view.x * 0.23 - 42.0)
-		setup_logo_accent.position = Vector2(18, 75)
-		setup_logo_accent.size = Vector2(rail_width, 90)
-		setup_logo_accent.add_theme_font_size_override("font_size", 68 if view.x > 1450.0 else 52)
-		setup_tagline_panel.position = Vector2(20, 166)
-		setup_tagline_panel.size = Vector2(rail_width, 62)
-		setup_navigation.position = Vector2(20, 270)
-		setup_navigation.size = Vector2(rail_width, 370)
+		var rail_width := view.x * rail_share - 42.0
+		var k := minf(setup_factor, minf(rail_width / 236.0, (view.y - 16.0) / 640.0))
+		setup_logo.add_theme_font_size_override("font_size", roundi(37.0 * k))
+		setup_logo.size = Vector2(rail_width, 60.0 * k)
+		setup_logo_accent.position = Vector2(18, 16.0 + 54.0 * k)
+		setup_logo_accent.size = Vector2(rail_width, 80.0 * k)
+		setup_logo_accent.add_theme_font_size_override("font_size", roundi(52.0 * k))
+		var tagline: Label = setup_tagline_panel.get_child(0)
+		tagline.add_theme_font_size_override("font_size", roundi(13.0 * k))
+		setup_tagline_panel.position = Vector2(20, 16.0 + 146.0 * k)
+		setup_tagline_panel.size = Vector2(rail_width, 56.0 * k)
+		setup_navigation.position = Vector2(20, 16.0 + 236.0 * k)
+		setup_navigation.size = Vector2(rail_width, 370.0 * k)
+		for button: Button in setup_nav_buttons.values():
+			button.custom_minimum_size.y = 50.0 * k
+			button.add_theme_font_size_override("font_size", roundi(19.0 * k))
 	var hold_seconds := int(sim.content.objectives.district_hold_ticks / 10)
 	if selected_map == "la_roma":
 		setup_goal.text = (tr("Destroy enemy post or hold Cibeles for %ds.") % hold_seconds) if mobile else str(MapGeography.map_copy("la_roma", GameText.current()).get("wins", "Destroy the opposing command post or hold Cibeles for 75 seconds."))
@@ -1139,7 +1199,7 @@ func _layout_setup() -> void:
 		picker.fit_to_longest_item = false
 		picker.clip_text = true
 	var title: Label = column.get_child(0)
-	title.text = "CAMPAÑA" if campaign_mode else "NUEVA BATALLA"
+	title.text = "MULTIJUGADOR" if home_section == "multiplayer" else "CAMPAÑA" if campaign_mode else "NUEVA BATALLA"
 	title.add_theme_font_size_override("font_size", 22 if mobile else 30)
 	setup_difficulty.custom_minimum_size.y = 32 if mobile else 38
 	setup_map.custom_minimum_size.y = 32 if mobile else 38
@@ -1151,9 +1211,18 @@ func _layout_setup() -> void:
 		setup_panel.size = Vector2(layout_view.x - 24, minf(layout_view.y - 24, (view.y - 142.0) / setup_factor))
 		setup_panel.position = Vector2((view.x - setup_panel.size.x * setup_factor) * 0.5, 130)
 	else:
-		var left_space := view.x * 0.23 / setup_factor
+		var left_space := view.x * rail_share / setup_factor
 		setup_panel.size = Vector2(minf(1080.0, layout_view.x - left_space - 24), minf(700.0, layout_view.y - 40))
 		setup_panel.position = Vector2(left_space * setup_factor, (view.y - setup_panel.size.y * setup_factor) * 0.5)
+	# Two columns need room: a large interface size or one open section reads better in one.
+	var form_width := layout_view.x - 24.0 - (0.0 if mobile else view.x * rail_share / setup_factor)
+	var columns := 1 if mobile or home_section == "multiplayer" or form_width < 760.0 else 2
+	if setup_choice_grid.columns != columns:
+		setup_choice_grid.columns = columns
+		# The panel can only shrink once the narrower grid has been measured.
+		_layout_setup.call_deferred()
+	hud_ui.home_rect = Rect2() if mobile else Rect2(view.x * rail_share, 20, view.x * (1.0 - rail_share) - 24.0, view.y - 40.0)
+	_refresh_home()
 	if replay_button != null:
 		var objectives: Panel = hud_ui.objective_panel
 		var replay_x := objectives.position.x + objectives.size.x + 10.0
@@ -1234,6 +1303,8 @@ func _choose_mode(index: int) -> void:
 	var entering_campaign := index == 1 and not campaign_mode
 	campaign_mode = index == 1 and _campaign_allowed()
 	team_mode = index == 2
+	if home_section != "multiplayer" or index != 0:
+		home_section = "campaign" if campaign_mode else "quick"
 	setup_mode.select(1 if campaign_mode else 2 if team_mode else 0)
 	if entering_campaign and campaign_mode:
 		var chapter := CampaignMissions.find_mission(selected_mission)
@@ -4235,7 +4306,20 @@ func _paint_fog(area: Rect2i) -> void:
 	for y in range(area.position.y, area.end.y):
 		for x in range(area.position.x, area.end.x):
 			var tile := Vector2i(x, y)
-			fog_image.set_pixel(x, y, Color.TRANSPARENT if sim.is_visible(Skirmish.HUMAN, tile) else FOG_EXPLORED if sim.is_explored(Skirmish.HUMAN, tile) else FOG_UNSEEN)
+			fog_image.set_pixel(x, y, Color(FOG_EXPLORED, 0.0) if _fog_lit(tile, sim.is_visible) else FOG_EXPLORED if _fog_lit(tile, sim.is_explored) else FOG_UNSEEN)
+
+## Sight stops at walls, so the inside of a closed block never lights by the rules. For the picture only,
+## a wall takes the light of the ground beside it.
+func _fog_lit(tile: Vector2i, seen: Callable) -> bool:
+	if seen.call(Skirmish.HUMAN, tile):
+		return true
+	if not sim._wall(tile):
+		return false
+	for reach in [1, 2, 3]:
+		for way in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			if seen.call(Skirmish.HUMAN, tile + way * reach):
+				return true
+	return false
 
 func _draw_fog() -> void:
 	if fog_texture == null:

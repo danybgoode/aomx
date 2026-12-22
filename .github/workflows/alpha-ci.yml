@@ -118,7 +118,7 @@ jobs:
             rules_content_test.gd strategic_economy_test.gd food_field_test.gd strategic_progression_test.gd \
             strategic_ai_test.gd strategic_opponent_test.gd opponent_scenario_report.gd \
             skirmish_persistence_test.gd skirmish_replay_test.gd multiplayer_replay_test.gd \
-            cross_platform_hash_test.gd skirmish_save_client_test.gd warfare_test.gd localization_test.gd readable_board_test.gd rts_roles_test.gd city_economy_test.gd city_client_test.gd; do
+            cross_platform_hash_test.gd skirmish_save_client_test.gd warfare_test.gd localization_test.gd readable_board_test.gd rts_roles_test.gd city_economy_test.gd city_client_test.gd que_se_lea_test.gd; do
             echo "::group::$test"
             "$GODOT_BIN" --headless --path game --script "res://tests/$test"
             echo "::endgroup::"

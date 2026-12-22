@@ -84,6 +84,10 @@ var resume_button: Button
 var export_save_button: Button
 var import_save_button: Button
 var close_diagnostics: Button
+var match_only: Array[Control] = []
+var home_rect := Rect2()
+var at_home := false
+var cancel_slot: Panel
 var gold_label: Label
 var resource_row: GridContainer
 var top_actions: HBoxContainer
@@ -429,6 +433,10 @@ func _build() -> void:
 		b.pressed.connect(func() -> void: command.emit(action))
 		command_strip.add_child(b)
 		command_buttons[action] = b
+	cancel_slot = _panel(command_strip, 3)
+	cancel_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cancel_slot.modulate.a = 0.35
+	cancel_slot.hide()
 	command_help = _label(command_panel, "", 16, HudSkin.GOLD)
 	command_help.name = "Help"
 	command_empty = _label(command_panel, "SELECT AN ACTOR", 18, HudSkin.MUTED)
@@ -585,6 +593,7 @@ func _build() -> void:
 	import_save_button.pressed.connect(func() -> void: import_save_requested.emit())
 	event_log_label = _label(diag_col, "EVENTS", 16, HudSkin.MUTED)
 	event_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	match_only = [save_button, resume_button, return_home, event_log_label]
 	invite_input = LineEdit.new()
 	invite_input.placeholder_text = "Private alpha invite code"
 	invite_input.secret = true
@@ -826,12 +835,26 @@ func _place_notice(at: Vector2, area: Vector2) -> void:
 	notification_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	notification_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
+## From the home screen the same settings open beside the navigation, without the match-only actions.
+## The match HUD is hidden there, so the panel moves to `host` until the match starts.
+func set_home(value: bool, host: Node) -> void:
+	at_home = value
+	var wanted: Node = host if value else self
+	if diagnostics.get_parent() != wanted:
+		diagnostics.reparent(wanted, false)
+	for control in match_only:
+		control.visible = not value
+	_layout_dialogs()
+
 func _layout_dialogs() -> void:
 	var w := size.x
 	var h := size.y
 	var text_scale := _desired_scale(size)
 	diagnostics.size = Vector2(minf(950.0, w - 24.0), minf(720.0, h - 24.0))
 	diagnostics.position = (size - diagnostics.size) * 0.5
+	if at_home and home_rect.has_area():
+		diagnostics.size = Vector2(minf(950.0, home_rect.size.x), minf(720.0, home_rect.size.y))
+		diagnostics.position = Vector2(home_rect.position.x, home_rect.get_center().y - diagnostics.size.y * 0.5)
 	var diag_scroll: ScrollContainer = diagnostics.get_child(0)
 	diag_scroll.position = Vector2(12, 12)
 	diag_scroll.size = diagnostics.size - Vector2(24, 24)
@@ -966,17 +989,22 @@ func _layout_action_bar() -> void:
 	var pad := 6.0
 	var inner := bar_h - pad * 2.0
 	var actions := _visible_actions()
+	# Cancel comes and goes with every order and queue: its place is always kept, so nothing slides.
+	var slots := actions.size() + (1 if not actions.is_empty() and not command_buttons.cancel.visible else 0)
 	var queue_w := 3.0 * 62.0 * k + 16.0 if queue_title.visible else 0.0
 	# One row shows faces and prices, so keep it whenever the screen has room.
-	var one_row := float(actions.size()) * (92.0 * k + 4.0) + 292.0 * k + queue_w + pad * 4.0
-	var rows := 1 if actions.size() <= 6 or one_row <= size.x - 12.0 else 2
-	var columns := ceili(float(actions.size()) / float(rows))
+	var one_row := float(slots) * (92.0 * k + 4.0) + 292.0 * k + queue_w + pad * 4.0
+	var rows := 1 if slots <= 6 or one_row <= size.x - 12.0 else 2
+	var columns := ceili(float(slots) / float(rows))
 	var item := Vector2(92.0 * k, inner) if rows == 1 else Vector2(88.0 * k, (inner - 4.0) * 0.5)
 	for index in actions.size():
 		var button: Button = command_buttons[actions[index]]
 		button.custom_minimum_size = Vector2.ZERO
 		button.position = Vector2(float(index % maxi(1, columns)) * (item.x + 4.0), float(index / maxi(1, columns)) * (item.y + 4.0))
 		button.size = item
+	cancel_slot.visible = slots > actions.size()
+	cancel_slot.position = Vector2(float((slots - 1) % maxi(1, columns)) * (item.x + 4.0), float((slots - 1) / maxi(1, columns)) * (item.y + 4.0))
+	cancel_slot.size = item
 	var commands_w := maxf(0.0, float(columns) * (item.x + 4.0) - 4.0)
 	command_strip.custom_minimum_size = Vector2(commands_w, inner)
 	command_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1231,6 +1259,7 @@ func reflow_commands() -> void:
 	if not stacked:
 		_layout_action_bar()
 		return
+	cancel_slot.hide()
 	var item_w := 112.0 if stacked else minf(128.0, (command_scroll.size.x - 20.0) / 4.0)
 	var item_h := (72.0 if size.x < 620 else (44.0 if size.x < 1000 and size.y < 500 else 82.0)) if stacked else 64.0
 	var i := 0
@@ -1307,7 +1336,7 @@ func set_secondary(title: String, cards: Array[Dictionary]) -> void:
 
 func set_queue(entries: Array) -> void:
 	var show_queue := not entries.is_empty() or secondary_title.text in ["PRODUCTION", "RESEARCH"]
-	queue_title.visible = show_queue and size.x >= 950 and (is_compact() or not entries.is_empty())
+	queue_title.visible = show_queue and size.x >= 950
 	queue_title.text = tr("QUEUE  %d / 3") % entries.size()
 	for i in 3:
 		var slot: Panel = queue_slots[i]
