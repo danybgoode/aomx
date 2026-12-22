@@ -65,7 +65,7 @@ func verify() -> void:
   assert(not scene.setup_mode.is_item_disabled(2), "Public team skirmish must be available")
   assert(scene.setup_online_button.visible, "Public room join must be visible")
   TranslationServer.set_locale("es")
-  assert(scene.tr("Worker") == "Obrero", "Spanish translation must load")
+  assert(scene.tr("Notary") == "Notaría", "Spanish translation must load")
   TranslationServer.set_locale("en")
   assert(scene.tr("PARTIDA RÁPIDA") == "QUICK MATCH", "English translation must load")
   var has_multiplayer := false
@@ -99,7 +99,7 @@ func verify() -> void:
   };
   for (const zip of [macZip, webZip]) {
     const pattern = zip === macZip ? '*.app/Contents/Resources/*.pck' : 'index.pck';
-    packHas(zip, pattern, 'Obrero');
+    packHas(zip, pattern, 'Notaría');
     packHas(zip, pattern, 'QUICK MATCH');
   }
   const manifest = {
