@@ -1,6 +1,6 @@
 ---
 status: in-progress
-phase: In review
+phase: Verifying
 slug: que-se-lea
 title: "Que se lea: the RTS at a readable size"
 area: 02-civilizations-and-world

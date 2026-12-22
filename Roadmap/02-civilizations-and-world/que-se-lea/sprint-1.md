@@ -7,7 +7,7 @@ stories_total: 4
 
 # Que se lea: the RTS at a readable size · Sprint 1: Size, buttons, home and fog
 
-**Status:** 🟦 In review · [PR #236](https://github.com/danybgoode/aomx/pull/236) · not released yet
+**Status:** ✅ Shipped 2026-12-22 · [PR #236](https://github.com/danybgoode/aomx/pull/236) · `public-73853261263a` · [record](../../../docs/release/que-se-lea-release-2026-12-22.md), owner look owed
 
 ## Stories
 
