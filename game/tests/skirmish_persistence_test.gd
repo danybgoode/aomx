@@ -17,6 +17,7 @@ func _initialize() -> void:
 	game.other_stockpiles[Skirmish.HUMAN].materiales = 6
 	game.other_stockpiles[Skirmish.HUMAN].terrenos = 5
 	game.age_index[Skirmish.HUMAN] = 1
+	game.age_cards[Skirmish.HUMAN] = ["fotocopias"]
 	game.researched[Skirmish.HUMAN] = ["carry_capacity_i"]
 	game.resource_sources[Skirmish.HUMAN].terrenos.amount = 0
 	game.resource_sources[Skirmish.HUMAN].terrenos.refresh_remaining = 12

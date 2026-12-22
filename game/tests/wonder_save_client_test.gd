@@ -27,6 +27,7 @@ func _run() -> void:
 		"start pins the served evaluation proof")
 	client.sim.ai_enabled = false
 	client.sim.age_index[Skirmish.HUMAN] = 2
+	client.sim.age_cards[Skirmish.HUMAN] = ["fotocopias", "vales"]
 	for resource_id in Skirmish.RESOURCE_IDS:
 		client.sim._add_balance(Skirmish.HUMAN, resource_id, 50)
 	var worker: int = client.sim._find(Skirmish.HUMAN, "worker")

@@ -29,7 +29,7 @@ const NAMES := {
 	# Unit activity
 	"idle": "Idle", "move": "Moving", "gather": "Gathering", "deliver": "Delivering", "build": "Building",
 	"repair": "Repairing", "assist": "Assisting", "attack": "Attacking", "attack_move": "Advancing",
-	"hold": "Holding", "steal": "Stealing", "plant": "Planting", "train": "Training",
+	"hold": "Holding", "steal": "Stealing", "plant": "Planting", "metro": "Taking the Metro", "train": "Training",
 	# Attack classes
 	"blunt": "Blunt", "piercing": "Piercing", "none": "None",
 	# Center states
@@ -46,6 +46,8 @@ const NAMES := {
 static func source(id: String) -> String:
 	if NAMES.has(id):
 		return NAMES[id]
+	if Canon.has("cards", id):
+		return Canon.card(id).name
 	return Canon.rts(id).get("name", id.replace("_", " ").capitalize())
 
 ## Translated display name for an id, for text composed at runtime.

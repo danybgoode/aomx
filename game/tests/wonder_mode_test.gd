@@ -21,6 +21,7 @@ func _initialize() -> void:
 			"Wonder save restores on " + map_id)
 		check(Replay.verify(Replay.record(mapped_game)).ok, "Wonder replay verifies on " + map_id)
 		mapped_game.age_index[Skirmish.COMPUTER] = 2
+		mapped_game.age_cards[Skirmish.COMPUTER] = ["fotocopias", "vales"]
 		for resource_id in Skirmish.RESOURCE_IDS:
 			mapped_game._add_balance(Skirmish.COMPUTER, resource_id, 50)
 		check(mapped_game._ai_build("wonder") and mapped_game._find(Skirmish.COMPUTER, "wonder") != -1,
@@ -35,6 +36,7 @@ func _initialize() -> void:
 		var target := {"kind": "wonder", "pos": Vector2i(5, 8)}
 		check(game.issue(Skirmish.HUMAN, "build", worker, target).reason == "age_required", faction + " must reach godin")
 		game.age_index[Skirmish.HUMAN] = 2
+		game.age_cards[Skirmish.HUMAN] = ["fotocopias", "vales"]
 		for resource_id in Skirmish.RESOURCE_IDS:
 			game._add_balance(Skirmish.HUMAN, resource_id, 100)
 		var before := game.balance(Skirmish.HUMAN, "materiales")
@@ -105,6 +107,7 @@ func _initialize() -> void:
 	rival._add_entity(Skirmish.COMPUTER, "melee", Vector2i(15, 12))
 	rival._add_entity(Skirmish.COMPUTER, "ranged", Vector2i(15, 13))
 	rival.age_index[Skirmish.COMPUTER] = 2
+	rival.age_cards[Skirmish.COMPUTER] = ["fotocopias", "vales"]
 	rival.researched[Skirmish.COMPUTER] = ["carry_capacity_i"]
 	for resource_id in Skirmish.RESOURCE_IDS:
 		rival._add_balance(Skirmish.COMPUTER, resource_id, 100)

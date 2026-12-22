@@ -32,7 +32,8 @@ const EDGE_TILES := 16
 const CITY_BLOCKS := ["centro", "condesa", "coyoacan", "delvalle", "offices", "polanco", "romanorte", "santafe", "tepito"]
 const FOG_UNSEEN := Color(0.03, 0.045, 0.1, 0.9)
 const FOG_EXPLORED := Color(0.05, 0.07, 0.11, 0.42)
-const GROUND_ORDERS := ["move", "attack_move", "gather", "plant", "build", "attack", "repair", "assist", "steal", "rally"]
+const CAR_COLORS := [Color("e2557f"), Color("f2efe8"), Color("4c86c6"), Color("d9b03c")]
+const GROUND_ORDERS := ["move", "attack_move", "gather", "plant", "build", "attack", "repair", "assist", "steal", "rally", "metro"]
 const MARK_BLUE := Color("a7dbf2")
 const MARKER_SECONDS := 1.0
 const HIDDEN_SHARE := 0.4
@@ -206,6 +207,8 @@ var terrain_layer: Node2D
 var terrain_region := Rect2i()
 var terrain_sim := 0
 var fog_layer: Node2D
+var traffic_layer: Node2D
+var traffic_key := ""
 var fog_image: Image
 var fog_texture: ImageTexture
 var fog_key := ""
@@ -215,6 +218,12 @@ var cue_serial := 0
 var pending_online_cues: Array[Dictionary] = []
 var last_presentation_result := ""
 var last_presented_tick := 0
+var last_rent_due := 0
+var last_payday_due := 0
+var last_riders: Array[int] = []
+# Who was selected on the way into the Metro, to select them again on the way out.
+var riding_selection: Array[int] = []
+var last_group_out: Array[int] = []
 var audio_settings_path := "user://audio-settings.v1.json"
 var ui_settings_path := "user://ui-settings.v2.json"
 var legacy_ui_settings_path := "user://ui-settings.v1.json"
@@ -296,6 +305,10 @@ func _ready() -> void:
 	fog_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	fog_layer.draw.connect(_draw_fog)
 	add_child(fog_layer)
+	traffic_layer = Node2D.new()
+	traffic_layer.show_behind_parent = true
+	traffic_layer.draw.connect(_draw_traffic)
+	add_child(traffic_layer)
 	hidden_layer = Node2D.new()
 	var hidden_material := ShaderMaterial.new()
 	hidden_material.shader = HiddenUnitShader
@@ -545,6 +558,11 @@ func _baseline_presentation() -> void:
 	last_district_state = sim.district_state
 	last_presentation_result = sim.result
 	last_presented_tick = sim.tick_number
+	last_rent_due = sim.rent_due(Skirmish.HUMAN)
+	last_payday_due = sim.payday_due(Skirmish.HUMAN)
+	riding_selection.clear()
+	last_group_out.clear()
+	last_riders.assign(sim.metro_riders.filter(func(rider: Dictionary) -> bool: return rider.entity.side == Skirmish.HUMAN).map(func(rider: Dictionary) -> int: return int(rider.entity.id)))
 
 func _emit_cue(kind: String, key: String, tile: Vector2i = Vector2i(-1, -1)) -> bool:
 	if tile.x >= 0 and kind not in ["order-confirm", "order-reject"] and not sim.is_visible(Skirmish.HUMAN, tile):
@@ -1592,6 +1610,8 @@ func _on_online_state(response: Dictionary) -> void:
 		for id in selected_ids.duplicate():
 			if not sim.entities.has(id):
 				selected_ids.erase(id)
+				if sim.metro_riders.any(func(rider: Dictionary) -> bool: return int(rider.entity.id) == id):
+					riding_selection.append(id)
 		if selected_id != -1 and not sim.entities.has(selected_id):
 			selected_id = selected_ids[0] if not selected_ids.is_empty() else -1
 		_observe_events()
@@ -1903,6 +1923,8 @@ func _process(delta: float) -> void:
 		for id in selected_ids.duplicate():
 			if not sim.entities.has(id):
 				selected_ids.erase(id)
+				if sim.metro_riders.any(func(rider: Dictionary) -> bool: return int(rider.entity.id) == id):
+					riding_selection.append(id)
 		if selected_id != -1 and not sim.entities.has(selected_id):
 			selected_id = selected_ids[0] if not selected_ids.is_empty() else -1
 			target_mode = ""
@@ -1947,12 +1969,15 @@ func _say(id: int, moment: String, speaker: Dictionary = {}) -> void:
 	queue_redraw()
 
 func _observe_events() -> void:
+	var was_riding := last_riders.duplicate()
+	_observe_city()
+	_observe_metro()
 	for id in sim.entities:
 		var entity: Dictionary = sim.entities[id]
 		if entity.side != Skirmish.HUMAN:
 			continue
 		if not last_event_entities.has(id):
-			if entity.kind in sim.content.units:
+			if entity.kind in sim.content.units and id not in was_riding:
 				hud_ui.show_notice(tr("%s ready") % GameText.name(str(entity.kind)))
 				_emit_cue("construction", "%s:ready:%d" % [match_id, id], entity.pos)
 		elif not last_event_entities[id].complete and entity.complete:
@@ -1986,7 +2011,7 @@ func _observe_events() -> void:
 					hud_ui.minimap.ping(entity.pos)
 					last_attack_notice_tick = sim.tick_number
 	for id in last_event_entities:
-		if sim.entities.has(id):
+		if sim.entities.has(id) or id in last_riders:
 			continue
 		var previous: Dictionary = last_event_entities[id]
 		if previous.side == Skirmish.HUMAN and previous.kind in sim.content.units:
@@ -2136,7 +2161,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				elif not event.shift_pressed:
 					selected_ids.clear()
 				selected_id = selected_ids[0] if not selected_ids.is_empty() else -1
-				selected_source_tile = clicked_source.source.pos if selected_id == -1 and not clicked_source.is_empty() else Vector2i(-1, -1)
+				selected_source_tile = clicked_source.source.pos if selected_id == -1 and not clicked_source.is_empty() else _station_at(event.position, tile) if selected_id == -1 else Vector2i(-1, -1)
 				target_mode = ""
 				placing = false
 				if selected_id != -1:
@@ -2149,7 +2174,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if target_id == -1:
 				target_id = sim.entity_at(tile)
 			var source_site := _source_site_at(event.position, tile)
-			if _command_state("gather").visible and not source_site.is_empty():
+			var station := _station_at(event.position, tile) if target_id == -1 else Skirmish.NO_TILE
+			if station != Skirmish.NO_TILE and selected.kind in sim.content.units:
+				_issue_order("metro", station, station)
+			elif _command_state("gather").visible and not source_site.is_empty():
 				_issue_source_order(source_site)
 			elif selected.kind in sim.content.buildings and _command_state("rally").visible and not source_site.is_empty():
 				_issue_order("rally", source_site.source.pos, source_site.source.pos)
@@ -2293,7 +2321,7 @@ func _issue_order(kind: String, target: Variant, tile: Vector2i) -> Dictionary:
 	var accepted := 1 if result.ok else 0
 	if group_move and result.ok:
 		assigned[first_target] = true
-	if kind in ["move", "gather", "attack", "attack_move", "stop", "hold", "steal"] and selected_ids.size() > 1:
+	if kind in ["move", "gather", "attack", "attack_move", "stop", "hold", "steal", "metro"] and selected_ids.size() > 1:
 		for id in selected_ids:
 			if id == selected_id or not sim.entities.has(id):
 				continue
@@ -2414,7 +2442,8 @@ func _order_message(kind: String, target: Variant, result: Dictionary) -> String
 			"repair": return "Repairing building."
 			"assist": return "Assisting construction."
 			"research": return tr("Research started: %s.") % GameText.name(str(target))
-			"advance": return tr("Advancing to %s.") % _age_display(str(target))
+			"advance": return tr("Advancing to %s: %s.") % [_age_display(sim.card_age(str(target))), GameText.name(str(target))]
+			"metro": return "Taking the Metro."
 			"train": return tr("%s queued.") % GameText.name(str(target))
 			"cancel": return "Paid order canceled; refund returned."
 			"attack": return "Attacking target."
@@ -2425,6 +2454,8 @@ func _order_message(kind: String, target: Variant, result: Dictionary) -> String
 			"stop": return "Order stopped."
 			"hold": return "Holding this position."
 	match str(result.get("reason", "invalid_order")):
+		"metro_closed": return "The Metro opens with your Godín age."
+		"metro_unreachable": return "No route to this Metro station."
 		"raider_and_worker_required": return "Only workers carry something to steal."
 		"insufficient_stockpile": return "Missing required resources; inspect the cost."
 		"blocked_footprint": return "This 2x2 site is blocked."
@@ -2554,7 +2585,7 @@ func _research_reason(id: String) -> String:
 	for prerequisite in tech.get("requires_techs", []):
 		if prerequisite not in sim.researched[Skirmish.HUMAN]:
 			return tr("Requires %s") % GameText.name(str(prerequisite))
-	return _missing_costs(tech.costs)
+	return _missing_costs(sim.tech_costs(Skirmish.HUMAN, id))
 
 func _advance_reason(id: String) -> String:
 	if id.is_empty():
@@ -2615,6 +2646,7 @@ func _command_state(action: String) -> Dictionary:
 			label = "Choose friendly building"
 		"attack": visible = fighter_group
 		"steal": visible = raider_group
+		"metro": visible = mobile_group and sim._metro_open(Skirmish.HUMAN)
 		"rally":
 			visible = kind in ["command_post", "barracks"] and selected_ids.size() <= 1
 			label = "Choose where new people meet"
@@ -2696,6 +2728,15 @@ func _activate_command(action: String) -> void:
 		_issue_order("research", tech_id, sim.entities[selected_id].pos)
 		_update_hud()
 		return
+	if action.begins_with("age_"):
+		var card_id := action.trim_prefix("age_")
+		var age_reason := _advance_reason(_next_age_id()) if sim.entities.has(selected_id) and _selected_kind() == "command_post" else "Select an actor for that order."
+		if sim.result != "" or not age_reason.is_empty():
+			_flash_order(sim.entities[selected_id].pos if sim.entities.has(selected_id) else Vector2i(-1, -1), age_reason, false)
+			return
+		_issue_order("advance", card_id, sim.entities[selected_id].pos)
+		_update_hud()
+		return
 	if action.begins_with("cancel_queue_"):
 		var queue_index := int(action.trim_prefix("cancel_queue_"))
 		if sim.entities.has(selected_id):
@@ -2743,10 +2784,17 @@ func _activate_command(action: String) -> void:
 			var choices: Array[Dictionary] = []
 			for id in sim.content.techs:
 				var reason := _research_reason(id)
-				choices.append({"id": "research_" + id, "label": tr("%s · %s%s") % [GameText.name(str(id)), _cost_text(sim.content.techs[id].costs), " — " + reason if not reason.is_empty() else ""], "enabled": reason.is_empty(), "reason": reason})
+				choices.append({"id": "research_" + id, "label": tr("%s · %s%s") % [GameText.name(str(id)), _cost_text(sim.tech_costs(Skirmish.HUMAN, str(id))), " — " + reason if not reason.is_empty() else ""], "enabled": reason.is_empty(), "reason": reason})
 			hud_ui.show_choices("CHOOSE RESEARCH", choices)
 		elif action == "advance":
-			_issue_order("advance", _next_age_id(), sim.entities[selected_id].pos)
+			var choices: Array[Dictionary] = []
+			for id in sim.cards_for(_next_age_id()):
+				choices.append({"id": "age_" + id, "name": GameText.name(id), "text": Canon.card(id).plain, "joke": Canon.card(id).joke,
+					"costs": sim.content.ages.transitions[_next_age_id()].costs, "texture": art.texture(str(Canon.card(id).art.icon)), "enabled": true, "reason": ""})
+			hud_ui.show_choices(tr("%s AGE: PICK ONE") % _age_display(_next_age_id()).to_upper(), choices)
+		elif action == "metro":
+			var station := _nearest_station(sim.entities[selected_id].pos)
+			_issue_order("metro", station, station)
 		elif action == "auto_renew":
 			_issue_order("auto_renew", "off" if sim.field_renewal[Skirmish.HUMAN] else "on", sim.entities[selected_id].pos)
 		elif action in ["stop", "hold"]:
@@ -2757,6 +2805,22 @@ func _activate_command(action: String) -> void:
 			sim.feedback = _target_prompt()
 	_update_hud()
 	queue_redraw()
+
+func _nearest_station(from: Vector2i) -> Vector2i:
+	var nearest: Vector2i = sim.metro_stations[0]
+	for station in sim.metro_stations:
+		if sim._distance(from, station) < sim._distance(from, nearest):
+			nearest = station
+	return nearest
+
+## The station under the pointer, sign included, or NO_TILE.
+func _station_at(screen: Vector2, tile: Vector2i) -> Vector2i:
+	var board := _screen_to_board(screen)
+	for station in sim.metro_stations:
+		var rect := Rect2(_tile_to_screen(station) - art.pivot("prop_metro"), art.texture("prop_metro").get_size())
+		if station == tile or rect.has_point(board) and art.hit_test("prop_metro", board - rect.position, 2):
+			return station
+	return Skirmish.NO_TILE
 
 func _cancelable_construction_id() -> int:
 	if not sim.entities.has(selected_id):
@@ -2857,6 +2921,75 @@ func _complete_target_order(screen: Vector2, tile: Vector2i) -> void:
 		target_mode = ""
 		placing = false
 
+func _update_city() -> void:
+	# From the first rent on: what is due and when, then the next payday or the traffic left.
+	var rent := ""
+	var next := ""
+	var due := sim.rent_due(Skirmish.HUMAN)
+	var rush := sim.rush_ticks_left()
+	if int(sim.age_index[Skirmish.HUMAN]) > 0:
+		rent = tr("Rent %d · %s") % [due, _countdown(sim.ticks_to_rent())]
+	if rush > 0:
+		next = tr("Rush hour · %s") % _countdown(rush)
+	elif int(sim.age_index[Skirmish.HUMAN]) >= int(sim.content.city.payday_age):
+		next = tr("Payday %d · %s") % [sim.payday_due(Skirmish.HUMAN), _countdown(sim.ticks_to_payday())]
+	hud_ui.set_city(rent, sim.rent_late[Skirmish.HUMAN] or due > sim.balance(Skirmish.HUMAN, "varos"), next, rush > 0)
+	hud_ui.rent_label.tooltip_text = tr(Canon.city("rent").plain) if not sim.rent_late[Skirmish.HUMAN] else tr("Behind on rent: recruiting and research run at half speed until you pay in full.")
+	hud_ui.payday_label.tooltip_text = tr(Canon.city("rush_hour").plain if rush > 0 else Canon.city("payday").plain)
+	var picked: Array[String] = []
+	for card_id in sim.age_cards[Skirmish.HUMAN]:
+		picked.append("%s: %s" % [GameText.name(str(card_id)), tr(Canon.card(str(card_id)).plain)])
+	if not picked.is_empty():
+		hud_ui.age_label.tooltip_text = "\n".join(picked)
+
+func _countdown(ticks: int) -> String:
+	return "%d:%02d" % [ceili(ticks / 10.0) / 60, ceili(ticks / 10.0) % 60]
+
+func _observe_city() -> void:
+	var clock := int(sim.content.city.clock_ticks)
+	var shift := clock - int(sim.content.city.payday_tick)
+	var home := sim._find(Skirmish.HUMAN, "command_post")
+	var at: Vector2i = sim.entities[home].pos if home != -1 else Vector2i(-1, -1)
+	if sim.tick_number / clock > last_presented_tick / clock and last_rent_due > 0:
+		if sim.rent_late[Skirmish.HUMAN]:
+			hud_ui.show_notice("Rent came up short: recruiting and research at half speed.", true)
+			_emit_cue("threat", "%s:rent:%d" % [match_id, sim.tick_number], at)
+		else:
+			hud_ui.show_notice(tr("Rent paid: %d Varos.") % last_rent_due)
+			income_floats.append({"tile": at, "text": "-%d" % last_rent_due, "color": Color("e8786a"), "seconds": 1.6})
+	if (sim.tick_number + shift) / clock > (last_presented_tick + shift) / clock and sim.city_busy:
+		if last_payday_due > 0:
+			hud_ui.show_notice(tr("Payday: %d Varos. And 20 seconds of rush hour.") % last_payday_due)
+			income_floats.append({"tile": at, "text": "+%d" % last_payday_due, "color": RESOURCE_COLORS.varos, "seconds": 1.6})
+			_emit_cue("economy", "%s:payday:%d" % [match_id, sim.tick_number], at)
+		else:
+			hud_ui.show_notice("Rush hour: avenues at half speed for 20 seconds.")
+	last_rent_due = sim.rent_due(Skirmish.HUMAN)
+	last_payday_due = sim.payday_due(Skirmish.HUMAN)
+
+func _observe_metro() -> void:
+	var riders: Array[int] = []
+	for rider in sim.metro_riders:
+		if rider.entity.side == Skirmish.HUMAN:
+			riders.append(int(rider.entity.id))
+	var arrived := false
+	for id in last_riders:
+		if id in riders or not sim.entities.has(id):
+			continue
+		if id in riding_selection:
+			riding_selection.erase(id)
+			# Whoever rode selected comes out selected, unless you moved on to someone else.
+			if selected_ids.is_empty() or selected_ids.all(func(other: int) -> bool: return other in last_group_out):
+				selected_ids.append(id)
+				selected_id = selected_ids[0]
+				last_group_out.append(id)
+				arrived = true
+	if arrived:
+		selected_source_tile = Vector2i(-1, -1)
+	if riders.is_empty() and last_riders.is_empty():
+		last_group_out.clear()
+	last_riders = riders
+
 func _update_hud() -> void:
 	if hud_ui == null:
 		return
@@ -2881,6 +3014,7 @@ func _update_hud() -> void:
 		var source: Dictionary = _source(resource_id)
 		source_notes[resource_id] = tr("%d at source; %d refreshes left") % [int(source.get("amount", 0)), int(source.get("refreshes_left", 0))]
 	ui.set_economy(stockpiles, _age_display(_age_id()), sim._population_used(Skirmish.HUMAN), sim._population_cap(Skirmish.HUMAN), source_notes)
+	_update_city()
 	ui.objective_brief = _objective_brief()
 	ui.set_objective_caption(not campaign_mode and sim.objective_id == "wonder")
 	ui.objective_title.text = _district_note()
@@ -2941,9 +3075,12 @@ func _update_hud() -> void:
 			ui.set_group(portraits)
 		else:
 			ui.set_group([])
-	if selected_source_tile.x >= 0 and not _knows_source(selected_source_tile):
+	if selected_source_tile.x >= 0 and selected_source_tile not in sim.metro_stations and not _knows_source(selected_source_tile):
 		selected_source_tile = Vector2i(-1, -1)
-	if selected_id == -1 and selected_source_tile.x >= 0:
+	if selected_id == -1 and selected_source_tile in sim.metro_stations:
+		var metro: Dictionary = Canon.city("metro")
+		ui.set_selection(art.texture("prop_metro"), tr(metro.name), "", 0, 0, tr("Open now") if sim._metro_open(Skirmish.HUMAN) else tr("Requires %s age") % _age_display("godin"), tr("Go in here, come out at the other station."))
+	elif selected_id == -1 and selected_source_tile.x >= 0:
 		var chosen_site := _source_site_at(Vector2(-999, -999), selected_source_tile)
 		if not chosen_site.is_empty():
 			var source: Dictionary = chosen_site.source
@@ -3680,6 +3817,38 @@ func _draw_ground_mark(center: Vector2, half_width: float, color: Color, fill: f
 	draw_colored_polygon(points, Color(body, fill * color.a))
 	draw_polyline(points + PackedVector2Array([points[0], points[1]]), color, line)
 
+func _draw_traffic() -> void:
+	# A jam on every avenue in sight. Decoration only: people walk through it, slowly.
+	if sim == null or sim.rush_ticks_left() == 0:
+		return
+	var bounds := _view_tile_bounds().intersection(Rect2i(0, 0, sim.map_width, sim.map_height))
+	for y in range(bounds.position.y, bounds.end.y):
+		for x in range(bounds.position.x, bounds.end.x):
+			var tile := Vector2i(x, y)
+			var ground := _tile_to_screen(tile)
+			if not sim.is_avenue(tile) or not sim.is_visible(Skirmish.HUMAN, tile) or not sim._walkable(tile) or sim._in_district(tile):
+				continue
+			traffic_layer.draw_colored_polygon(_diamond(ground), Color(0.91, 0.35, 0.29, 0.16))
+			var pick := posmod(tile.x * 7 + tile.y * 13, 9)
+			if pick < 4:
+				_draw_car(ground, not sim.is_avenue(tile + Vector2i.RIGHT) and not sim.is_avenue(tile + Vector2i.LEFT), CAR_COLORS[pick])
+
+func _draw_car(ground: Vector2, along_y: bool, paint: Color) -> void:
+	# Two boxes on the tile's axes: a body and a cabin, with the brake lights on.
+	var long := Vector2(-11, 5.5) if along_y else Vector2(11, 5.5)
+	var wide := Vector2(5.5, 2.75) if along_y else Vector2(-5.5, 2.75)
+	for box in [[1.0, 1.0, 0.0, 6.0, paint], [0.5, 0.85, 6.0, 5.0, Color("2b3440")]]:
+		var up := Vector2(0, -float(box[2]))
+		var top := up + Vector2(0, -float(box[3]))
+		var l: Vector2 = long * float(box[0])
+		var w: Vector2 = wide * float(box[1])
+		var color: Color = box[4]
+		for side in [[l + w, l - w], [l + w, w - l]]:
+			traffic_layer.draw_colored_polygon(PackedVector2Array([ground + side[0] + up, ground + side[1] + up, ground + side[1] + top, ground + side[0] + top]), color.darkened(0.3 if side[1] == l - w else 0.15))
+		traffic_layer.draw_colored_polygon(PackedVector2Array([ground + l + w + top, ground + l - w + top, ground - l - w + top, ground - l + w + top]), color if box[2] == 0.0 else paint.lightened(0.15))
+	for light in [0.7, -0.7]:
+		traffic_layer.draw_circle(ground + long + wide * light + Vector2(0, -3.5), 1.3, Color("ff5a4a"))
+
 func _draw_rally() -> void:
 	if not sim.entities.has(selected_id) or sim.entities[selected_id].side != Skirmish.HUMAN or sim.entities[selected_id].rally == Skirmish.NO_TILE:
 		return
@@ -3797,11 +3966,11 @@ func _terrain_id(tile: Vector2i) -> String:
 		var block_size := 16 if sim.map_id == "la_roma_medium" else 24
 		var avenue_x := posmod(tile.x - 16, block_size)
 		var avenue_y := posmod(tile.y - 16, block_size)
-		if sim._wall(tile) or avenue_x in [0, 1] or avenue_y in [0, 1]:
+		if sim._wall(tile) or sim.is_avenue(tile):
 			kind = "asphalt"
 		elif avenue_x in [2, block_size - 1] or avenue_y in [2, block_size - 1]:
 			kind = "sidewalk"
-	elif sim._wall(tile) or sim.map_id == "la_roma" and (tile.y in [4, 15] or tile.x in [5, 14]) or sim.map_id == "narvarte" and (tile.y in [4, 11, 18] or tile.x in [5, 12, 19]) or sim.map_id == "copilco" and (tile.y in [5, 12, 19] or tile.x in [4, 9, 15]):
+	elif sim._wall(tile) or sim.is_avenue(tile):
 		kind = "asphalt"
 	elif sim.map_id == "la_roma" and (tile.x in [4, 6, 13, 15] or tile.y in [3, 5, 14, 16]) or sim.map_id == "narvarte" and (tile.x in [4, 6, 11, 13, 18, 20] or tile.y in [3, 5, 10, 12, 17, 19]) or sim.map_id == "copilco" and (tile.x in [3, 5, 8, 10, 14, 16] or tile.y in [4, 6, 11, 13, 18, 20]):
 		kind = "sidewalk"
@@ -3880,7 +4049,7 @@ func _board_to_tile(point: Vector2) -> Vector2i:
 func _refresh_ground(view_origin: Vector2) -> void:
 	# Terrain never changes during a match, so it is drawn once per region and
 	# then only moved with the camera. Fog is a single small texture.
-	for ground_layer: Node2D in [terrain_layer, fog_layer]:
+	for ground_layer: Node2D in [terrain_layer, fog_layer, traffic_layer]:
 		ground_layer.position = view_origin
 		ground_layer.scale = Vector2.ONE * board_zoom
 	var bounds := _view_tile_bounds()
@@ -3893,6 +4062,11 @@ func _refresh_ground(view_origin: Vector2) -> void:
 		fog_key = key
 		_update_fog(bounds)
 		fog_layer.queue_redraw()
+	# The jam only changes with what you can see: once a second is plenty.
+	var jam := "%d:%d:%s" % [sim.get_instance_id(), sim.tick_number / 10, bounds] if sim.rush_ticks_left() > 0 else ""
+	if jam != traffic_key:
+		traffic_key = jam
+		traffic_layer.queue_redraw()
 
 func _view_tile_bounds() -> Rect2i:
 	var view := Rect2(Vector2.ZERO, get_viewport_rect().size)
@@ -4014,6 +4188,13 @@ func _draw() -> void:
 					draw_rect(Rect2(gauge.position, Vector2(gauge.size.x * clampf(float(amount) / maxi(1, capacity), 0, 1), gauge.size.y)), resource_tint)
 				else:
 					draw_line(gauge.position, gauge.end, Color("a3a9ae"), 1.5)
+	for station in sim.metro_stations:
+		var ground := _tile_to_screen(station)
+		if visible_board.grow(64).has_point(ground):
+			var station_rect := Rect2(ground - art.pivot("prop_metro"), art.texture("prop_metro").get_size())
+			if station == selected_source_tile:
+				_draw_sprite_outline("prop_metro", station_rect, MARK_BLUE)
+			draw_texture(art.texture("prop_metro"), station_rect.position, Color.WHITE if sim.is_visible(Skirmish.HUMAN, station) else Color(0.6, 0.64, 0.74))
 	if art_style == "maqueta":
 		_draw_maqueta_ground(visible_board)
 	_draw_rally()

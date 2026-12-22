@@ -1,11 +1,12 @@
 {
   "schema_version": 3,
-  "content_id": "la-roma-world-8",
+  "content_id": "la-roma-world-9",
   "tick_ms": 100,
   "map": {
     "width": 28,
     "height": 28,
     "blocked_tiles": [[10, 0], [10, 1], [10, 2], [10, 3], [10, 4], [10, 5], [10, 6], [10, 7], [10, 8], [10, 12], [10, 13], [10, 14], [10, 15], [10, 16], [10, 17], [10, 18], [10, 19], [14, 15], [16, 15], [15, 14], [15, 16]],
+    "metro_stations": [[3, 14], [15, 7]],
     "district_min": [8, 8],
     "district_max": [11, 11],
     "resource_positions": [[8, 2], [18, 18]],
@@ -227,8 +228,17 @@
     "terrenos": {"source_positions": [[7, 7], [12, 12]], "amount": 120, "refresh_amount": 30, "refresh_ticks": 250, "refresh_count": 6}
   },
   "population": {"base_cap": 6, "max_cap": 24, "housing_bonus": 4},
+  "city": {"clock_ticks": 900, "payday_tick": 450, "rush_ticks": 200, "rush_slowdown": 2, "payday_age": 2, "payday_varos": 2, "rent_by_age": [0, 1, 2, 3], "terrenos_per_building": 8, "metro_age": 2, "metro_ticks": 40, "ai_rent_notice": 200},
   "ages": {
     "order": ["foranea", "universitaria", "godin", "gentrificacion"],
+    "cards": {
+      "fotocopias": {"age": "universitaria", "effects": {"tech_cost_percent": 70}},
+      "aguas_locas": {"age": "universitaria", "effects": {"move_percent": 125, "miss_every": 5}},
+      "vales": {"age": "godin", "effects": {"payday_food": 2}},
+      "horas_extra": {"age": "godin", "effects": {"train_percent": 70}},
+      "renta_congelada": {"age": "gentrificacion", "effects": {"rent_percent": 50}},
+      "caseta": {"age": "gentrificacion", "effects": {"building_armor": 2}}
+    },
     "transitions": {
       "universitaria": {
         "costs": {"comida": 20, "materiales": 24, "varos": 24, "terrenos": 8},

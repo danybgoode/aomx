@@ -1,9 +1,10 @@
-export const gameVersion = 'godot-4.7.2-skirmish-14';
-export const currentContentVersion = 'la-roma-world-8';
+export const gameVersion = 'godot-4.7.2-skirmish-15';
+export const currentContentVersion = 'la-roma-world-9';
 // Every earlier release that may still report events, oldest first.
 export const previousVersions = [
   { game: 'godot-4.7.2-skirmish-12', content: 'la-roma-world-6' },
-  { game: 'godot-4.7.2-skirmish-13', content: 'la-roma-world-7' }
+  { game: 'godot-4.7.2-skirmish-13', content: 'la-roma-world-7' },
+  { game: 'godot-4.7.2-skirmish-14', content: 'la-roma-world-8' }
 ];
 export const wonderContentVersions = ['la-roma-wonder-1', 'narvarte-wonder-1', 'copilco-wonder-1', 'la-roma-medium-wonder-1', 'la-roma-large-wonder-1'];
 export const legacyWonderContentVersions = wonderContentVersions.filter(content => content !== 'la-roma-medium-wonder-1');

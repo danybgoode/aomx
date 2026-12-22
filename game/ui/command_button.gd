@@ -39,6 +39,7 @@ var missing: Array = []:
 			queue_redraw()
 var card_text := ""
 var card_reason := ""
+var card_joke := ""
 var caption_scale := 1.0
 
 func _ready() -> void:
@@ -129,6 +130,8 @@ func _draw_card(c: Color) -> void:
 	var note := tr(card_reason) if disabled and not card_reason.is_empty() else tr(card_text)
 	draw_multiline_string(ThemeDB.fallback_font, Vector2(8, 156.0 * k), note, HORIZONTAL_ALIGNMENT_CENTER, size.x - 16, roundi(12.0 * k), 4,
 		HudSkin.RED if disabled and not card_reason.is_empty() else HudSkin.TEXT)
+	if not card_joke.is_empty():
+		draw_multiline_string(ThemeDB.fallback_font, Vector2(8, 214.0 * k), tr(card_joke), HORIZONTAL_ALIGNMENT_CENTER, size.x - 16, roundi(11.0 * k), 4, HudSkin.MUTED)
 
 func _draw_glyph(c: Color) -> void:
 	# Every shape is centered on the origin inside roughly 34x34.
@@ -187,6 +190,10 @@ func _draw_glyph(c: Color) -> void:
 			draw_line(Vector2(-7, -15), Vector2(-7, 14), c, 3)
 			poly([Vector2(-6, -15), Vector2(13, -8), Vector2(-6, -1)], c)
 			draw_line(Vector2(-14, 14), Vector2(2, 14), c, 3)
+		"metro":
+			draw_rect(Rect2(-13, -14, 26, 21), c, false, 3)
+			draw_polyline(PackedVector2Array([Vector2(-7, 3), Vector2(-7, -9), Vector2(0, -2), Vector2(7, -9), Vector2(7, 3)]), c, 3)
+			draw_line(Vector2(0, 7), Vector2(0, 16), c, 3)
 		"auto_renew":
 			draw_arc(Vector2.ZERO, 14, -0.4, 4.4, 25, c, 3)
 			poly([Vector2(8, -13), Vector2(18, -4), Vector2(7, -1)], c)

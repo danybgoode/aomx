@@ -138,6 +138,11 @@ function treeProp(R) { jacaranda(R, 0.5, 0.5, 1.15); }
 function flowersProp(R) { const b = R.box(0.3, 0.3, 0, 0.4, 0.4, 0.16, 'terracotta'); R.face(b, 'top', 0.1, 0.1, 0.9, 0.9, '#5a3a2a'); [[0.35, 0.35, 'tarp'], [0.5, 0.42, 'gold'], [0.42, 0.55, 'neon'], [0.58, 0.58, 'tarp']].forEach(p => { R.box(p[0], p[1], 0.16, 0.04, 0.04, 0.1, 'plant'); R.box(p[0] - 0.03, p[1] - 0.03, 0.26, 0.1, 0.1, 0.07, p[2]); }); }
 function barricade(R) { R.box(0.12, 0.45, 0, 0.04, 0.04, 0.32, 'metal'); R.box(0.82, 0.45, 0, 0.04, 0.04, 0.32, 'metal'); const b = R.box(0.08, 0.47, 0.16, 0.84, 0.05, 0.16, 'white'); for (let i = 0; i < 4; i++) R.face(b, 'y', i * 0.25, 0, i * 0.25 + 0.12, 1, '#ff7a2a');
   R.box(0.3, 0.7, 0, 0.14, 0.14, 0.04, '#ff7a2a'); R.box(0.33, 0.73, 0.04, 0.08, 0.08, 0.18, '#ff7a2a'); R.box(0.33, 0.73, 0.11, 0.08, 0.08, 0.03, 'white'); }
+// A Metro entrance: the stairs down, a railing and the orange sign everyone looks for.
+function metroStation(R) { R.shadow(0.5, 0.5, 0.6, 0.2); const slab = R.box(0.08, 0.14, 0, 0.84, 0.72, 0.1, 'stone'); R.face(slab, 'top', 0.1, 0.12, 0.72, 0.88, '#1c1826');
+  for (let i = 0; i < 4; i++) R.face(slab, 'top', 0.1 + i * 0.15, 0.12, 0.17 + i * 0.15, 0.88, ['#8b8494', '#6b6577', '#4b465a', '#322d40'][i]);
+  R.box(0.12, 0.14, 0.1, 0.6, 0.05, 0.26, '#ff7a2a'); R.box(0.12, 0.8, 0.1, 0.6, 0.05, 0.16, '#ff7a2a');
+  R.box(0.8, 0.46, 0.1, 0.07, 0.07, 0.86, 'metal'); const sign = R.box(0.58, 0.44, 0.92, 0.46, 0.12, 0.44, '#ff7a2a'); R.face(sign, 'y', 0.1, 0.1, 0.9, 0.9, 'white'); R.text(sign, 'y', 'M', 0.5, 0.5, 9, '#ff7a2a'); }
 const BLOCK_STYLES = [
   ['cantera', 2.6, 'stone', true], ['ochre', 1.6, 'stone', false], ['#2f4f66', 3.4, 'white', false], ['terracotta', 2.0, 'stone', true], ['#b7d8c8', 2.3, 'white', false], ['#e9e4da', 2.9, 'dark', false]
 ];
@@ -220,6 +225,9 @@ function spec() {
   for (const [k, fn] of Object.entries(SITES)) out.push(Object.assign({ id: k === 'field' ? 'mq_prop_food_field' : `mq_prop_site_${k}`, category: 'prop' }, pack([shoot(TILE_S * 1.1, R => fn(R), 0.5, 0.5)])));
   out.push(Object.assign({ id: 'mq_prop_jacaranda', category: 'prop' }, pack([shoot(TILE_S, treeProp, 0.5, 0.5)])));
   out.push(Object.assign({ id: 'mq_prop_owned_flowers', category: 'prop' }, pack([shoot(TILE_S, flowersProp, 0.5, 0.5)])));
+  // Same 56x56 frame and foot point as the Classic station, so the two styles swap without moving.
+  const metro = shoot(TILE_S * 1.1, metroStation, 0.5, 0.5);
+  out.push({ id: 'mq_prop_metro', category: 'prop', png: crop(metro, 112, 112, 56, 90).toDataURL('image/png'), canvas: [112, 112], pivot: [28, 45] });
   out.push(Object.assign({ id: 'mq_prop_barricade', category: 'prop' }, pack([shoot(TILE_S, barricade, 0.5, 0.5)])));
   for (let i = 0; i < BLOCK_STYLES.length; i++) out.push(Object.assign({ id: `mq_prop_block_${i}`, category: 'prop' }, pack([shoot(TILE_S, R => { R.shadow(1, 1, 1.4, 0.2); block(R, i); }, 2, 2)])));
   // Critters wander the La Roma maps (view-only). Idle at t=0, legs out at t=0.098 / 0.29.
@@ -282,6 +290,12 @@ const ICONS = {
   trait_poblanos: ['#ff4f45', R => { const b = R.box(0.2, 0.2, 0, 0.6, 0.6, 0.12, 'white'); R.face(b, 'top', 0.35, 0.1, 0.65, 0.9, 'lona'); R.face(b, 'top', 0.1, 0.35, 0.9, 0.65, 'lona'); R.face(b, 'top', 0.42, 0.42, 0.58, 0.58, 'gold'); R.both(b, 0, 0.3, 1, 0.7, 'lona'); }],
   trait_oaxaquenos: ['#9b4dff', R => { const b = R.box(0.2, 0.2, 0, 0.6, 0.6, 0.3, '#e9dcc8'); for (let i = 0; i < 3; i++) { R.face(b, 'y', 0.1 + i * 0.3, 0.2, 0.2 + i * 0.3, 0.8, 'oaxaca' in BASE ? 'oaxaca' : '#9b4dff'); R.face(b, 'y', 0.1 + i * 0.3, 0.7, 0.3 + i * 0.3, 0.8, '#9b4dff'); R.face(b, 'x', 0.1 + i * 0.3, 0.2, 0.2 + i * 0.3, 0.8, '#9b4dff'); } }],
   trait_veracruzanos: ['#12b5a5', R => { R.box(0.46, 0.46, 0.05, 0.08, 0.08, 0.6, 'rim'); R.box(0.3, 0.46, 0.5, 0.4, 0.08, 0.06, 'rim'); R.box(0.25, 0.46, 0.05, 0.5, 0.08, 0.06, 'rim'); R.box(0.25, 0.46, 0.05, 0.06, 0.08, 0.2, 'rim'); R.box(0.69, 0.46, 0.05, 0.06, 0.08, 0.2, 'rim'); R.box(0.44, 0.44, 0.65, 0.12, 0.12, 0.08, 'gold'); }],
+  age_card_fotocopias: ['#3b5b9a', R => { const c = R.box(0.24, 0.28, 0, 0.5, 0.42, 0.36, 'white'); R.face(c, 'y', 0.1, 0.15, 0.9, 0.35, 'dark'); R.face(c, 'top', 0.12, 0.15, 0.88, 0.85, '#4cc9f0'); for (let i = 0; i < 3; i++) R.box(0.72, 0.36 + i * 0.02, 0.1 + i * 0.05, 0.22, 0.28, 0.03, 'paper'); R.box(0.24, 0.24, 0.36, 0.5, 0.06, 0.16, 'metal'); }],
+  age_card_aguas_locas: ['#ff4fa3', R => { const c = R.box(0.34, 0.34, 0, 0.32, 0.32, 0.5, 'tarp'); R.face(c, 'y', 0, 0.85, 1, 1, 'white'); R.box(0.48, 0.44, 0.5, 0.03, 0.03, 0.22, 'white'); R.box(0.38, 0.38, 0.5, 0.1, 0.1, 0.06, 'pineapple'); R.box(0.55, 0.36, 0.5, 0.08, 0.08, 0.05, 'plant'); }],
+  age_card_vales: ['#3f9e4f', R => { const b = R.box(0.28, 0.3, 0, 0.44, 0.4, 0.42, '#d8b878'); R.face(b, 'y', 0.12, 0.2, 0.88, 0.62, 'white'); R.text(b, 'y', 'VALE', 0.5, 0.42, 4.6, 'tarp'); R.box(0.34, 0.36, 0.42, 0.12, 0.12, 0.2, 'trompo'); R.box(0.5, 0.4, 0.42, 0.08, 0.08, 0.26, 'plant'); R.box(0.6, 0.38, 0.42, 0.08, 0.14, 0.12, 'gold'); }],
+  age_card_horas_extra: ['#24305e', R => { const d = R.box(0.18, 0.3, 0.2, 0.64, 0.42, 0.05, 'wood'); R.box(0.22, 0.34, 0, 0.05, 0.05, 0.2, 'metal'); R.box(0.74, 0.64, 0, 0.05, 0.05, 0.2, 'metal'); const m = R.box(0.3, 0.38, 0.25, 0.32, 0.06, 0.26, 'dark'); R.face(m, 'y', 0.08, 0.1, 0.92, 0.9, 'screen'); R.box(0.68, 0.52, 0.25, 0.09, 0.09, 0.11, 'tarp'); R.glow(0.5, 0.5, 0.5, 16, 'rgba(120,200,255,.5)'); }],
+  age_card_renta_congelada: ['#4cc9f0', R => { R.box(0.25, 0.3, 0, 0.45, 0.45, 0.35, '#bfe6f5'); R.box(0.22, 0.27, 0.35, 0.51, 0.51, 0.08, 'white'); for (let i = 0; i < 4; i++) R.box(0.26 + i * 0.13, 0.76, 0.35 - 0.08 - (i % 2) * 0.06, 0.05, 0.03, 0.1 + (i % 2) * 0.06, 'white'); R.box(0.42, 0.74, 0, 0.12, 0.03, 0.2, '#3b5b9a'); }],
+  age_card_caseta: ['#9b4dff', R => { const b = R.box(0.2, 0.34, 0, 0.3, 0.3, 0.46, 'white'); R.face(b, 'y', 0.15, 0.45, 0.85, 0.85, 'window'); R.face(b, 'x', 0.15, 0.45, 0.85, 0.85, 'window'); R.box(0.17, 0.31, 0.46, 0.36, 0.36, 0.05, 'tarp'); const p = R.box(0.5, 0.7, 0.2, 0.44, 0.04, 0.06, 'white'); for (let i = 0; i < 3; i++) R.face(p, 'y', 0.05 + i * 0.33, 0, 0.2 + i * 0.33, 1, 'tarp'); R.box(0.48, 0.68, 0, 0.07, 0.07, 0.28, 'metal'); }],
   event_hora_pico: ['#ff4fa3', R => { taxiIcon(R); }],
   event_quincena: ['#3f9e4f', R => { for (let i = 0; i < 4; i++) R.box(0.3 + (i % 2) * 0.02, 0.3, i * 0.1, 0.4, 0.4, 0.08, 'gold'); R.box(0.6, 0.2, 0, 0.2, 0.2, 0.06, 'gold'); }],
   event_se_fue_la_luz: ['#24305e', R => { R.box(0.38, 0.38, 0, 0.24, 0.24, 0.3, 'cream'); R.box(0.47, 0.47, 0.3, 0.06, 0.06, 0.08, 'gold'); R.glow(0.5, 0.5, 0.5, 18, 'rgba(255,200,90,.6)'); R.box(0.3, 0.3, 0, 0.4, 0.4, 0.03, 'metal'); }],

@@ -68,13 +68,20 @@ try {
   assert(rallied.ok, `rally_failed:${JSON.stringify(rallied)}`);
   const renewal = await send(sequence++, 'auto_renew', home.id, 'off');
   assert(renewal.ok, `auto_renew_failed:${JSON.stringify(renewal)}`);
-  const steal = await send(sequence, 'steal', ownedActor.id, ownedActor.id);
+  const steal = await send(sequence++, 'steal', ownedActor.id, ownedActor.id);
   assert.notEqual(steal.reason, 'invalid_order');
+  // The Metro and the age cards reach the rules, which say no for their own reasons.
+  const ride = await send(sequence++, 'metro', ownedActor.id, [3, 14]);
+  assert.equal(ride.reason, 'metro_closed', JSON.stringify(ride));
+  const early = await send(sequence, 'advance', home.id, 'fotocopias');
+  assert.equal(early.reason, 'building_prerequisite_missing', JSON.stringify(early));
   await new Promise(done => setTimeout(done, 1500)); // the state is published on the next tick
   const [mine, theirs] = await Promise.all(joins.map(join => state(join.token)));
   assert.deepEqual(mine.state.entities.find(entity => entity.id === home.id).rally, [x + 4, y + 4]);
   assert.deepEqual(mine.state.field_renewal, [false, true]);
   assert.deepEqual(theirs.state.field_renewal, [true, true]);
+  assert.deepEqual(mine.state.age_cards, [[], []]);
+  assert.deepEqual(theirs.state.metro_riders, []);
   assert(theirs.state.entities.filter(entity => entity.side === 0).every(entity => entity.rally[0] === -1));
   const rejoin = await post('/v1/match/join', { invite_code: codes[0],
     player_id: 'player0001', ...SkirmishVersions.public() });

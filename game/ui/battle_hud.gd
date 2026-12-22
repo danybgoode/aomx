@@ -36,6 +36,7 @@ const ACTIONS := {
 	"assist": {"name": "ASSIST", "key": "", "description": "Choose an unfinished friendly building."},
 	"attack": {"name": "ATTACK", "key": "A", "description": "Choose an enemy unit or building."},
 	"steal": {"name": "STEAL", "key": "", "description": "Choose an enemy worker. The Bicitaxista takes their cargo home and goes back for more."},
+	"metro": {"name": "METRO", "key": "", "description": "Walk to the nearest station and come out at the other one. Traffic can't slow you down there."},
 	"research": {"name": "RESEARCH", "key": "", "description": "Choose an available technology at the registry."},
 	"advance": {"name": "AGE UP", "key": "", "description": "Start the next age at the command post."},
 	# Recruits take their name and plain rule from the canon (see set_action).
@@ -53,6 +54,10 @@ const ACTIONS := {
 
 var top: Panel
 var bottom: Panel
+var city_badge: BoxContainer
+var choice_card_height := 212.0
+var rent_label: Label
+var payday_label: Label
 var objective_panel: Panel
 var objective_wonder := false
 var objective_button: Button
@@ -309,6 +314,16 @@ func _build() -> void:
 	age_label = _label(age_badge, "AGE · FORÁNEA", 13, HudSkin.GOLD)
 	age_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	population_label = _label(top_row, "0/0", 18, HudSkin.TEXT)
+	city_badge = BoxContainer.new()
+	city_badge.vertical = true
+	city_badge.add_theme_constant_override("separation", 0)
+	city_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top_row.add_child(city_badge)
+	rent_label = _label(city_badge, "", 13, HudSkin.TEXT)
+	payday_label = _label(city_badge, "", 13, HudSkin.GOLD)
+	for city_label: Label in [rent_label, payday_label]:
+		city_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	city_badge.hide()
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_row.add_child(spacer)
@@ -647,6 +662,18 @@ func _layout() -> void:
 		for control in [timer_label, pause_button, restart_button, menu_button]:
 			control.reparent(top_row)
 	top_actions.visible = narrow_top
+	# On a small screen the city clock sits under the resources or beside them.
+	var loose_clock := w < 1000
+	if loose_clock and city_badge.get_parent() != top:
+		city_badge.reparent(top)
+	elif not loose_clock and city_badge.get_parent() != top_row:
+		city_badge.reparent(top_row)
+		top_row.move_child(city_badge, population_label.get_index() + 1)
+	city_badge.vertical = narrow_top or not loose_clock
+	city_badge.add_theme_constant_override("separation", 0 if city_badge.vertical else 14)
+	if loose_clock:
+		city_badge.position = Vector2(14, 194) if narrow_top else Vector2(562, 61)
+		city_badge.size = Vector2.ZERO
 	top_divider.visible = not narrow_top
 	top_actions.position = Vector2(6, 65 if narrow_top else 49)
 	top_actions.size = Vector2(top.size.x - 12, 64 if narrow_top else 46)
@@ -811,7 +838,7 @@ func _layout_dialogs() -> void:
 	choice_grid.visible = cards > 0
 	var card_rows := ceili(float(cards) / float(choice_grid.columns))
 	choice_panel.size = Vector2(minf(620.0, w - 24.0), minf(500.0, h - 90.0)) if cards == 0 else Vector2(
-		minf(w - 24.0, maxf(360.0, float(choice_grid.columns) * (card_w + 8.0) + 34.0)), minf(h - 24.0, float(card_rows) * (212.0 * text_scale + 8.0) + 134.0))
+		minf(w - 24.0, maxf(360.0, float(choice_grid.columns) * (card_w + 8.0) + 34.0)), minf(h - 24.0, float(card_rows) * (choice_card_height * text_scale + 8.0) + 134.0))
 	choice_panel.position = (size - choice_panel.size) * 0.5
 	choice_title.position = Vector2(12, 8)
 	choice_title.size = Vector2(choice_panel.size.x - 24, 46)
@@ -839,6 +866,11 @@ func _layout_desktop() -> void:
 	for control in [timer_label, pause_button, restart_button, menu_button]:
 		if control.get_parent() != top_row:
 			control.reparent(top_row)
+	city_badge.vertical = true
+	city_badge.add_theme_constant_override("separation", 0)
+	if city_badge.get_parent() != top_row:
+		city_badge.reparent(top_row)
+		top_row.move_child(city_badge, population_label.get_index() + 1)
 	top_actions.hide()
 	top_divider.hide()
 	top_row.position = Vector2(8, 3)
@@ -849,7 +881,7 @@ func _layout_desktop() -> void:
 	resource_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	faction_badge.custom_minimum_size.x = 0
 	age_badge.custom_minimum_size.x = 0
-	for badge_label in [faction_label, age_label]:
+	for badge_label in [faction_label, age_label, rent_label, payday_label]:
 		_font(badge_label, 12)
 		badge_label.clip_text = false
 	faction_icon.custom_minimum_size = Vector2(30, 22) * k
@@ -1100,8 +1132,20 @@ func set_economy(stockpiles: Dictionary, age_name: String, population: int, capa
 	population_label.text = tr("Pop %d/%d") % [population, capacity]
 	population_label.tooltip_text = tr("Population used / capacity: %d / %d") % [population, capacity]
 
+## The city clock: what rent day takes, then the next payday or the rush hour left.
+func set_city(rent: String, rent_alert: bool, next: String, next_alert: bool) -> void:
+	city_badge.visible = not (rent + next).is_empty()
+	rent_label.text = rent
+	rent_label.visible = not rent.is_empty()
+	payday_label.text = next
+	payday_label.visible = not next.is_empty()
+	rent_label.add_theme_color_override("font_color", HudSkin.RED if rent_alert else HudSkin.TEXT)
+	payday_label.add_theme_color_override("font_color", HudSkin.RED if next_alert else HudSkin.GOLD)
+
 func show_choices(title: String, entries: Array[Dictionary]) -> void:
 	choice_title.text = title
+	# Age cards leave room for the joke under the rule.
+	choice_card_height = 268.0 if entries.any(func(entry: Dictionary) -> bool: return entry.has("joke")) else 212.0
 	for child in choice_grid.get_children():
 		choice_grid.remove_child(child)
 		child.queue_free()
@@ -1129,9 +1173,10 @@ func show_choices(title: String, entries: Array[Dictionary]) -> void:
 func _choice_card(id: String, entry: Dictionary) -> void:
 	var k := _desired_scale(size)
 	var card := CommandButton.new()
-	card.custom_minimum_size = Vector2(156, 212) * k
+	card.custom_minimum_size = Vector2(156, choice_card_height) * k
 	card.card_text = str(entry.get("text", ""))
 	card.card_reason = str(entry.get("reason", ""))
+	card.card_joke = str(entry.get("joke", ""))
 	card.art = entry.texture
 	card.costs = entry.get("costs", {})
 	card.missing = entry.get("missing", [])
@@ -1141,7 +1186,7 @@ func _choice_card(id: String, entry: Dictionary) -> void:
 	card.tooltip_text = card.card_reason
 	card.pressed.connect(_choose_entry.bind(id))
 	choice_grid.add_child(card)
-	card.custom_minimum_size = Vector2(156, 212) * k
+	card.custom_minimum_size = Vector2(156, choice_card_height) * k
 
 func _choose_entry(id: String) -> void:
 	choice_panel.hide()
@@ -1251,9 +1296,10 @@ func show_notice(message: String, important: bool = false, look_at: Vector2i = V
 	last_notification = message
 	notification_tile = look_at
 	_place_notice(notification_panel.position, notification_panel.size)
-	notification_label.text = ("! " if important else "* ") + message
+	# The mark in front hides plain text from auto-translate, so translate it here.
+	notification_label.text = ("! " if important else "* ") + tr(message)
 	notification_panel.show()
-	log_event(message)
+	log_event(tr(message))
 	notification_age = 9.0 if look_at.x >= 0 else 5.0 if important else 3.0
 
 func log_event(message: String) -> void:

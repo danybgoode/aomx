@@ -323,6 +323,7 @@ func _run() -> void:
 	client._activate_command("build_depot")
 	check(not client.placing, "stale building choice cannot arm placement after worker death")
 	client.sim.age_index[Skirmish.HUMAN] = 1
+	client.sim.age_cards[Skirmish.HUMAN] = ["fotocopias"]
 	var registry_id: int = client.sim._add_entity(Skirmish.HUMAN, "registry", Vector2i(7, 8))
 	client.selected_id = registry_id
 	client.selected_ids.clear()

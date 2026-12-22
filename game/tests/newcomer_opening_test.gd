@@ -154,7 +154,7 @@ func _think(game: RefCounted, bought: int) -> int:
 	if not game._can_pay(Skirmish.HUMAN, costs):
 		return 0
 	if want in game.content.ages.transitions:
-		return 1 if game.issue(Skirmish.HUMAN, "advance", game._find(Skirmish.HUMAN, "command_post"), want).ok else 0
+		return 1 if game.issue(Skirmish.HUMAN, "advance", game._find(Skirmish.HUMAN, "command_post"), game.cards_for(want)[0]).ok else 0
 	if want in game.content.units:
 		var maker: int = game._find(Skirmish.HUMAN, "command_post" if want == "worker" else "barracks")
 		return 1 if maker != -1 and game.issue(Skirmish.HUMAN, "train", maker, want).ok else 0

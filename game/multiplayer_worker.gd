@@ -138,6 +138,8 @@ func _view(side: int) -> Dictionary:
 			state.expansion_sources[enemy][source] = {"amount": 0, "refresh_remaining": 0, "refreshes_left": 0}
 	state.researched[enemy] = []
 	state.field_renewal[enemy] = true
+	state.rent_late[enemy] = false
+	state.metro_riders = state.metro_riders.filter(func(rider: Dictionary) -> bool: return rider.entity.side == side)
 	state.explored[enemy] = []
 	state.last_seen[enemy] = []
 	state.projectiles = state.projectiles.filter(func(projectile: Dictionary) -> bool:

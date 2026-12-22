@@ -865,6 +865,10 @@ msgid "You'll regret not buying."
 msgstr "You'll regret not buying."
 
 #: content/canon.v1.json (joke)
+msgid "\"It's just this once.\" It has been three years."
+msgstr "\"It's just this once.\" It has been three years."
+
+#: content/canon.v1.json (joke)
 msgid "\"It's the market,\" says the only person setting the price."
 msgstr "\"It's the market,\" says the only person setting the price."
 
@@ -875,6 +879,10 @@ msgstr "\"The leak is part of the charm.\""
 #: content/canon.v1.json (joke)
 msgid "\"We're going to honor the neighborhood's essence.\" The essence is now a lobby."
 msgstr "\"We're going to honor the neighborhood's essence.\" The essence is now a lobby."
+
+#: content/canon.v1.json (joke)
+msgid "A 1994 lease. The landlord asks about your health a lot."
+msgstr "A 1994 lease. The landlord asks about your health a lot."
 
 #: content/canon.v1.json (joke)
 msgid "A room with a view of forty water tanks."
@@ -907,6 +915,10 @@ msgstr "Everyone outside. Nobody brought keys."
 #: content/canon.v1.json (joke)
 msgid "Everything's on sale and nothing has a price tag."
 msgstr "Everything's on sale and nothing has a price tag."
+
+#: content/canon.v1.json (joke)
+msgid "Excuse me, are you getting off at the next one?"
+msgstr "Excuse me, are you getting off at the next one?"
 
 #: content/canon.v1.json (joke)
 msgid "Extraction method: patience."
@@ -961,6 +973,10 @@ msgid "Nobody survives a shared fridge and comes out weak."
 msgstr "Nobody survives a shared fridge and comes out weak."
 
 #: content/canon.v1.json (joke)
+msgid "Not money. Accepted everywhere except where you want to go."
+msgstr "Not money. Accepted everywhere except where you want to go."
+
+#: content/canon.v1.json (joke)
 msgid "Open when you leave the party. That's a public service."
 msgstr "Open when you leave the party. That's a public service."
 
@@ -977,6 +993,10 @@ msgid "Rooftop room, shared bathroom, infinite plans."
 msgstr "Rooftop room, shared bathroom, infinite plans."
 
 #: content/canon.v1.json (joke)
+msgid "Sign in, leave an ID, say who you're visiting. You live here."
+msgstr "Sign in, leave an ID, say who you're visiting. You live here."
+
+#: content/canon.v1.json (joke)
 msgid "Someone is showering with a bucket and dignity."
 msgstr "Someone is showering with a bucket and dignity."
 
@@ -991,6 +1011,10 @@ msgstr "The beans have a biography. The barista has three jobs."
 #: content/canon.v1.json (joke)
 msgid "The grill was lit before the plan existed."
 msgstr "The grill was lit before the plan existed."
+
+#: content/canon.v1.json (joke)
+msgid "The landlord has never been late. Not once."
+msgstr "The landlord has never been late. Not once."
 
 #: content/canon.v1.json (joke)
 msgid "The march was announced. You just didn't read the group chat."
@@ -1011,6 +1035,10 @@ msgstr "The whole block screams at the same second. Except the streaming one."
 #: content/canon.v1.json (joke)
 msgid "The whole building discovers it has neighbors."
 msgstr "The whole building discovers it has neighbors."
+
+#: content/canon.v1.json (joke)
+msgid "The whole degree, two-sided, for thirty pesos."
+msgstr "The whole degree, two-sided, for thirty pesos."
 
 #: content/canon.v1.json (joke)
 msgid "They split the bill. With your card."
@@ -1309,12 +1337,20 @@ msgid "Five o'clock rain"
 msgstr "Five o'clock rain"
 
 #: content/canon.v1.json (name)
+msgid "Food vouchers"
+msgstr "Food vouchers"
+
+#: content/canon.v1.json (name)
 msgid "Foráneo"
 msgstr "Foráneo"
 
 #: content/canon.v1.json (name)
 msgid "Foráneos"
 msgstr "Foráneos"
+
+#: content/canon.v1.json (name)
+msgid "Frozen rent"
+msgstr "Frozen rent"
 
 #: content/canon.v1.json (name)
 msgid "Gentrification Age"
@@ -1365,6 +1401,10 @@ msgid "Match day"
 msgstr "Match day"
 
 #: content/canon.v1.json (name)
+msgid "Metro"
+msgstr "Metro"
+
+#: content/canon.v1.json (name)
 msgid "Mezcal tasting, table two"
 msgstr "Mezcal tasting, table two"
 
@@ -1401,6 +1441,10 @@ msgid "Payday"
 msgstr "Payday"
 
 #: content/canon.v1.json (name)
+msgid "Photocopies"
+msgstr "Photocopies"
+
+#: content/canon.v1.json (name)
 msgid "Power's out"
 msgstr "Power's out"
 
@@ -1411,6 +1455,10 @@ msgstr "Remote workers on mute"
 #: content/canon.v1.json (name)
 msgid "Repartidor"
 msgstr "Repartidor"
+
+#: content/canon.v1.json (name)
+msgid "Security booth"
+msgstr "Security booth"
 
 #: content/canon.v1.json (name) content/hora_pico.v1.json (name)
 msgid "Smog alert"
@@ -1503,6 +1551,10 @@ msgstr "Third-floor tenants' group"
 #: content/canon.v1.json (name)
 msgid "University Age"
 msgstr "University Age"
+
+#: content/canon.v1.json (name)
+msgid "Unpaid overtime"
+msgstr "Unpaid overtime"
 
 #: content/canon.v1.json (name)
 msgid "Vecindad"
@@ -1741,6 +1793,18 @@ msgid "Each hit also damages enemies next to the target."
 msgstr "Each hit also damages enemies next to the target."
 
 #: content/canon.v1.json (plain)
+msgid "Each payday also brings 2 Food per worker."
+msgstr "Each payday also brings 2 Food per worker."
+
+#: content/canon.v1.json (plain)
+msgid "Every 90 seconds each building except your Vecindad costs Varos: 1, then 2, then 3 as the ages go by. Every 8 Land you hold covers one building. Fall short and your recruiting and research run at half speed until you pay in full."
+msgstr "Every 90 seconds each building except your Vecindad costs Varos: 1, then 2, then 3 as the ages go by. Every 8 Land you hold covers one building. Fall short and your recruiting and research run at half speed until you pay in full."
+
+#: content/canon.v1.json (plain)
+msgid "Every hit on your buildings does 2 less damage."
+msgstr "Every hit on your buildings does 2 less damage."
+
+#: content/canon.v1.json (plain)
 msgid "Everyone attacks 25% faster."
 msgstr "Everyone attacks 25% faster."
 
@@ -1761,6 +1825,10 @@ msgid "Everyone moves 40% slower, except Bicitaxistas."
 msgstr "Everyone moves 40% slower, except Bicitaxistas."
 
 #: content/canon.v1.json (plain)
+msgid "Everyone walks 25% faster, but 1 attack in 5 misses."
+msgstr "Everyone walks 25% faster, but 1 attack in 5 misses."
+
+#: content/canon.v1.json (plain)
 msgid "Everyone walks 50% faster, and a trade tech earns extra Varos. Fighters cost 1 more Varo; buildings have 15% less health."
 msgstr "Everyone walks 50% faster, and a trade tech earns extra Varos. Fighters cost 1 more Varo; buildings have 15% less health."
 
@@ -1775,6 +1843,18 @@ msgstr "Fast scout. Steals cargo from enemy workers and rides home with it. Slow
 #: content/canon.v1.json (plain)
 msgid "Final boss. Every 6 seconds he hits the biggest group of your crew."
 msgstr "Final boss. Every 6 seconds he hits the biggest group of your crew."
+
+#: content/canon.v1.json (plain)
+msgid "For 20 seconds after payday, everyone on an avenue walks at half speed, except Bicitaxistas."
+msgstr "For 20 seconds after payday, everyone on an avenue walks at half speed, except Bicitaxistas."
+
+#: content/canon.v1.json (plain)
+msgid "From the Godín age, every 90 seconds each worker brings 2 Varos."
+msgstr "From the Godín age, every 90 seconds each worker brings 2 Varos."
+
+#: content/canon.v1.json (plain)
+msgid "From the Godín age, send people in here and they come out at the other station 4 seconds later. No traffic below."
+msgstr "From the Godín age, send people in here and they come out at the other station 4 seconds later. No traffic below."
 
 #: content/canon.v1.json (plain)
 msgid "Godínez deal half damage."
@@ -1803,6 +1883,10 @@ msgstr "Melee fighter. Their first hit stuns the target for 1.5 seconds."
 #: content/canon.v1.json (plain)
 msgid "Melee fighters deal 25% more damage."
 msgstr "Melee fighters deal 25% more damage."
+
+#: content/canon.v1.json (plain)
+msgid "New people are ready 30% sooner."
+msgstr "New people are ready 30% sooner."
 
 #: content/canon.v1.json (plain)
 msgid "No rent yet. Only cheap people for hire."
@@ -1835,6 +1919,10 @@ msgstr "Rent is 2 Varos a round. Everyone is for hire."
 #: content/canon.v1.json (plain)
 msgid "Rent is 3 Varos a round, and the boss arrives."
 msgstr "Rent is 3 Varos a round, and the boss arrives."
+
+#: content/canon.v1.json (plain)
+msgid "Research costs 30% less."
+msgstr "Research costs 30% less."
 
 #: content/canon.v1.json (plain)
 msgid "Research here. Workers can drop Land here too."
@@ -1915,6 +2003,10 @@ msgstr "Workers gather a third faster, and a shared tech speeds up building. Bui
 #: content/canon.v1.json (plain)
 msgid "You get 3 Varos right away."
 msgstr "You get 3 Varos right away."
+
+#: content/canon.v1.json (plain)
+msgid "You pay half the rent."
+msgstr "You pay half the rent."
 
 #: content/canon.v1.json (plain)
 msgid "Your home base. Recruits Foráneos and starts the next age. Lose it and you lose the match."
@@ -3611,6 +3703,10 @@ msgstr "Stealing"
 msgid "Street exchange"
 msgstr "Street exchange"
 
+#: i18n/game_text.gd
+msgid "Taking the Metro"
+msgstr "Taking the Metro"
+
 #: i18n/game_text.gd content/turnos.v1.json (name)
 msgid "Terrenos"
 msgstr "Land"
@@ -3981,7 +4077,7 @@ msgstr "%s %s"
 msgid "%s is open"
 msgstr "%s is open"
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
+#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd skirmish_main.gd
 #, c-format
 msgid "%s: %s"
 msgstr "%s: %s"
@@ -5389,7 +5485,7 @@ msgstr "Pick someone to sell."
 msgid "Put at least one person on the street."
 msgstr "Put at least one person on the street."
 
-#: pocket/pleito/run.gd
+#: pocket/pleito/run.gd content/canon.v1.json (name)
 msgid "Rent"
 msgstr "Rent"
 
@@ -6821,6 +6917,11 @@ msgstr "%s • %d remaining%s"
 
 #: skirmish_main.gd
 #, c-format
+msgid "%s AGE: PICK ONE"
+msgstr "%s AGE: PICK ONE"
+
+#: skirmish_main.gd
+#, c-format
 msgid "%s complete"
 msgstr "%s complete"
 
@@ -6932,8 +7033,8 @@ msgstr "Advancing and engaging visible enemies."
 
 #: skirmish_main.gd
 #, c-format
-msgid "Advancing to %s."
-msgstr "Advancing to %s."
+msgid "Advancing to %s: %s."
+msgstr "Advancing to %s: %s."
 
 #: skirmish_main.gd
 msgid "AGE\nUP"
@@ -7028,6 +7129,10 @@ msgstr "Battle start could not be saved; check device storage."
 #: skirmish_main.gd
 msgid "Battlefield / map size"
 msgstr "Battlefield / map size"
+
+#: skirmish_main.gd
+msgid "Behind on rent: recruiting and research run at half speed until you pay in full."
+msgstr "Behind on rent: recruiting and research run at half speed until you pay in full."
 
 #: skirmish_main.gd
 msgid "Board zoom fit to window."
@@ -7485,6 +7590,10 @@ msgid "Gathering %s."
 msgstr "Gathering %s."
 
 #: skirmish_main.gd
+msgid "Go in here, come out at the other station."
+msgstr "Go in here, come out at the other station."
+
+#: skirmish_main.gd
 msgid "Going after their cargo."
 msgstr "Going after their cargo."
 
@@ -7769,6 +7878,10 @@ msgid "No route to target."
 msgstr "No route to target."
 
 #: skirmish_main.gd
+msgid "No route to this Metro station."
+msgstr "No route to this Metro station."
+
+#: skirmish_main.gd
 msgid "No saved match yet"
 msgstr "No saved match yet"
 
@@ -7811,6 +7924,10 @@ msgstr "Only solo matches can be exported."
 #: skirmish_main.gd
 msgid "Only workers carry something to steal."
 msgstr "Only workers carry something to steal."
+
+#: skirmish_main.gd
+msgid "Open now"
+msgstr "Open now"
 
 #: skirmish_main.gd
 msgid "Open saved private replay"
@@ -7910,6 +8027,16 @@ msgid "Paused"
 msgstr "Paused"
 
 #: skirmish_main.gd
+#, c-format
+msgid "Payday %d · %s"
+msgstr "Payday %d · %s"
+
+#: skirmish_main.gd
+#, c-format
+msgid "Payday: %d Varos. And 20 seconds of rush hour."
+msgstr "Payday: %d Varos. And 20 seconds of rush hour."
+
+#: skirmish_main.gd
 msgid "Plant field: click clear ground or a depleted field. Costs 4 Materiales and 2 Varos."
 msgstr "Plant field: click clear ground or a depleted field. Costs 4 Materials and 2 Varos."
 
@@ -7987,6 +8114,20 @@ msgstr "RECRUIT UNITS\nOr advance the age"
 #: skirmish_main.gd
 msgid "Refreshing"
 msgstr "Refreshing"
+
+#: skirmish_main.gd
+#, c-format
+msgid "Rent %d · %s"
+msgstr "Rent %d · %s"
+
+#: skirmish_main.gd
+msgid "Rent came up short: recruiting and research at half speed."
+msgstr "Rent came up short: recruiting and research at half speed."
+
+#: skirmish_main.gd
+#, c-format
+msgid "Rent paid: %d Varos."
+msgstr "Rent paid: %d Varos."
 
 #: skirmish_main.gd
 msgid "Repair: click a damaged friendly building. Esc cancels."
@@ -8094,6 +8235,15 @@ msgstr "Room code from a friend"
 #: skirmish_main.gd
 msgid "Route blocked • rechecking"
 msgstr "Route blocked • rechecking"
+
+#: skirmish_main.gd
+#, c-format
+msgid "Rush hour · %s"
+msgstr "Rush hour · %s"
+
+#: skirmish_main.gd
+msgid "Rush hour: avenues at half speed for 20 seconds."
+msgstr "Rush hour: avenues at half speed for 20 seconds."
 
 #: skirmish_main.gd
 msgid "SALIR"
@@ -8258,6 +8408,10 @@ msgid "TACTICAL VIEW"
 msgstr "TACTICAL VIEW"
 
 #: skirmish_main.gd
+msgid "Taking the Metro."
+msgstr "Taking the Metro."
+
+#: skirmish_main.gd
 msgid "Tap units to add or remove; tap Finish group when done."
 msgstr "Tap units to add or remove; tap Finish group when done."
 
@@ -8286,6 +8440,10 @@ msgstr "The enemy is holding %s! Send a fighter within %d seconds or you lose."
 #, c-format
 msgid "The match host ended this match (%s). No result was recorded."
 msgstr "The match host ended this match (%s). No result was recorded."
+
+#: skirmish_main.gd
+msgid "The Metro opens with your Godín age."
+msgstr "The Metro opens with your Godín age."
 
 #: skirmish_main.gd
 msgid "The worker cannot reach this field."
@@ -8728,6 +8886,10 @@ msgid "MENU !"
 msgstr "MENU !"
 
 #: ui/battle_hud.gd
+msgid "METRO"
+msgstr "METRO"
+
+#: ui/battle_hud.gd
 msgid "MOVE"
 msgstr "MOVE"
 
@@ -8908,6 +9070,10 @@ msgstr "Tip: %s"
 #: ui/battle_hud.gd
 msgid "VICTORY"
 msgstr "VICTORY"
+
+#: ui/battle_hud.gd
+msgid "Walk to the nearest station and come out at the other one. Traffic can't slow you down there."
+msgstr "Walk to the nearest station and come out at the other one. Traffic can't slow you down there."
 
 #: ui/battle_hud.gd
 msgid "When a field runs out, its worker pays 4 Materials and 2 Varos to plant it again."

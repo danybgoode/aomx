@@ -1517,6 +1517,150 @@
       "export_recipe": "scripts/export-canon-art.mjs:event_puente"
     },
     {
+      "id": "age_card_fotocopias",
+      "category": "icon",
+      "path": "res://assets/render/canon/age_card_fotocopias.png",
+      "canvas": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "sources": {
+        "res://assets/source/canon/age_card_fotocopias.svg": "181e74fd9ea607b83b1d28b365c5cc1763931b5842b821e57ad687c2b62b4d25"
+      },
+      "export_sha256": "92a1fdfe5e8b72a6524b771c7dfea66eb0b5f72919e02f50a10920ad656caaef",
+      "export_recipe": "scripts/export-canon-art.mjs:age_card_fotocopias"
+    },
+    {
+      "id": "age_card_aguas_locas",
+      "category": "icon",
+      "path": "res://assets/render/canon/age_card_aguas_locas.png",
+      "canvas": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "sources": {
+        "res://assets/source/canon/age_card_aguas_locas.svg": "3a5fd45f095a8f049758d796452be538dd24634a75973c0fdf3ff749b9a81bfc"
+      },
+      "export_sha256": "f7343bc7e40abdd0d9d77eea5f31cb0f77c4c318bcb6d196b1209c3e8fda0847",
+      "export_recipe": "scripts/export-canon-art.mjs:age_card_aguas_locas"
+    },
+    {
+      "id": "age_card_vales",
+      "category": "icon",
+      "path": "res://assets/render/canon/age_card_vales.png",
+      "canvas": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "sources": {
+        "res://assets/source/canon/age_card_vales.svg": "d3957294c2e12d79c83c7d123b6df8a20a9b12a1e4f95c1225ad6780288a0b2b"
+      },
+      "export_sha256": "c795ea39baef1de8745e25b5a6c6e80367b9396daaa6ead05b3f1a7d6a0a8433",
+      "export_recipe": "scripts/export-canon-art.mjs:age_card_vales"
+    },
+    {
+      "id": "age_card_horas_extra",
+      "category": "icon",
+      "path": "res://assets/render/canon/age_card_horas_extra.png",
+      "canvas": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "sources": {
+        "res://assets/source/canon/age_card_horas_extra.svg": "f9c75196d271a30cf539a4d4306e24569991b22e4a8e0b987df5e33ca2ef4d8d"
+      },
+      "export_sha256": "ee5e14d159c7eca6f37309f32f0b6dd3b47cc27568905cbf103f7c8d68b1d2cf",
+      "export_recipe": "scripts/export-canon-art.mjs:age_card_horas_extra"
+    },
+    {
+      "id": "age_card_renta_congelada",
+      "category": "icon",
+      "path": "res://assets/render/canon/age_card_renta_congelada.png",
+      "canvas": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "sources": {
+        "res://assets/source/canon/age_card_renta_congelada.svg": "db4b55f8a037992bed58815569aa50430c550c681e726db353365a3d2c05b59a"
+      },
+      "export_sha256": "df0f57093f4bd8f63a6cc4169eb50c3c8daa602c8ee5da79df17343ddb4ffc6b",
+      "export_recipe": "scripts/export-canon-art.mjs:age_card_renta_congelada"
+    },
+    {
+      "id": "age_card_caseta",
+      "category": "icon",
+      "path": "res://assets/render/canon/age_card_caseta.png",
+      "canvas": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "sources": {
+        "res://assets/source/canon/age_card_caseta.svg": "1e0d8c5d6fe4a7d69f2211edd71957fd8f750eb12dfa30698859a7d10c83ca1a"
+      },
+      "export_sha256": "20e83cbe98462927924f2b463ba786a2fa81faea8c45f29f0da1129bd03bed12",
+      "export_recipe": "scripts/export-canon-art.mjs:age_card_caseta"
+    },
+    {
+      "id": "prop_metro",
+      "category": "prop",
+      "path": "res://assets/render/canon/prop_metro.png",
+      "canvas": [
+        56,
+        56
+      ],
+      "pivot": [
+        28,
+        45
+      ],
+      "rights": "owner-confirmed-commercial-2026-10-16",
+      "runtime_use": "match",
+      "sources": {
+        "res://assets/source/canon/prop_metro.svg": "604cac063fd37beb49991235abd3c7e1a3ff115756e539372c744ad2d2333e4b"
+      },
+      "export_sha256": "e945152ac554895cb3c5c5db26ada2567ea2a20054faf3ad24e969e797358abb",
+      "export_recipe": "scripts/export-canon-art.mjs:prop_metro",
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
       "id": "stage_1",
       "category": "stage",
       "path": "res://assets/render/canon/stage_1.png",

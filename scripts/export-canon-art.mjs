@@ -76,6 +76,13 @@ const GLYPH = {
   se_fue_el_agua: '<path d="M32 10q16 21 16 29a16 16 0 0 1-32 0q0-8 16-29z"/><path d="M15 15l34 35" stroke="#e8584a" stroke-width="5"/>',
   puente: '<path d="M8 44h48M14 44q18-34 36 0M23 44V32M32 44V27M41 44V32" fill="none" stroke-width="4"/>'
 };
+const CARD_GLYPH = {
+  fotocopias: '<path d="M20 12h20l8 8v28H20z"/><path d="M14 20v34h26" fill="none"/><path d="M26 26h15M26 33h15M26 40h10" stroke="#1a222c" fill="none"/>',
+  vales: '<path d="M10 20h44v8q-5 4 0 8v8H10v-8q5-4 0-8z"/><path d="M38 22v20" stroke="#1a222c" stroke-dasharray="3 5" fill="none"/><circle cx="24" cy="32" r="5" fill="#1a222c"/>',
+  horas_extra: '<circle cx="32" cy="32" r="19"/><path d="M32 20v13l9 6" stroke="#1a222c" stroke-width="4" fill="none"/>',
+  renta_congelada: '<path d="M32 11v42M14 21l36 22M50 21L14 43M26 14l6 6 6-6M26 50l6-6 6 6" fill="none"/>',
+  caseta: '<path d="M12 48V24l10-8 10 8v24z"/><path d="M32 38h22M46 32v12" fill="none" stroke-width="5"/><path d="M17 28h10v8H17z" fill="#1a222c"/>'
+};
 const CLASS_TINT = { foraneo: '#e8b45a', godin: '#7fb2e5', activista: '#e8786a', hipster: '#8fcf9b', mirrey: '#c9a2ec', regios: '#5b9be0', poblanos: '#e0655f', oaxaquenos: '#b07ae0', veracruzanos: '#4fc0c8' };
 
 // home stages: sky gradient, then board cuts placed as [board, crop, width, x, y]
@@ -142,6 +149,16 @@ const icon = (id, glyph, tint) => {
 const canon = JSON.parse(fs.readFileSync(path.join(root, 'game/content/canon.v1.json'), 'utf8'));
 for (const t of canon.traits) icon(t.art.icon, GLYPH[t.id], CLASS_TINT[t.id]);
 for (const e of canon.events) icon(e.art.icon, GLYPH[e.id], '#f1cf88');
+for (const c of canon.cards) icon(c.art.icon, c.id === 'aguas_locas' ? GLYPH.aguas_locas : CARD_GLYPH[c.id], '#4fa8e8');
+
+// The Metro entrance for the pixel style: stairs down, orange rails and the sign.
+{
+  const svg = path.join(cuts, 'prop_metro.svg'), file = path.join(output, 'prop_metro.png');
+  fs.writeFileSync(svg, `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" shape-rendering="crispEdges"><path d="M28 29L52 41 28 53 4 41z" fill="#8f8a86"/><path d="M28 33L44 41 28 49 12 41z" fill="#15131c"/><path d="M28 33l4 2-16 8-4-2z" fill="#6d6872"/><path d="M34 36l4 2-16 8-4-2z" fill="#3b3745"/><path d="M4 33h3v9H4zM26 21h3v10h-3zM4 33l24-12v4L4 37z" fill="#e8672a"/><path d="M28 21l22 11v4L28 25z" fill="#b84a18"/><path d="M41 12h3v32h-3z" fill="#4a4d55"/><path d="M32 2h21v18H32z" fill="#e8672a"/><path d="M34 4h17v14H34z" fill="#fff6e8"/><path d="M36 16V6h3l3.500 5L46 6h3v10h-3v-5l-3.500 4.500L39 11v5z" fill="#e8672a"/></svg>\n`);
+  execFileSync('rsvg-convert', ['-w', '56', '-h', '56', svg, '-o', file]);
+  magick([file, '-strip', `PNG32:${file}`]);
+  record('prop_metro', 'prop', file, [56, 56], [28, 45], [svg], { footprint: [1, 1] });
+}
 
 for (const [id, [sky, ...parts]] of Object.entries(STAGES)) {
   const sources = parts.map((_, i) => path.join(cuts, `${id}_${i}.png`)), file = path.join(output, `${id}.png`);

@@ -42,7 +42,7 @@ func _run() -> void:
 		client.sim.tick()
 	check(client.sim.entities[client.sim._find(Skirmish.HUMAN, "housing")].complete, "housing finishes before age prerequisite")
 	var post: int = client.sim._find(Skirmish.HUMAN, "command_post")
-	check(client.sim.issue(Skirmish.HUMAN, "advance", post, "universitaria").ok,
+	check(client.sim.issue(Skirmish.HUMAN, "advance", post, "fotocopias").ok,
 		"age advance queues with completed prerequisites")
 	check(client.sim.entities[post].queue.size() == 1 and client.sim.entities[post].queue[0].kind == "age",
 		"age queue is visible before save")
@@ -55,7 +55,7 @@ func _run() -> void:
 	client.hud_ui._choose_entry("cancel_queue_0")
 	check(client.sim.entities[post].queue.is_empty() and client.sim.balance(Skirmish.HUMAN, "terrenos") > terrenos_after_age_cost,
 		"player can cancel a queued age and receive a refund")
-	check(client.sim.issue(Skirmish.HUMAN, "advance", post, "universitaria").ok, "age can be queued again after cancellation")
+	check(client.sim.issue(Skirmish.HUMAN, "advance", post, "fotocopias").ok, "age can be queued again after cancellation")
 	var original_hash: String = client.sim.state_hash()
 	var original_comida: int = client.sim.balance(Skirmish.HUMAN, "comida")
 	var original_source: int = client.sim.resource_sources[Skirmish.HUMAN].comida.amount
