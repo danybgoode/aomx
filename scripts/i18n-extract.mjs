@@ -104,7 +104,7 @@ for (const file of walk(game)) {
 }
 
 // Player-facing fields in content files (read only; the simulation content is never edited here).
-const CONTENT_FIELDS = new Set(['title', 'description', 'label', 'name', 'briefing', 'wins', 'summary', 'hint', 'subtitle', 'goal', 'tagline']);
+const CONTENT_FIELDS = new Set(['title', 'description', 'label', 'name', 'briefing', 'wins', 'summary', 'hint', 'subtitle', 'goal', 'tagline', 'stamp', 'quote', 'who', 'body', 'outro', 'headline', 'plain']);
 function collectJson(file) {
   const rel = relative(game, file);
   const visit = (v, key) => {
@@ -114,7 +114,7 @@ function collectJson(file) {
   };
   visit(JSON.parse(readFileSync(file, 'utf8')));
 }
-for (const f of ['content/campaign.v1.json', 'content/wonder.v1.json', 'content/skirmish.v1.json', 'content/geography/cdmx.v1.json', 'content/colonias.v1.json']) collectJson(join(game, f));
+for (const f of ['content/campaign.v2.json', 'content/wonder.v1.json', 'content/skirmish.v1.json', 'content/geography/cdmx.v1.json', 'content/colonias.v1.json']) collectJson(join(game, f));
 // Canon copy: names, both lines of every rule and everything anyone says, even one-word lines.
 {
   const CANON_FIELDS = new Set(['name', 'joke', 'plain', 'verb', 'select', 'order', 'ability', 'defeat', 'merge']);

@@ -104,3 +104,22 @@ test('adoption publishing uses the event ID for retry safe identity', async () =
   assert.equal(sent.props.context.subject.id, usedId);
   assert.equal(sent.props.context.idempotencyKey, 'campaign_mission:event_arrival_01');
 });
+
+test('the four acts unlock in order, and old lessons count as Act I', () => {
+  const { ingest } = harness();
+  ingest.accept(event('game_opened', 'event_acts_open', 1, 1));
+  const win = (id, sequence, mission, match = `mission_${id}`) => event('campaign_mission_completed', `event_${id}`, sequence, 1, match, mission, 'win');
+  assert.equal(ingest.accept(win('early_act_02', 2, 'act_universitaria')).reason, 'missing_mission_prerequisite');
+  for (const [i, mission] of ['act_foranea', 'act_universitaria', 'act_godin'].entries())
+    assert.equal(ingest.accept(win(`act_number_${i}`, i + 3, mission)).status, 'accepted');
+  assert.equal(ingest.accept(event('match_started', 'event_godin_start', 6, 1, 'match_godin_01', 'act_godin')).reason, 'tutorial_match_ineligible');
+  assert.equal(ingest.accept(event('match_started', 'event_boss_start', 6, 1, 'match_boss_01', 'act_gentrificacion')).status, 'accepted');
+  assert.equal(ingest.accept(win('boss_early_01', 7, 'act_gentrificacion', 'match_boss_01')).reason, 'missing_match_finish');
+  assert.equal(ingest.accept(event('match_completed', 'event_boss_finish', 8, 1, 'match_boss_01', 'act_gentrificacion', 'win')).status, 'accepted');
+  assert.equal(ingest.accept(win('boss_down_01', 9, 'act_gentrificacion', 'match_boss_01')).status, 'accepted');
+  const veteran = harness();
+  veteran.ingest.accept(event('game_opened', 'event_vet_open_01', 1, 1));
+  veteran.ingest.accept(win('vet_arrival', 2, 'arrival_copilco'));
+  veteran.ingest.accept(win('vet_foothold', 3, 'foothold_narvarte'));
+  assert.equal(veteran.ingest.accept(win('vet_act_two', 4, 'act_universitaria')).status, 'accepted');
+});

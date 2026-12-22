@@ -1,0 +1,239 @@
+{
+  "schema_version": 2,
+  "chapter_id": "de-la-caguama-al-maridaje",
+  "missions": [
+    {
+      "id": "act_foranea",
+      "act": 1,
+      "age": "foranea",
+      "title": "I · Origins",
+      "map_id": "copilco",
+      "prerequisite": "",
+      "tutorial": true,
+      "start": {
+        "age": 0,
+        "cards": [],
+        "stock": {}
+      },
+      "center_opens": 0,
+      "story": {
+        "stamp": "$1,800 pesos/mo*",
+        "quote": "“It's cozy, but it gets lots of natural light.”",
+        "who": "The landlord, about a rooftop room in Doctores.",
+        "body": "Two suitcases, a speaker with more miles on it than you and the unshakable belief that the metro is “super close.” You came to conquer the capital. First you need a water jug.",
+        "outro": "You have a Cantina, a crew and opinions about traffic. Legally, that makes you a local."
+      },
+      "twist": {
+        "kind": "rush_hour",
+        "icon": "event_hora_pico",
+        "headline": "Rush hour, from day one",
+        "plain": "Every 90 seconds the avenues jam and everyone on them walks at half speed for 20 seconds. The Metro is already open: send people in and they come out at the other station."
+      },
+      "steps": [
+        {
+          "id": "gather",
+          "label": "Save up 24 Varos",
+          "kind": "balance_gte",
+          "resource": "varos",
+          "amount": 24
+        },
+        {
+          "id": "build",
+          "label": "Build a Cantina",
+          "kind": "building_exists",
+          "building": "barracks"
+        },
+        {
+          "id": "recruit",
+          "label": "Recruit an Asambleísta",
+          "kind": "unit_exists",
+          "unit": "melee",
+          "amount": 1
+        },
+        {
+          "id": "expand",
+          "label": "Build a Bodega",
+          "kind": "building_exists",
+          "building": "depot"
+        },
+        {
+          "id": "contest",
+          "label": "Hold the center for 10 seconds",
+          "kind": "district_progress_gte",
+          "ticks": 100
+        }
+      ]
+    },
+    {
+      "id": "act_universitaria",
+      "act": 2,
+      "age": "universitaria",
+      "title": "II · Awakening",
+      "map_id": "narvarte",
+      "prerequisite": "act_foranea",
+      "tutorial": false,
+      "start": {
+        "age": 0,
+        "cards": [],
+        "stock": {
+          "comida": 10,
+          "materiales": 10,
+          "varos": 10
+        }
+      },
+      "center_opens": 2400,
+      "story": {
+        "stamp": "Campus · 3:47 a.m.",
+        "quote": "“It's a chill plan, I only brought three liters of jungle juice.”",
+        "who": "The guy who never brings anything chill.",
+        "body": "You've mastered changing metro lines, you debate the nation's future sitting on volcanic rock and you submit the essay at 11:59. The revolution starts tomorrow. Tonight there's a party.",
+        "outro": "The assembly declared victory at 4 a.m., pending quorum. You kept the avenue and lost your keys."
+      },
+      "twist": {
+        "kind": "march",
+        "icon": "event_marcha",
+        "headline": "The march takes the avenues",
+        "plain": "Every 90 seconds a march fills the avenues for 30 seconds. Asambleístas hit 50% harder and walk with it. Everyone else crosses at half speed, except Bicitaxistas.",
+        "first": 600,
+        "every": 900,
+        "ticks": 300,
+        "unit": "melee",
+        "damage_percent": 150
+      },
+      "steps": [
+        {
+          "id": "enroll",
+          "label": "Reach the University Age",
+          "kind": "age_reached",
+          "age": "universitaria"
+        },
+        {
+          "id": "assembly",
+          "label": "Gather 3 Asambleístas",
+          "kind": "unit_exists",
+          "unit": "melee",
+          "amount": 3
+        },
+        {
+          "id": "occupy",
+          "label": "Hold the center for 30 seconds",
+          "kind": "district_progress_gte",
+          "ticks": 300
+        }
+      ]
+    },
+    {
+      "id": "act_godin",
+      "act": 3,
+      "age": "godin",
+      "title": "III · The fall",
+      "map_id": "la_roma",
+      "prerequisite": "act_universitaria",
+      "tutorial": false,
+      "start": {
+        "age": 1,
+        "cards": [
+          "fotocopias"
+        ],
+        "stock": {
+          "comida": 15,
+          "materiales": 25,
+          "varos": 25,
+          "terrenos": 8
+        }
+      },
+      "center_opens": 3000,
+      "story": {
+        "stamp": "Meeting 8:00 a.m.",
+        "quote": "“Can we align on a quick call?”",
+        "who": "Your boss, from a meeting that could have been an email.",
+        "body": "A godín is an office drone, and now that's you. Backpack swapped for a badge, revolution for grocery vouchers. You've mastered Excel, basket tacos and looking busy on Teams.",
+        "outro": "The landlord wants to “revisit the terms.” You revisited Cibeles instead."
+      },
+      "twist": {
+        "kind": "rent_hike",
+        "icon": "event_subio_la_renta",
+        "headline": "The rent went up. Again.",
+        "plain": "After every rent day, each building costs 1 Varo more than before. Hold Land to cover buildings, and don't take all day.",
+        "varos": 1,
+        "max_varos": 6
+      },
+      "steps": [
+        {
+          "id": "badge",
+          "label": "Reach the Godín Age",
+          "kind": "age_reached",
+          "age": "godin"
+        },
+        {
+          "id": "cushion",
+          "label": "Save up 60 Varos",
+          "kind": "balance_gte",
+          "resource": "varos",
+          "amount": 60
+        },
+        {
+          "id": "terms",
+          "label": "Hold Cibeles for 45 seconds",
+          "kind": "district_progress_gte",
+          "ticks": 450
+        }
+      ]
+    },
+    {
+      "id": "act_gentrificacion",
+      "act": 4,
+      "age": "gentrificacion",
+      "title": "IV · Final boss",
+      "map_id": "la_roma_medium",
+      "prerequisite": "act_godin",
+      "tutorial": false,
+      "start": {
+        "age": 2,
+        "cards": [
+          "fotocopias",
+          "vales"
+        ],
+        "stock": {
+          "comida": 30,
+          "materiales": 40,
+          "varos": 40,
+          "terrenos": 16
+        }
+      },
+      "center_opens": 3600,
+      "story": {
+        "stamp": "Tasting menu",
+        "quote": "“It's a small-batch mezcal with notes of nostalgia.”",
+        "who": "You. You said that. Out loud.",
+        "body": "You wear linen, ask where the ice comes from and your coffee has a biography. Your lease comes with clauses in English. Congratulations: you're the problem now.",
+        "outro": "From campus jungle juice to signature cocktails in Polanco. Four ages of progress. None of them gets your rooftop-room deposit back."
+      },
+      "twist": {
+        "kind": "developer",
+        "icon": "card_desarrollador",
+        "headline": "The Developer is coming",
+        "plain": "He arrives at 5:00 and heads for your nearest building. Every 6 seconds he demolishes: 8 damage to your buildings and 2 to your people within 2 tiles. He leaves the Vecindad for last.",
+        "arrives": 3000,
+        "health": 300,
+        "every": 60,
+        "damage": 2,
+        "demolish": 8,
+        "radius": 2
+      },
+      "steps": [
+        {
+          "id": "linen",
+          "label": "Reach the Gentrification Age",
+          "kind": "age_reached",
+          "age": "gentrificacion"
+        },
+        {
+          "id": "developer",
+          "label": "Defeat the Developer",
+          "kind": "boss_defeated"
+        }
+      ]
+    }
+  ]
+}

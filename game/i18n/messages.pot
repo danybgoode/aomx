@@ -4,52 +4,184 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: scripts/i18n-extract.mjs\n"
 
-#: content/campaign.v1.json (description)
-msgid "Gather resources, build a recruitment post, and train a fighter. Each task uses the normal match rules."
+#: content/campaign.v2.json (body)
+msgid "A godín is an office drone, and now that's you. Backpack swapped for a badge, revolution for grocery vouchers. You've mastered Excel, basket tacos and looking busy on Teams."
 msgstr ""
 
-#: content/campaign.v1.json (description)
-msgid "Place a resource depot, then hold the marked center while your opponent can contest it."
+#: content/campaign.v2.json (body)
+msgid "Two suitcases, a speaker with more miles on it than you and the unshakable belief that the metro is “super close.” You came to conquer the capital. First you need a water jug."
 msgstr ""
 
-#: content/campaign.v1.json (description)
-msgid "Win a full La Roma Large match by destroying the rival command post or holding the center."
+#: content/campaign.v2.json (body)
+msgid "You wear linen, ask where the ice comes from and your coffee has a biography. Your lease comes with clauses in English. Congratulations: you're the problem now."
 msgstr ""
 
-#: content/campaign.v1.json (label)
-msgid "Build a recruitment post"
+#: content/campaign.v2.json (body)
+msgid "You've mastered changing metro lines, you debate the nation's future sitting on volcanic rock and you submit the essay at 11:59. The revolution starts tomorrow. Tonight there's a party."
 msgstr ""
 
-#: content/campaign.v1.json (label)
-msgid "Build a resource depot"
+#: content/campaign.v2.json (headline)
+msgid "Rush hour, from day one"
 msgstr ""
 
-#: content/campaign.v1.json (label)
+#: content/campaign.v2.json (headline)
+msgid "The Developer is coming"
+msgstr ""
+
+#: content/campaign.v2.json (headline)
+msgid "The march takes the avenues"
+msgstr ""
+
+#: content/campaign.v2.json (headline)
+msgid "The rent went up. Again."
+msgstr ""
+
+#: content/campaign.v2.json (label)
+msgid "Build a Bodega"
+msgstr ""
+
+#: content/campaign.v2.json (label)
+msgid "Build a Cantina"
+msgstr ""
+
+#: content/campaign.v2.json (label)
+msgid "Defeat the Developer"
+msgstr ""
+
+#: content/campaign.v2.json (label)
+msgid "Gather 3 Asambleístas"
+msgstr ""
+
+#: content/campaign.v2.json (label)
+msgid "Hold Cibeles for 45 seconds"
+msgstr ""
+
+#: content/campaign.v2.json (label)
 msgid "Hold the center for 10 seconds"
 msgstr ""
 
-#: content/campaign.v1.json (label)
+#: content/campaign.v2.json (label)
+msgid "Hold the center for 30 seconds"
+msgstr ""
+
+#: content/campaign.v2.json (label)
+msgid "Reach the Gentrification Age"
+msgstr ""
+
+#: content/campaign.v2.json (label)
+msgid "Reach the Godín Age"
+msgstr ""
+
+#: content/campaign.v2.json (label)
+msgid "Reach the University Age"
+msgstr ""
+
+#: content/campaign.v2.json (label)
+msgid "Recruit an Asambleísta"
+msgstr ""
+
+#: content/campaign.v2.json (label)
 msgid "Save up 24 Varos"
 msgstr ""
 
-#: content/campaign.v1.json (label)
-msgid "Train a melee fighter"
+#: content/campaign.v2.json (label)
+msgid "Save up 60 Varos"
 msgstr ""
 
-#: content/campaign.v1.json (label)
-msgid "Win the full battle"
+#: content/campaign.v2.json (outro)
+msgid "From campus jungle juice to signature cocktails in Polanco. Four ages of progress. None of them gets your rooftop-room deposit back."
 msgstr ""
 
-#: content/campaign.v1.json (title)
-msgid "Arrival in Copilco"
+#: content/campaign.v2.json (outro)
+msgid "The assembly declared victory at 4 a.m., pending quorum. You kept the avenue and lost your keys."
 msgstr ""
 
-#: content/campaign.v1.json (title)
-msgid "Battle for La Roma"
+#: content/campaign.v2.json (outro)
+msgid "The landlord wants to “revisit the terms.” You revisited Cibeles instead."
 msgstr ""
 
-#: content/campaign.v1.json (title)
-msgid "Foothold in Narvarte"
+#: content/campaign.v2.json (outro)
+msgid "You have a Cantina, a crew and opinions about traffic. Legally, that makes you a local."
+msgstr ""
+
+#: content/campaign.v2.json (plain)
+msgid "After every rent day, each building costs 1 Varo more than before. Hold Land to cover buildings, and don't take all day."
+msgstr ""
+
+#: content/campaign.v2.json (plain)
+msgid "Every 90 seconds a march fills the avenues for 30 seconds. Asambleístas hit 50% harder and walk with it. Everyone else crosses at half speed, except Bicitaxistas."
+msgstr ""
+
+#: content/campaign.v2.json (plain)
+msgid "Every 90 seconds the avenues jam and everyone on them walks at half speed for 20 seconds. The Metro is already open: send people in and they come out at the other station."
+msgstr ""
+
+#: content/campaign.v2.json (plain)
+msgid "He arrives at 5:00 and heads for your nearest building. Every 6 seconds he demolishes: 8 damage to your buildings and 2 to your people within 2 tiles. He leaves the Vecindad for last."
+msgstr ""
+
+#: content/campaign.v2.json (quote)
+msgid "“Can we align on a quick call?”"
+msgstr ""
+
+#: content/campaign.v2.json (quote)
+msgid "“It's a chill plan, I only brought three liters of jungle juice.”"
+msgstr ""
+
+#: content/campaign.v2.json (quote)
+msgid "“It's a small-batch mezcal with notes of nostalgia.”"
+msgstr ""
+
+#: content/campaign.v2.json (quote)
+msgid "“It's cozy, but it gets lots of natural light.”"
+msgstr ""
+
+#: content/campaign.v2.json (stamp)
+msgid "$1,800 pesos/mo*"
+msgstr ""
+
+#: content/campaign.v2.json (stamp)
+msgid "Campus · 3:47 a.m."
+msgstr ""
+
+#: content/campaign.v2.json (stamp)
+msgid "Meeting 8:00 a.m."
+msgstr ""
+
+#: content/campaign.v2.json (stamp)
+msgid "Tasting menu"
+msgstr ""
+
+#: content/campaign.v2.json (title)
+msgid "I · Origins"
+msgstr ""
+
+#: content/campaign.v2.json (title)
+msgid "II · Awakening"
+msgstr ""
+
+#: content/campaign.v2.json (title)
+msgid "III · The fall"
+msgstr ""
+
+#: content/campaign.v2.json (title)
+msgid "IV · Final boss"
+msgstr ""
+
+#: content/campaign.v2.json (who)
+msgid "The guy who never brings anything chill."
+msgstr ""
+
+#: content/campaign.v2.json (who)
+msgid "The landlord, about a rooftop room in Doctores."
+msgstr ""
+
+#: content/campaign.v2.json (who)
+msgid "You. You said that. Out loud."
+msgstr ""
+
+#: content/campaign.v2.json (who)
+msgid "Your boss, from a meeting that could have been an email."
 msgstr ""
 
 #: content/canon.v1.json (ability)
@@ -6907,6 +7039,11 @@ msgstr ""
 
 #: skirmish_main.gd
 #, c-format
+msgid "%d/%d · %s"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
 msgid "%s %s\nHold %02d:%02d / %02d:%02d\nPosts: %d HP / %s"
 msgstr ""
 
@@ -7011,6 +7148,11 @@ msgid "A worker is needed to cancel construction"
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "Act %s complete"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Add to group"
 msgstr ""
 
@@ -7091,10 +7233,6 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "available"
-msgstr ""
-
-#: skirmish_main.gd
-msgid "Available now."
 msgstr ""
 
 #: skirmish_main.gd
@@ -7431,6 +7569,10 @@ msgstr ""
 msgid "Creating room…"
 msgstr ""
 
+#: skirmish_main.gd ui/battle_hud.gd
+msgid "DEFEAT"
+msgstr ""
+
 #: skirmish_main.gd
 msgid "Defend it for 90 seconds to win."
 msgstr ""
@@ -7562,10 +7704,6 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Final battle start saved."
-msgstr ""
-
-#: skirmish_main.gd
-msgid "Finish all tasks."
 msgstr ""
 
 #: skirmish_main.gd
@@ -7744,6 +7882,11 @@ msgid "Lost: %s"
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "March · %s"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Match finished"
 msgstr ""
 
@@ -7862,6 +8005,20 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "New people will wait by the door."
+msgstr ""
+
+#: skirmish_main.gd ui/battle_hud.gd
+msgid "NEXT ACT"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Next march in %s"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Next rush hour in %s"
 msgstr ""
 
 #: skirmish_main.gd
@@ -8433,7 +8590,42 @@ msgstr ""
 
 #: skirmish_main.gd
 #, c-format
+msgid "The Developer arrives in %s"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "The Developer arrives in 30 seconds. Get your crew together."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "The Developer is gone. For now."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "The Developer is gone. The neighborhood exhales."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "The Developer is here, and he brought permits."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "The Developer: %d of %d health"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
 msgid "The enemy is holding %s! Send a fighter within %d seconds or you lose."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "The march holds the avenues: %s"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "The march is here: Asambleístas hit 50% harder for 30 seconds."
 msgstr ""
 
 #: skirmish_main.gd
@@ -8443,6 +8635,11 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "The Metro opens with your Godín age."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "The rent went up: %d Varos per building."
 msgstr ""
 
 #: skirmish_main.gd
@@ -8466,11 +8663,20 @@ msgid "This resource site is depleted. Check its refresh status."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "TRY AGAIN"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Two teams, four independent economies. Destroy both opposing command posts to win."
 msgstr ""
 
 #: skirmish_main.gd
 msgid "unseen"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Varos of rent per building: %d. It goes up every rent day."
 msgstr ""
 
 #: skirmish_main.gd
@@ -8809,10 +9015,6 @@ msgid "Current age: %s"
 msgstr ""
 
 #: ui/battle_hud.gd
-msgid "DEFEAT"
-msgstr ""
-
-#: ui/battle_hud.gd
 msgid "DRAW"
 msgstr ""
 
@@ -9032,6 +9234,10 @@ msgstr ""
 
 #: ui/battle_hud.gd
 msgid "Start over with the same faction?\nCurrent match progress will be lost."
+msgstr ""
+
+#: ui/battle_hud.gd
+msgid "START THE ACT"
 msgstr ""
 
 #: ui/battle_hud.gd

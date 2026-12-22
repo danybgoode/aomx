@@ -15,6 +15,8 @@ signal reduced_motion_changed(value: bool)
 signal art_style_changed(maqueta: bool)
 signal reduced_effects_changed(value: bool)
 signal new_match_requested
+signal next_act_requested
+signal story_closed
 signal language_changed(locale: String)
 signal look_requested(tile: Vector2i)
 signal idle_requested
@@ -149,6 +151,21 @@ var art_style_choice: CheckButton
 var reduced_effects_choice: CheckButton
 var user_scale := 1.0
 var result_panel: Panel
+var result_next: Button
+var result_is_act := false
+var story_panel: Panel
+var story_scrim: ColorRect
+var story_art: TextureRect
+var story_title: Label
+var story_stamp: Label
+var story_quote: Label
+var story_who: Label
+var story_body: Label
+var story_twist: HBoxContainer
+var story_icon: TextureRect
+var story_headline: Label
+var story_plain: Label
+var story_button: Button
 var result_title: Label
 var result_reason: Label
 
@@ -582,13 +599,19 @@ func _build() -> void:
 	result_column.add_theme_constant_override("separation", 10)
 	result_panel.add_child(result_column)
 	result_title = _label(result_column, "VICTORY", 28, HudSkin.GOLD)
+	result_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result_reason = _label(result_column, "", 18)
 	result_reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result_tip = _label(result_column, "", 16, HudSkin.GOLD)
 	result_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	result_next = _button(result_column, "NEXT ACT")
+	result_next.custom_minimum_size.y = 44
+	result_next.pressed.connect(func() -> void: next_act_requested.emit())
+	result_next.hide()
 	var new_match := _button(result_column, "Choose a new match")
 	new_match.pressed.connect(func() -> void: new_match_requested.emit())
 	result_panel.hide()
+	_build_story()
 
 	restart_scrim = ColorRect.new()
 	restart_scrim.color = Color(0, 0, 0, 0.65)
@@ -844,7 +867,18 @@ func _layout_dialogs() -> void:
 	choice_title.size = Vector2(choice_panel.size.x - 24, 46)
 	choice_scroll.position = Vector2(12, 59)
 	choice_scroll.size = Vector2(choice_panel.size.x - 24, choice_panel.size.y - 71)
-	result_panel.size = Vector2(minf(650.0, w - 24.0), 340.0 if text_scale > 1.3 else 265.0)
+	var short := h < 560.0
+	story_panel.size = Vector2(minf(680.0, w - 24.0), minf(h - 24.0, 620.0 * maxf(1.0, text_scale)))
+	story_panel.position = (size - story_panel.size) * 0.5
+	var story_scroll: ScrollContainer = story_panel.get_child(0)
+	story_scroll.position = Vector2(16, 16)
+	story_scroll.size = story_panel.size - Vector2(32, 88)
+	story_art.visible = not short
+	story_art.custom_minimum_size.y = 90.0 if w < 600.0 else 150.0
+	story_scrim.size = size
+	story_button.position = Vector2(16, story_panel.size.y - 62)
+	story_button.size = Vector2(story_panel.size.x - 32, 48)
+	result_panel.size = Vector2(minf(650.0, w - 24.0), minf(h - 24.0, 430.0 if w < 600.0 or text_scale > 1.3 else 310.0) if result_is_act else 340.0 if text_scale > 1.3 else 265.0)
 	result_panel.position = (size - result_panel.size) * 0.5
 	var result_column: VBoxContainer = result_panel.get_child(0)
 	result_column.position = Vector2(15, 15)
@@ -1308,7 +1342,90 @@ func log_event(message: String) -> void:
 		event_log.pop_back()
 	event_log_label.text = tr("EVENTS\n") + "\n".join(event_log)
 
+## The end of a campaign act: its closing line, and the way on.
+func show_act_result(title: String, story: String, next: String) -> void:
+	result_is_act = true
+	result_panel.show()
+	result_title.text = title
+	result_reason.text = story
+	result_tip.hide()
+	result_next.text = next
+	result_next.visible = not next.is_empty()
+
+## A story card: art, a quote, what happens, and the rule that changes. The match waits behind it.
+func _build_story() -> void:
+	story_scrim = ColorRect.new()
+	story_scrim.color = Color(0.03, 0.04, 0.05, 0.82)
+	story_scrim.z_index = 25
+	add_child(story_scrim)
+	story_scrim.hide()
+	story_panel = _panel(self, 16, true)
+	story_panel.z_index = 26
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	story_panel.add_child(scroll)
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 8)
+	scroll.add_child(column)
+	story_art = TextureRect.new()
+	story_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	story_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	story_art.clip_contents = true
+	column.add_child(story_art)
+	var heading := HBoxContainer.new()
+	column.add_child(heading)
+	story_title = _label(heading, "", 24, HudSkin.GOLD)
+	story_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	story_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story_stamp = _label(heading, "", 14, HudSkin.RED)
+	story_quote = _label(column, "", 20)
+	story_who = _label(column, "", 14, HudSkin.MUTED)
+	story_body = _label(column, "", 16)
+	story_twist = HBoxContainer.new()
+	story_twist.add_theme_constant_override("separation", 12)
+	column.add_child(story_twist)
+	story_icon = TextureRect.new()
+	story_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	story_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	story_icon.custom_minimum_size = Vector2(64, 64)
+	story_twist.add_child(story_icon)
+	var rule := VBoxContainer.new()
+	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	story_twist.add_child(rule)
+	story_headline = _label(rule, "", 17, HudSkin.GOLD)
+	story_plain = _label(rule, "", 15)
+	for label: Label in [story_quote, story_who, story_body, story_headline, story_plain]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story_button = _button(story_panel, "START THE ACT")
+	story_button.pressed.connect(close_story)
+	story_panel.hide()
+
+func show_story(card: Dictionary) -> void:
+	for entry in [[story_title, "title"], [story_stamp, "stamp"], [story_quote, "quote"], [story_who, "who"], [story_body, "body"], [story_headline, "headline"], [story_plain, "plain"]]:
+		entry[0].text = str(card.get(entry[1], ""))
+		entry[0].visible = not entry[0].text.is_empty()
+	story_art.texture = card.art
+	story_icon.texture = card.icon
+	notification_panel.hide()
+	notification_age = 0.0
+	last_notification = ""
+	story_scrim.show()
+	story_panel.show()
+	_layout_dialogs()
+	_refresh_text_scale()
+	(story_panel.get_child(0) as ScrollContainer).scroll_vertical = 0
+	story_button.grab_focus()
+
+func close_story() -> void:
+	if story_panel.visible:
+		story_panel.hide()
+		story_scrim.hide()
+		story_closed.emit()
+
 func show_result(outcome: String, reason: String, tip: String = "") -> void:
+	result_next.hide()
+	result_is_act = false
 	result_panel.visible = not outcome.is_empty()
 	if outcome.is_empty():
 		return

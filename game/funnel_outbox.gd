@@ -48,7 +48,7 @@ func queue(type: String, match_id: String = "", result: String = "", new_session
 	if mode not in ["solo", "multiplayer", "campaign"] + POCKET_MODES:
 		return {"ok": false, "reason": "invalid_mode"}
 	if mode == "campaign":
-		if mission_id not in CampaignMissions.MISSION_IDS or type == "game_opened" or (type != "campaign_mission_completed" and mission_id != "battle_la_roma"):
+		if mission_id not in CampaignMissions.MISSION_IDS or type == "game_opened" or (type != "campaign_mission_completed" and mission_id != CampaignMissions.FINALE):
 			return {"ok": false, "reason": "invalid_campaign_context"}
 	elif not mission_id.is_empty() or type == "campaign_mission_completed":
 		return {"ok": false, "reason": "invalid_campaign_context"}
