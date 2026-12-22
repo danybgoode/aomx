@@ -61,14 +61,12 @@ const MAP_NAMES := {"la_roma": "La Roma Small", "narvarte": "Narvarte Small", "c
 
 var sim: Skirmish = Skirmish.new()
 var art = ArtCatalog.new()
-var faction_portraits: Dictionary = {}
 var outbox = FunnelOutbox.new()
 var funnel_sync: Node
 const FunnelSync = preload("res://funnel_sync.gd")
 var choosing_faction := true
 var setup_background: TextureRect
-var setup_logo: Label
-var setup_logo_accent: Label
+var setup_logo: TextureRect
 var setup_tagline_panel: PanelContainer
 var setup_navigation: VBoxContainer
 var setup_nav_buttons: Dictionary = {}
@@ -376,7 +374,7 @@ func _ready() -> void:
 	replay_button.visible = false
 	replay_button.position = Vector2(254, 72)
 	replay_button.pressed.connect(_replay_action)
-	preload("res://ui/hud_skin.gd").apply_button(replay_button)
+	HudSkin.apply_button(replay_button)
 	layer.add_child(replay_button)
 	get_viewport().size_changed.connect(_layout_setup)
 	_layout_setup()
@@ -496,7 +494,6 @@ func _apply_art_style() -> void:
 	terrain_sim = 0
 	fx_sim = 0
 	critters.clear()
-	HudSkin.restyle(self, art_style == "maqueta")
 	if terrain_layer != null:
 		terrain_layer.queue_redraw()
 	queue_redraw()
@@ -725,20 +722,15 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 	setup_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	setup_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(setup_background)
-	setup_logo = Label.new()
-	setup_logo.text = "BATTLE FOR"
-	setup_logo.add_theme_color_override("font_color", Color("fff1d5"))
-	setup_logo.add_theme_color_override("font_outline_color", Color("071525"))
-	setup_logo.add_theme_constant_override("outline_size", 9)
+	setup_logo = TextureRect.new()
+	setup_logo.texture = HudSkin.LOGO
+	setup_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	setup_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	setup_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	setup_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	setup_background.add_child(setup_logo)
-	setup_logo_accent = Label.new()
-	setup_logo_accent.text = "LA ROMA"
-	setup_logo_accent.add_theme_color_override("font_color", Color("ea354f"))
-	setup_logo_accent.add_theme_color_override("font_outline_color", Color("071525"))
-	setup_logo_accent.add_theme_constant_override("outline_size", 11)
-	setup_background.add_child(setup_logo_accent)
 	setup_tagline_panel = PanelContainer.new()
-	setup_tagline_panel.add_theme_stylebox_override("panel", preload("res://ui/hud_skin.gd").panel(8, true))
+	setup_tagline_panel.add_theme_stylebox_override("panel", HudSkin.panel(8, true))
 	setup_background.add_child(setup_tagline_panel)
 	var tagline := Label.new()
 	tagline.text = "CONQUISTA LA CIUDAD\nSOBREVIVE A LA GENTRIFICACIÓN"
@@ -757,7 +749,8 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 		nav_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		nav_button.custom_minimum_size.y = 50
 		nav_button.add_theme_font_size_override("font_size", 19)
-		preload("res://ui/hud_skin.gd").apply_button(nav_button)
+		HudSkin.apply_button(nav_button)
+		HudSkin.set_icon(nav_button, {"quick": "play", "multiplayer": "online", "help": "howto"}.get(entry[1], entry[1]), 26)
 		setup_nav_buttons[entry[1]] = nav_button
 		if entry[1] == "campaign":
 			setup_campaign_nav = nav_button
@@ -772,7 +765,7 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 	setup_panel = PanelContainer.new()
 	setup_panel.position = Vector2(235, 105)
 	setup_panel.size = Vector2(810, 420)
-	setup_panel.add_theme_stylebox_override("panel", preload("res://ui/hud_skin.gd").panel(10, true))
+	setup_panel.add_theme_stylebox_override("panel", HudSkin.panel(10, true))
 	layer.add_child(setup_panel)
 	setup_panel.visibility_changed.connect(_refresh_home)
 	hud_ui.diagnostics.visibility_changed.connect(_refresh_home)
@@ -919,7 +912,7 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 	setup_resume.text = "Resume saved match"
 	setup_resume.custom_minimum_size.y = 50
 	setup_resume.pressed.connect(_resume_match)
-	preload("res://ui/hud_skin.gd").apply_button(setup_resume)
+	HudSkin.apply_button(setup_resume)
 	var recovery_label := Label.new()
 	recovery_label.text = "Continue or join privately"
 	recovery_label.add_theme_font_size_override("font_size", 18)
@@ -929,7 +922,7 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 	setup_import.text = "Import saved solo match"
 	setup_import.custom_minimum_size.y = 50
 	setup_import.pressed.connect(_choose_save_import)
-	preload("res://ui/hud_skin.gd").apply_button(setup_import)
+	HudSkin.apply_button(setup_import)
 	column.add_child(setup_import)
 	setup_online_code = LineEdit.new()
 	setup_online_code.placeholder_text = "Room code from a friend" if AlphaConfig.CHANNEL == "public" else "Private match invite code"
@@ -942,14 +935,14 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 	setup_online_create.text = "Create private room"
 	setup_online_create.custom_minimum_size.y = 50
 	setup_online_create.pressed.connect(_create_online_room)
-	preload("res://ui/hud_skin.gd").apply_button(setup_online_create)
+	HudSkin.apply_button(setup_online_create)
 	column.add_child(setup_online_create)
 	setup_online_create.visible = AlphaConfig.CHANNEL == "public"
 	setup_online_copy = Button.new()
 	setup_online_copy.text = "Copy room code"
 	setup_online_copy.custom_minimum_size.y = 50
 	setup_online_copy.pressed.connect(func() -> void: DisplayServer.clipboard_set(setup_online_code.text.strip_edges()))
-	preload("res://ui/hud_skin.gd").apply_button(setup_online_copy)
+	HudSkin.apply_button(setup_online_copy)
 	column.add_child(setup_online_copy)
 	setup_online_copy.visible = AlphaConfig.CHANNEL == "public"
 	setup_online_copy.disabled = true
@@ -957,14 +950,14 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 	setup_online_button.text = "Join room" if AlphaConfig.CHANNEL == "public" else "Join private match · invite and host required"
 	setup_online_button.custom_minimum_size.y = 50
 	setup_online_button.pressed.connect(_join_online_match)
-	preload("res://ui/hud_skin.gd").apply_button(setup_online_button)
+	HudSkin.apply_button(setup_online_button)
 	column.add_child(setup_online_button)
 	setup_online_button.visible = true
 	setup_replay_button = Button.new()
 	setup_replay_button.text = "Open saved replay" if AlphaConfig.CHANNEL == "public" else "Open saved private replay"
 	setup_replay_button.custom_minimum_size.y = 50
 	setup_replay_button.pressed.connect(_choose_replay_file)
-	preload("res://ui/hud_skin.gd").apply_button(setup_replay_button)
+	HudSkin.apply_button(setup_replay_button)
 	column.add_child(setup_replay_button)
 	var note := Label.new()
 	note.text = "These are fictional strategies, not descriptions of regional people."
@@ -1000,13 +993,13 @@ func _build_faction_setup(layer: CanvasLayer) -> void:
 		control.reparent(continue_section, false)
 	column.move_child(setup_goal, 2)
 	column.move_child(setup_choice_grid, 3)
+	for picker: OptionButton in [setup_ui_scale, setup_language, setup_mode, setup_objective, setup_mission, setup_map, setup_opponent, setup_difficulty]:
+		HudSkin.apply_button(picker)
 	setup_start = Button.new()
 	setup_start.text = "¡INICIAR BATALLA!"
 	setup_start.custom_minimum_size.y = 64
 	setup_start.pressed.connect(func() -> void: _choose_faction(selected_faction))
-	preload("res://ui/hud_skin.gd").apply_button(setup_start)
-	setup_start.add_theme_stylebox_override("normal", preload("res://ui/hud_skin.gd").button(Color("9f263e"), Color("f1cf88")))
-	setup_start.add_theme_stylebox_override("hover", preload("res://ui/hud_skin.gd").button(Color("c2364d"), Color("ffe4a4")))
+	HudSkin.apply_button(setup_start, "go")
 	setup_start.add_theme_font_size_override("font_size", 24)
 	var setup_root := VBoxContainer.new()
 	setup_root.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1054,8 +1047,7 @@ func _refresh_home() -> void:
 	for id in setup_nav_buttons:
 		var on: bool = id == lit
 		var button: Button = setup_nav_buttons[id]
-		button.add_theme_stylebox_override("normal", HudSkin.button(Color("a32542") if on else HudSkin.STONE_LIGHT, Color("ffd78a") if on else HudSkin.BRONZE))
-		button.add_theme_stylebox_override("hover", HudSkin.button(Color("c2364d") if on else Color("4b483b"), HudSkin.GOLD))
+		HudSkin.set_kind(button, "chosen" if on else "plain")
 
 func _setup_factor() -> float:
 	return clampf(get_viewport().get_visible_rect().size.x / 1280.0, 0.78, 1.2) * ui_scale
@@ -1063,7 +1055,7 @@ func _setup_factor() -> float:
 func _setup_section(grid: GridContainer, heading: String) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", preload("res://ui/hud_skin.gd").panel(12, true))
+	panel.add_theme_stylebox_override("panel", HudSkin.panel(12, true))
 	grid.add_child(panel)
 	var section := VBoxContainer.new()
 	section.add_theme_constant_override("separation", 6)
@@ -1078,9 +1070,7 @@ func _setup_section(grid: GridContainer, heading: String) -> VBoxContainer:
 func _select_faction(faction: String) -> void:
 	selected_faction = faction
 	for id in setup_factions:
-		setup_factions[id].add_theme_stylebox_override("normal", HudSkin.button(
-			Color("263b4e") if id == faction else Color("34383a"),
-			Color("ffe1a0") if id == faction else Color("a78451")))
+		HudSkin.set_kind(setup_factions[id], "chosen" if id == faction else "plain")
 
 func _faction_card(faction: String) -> Button:
 	# Face, one verb and the plain rule. The verb is the whole plan in one word.
@@ -1096,7 +1086,8 @@ func _faction_card(faction: String) -> Button:
 	card.add_child(row)
 	var face := TextureRect.new()
 	face.name = "Face"
-	face.texture = _faction_portrait(faction)
+	face.texture = HudSkin.CRESTS[faction]
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	face.custom_minimum_size = Vector2(76, 72)
@@ -1114,7 +1105,7 @@ func _faction_card(faction: String) -> Button:
 	head.add_theme_constant_override("h_separation", 10)
 	head.add_theme_constant_override("v_separation", 0)
 	words.add_child(head)
-	for part in [[GameText.source(faction), HudSkin.TEXT], [str(rule.verb), HudSkin.GOLD]]:
+	for part in [[GameText.source(faction), HudSkin.ink("plain")], [str(rule.verb), Color("a3005a")]]:
 		var label := Label.new()
 		label.text = part[0]
 		label.add_theme_font_size_override("font_size", 19)
@@ -1125,6 +1116,7 @@ func _faction_card(faction: String) -> Button:
 	plain.text = rule.plain
 	plain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	plain.add_theme_font_size_override("font_size", 14)
+	plain.add_theme_color_override("font_color", HudSkin.ink("plain"))
 	words.add_child(plain)
 	# A button doesn't grow with its children, so follow the wrapped text.
 	row.minimum_size_changed.connect(func() -> void: card.custom_minimum_size.y = row.get_combined_minimum_size().y + 16.0)
@@ -1139,11 +1131,8 @@ func _layout_setup() -> void:
 	var layout_view := view / setup_factor
 	var mobile := view.x < 1000.0 or view.y < 650.0
 	var landscape := layout_view.x > layout_view.y
-	setup_logo.text = "BATTLE FOR LA ROMA" if mobile else "BATTLE FOR"
-	setup_logo.position = Vector2(20, 16)
-	setup_logo.size = Vector2(view.x - 36 if mobile else view.x * 0.22 - 20, 70)
-	setup_logo.add_theme_font_size_override("font_size", 30 if mobile else 37)
-	setup_logo_accent.visible = not mobile
+	setup_logo.position = Vector2(12, 8)
+	setup_logo.size = Vector2(view.x - 24.0, 114)
 	setup_tagline_panel.visible = not mobile
 	setup_navigation.visible = not mobile
 	# The rail follows the interface size as far as the window has room for it.
@@ -1151,11 +1140,8 @@ func _layout_setup() -> void:
 	if not mobile:
 		var rail_width := view.x * rail_share - 42.0
 		var k := minf(setup_factor, minf(rail_width / 236.0, (view.y - 16.0) / 640.0))
-		setup_logo.add_theme_font_size_override("font_size", roundi(37.0 * k))
-		setup_logo.size = Vector2(rail_width, 60.0 * k)
-		setup_logo_accent.position = Vector2(18, 16.0 + 54.0 * k)
-		setup_logo_accent.size = Vector2(rail_width, 80.0 * k)
-		setup_logo_accent.add_theme_font_size_override("font_size", roundi(52.0 * k))
+		setup_logo.position = Vector2(14, 12)
+		setup_logo.size = Vector2(rail_width + 12.0, 138.0 * k)
 		var tagline: Label = setup_tagline_panel.get_child(0)
 		tagline.add_theme_font_size_override("font_size", roundi(13.0 * k))
 		setup_tagline_panel.position = Vector2(20, 16.0 + 146.0 * k)
@@ -1165,6 +1151,7 @@ func _layout_setup() -> void:
 		for button: Button in setup_nav_buttons.values():
 			button.custom_minimum_size.y = 50.0 * k
 			button.add_theme_font_size_override("font_size", roundi(19.0 * k))
+			button.add_theme_constant_override("icon_max_width", roundi(26.0 * k))
 	var hold_seconds := int(sim.content.objectives.district_hold_ticks / 10)
 	if selected_map == "la_roma":
 		setup_goal.text = (tr("Destroy enemy post or hold Cibeles for %ds.") % hold_seconds) if mobile else str(MapGeography.map_copy("la_roma", GameText.current()).get("wins", "Destroy the opposing command post or hold Cibeles for 75 seconds."))
@@ -3164,7 +3151,7 @@ func _update_hud() -> void:
 	var seconds := floori(float(sim.tick_number) / 10.0)
 	ui.timer_label.text = "%02d:%02d" % [seconds / 60, seconds % 60]
 	ui.faction_label.text = tr("YOU · %s") % GameText.name(sim.factions[Skirmish.HUMAN]).to_upper()
-	ui.faction_icon.texture = _faction_portrait(sim.factions[Skirmish.HUMAN])
+	ui.faction_icon.texture = HudSkin.CRESTS[sim.factions[Skirmish.HUMAN]]
 	ui.age_icon.texture = art.texture(["building_command_post_blue", "building_barracks_blue", "building_cdmx_registry", "building_cdmx_roma_command_post"][sim.age_index[Skirmish.HUMAN]])
 	ui.faction_label.tooltip_text = tr("%s · %s") % [GameText.name(sim.factions[Skirmish.HUMAN]), tr(MAP_NAMES[sim.map_id])]
 	ui.minimap.tooltip_text = tr("%s map • click to center view") % tr(MAP_NAMES[sim.map_id])
@@ -3864,14 +3851,6 @@ func _actor_texture(entity: Dictionary) -> Texture2D:
 	if art.records.has(id):
 		return art.texture(id)
 	return art.texture("building_barracks_" + _faction_color(entity.side))
-
-func _faction_portrait(faction: String) -> Texture2D:
-	if not faction_portraits.has(faction):
-		var portrait := AtlasTexture.new()
-		portrait.atlas = load("res://assets/ui/faction-%s.webp" % faction)
-		portrait.region = Rect2(15, 0, 155, 145)
-		faction_portraits[faction] = portrait
-	return faction_portraits[faction]
 
 func _pick_visual_entity(screen: Vector2, side: int) -> int:
 	var board := _screen_to_board(screen)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dj7pd5v4il5od"
-path="res://.godot/imported/faction-veracruzanos.webp-55eba64a151c3e10ddf3e605570b9d9a.ctex"
+uid="uid://68pg261cphvs"
+path="res://.godot/imported/oaxaquenos.svg-0f688d448f3876c004c1d9467a3aefcf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/faction-veracruzanos.webp"
-dest_files=["res://.godot/imported/faction-veracruzanos.webp-55eba64a151c3e10ddf3e605570b9d9a.ctex"]
+source_file="res://assets/brand/crests/oaxaquenos.svg"
+dest_files=["res://.godot/imported/oaxaquenos.svg-0f688d448f3876c004c1d9467a3aefcf.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=2.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

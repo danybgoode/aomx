@@ -42,6 +42,8 @@ try {
   };
   replace('config/name="Battle for La Roma — RTS Prototype"', 'config/name="La Roma Pocket"');
   replace('run/main_scene="res://skirmish_main.tscn"', 'run/main_scene="res://pocket/pocket.tscn"');
+  // The Ángel is the RTS icon; Pocket keeps its own.
+  replace('config/icon="res://assets/brand/app-icon.svg"\n', '');
   replace('config/custom_user_dir_name="BattleForLaRomaPrototype"', 'config/custom_user_dir_name="LaRomaPocketExportQA"');
   replace('window/size/viewport_width=1280', 'window/size/viewport_width=390');
   replace('window/size/viewport_height=800', 'window/size/viewport_height=844');

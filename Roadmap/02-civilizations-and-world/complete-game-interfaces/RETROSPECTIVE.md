@@ -1,7 +1,7 @@
 # Complete the game interfaces — Retrospective
 
 _Closed: 2026-12-22_
-_Intent: not answered yet. This is the owner's answer to give (yes, mostly or no)._
+_Intent: yes_
 
 ## What shipped
 Setup, match HUD, selection, orders, minimap, result, text scaling and reduced motion, all live in the public builds. Later work replaced parts of it: the 2026-12-22 Que se lea release fixed the Mac window size, moving buttons and home sections.

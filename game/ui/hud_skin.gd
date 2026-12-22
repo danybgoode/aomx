@@ -1,42 +1,89 @@
 extends RefCounted
 
-const INK := Color("171b21")
-const STONE := Color("252a2c")
-const STONE_LIGHT := Color("34383a")
+# One interface skin for both art styles. Two rules hold it together:
+#   1. Only something you can press has a lip (the thick lower edge).
+#   2. Each button color has one job: cream is an action, pink starts something,
+#      yellow is the chosen one, red destroys something.
+const INK := Color("110c22")
+const BOARD := Color("241b3f")
+const WELL := Color("332857")
 const BRONZE := Color("a78451")
 const GOLD := Color("f1cf88")
-const TEXT := Color("f1ead9")
-const MUTED := Color("b8b9b1")
+const TEXT := Color("fff3dc")
+const MUTED := Color("bdb4d3")
 const GREEN := Color("81bb8a")
-const RED := Color("dc8072")
-# Rótulo: the sign-painter skin that goes with the Maqueta art. Dark sign boards with cream
-# lettering lines, rounded corners and a hard offset shadow; text colors stay as they are.
-const R_PANEL := Color("231a3d")
-const R_BUTTON := Color("3a2f5c")
-const R_CREAM := Color("fff3dc")
-const R_PINK := Color("ff4fa3")
-const R_SHADOW := Color("0b0716")
-static var rotulo := false
+const RED := Color("ff8f80")
+const LIP := 4
+# kind: [face, lip, ink]
+const BUTTONS := {
+	"plain": [Color("fff3dc"), Color("c9ab72"), Color("1b1712")],
+	"go": [Color("e4007c"), Color("8f004e"), Color("ffffff")],
+	"chosen": [Color("ffc72c"), Color("b57f00"), Color("1b1712")],
+	"danger": [Color("cf3323"), Color("7d1a10"), Color("ffffff")]}
+const FLAT := Color("a9a1bd")
+const FLAT_INK := Color("2b2344")
 
+const ICONS := {
+	"play": preload("res://assets/brand/icons/play.svg"), "campaign": preload("res://assets/brand/icons/campaign.svg"),
+	"online": preload("res://assets/brand/icons/online.svg"), "howto": preload("res://assets/brand/icons/howto.svg"),
+	"settings": preload("res://assets/brand/icons/settings.svg"), "exit": preload("res://assets/brand/icons/exit.svg"),
+	"move": preload("res://assets/brand/icons/move.svg"), "attack": preload("res://assets/brand/icons/attack.svg"),
+	"advance": preload("res://assets/brand/icons/advance.svg"), "stop": preload("res://assets/brand/icons/stop.svg"),
+	"hold": preload("res://assets/brand/icons/hold.svg"), "gather": preload("res://assets/brand/icons/gather.svg"),
+	"plant": preload("res://assets/brand/icons/plant.svg"), "build": preload("res://assets/brand/icons/build.svg"),
+	"repair": preload("res://assets/brand/icons/repair.svg"), "assist": preload("res://assets/brand/icons/assist.svg"),
+	"steal": preload("res://assets/brand/icons/steal.svg"), "metro": preload("res://assets/brand/icons/metro.svg"),
+	"research": preload("res://assets/brand/icons/research.svg"), "age_up": preload("res://assets/brand/icons/age_up.svg"),
+	"meet": preload("res://assets/brand/icons/meet.svg"), "replant": preload("res://assets/brand/icons/replant.svg"),
+	"cancel": preload("res://assets/brand/icons/cancel.svg"), "people": preload("res://assets/brand/icons/people.svg"),
+	"time": preload("res://assets/brand/icons/time.svg"), "rent": preload("res://assets/brand/icons/rent.svg"),
+	"payday": preload("res://assets/brand/icons/payday.svg"), "rush": preload("res://assets/brand/icons/rush.svg"),
+	"goal": preload("res://assets/brand/icons/goal.svg"), "idle": preload("res://assets/brand/icons/idle.svg"),
+	"alert": preload("res://assets/brand/icons/alert.svg"), "pause": preload("res://assets/brand/icons/pause.svg"),
+	"resume": preload("res://assets/brand/icons/resume.svg"), "menu": preload("res://assets/brand/icons/menu.svg"),
+	"reset": preload("res://assets/brand/icons/reset.svg"), "sound": preload("res://assets/brand/icons/sound.svg")}
+const CRESTS := {
+	"regios": preload("res://assets/brand/crests/regios.svg"), "poblanos": preload("res://assets/brand/crests/poblanos.svg"),
+	"oaxaquenos": preload("res://assets/brand/crests/oaxaquenos.svg"), "veracruzanos": preload("res://assets/brand/crests/veracruzanos.svg")}
+const LOGO := preload("res://assets/brand/logo.svg")
+
+## A board that holds things. Never pressable, so never a lip.
 static func panel(padding: int = 10, stronger: bool = false) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = INK if stronger else STONE
-	s.border_color = BRONZE
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(3)
-	s.shadow_color = Color(0, 0, 0, 0.38)
-	s.shadow_size = 4
-	s.set_content_margin_all(padding)
-	return _rotulo_box(s) if rotulo else s
+	return bar(BOARD if stronger else WELL, padding)
 
-static func button(fill: Color, border: Color = BRONZE) -> StyleBoxFlat:
+static func bar(fill: Color, padding: int = 0, radius: int = 8) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = fill
-	s.border_color = border
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(3)
-	s.set_content_margin_all(3)
-	return _rotulo_box(s) if rotulo else s
+	s.set_corner_radius_all(radius)
+	s.set_content_margin_all(padding)
+	return s
+
+static func button(kind: String = "plain", state: String = "normal") -> StyleBoxFlat:
+	var look: Array = BUTTONS[kind]
+	var s := bar(look[0], 0)
+	s.content_margin_left = 9
+	s.content_margin_right = 9
+	s.content_margin_top = 3
+	s.content_margin_bottom = 3 + LIP
+	s.border_width_bottom = LIP
+	s.border_color = look[1]
+	match state:
+		"hover":
+			s.bg_color = Color(look[0]).lightened(0.12) if kind != "plain" else Color("ffffff")
+		"pressed":
+			# The face drops onto its lip.
+			s.border_width_bottom = 1
+			s.expand_margin_top = 1 - LIP
+			s.content_margin_top = 2 + LIP
+			s.content_margin_bottom = 4
+		"disabled":
+			s.bg_color = FLAT
+			s.border_width_bottom = 0
+			s.expand_margin_bottom = -LIP
+	return s
+
+static func ink(kind: String, disabled: bool = false) -> Color:
+	return FLAT_INK if disabled else BUTTONS[kind][2]
 
 ## Paper for what people on the board say.
 static func bubble(paper: Color) -> StyleBoxFlat:
@@ -46,76 +93,42 @@ static func bubble(paper: Color) -> StyleBoxFlat:
 	s.anti_aliasing = true
 	return s
 
-static func apply_button(b: Button) -> void:
+static func apply_button(b: Button, kind: String = "plain") -> void:
 	b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, 44.0)
 	b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, 44.0)
 	b.add_theme_font_size_override("font_size", 16)
-	b.add_theme_stylebox_override("normal", button(STONE_LIGHT))
-	b.add_theme_stylebox_override("hover", button(Color("4b483b"), GOLD))
-	b.add_theme_stylebox_override("pressed", button(Color("6a5232"), GOLD))
-	b.add_theme_stylebox_override("focus", button(Color(0, 0, 0, 0), GOLD))
-	b.add_theme_stylebox_override("disabled", button(Color("222528"), Color("54534a")))
-	b.add_theme_color_override("font_color", TEXT)
-	b.add_theme_color_override("font_hover_color", GOLD)
-	b.add_theme_color_override("font_disabled_color", MUTED)
+	set_kind(b, kind)
+
+## Change a button's job without touching its size.
+static func set_kind(b: Button, kind: String) -> void:
+	if b.get_meta("kind", "") == kind:
+		return
+	b.set_meta("kind", kind)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(state, button(kind, state))
+	b.add_theme_stylebox_override("hover_pressed", button(kind, "pressed"))
+	var ring := bar(Color(0, 0, 0, 0), 0, 10)
+	ring.draw_center = false
+	ring.border_color = Color("5ad1ff")
+	ring.set_border_width_all(3)
+	ring.set_expand_margin_all(2)
+	b.add_theme_stylebox_override("focus", ring)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color",
+		"icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color", "icon_focus_color"]:
+		b.add_theme_color_override(state, ink(kind))
+	b.add_theme_color_override("font_disabled_color", FLAT_INK)
+	b.add_theme_color_override("icon_disabled_color", FLAT_INK)
+	if b is OptionButton:
+		# The arrow follows the ink; its default white disappears on cream.
+		b.add_theme_constant_override("modulate_arrow", 1)
+
+static func set_icon(b: Button, icon: String, width: int) -> void:
+	b.icon = ICONS[icon]
+	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	b.add_theme_constant_override("icon_max_width", width)
+	b.add_theme_constant_override("h_separation", maxi(6, width / 3))
 
 static func label(l: Label, size: int = 14, color: Color = TEXT) -> Label:
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	return l
-
-## Switch every flat stylebox under `node` between Classic and Rótulo, keeping the Classic values
-## on the stylebox so switching back is exact. New boxes follow `rotulo`.
-static func restyle(node: Node, on: bool) -> void:
-	rotulo = on
-	_restyle(node, on)
-
-static func _restyle(node: Node, on: bool) -> void:
-	if node is Control:
-		for name in ["panel", "normal", "hover", "pressed", "focus", "disabled"]:
-			if node.has_theme_stylebox_override(name):
-				var box: StyleBox = node.get_theme_stylebox(name)
-				if box is StyleBoxFlat:
-					if on:
-						_rotulo_box(box)
-					else:
-						_classic_box(box)
-	for child in node.get_children():
-		_restyle(child, on)
-
-static func _rotulo_box(s: StyleBoxFlat) -> StyleBoxFlat:
-	if not s.has_meta("classic"):
-		s.set_meta("classic", [s.bg_color, s.border_color, s.get_corner_radius(CORNER_TOP_LEFT), s.shadow_color, s.shadow_size, s.shadow_offset])
-	var classic: Array = s.get_meta("classic")
-	var fill: Color = classic[0]
-	s.bg_color = _rotulo_fill(fill)
-	s.border_color = _rotulo_line(classic[1])
-	s.set_corner_radius_all(maxi(8, int(classic[2])))
-	s.shadow_color = Color(R_SHADOW, 0.95 if fill.a > 0.5 else 0.0)
-	s.shadow_size = 1
-	s.shadow_offset = Vector2(3, 3)
-	return s
-
-static func _classic_box(s: StyleBoxFlat) -> void:
-	if not s.has_meta("classic"):
-		return
-	var classic: Array = s.get_meta("classic")
-	s.bg_color = classic[0]
-	s.border_color = classic[1]
-	s.set_corner_radius_all(int(classic[2]))
-	s.shadow_color = classic[3]
-	s.shadow_size = int(classic[4])
-	s.shadow_offset = classic[5]
-
-static func _rotulo_fill(c: Color) -> Color:
-	if c.a == 0.0 or c.s > 0.3 or c.get_luminance() > 0.35:
-		return c
-	var dark := R_PANEL.lerp(R_BUTTON, clampf((c.get_luminance() - 0.08) / 0.2, 0.0, 1.0))
-	return Color(dark, c.a)
-
-static func _rotulo_line(c: Color) -> Color:
-	if c.a == 0.0:
-		return c
-	if c.is_equal_approx(GOLD) or c.get_luminance() > 0.7:
-		return R_PINK
-	return R_CREAM if c.s < 0.6 else c

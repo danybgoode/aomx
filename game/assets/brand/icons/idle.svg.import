@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bp4q6liy4l3we"
-path="res://.godot/imported/faction-oaxaquenos.webp-72655881d444ccd455b6b808cfa0c141.ctex"
+uid="uid://din0f1faxsube"
+path="res://.godot/imported/idle.svg-06aae0ee9abff5272f9de38ec7760b1f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/faction-oaxaquenos.webp"
-dest_files=["res://.godot/imported/faction-oaxaquenos.webp-72655881d444ccd455b6b808cfa0c141.ctex"]
+source_file="res://assets/brand/icons/idle.svg"
+dest_files=["res://.godot/imported/idle.svg-06aae0ee9abff5272f9de38ec7760b1f.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=4.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false
