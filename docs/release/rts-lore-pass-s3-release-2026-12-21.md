@@ -27,4 +27,4 @@
 ## Notes
 
 - "Alpha images" failed twice for the merge commit with GitHub registry errors (`unknown blob`, then `manifest unknown`). A fresh manual run for the same commit succeeded, and the host runs those images.
-- The itch page description still says "three chapters". The new text is in `docs/store/itch/description.html`; uploading a build doesn't change it.
+- The itch page description was updated by hand later the same day ([record](map-place-label-release-2026-12-21.md)); uploading a build doesn't change it.
