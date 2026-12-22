@@ -13,14 +13,13 @@
 
 ## Verified
 
-- CI on both PRs, including the new `rts_roles_test.gd` and the wider `multiplayer:integration`. Locally: RTS and Pocket Godot suites, all four integrations, `npm test`, `i18n:check`, art validation.
+- CI on both PRs, including the new `rts_roles_test.gd` and the wider `multiplayer:integration`. Locally: RTS and Pocket Godot suites, all four integrations, `npm test`, `i18n:check`, art validation. 96×96 render probe p95 18.2 ms (17.2 last release, budget 33.3), run just after the upload.
 - `site:verify` 81/81 local, 84/84 on preview and production; `public:verify` 14/14 before and 18/18 after upload; `pocket:verify` 4/4 and 7/7. Host preflights: 204 for both game origins, 403 for a foreign one.
 - In Chrome on the preview: faction cards, a new worker coming out front and going straight to Materials from the meeting point, and a text bubble on selection.
 
 ## Not verified
 
 - A full match by a person, the downloaded macOS app by hand, a physical phone, and a live online match between two people.
-- The 96×96 render probe was not rerun for this release.
 
 ## Notes
 
