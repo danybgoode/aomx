@@ -7,7 +7,7 @@ stories_total: 2
 
 # Con permiso: units give way and small boards get room · Sprint 2: Three small boards at 40×40
 
-**Status:** 🟨 Built, merging; releases together with sprint 1
+**Status:** ✅ Live 2026-12-22 with sprint 1 ([record](../../../docs/release/con-permiso-release-2026-12-22.md))
 
 ## Stories
 
