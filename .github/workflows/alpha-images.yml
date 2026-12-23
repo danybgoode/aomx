@@ -36,6 +36,8 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     strategy:
+      # One image failing must not cancel the other: a host deploy needs both.
+      fail-fast: false
       matrix:
         include:
           - name: aomx-ingest
@@ -54,12 +56,35 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
+      # BuildKit uploads the layers itself. With the default builder they went through `docker push`, which failed
+      # with "unknown blob" on both images between 2026-12-21 and 2026-12-22, three times in a row on one commit.
+      - uses: docker/setup-buildx-action@v3
+      - name: Build and push
+        id: push
+        continue-on-error: true
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: ${{ matrix.dockerfile }}
           platforms: linux/arm64
           push: true
+          # One plain image per tag, as before.
+          provenance: false
+          tags: ghcr.io/danybgoode/${{ matrix.name }}:${{ steps.tag.outputs.short }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/danybgoode/aomx
+            org.opencontainers.image.revision=${{ steps.tag.outputs.short }}
+      # The build is cached in this job, so a second try only uploads again. If it fails too, the job fails.
+      - name: Push again if the registry failed
+        if: steps.push.outcome == 'failure'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/arm64
+          push: true
+          # One plain image per tag, as before.
+          provenance: false
           tags: ghcr.io/danybgoode/${{ matrix.name }}:${{ steps.tag.outputs.short }}
           labels: |
             org.opencontainers.image.source=https://github.com/danybgoode/aomx
