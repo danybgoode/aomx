@@ -13,7 +13,7 @@ let ownedTexturePixels = 0;
 
 if (manifest.schema_version !== 1) errors.push("unsupported schema_version");
 if (manifest.tile_ground_size?.join("x") !== "48x24") errors.push("tile ground geometry mismatch");
-if (manifest.simulation_grid?.join("x") !== "28x28") errors.push("simulation grid mismatch");
+if (manifest.simulation_grid?.join("x") !== "40x40") errors.push("simulation grid mismatch");
 
 for (const asset of manifest.assets ?? []) {
   if (ids.has(asset.id)) errors.push("duplicate ID " + asset.id);
@@ -68,7 +68,7 @@ for (const asset of manifest.assets ?? []) {
 if (ownedTexturePixels * 4 > 1024 * 1024) errors.push("owned textures exceed 1 MiB uncompressed RGBA budget");
 
 if (cdmx.schema_version !== 1 || cdmx.tile_ground_size?.join("x") !== "48x24" ||
-    cdmx.simulation_grid?.join("x") !== "28x28") errors.push("CDMX pack geometry mismatch");
+    cdmx.simulation_grid?.join("x") !== "40x40") errors.push("CDMX pack geometry mismatch");
 let cdmxPixels = 0;
 for (const asset of cdmx.assets ?? []) {
   if (ids.has(asset.id)) errors.push("duplicate ID " + asset.id);

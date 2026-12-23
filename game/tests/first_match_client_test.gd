@@ -23,9 +23,9 @@ func _run() -> void:
 	var view := Rect2(Vector2(0, client.hud_ui.top.size.y), Vector2(1440, client.hud_ui.play_bottom() - client.hud_ui.top.size.y))
 	var post: int = client.sim._find(Skirmish.HUMAN, "command_post")
 	check(view.has_point(client._board_to_screen(client._actor_ground(client.sim.entities[post]))), "the match opens with the base in frame")
-	check(view.has_point(client._board_to_screen(client._tile_to_screen(client._center_tile()))), "the match opens with Cibeles in frame")
+	check(client._board_to_screen(client._actor_ground(client.sim.entities[post]) - Vector2(0, client.art.pivot(client._actor_art_id(client.sim.entities[post])).y)).y >= view.position.y, "the match opens with the roof of the Vecindad below the bar")
 	check(not client.hud_ui.bottom.visible and client.hud_ui.battlefield_share() >= 0.9, "without a selection the city fills the window")
-	check(client.hud_ui.objective_brief.contains("opens in 6:00"), "the goal line says when the center opens")
+	check(client.hud_ui.objective_brief.contains("opens in 4:45"), "the goal line says when the center opens")
 
 	var workers: Array = client.sim.entities.keys().filter(func(id: int) -> bool: return client.sim.entities[id].side == Skirmish.HUMAN and client.sim.entities[id].kind == "worker")
 	click(client._board_to_screen(client._actor_ground(client.sim.entities[workers[0]]) + Vector2(0, -16)), true)
@@ -51,7 +51,7 @@ func _run() -> void:
 	client._process(0.1)
 	check(client.hud_ui.notification_label.text.contains("Cibeles is open"), "opening the center is announced")
 	client.hud_ui.notification_age = 0.0
-	client.sim._add_entity(Skirmish.COMPUTER, "melee", Vector2i(9, 10))
+	client.sim._add_entity(Skirmish.COMPUTER, "melee", Vector2i(19, 20))
 	client._process(0.1)
 	check(client.hud_ui.notification_label.text.contains("holding Cibeles") and client.hud_ui.notification_look.visible, "an enemy hold raises an alert with a camera jump")
 	check(client.hud_ui.minimap.ping_seconds > 0.0 and client.hud_ui.minimap.ping_tile == client._center_tile(), "an enemy hold pings the minimap")

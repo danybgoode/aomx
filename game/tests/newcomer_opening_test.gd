@@ -15,6 +15,8 @@ var failures := 0
 func _initialize() -> void:
 	_check_start()
 	_check_hold_lock()
+	for easy_map in ["la_roma", "narvarte", "copilco"]:
+		_check_easy_win(easy_map)
 	_check_fighters_defend_themselves()
 	for map_id in ["la_roma", "narvarte", "copilco"]:
 		for level in Skirmish.AI_LEVELS:
@@ -47,13 +49,31 @@ func _check_start() -> void:
 				total += int(amount)
 			check(total > 0, "%s costs something" % kind)
 
+## A beginner who sends the crew when the banner says the center is open beats the easy rival, everywhere.
+func _check_easy_win(map_id: String) -> void:
+	var game = Skirmish.new(Skirmish.REGIOS, {}, 1, "learner", map_id, Skirmish.POBLANOS)
+	var low: Vector2i = game._point(game.content.map.district_min)
+	var bought := 0
+	while game.result == "" and game.tick_number < Skirmish.DRAW_TICK:
+		if game.tick_number % THINK_TICKS == 0:
+			bought += _think(game, bought)
+			for id in game.entities:
+				var e: Dictionary = game.entities[id]
+				if game.tick_number < game.hold_unlock_tick() or e.side != Skirmish.HUMAN or e.kind not in Skirmish.COMBAT_KINDS or e.job != "idle" or game._in_district(e.pos):
+					continue
+				var spot := low + Vector2i(id % 4, id / 4 % 4)
+				if game._unit_at(spot) == -1 and game.issue(Skirmish.HUMAN, "attack_move", id, spot).ok:
+					break
+		game.tick()
+	check(game.result == "win", "%s: a beginner who takes the center beats the easy rival: %s %s at %d" % [map_id, game.result, game.result_reason, game.tick_number])
+
 func _check_hold_lock() -> void:
 	for level in Skirmish.AI_LEVELS:
 		var game = Skirmish.new(Skirmish.REGIOS, {}, 1, level)
 		game.ai_enabled = false
-		game._add_entity(Skirmish.COMPUTER, "melee", Vector2i(9, 10))
+		game._add_entity(Skirmish.COMPUTER, "melee", Vector2i(19, 20))
 		var unlock: int = game.hold_unlock_tick()
-		check(unlock >= 2700 and (level == "challenger" or unlock == 3600), "hold unlock time for " + level)
+		check(unlock >= 2700 and (level != "learner" or unlock == 3600), "hold unlock time for " + level)
 		while game.tick_number < unlock - 1:
 			game.tick()
 		check(game.result == "" and game.district_progress == 0 and game.district_state == "locked", "no hold counts before the center opens")

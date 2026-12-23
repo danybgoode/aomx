@@ -22,7 +22,7 @@ func _initialize() -> void:
 	var copy: Dictionary = Geography.map_copy("la_roma")
 	check(copy.ok and "Roma Norte" in copy.label and "stylized" in copy.description and "Cibeles" in copy.wins, "map choice explains place and play")
 	check(Geography.tile_role("la_roma", Vector2i(10, 2)) == "blocked", "simulation blocker stays authoritative")
-	check(Geography.tile_role("la_roma", Vector2i(9, 9)) == "decorative", "Cibeles anchor is view-only")
+	check(Geography.tile_role("la_roma", Vector2i(19, 19)) == "decorative", "Cibeles anchor is view-only")
 	check(Geography.tile_role("la_roma", Vector2i(4, 2)) == "traversable", "open tile remains traversable")
 	var invalid: Dictionary = data.duplicate(true)
 	invalid.places[1].parent_id = "unknown"
@@ -31,8 +31,8 @@ func _initialize() -> void:
 	invalid.maps[0].decorative_tiles = [[10, 2]]
 	check(Geography.validate(invalid).reason == "geography_decorative_conflict", "decorative marker cannot cover a blocker")
 	invalid = data.duplicate(true)
-	invalid.maps[0].objective_anchor = [10, 8]
-	check(Geography.validate(invalid).reason == "geography_objective_blocked", "Cibeles anchor cannot be blocked")
+	invalid.maps[0].objective_anchor = [10, 2]
+	check(Geography.validate(invalid).reason == "geography_objective_outside_district", "Cibeles anchor stays inside its plaza")
 	var base := RulesContent.load_map("la_roma")
 	check(base.ok and base.data.content_id == Skirmish.CONTENT_VERSION, "versioned simulation content loads")
 	var game = Skirmish.new(Skirmish.REGIOS, {}, 41, "standard", "la_roma")
@@ -46,7 +46,7 @@ func _initialize() -> void:
 	var objective_distances: Array[int] = []
 	for side in [Skirmish.HUMAN, Skirmish.COMPUTER]:
 		var worker_tile: Vector2i = game.entities[game._find(side, "worker")].pos
-		var objective_route: Array = game._route_until(worker_tile, func(tile: Vector2i) -> bool: return tile == Vector2i(9, 9))
+		var objective_route: Array = game._route_until(worker_tile, func(tile: Vector2i) -> bool: return tile == Vector2i(19, 19))
 		check(objective_route.size() > 0, "both sides reach Cibeles")
 		objective_distances.append(objective_route.size())
 	check(absi(objective_distances[0] - objective_distances[1]) <= 2, "both sides have comparable Cibeles access")

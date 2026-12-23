@@ -66,7 +66,7 @@ const manifest = {
   schema_version: 1,
   pack: "la-roma-cdmx-art-v1",
   tile_ground_size: [48, 24],
-  simulation_grid: [28, 28],
+  simulation_grid: [40, 40],
   source_policy: "Project original AI-assisted transparent sources; prompts and reference mapping in docs/art/cdmx-art-source.md.",
   assets: records
 };

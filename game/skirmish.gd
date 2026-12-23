@@ -3,8 +3,8 @@ extends RefCounted
 const RulesContent = preload("res://rules_content.gd")
 const CampaignMissions = preload("res://campaign_missions.gd")
 
-const WIDTH := 28
-const HEIGHT := 28
+const WIDTH := 40
+const HEIGHT := 40
 const HUMAN := 0
 const COMPUTER := 1
 const ALLY := 2
@@ -27,8 +27,8 @@ const SPAWN_STEPS := [Vector2i(2, 1), Vector2i(1, 2), Vector2i(2, 0), Vector2i(0
 const PREY_TILES := 5
 const ROUTE_STEPS := [Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN]
 const DRAW_TICK := 9000
-const RESOURCE_POS := {HUMAN: Vector2i(8, 2), COMPUTER: Vector2i(19, 12)}
-const BARRACKS_POS := {HUMAN: Vector2i(5, 6), COMPUTER: Vector2i(13, 11)}
+const RESOURCE_POS := {HUMAN: Vector2i(8, 1), COMPUTER: Vector2i(31, 38)}
+const BARRACKS_POS := {HUMAN: Vector2i(5, 6), COMPUTER: Vector2i(33, 32)}
 const COST := {"barracks": 6, "worker": 4, "melee": 3, "ranged": 4}
 const TRAIN_TICKS := {"worker": 40, "melee": 45, "ranged": 55}
 const HEALTH := {"worker": 8, "melee": 14, "ranged": 8, "command_post": 50, "barracks": 30}
@@ -44,11 +44,17 @@ const FIELD_LIMIT := 40
 const GUARD_TILES := 4
 const AI_ATTACK_TICK := 2600
 const AI_DISTRICT_TICK := 2400
-const DISTRICT_MIN := Vector2i(8, 8)
-const DISTRICT_MAX := Vector2i(11, 11)
+const DISTRICT_MIN := Vector2i(18, 18)
+const DISTRICT_MAX := Vector2i(21, 21)
+# Columns and rows of avenue on the small boards, the same from both corners.
+const SMALL_AVENUES := {
+	"la_roma": [[5, 14, 25, 34], [4, 15, 24, 35]],
+	"narvarte": [[5, 12, 19, 20, 27, 34], [4, 11, 19, 20, 28, 35]],
+	"copilco": [[4, 9, 15, 24, 30, 35], [5, 12, 27, 34]],
+}
 const HOLD_TICKS := 750
 const GAME_VERSION := "godot-4.7.2-skirmish-16"
-const CONTENT_VERSION := "la-roma-world-9"
+const CONTENT_VERSION := "la-roma-world-10"
 const COMMAND_SCHEMA_VERSION := 5
 const STATE_SCHEMA_VERSION := 10
 const YIELDING_JOBS := ["gather", "plant", "deliver", "build", "repair", "attack_move"]
@@ -893,8 +899,17 @@ func _reroute_occupied(entity: Dictionary) -> void:
 	var route: Array[Vector2i] = []
 	match entity.job:
 		"move", "attack_move":
-			if _unit_at(entity.order_pos) == -1 and _walkable(entity.order_pos):
-				route = _route_until(entity.pos, func(tile: Vector2i) -> bool: return tile == entity.order_pos, true)
+			var goal: Vector2i = entity.order_pos
+			if _unit_at(goal) == -1 and _walkable(goal):
+				route = _route_until(entity.pos, func(tile: Vector2i) -> bool: return tile == goal, true)
+			else:
+				# Somebody took that tile meanwhile: anywhere close will do.
+				if _distance(entity.pos, goal) > 3:
+					route = _route_until(entity.pos, func(tile: Vector2i) -> bool: return _distance(tile, goal) <= 3 and _unit_at(tile) == -1, true)
+				entity.order_pos = route[-1] if not route.is_empty() else entity.pos if _distance(entity.pos, goal) <= 3 else goal
+				if entity.order_pos == entity.pos:
+					entity.path.clear()
+					entity.blocked_ticks = 0
 		"metro":
 			if _has_free_approach(entity.order_pos, false):
 				route = _route_until(entity.pos, func(tile: Vector2i) -> bool: return _distance(tile, entity.order_pos) == 1, true)
@@ -1079,10 +1094,13 @@ func is_avenue(tile: Vector2i) -> bool:
 	if map_id in RulesContent.EXPANSION_MAP_IDS:
 		var block_size := 16 if map_id == "la_roma_medium" else 24
 		return posmod(tile.x - 16, block_size) < 2 or posmod(tile.y - 16, block_size) < 2
-	match map_id:
-		"la_roma": return tile.y in [4, 15] or tile.x in [5, 14]
-		"narvarte": return tile.y in [4, 11, 18] or tile.x in [5, 12, 19]
-		"copilco": return tile.y in [5, 12, 19] or tile.x in [4, 9, 15]
+	return tile.x in SMALL_AVENUES[map_id][0] or tile.y in SMALL_AVENUES[map_id][1]
+
+## The sidewalk along a small board's avenues.
+func is_avenue_edge(tile: Vector2i) -> bool:
+	for step in [-1, 1]:
+		if tile.x + step in SMALL_AVENUES[map_id][0] or tile.y + step in SMALL_AVENUES[map_id][1]:
+			return true
 	return false
 
 ## Ticks of rush hour left, 0 when traffic flows. It starts with every payday.
@@ -2378,8 +2396,13 @@ func _ai_step(side: int = COMPUTER) -> void:
 	# scouting can park fighters there and prevent workers from reaching Godín.
 	if fighters > 0 and age_index[side] >= 1 and tick_number >= int(profile.scout_tick) and tick_number < int(profile.district_tick) and not (objective_id == "wonder" and map_id == "copilco"):
 		var lookout := Vector2i(map_width / 2, map_height / 2) if team_mode else _point(content.map.district_max) + Vector2i(2, 2)
+		# One fighter keeps watch by the center; the rest stay home until it is time.
+		var watched := false
 		for id in ids:
-			if entities.has(id) and entities[id].side == side and entities[id].kind in COMBAT_KINDS and entities[id].job == "idle" and _distance(entities[id].pos, lookout) > 3:
+			if entities.has(id) and entities[id].side == side and entities[id].kind in COMBAT_KINDS and (_distance(entities[id].pos, lookout) <= 3 or entities[id].job == "attack_move"):
+				watched = true
+		for id in ids:
+			if not watched and entities.has(id) and entities[id].side == side and entities[id].kind in COMBAT_KINDS and entities[id].job == "idle":
 				if _ai_issue_waypoint(id, lookout, side):
 					ai_plan = "scout"
 				break
@@ -2402,7 +2425,8 @@ func _ai_step(side: int = COMPUTER) -> void:
 				nearby_threat = enemy.id
 				break
 	if tick_number < int(profile.attack_tick if objective_id in ["conquest", "wonder"] else profile.district_tick) or age_index[side] < (2 if objective_id in ["conquest", "wonder"] else 1):
-		var early_target := human_district if human_district != -1 else nearby_threat
+		# The easy rival lets you hold the center until its own time comes.
+		var early_target := human_district if human_district != -1 and profile.counter else nearby_threat
 		if early_target != -1:
 			for id in ids:
 				if entities.has(id) and entities[id].side == side and entities[id].kind in COMBAT_KINDS and (entities[id].job != "attack" or entities[id].target_id != early_target):
