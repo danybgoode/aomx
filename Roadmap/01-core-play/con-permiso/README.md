@@ -1,6 +1,6 @@
 ---
-status: scaffolded
-phase: Shaping
+status: in-progress
+phase: Building
 slug: con-permiso
 title: "Con permiso: units give way and small boards get room"
 area: 01-core-play
