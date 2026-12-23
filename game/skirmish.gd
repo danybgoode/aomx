@@ -47,10 +47,11 @@ const AI_DISTRICT_TICK := 2400
 const DISTRICT_MIN := Vector2i(8, 8)
 const DISTRICT_MAX := Vector2i(11, 11)
 const HOLD_TICKS := 750
-const GAME_VERSION := "godot-4.7.2-skirmish-15"
+const GAME_VERSION := "godot-4.7.2-skirmish-16"
 const CONTENT_VERSION := "la-roma-world-9"
 const COMMAND_SCHEMA_VERSION := 5
 const STATE_SCHEMA_VERSION := 10
+const YIELDING_JOBS := ["gather", "plant", "deliver", "build", "repair", "attack_move"]
 const AI_LEVELS := ["learner", "standard", "challenger"]
 const OBJECTIVE_IDS := ["la_roma", "conquest", "wonder"]
 
@@ -365,7 +366,7 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 				var destination: Vector2i = _free_move_destination(actor, target)
 				var route: Array[Vector2i] = []
 				if destination.x >= 0:
-					route = _route_until(actor.pos, func(tile: Vector2i) -> bool: return tile == destination, true)
+					route = _route_until(actor.pos, func(tile: Vector2i) -> bool: return tile == destination, true, side)
 				if destination.x < 0 or route.is_empty() and actor.pos != destination:
 					rejected.reason = "unreachable_tile"
 				else:
@@ -454,7 +455,7 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 				rejected.reason = "age_required"
 			elif not _can_pay(side, _costs(side, building_kind)):
 				rejected.reason = "insufficient_stockpile"
-			elif not _clear_footprint(at):
+			elif not _clear_footprint(at, side):
 				rejected.reason = "blocked_footprint"
 			else:
 				pending_footprint = at
@@ -473,6 +474,7 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 					actor.path = route
 					actor.job = "build"
 					actor.target_id = building_id
+					_leave_site(at)
 					rejected = {"ok": true, "reason": "construction_started"}
 		"assist":
 			if actor.kind != "worker" or not target is int or not entities.has(target) or entities[target].side != side or entities[target].kind not in content.buildings or entities[target].complete:
@@ -751,8 +753,12 @@ func tick() -> void:
 					var old_pos: Vector2i = entity.pos
 					entity.pos = entity.path.pop_front()
 					entities[occupied_by].pos = old_pos
-					if not entities[occupied_by].path.is_empty():
+					if not entities[occupied_by].path.is_empty() and entities[occupied_by].path[0] == old_pos:
 						entities[occupied_by].path.pop_front()
+					elif entities[occupied_by].job != "idle" or entity.path.size() > 0:
+						# Back to where it was, then on with its own way. Only an idle
+						# friend whose spot the mover came to stay on gives it up.
+						entities[occupied_by].path.push_front(entity.pos)
 					occupied[entity.pos] = _unit_at(entity.pos) if stacked_tiles.has(entity.pos) else id
 					occupied[old_pos] = _unit_at(old_pos) if stacked_tiles.has(old_pos) else occupied_by
 					entity.blocked_ticks = 0
@@ -774,8 +780,15 @@ func tick() -> void:
 					entity.blocked_ticks = 0
 				elif _walkable(entity.path[0]):
 					entity.blocked_ticks += 3
-					if entity.blocked_ticks % 30 == 0 and entity.blocked_ticks < 90:
+					if entity.path.size() == 1 and entity.blocked_ticks < 90 and (entity.blocked_ticks <= 9 or entity.blocked_ticks % 9 == 0):
+						_take_free_spot(entity, entities[occupied_by])
+					elif entity.blocked_ticks % 30 == 0 and entity.blocked_ticks < 90:
 						_reroute_occupied(entity)
+						if entity.blocked_ticks > 0 and entity.job == "attack" and _is_enemy(entity.side, entities[occupied_by].side):
+							# No way around whoever plugs the gap: fight them.
+							entity.target_id = occupied_by
+							entity.path.clear()
+							entity.blocked_ticks = 0
 					elif entity.blocked_ticks >= 90:
 						entity.path.clear()
 						entity.blocked_ticks = 90
@@ -805,7 +818,11 @@ func tick() -> void:
 					entity.path = _direct_route(entity)
 					if entity.path.is_empty():
 						entity.job = "idle"
-			"attack_move", "hold": _tick_auto_attack(entity, damages)
+			"hold": _tick_auto_attack(entity, damages)
+			"attack_move":
+				# Nobody to fight here (checked above), so the march is over.
+				if entity.pos == entity.order_pos:
+					entity.job = "idle"
 			"move": entity.job = "idle"
 	var damage_ids: Array = damages.keys()
 	damage_ids.sort()
@@ -902,6 +919,48 @@ func _reroute_occupied(entity: Dictionary) -> void:
 	elif entity.side == HUMAN and entity.blocked_ticks == 30:
 		feedback = "Crowded route; unit looking for a free tile."
 
+func _take_free_spot(entity: Dictionary, occupant: Dictionary) -> void:
+	# Somebody stands on the spot this unit was walking to. Every side of a
+	# source, building or target is as good, so go to one nobody stands on.
+	if not occupant.path.is_empty() and occupant.blocked_ticks == 0:
+		return # Only passing through; the spot is free in a moment.
+	var target_pos: Vector2i = entity.order_pos
+	var reach := 1
+	var target: Dictionary = {}
+	match entity.job:
+		"idle":
+			# It stepped aside and somebody took its place: stay here, unless
+			# this is a building site.
+			entity.path = _off_building(entity.pos)
+			entity.blocked_ticks = 0
+			return
+		"move", "attack_move":
+			# A friend already stands there. Next to them is close enough.
+			if occupant.side == entity.side:
+				entity.order_pos = entity.pos
+				entity.path.clear()
+				entity.blocked_ticks = 0
+			return
+		"gather", "plant":
+			pass
+		"deliver", "build", "repair", "attack":
+			if not entities.has(entity.target_id):
+				return
+			target = entities[entity.target_id]
+			target_pos = target.pos
+			reach = int(content.units[entity.kind].range) if entity.job == "attack" else 1
+		_:
+			return
+	if reach == 1 and not _has_free_approach(target_pos, not target.is_empty() and target.kind in content.buildings):
+		return
+	var arrived := func(tile: Vector2i) -> bool:
+		return (_distance(tile, target_pos) if target.is_empty() else _distance_to_entity(tile, target)) <= reach and _unit_at(tile) == -1
+	# Friends at work let it through; friends in a fight do not.
+	var route := _route_until(entity.pos, arrived, entity.job == "attack")
+	if not route.is_empty():
+		entity.path = route
+		entity.blocked_ticks = 0
+
 func _direct_route(entity: Dictionary) -> Array[Vector2i]:
 	var none: Array[Vector2i] = []
 	match entity.job:
@@ -923,10 +982,21 @@ func _direct_route(entity: Dictionary) -> Array[Vector2i]:
 
 func _can_trade_places(mover: Dictionary, other: Dictionary) -> bool:
 	if not other.path.is_empty():
-		return other.path[0] == mover.pos
-	# A parked friend gives way once the mover has really been held up. Holding,
-	# fighting and working units keep their tile.
-	return mover.blocked_ticks >= 15 and other.job == "idle" and other.cooldown == 0
+		if other.path[0] == mover.pos:
+			return true
+		# Someone waiting in line lets a friend with other business pass. Two in
+		# the same line keep their turns, or they would swap forever.
+		return other.blocked_ticks > 0 and mover.path.size() > 1 and mover.path[1] != other.path[0]
+	# Con permiso: a friend standing in the way lets the mover through. Someone at
+	# work steps back to their spot afterwards, so only for a mover who is passing
+	# by, never for one who wants that same spot.
+	if _stays_put(other):
+		return false
+	return mover.path.size() > 1 or mover.job != "idle" and other.job == "idle"
+
+func _stays_put(unit: Dictionary) -> bool:
+	# Holding and fighting units keep their tile.
+	return unit.path.is_empty() and (unit.cooldown > 0 or unit.job != "idle" and unit.job not in YIELDING_JOBS)
 
 func _free_move_destination(actor: Dictionary, requested: Vector2i) -> Vector2i:
 	var occupant := _unit_at(requested)
@@ -946,7 +1016,7 @@ func _free_move_destination(actor: Dictionary, requested: Vector2i) -> Vector2i:
 			var db := _distance(b, actor.pos)
 			return da < db or da == db and (a.x < b.x or a.x == b.x and a.y < b.y))
 		for tile in candidates:
-			if tile == actor.pos or not _route_until(actor.pos, func(at: Vector2i) -> bool: return at == tile, true).is_empty():
+			if tile == actor.pos or not _route_until(actor.pos, func(at: Vector2i) -> bool: return at == tile, true, actor.side).is_empty():
 				return tile
 	return Vector2i(-1, -1)
 
@@ -1786,8 +1856,8 @@ func _follow_rally(e: Dictionary, at: Vector2i) -> void:
 		elif _renew_field(e):
 			return
 	var destination := _free_move_destination(e, at) if _walkable(at) else NO_TILE
-	var route: Array[Vector2i] = _route_until(e.pos, func(tile: Vector2i) -> bool: return tile == destination, true) if destination != NO_TILE \
-		else _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance(tile, at) <= 2, true)
+	var route: Array[Vector2i] = _route_until(e.pos, func(tile: Vector2i) -> bool: return tile == destination, true, e.side) if destination != NO_TILE \
+		else _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance(tile, at) <= 2, true, e.side)
 	if not route.is_empty():
 		e.path = route
 		e.order_pos = route[-1]
@@ -2097,7 +2167,7 @@ func _ai_build(kind: String, side: int = COMPUTER) -> bool:
 		for y in range(1, map_height - 1):
 			for x in range(1, map_width - 1):
 				var at := Vector2i(x, y)
-				if _distance(at, post.pos) != radius or not _clear_footprint(at):
+				if _distance(at, post.pos) != radius or not _clear_footprint(at, side):
 					continue
 				for worker_id in worker_ids:
 					if _ai_try_build(side, kind, worker_id, at):
@@ -2107,7 +2177,7 @@ func _ai_build(kind: String, side: int = COMPUTER) -> bool:
 func _ai_try_build(side: int, kind: String, worker_id: int, at: Vector2i) -> bool:
 	# Candidate search is speculative. Check the future footprint and worker
 	# approach before issuing a command so failed probes do not interrupt work.
-	if not _clear_footprint(at):
+	if not _clear_footprint(at, side):
 		return false
 	pending_footprint = at
 	var routes_open := _build_preserves_worker_routes(side)
@@ -2307,9 +2377,10 @@ func _ai_step(side: int = COMPUTER) -> void:
 	# Copilco's narrow approach also serves the Terrenos source. Early Wonder
 	# scouting can park fighters there and prevent workers from reaching Godín.
 	if fighters > 0 and age_index[side] >= 1 and tick_number >= int(profile.scout_tick) and tick_number < int(profile.district_tick) and not (objective_id == "wonder" and map_id == "copilco"):
+		var lookout := Vector2i(map_width / 2, map_height / 2) if team_mode else _point(content.map.district_max) + Vector2i(2, 2)
 		for id in ids:
-			if entities.has(id) and entities[id].side == side and entities[id].kind in COMBAT_KINDS and entities[id].job == "idle":
-				if _ai_issue_waypoint(id, Vector2i(map_width / 2, map_height / 2) if team_mode else _point(content.map.district_max) + Vector2i(2, 2), side):
+			if entities.has(id) and entities[id].side == side and entities[id].kind in COMBAT_KINDS and entities[id].job == "idle" and _distance(entities[id].pos, lookout) > 3:
+				if _ai_issue_waypoint(id, lookout, side):
 					ai_plan = "scout"
 				break
 	var human_post := -1
@@ -2359,7 +2430,7 @@ func _ai_step(side: int = COMPUTER) -> void:
 					if memory.kind == "command_post" and tick_number - int(memory.tick) <= int(profile.memory_ticks):
 						search_pos = memory.pos
 				var approach := search_pos + Vector2i(2, 2)
-				if _ai_issue_waypoint(id, approach, side):
+				if _distance(unit.pos, approach) > 2 and _ai_issue_waypoint(id, approach, side):
 					ai_plan = "search"
 		elif objective_id == "la_roma" and unit.job == "idle" and not _in_district(unit.pos):
 			if issue(side, "move", id, _point(content.map.ai_district_target)).ok:
@@ -2404,7 +2475,7 @@ func _ai_raid(side: int, ids: Array) -> bool:
 func _ai_issue_move(side: int, actor_id: int, preferred: Vector2i) -> bool:
 	for offset in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i(-2, 0), Vector2i(0, -2), Vector2i(2, 0), Vector2i(0, 2)]:
 		var at: Vector2i = preferred + offset
-		if _walkable(at) and _unit_at(at) == -1 and not _route_until(entities[actor_id].pos, func(tile: Vector2i) -> bool: return tile == at, true).is_empty():
+		if _walkable(at) and _unit_at(at) == -1 and not _route_until(entities[actor_id].pos, func(tile: Vector2i) -> bool: return tile == at, true, side).is_empty():
 			return issue(side, "move", actor_id, at).ok
 	return false
 
@@ -2640,15 +2711,21 @@ func _visible_enemy_ids(side: int) -> Array:
 			observed.append(id)
 	return observed
 
+## Sight is a circle that covers about the ground of a diamond with this radius:
+## (2r^2 + 2r + 1) / pi, rounded, in whole numbers so every device agrees.
+static func sight_reach_squared(radius: int) -> int:
+	return ((2 * radius * radius + 2 * radius + 1) * 100 + 157) / 314
+
 func _sight_for(origin: Vector2i, radius: int) -> Dictionary:
 	var key := Vector3i(origin.x, origin.y, radius)
 	if sight_cache.has(key):
 		return sight_cache[key]
+	var reach := sight_reach_squared(radius)
 	var points: Dictionary = {}
 	for y in range(maxi(0, origin.y - radius), mini(map_height, origin.y + radius + 1)):
 		for x in range(maxi(0, origin.x - radius), mini(map_width, origin.x + radius + 1)):
 			var tile := Vector2i(x, y)
-			if _distance(origin, tile) <= radius and _line_visible(origin, tile):
+			if (tile - origin).length_squared() <= reach and _line_visible(origin, tile):
 				points[tile] = true
 	sight_cache[key] = points
 	return points
@@ -2692,12 +2769,34 @@ func _walkable(tile: Vector2i) -> bool:
 		return false
 	return true
 
-func _clear_footprint(at: Vector2i) -> bool:
+## Free ground for a building. Given a side, its own idle people do not count:
+## they step off the site when the building starts.
+func _clear_footprint(at: Vector2i, side: int = -1) -> bool:
 	for offset in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i(1, 1)]:
 		var tile: Vector2i = at + offset
-		if _in_district(tile) or not _walkable(tile) or _unit_at(tile) != -1:
+		if _in_district(tile) or not _walkable(tile):
+			return false
+		var unit_id := _unit_at(tile)
+		if unit_id == -1:
+			continue
+		var unit: Dictionary = entities[unit_id]
+		if unit.side != side or unit.job != "idle" or unit.cooldown > 0 or _way_off_site(unit.pos, at).is_empty():
 			return false
 	return true
+
+func _way_off_site(from: Vector2i, at: Vector2i) -> Array[Vector2i]:
+	return _route_until(from, func(tile: Vector2i) -> bool: return not _contains(at, tile) and _walkable(tile) and _unit_at(tile) == -1)
+
+func _off_building(from: Vector2i) -> Array[Vector2i]:
+	var none: Array[Vector2i] = []
+	return _route_until(from, func(tile: Vector2i) -> bool: return _walkable(tile) and _unit_at(tile) == -1) if building_tiles.has(from) else none
+
+func _leave_site(at: Vector2i) -> void:
+	for offset in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i(1, 1)]:
+		var unit_id := _unit_at(at + offset)
+		if unit_id != -1 and entities[unit_id].job == "idle":
+			entities[unit_id].path = _way_off_site(entities[unit_id].pos, at)
+			entities[unit_id].blocked_ticks = 0
 
 func _build_preserves_worker_routes(side: int) -> bool:
 	var post_id := _find(side, "command_post")
@@ -2759,14 +2858,16 @@ func _route_to(from: Vector2i, target: Vector2i) -> Array[Vector2i]:
 	move_route_cache[key] = route
 	return route.duplicate()
 
-func _route_until(from: Vector2i, condition: Callable, avoid_occupied: bool = false) -> Array[Vector2i]:
+## With avoid_occupied the route goes around everybody, or, given a side, around
+## everybody but that side's own people who will step aside.
+func _route_until(from: Vector2i, condition: Callable, avoid_occupied: bool = false, friends_of: int = -1) -> Array[Vector2i]:
 	var empty: Array[Vector2i] = []
 	if condition.call(from):
 		return empty
 	var occupied_tiles: Dictionary = {}
 	if avoid_occupied:
 		for unit in entities.values():
-			if unit.hp > 0 and unit.kind in content.units:
+			if unit.hp > 0 and unit.kind in content.units and (unit.side != friends_of or _stays_put(unit)):
 				occupied_tiles[unit.pos] = true
 	var queue: Array[Vector2i] = [from]
 	var parent: Dictionary = {from: from}

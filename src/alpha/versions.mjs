@@ -1,4 +1,4 @@
-export const gameVersion = 'godot-4.7.2-skirmish-15';
+export const gameVersion = 'godot-4.7.2-skirmish-16';
 export const currentContentVersion = 'la-roma-world-9';
 // Every earlier release that may still report events, oldest first.
 export const previousVersions = [

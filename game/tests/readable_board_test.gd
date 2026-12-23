@@ -57,6 +57,9 @@ func _run() -> void:
 	check(first in idle and client.selected_id in idle and client.selected_id != first, "idle workers cycle")
 	# An unexplored starting source takes a gather order.
 	var land: Vector2i = sim.resource_sources[Skirmish.HUMAN].terrenos.pos
+	# Round sight can reach it from the first tile, so forget it on purpose.
+	sim.explored_tiles[Skirmish.HUMAN].erase(land)
+	sim.visible_tiles[Skirmish.HUMAN].erase(land)
 	check(not sim.is_explored(Skirmish.HUMAN, land), "land starts out of sight")
 	_pick(client, idle[0])
 	client._navigate_minimap(land)

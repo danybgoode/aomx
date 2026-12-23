@@ -3030,7 +3030,7 @@ func _update_hud() -> void:
 			if not load_note.is_empty():
 				stats = load_note + "\n" + stats
 		elif actor.kind == "bicitaxi":
-			stats = tr("Steals %d per trip • sight %d • fast") % [int(sim.content.units.bicitaxi.steal), int(sim.content.units.bicitaxi.sight)]
+			stats = tr("Steals %d per trip • sight %d • fast") % [int(sim.content.units.bicitaxi.steal), int(sqrt(Skirmish.sight_reach_squared(int(sim.content.units.bicitaxi.sight))))]
 		elif actor.kind == Skirmish.SUPPORT_KIND:
 			stats = tr("Heals %d every %d s • range %d") % [int(sim.content.units.support.heal), int(sim.content.units.support.cooldown_ticks) / 10, int(sim.content.units.support.range)]
 		else:
@@ -4221,7 +4221,7 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_CENTER, 14, 17, tint)
 	if placing:
 		var preview_tile := _screen_to_tile(get_global_mouse_position())
-		var valid: bool = sim._clear_footprint(preview_tile) and _building_reason(build_kind).is_empty()
+		var valid: bool = sim._clear_footprint(preview_tile, Skirmish.HUMAN) and _building_reason(build_kind).is_empty()
 		for oy in range(2):
 			for ox in range(2):
 				draw_colored_polygon(_diamond(_tile_to_screen(preview_tile + Vector2i(ox, oy))),
