@@ -15,7 +15,7 @@ const CASES := [
 # Current La Roma rules allow 24 population per side. Each side starts with one worker,
 # so 46 fighters plus the four starting entities exercise that playable ceiling.
 const LIVE_CAPACITY_CASES := [
-	{"name": "la_roma_population_cap", "edge": 28, "fighters": 46, "orders": 500, "ticks": 300,
+	{"name": "la_roma_population_cap", "edge": 40, "fighters": 46, "orders": 500, "ticks": 300,
 		"route_p95_budget_ms": 12.0, "tick_p95_budget_ms": 8.0}
 ]
 
@@ -34,12 +34,12 @@ func _initialize() -> void:
 	var pace_ms := 100 if profile.ends_with("_paced") else 0
 	for settings in cases:
 		var definitions: Dictionary = loaded.data.duplicate(true)
-		definitions.map.width = settings.edge
-		definitions.map.height = settings.edge
-		# The 20x20 synthetic benchmark predates the authored 28x28 resource layout.
-		# Keep its second material site inside its temporary map without changing live content.
-		if settings.edge < 28:
-			definitions.resources.materiales.source_positions[1] = [12, 18]
+		_fit(definitions, settings.edge)
+		var valid: Dictionary = RulesContent.validate(definitions)
+		if not valid.ok:
+			printerr("Benchmark board %d is invalid: %s" % [settings.edge, valid.reason])
+			quit(1)
+			return
 		var game = Skirmish.new(Skirmish.REGIOS, definitions)
 		var ids: Array[int] = []
 		for side in [Skirmish.HUMAN, Skirmish.COMPUTER]:
@@ -104,3 +104,25 @@ func _mean(values: Array[int]) -> float:
 	for value in values:
 		total += value
 	return float(total) / float(values.size()) / 1000.0
+
+## The live board, squeezed or stretched to another size: our corner as authored, the far one its reflection.
+func _fit(d: Dictionary, edge: int) -> void:
+	var m: Dictionary = d.map
+	m.width = edge
+	m.height = edge
+	m.district_min = [edge / 2 - 2, edge / 2 - 2]
+	m.district_max = [edge / 2 + 1, edge / 2 + 1]
+	m.ai_district_target = [edge / 2, edge / 2 - 1]
+	for key in ["blocked_tiles", "cliff_tiles", "elevated_tiles"]:
+		var kept := []
+		for at in m[key]:
+			if at[0] < edge / 2 and at[1] < edge / 2 and not (at[0] >= edge / 2 - 2 and at[1] >= edge / 2 - 2):
+				kept.append_array([at, [edge - 1 - at[0], edge - 1 - at[1]]])
+		m[key] = kept
+	for key in ["metro_stations", "resource_positions", "workers"]:
+		m[key][1] = [edge - 1 - m[key][0][0], edge - 1 - m[key][0][1]]
+	for key in ["command_posts", "barracks_positions"]:
+		m[key][1] = [edge - 2 - m[key][0][0], edge - 2 - m[key][0][1]]
+	for id in d.resources:
+		var near: Array = d.resources[id].source_positions[0]
+		d.resources[id].source_positions[1] = [edge - 1 - near[0], edge - 1 - near[1]]
