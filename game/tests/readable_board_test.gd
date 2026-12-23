@@ -104,8 +104,8 @@ func _run() -> void:
 		check(client._is_covered(e, art_id, rect, client._building_covers()) == entry[1], "worker at %s covered = %s" % entry)
 	# The invited player owns the second list of fields.
 	var match_game = Skirmish.new(Skirmish.REGIOS, {}, 1, "standard", "la_roma")
-	match_game.food_fields[Skirmish.COMPUTER].append({"pos": Vector2i(20, 20), "amount": 5, "progress": Skirmish.FIELD_BUILD_TICKS})
-	match_game.source_tiles[Vector2i(20, 20)] = true
+	match_game.food_fields[Skirmish.COMPUTER].append({"pos": Vector2i(30, 34), "amount": 5, "progress": Skirmish.FIELD_BUILD_TICKS})
+	match_game.source_tiles[Vector2i(30, 34)] = true
 	var restored: Dictionary = State.restore_for_side(JSON.parse_string(JSON.stringify(match_game.snapshot())), "online_" + "a".repeat(32), 1)
 	check(restored.ok and restored.game.food_fields[Skirmish.HUMAN].size() == 1 and restored.game.food_fields[Skirmish.COMPUTER].is_empty(), "the second player sees their own fields: %s" % restored.get("reason", ""))
 	print("Readable board checks finished with %d failures." % failures)

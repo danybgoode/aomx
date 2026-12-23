@@ -39,7 +39,7 @@ func _initialize() -> void:
 	var baseline_orders: Array = baseline.command_log.filter(func(c: Dictionary) -> bool: return c.side == Skirmish.COMPUTER)
 	check(hidden_orders == baseline_orders, "hidden enemy alone cannot change AI commands")
 	var observed = Skirmish.new()
-	var armored: int = observed._add_entity(Skirmish.HUMAN, "armored", Vector2i(19, 16))
+	var armored: int = observed._add_entity(Skirmish.HUMAN, "armored", Vector2i(35, 33))
 	observed._refresh_visibility()
 	check(observed._ai_counter_role(observed._ai_observed_enemies()) == "ranged", "visible armor drives a legal ranged counter")
 	observed.tick_number = 100

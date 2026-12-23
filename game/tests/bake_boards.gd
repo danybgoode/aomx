@@ -4,7 +4,7 @@ extends SceneTree
 const Scene = preload("res://skirmish_main.tscn")
 const Skirmish = preload("res://skirmish.gd")
 const COLORS := {"grass": Color("6fb35b"), "asphalt": Color("4a5273"), "sidewalk": Color("d8c49a"), "plaza": Color("ffc72c")}
-const SCALE := {28: 0.62, 56: 0.8, 96: 1.0}
+const SCALE := {40: 0.7, 56: 0.8, 96: 1.0}
 const W := 320
 const H := 176
 
@@ -17,7 +17,7 @@ func _run() -> void:
 	for map_id in Skirmish.MAP_IDS:
 		client.sim = Skirmish.new(Skirmish.REGIOS, {}, 1, "standard", map_id)
 		var side: int = client.sim.map_width
-		var share: float = SCALE.get(side, 0.62)
+		var share: float = SCALE.get(side, 0.7)
 		var image := Image.create_empty(W, H, false, Image.FORMAT_RGBA8)
 		var homes: Array = []
 		for team in 2:

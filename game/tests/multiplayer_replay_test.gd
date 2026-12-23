@@ -32,7 +32,7 @@ func _initialize() -> void:
 			break
 		game.tick()
 	check(fighter != -1, "fighter trained")
-	check(game.issue(Skirmish.HUMAN, "move", fighter, Vector2i(9, 10)).ok, "fighter moves to center")
+	check(game.issue(Skirmish.HUMAN, "move", fighter, Vector2i(19, 20)).ok, "fighter moves to center")
 	for i in 5000:
 		game.tick()
 		if game.result != "":

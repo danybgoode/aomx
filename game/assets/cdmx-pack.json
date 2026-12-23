@@ -6,8 +6,8 @@
     24
   ],
   "simulation_grid": [
-    28,
-    28
+    40,
+    40
   ],
   "source_policy": "Project original AI-assisted transparent sources; prompts and reference mapping in docs/art/cdmx-art-source.md.",
   "assets": [

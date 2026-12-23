@@ -11,7 +11,7 @@ func _initialize() -> void:
 			for seed in [1, 2]:
 				rows.append(_run_case(faction, level, seed))
 	var report := {"game_version": Skirmish.GAME_VERSION, "content_version": Skirmish.CONTENT_VERSION,
-		"map": "authored_28x28", "max_ticks": MAX_TICKS, "cases": rows}
+		"map": "authored_40x40", "max_ticks": MAX_TICKS, "cases": rows}
 	var output := JSON.stringify(report, "  ")
 	var path := OS.get_environment("OPPONENT_REPORT_PATH")
 	if not path.is_empty():

@@ -56,7 +56,7 @@ func _initialize() -> void:
 	check(game.issue(Skirmish.HUMAN, "attack", melee, enemy_worker).ok, "enemy attack accepted")
 	var melee_fight = Bare.strip(Skirmish.new())
 	var melee_post: int = melee_fight._find(Skirmish.COMPUTER, "command_post")
-	var nearby_melee: int = melee_fight._add_entity(Skirmish.HUMAN, "melee", Vector2i(15, 17))
+	var nearby_melee: int = melee_fight._add_entity(Skirmish.HUMAN, "melee", Vector2i(35, 37))
 	melee_fight._refresh_visibility()
 	check(melee_fight.issue(Skirmish.HUMAN, "attack", nearby_melee, melee_post).ok, "melee post attack accepted")
 	var post_hp: int = melee_fight.entities[melee_post].hp
@@ -64,7 +64,7 @@ func _initialize() -> void:
 	check(melee_fight.entities[melee_post].hp == post_hp - 2, "adjacent melee applies armor-adjusted damage")
 	var ranged_fight = Bare.strip(Skirmish.new())
 	var ranged_post: int = ranged_fight._find(Skirmish.COMPUTER, "command_post")
-	var nearby_ranged: int = ranged_fight._add_entity(Skirmish.HUMAN, "ranged", Vector2i(14, 17))
+	var nearby_ranged: int = ranged_fight._add_entity(Skirmish.HUMAN, "ranged", Vector2i(34, 37))
 	ranged_fight._refresh_visibility()
 	check(ranged_fight.issue(Skirmish.HUMAN, "attack", nearby_ranged, ranged_post).ok, "ranged post attack accepted")
 	var ranged_hp: int = ranged_fight.entities[ranged_post].hp

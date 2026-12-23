@@ -8,7 +8,7 @@ var failures := 0
 func _initialize() -> void:
 	var game = Skirmish.new()
 	game.ai_enabled = false
-	check(game.map_width == 28 and game.map_height == 28, "authored larger map loads")
+	check(game.map_width == 40 and game.map_height == 40, "authored larger map loads")
 	check(not game.is_visible(Skirmish.HUMAN, game.entities[game._find(Skirmish.COMPUTER, "command_post")].pos), "enemy post starts hidden")
 	var human := game._add_entity(Skirmish.HUMAN, "melee", Vector2i(13, 16))
 	var enemy := game._add_entity(Skirmish.COMPUTER, "ranged", Vector2i(15, 16))
@@ -148,8 +148,8 @@ func _initialize() -> void:
 	var edge_sight = Skirmish.new()
 	edge_sight.ai_enabled = false
 	var enemy_post: int = edge_sight._find(Skirmish.COMPUTER, "command_post")
-	var edge_siege := edge_sight._add_entity(Skirmish.HUMAN, "siege", Vector2i(19, 17))
-	edge_sight.visible_tiles[Skirmish.HUMAN] = {Vector2i(17, 17): true}
+	var edge_siege := edge_sight._add_entity(Skirmish.HUMAN, "siege", Vector2i(39, 37))
+	edge_sight.visible_tiles[Skirmish.HUMAN] = {Vector2i(37, 37): true}
 	check(not edge_sight.is_visible(Skirmish.HUMAN, edge_sight.entities[enemy_post].pos) and edge_sight.is_entity_visible(Skirmish.HUMAN, edge_sight.entities[enemy_post]),
 		"a visible building footprint reveals its hidden anchor")
 	check(enemy_post in edge_sight._visible_enemy_ids(Skirmish.HUMAN) and edge_sight.issue(Skirmish.HUMAN, "attack", edge_siege, enemy_post).ok,
@@ -195,7 +195,7 @@ func _initialize() -> void:
 		piercing_team.tick()
 	check(not piercing_team.entities.has(countered_armor) and (piercing_team.entities.has(first_ranged) or piercing_team.entities.has(second_ranged)),
 		"two screened ranged fighters reverse the armored matchup")
-	var siege := fight._add_entity(Skirmish.HUMAN, "siege", Vector2i(14, 14))
+	var siege := fight._add_entity(Skirmish.HUMAN, "siege", Vector2i(34, 34))
 	var post := fight._find(Skirmish.COMPUTER, "command_post")
 	fight._refresh_visibility()
 	check(fight.issue(Skirmish.HUMAN, "attack", siege, post).ok, "siege can target visible post")

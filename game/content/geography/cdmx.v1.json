@@ -89,14 +89,14 @@
       "territory_id": "territory_roma_norte_cibeles",
       "place_ids": ["col_roma_norte", "place_fuente_cibeles"],
       "objective_place_id": "place_fuente_cibeles",
-      "objective_anchor": [9, 9],
-      "decorative_tiles": [[9, 9]],
+      "objective_anchor": [19, 19],
+      "decorative_tiles": [[19, 19]],
       "tile_roles": {
         "blocked": "simulation blocked_tiles and cliff_tiles",
         "decorative": "listed view-only anchors, still traversable",
         "traversable": "all other non-blocked tiles"
       },
-      "coordinate_transform": "none; the 28x28 board is independently authored, not projected from source geometry",
+      "coordinate_transform": "none; the 40x40 board is independently authored, not projected from source geometry",
       "label_key": "map.la_roma.label",
       "description_key": "map.la_roma.description",
       "wins_key": "map.la_roma.wins"

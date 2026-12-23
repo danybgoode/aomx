@@ -233,6 +233,14 @@ var reduced_motion := false
 ## The owner-approved Maqueta art (2026-12-09) is the default; Classic keeps the previous sprites.
 var art_style := "maqueta"
 # Maqueta life (view-only, never in the simulation or its hash): hit flashes, debris, rubble and critters.
+const STREET_GREEN := {
+	"la_roma": {"prop_owned_flowers": [Vector2i(2, 14), Vector2i(17, 6), Vector2i(21, 11), Vector2i(28, 5), Vector2i(34, 11), Vector2i(17, 26)],
+		"prop_jacaranda": [Vector2i(2, 13), Vector2i(17, 5), Vector2i(20, 10), Vector2i(27, 4), Vector2i(33, 10), Vector2i(16, 25)]},
+	"narvarte": {"prop_owned_flowers": [Vector2i(14, 4), Vector2i(22, 5), Vector2i(23, 12), Vector2i(6, 13), Vector2i(14, 18)],
+		"prop_jacaranda": [Vector2i(8, 3), Vector2i(21, 4), Vector2i(28, 3), Vector2i(14, 10), Vector2i(29, 10), Vector2i(6, 20), Vector2i(34, 6)]},
+	"copilco": {"prop_owned_flowers": [Vector2i(21, 9), Vector2i(5, 25), Vector2i(29, 7), Vector2i(10, 20)],
+		"prop_jacaranda": [Vector2i(19, 9), Vector2i(23, 9), Vector2i(3, 25), Vector2i(7, 25), Vector2i(29, 4), Vector2i(14, 22)]},
+}
 const CRITTER_MAPS := ["la_roma", "la_roma_medium", "la_roma_large"]
 const DEBRIS_COLORS := {"command_post": ["ec9a8a", "e9dcc8", "fbf6ee"], "barracks": ["ece6da", "ff3fd0", "9aa3b5"], "depot": ["f0b44c", "9aa3b5", "a8743f"],
 	"housing": ["f0b44c", "b5523b", "ff4fa3"], "registry": ["e3d7c2", "fbf6ee", "5fa38a"]}
@@ -706,9 +714,9 @@ func _starting_camera_tile() -> Vector2i:
 	if home_post != -1 and hud_ui.is_compact():
 		return sim.entities[home_post].pos
 	if home_post != -1:
-		# Small maps open with both the base and the center in frame.
+		# Open on the whole base, looking down the way to the center.
 		var home: Vector2i = sim.entities[home_post].pos
-		return home + (_center_tile() - home) * 5 / 9
+		return home + (_center_tile() - home) * 3 / 10
 	return Vector2i(7, 7)
 
 func _build_home(layer: CanvasLayer) -> void:
@@ -3866,7 +3874,7 @@ func _terrain_id(tile: Vector2i) -> String:
 			kind = "sidewalk"
 	elif sim._wall(tile) or sim.is_avenue(tile):
 		kind = "asphalt"
-	elif sim.map_id == "la_roma" and (tile.x in [4, 6, 13, 15] or tile.y in [3, 5, 14, 16]) or sim.map_id == "narvarte" and (tile.x in [4, 6, 11, 13, 18, 20] or tile.y in [3, 5, 10, 12, 17, 19]) or sim.map_id == "copilco" and (tile.x in [3, 5, 8, 10, 14, 16] or tile.y in [4, 6, 11, 13, 18, 20]):
+	elif sim.is_avenue_edge(tile):
 		kind = "sidewalk"
 	var prefix := "terrain_cdmx_" if sim.map_id == "la_roma" else "terrain_"
 	return "%s%s_%d" % [prefix, kind, 0 if sim.map_id in ["la_roma_medium", "la_roma_large"] else posmod(tile.x * 13 + tile.y * 7, 4)]
@@ -4052,21 +4060,19 @@ func _draw() -> void:
 		# One mark per order: it lands wide, settles on the tile and fades.
 		var left := clampf(marker_seconds / MARKER_SECONDS, 0.0, 1.0)
 		_draw_ground_mark(_tile_to_screen(marker), 24.0 if reduced_motion else 24.0 + 10.0 * maxf(0.0, left * 2.0 - 1.0), Color(MARK_BLUE, minf(1.0, left * 2.0)), 0.25)
-	if sim.map_id == "la_roma":
-		for tile in [Vector2i(2, 13), Vector2i(17, 5)]:
-			var tree_id := "prop_jacaranda"
-			draw_texture(art.texture(tree_id), _tile_to_screen(tile) - art.pivot(tree_id), _scenery_tint(tile))
-		# Owned flowers remain decorative and never alter tile picking.
-		for tile in [Vector2i(3, 14), Vector2i(17, 6)]:
-			var flowers_id := "prop_owned_flowers"
-			draw_texture(art.texture(flowers_id), _tile_to_screen(tile) - art.pivot(flowers_id), _scenery_tint(tile))
+	# Trees and flowers are only for the eyes. They grow on the closed blocks, the same from both corners.
+	for planted in STREET_GREEN.get(sim.map_id, {}):
+		for spot in STREET_GREEN[sim.map_id][planted]:
+			for tile in [spot, Vector2i(sim.map_width - 1, sim.map_height - 1) - spot]:
+				if visible_board.grow(110).has_point(_tile_to_screen(tile)):
+					draw_texture(art.texture(planted), _tile_to_screen(tile) - art.pivot(planted), _scenery_tint(tile))
 	var medallion_id := "prop_cdmx_cibeles" if sim.map_id == "la_roma" else "prop_plaza_medallion"
 	var center_tile := _center_tile()
 	if visible_board.grow(110).has_point(_tile_to_screen(center_tile)):
 		var landmark_tint := Color.WHITE if sim.is_visible(Skirmish.HUMAN, center_tile) else Color(0.5, 0.55, 0.64)
 		draw_texture(art.texture(medallion_id), _tile_to_screen(center_tile) - art.pivot(medallion_id), landmark_tint)
 	if sim.map_id in ["narvarte", "copilco"]:
-		draw_string(ThemeDB.fallback_font, _tile_to_screen(Vector2i(10, 9)) + Vector2(-120, -30), tr(MAP_NAMES[sim.map_id]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 240, 15, Color.WHITE)
+		draw_string(ThemeDB.fallback_font, _tile_to_screen(_center_tile()) + Vector2(-120, -46), tr(MAP_NAMES[sim.map_id]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 240, 15, Color.WHITE)
 	for side in sim._sides():
 		for site in _source_sites(side):
 			var resource_id: String = site.id
