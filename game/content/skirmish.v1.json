@@ -1,12 +1,14 @@
 {
   "schema_version": 3,
-  "content_id": "la-roma-world-10",
+  "content_id": "la-roma-world-11",
   "tick_ms": 100,
   "map": {
     "width": 40,
     "height": 40,
     "blocked_tiles": [[10, 0], [10, 1], [10, 2], [10, 3], [10, 4], [10, 5], [10, 6], [10, 7], [10, 8], [10, 12], [10, 13], [10, 14], [10, 15], [10, 16], [14, 15], [15, 14], [16, 15], [20, 10], [20, 11], [21, 10], [21, 11], [27, 4], [27, 5], [28, 4], [28, 5], [33, 10], [33, 11], [34, 10], [34, 11], [16, 25], [16, 26], [17, 25], [17, 26], [29, 39], [29, 38], [29, 37], [29, 36], [29, 35], [29, 34], [29, 33], [29, 32], [29, 31], [29, 27], [29, 26], [29, 25], [29, 24], [29, 23], [25, 24], [24, 25], [23, 24], [19, 29], [19, 28], [18, 29], [18, 28], [12, 35], [12, 34], [11, 35], [11, 34], [6, 29], [6, 28], [5, 29], [5, 28], [23, 14], [23, 13], [22, 14], [22, 13]],
     "metro_stations": [[3, 14], [36, 25]],
+    "lots": [[15, 8], [23, 30], [26, 16], [12, 22]],
+    "valet_spots": [[14, 8], [25, 31], [25, 16], [14, 23]],
     "district_min": [18, 18],
     "district_max": [21, 21],
     "resource_positions": [[8, 1], [31, 38]],
@@ -165,13 +167,15 @@
       "min_age": "universitaria",
       "population_bonus": 0,
       "armor": 1
-    }
+    },
+    "talavera": {"health": 40, "cost": 4, "costs": {"comida": 0, "materiales": 10, "varos": 4, "terrenos": 0}, "build_ticks": 30, "trains": [], "min_age": "universitaria", "population_bonus": 0, "armor": 2, "requires_faction": "poblanos", "limit": 4},
+    "bocina": {"health": 20, "cost": 8, "costs": {"comida": 0, "materiales": 8, "varos": 8, "terrenos": 0}, "build_ticks": 30, "trains": [], "min_age": "universitaria", "population_bonus": 0, "armor": 0, "requires_faction": "veracruzanos", "limit": 2}
   },
   "factions": {
-    "regios": {"carry_limit": 5, "combat_cost_extra": 1, "building_health_percent": 100, "gather_ticks": 8, "move_ticks": 3},
+    "regios": {"carry_limit": 5, "combat_cost_extra": 0, "building_health_percent": 100, "gather_ticks": 8, "move_ticks": 3},
     "poblanos": {"carry_limit": 4, "combat_cost_extra": 0, "building_health_percent": 120, "gather_ticks": 8, "move_ticks": 3},
     "oaxaquenos": {"carry_limit": 4, "combat_cost_extra": 0, "building_health_percent": 90, "gather_ticks": 6, "move_ticks": 3},
-    "veracruzanos": {"carry_limit": 4, "combat_cost_extra": 1, "building_health_percent": 85, "gather_ticks": 8, "move_ticks": 2}
+    "veracruzanos": {"carry_limit": 4, "combat_cost_extra": 2, "building_health_percent": 85, "gather_ticks": 12, "move_ticks": 2}
   },
   "objectives": {"draw_tick": 9000, "district_hold_ticks": 750, "hold_unlock_ticks": {"learner": 3600, "standard": 2850, "challenger": 2700}},
   "ai": {
@@ -229,6 +233,20 @@
   },
   "population": {"base_cap": 6, "max_cap": 24, "housing_bonus": 4},
   "city": {"clock_ticks": 900, "payday_tick": 450, "rush_ticks": 200, "rush_slowdown": 2, "payday_age": 2, "payday_varos": 2, "rent_by_age": [0, 1, 2, 3], "terrenos_per_building": 8, "metro_age": 2, "metro_ticks": 40, "ai_rent_notice": 200},
+  "verbs": {
+    "age": "universitaria",
+    "tequio": {"bonus": 1},
+    "talavera": {"radius": 2, "damage_cut": 1},
+    "mole": {"costs": {"comida": 18, "materiales": 0, "varos": 6, "terrenos": 0}, "cook_ticks": 600, "buff_ticks": 450, "damage": 1, "heal_ticks": 30},
+    "bocina": {"radius": 2, "max_radius": 5, "grow_ticks": 150, "cooldown_cut": 1},
+    "dollars": {"rates": [5, 6, 7, 6, 5, 4, 3, 4], "step_ticks": 150, "lot": 3, "max": 9}
+  },
+  "tricks": {
+    "ranged": {"id": "junta", "min_age": "universitaria", "range": 4, "radius": 2, "ticks": 30, "cooldown_ticks": 450, "varos": 0},
+    "melee": {"id": "planton", "min_age": "universitaria", "range": 0, "radius": 3, "ticks": 200, "cooldown_ticks": 900, "varos": 0},
+    "armored": {"id": "tarjetazo", "min_age": "universitaria", "range": 0, "radius": 0, "ticks": 30, "cooldown_ticks": 300, "varos": 18},
+    "siege": {"id": "render", "min_age": "godin", "range": 4, "radius": 0, "ticks": 120, "cooldown_ticks": 900, "varos": 14}
+  },
   "ages": {
     "order": ["foranea", "universitaria", "godin", "gentrificacion"],
     "cards": {

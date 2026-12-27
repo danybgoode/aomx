@@ -12,7 +12,7 @@ func _initialize() -> void:
 		return
 	check(loaded.data.schema_version == 3 and loaded.data.resources.size() == 4 and loaded.data.ages.order.size() == 4,
 		"four-resource four-age strategy content loads")
-	check(loaded.data.techs.size() == 5 and loaded.data.buildings.size() == 5,
+	check(loaded.data.techs.size() == 5 and loaded.data.buildings.size() == 7,
 		"mechanics-first techs and building roster load")
 	for map_id in RulesContent.MAP_IDS:
 		var map_content: Dictionary = RulesContent.load_map(map_id)

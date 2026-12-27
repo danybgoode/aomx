@@ -139,6 +139,14 @@ func _view(side: int) -> Dictionary:
 	state.researched[enemy] = []
 	state.field_renewal[enemy] = true
 	state.rent_late[enemy] = false
+	state.dollars[enemy] = 0
+	state.mole_lit[enemy] = 0
+	var seen := {}
+	for entity in visible:
+		seen[int(entity.id)] = true
+	for lot in state.lots:
+		if not seen.has(int(lot.building)):
+			lot.building = -1
 	state.metro_riders = state.metro_riders.filter(func(rider: Dictionary) -> bool: return rider.entity.side == side)
 	state.explored[enemy] = []
 	state.last_seen[enemy] = []

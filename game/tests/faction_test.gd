@@ -24,14 +24,14 @@ func _initialize() -> void:
 				game._add_balance(side, id, -game.balance(side, id))
 			game._add_balance(side, "comida", 20)
 			game._add_balance(side, "materiales", 20)
-			var melee_cost := 8 if game.factions[side] == Skirmish.REGIOS else 7
-			var ranged_cost := 9 if game.factions[side] == Skirmish.REGIOS else 8
+			var melee_cost := 7
+			var ranged_cost := 8
 			check(game.issue(side, "train", barracks, "melee").ok and game.stockpile[side] == 20 - melee_cost
 				and game.balance(side, "comida") == 14 and game.balance(side, "materiales") == 15,
-				"melee costs four resources with the faction Varos surcharge")
+				"melee costs four resources, Varos included")
 			check(game.issue(side, "train", barracks, "ranged").ok and game.stockpile[side] == 20 - melee_cost - ranged_cost
 				and game.balance(side, "comida") == 8 and game.balance(side, "materiales") == 9,
-				"ranged costs four resources with the faction Varos surcharge")
+				"ranged costs four resources, Varos included")
 		var replay_a = Skirmish.new(human_faction)
 		var replay_b = Skirmish.new(human_faction)
 		for copy in [replay_a, replay_b]:

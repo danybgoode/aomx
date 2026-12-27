@@ -7,7 +7,7 @@ static func restore_for_side(state: Dictionary, match_id: String, side: int) -> 
 		return {"ok": false, "reason": "invalid_slot"}
 	var local_state: Dictionary = state.duplicate(true)
 	if side == 1:
-		var side_arrays := ["factions", "balances", "resource_sources", "age_index", "age_cards", "rent_late", "researched", "explored", "last_seen"]
+		var side_arrays := ["factions", "balances", "resource_sources", "age_index", "age_cards", "rent_late", "researched", "explored", "last_seen", "dollars", "mole_lit"]
 		if local_state.has("expansion_sources"):
 			side_arrays.append("expansion_sources")
 		if local_state.has("food_fields"):

@@ -15,6 +15,11 @@ const UNIT_IDS := ["worker", "melee", "ranged", "armored", "siege", "support"]
 const SCOUT_ID := "bicitaxi"
 const SUPPORT_ID := "support"
 const BUILDING_IDS := ["command_post", "barracks", "depot", "housing", "registry"]
+# Buildings only one club puts up. They pay no rent and cannot be converted.
+const CLUB_BUILDINGS := {"talavera": "poblanos", "bocina": "veracruzanos"}
+const TRICKS := {"melee": "planton", "ranged": "junta", "armored": "tarjetazo", "siege": "render"}
+const VERB_NUMBERS := {"tequio": ["bonus"], "talavera": ["radius", "damage_cut"], "mole": ["cook_ticks", "buff_ticks", "damage", "heal_ticks"],
+	"bocina": ["radius", "max_radius", "grow_ticks", "cooldown_cut"], "dollars": ["step_ticks", "lot", "max"]}
 const FACTION_IDS := ["regios", "poblanos", "oaxaquenos", "veracruzanos"]
 const MAP_IDS := ["la_roma", "narvarte", "copilco", "la_roma_medium", "la_roma_large"]
 const EXPANSION_MAP_IDS := ["la_roma_medium", "la_roma_large"]
@@ -104,7 +109,7 @@ static func validate(value: Variant) -> Dictionary:
 	var map_check := _map(d.get("map"))
 	if not map_check.ok:
 		return map_check
-	for section in ["resources", "units", "buildings", "factions", "objectives", "ai", "population", "city", "ages", "techs"]:
+	for section in ["resources", "units", "buildings", "factions", "objectives", "ai", "population", "city", "verbs", "tricks", "ages", "techs"]:
 		if not d.get(section) is Dictionary:
 			return _bad("missing_" + section)
 	if not _known_keys(d.resources, RESOURCE_IDS):
@@ -175,6 +180,21 @@ static func validate(value: Variant) -> Dictionary:
 			var tile := Vector2i(int(point[0]), int(point[1]))
 			if not map_check.reachable.has(tile) or source_tiles.has(tile) or occupied_anchors.has(tile):
 				return _bad("map_scouts_invalid")
+	if d.map.lots.size() != d.map.valet_spots.size():
+		return _bad("map_lots_invalid")
+	for index in d.map.lots.size():
+		var at := Vector2i(int(d.map.lots[index][0]), int(d.map.lots[index][1]))
+		var valet := Vector2i(int(d.map.valet_spots[index][0]), int(d.map.valet_spots[index][1]))
+		var beside := false
+		for dx in 2:
+			for dy in 2:
+				var tile := at + Vector2i(dx, dy)
+				if not map_check.reachable.has(tile) or source_tiles.has(tile) or occupied_anchors.has(tile):
+					return _bad("map_lots_invalid")
+				occupied_anchors[tile] = true
+				beside = beside or absi(tile.x - valet.x) + absi(tile.y - valet.y) == 1
+		if not beside or not map_check.reachable.has(valet) or source_tiles.has(valet) or occupied_anchors.has(valet):
+			return _bad("map_valet_spots_invalid")
 	if not _known_keys(d.units, UNIT_IDS + [SCOUT_ID]):
 		return _bad("unit_ids_invalid")
 	for id in d.units:
@@ -198,7 +218,7 @@ static func validate(value: Variant) -> Dictionary:
 				if not _whole(u.get(key), 1):
 					return _bad("invalid_%s_%s" % [id, key])
 	var is_wonder: bool = d.content_id in WONDER_CONTENT_IDS.values()
-	var building_ids: Array = BUILDING_IDS + (["wonder"] if is_wonder else [])
+	var building_ids: Array = BUILDING_IDS + CLUB_BUILDINGS.keys() + (["wonder"] if is_wonder else [])
 	if is_wonder and d.content_id != WONDER_CONTENT_IDS[d.map_id]:
 		return _bad("wonder_map_invalid")
 	if not _known_keys(d.buildings, building_ids):
@@ -218,6 +238,8 @@ static func validate(value: Variant) -> Dictionary:
 			return _bad("invalid_%s_costs" % id)
 		if b.get("min_age") not in AGE_IDS or not _whole(b.get("population_bonus"), 0):
 			return _bad("invalid_%s_progression" % id)
+		if CLUB_BUILDINGS.has(id) and (b.get("requires_faction") != CLUB_BUILDINGS[id] or not _whole(b.get("limit"), 1)):
+			return _bad("invalid_%s_club" % id)
 	if not _known_keys(d.factions, FACTION_IDS):
 		return _bad("faction_ids_invalid")
 	for id in FACTION_IDS:
@@ -271,6 +293,24 @@ static func validate(value: Variant) -> Dictionary:
 			return _bad("invalid_city_" + key)
 	if int(d.city.payday_tick) + int(d.city.rush_ticks) > int(d.city.clock_ticks) or not d.city.get("rent_by_age") is Array or d.city.rent_by_age.size() != AGE_IDS.size() or not d.city.rent_by_age.all(func(rate: Variant) -> bool: return _whole(rate, 0)):
 		return _bad("invalid_city_clock")
+	if d.verbs.get("age") not in AGE_IDS or d.verbs.size() != VERB_NUMBERS.size() + 1:
+		return _bad("invalid_verbs")
+	for id in VERB_NUMBERS:
+		if not d.verbs.get(id) is Dictionary or not VERB_NUMBERS[id].all(func(key: String) -> bool: return _whole(d.verbs[id].get(key), 1)):
+			return _bad("invalid_verb_" + id)
+	if not _costs(d.verbs.mole.get("costs")) or int(d.verbs.bocina.max_radius) < int(d.verbs.bocina.radius):
+		return _bad("invalid_verbs")
+	if not d.verbs.dollars.get("rates") is Array or d.verbs.dollars.rates.is_empty() or not d.verbs.dollars.rates.all(func(rate: Variant) -> bool: return _whole(rate, 1)):
+		return _bad("invalid_verb_dollars")
+	if not _known_keys(d.tricks, TRICKS.keys()):
+		return _bad("trick_ids_invalid")
+	for role in TRICKS:
+		var trick: Dictionary = d.tricks[role]
+		if trick.get("id") != TRICKS[role] or trick.get("min_age") not in AGE_IDS or not _whole(trick.get("ticks"), 1) or not _whole(trick.get("cooldown_ticks"), 1):
+			return _bad("invalid_trick_" + role)
+		for key in ["range", "radius", "varos"]:
+			if not _whole(trick.get(key), 0):
+				return _bad("invalid_trick_" + role)
 	if not _known_keys(d.ages.get("cards"), CARD_IDS):
 		return _bad("age_cards_invalid")
 	if not _known_keys(d.ages.transitions, AGE_IDS.slice(1)):
@@ -345,6 +385,9 @@ static func _map(value: Variant) -> Dictionary:
 			for p in m[key]:
 				if not _point(p, w, h):
 					return _bad("map_" + key + "_invalid")
+	for key in ["lots", "valet_spots"]:
+		if not m.get(key) is Array or not m[key].all(func(p: Variant) -> bool: return _point(p, w, h)):
+			return _bad("map_" + key + "_invalid")
 	if not _whole(m.get("resource_amount"), 1):
 		return _bad("map_resource_amount_invalid")
 	if int(m.district_min[0]) > int(m.district_max[0]) or int(m.district_min[1]) > int(m.district_max[1]):
