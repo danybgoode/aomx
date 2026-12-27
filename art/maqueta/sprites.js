@@ -91,8 +91,37 @@ const BUILDINGS = {
     const roof = R.box(0.25, 0.25, 1.72, 1.5, 1.5, 0.1, 'stone');
     if (s < 2) { const t = R.box(0.75, 0.75, 1.82, 0.5, 0.5, 0.45, '#e3d7c2'); R.face(t, 'y', 0.25, 0.3, 0.75, 0.8, 'white'); R.face(t, 'y', 0.45, 0.5, 0.55, 0.75, 'dark'); R.face(t, 'x', 0.25, 0.3, 0.75, 0.8, 'white'); R.box(0.8, 0.8, 2.27, 0.4, 0.4, 0.12, 'bronze'); }
     return b;
+  },
+  talavera(R, s) { // Muro de Talavera: blue on white tiles, a low wall that means it
+    R.box(0.12, 0.12, 0, 1.76, 1.76, 0.12, 'stone');
+    const b = R.box(0.25, 0.25, 0.12, 1.5, 1.5, 1.0, '#f4f1e8');
+    for (const f of ['y', 'x']) for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {
+      const u = i / 5, v = j / 3, c = (i + j) % 2 ? '#1f56c8' : '#f4f1e8', d = (i + j) % 2 ? '#f4f1e8' : '#1f56c8';
+      R.face(b, f, u + 0.01, v + 0.015, u + 0.19, v + 0.318, c); R.face(b, f, u + 0.07, v + 0.11, u + 0.13, v + 0.22, i === 2 && j === 1 ? '#f2b632' : d);
+    }
+    damage(R, b, s, 6);
+    const cap = R.box(0.18, 0.18, 1.12, 1.64, 1.64, 0.14, '#1f56c8'); R.face(cap, 'top', 0.1, 0.1, 0.9, 0.9, '#f4f1e8'); R.face(cap, 'top', 0.3, 0.3, 0.7, 0.7, '#1f56c8'); R.face(cap, 'top', 0.42, 0.42, 0.58, 0.58, '#f2b632');
+    if (s < 2) [[0.25, 1.55], [1.55, 0.25], [1.55, 1.55]].forEach(p => { R.box(p[0], p[1], 1.26, 0.2, 0.2, 0.2, 'terracotta'); R.box(p[0] + 0.03, p[1] + 0.03, 1.46, 0.14, 0.14, 0.18, 'plant'); });
+    return b;
+  },
+  bocina(R, s) { // La Bocina: a wall of speakers nobody asked permission for
+    R.box(0.25, 0.3, 0, 1.5, 1.4, 0.14, 'wood');
+    const b = R.box(0.35, 0.5, 0.14, 1.3, 0.95, 1.5, '#3a3444');
+    const cone = (u, v, r) => { R.face(b, 'y', u - r, v - r * 0.9, u + r, v + r * 0.9, '#15111d'); R.face(b, 'y', u - r * 0.62, v - r * 0.56, u + r * 0.62, v + r * 0.56, '#8d879c'); R.face(b, 'y', u - r * 0.25, v - r * 0.22, u + r * 0.25, v + r * 0.22, '#15111d'); };
+    cone(0.27, 0.3, 0.19); cone(0.73, 0.3, 0.19); cone(0.27, 0.72, 0.13); cone(0.73, 0.72, 0.13);
+    R.face(b, 'x', 0.15, 0.12, 0.85, 0.5, '#15111d'); R.face(b, 'x', 0.15, 0.6, 0.85, 0.88, 'neon');
+    damage(R, b, s, 8);
+    const top = R.box(0.5, 0.6, 1.64, 1.0, 0.7, 0.42, '#4a4358'); R.face(top, 'y', 0.08, 0.2, 0.92, 0.8, 'gold'); R.face(top, 'y', 0.2, 0.38, 0.34, 0.66, '#15111d'); R.face(top, 'y', 0.66, 0.38, 0.8, 0.66, '#15111d');
+    if (s < 2) { R.box(0.62, 0.8, 2.06, 0.1, 0.1, 0.3, 'tarp'); R.box(1.25, 0.8, 2.06, 0.1, 0.1, 0.3, 'water'); R.line([0.66, 0.86, 2.36], [1.3, 0.86, 2.36], 'dark', 0.7); }
+    return b;
   }
 };
+function lot(R) { // Nobody's yet: an empty building with a banner and its curb painted for the valet
+  const b = R.box(0.25, 0.25, 0, 1.5, 1.5, 1.9, '#cfc9bd'); wins(R, b, { win: '#6d7688', skipGround: true });
+  R.face(b, 'y', 0.1, 0, 0.42, 0.24, 'metal'); for (let i = 1; i < 5; i++) R.face(b, 'y', 0.1, i * 0.05, 0.42, i * 0.05 + 0.012, '#6b7385'); R.face(b, 'y', 0.55, 0, 0.75, 0.24, 'brown');
+  R.box(0.2, 0.2, 1.9, 1.6, 1.6, 0.1, '#b3ab9c'); tinaco(R, 0.4, 0.4, 2.0);
+  const sg = R.box(0.3, 1.77, 0.72, 1.4, 0.03, 0.62, '#ffe23a'); R.text(sg, 'y', 'SE RENTA', 0.5, 0.64, 5.4, '#c0392b'); R.text(sg, 'y', 'O LO QUE SEA', 0.5, 0.26, 3.4, 'dark');
+}
 function rubble(R, seed) { // SE VENDE: a fenced lot where a building stood
   const r = rng(seed); const mats = ['brick', 'stone', 'ochre', 'cantera', 'white'];
   for (let i = 0; i < 16; i++) R.box(0.35 + r() * 1.2, 0.35 + r() * 1.2, 0, 0.15 + r() * 0.2, 0.15 + r() * 0.2, 0.05 + r() * 0.16, mats[i % mats.length]);
@@ -219,6 +248,7 @@ function spec() {
   for (const [kind, fn] of Object.entries(BUILDINGS)) {
     for (let st = 0; st < 3; st++) out.push(Object.assign({ id: `mq_building_${kind}` + (st ? `_d${st}` : ''), category: 'building' }, pack([shoot(TILE_S, R => { R.shadow(1, 1, 1.5, 0.22); fn(R, st); }, 2, 2)])));
   }
+  out.push(Object.assign({ id: 'mq_prop_lot', category: 'prop' }, pack([shoot(TILE_S, R => { R.shadow(1, 1, 1.5, 0.22); lot(R); }, 2, 2)])));
   out.push(Object.assign({ id: 'mq_prop_rubble', category: 'prop' }, pack([shoot(TILE_S, R => rubble(R, 7), 2, 2)])));
   out.push(Object.assign({ id: 'mq_prop_cibeles', category: 'prop' }, pack([shoot(TILE_S, R => cibeles(R), 1, 1)])));
   out.push(Object.assign({ id: 'mq_prop_plaza_medallion', category: 'prop' }, pack([shoot(TILE_S, R => medallion(R), 1, 1)])));

@@ -7,7 +7,7 @@ const COST_TINTS := {"comida": Color("2b6e27"), "materiales": Color("47505a"), "
 const SHORT := Color("b3180d")
 const PAPER := Color("ecdcb8")
 # What each order looks like. Anything not listed uses the icon of the same name.
-const GLYPHS := {"attack_move": "advance", "advance": "age_up", "rally": "meet", "auto_renew": "replant", "group_select": "people",
+const GLYPHS := {"attack_move": "advance", "advance": "age_up", "rally": "meet", "auto_renew": "replant", "group_select": "people", "trick": "junta",
 	"objective": "goal", "play": "resume"}
 const COST_ICONS := {
 	"comida": preload("res://assets/ui/res-comida.webp"), "materiales": preload("res://assets/ui/res-materiales.webp"),

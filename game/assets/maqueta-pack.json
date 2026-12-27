@@ -6,7 +6,7 @@
   24
  ],
  "scale": 2,
- "source_sha256": "6c997ecd93503f3c8847cc696a946429f4cfcb7c14bd89c3709a04783aabf0d2",
+ "source_sha256": "f47332d31c1ab48d2249083173d3a9e9d36db1a5106575d6a353c79457027b64",
  "sources": [
   "art/maqueta/engine.js",
   "art/maqueta/sprites.js",
@@ -1332,6 +1332,132 @@
    "runtime_use": "match",
    "export_sha256": "6be37bf5eeed3e6045628fa4c8e37b429c477df70c2b71d50fe3c94ca698d5c5",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_registry_d2"
+  },
+  {
+   "id": "mq_building_talavera",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_talavera.png",
+   "canvas": [
+    176,
+    162
+   ],
+   "scale": 2,
+   "pivot": [
+    44,
+    79
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "c26de2cc37f0a6f1f45d3f31aed5c8e97df4aa4f4de4f8f96d5673f05529235b",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_talavera"
+  },
+  {
+   "id": "mq_building_talavera_d1",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_talavera_d1.png",
+   "canvas": [
+    176,
+    162
+   ],
+   "scale": 2,
+   "pivot": [
+    44,
+    79
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "c6359c9907f647c782676ffd20dd15b4554f1814bf11eb99142632f94373c7b8",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_talavera_d1"
+  },
+  {
+   "id": "mq_building_talavera_d2",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_talavera_d2.png",
+   "canvas": [
+    176,
+    162
+   ],
+   "scale": 2,
+   "pivot": [
+    44,
+    79
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "0842a7f2c97e9c04ad0e698d9992b1059560276832f0cb3e520e3eed20ea636c",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_talavera_d2"
+  },
+  {
+   "id": "mq_building_bocina",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_bocina.png",
+   "canvas": [
+    148,
+    194
+   ],
+   "scale": 2,
+   "pivot": [
+    37,
+    95
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "1bc588ad987e927c3ca0d0cf71e1dc6d6be5ca1ee9419a39992b688e3dcdf110",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_bocina"
+  },
+  {
+   "id": "mq_building_bocina_d1",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_bocina_d1.png",
+   "canvas": [
+    148,
+    194
+   ],
+   "scale": 2,
+   "pivot": [
+    37,
+    95
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "b41ac9e2770b8f0a84e636f97e97274dee338428f1cf56a1418033c527520f60",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_bocina_d1"
+  },
+  {
+   "id": "mq_building_bocina_d2",
+   "category": "building",
+   "path": "res://assets/render/maqueta/mq_building_bocina_d2.png",
+   "canvas": [
+    148,
+    186
+   ],
+   "scale": 2,
+   "pivot": [
+    37,
+    91
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "32c390afbb2c9195d630c43e4dc8d07b0add7c53ce26503e1d9bad7ab5c73b0c",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_building_bocina_d2"
+  },
+  {
+   "id": "mq_prop_lot",
+   "category": "prop",
+   "path": "res://assets/render/maqueta/mq_prop_lot.png",
+   "canvas": [
+    160,
+    208
+   ],
+   "scale": 2,
+   "pivot": [
+    40,
+    102
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "e0a1547b66a603f424d5b70656256785d6670f59d7ff059abe728a3d77bbea61",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_prop_lot"
   },
   {
    "id": "mq_prop_rubble",

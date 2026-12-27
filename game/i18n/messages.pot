@@ -1029,6 +1029,10 @@ msgid "Asked for valet parking. For his tank."
 msgstr ""
 
 #: content/canon.v1.json (joke)
+msgid "Checks the exchange rate before saying good morning."
+msgstr ""
+
+#: content/canon.v1.json (joke)
 msgid "Estimated completion: yes."
 msgstr ""
 
@@ -1073,6 +1077,14 @@ msgid "Half the city is in Acapulco. The other half can finally park."
 msgstr ""
 
 #: content/canon.v1.json (joke)
+msgid "He asked the price in front of everyone."
+msgstr ""
+
+#: content/canon.v1.json (joke)
+msgid "In the drawing there are trees. And balloons."
+msgstr ""
+
+#: content/canon.v1.json (joke)
 msgid "Insurgentes is a parking lot with ambition."
 msgstr ""
 
@@ -1089,11 +1101,19 @@ msgid "Knows what you spent on brunch. Has a folder."
 msgstr ""
 
 #: content/canon.v1.json (joke)
+msgid "Load-bearing and dishwasher safe."
+msgstr ""
+
+#: content/canon.v1.json (joke)
 msgid "Moved here with one suitcase and a phone full of listings that were already taken."
 msgstr ""
 
 #: content/canon.v1.json (joke)
 msgid "Nobody carries it alone. That's the whole system."
+msgstr ""
+
+#: content/canon.v1.json (joke)
+msgid "Nobody gets paid. Everybody gets fed."
 msgstr ""
 
 #: content/canon.v1.json (joke)
@@ -1153,6 +1173,10 @@ msgid "The march was announced. You just didn't read the group chat."
 msgstr ""
 
 #: content/canon.v1.json (joke)
+msgid "The neighbors complained. We turned it up."
+msgstr ""
+
+#: content/canon.v1.json (joke)
 msgid "The ring light has its own room. The room is yours."
 msgstr ""
 
@@ -1177,6 +1201,10 @@ msgid "They split the bill. With your card."
 msgstr ""
 
 #: content/canon.v1.json (joke)
+msgid "Thirty ingredients, and every aunt says you forgot one."
+msgstr ""
+
+#: content/canon.v1.json (joke)
 msgid "This could have been an email."
 msgstr ""
 
@@ -1189,7 +1217,15 @@ msgid "Today the avenue belongs to the people on foot."
 msgstr ""
 
 #: content/canon.v1.json (joke)
+msgid "Two months' deposit, a guarantor and a letter from your mother."
+msgstr ""
+
+#: content/canon.v1.json (joke)
 msgid "Walls in blue and white. They match the plates."
+msgstr ""
+
+#: content/canon.v1.json (joke)
+msgid "We leave when our demands are met. Or at lunch."
 msgstr ""
 
 #: content/canon.v1.json (joke)
@@ -1453,11 +1489,23 @@ msgid "Coworking with free beer"
 msgstr ""
 
 #: content/canon.v1.json (name)
+msgid "Daddy's card"
+msgstr ""
+
+#: content/canon.v1.json (name)
+msgid "Dollars"
+msgstr ""
+
+#: content/canon.v1.json (name)
 msgid "Doña Lupe and nephews"
 msgstr ""
 
 #: content/canon.v1.json (name)
 msgid "Earthquake drill"
+msgstr ""
+
+#: content/canon.v1.json (name)
+msgid "Empty building"
 msgstr ""
 
 #: content/canon.v1.json (name)
@@ -1533,6 +1581,10 @@ msgid "Match day"
 msgstr ""
 
 #: content/canon.v1.json (name)
+msgid "Meeting"
+msgstr ""
+
+#: content/canon.v1.json (name)
 msgid "Metro"
 msgstr ""
 
@@ -1546,6 +1598,14 @@ msgstr ""
 
 #: content/canon.v1.json (name)
 msgid "Mirreyes"
+msgstr ""
+
+#: content/canon.v1.json (name)
+msgid "Mixed-use render"
+msgstr ""
+
+#: content/canon.v1.json (name)
+msgid "Mole"
 msgstr ""
 
 #: content/canon.v1.json (name)
@@ -1592,12 +1652,24 @@ msgstr ""
 msgid "Security booth"
 msgstr ""
 
+#: content/canon.v1.json (name)
+msgid "Sit-in"
+msgstr ""
+
 #: content/canon.v1.json (name) content/hora_pico.v1.json (name)
 msgid "Smog alert"
 msgstr ""
 
 #: content/canon.v1.json (name)
+msgid "Speaker wall"
+msgstr ""
+
+#: content/canon.v1.json (name)
 msgid "Sunday bike ride"
+msgstr ""
+
+#: content/canon.v1.json (name)
+msgid "Talavera wall"
 msgstr ""
 
 #: content/canon.v1.json (name)
@@ -1606,6 +1678,10 @@ msgstr ""
 
 #: content/canon.v1.json (name)
 msgid "Taquero"
+msgstr ""
+
+#: content/canon.v1.json (name)
+msgid "Tequio"
 msgstr ""
 
 #: content/canon.v1.json (name)
@@ -1913,7 +1989,11 @@ msgid "Boss. Every 5 seconds he damages your whole crew."
 msgstr ""
 
 #: content/canon.v1.json (plain)
-msgid "Buildings have 20% more health. Workers carry 4."
+msgid "Buildings have 20% more health. From the Universitaria age, Talavera walls, and mole on the stove before the fight."
+msgstr ""
+
+#: content/canon.v1.json (plain)
+msgid "Buys an empty building for 18 Varos. He has to park on its valet spot first; if somebody is standing there, no deal. Ready again in 30 seconds."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -1945,6 +2025,10 @@ msgid "Everyone has 15% less health."
 msgstr ""
 
 #: content/canon.v1.json (plain)
+msgid "Everyone in the marked area is stuck in a meeting for 3 seconds: no walking, no fighting. Ready again in 45 seconds."
+msgstr ""
+
+#: content/canon.v1.json (plain)
 msgid "Everyone moves 25% slower but takes less damage."
 msgstr ""
 
@@ -1961,7 +2045,7 @@ msgid "Everyone walks 25% faster, but 1 attack in 5 misses."
 msgstr ""
 
 #: content/canon.v1.json (plain)
-msgid "Everyone walks 50% faster, and a trade tech earns extra Varos. Fighters cost 1 more Varo; buildings have 15% less health."
+msgid "Everyone walks 50% faster, and speakers make fighters hit faster. Workers fill up slower, fighters cost 2 more Varos and buildings have 15% less health."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -1993,11 +2077,23 @@ msgid "Godínez deal half damage."
 msgstr ""
 
 #: content/canon.v1.json (plain)
+msgid "He sits down on an avenue and closes the street around him for 20 seconds. Enemies wait or go around; Bicitaxistas slip through. Ready again in 90 seconds."
+msgstr ""
+
+#: content/canon.v1.json (plain)
 msgid "Healing works at half strength."
 msgstr ""
 
 #: content/canon.v1.json (plain)
 msgid "Heals the most hurt person nearby. Does not fight, so keep one behind your crew."
+msgstr ""
+
+#: content/canon.v1.json (plain)
+msgid "In 12 seconds an enemy building becomes yours, for 14 Varos. Never their Vecindad. Hit the Broker and the deal is off. Ready again in 90 seconds."
+msgstr ""
+
+#: content/canon.v1.json (plain)
+msgid "It cooks for 60 seconds. Then for 45 seconds your fighters deal 1 more damage and all your people heal slowly."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -2026,6 +2122,14 @@ msgstr ""
 
 #: content/canon.v1.json (plain)
 msgid "Nobody attacks for the first 2 seconds."
+msgstr ""
+
+#: content/canon.v1.json (plain)
+msgid "Nobody's yet. A Mirrey can buy it with Daddy's card, and its owner has room for 4 more people."
+msgstr ""
+
+#: content/canon.v1.json (plain)
+msgid "Poblanos only, up to 4. Very tough, pays no rent. Your people within 2 tiles take 1 less damage from every hit."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -2073,7 +2177,15 @@ msgid "The first re-roll is free."
 msgstr ""
 
 #: content/canon.v1.json (plain)
+msgid "The price of a dollar moves every 15 seconds, the same for everyone. Buy when it is low, sell when it is high. You can hold 9."
+msgstr ""
+
+#: content/canon.v1.json (plain)
 msgid "Units that attack from a distance reach one tile less."
+msgstr ""
+
+#: content/canon.v1.json (plain)
+msgid "Veracruzanos only, up to 2. Your fighters who can hear it attack faster, and it reaches further the longer it stands."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -2082,6 +2194,10 @@ msgstr ""
 
 #: content/canon.v1.json (plain)
 msgid "Very tough front-line fighter."
+msgstr ""
+
+#: content/canon.v1.json (plain)
+msgid "When several workers build the same thing, each one adds more than the last: two build like three, three like six."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -2121,7 +2237,7 @@ msgid "With 2 different ones, when an ally falls the rest recover health."
 msgstr ""
 
 #: content/canon.v1.json (plain)
-msgid "Workers carry 5 instead of 4. Fighters cost 1 more Varo."
+msgid "Workers carry 5 instead of 4. From the Universitaria age, buy dollars cheap and sell them dear."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -2129,7 +2245,7 @@ msgid "Workers drop Food, Materials and Varos here, so trips get shorter."
 msgstr ""
 
 #: content/canon.v1.json (plain)
-msgid "Workers gather a third faster, and a shared tech speeds up building. Buildings have 10% less health."
+msgid "Workers gather a third faster, and two people building count as three. Buildings have 10% less health."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -3849,6 +3965,10 @@ msgstr ""
 
 #: i18n/game_text.gd skirmish_main.gd
 msgid "Universitaria"
+msgstr ""
+
+#: i18n/game_text.gd
+msgid "Up to something"
 msgstr ""
 
 #: i18n/game_text.gd content/turnos.v1.json (name)
@@ -7015,6 +7135,11 @@ msgstr ""
 
 #: skirmish_main.gd
 #, c-format
+msgid "%d Varos with a Mirrey"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
 msgid "%d workers assigned to %s."
 msgstr ""
 
@@ -7085,6 +7210,11 @@ msgstr ""
 #: skirmish_main.gd
 #, c-format
 msgid "A %d×%d La Roma battlefield with a bicitaxi scout, distant expansions and discoverable resource sites. Site locations vary each new match."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "A Broker rezoned your %s. It's theirs now."
 msgstr ""
 
 #: skirmish_main.gd
@@ -7254,6 +7384,11 @@ msgid "built · %ds left"
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "BUY %d USD"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Campaign content could not be read."
 msgstr ""
 
@@ -7288,6 +7423,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Cannot move onto this tile."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Card approved: the building is yours. Room for 4 more."
 msgstr ""
 
 #: skirmish_main.gd
@@ -7413,6 +7552,11 @@ msgid "Contested — hold reset"
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "COOKING %s"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Copilco Small"
 msgstr ""
 
@@ -7422,6 +7566,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Creating room…"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Daddy's card: click an empty building. Esc cancels."
 msgstr ""
 
 #: skirmish_main.gd ui/battle_hud.gd
@@ -7447,6 +7595,16 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Destroy the opposing command post or hold Cibeles for 75 seconds."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Dollars bought at %d."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Dollars sold at %d."
 msgstr ""
 
 #: skirmish_main.gd
@@ -7555,6 +7713,10 @@ msgstr ""
 #: skirmish_main.gd
 #, c-format
 msgid "Gathering %s."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Get someone to see it first."
 msgstr ""
 
 #: skirmish_main.gd
@@ -7715,6 +7877,10 @@ msgid "Meet at: click ground or a resource. Click the building itself to clear i
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Meeting: click where the people are. Esc cancels."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "MENU"
 msgstr ""
 
@@ -7752,6 +7918,15 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Mission is locked or chapter progress could not be read. Your saved match is unchanged."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Mixed use approved: their %s is yours now."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Mole on the stove. Give it a minute."
 msgstr ""
 
 #: skirmish_main.gd
@@ -7819,6 +7994,10 @@ msgid "No compatible solo save to export: %s."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "No dollars yet"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "No reachable drop-off for current cargo."
 msgstr ""
 
@@ -7851,7 +8030,20 @@ msgid "Nothing pending."
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "Now 1 dollar = %d Varos. Next price, %d, in %s."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "On it."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "One active Wonder per side"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "One pot at a time"
 msgstr ""
 
 #: skirmish_main.gd
@@ -7958,6 +8150,18 @@ msgid "Payday: how much, and when"
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Pick a finished enemy building. Not their Vecindad."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Pick a free spot on an avenue, outside the center."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Pick an empty building with its banner up."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Plant field: click clear ground or a depleted field. Costs 4 Materiales and 2 Varos."
 msgstr ""
 
@@ -8025,6 +8229,11 @@ msgid "Ready"
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "Ready again in %s"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Receipt could not be saved. Retry later."
 msgstr ""
 
@@ -8035,6 +8244,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Refreshing"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Render: click an enemy building. Esc cancels."
 msgstr ""
 
 #: skirmish_main.gd
@@ -8231,7 +8444,21 @@ msgstr ""
 
 #: skirmish_main.gd
 #, c-format
+msgid "SELL %d USD"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "SELL USD"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
 msgid "Send a worker here to plant again · %s"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "SERVED %s"
 msgstr ""
 
 #: skirmish_main.gd
@@ -8248,6 +8475,14 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Siege units finish a post much faster."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Sit-in: click a spot on an avenue. Esc cancels."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Somebody is parked on that valet spot."
 msgstr ""
 
 #: skirmish_main.gd
@@ -8285,6 +8520,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "That saved match already finished. Start a new match; the save file is kept."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "That would close the only way through."
 msgstr ""
 
 #: skirmish_main.gd
@@ -8358,6 +8597,10 @@ msgid "There is no age after this one. All that's left is winning."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "They called your people into a meeting. 3 seconds."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "This 2x2 site is blocked."
 msgstr ""
 
@@ -8384,6 +8627,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "unseen"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "VALET"
 msgstr ""
 
 #: skirmish_main.gd
@@ -8426,7 +8673,17 @@ msgid "Wonder: build at Godín, defend for 90 seconds, or destroy the enemy post
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "You already have %d"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "You can also win by destroying the rival post."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "You can hold %d dollars"
 msgstr ""
 
 #: skirmish_main.gd

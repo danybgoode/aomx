@@ -55,6 +55,10 @@ const ICONS := {
 	"goal": preload("res://assets/brand/icons/goal.svg"), "idle": preload("res://assets/brand/icons/idle.svg"),
 	"alert": preload("res://assets/brand/icons/alert.svg"), "pause": preload("res://assets/brand/icons/pause.svg"),
 	"resume": preload("res://assets/brand/icons/resume.svg"), "menu": preload("res://assets/brand/icons/menu.svg"),
+	"mole": preload("res://assets/brand/icons/mole.svg"), "bank": preload("res://assets/brand/icons/bank.svg"),
+	"convert": preload("res://assets/brand/icons/convert.svg"), "junta": preload("res://assets/brand/icons/junta.svg"),
+	"planton": preload("res://assets/brand/icons/planton.svg"), "tarjetazo": preload("res://assets/brand/icons/card.svg"),
+	"render": preload("res://assets/brand/icons/render.svg"),
 	"reset": preload("res://assets/brand/icons/reset.svg"), "sound": preload("res://assets/brand/icons/sound.svg")}
 const CRESTS := {
 	"regios": preload("res://assets/brand/crests/regios.svg"), "poblanos": preload("res://assets/brand/crests/poblanos.svg"),

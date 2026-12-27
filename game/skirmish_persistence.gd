@@ -230,6 +230,7 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 		for memory in state.last_seen[side]:
 			game.last_seen[side][int(memory.id)] = {"pos": Vector2i(int(memory.pos[0]), int(memory.pos[1])),
 				"kind": memory.kind, "tick": int(memory.tick)}
+	game._find_plantones()
 	game._refresh_visibility()
 	game.rebuild_navigation()
 	game.command_log.clear()

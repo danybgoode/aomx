@@ -30,6 +30,7 @@ const NAMES := {
 	"idle": "Idle", "move": "Moving", "gather": "Gathering", "deliver": "Delivering", "build": "Building",
 	"repair": "Repairing", "assist": "Assisting", "attack": "Attacking", "attack_move": "Advancing",
 	"hold": "Holding", "steal": "Stealing", "plant": "Planting", "metro": "Taking the Metro", "train": "Training",
+	"trick": "Up to something",
 	# Attack classes
 	"blunt": "Blunt", "piercing": "Piercing", "none": "None",
 	# Center states

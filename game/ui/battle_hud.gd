@@ -54,9 +54,16 @@ const ACTIONS := {
 	"build_housing": {"name": "", "description": ""},
 	"build_barracks": {"name": "", "description": ""},
 	"build_registry": {"name": "", "description": ""},
+	"build_talavera": {"name": "", "description": ""},
+	"build_bocina": {"name": "", "description": ""},
 	"build_wonder": {"name": "", "description": ""},
 	"rally": {"name": "MEET AT", "description": "Choose where new people go. On a resource, new workers start gathering it."},
 	"auto_renew": {"name": "REPLANT", "description": "When a field runs out, its worker pays 4 Materials and 2 Varos to plant it again."},
+	# Club verbs and street tricks take their words from the canon too; see _command_state.
+	"mole": {"name": "", "description": ""},
+	"bank": {"name": "", "description": ""},
+	"convert": {"name": "", "description": ""},
+	"trick": {"name": "", "description": ""},
 	"cancel": {"name": "CANCEL", "description": "Leave target mode or choose a paid order to cancel with its shown refund."}
 }
 # Every order has one place, whatever is selected: what you make on top, what you
@@ -64,7 +71,8 @@ const ACTIONS := {
 const SLOTS := {
 	"train_worker": 0, "advance": 1, "research": 0,
 	"train_melee": 0, "train_ranged": 1, "train_support": 2, "train_bicitaxi": 3, "train_armored": 4, "train_siege": 5,
-	"build_depot": 0, "build_housing": 1, "build_barracks": 2, "build_registry": 3, "plant": 4, "build_wonder": 5,
+	"build_depot": 0, "build_housing": 1, "build_barracks": 2, "build_registry": 3, "plant": 4, "build_wonder": 5, "build_talavera": 5, "build_bocina": 5,
+	"trick": 2, "mole": 2, "bank": 2, "convert": 3,
 	"attack": 0, "attack_move": 1, "steal": 0,
 	"move": 6, "rally": 6, "stop": 7, "auto_renew": 7, "hold": 8, "gather": 8, "metro": 9, "repair": 10, "cancel": 11}
 const SLOT_COUNT := 12
@@ -928,7 +936,9 @@ func set_action(action: String, state: Dictionary, costs: Dictionary, missing: A
 	b.set("active", active)
 	var meta: Dictionary = ACTIONS[action]
 	var caption: String = state.get("caption", meta.name)
-	var description: String = meta.description
+	var description: String = state.get("about", meta.description)
+	if state.has("glyph"):
+		b.set("glyph", state.glyph)
 	var canon := _canon_of(action)
 	if not canon.is_empty():
 		caption = canon.name

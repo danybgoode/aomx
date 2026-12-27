@@ -11,7 +11,7 @@ const PATH := "res://content/canon.v1.json"
 const CLASSES := ["foraneo", "godin", "activista", "hipster", "mirrey"]
 const FACTIONS := ["regios", "poblanos", "oaxaquenos", "veracruzanos"]
 const AGES := ["foranea", "universitaria", "godin", "gentrificacion"]
-const RTS_BUILDINGS := ["command_post", "barracks", "depot", "housing", "registry"]
+const RTS_BUILDINGS := ["command_post", "barracks", "depot", "housing", "registry", "talavera", "bocina"]
 const MODES := ["pleito", "hora_pico", "bronca", "turnos", "rts"]
 const ROLES := ["tank", "raider", "skirmisher", "finisher", "ranged", "control", "healer", "splash", "economy", "aura", "siege"]
 const RTS_ROLES := ["worker", "scout", "melee", "ranged", "armored", "siege", "support", "none"]
@@ -34,7 +34,7 @@ static func data() -> Dictionary:
 		var loaded := load_path(PATH)
 		assert(loaded.ok, "Canon is invalid: " + str(loaded.get("reason", "")))
 		_data = loaded.data
-		for section in ["archetypes", "buildings", "traits", "events", "ages", "cards", "city", "rivals", "bosses"]:
+		for section in ["archetypes", "buildings", "traits", "events", "ages", "cards", "city", "verbs", "tricks", "rivals", "bosses"]:
 			for entry in _data[section]:
 				_index["%s/%s" % [section, entry.id]] = entry
 	return _data
@@ -63,6 +63,14 @@ static func card(id: String) -> Dictionary:
 ## The city's own rules in the RTS: rent, payday, rush_hour, metro.
 static func city(id: String) -> Dictionary:
 	return _entry("city", id)
+
+## What only one club does in the RTS: tequio, mole, exchange.
+static func verb(id: String) -> Dictionary:
+	return _entry("verbs", id)
+
+## The street trick of a fighter: junta, planton, tarjetazo, render.
+static func trick(id: String) -> Dictionary:
+	return _entry("tricks", id)
 
 static func boss(id: String) -> Dictionary:
 	return _entry("bosses", id)
@@ -142,7 +150,7 @@ static func validate(value: Variant) -> String:
 		return "canon_schema"
 	var d: Dictionary = value
 	var seen := {}
-	for rule in [["archetypes", 12], ["buildings", 5], ["traits", 9], ["events", 12], ["ages", 4], ["cards", 6], ["city", 4], ["rivals", 24], ["bosses", 2]]:
+	for rule in [["archetypes", 12], ["buildings", 7], ["traits", 9], ["events", 12], ["ages", 4], ["cards", 6], ["city", 5], ["verbs", 3], ["tricks", 4], ["rivals", 24], ["bosses", 2]]:
 		if not d.get(rule[0]) is Array or d[rule[0]].size() < rule[1]:
 			return "too_few_" + rule[0]
 		for entry in d[rule[0]]:
