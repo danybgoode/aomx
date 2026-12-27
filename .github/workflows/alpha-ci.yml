@@ -118,7 +118,7 @@ jobs:
             rules_content_test.gd strategic_economy_test.gd food_field_test.gd strategic_progression_test.gd \
             strategic_ai_test.gd strategic_opponent_test.gd opponent_scenario_report.gd \
             skirmish_persistence_test.gd skirmish_replay_test.gd multiplayer_replay_test.gd \
-            cross_platform_hash_test.gd skirmish_save_client_test.gd warfare_test.gd localization_test.gd readable_board_test.gd rts_roles_test.gd city_economy_test.gd city_client_test.gd que_se_lea_test.gd el_rotulo_test.gd el_rotulo_hud_test.gd el_rotulo_home_test.gd con_permiso_test.gd; do
+            cross_platform_hash_test.gd skirmish_save_client_test.gd warfare_test.gd localization_test.gd readable_board_test.gd rts_roles_test.gd city_economy_test.gd city_client_test.gd que_se_lea_test.gd el_rotulo_test.gd el_rotulo_hud_test.gd el_rotulo_home_test.gd con_permiso_test.gd verbs_tricks_test.gd verbs_client_test.gd; do
             echo "::group::$test"
             "$GODOT_BIN" --headless --path game --script "res://tests/$test"
             echo "::endgroup::"
@@ -190,9 +190,35 @@ jobs:
           path: .balance-passed
           key: ${{ steps.inputs.outputs.key }}
 
+  # Rival against rival with every club: a separate job, because it plays whole matches.
+  club-balance:
+    needs: changes
+    if: needs.changes.outputs.godot == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - id: remembered
+        if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+        uses: actions/cache/restore@v4
+        with:
+          path: .club-balance-passed
+          key: club-balance-godot-4.7.2-${{ hashFiles('game/skirmish.gd', 'game/rules_content.gd', 'game/content/skirmish.v1.json', 'game/content/maps/**', 'game/tests/club_balance_report.gd', 'scripts/club-balance.mjs') }}
+      - if: steps.remembered.outputs.cache-hit != 'true'
+        uses: ./.github/actions/setup-godot
+      - if: steps.remembered.outputs.cache-hit != 'true'
+        run: |
+          npm run club:balance
+          mkdir -p .club-balance-passed && echo "${{ github.sha }}" > .club-balance-passed/commit
+      - if: steps.remembered.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .club-balance-passed
+          key: club-balance-godot-4.7.2-${{ hashFiles('game/skirmish.gd', 'game/rules_content.gd', 'game/content/skirmish.v1.json', 'game/content/maps/**', 'game/tests/club_balance_report.gd', 'scripts/club-balance.mjs') }}
+
   # The one required check. It passes when every job above passed or was skipped on purpose.
   verify:
-    needs: [changes, node, godot-rts, godot-pocket, integrations, pleito-balance]
+    needs: [changes, node, godot-rts, godot-pocket, integrations, club-balance, pleito-balance]
     if: always()
     runs-on: ubuntu-latest
     steps:

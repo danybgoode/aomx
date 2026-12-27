@@ -1,7 +1,7 @@
 extends RefCounted
 
 # Mechanics tests isolate one rule at a time. This strips the opening crew,
-# stockpile, center lock and slow gathering from a new match, so a test about
+# stockpile, neutral buildings, center lock and slow gathering from a new match, so a test about
 # (say) contesting the hold does not depend on how a match opens. The opening
 # itself is covered by newcomer_opening_test.gd.
 static func strip(game: RefCounted) -> RefCounted:
@@ -21,5 +21,6 @@ static func strip(game: RefCounted) -> RefCounted:
 		game.content.objectives.hold_unlock_ticks[level] = 0
 	for faction in game.content.factions:
 		game.content.factions[faction].gather_ticks = 2 if faction == "oaxaquenos" else 3
+	game.lots.clear()
 	game.rebuild_navigation()
 	return game

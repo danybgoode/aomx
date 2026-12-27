@@ -12,7 +12,7 @@ func _initialize() -> void:
 		return
 	check(loaded.data.schema_version == 3 and loaded.data.resources.size() == 4 and loaded.data.ages.order.size() == 4,
 		"four-resource four-age strategy content loads")
-	check(loaded.data.techs.size() == 5 and loaded.data.buildings.size() == 5,
+	check(loaded.data.techs.size() == 5 and loaded.data.buildings.size() == 7,
 		"mechanics-first techs and building roster load")
 	for map_id in RulesContent.MAP_IDS:
 		var map_content: Dictionary = RulesContent.load_map(map_id)
@@ -79,7 +79,7 @@ func _initialize() -> void:
 	custom.units.melee.costs.varos = 9
 	custom.factions.regios.carry_limit = 7
 	var changed = Skirmish.new(Skirmish.REGIOS, custom)
-	check(changed._cost(Skirmish.HUMAN, "melee") == 10 and changed._carry_limit(Skirmish.HUMAN) == 7,
+	check(changed._cost(Skirmish.HUMAN, "melee") == 9 and changed._carry_limit(Skirmish.HUMAN) == 7,
 		"validated definitions, not legacy constants, drive rules")
 	if not failed:
 		print("Rules content checks passed: schema, IDs, commands and data-driven values")

@@ -4,7 +4,7 @@ const Skirmish = preload("res://skirmish.gd")
 const RulesContent = preload("res://rules_content.gd")
 const CampaignMissions = preload("res://campaign_missions.gd")
 const Save = preload("res://skirmish_persistence.gd")
-const REPLAY_SCHEMA_VERSION := 6
+const REPLAY_SCHEMA_VERSION := 7
 
 static func record(game: RefCounted) -> Dictionary:
 	var human: Array[Dictionary] = []

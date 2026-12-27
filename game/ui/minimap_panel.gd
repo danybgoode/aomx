@@ -75,6 +75,9 @@ func _draw() -> void:
 				var visible: bool = sim.is_visible(Skirmish.HUMAN, source.pos)
 				var tint: Color = resource_colors[source.resource_id] if visible else resource_colors[source.resource_id].darkened(0.12)
 				_draw_resource_marker(_point(inner, source.pos), source.resource_id, tint if not visible or int(source.amount) > 0 else Color("7d8489"), visible and int(source.amount) <= 0)
+		for lot in sim.lots:
+			if lot.building == -1 and sim.is_explored(Skirmish.HUMAN, lot.pos):
+				draw_rect(Rect2(_point(inner, lot.pos) - Vector2(3, 3), Vector2(7, 7)), Color("ffe23a"), false, 1.5)
 		for station in sim.metro_stations:
 			var spot := _point(inner, station)
 			draw_rect(Rect2(spot - Vector2(4, 4), Vector2(8, 8)), Color("e8672a"))

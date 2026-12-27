@@ -113,6 +113,9 @@ func _fit(d: Dictionary, edge: int) -> void:
 	m.district_min = [edge / 2 - 2, edge / 2 - 2]
 	m.district_max = [edge / 2 + 1, edge / 2 + 1]
 	m.ai_district_target = [edge / 2, edge / 2 - 1]
+	# Empty buildings are placed by hand on each real board; a squeezed one has no room for them.
+	m.lots = []
+	m.valet_spots = []
 	for key in ["blocked_tiles", "cliff_tiles", "elevated_tiles"]:
 		var kept := []
 		for at in m[key]:

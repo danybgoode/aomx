@@ -28,6 +28,6 @@ Battle for La Roma (RTS, Web and macOS) and La Roma Pocket (Pleito, Hora Pico, 3
 - Hora Pico's balance gate is the plain bot (`hora_pico_test` tier bands): it fills every corner before upgrading, so adding corners makes it weaker. Tune corner positions, not counts.
 - A rules change (anything in `run.gd`, `wave.gd`, content `rules`) needs the match host redeployed (`deploy.sh <sha>`, run by the owner) before the Pocket build goes to itch.
 - Headless Godot probes: zsh needs `${=args}` to split, and keep `--quit-after` off async tests.
-- The VM's preview flag read key expires 2027-01-03; CLI 1.14.0 can mint one with `--expires never`.
+- The match host's flag read key was replaced on 2026-12-27 with one that never expires.
 - A voice clip needs its Godot `.import` file committed too, or `pocket:export` refuses the dirty tree: run `godot --headless --path game --import` after generating audio.
 - The host deploy: `ssh -i ~/.ssh/panfleto_oci ubuntu@159.54.158.4`, then `cd /opt/aomx/repo && deploy/alpha/deploy.sh <sha>` once CI's Alpha images run for that commit has passed.

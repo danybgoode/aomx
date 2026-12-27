@@ -35,7 +35,7 @@ const CITY_BLOCKS := ["centro", "condesa", "coyoacan", "delvalle", "offices", "p
 const FOG_UNSEEN := Color(0.07, 0.06, 0.16, 0.9)
 const FOG_EXPLORED := Color(0.10, 0.10, 0.24, 0.24)
 const CAR_COLORS := [Color("e2557f"), Color("f2efe8"), Color("4c86c6"), Color("d9b03c")]
-const GROUND_ORDERS := ["move", "attack_move", "gather", "plant", "build", "attack", "repair", "assist", "steal", "rally", "metro"]
+const GROUND_ORDERS := ["move", "attack_move", "gather", "plant", "build", "attack", "repair", "assist", "steal", "rally", "metro", "trick"]
 const MARK_BLUE := Color("a7dbf2")
 const MARKER_SECONDS := 1.0
 const HIDDEN_SHARE := 0.4
@@ -55,6 +55,7 @@ const RESULT_TIPS := {
 	"wonder_win": "Keep fighters next to the project while it counts."}
 const RESOURCE_IDS := ["comida", "materiales", "varos", "terrenos"]
 const BUILD_CHOICES := ["depot", "housing", "registry", "barracks"]
+const LOT_ART := "mq_prop_lot"
 const RESOURCE_COLORS := {"comida": Color("93d38b"), "materiales": Color("c4c8d2"), "varos": Color("f3c666"), "terrenos": Color("b9a4e8")}
 const AGE_NAMES := {"foranea": "Foránea", "universitaria": "Universitaria", "godin": "Godín", "gentrificacion": "Gentrificación"}
 const FACTION_NAMES := {"regios": "Regios", "poblanos": "Poblanos", "oaxaquenos": "Oaxaqueños", "veracruzanos": "Veracruzanos"}
@@ -202,6 +203,7 @@ var terrain_region := Rect2i()
 var terrain_sim := 0
 var fog_layer: Node2D
 var traffic_layer: Node2D
+var last_meeting_notice_tick := -1000
 var traffic_key := ""
 var last_marching := false
 var last_rent_rate := 0
@@ -243,7 +245,8 @@ const STREET_GREEN := {
 }
 const CRITTER_MAPS := ["la_roma", "la_roma_medium", "la_roma_large"]
 const DEBRIS_COLORS := {"command_post": ["ec9a8a", "e9dcc8", "fbf6ee"], "barracks": ["ece6da", "ff3fd0", "9aa3b5"], "depot": ["f0b44c", "9aa3b5", "a8743f"],
-	"housing": ["f0b44c", "b5523b", "ff4fa3"], "registry": ["e3d7c2", "fbf6ee", "5fa38a"]}
+	"housing": ["f0b44c", "b5523b", "ff4fa3"], "registry": ["e3d7c2", "fbf6ee", "5fa38a"],
+	"talavera": ["f4f1e8", "1f56c8", "f2b632"], "bocina": ["3a3444", "ff3fd0", "8d879c"]}
 var fx_sim := 0
 var fx_hp: Dictionary = {}
 var fx_hit: Dictionary = {}
@@ -1710,6 +1713,21 @@ func _say(id: int, moment: String, speaker: Dictionary = {}) -> void:
 	bark_ready_msec = now + (6000 if moment in ["ability", "defeat"] else 2500)
 	queue_redraw()
 
+## A building that changed hands: one line for whoever lost it, one for whoever got it.
+func _observe_new_owner(building: Dictionary, before: Dictionary) -> void:
+	if building.side == Skirmish.HUMAN:
+		hud_ui.show_notice(tr("Mixed use approved: their %s is yours now.") % GameText.name(str(building.kind)), false, building.pos)
+		return
+	if before.side != Skirmish.HUMAN:
+		return
+	selected_ids.erase(building.id)
+	if selected_id == building.id:
+		selected_id = selected_ids[0] if not selected_ids.is_empty() else -1
+		target_mode = ""
+		placing = false
+	hud_ui.show_notice(tr("A Broker rezoned your %s. It's theirs now.") % GameText.name(str(building.kind)), true, building.pos)
+	hud_ui.minimap.ping(building.pos)
+
 func _observe_events() -> void:
 	var was_riding := last_riders.duplicate()
 	_observe_city()
@@ -1717,9 +1735,16 @@ func _observe_events() -> void:
 	_observe_metro()
 	for id in sim.entities:
 		var entity: Dictionary = sim.entities[id]
+		if last_event_entities.has(id) and last_event_entities[id].side != entity.side:
+			_observe_new_owner(entity, last_event_entities[id])
 		if entity.side != Skirmish.HUMAN:
 			continue
+		if last_event_entities.has(id) and entity.stun > Skirmish.STUN_REST_TICKS and last_event_entities[id].stun <= Skirmish.STUN_REST_TICKS and sim.tick_number - last_meeting_notice_tick > 30:
+			hud_ui.show_notice("They called your people into a meeting. 3 seconds.", true, entity.pos)
+			last_meeting_notice_tick = sim.tick_number
 		if not last_event_entities.has(id):
+			if entity.kind == "housing" and entity.complete and not sim.lot_at(entity.pos).is_empty():
+				hud_ui.show_notice("Card approved: the building is yours. Room for 4 more.", false, entity.pos)
 			if entity.kind in sim.content.units and id not in was_riding:
 				hud_ui.show_notice(tr("%s ready") % GameText.name(str(entity.kind)))
 				_emit_cue("construction", "%s:ready:%d" % [match_id, id], entity.pos)
@@ -1911,6 +1936,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					selected_ids.clear()
 				selected_id = selected_ids[0] if not selected_ids.is_empty() else -1
 				selected_source_tile = clicked_source.source.pos if selected_id == -1 and not clicked_source.is_empty() else _station_at(event.position, tile) if selected_id == -1 else Vector2i(-1, -1)
+				if selected_id == -1 and selected_source_tile.x < 0:
+					selected_source_tile = _lot_at(event.position, tile).get("pos", Vector2i(-1, -1))
 				target_mode = ""
 				placing = false
 				if selected_id != -1:
@@ -1924,7 +1951,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				target_id = sim.entity_at(tile)
 			var source_site := _source_site_at(event.position, tile)
 			var station := _station_at(event.position, tile) if target_id == -1 else Skirmish.NO_TILE
-			if station != Skirmish.NO_TILE and selected.kind in sim.content.units:
+			var lot := _lot_at(event.position, tile) if target_id == -1 else {}
+			if not lot.is_empty() and _command_state("trick").enabled and selected.kind == "armored":
+				_issue_trick(lot.pos)
+			elif station != Skirmish.NO_TILE and selected.kind in sim.content.units:
 				_issue_order("metro", station, station)
 			elif _command_state("gather").visible and not source_site.is_empty():
 				_issue_source_order(source_site)
@@ -2202,8 +2232,17 @@ func _order_message(kind: String, target: Variant, result: Dictionary) -> String
 			"attack_move": return "Advancing and engaging visible enemies."
 			"stop": return "Order stopped."
 			"hold": return "Holding this position."
+			"mole": return "Mole on the stove. Give it a minute."
+			"exchange": return tr("Dollars bought at %d.") % sim.dollar_rate() if str(target) == "bank" else tr("Dollars sold at %d.") % sim.dollar_rate()
+			"trick": return Canon.trick(str(result.reason)).name if Canon.has("tricks", str(result.reason)) else "On it."
 	match str(result.get("reason", "invalid_order")):
 		"metro_closed": return "The Metro opens with your Godín age."
+		"avenue_required": return "Pick a free spot on an avenue, outside the center."
+		"neutral_building_required": return "Pick an empty building with its banner up."
+		"valet_taken": return "Somebody is parked on that valet spot."
+		"enemy_building_required": return "Pick a finished enemy building. Not their Vecindad."
+		"target_not_visible": return "Get someone to see it first."
+		"blocked_worker_route": return "That would close the only way through."
 		"metro_unreachable": return "No route to this Metro station."
 		"raider_and_worker_required": return "Only workers carry something to steal."
 		"insufficient_stockpile": return "Missing required resources; inspect the cost."
@@ -2279,7 +2318,7 @@ func _short_of(costs: Dictionary) -> Array:
 	return RESOURCE_IDS.filter(func(id: String) -> bool: return sim.balance(Skirmish.HUMAN, id) < int(costs.get(id, 0)))
 
 func _card_art(kind: String) -> Texture2D:
-	for id in ["building_cdmx_" + kind, "mq_unit_%s_blue_t1" % kind if art.style == "maqueta" else "", _canon_art_id(kind, "blue")]:
+	for id in ["building_cdmx_" + kind, "mq_building_" + kind, "mq_unit_%s_blue_t1" % kind if art.style == "maqueta" else "", _canon_art_id(kind, "blue")]:
 		if art.records.has(id):
 			return art.texture(id)
 	return art.texture("building_cdmx_registry")
@@ -2295,6 +2334,12 @@ func _action_costs(action: String) -> Dictionary:
 		return Skirmish.FIELD_COST
 	if action == "advance" and not _next_age_id().is_empty():
 		return sim.content.ages.transitions[_next_age_id()].costs
+	if action == "mole":
+		return sim.content.verbs.mole.costs
+	if action == "bank":
+		return {"varos": sim.dollar_rate() * int(sim.content.verbs.dollars.lot)}
+	if action == "trick" and sim.content.tricks.has(_selected_kind()):
+		return {"varos": int(sim.content.tricks[_selected_kind()].varos)}
 	return {}
 
 func _age_id() -> String:
@@ -2312,10 +2357,23 @@ func _age_gate(id: String) -> String:
 	var age := str(data.get("min_age", "foranea"))
 	return tr("Requires %s age") % _age_display(age) if sim.content.ages.order.find(age) > int(sim.age_index[Skirmish.HUMAN]) else ""
 
+## The four buildings everyone has, your club's own, and the Wonder where it counts.
+func _build_choices() -> Array:
+	return BUILD_CHOICES + ([_club_building()] if not _club_building().is_empty() else []) + (["wonder"] if sim.objective_id == "wonder" else [])
+
+func _club_building() -> String:
+	for id in sim.content.buildings:
+		if sim.content.buildings[id].get("requires_faction", "") == sim.factions[Skirmish.HUMAN]:
+			return id
+	return ""
+
 func _building_reason(id: String) -> String:
 	if id == "wonder" and sim._find(Skirmish.HUMAN, "wonder") != -1:
 		return "One active Wonder per side"
 	var reason := _age_gate(id)
+	var limit := int(sim.content.buildings[id].get("limit", 0))
+	if limit > 0 and sim._count_kind(Skirmish.HUMAN, id) >= limit:
+		return tr("You already have %d") % limit
 	if reason.is_empty():
 		reason = _missing_costs(sim._costs(Skirmish.HUMAN, id))
 	return reason
@@ -2371,6 +2429,8 @@ func _command_state(action: String) -> Dictionary:
 	var worker_group := not roles.is_empty() and roles.all(func(role_name: String) -> bool: return role_name == "worker")
 	var role := action.trim_prefix("train_")
 	var visible := false
+	var words: Dictionary = {}
+	var glyph := ""
 	var label := action.replace("_", " ").capitalize()
 	var reason := ""
 	match action:
@@ -2392,9 +2452,12 @@ func _command_state(action: String) -> Dictionary:
 		"build":
 			visible = worker_group
 			label = "Choose building"
-		"build_depot", "build_housing", "build_barracks", "build_registry", "build_wonder":
+		"build_depot", "build_housing", "build_barracks", "build_registry", "build_wonder", "build_talavera", "build_bocina":
 			var building := action.trim_prefix("build_")
-			visible = worker_group and (building != "wonder" or sim.objective_id == "wonder")
+			visible = worker_group and building in _build_choices()
+			if sim.objective_id == "wonder" and not _club_building().is_empty() and building in ["wonder", _club_building()]:
+				# They share a place on the bar: first the project, then whatever protects it.
+				visible = visible and (building == "wonder") == (sim._find(Skirmish.HUMAN, "wonder") == -1)
 			if visible:
 				reason = _building_reason(building)
 		"repair":
@@ -2403,6 +2466,36 @@ func _command_state(action: String) -> Dictionary:
 		"attack": visible = fighter_group
 		"steal": visible = raider_group
 		"metro": visible = mobile_group and sim._metro_open(Skirmish.HUMAN)
+		"trick":
+			visible = sim.content.tricks.has(kind)
+			if visible:
+				var rule: Dictionary = sim.content.tricks[kind]
+				words = Canon.trick(rule.id)
+				glyph = rule.id
+				reason = _trick_reason(kind)
+		"mole":
+			visible = kind == "command_post" and selected_ids.size() <= 1 and sim.factions[Skirmish.HUMAN] == Skirmish.POBLANOS
+			words = Canon.verb("mole")
+			if visible and sim.mole_lit[Skirmish.HUMAN] > 0:
+				var cooking: int = sim.mole_cooking_left(Skirmish.HUMAN)
+				caption = tr("COOKING %s" if cooking > 0 else "SERVED %s") % _countdown(cooking if cooking > 0 else sim.mole_buff_left(Skirmish.HUMAN))
+				reason = "One pot at a time"
+			elif visible:
+				reason = _verb_age_gate()
+				if reason.is_empty():
+					reason = _missing_costs(sim.content.verbs.mole.costs)
+		"bank", "convert":
+			visible = kind == "command_post" and selected_ids.size() <= 1 and sim.factions[Skirmish.HUMAN] == Skirmish.REGIOS
+			words = Canon.verb("exchange")
+			var held: int = sim.dollars[Skirmish.HUMAN]
+			var lot := int(sim.content.verbs.dollars.lot)
+			caption = tr("BUY %d USD") % lot if action == "bank" else tr("SELL %d USD") % held if held > 0 else tr("SELL USD")
+			if visible:
+				reason = _verb_age_gate()
+				if reason.is_empty() and action == "bank":
+					reason = tr("You can hold %d dollars") % int(sim.content.verbs.dollars.max) if held + lot > int(sim.content.verbs.dollars.max) else _missing_costs(_action_costs("bank"))
+				elif reason.is_empty() and held == 0:
+					reason = "No dollars yet"
 		"rally":
 			visible = kind in ["command_post", "barracks"] and selected_ids.size() <= 1
 			label = "Choose where new people meet"
@@ -2441,6 +2534,13 @@ func _command_state(action: String) -> Dictionary:
 	if visible and sim.result != "" and (action != "cancel" or target_mode == ""):
 		reason = "Match finished"
 	var state := {"visible": visible, "enabled": visible and reason.is_empty(), "reason": reason, "label": label}
+	if not words.is_empty():
+		state["caption"] = words.name
+		state["about"] = words.plain
+	if action in ["bank", "convert"] and visible:
+		state["about"] = tr(words.plain) + "\n" + tr("Now 1 dollar = %d Varos. Next price, %d, in %s.") % [sim.dollar_rate(), sim.dollar_rate(1), _countdown(sim.ticks_to_next_rate())]
+	if not glyph.is_empty():
+		state["glyph"] = glyph
 	if not caption.is_empty():
 		state["caption"] = caption
 	if action == "advance" and visible and sim.result == "":
@@ -2448,6 +2548,41 @@ func _command_state(action: String) -> Dictionary:
 	if action == "build_wonder":
 		state["plain"] = WONDER_LINE
 	return state
+
+func _verb_age_gate() -> String:
+	var age := str(sim.content.verbs.age)
+	return tr("Requires %s age") % _age_display(age) if not sim._age_allows(Skirmish.HUMAN, age) else ""
+
+## Why the selected people can't do their trick right now; empty when at least one can.
+func _trick_reason(kind: String) -> String:
+	var rule: Dictionary = sim.content.tricks[kind]
+	if not sim._age_allows(Skirmish.HUMAN, rule.min_age):
+		return tr("Requires %s age") % _age_display(str(rule.min_age))
+	var soonest := 99999
+	for id in selected_ids if not selected_ids.is_empty() else [selected_id]:
+		if sim.entities.has(id):
+			soonest = mini(soonest, int(sim.entities[id].trick_wait))
+	if soonest > 0:
+		return tr("Ready again in %s") % _countdown(soonest)
+	return _missing_costs(_action_costs("trick"))
+
+## One person does the trick: the closest of the selected ones who is ready.
+func _issue_trick(tile: Vector2i) -> Dictionary:
+	var doer := -1
+	for id in selected_ids if not selected_ids.is_empty() else [selected_id]:
+		if sim.entities.has(id) and int(sim.entities[id].trick_wait) == 0 and sim.entities[id].job != "trick" and (doer == -1 or sim._distance(sim.entities[id].pos, tile) < sim._distance(sim.entities[doer].pos, tile)):
+			doer = id
+	if doer == -1:
+		_flash_order(tile, _trick_reason(_selected_kind()), false)
+		return {"ok": false, "reason": "trick_resting"}
+	var result := _send_game_order("trick", doer, tile)
+	_flash_order(tile, "Order sent; awaiting host." if online and result.ok else _order_message("trick", tile, result), result.ok, online and result.ok)
+	if result.ok:
+		marker = tile
+		marker_seconds = MARKER_SECONDS
+		order_flash_seconds = 0.0
+		_say(doer, "ability")
+	return result
 
 func _activate_command(action: String) -> void:
 	if paused:
@@ -2467,7 +2602,7 @@ func _activate_command(action: String) -> void:
 		return
 	if action.begins_with("build_"):
 		build_kind = action.trim_prefix("build_")
-		if sim.result != "" or _selected_kind() != "worker" or build_kind not in BUILD_CHOICES + (["wonder"] if sim.objective_id == "wonder" else []):
+		if sim.result != "" or _selected_kind() != "worker" or build_kind not in _build_choices():
 			_flash_order(Vector2i(-1, -1), "Select a living worker to build.", false)
 			return
 		var build_reason := _building_reason(build_kind)
@@ -2543,7 +2678,7 @@ func _activate_command(action: String) -> void:
 			_train(action.trim_prefix("train_"))
 		elif action == "build":
 			var choices: Array[Dictionary] = []
-			for id in BUILD_CHOICES + (["wonder"] if sim.objective_id == "wonder" else []):
+			for id in _build_choices():
 				var reason := _building_reason(id)
 				var costs: Dictionary = sim._costs(Skirmish.HUMAN, id)
 				choices.append({"id": "build_" + id, "name": GameText.name(id), "text": Canon.rts(id).get("plain", WONDER_LINE), "costs": costs, "missing": _short_of(costs),
@@ -2566,6 +2701,10 @@ func _activate_command(action: String) -> void:
 			_issue_order("metro", station, station)
 		elif action == "auto_renew":
 			_issue_order("auto_renew", "off" if sim.field_renewal[Skirmish.HUMAN] else "on", sim.entities[selected_id].pos)
+		elif action == "mole":
+			_issue_order("mole", "", sim.entities[selected_id].pos)
+		elif action in ["bank", "convert"]:
+			_issue_order("exchange", action, sim.entities[selected_id].pos)
 		elif action in ["stop", "hold"]:
 			_issue_order(action, "", sim.entities[selected_id].pos)
 		else:
@@ -2701,6 +2840,20 @@ func _station_at(screen: Vector2, tile: Vector2i) -> Vector2i:
 			return station
 	return Skirmish.NO_TILE
 
+## The empty building under the pointer, by its picture or its ground. {} when there is none.
+func _lot_at(screen: Vector2, tile: Vector2i) -> Dictionary:
+	var board := _screen_to_board(screen)
+	for lot in sim.lots:
+		if lot.building != -1 or not sim.is_explored(Skirmish.HUMAN, lot.pos):
+			continue
+		var corner := _lot_ground(lot) - art.pivot(LOT_ART)
+		if sim._contains(lot.pos, tile) or Rect2(corner, art.texture(LOT_ART).get_size()).has_point(board) and art.hit_test(LOT_ART, board - corner, 2):
+			return lot
+	return {}
+
+func _lot_ground(lot: Dictionary) -> Vector2:
+	return _tile_to_screen(lot.pos) + Vector2(0, 36)
+
 func _cancelable_construction_id() -> int:
 	if not sim.entities.has(selected_id):
 		return -1
@@ -2755,6 +2908,12 @@ func _target_prompt() -> String:
 		"repair": return "Repair: click a damaged building to fix it, or an unfinished one to help. Esc cancels."
 		"attack": return "Attack: click an enemy unit or post. Esc cancels."
 		"steal": return "Steal: click an enemy worker. Esc cancels."
+		"trick":
+			match _selected_kind():
+				"ranged": return "Meeting: click where the people are. Esc cancels."
+				"melee": return "Sit-in: click a spot on an avenue. Esc cancels."
+				"armored": return "Daddy's card: click an empty building. Esc cancels."
+				"siege": return "Render: click an enemy building. Esc cancels."
 		"rally": return "Meet at: click ground or a resource. Click the building itself to clear it."
 	return ""
 
@@ -2789,6 +2948,16 @@ func _complete_target_order(screen: Vector2, tile: Vector2i) -> void:
 				result = _issue_order(job, building_id, sim.entities[building_id].pos)
 			else:
 				_flash_order(tile, "Click a friendly building.", false)
+		"trick":
+			var spot := tile
+			if _selected_kind() == "armored":
+				var lot := _lot_at(screen, tile)
+				spot = lot.pos if not lot.is_empty() else tile
+			elif _selected_kind() in ["siege", "ranged"]:
+				var picked: int = _pick_visual_entity(screen, -1)
+				if picked != -1:
+					spot = sim.entities[picked].pos
+			result = _issue_trick(spot)
 		"attack", "steal":
 			var enemy_id: int = _pick_visual_entity(screen, -1)
 			if enemy_id == -1:
@@ -2987,11 +3156,17 @@ func _update_hud() -> void:
 			ui.set_group(portraits)
 		else:
 			ui.set_group([])
-	if selected_source_tile.x >= 0 and selected_source_tile not in sim.metro_stations and not _knows_source(selected_source_tile):
+	if selected_source_tile.x >= 0 and selected_source_tile not in sim.metro_stations and sim.lot_at(selected_source_tile).is_empty() and not _knows_source(selected_source_tile):
 		selected_source_tile = Vector2i(-1, -1)
 	if selected_id == -1 and selected_source_tile in sim.metro_stations:
 		var metro: Dictionary = Canon.city("metro")
 		ui.set_selection(art.texture("prop_metro"), tr(metro.name), 0, 0, tr("Open now") if sim._metro_open(Skirmish.HUMAN) else tr("Requires %s age") % _age_display("godin"), tr("Go in here, come out at the other station."))
+	elif selected_id == -1 and selected_source_tile.x >= 0 and not sim.lot_at(selected_source_tile).is_empty():
+		if sim.lot_at(selected_source_tile).building != -1:
+			selected_source_tile = Vector2i(-1, -1)
+		else:
+			var vacant: Dictionary = Canon.city("lot")
+			ui.set_selection(art.texture(LOT_ART), tr(vacant.name), 0, 0, tr("%d Varos with a Mirrey") % int(sim.content.tricks.armored.varos), tr(vacant.plain))
 	elif selected_id == -1 and selected_source_tile.x >= 0:
 		var chosen_site := _source_site_at(Vector2(-999, -999), selected_source_tile)
 		if not chosen_site.is_empty():
@@ -3395,7 +3570,7 @@ func _actor_art_id(entity: Dictionary) -> String:
 			var damaged := "mq_building_%s%s" % ["roma_command_post" if kind == "command_post" else kind, "_d2" if share < 0.4 else "_d1" if share < 0.7 else ""]
 			if art.records.has(damaged):
 				return damaged
-		return building_id if art.records.has(building_id) else "building_cdmx_registry"
+		return building_id if art.records.has(building_id) else "mq_building_" + kind if art.records.has("mq_building_" + kind) else "building_cdmx_registry"
 	if art.style == "maqueta":
 		# The side's age picks the archetype's tier: ages 1-2 street, age 3 upgraded, age 4 final form.
 		var tier: int = [1, 1, 2, 3][clampi(int(sim.age_index.get(entity.side, 0)), 0, 3)]
@@ -3703,8 +3878,9 @@ func _draw_ground_mark(center: Vector2, half_width: float, color: Color, fill: f
 
 func _draw_traffic() -> void:
 	# A jam on every avenue in sight. Decoration only: people walk through it, slowly.
-	if sim == null or sim.rush_ticks_left() == 0 and sim.march_ticks_left() == 0:
+	if sim == null or sim.rush_ticks_left() == 0 and sim.march_ticks_left() == 0 and sim.plantones.is_empty():
 		return
+	var jam: bool = sim.rush_ticks_left() > 0
 	var marching: bool = sim.march_ticks_left() > 0
 	var bounds := _view_tile_bounds().intersection(Rect2i(0, 0, sim.map_width, sim.map_height))
 	for y in range(bounds.position.y, bounds.end.y):
@@ -3712,6 +3888,17 @@ func _draw_traffic() -> void:
 			var tile := Vector2i(x, y)
 			var ground := _tile_to_screen(tile)
 			if not sim.is_avenue(tile) or not sim.is_visible(Skirmish.HUMAN, tile) or not sim._walkable(tile) or sim._in_district(tile):
+				continue
+			var sitting := -1
+			for planton in sim.plantones:
+				if sim._distance(tile, planton.pos) <= int(sim.content.tricks.melee.radius):
+					sitting = planton.side
+			if sitting != -1:
+				traffic_layer.draw_colored_polygon(_diamond(ground), Color(_team_tint(sitting), 0.3))
+				if sim._unit_at(tile) == -1:
+					_draw_marchers(ground, posmod(tile.x * 5 + tile.y * 11, 4))
+				continue
+			if not marching and not jam:
 				continue
 			traffic_layer.draw_colored_polygon(_diamond(ground), Color(0.55, 0.35, 0.85, 0.2) if marching else Color(0.91, 0.35, 0.29, 0.16))
 			if marching:
@@ -3750,6 +3937,41 @@ func _draw_car(ground: Vector2, along_y: bool, paint: Color) -> void:
 		traffic_layer.draw_colored_polygon(PackedVector2Array([ground + l + w + top, ground + l - w + top, ground - l - w + top, ground - l + w + top]), color if box[2] == 0.0 else paint.lightened(0.15))
 	for light in [0.7, -0.7]:
 		traffic_layer.draw_circle(ground + long + wide * light + Vector2(0, -3.5), 1.3, Color("ff5a4a"))
+
+## Every tile someone's rule reaches, as one soft patch on the ground.
+func _draw_reach(from: Vector2i, reach: int, building: bool, tint: Color) -> void:
+	for y in range(from.y - reach, from.y + reach + 2):
+		for x in range(from.x - reach, from.x + reach + 2):
+			var tile := Vector2i(x, y)
+			var away: int = sim._distance_to_footprint(tile, from) if building else sim._distance(tile, from)
+			if away <= reach and tile.x >= 0 and tile.y >= 0 and tile.x < sim.map_width and tile.y < sim.map_height:
+				draw_colored_polygon(_diamond(_tile_to_screen(tile)), tint)
+
+## Valet spots, how far each speaker is heard, and where the trick being aimed would land.
+func _draw_street_rules(visible_board: Rect2) -> void:
+	for lot in sim.lots:
+		if lot.building != -1 or not sim.is_explored(Skirmish.HUMAN, lot.pos):
+			continue
+		var spot := _tile_to_screen(lot.valet)
+		if visible_board.grow(48).has_point(spot):
+			draw_polyline(_diamond(spot) + PackedVector2Array([spot + Vector2(0, -TILE_H * 0.5)]), Color("ffe23a", 0.85), 1.5)
+			draw_string(ThemeDB.fallback_font, spot + Vector2(-20, 3), "VALET", HORIZONTAL_ALIGNMENT_CENTER, 40, 8, Color("ffe23a"))
+	for e in sim.entities.values():
+		if e.kind == "bocina" and e.complete and (not sim._is_enemy(Skirmish.HUMAN, e.side) or sim.is_entity_visible(Skirmish.HUMAN, e)):
+			_draw_reach(e.pos, sim.bocina_radius(e), true, Color(_team_tint(e.side), 0.22 if e.id == selected_id else 0.1))
+		elif e.kind == "talavera" and e.id == selected_id:
+			_draw_reach(e.pos, int(sim.content.verbs.talavera.radius), true, Color(MARK_BLUE, 0.22))
+	if target_mode == "trick" and sim.content.tricks.has(_selected_kind()):
+		var aim := _screen_to_tile(get_global_mouse_position())
+		var rule: Dictionary = sim.content.tricks[_selected_kind()]
+		if int(rule.radius) > 0:
+			_draw_reach(aim, int(rule.radius), false, Color(MARK_BLUE, 0.3))
+
+func _draw_lot(lot: Dictionary) -> void:
+	var corner := _lot_ground(lot) - art.pivot(LOT_ART)
+	if lot.pos == selected_source_tile:
+		_draw_sprite_outline(LOT_ART, Rect2(corner, art.texture(LOT_ART).get_size()), MARK_BLUE)
+	draw_texture(art.texture(LOT_ART), corner, Color.WHITE if sim.is_visible(Skirmish.HUMAN, lot.pos) else Color(0.6, 0.64, 0.74))
 
 func _draw_rally() -> void:
 	if not sim.entities.has(selected_id) or sim.entities[selected_id].side != Skirmish.HUMAN or sim.entities[selected_id].rally == Skirmish.NO_TILE:
@@ -3796,6 +4018,10 @@ func _building_covers() -> Array[Dictionary]:
 		var art_id := _actor_art_id(e)
 		var corner := _actor_ground(e) - art.pivot(art_id)
 		covers.append({"art": art_id, "corner": corner, "rect": Rect2(corner, art.texture(art_id).get_size()), "depth": _draw_depth(e)})
+	for lot in sim.lots:
+		if lot.building == -1 and sim.is_explored(Skirmish.HUMAN, lot.pos):
+			var lot_corner := _lot_ground(lot) - art.pivot(LOT_ART)
+			covers.append({"art": LOT_ART, "corner": lot_corner, "rect": Rect2(lot_corner, art.texture(LOT_ART).get_size()), "depth": lot.pos.x + lot.pos.y + 1})
 	return covers
 
 func _is_covered(e: Dictionary, art_id: String, rect: Rect2, covers: Array[Dictionary]) -> bool:
@@ -4110,13 +4336,18 @@ func _draw() -> void:
 			draw_texture(art.texture("prop_metro"), station_rect.position, Color.WHITE if sim.is_visible(Skirmish.HUMAN, station) else Color(0.6, 0.64, 0.74))
 	if art_style == "maqueta":
 		_draw_maqueta_ground(visible_board)
+	_draw_street_rules(visible_board)
 	_draw_rally()
 	var ids := _sorted_entity_ids()
+	var vacant: Array = sim.lots.filter(func(lot: Dictionary) -> bool: return lot.building == -1 and sim.is_explored(Skirmish.HUMAN, lot.pos) and visible_board.grow(110).has_point(_lot_ground(lot)))
+	vacant.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.pos.x + a.pos.y < b.pos.x + b.pos.y)
 	hidden_units.clear()
 	hidden_layer.queue_redraw()
 	var covers := _building_covers()
 	for id in ids:
 		var e: Dictionary = sim.entities[id]
+		while not vacant.is_empty() and vacant[0].pos.x + vacant[0].pos.y + 1 <= _draw_depth(e):
+			_draw_lot(vacant.pop_front())
 		if sim._is_enemy(Skirmish.HUMAN, e.side) and not sim.is_entity_visible(Skirmish.HUMAN, e):
 			continue
 		var is_building: bool = e.kind in sim.content.buildings
@@ -4191,12 +4422,26 @@ func _draw() -> void:
 			draw_rect(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width, 4)), Color("242a2b"))
 			draw_rect(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width * clampf(float(e.hp) / max_hp, 0, 1), 4)),
 				Color("67d69a") if sim._team(e.side) == 0 else Color("e76b62"))
+		if e.job == "trick" and e.progress > 0 and sim.content.tricks.has(e.kind):
+			var share := clampf(float(e.progress) / float(sim.content.tricks[e.kind].ticks), 0.0, 1.0)
+			var trick_bar := ground + Vector2(-16, -art.pivot(art_id).y * art_scale - 11.0)
+			draw_rect(Rect2(trick_bar, Vector2(32, 5)), Color("242a2b"))
+			draw_rect(Rect2(trick_bar, Vector2(32.0 * (1.0 - share if e.kind == "melee" else share), 5)), Color("f7cf67"))
+		if not is_building and sim.is_stunned(e):
+			# In a meeting: a slide on a screen nobody asked for.
+			var slide := Rect2(ground + Vector2(-9, -art.pivot(art_id).y * art_scale - 20.0), Vector2(18, 13))
+			draw_rect(slide, Color("fff6df"))
+			draw_rect(slide, Color("2a2320"), false, 1.5)
+			for bar in 3:
+				draw_rect(Rect2(slide.position + Vector2(3 + bar * 4.5, 9 - bar * 2.5), Vector2(3, 2 + bar * 2.5)), Color("c8394a"))
 		if is_boss:
 			boss_name_at = ground + Vector2(-60, -art.pivot(art_id).y * art_scale - 10.0)
 		if not is_building and _is_striking(e):
 			draw_circle(ground + Vector2(10 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("ffe2a1"))
 		if not is_building and e.carry > 0:
 			draw_circle(ground + Vector2(-11 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("f9c45e"))
+	for lot in vacant:
+		_draw_lot(lot)
 	if art_style == "maqueta":
 		for chip in fx_debris:
 			var at: Vector2 = chip.pos - Vector2(0, chip.z)

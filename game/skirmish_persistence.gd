@@ -4,9 +4,9 @@ const Skirmish = preload("res://skirmish.gd")
 const CampaignMissions = preload("res://campaign_missions.gd")
 const RulesContent = preload("res://rules_content.gd")
 const SAVE_PATH := "user://solo-skirmish-save.v1.json"
-const SAVE_SCHEMA_VERSION := 7
+const SAVE_SCHEMA_VERSION := 8
 const MAX_SAVE_BYTES := 16777216
-const JOBS := ["idle", "move", "gather", "plant", "deliver", "build", "attack", "assist", "repair", "attack_move", "hold", "steal", "metro"]
+const JOBS := ["idle", "move", "gather", "plant", "deliver", "build", "attack", "assist", "repair", "attack_move", "hold", "steal", "metro", "trick"]
 const RESOURCE_IDS := ["comida", "materiales", "varos", "terrenos"]
 const QUEUE_KINDS := ["unit", "tech", "age"]
 const RESULTS := ["", "win", "loss", "draw"]
@@ -188,6 +188,10 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 		game.researched[side] = state.researched[side].duplicate()
 		game.age_cards[side] = state.age_cards[side].duplicate()
 		game.rent_late[side] = state.rent_late[side]
+		game.dollars[side] = int(state.dollars[side])
+		game.mole_lit[side] = int(state.mole_lit[side])
+	for index in game.lots.size():
+		game.lots[index].building = int(state.lots[index].building)
 	for index in game.map_sites.size():
 		game.map_sites[index].amount = int(state.map_sites[index].amount)
 		game.map_sites[index].refresh_remaining = int(state.map_sites[index].refresh_remaining)
@@ -226,6 +230,7 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 		for memory in state.last_seen[side]:
 			game.last_seen[side][int(memory.id)] = {"pos": Vector2i(int(memory.pos[0]), int(memory.pos[1])),
 				"kind": memory.kind, "tick": int(memory.tick)}
+	game._find_plantones()
 	game._refresh_visibility()
 	game.rebuild_navigation()
 	game.command_log.clear()
@@ -253,6 +258,7 @@ static func _entity(e: Dictionary) -> Dictionary:
 		"complete": e.complete, "progress": int(e.progress), "carry": int(e.carry),
 		"carry_resource": e.carry_resource, "source_resource": e.source_resource,
 		"job": e.job, "target_id": int(e.target_id), "cooldown": int(e.cooldown),
+		"trick_wait": int(e.trick_wait), "stun": int(e.stun),
 		"blocked_ticks": int(e.blocked_ticks), "order_pos": Vector2i(int(e.order_pos[0]), int(e.order_pos[1])),
 		"rally": Vector2i(int(e.rally[0]), int(e.rally[1])),
 		"path": path, "queue": queue}
@@ -339,6 +345,16 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String) ->
 		return _bad("state_researched_invalid")
 	if not s.get("age_cards") is Array or s.age_cards.size() != side_count or not s.get("rent_late") is Array or s.rent_late.size() != side_count or not s.rent_late.all(func(late: Variant) -> bool: return late is bool) or not s.get("city_busy") is bool:
 		return _bad("state_city_invalid")
+	for key in ["dollars", "mole_lit"]:
+		if not s.get(key) is Array or s[key].size() != side_count or not s[key].all(func(amount: Variant) -> bool: return _integer(amount, 0)):
+			return _bad("state_verbs_invalid")
+	if s.dollars.any(func(amount: Variant) -> bool: return int(amount) > int(content.verbs.dollars.max)) or s.mole_lit.any(func(lit: Variant) -> bool: return int(lit) > maxi(1, int(s.tick))):
+		return _bad("state_verbs_invalid")
+	if not s.get("lots") is Array or s.lots.size() != content.map.lots.size():
+		return _bad("state_lots_invalid")
+	for lot in s.lots:
+		if not _keys_exact(lot, ["building"]) or not _integer(lot.building, -1) or int(lot.building) == 0 or int(lot.building) >= int(s.get("next_id", 0)):
+			return _bad("state_lots_invalid")
 	var field_layout = Skirmish.new(s.factions[0], {}, int(s.initial_seed), "standard", content.map_id, s.factions[1], "", str(s.get("objective_id", "la_roma")), team_mode)
 	if team_mode and (s.factions[2] != field_layout.factions[2] or s.factions[3] != field_layout.factions[3]):
 		return _bad("state_factions_invalid")
@@ -477,7 +493,7 @@ static func _entity_problem(e: Dictionary, s: Dictionary, content: Dictionary) -
 		return "state_entity_kind_invalid"
 	if not _point(e.get("pos"), int(content.map.width), int(content.map.height)):
 		return "state_entity_position_invalid"
-	for key in ["hp", "progress", "carry", "cooldown", "blocked_ticks"]:
+	for key in ["hp", "progress", "carry", "cooldown", "trick_wait", "stun", "blocked_ticks"]:
 		if not _integer(e.get(key), -10000 if key == "hp" else 0):
 			return "state_entity_" + key + "_invalid"
 	if not _integer(e.get("target_id"), -1) or not e.get("complete") is bool or e.get("job") not in JOBS:
@@ -540,7 +556,7 @@ static func _command_target(kind: Variant, target: Variant, content: Dictionary)
 	var width := int(content.map.width)
 	var height := int(content.map.height)
 	match kind:
-		"move", "gather", "attack_move", "plant", "rally", "metro":
+		"move", "gather", "attack_move", "plant", "rally", "metro", "trick":
 			return _point(target, width, height)
 		"build":
 			if _point(target, width, height):
@@ -552,12 +568,14 @@ static func _command_target(kind: Variant, target: Variant, content: Dictionary)
 			return target is String and target in content.techs
 		"advance":
 			return target is String and target in content.ages.cards
-		"stop", "hold":
+		"stop", "hold", "mole":
 			return target is String and target == ""
 		"attack", "assist", "repair", "steal":
 			return _integer(target, 1)
 		"auto_renew":
 			return target is String and target in ["on", "off"]
+		"exchange":
+			return target is String and target in ["bank", "convert"]
 		"cancel":
 			return _integer(target, 0)
 	return false
