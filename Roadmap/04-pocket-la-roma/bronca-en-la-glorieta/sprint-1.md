@@ -7,7 +7,7 @@ stories_total: 3
 
 # Bronca en la Glorieta: the real-time lane duel · Sprint 1: A duel against the machine
 
-**Status:** 🟡 Building
+**Status:** ✅ Live 2026-12-27 as `pocket-1bd4c5d5c05e`, host `1bd4c5d` ([record](../../../docs/release/bronca-release-2026-12-27.md))
 
 ## Stories
 

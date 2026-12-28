@@ -37,7 +37,7 @@ Needs #27, and reuses battle code from #28. Server cost and player numbers are w
 - **The host paces, the phones play.** The host stamps every play with a tick and sends both phones the same list every 200 ms. The headless game replays that list to decide the result; a phone's word is never enough. Coming back is replaying the list.
 - **Leaving:** more than 20 seconds away loses the match. If the host can't check a match, nobody wins or loses.
 - **Trophies:** about +30 for a win and −20 for a loss, more for an upset. The same two devices count 3 ranked matches a day. Trophies are deleted after 30 days without playing.
-- **With a friend:** a six-letter code. The first to use it plays, anyone after that watches. No trophies.
+- **With a friend:** a six-character code. The first to use it plays, anyone after that watches. No trophies.
 - **Clips** are links to the replay, opened on its last 25 seconds, not video files. Links last 30 days.
 
 ## Done means
