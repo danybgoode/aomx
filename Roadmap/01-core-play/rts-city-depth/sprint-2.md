@@ -7,7 +7,7 @@ stories_total: 2
 
 # RTS city depth: faction verbs, city events and a contested Cibeles · Sprint 2: The city fights back
 
-**Status:** 🟡 Built, in review
+**Status:** ✅ Live 2026-12-27 ([record](../../../docs/release/rts-city-depth-release-2026-12-27.md)), awaiting the owner read-through
 
 ## Stories
 
