@@ -44,16 +44,16 @@ const NAMES := {
 
 ## Untranslated source text for an id. Assign this to a Control's text so Godot's
 ## auto-translate re-renders it when the language changes.
-static func source(id: String) -> String:
+static func source(id: String, club: String = "") -> String:
 	if NAMES.has(id):
 		return NAMES[id]
 	if Canon.has("cards", id):
 		return Canon.card(id).name
-	return Canon.rts(id).get("name", id.replace("_", " ").capitalize())
+	return Canon.rts(id, club).get("name", id.replace("_", " ").capitalize())
 
 ## Translated display name for an id, for text composed at runtime.
-static func name(id: String) -> String:
-	return String(TranslationServer.translate(source(id)))
+static func name(id: String, club: String = "") -> String:
+	return String(TranslationServer.translate(source(id, club)))
 
 ## Chooses the starting language: an explicit override for QA, then the saved choice, then
 ## the device or browser language. Spanish speakers get Spanish; everyone else English.

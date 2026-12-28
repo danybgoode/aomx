@@ -4,6 +4,30 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: scripts/i18n-extract.mjs\n"
 
+#: canon.gd
+msgid "Cheap front-line fighter: the Poblanos' own, as strong as an Asambleísta and treated like one by every rule. Good against Brokers."
+msgstr ""
+
+#: canon.gd
+msgid "He sets up on an avenue and closes the street around him for 20 seconds. Enemies wait or go around; Bicitaxistas slip through. Ready again in 90 seconds."
+msgstr ""
+
+#: canon.gd content/canon.v1.json (joke)
+msgid "Open when you leave the party. That's a public service."
+msgstr ""
+
+#: canon.gd
+msgid "Set up the stand"
+msgstr ""
+
+#: canon.gd content/canon.v1.json (name)
+msgid "Taquero"
+msgstr ""
+
+#: canon.gd
+msgid "Three stools, one trompo, no permit."
+msgstr ""
+
 #: content/bronca.v1.json (line)
 msgid "Dogs with a nutritionist, people without one."
 msgstr ""
@@ -1193,10 +1217,6 @@ msgid "Not money. Accepted everywhere except where you want to go."
 msgstr ""
 
 #: content/canon.v1.json (joke)
-msgid "Open when you leave the party. That's a public service."
-msgstr ""
-
-#: content/canon.v1.json (joke)
 msgid "Punctual. Unlike everyone it soaks."
 msgstr ""
 
@@ -1738,10 +1758,6 @@ msgstr ""
 
 #: content/canon.v1.json (name)
 msgid "Tamales at the corner"
-msgstr ""
-
-#: content/canon.v1.json (name)
-msgid "Taquero"
 msgstr ""
 
 #: content/canon.v1.json (name)
@@ -9159,6 +9175,10 @@ msgid "Sync needs attention • open menu"
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Taco stand: click a spot on an avenue. Esc cancels."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Taking the Metro."
 msgstr ""
 
@@ -9687,15 +9707,15 @@ msgid "Move the camera there"
 msgstr ""
 
 #: ui/battle_hud.gd
-msgid "New art style"
-msgstr ""
-
-#: ui/battle_hud.gd
 msgid "OBJECTIVES"
 msgstr ""
 
 #: ui/battle_hud.gd
 msgid "Pause / resume • Space"
+msgstr ""
+
+#: ui/battle_hud.gd
+msgid "Pixel art"
 msgstr ""
 
 #: ui/battle_hud.gd

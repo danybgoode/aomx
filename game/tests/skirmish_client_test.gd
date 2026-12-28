@@ -66,15 +66,14 @@ func _run() -> void:
 	check(client.choosing_faction and client.selected_faction == Skirmish.REGIOS,
 		"faction selection updates setup without starting a match")
 	client.setup_start.pressed.emit()
-	# These checks cover the Classic pack; maqueta_art_test.gd covers the Maqueta default.
 	client._set_art_style(false)
 	check(client._terrain_id(Vector2i(0, 0)).begins_with("terrain_cdmx_"), "La Roma uses the traced CDMX ground pack")
 	for kind in client.sim.content.units:
 		var own_art: String = client._actor_art_id({"kind": kind, "side": Skirmish.HUMAN})
-		check(own_art == "unit_canon_%s_blue" % Canon.rts(kind).archetype and client.art.records.has(own_art), "unit role and team color: " + kind)
+		check(own_art == "px_unit_%s_blue" % Canon.rts(kind).archetype and client.art.records.has(own_art), "unit role and team color: " + kind)
 	for kind in ["command_post", "barracks", "depot", "housing", "registry"]:
 		var expected: String = "roma_command_post" if kind == "command_post" else kind
-		check(client._actor_art_id({"kind": kind, "side": Skirmish.HUMAN}) == "building_cdmx_" + expected, "La Roma maps building: " + kind)
+		check(client.art.resolve(client._actor_art_id({"kind": kind, "side": Skirmish.HUMAN})) == "px_building_" + expected, "La Roma maps building: " + kind)
 	check(client.outbox.state.events.size() == 2, "faction choice saves one match start")
 	var start: Dictionary = client.outbox.state.events[1].event
 	check(start.type == "match_started" and start.test_account and start.faction == Skirmish.REGIOS, "client start is test tagged with chosen faction")
@@ -157,6 +156,10 @@ func _run() -> void:
 	var play_top := 120.0
 	var play_bottom := 600.0
 	var edge_view := Vector2(1280, 800)
+	client._input(InputEventScreenTouch.new())
+	check(client.pointer_is_touch, "a tap near the edge doesn't send the camera away")
+	client._input(InputEventMouseMotion.new())
+	check(not client.pointer_is_touch, "a mouse brings edge scrolling back")
 	check(client._edge_pan_direction(Vector2(1, 300), edge_view, play_top, play_bottom).x > 0.0 and
 		client._edge_pan_direction(Vector2(edge_view.x - 1, 300), edge_view, play_top, play_bottom).x < 0.0 and
 		client._edge_pan_direction(Vector2(edge_view.x * 0.5, play_top + 1), edge_view, play_top, play_bottom).y > 0.0 and

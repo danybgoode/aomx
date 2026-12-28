@@ -276,6 +276,13 @@ func dress(art: RefCounted) -> void:
 		step_pictures[i].texture = [blue, art.texture("prop_cdmx_resource_comida"), art.texture("building_barracks_blue"), art.texture("mq_prop_cibeles")][i]
 	friends[0].texture = art.texture("unit_melee_blue")
 	friends[1].texture = art.texture("unit_melee_red")
+	# Small pixels stay square when a card blows them up.
+	var filter := CanvasItem.TEXTURE_FILTER_NEAREST if art.style == "pixel" else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	for picker in [teams, goal, rival, surprises]:
+		for card in picker.cards:
+			card.texture_filter = filter
+	for picture in step_pictures + friends:
+		picture.texture_filter = filter
 
 ## Shows only what the open section uses.
 func refresh(team_match: bool = teams.selected == 2) -> void:

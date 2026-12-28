@@ -14,6 +14,12 @@ const AGES := ["foranea", "universitaria", "godin", "gentrificacion"]
 const RTS_BUILDINGS := ["command_post", "barracks", "depot", "housing", "registry", "talavera", "bocina"]
 const MODES := ["pleito", "hora_pico", "bronca", "turnos", "rts"]
 const ROLES := ["tank", "raider", "skirmisher", "finisher", "ranged", "control", "healer", "splash", "economy", "aura", "siege"]
+## A club can field its own person in an RTS role: same numbers, same rules, their name, look and words.
+const CLUB_UNITS := {"poblanos": {"melee": {"name": "Taquero", "archetype": "taquero",
+	"plain": "Cheap front-line fighter: the Poblanos' own, as strong as an Asambleísta and treated like one by every rule. Good against Brokers.",
+	"joke": "Open when you leave the party. That's a public service."}}}
+const CLUB_TRICKS := {"poblanos": {"planton": {"id": "planton", "name": "Set up the stand", "joke": "Three stools, one trompo, no permit.",
+	"plain": "He sets up on an avenue and closes the street around him for 20 seconds. Enemies wait or go around; Bicitaxistas slip through. Ready again in 90 seconds."}}}
 const RTS_ROLES := ["worker", "scout", "melee", "ranged", "armored", "siege", "support", "none"]
 const BARKS := ["select", "order", "ability", "defeat"]
 const ABILITIES := {"none": [], "thick_skin": ["armor"], "shortcut": [], "hunt_weakest": [], "opening_stun": ["ms"],
@@ -69,8 +75,8 @@ static func verb(id: String) -> Dictionary:
 	return _entry("verbs", id)
 
 ## The street trick of a fighter: junta, planton, tarjetazo, render.
-static func trick(id: String) -> Dictionary:
-	return _entry("tricks", id)
+static func trick(id: String, club: String = "") -> Dictionary:
+	return CLUB_TRICKS.get(club, {}).get(id, _entry("tricks", id))
 
 static func boss(id: String) -> Dictionary:
 	return _entry("bosses", id)
@@ -96,8 +102,10 @@ static func for_rts(role: String) -> Dictionary:
 	return {}
 
 ## What the RTS calls one of its unit or building ids, with the plain rule and the joke:
-## {name, plain, joke}. Empty for anything that isn't one. Source text; translate when shown.
-static func rts(id: String) -> Dictionary:
+## {name, plain, joke}, in the words of `club` when it fields its own person. Empty for anything that isn't one. Source text; translate when shown.
+static func rts(id: String, club: String = "") -> Dictionary:
+	if CLUB_UNITS.get(club, {}).has(id):
+		return CLUB_UNITS[club][id]
 	if _rts.is_empty():
 		for entry in data().archetypes:
 			if entry.has("rts"):

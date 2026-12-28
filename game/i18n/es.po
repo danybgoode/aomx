@@ -4,6 +4,30 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: canon.gd
+msgid "Cheap front-line fighter: the Poblanos' own, as strong as an Asambleísta and treated like one by every rule. Good against Brokers."
+msgstr "Peleador barato de primera línea: el de los Poblanos, igual de fuerte que un Asambleísta y con sus mismas reglas. Bueno contra Brokers."
+
+#: canon.gd
+msgid "He sets up on an avenue and closes the street around him for 20 seconds. Enemies wait or go around; Bicitaxistas slip through. Ready again in 90 seconds."
+msgstr "Se instala en una avenida y cierra la calle a su alrededor 20 segundos. Los enemigos esperan o le dan la vuelta; los Bicitaxistas se cuelan. Listo otra vez en 90 segundos."
+
+#: canon.gd content/canon.v1.json (joke)
+msgid "Open when you leave the party. That's a public service."
+msgstr "Abre cuando sales de la fiesta. Eso es servicio público."
+
+#: canon.gd
+msgid "Set up the stand"
+msgstr "Poner el puesto"
+
+#: canon.gd content/canon.v1.json (name)
+msgid "Taquero"
+msgstr "Taquero"
+
+#: canon.gd
+msgid "Three stools, one trompo, no permit."
+msgstr "Tres bancos, un trompo y cero permisos."
+
 #: content/bronca.v1.json (line)
 msgid "Dogs with a nutritionist, people without one."
 msgstr "Perros con nutrióloga, gente sin nutrióloga."
@@ -1193,10 +1217,6 @@ msgid "Not money. Accepted everywhere except where you want to go."
 msgstr "No es dinero. Los aceptan en todos lados, menos a donde quieres ir."
 
 #: content/canon.v1.json (joke)
-msgid "Open when you leave the party. That's a public service."
-msgstr "Abre cuando sales de la fiesta. Eso es servicio público."
-
-#: content/canon.v1.json (joke)
 msgid "Punctual. Unlike everyone it soaks."
 msgstr "Puntual. No como la gente que moja."
 
@@ -1739,10 +1759,6 @@ msgstr "Muro de talavera"
 #: content/canon.v1.json (name)
 msgid "Tamales at the corner"
 msgstr "Los tamales de la esquina"
-
-#: content/canon.v1.json (name)
-msgid "Taquero"
-msgstr "Taquero"
 
 #: content/canon.v1.json (name)
 msgid "Tequio"
@@ -9159,6 +9175,10 @@ msgid "Sync needs attention • open menu"
 msgstr "La sincronización necesita atención • abre el menú"
 
 #: skirmish_main.gd
+msgid "Taco stand: click a spot on an avenue. Esc cancels."
+msgstr "Puesto de tacos: haz clic en un lugar de una avenida. Esc cancela."
+
+#: skirmish_main.gd
 msgid "Taking the Metro."
 msgstr "Tomando el Metro."
 
@@ -9687,16 +9707,16 @@ msgid "Move the camera there"
 msgstr "Lleva la cámara ahí"
 
 #: ui/battle_hud.gd
-msgid "New art style"
-msgstr "Arte nuevo"
-
-#: ui/battle_hud.gd
 msgid "OBJECTIVES"
 msgstr "OBJETIVOS"
 
 #: ui/battle_hud.gd
 msgid "Pause / resume • Space"
 msgstr "Pausar / reanudar • Espacio"
+
+#: ui/battle_hud.gd
+msgid "Pixel art"
+msgstr "Pixel art"
 
 #: ui/battle_hud.gd
 msgid "Place a renewable food field for this worker."

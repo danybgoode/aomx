@@ -1,0 +1,4 @@
+[out:json][timeout:60];
+(way["highway"~"^(trunk|primary|secondary|tertiary|residential|living_street|pedestrian|trunk_link|primary_link|secondary_link)$"](19.4090,-99.1720,19.4270,-99.1530);
+way["leisure"~"park|garden"](19.4090,-99.1720,19.4270,-99.1530););
+out geom tags;

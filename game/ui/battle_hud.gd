@@ -180,6 +180,8 @@ var ui_scale_choice: Container
 var language_choice: Container
 var reduced_motion_choice: Button
 var art_style_choice: Button
+## The player's club, so its own people keep their names on the buttons.
+var club := ""
 var reduced_effects_choice: Button
 var user_scale := 1.0
 var result_panel: Panel
@@ -893,7 +895,7 @@ func _layout_selection(narrow: bool, k: float) -> void:
 func _canon_of(action: String) -> Dictionary:
 	if action == "build_wonder":
 		return {"name": GameText.name("wonder"), "plain": ""}
-	return Canon.rts(action.get_slice("_", 1)) if action.begins_with("train_") or action.begins_with("build_") else {}
+	return Canon.rts(action.get_slice("_", 1), club) if action.begins_with("train_") or action.begins_with("build_") else {}
 
 func _press(action: String) -> void:
 	# A long press already took one person out of the line.
@@ -1274,9 +1276,8 @@ func _build_settings() -> void:
 	for button in match_grid.get_children():
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
-	art_style_choice = _switch(column, "New art style")
-	art_style_choice.set_quietly(true)
-	art_style_choice.toggled.connect(func(value: bool) -> void: art_style_changed.emit(value))
+	art_style_choice = _switch(column, "Pixel art")
+	art_style_choice.toggled.connect(func(value: bool) -> void: art_style_changed.emit(not value))
 	sound_mute = _switch(column, "Sound", true)
 	sound_volume = HSlider.new()
 	sound_volume.min_value = 0

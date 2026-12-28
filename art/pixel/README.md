@@ -1,0 +1,19 @@
+# Pixel art kit (direction study, 2026-12-28)
+
+Native-resolution, palette-indexed art for the RTS. Nothing is resampled: every pixel is one of the slots in `px.py`.
+
+- `px.py` engine and palette · `city.py` façades, foliage, rooftop life · `places.py` buildings · `street.py` Cibeles, props, vehicles · `cast.py` people and animation · `extra.py` animals, trompo, laundry · `portrait.py` 96×96 portraits
+- `scene.py out/` bakes the ground, sprite atlas and scene · `glorieta.js` live runtime
+
+- `vida.py` trucks, stands, empty lot, dogs · `hitos.py` landmarks · `sonidos.py` bell and horn (the famous scrap-truck recording is registered, never use it) · `voces.py` Mexican voices: Chatterbox es-MX/LatAm model (Resemble AI, MIT; weights in `~/tts-lab/mx`), speakers invented by `voces_refs.py` from the Ald Mexican Spanish dataset (Unlicense) · `estira.py` stretches the gas call · chosen calls in `audio/` · `mapa.py <overpass.json> datos/roma.png` real streets; query in `datos/consulta-overpass.txt`. Map data © OpenStreetMap contributors, ODbL: keep the credit wherever the map shows.
+
+Run with Python 3.11+, numpy and Pillow: `mkdir -p out && python scene.py out/`. `out/` is generated.
+
+## Characters that turn
+
+- `cuerpo.py` a small body posed once in body space (his right, forward, up) and drawn from five sides; the game mirrors three more. Limbs, tools and smears are projected; heads and torsos are hand-placed pixels per side.
+- `taquero.py` the first complete character: twelve performances. `python taquero.py OUT/ walk chop` renders contact sheets.
+- `hoja.py out/` packs him into one indexed sheet plus `taquero.json` (rectangles, origins, milliseconds). Colour ramps `club` and `tela` are the ones a match recolours.
+- `hoja.py out/ ../../game` also writes the game's copy: `game/assets/pixel-pack.json` and a coloured sheet per side in `game/assets/render/pixel/`. `game/pixel_actor.gd` picks the drawing, `skirmish_main.gd` decides the action (view only), and `ui/crisp_pixel.gdshader` keeps pixels even at any zoom.
+- In the match he is the Poblanos' melee unit (`Canon.CLUB_UNITS`): same numbers, his own name, look and words.
+- Rule: no red cap with blue trousers. A moustache makes that somebody else's character.

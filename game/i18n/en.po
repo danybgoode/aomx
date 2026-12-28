@@ -4,6 +4,30 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: canon.gd
+msgid "Cheap front-line fighter: the Poblanos' own, as strong as an Asambleísta and treated like one by every rule. Good against Brokers."
+msgstr "Cheap front-line fighter: the Poblanos' own, as strong as an Asambleísta and treated like one by every rule. Good against Brokers."
+
+#: canon.gd
+msgid "He sets up on an avenue and closes the street around him for 20 seconds. Enemies wait or go around; Bicitaxistas slip through. Ready again in 90 seconds."
+msgstr "He sets up on an avenue and closes the street around him for 20 seconds. Enemies wait or go around; Bicitaxistas slip through. Ready again in 90 seconds."
+
+#: canon.gd content/canon.v1.json (joke)
+msgid "Open when you leave the party. That's a public service."
+msgstr "Open when you leave the party. That's a public service."
+
+#: canon.gd
+msgid "Set up the stand"
+msgstr "Set up the stand"
+
+#: canon.gd content/canon.v1.json (name)
+msgid "Taquero"
+msgstr "Taquero"
+
+#: canon.gd
+msgid "Three stools, one trompo, no permit."
+msgstr "Three stools, one trompo, no permit."
+
 #: content/bronca.v1.json (line)
 msgid "Dogs with a nutritionist, people without one."
 msgstr "Dogs with a nutritionist, people without one."
@@ -1193,10 +1217,6 @@ msgid "Not money. Accepted everywhere except where you want to go."
 msgstr "Not money. Accepted everywhere except where you want to go."
 
 #: content/canon.v1.json (joke)
-msgid "Open when you leave the party. That's a public service."
-msgstr "Open when you leave the party. That's a public service."
-
-#: content/canon.v1.json (joke)
 msgid "Punctual. Unlike everyone it soaks."
 msgstr "Punctual. Unlike everyone it soaks."
 
@@ -1739,10 +1759,6 @@ msgstr "Talavera wall"
 #: content/canon.v1.json (name)
 msgid "Tamales at the corner"
 msgstr "Tamales at the corner"
-
-#: content/canon.v1.json (name)
-msgid "Taquero"
-msgstr "Taquero"
 
 #: content/canon.v1.json (name)
 msgid "Tequio"
@@ -9159,6 +9175,10 @@ msgid "Sync needs attention • open menu"
 msgstr "Sync needs attention • open menu"
 
 #: skirmish_main.gd
+msgid "Taco stand: click a spot on an avenue. Esc cancels."
+msgstr "Taco stand: click a spot on an avenue. Esc cancels."
+
+#: skirmish_main.gd
 msgid "Taking the Metro."
 msgstr "Taking the Metro."
 
@@ -9687,16 +9707,16 @@ msgid "Move the camera there"
 msgstr "Move the camera there"
 
 #: ui/battle_hud.gd
-msgid "New art style"
-msgstr "New art style"
-
-#: ui/battle_hud.gd
 msgid "OBJECTIVES"
 msgstr "OBJECTIVES"
 
 #: ui/battle_hud.gd
 msgid "Pause / resume • Space"
 msgstr "Pause / resume • Space"
+
+#: ui/battle_hud.gd
+msgid "Pixel art"
+msgstr "Pixel art"
 
 #: ui/battle_hud.gd
 msgid "Place a renewable food field for this worker."
