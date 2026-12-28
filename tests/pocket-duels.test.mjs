@@ -35,16 +35,16 @@ async function setup(t, options = {}) {
     const waits = [];
     const client = { ws, heard, closed: false, send: data => ws.send(JSON.stringify(data)),
       /** The first message of a kind, now or later. */
-      next: (kind, match = () => true) => new Promise((ok, no) => {
-        const found = heard.find(one => one.t === kind && match(one));
+      next: (kind, fits = () => true) => new Promise((ok, no) => {
+        const found = heard.find(one => one.t === kind && fits(one));
         if (found) return ok(found);
         const timer = setTimeout(() => no(new Error(`player ${n} never heard ${kind}; heard ${heard.map(one => one.t + (one.reason ? `:${one.reason}` : ''))}`)), 3000);
-        waits.push({ kind, match, ok: one => { clearTimeout(timer); ok(one); } });
+        waits.push({ kind, fits, ok: one => { clearTimeout(timer); ok(one); } });
       }) };
     ws.on('message', data => {
       const one = JSON.parse(data);
       heard.push(one);
-      for (const wait of [...waits]) if (wait.kind === one.t && wait.match(one)) { waits.splice(waits.indexOf(wait), 1); wait.ok(one); }
+      for (const wait of [...waits]) if (wait.kind === one.t && wait.fits(one)) { waits.splice(waits.indexOf(wait), 1); wait.ok(one); }
     });
     ws.on('close', () => { client.closed = true; });
     ws.on('error', fail);
