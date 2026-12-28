@@ -311,4 +311,4 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Goal:** the Spanish voices sound like Mexico City, not Spain. Owner feedback of 2026-12-28.
 - **Deliverables:** all 155 Spanish clips recorded again with an es-MX/LatAm model (MIT) and 17 invented speakers made from public domain Mexican recordings (`scripts/mexican_voice.py`). A take is rejected when a recogniser can't follow the words or hears Spain's "th". English clips, lines and rules are unchanged, so the match host stays as it is.
 - **Acceptance:** `tests/pocket-audio.test.mjs` accepts only the Mexican source for Spanish clips; the Pocket Godot suite; the owner's ear.
-- **Status:** approved by the owner 2026-12-28, releasing.
+- **Status:** ✅ shipped 2026-12-28 · [PR #255](https://github.com/danybgoode/aomx/pull/255), `e127df2`, client only (host stays `1bd4c5d`), Pages `40f23dbb`, `pocket-e127df23067a` #2943826 ([record](../docs/release/pocket-mexican-voices-release-2026-12-28.md)).
