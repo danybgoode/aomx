@@ -7,6 +7,8 @@ extends SceneTree
 
 const Pleito = preload("res://pocket/pleito/run.gd")
 const PleitoBot = preload("res://pocket/pleito/bot.gd")
+const Bronca = preload("res://pocket/bronca/duel.gd")
+const BroncaBot = preload("res://pocket/bronca/bot.gd")
 const HoraPico = preload("res://pocket/hora_pico/run.gd")
 const HoraPicoBot = preload("res://pocket/hora_pico/bot.gd")
 const Turnos = preload("res://pocket/turnos/game.gd")
@@ -84,6 +86,20 @@ func _go() -> void:
 		par.append(maxi(1, int(MudanzaBot.play(Mudanza.new(i + 1)).score)))
 	out.mudanza = {"rules": Mudanza.rules(), "par": par, "booster_cost": 0.15}
 	print("mudanza ", count, " levels")
+	# Bronca: the even computer with the starter deck against itself. One par for every level and for
+	# live duels: the rough computer beats this pilot, so its own par would pay triple for any win.
+	scores = []
+	for s in 60:
+		var starter: Array = Bronca.content().starter
+		var duel = Bronca.new(11000 + s, [starter, starter], 1)
+		var pilot = BroncaBot.new(11000 + s, 0, 1)
+		while duel.winner == -1:
+			pilot.think(duel)
+			duel.step()
+			duel.events.clear()
+		scores.append(duel.score(0))
+	out.bronca = {"rules": Bronca.content().rules, "par": good_run(scores), "level_weight": [0.8, 1.0, 1.4], "ranked_weight": 1.3}
+	print("bronca ", out.bronca.par)
 	var file := FileAccess.open(OUT, FileAccess.WRITE)
 	file.store_string(JSON.stringify(out, "  ", false) + "\n")
 	file.close()

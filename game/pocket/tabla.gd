@@ -7,7 +7,7 @@ const Kit = preload("res://pocket/kit.gd")
 const Neighborhood = preload("res://pocket/neighborhood.gd")
 const Neighbors = preload("res://pocket/neighbors.gd")
 
-const MODES := [["all", "All games"], ["pleito", "Pleito"], ["hora_pico", "Hora Pico"], ["turnos", "30 Turnos"], ["mudanza", "La Mudanza"]]
+const MODES := [["all", "All games"], ["pleito", "Pleito"], ["hora_pico", "Hora Pico"], ["bronca", "Bronca"], ["turnos", "30 Turnos"], ["mudanza", "La Mudanza"]]
 
 ## Opens the leaderboard on top of `host`. `mode` picks the starting filter ("all" or a mode id).
 static func show(host: Control, hub: Control, mode: String = "all") -> void:
@@ -147,7 +147,7 @@ static func how_points(host: Control) -> void:
 	for line in [
 		"Every match you finish, in every game, earns points.",
 		"A good match at normal difficulty is worth about 200.",
-		"Harder settings are worth more, up to twice: Hora Pico's levels and streets, 30 Turnos' computer level and rivals, later Mudanza trucks.",
+		"Harder settings are worth more, up to twice: Hora Pico's levels and streets, 30 Turnos' computer level and rivals, later Mudanza trucks, Bronca's computer level and ranked matches.",
 		"Playing with fewer people unlocked adds a little; boosters take some away.",
 		"Your week is your 2 best matches per game per day, so a few matches every day beat one long night.",
 		"Only matches the server can replay count. The week resets on Monday, Mexico City time."]:

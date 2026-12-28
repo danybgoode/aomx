@@ -5,6 +5,8 @@ extends SceneTree
 const Bot = preload("res://pocket/pleito/bot.gd")
 const HoraPicoBot = preload("res://pocket/hora_pico/bot.gd")
 const Turnos = preload("res://pocket/turnos/game.gd")
+const Bronca = preload("res://pocket/bronca/duel.gd")
+const BroncaBot = preload("res://pocket/bronca/bot.gd")
 const TurnosAi = preload("res://pocket/turnos/ai.gd")
 
 func _initialize() -> void:
@@ -16,6 +18,18 @@ func _initialize() -> void:
 		return
 	if start.get("mode") == "turnos":
 		_turnos_turn(start, args[1])
+		return
+	if start.get("mode") == "bronca":
+		var duel := Bronca.new(int(start.seed), [Bronca.content().starter, Bronca.bot_deck(int(start.seed))], int(start.level))
+		var pilot := BroncaBot.new(5, 0, 2)
+		while duel.winner == -1:
+			pilot.think(duel)
+			duel.step()
+			duel.events.clear()
+		var out := FileAccess.open(args[1], FileAccess.WRITE)
+		out.store_string(JSON.stringify(duel.recording()))
+		out.close()
+		quit(0)
 		return
 	var run = HoraPicoBot.play(int(start.seed), str(start.map)) if start.get("mode") == "hora_pico" else Bot.play(int(start.seed), 2, start.get("ghosts", {}))
 	var file := FileAccess.open(args[1], FileAccess.WRITE)

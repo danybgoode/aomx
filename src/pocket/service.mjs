@@ -13,6 +13,7 @@ const coloniaList = content('colonias.v1.json').colonias;
 const horaPico = content('hora_pico.v1.json');
 const turnos = content('turnos.v1.json');
 const mudanza = content('mudanza.v1.json');
+const bronca = content('bronca.v1.json');
 
 /** Modes the service knows. Boss rounds keep their preset rival, so they never get a ghost.
  * Modes with `maps` play the daily on one street for everyone, picked from the day's seed. */
@@ -23,6 +24,8 @@ export const POCKET_MODES = {
   // They have no daily and no ghosts. La Mudanza's recording carries no canon.
   turnos: { rules: turnos.rules, canon: canon.canon_id, ghostRounds: [], maxBoard: 0, noDaily: true },
   mudanza: { rules: mudanza.rules, canon: null, ghostRounds: [], maxBoard: 0, noDaily: true },
+  // Matches against the computer. Live duels never come through here: the host already has every play.
+  bronca: { rules: bronca.rules, canon: canon.canon_id, ghostRounds: [], maxBoard: 0, noDaily: true, runId: true },
 };
 export const COLONIAS = new Map(coloniaList.map(entry => [entry.id, entry]));
 const COSTS = new Map(canon.archetypes.map(who => [who.id, who.cost]));
@@ -95,6 +98,34 @@ export class PocketService {
   roomState(body) { return this.rooms.state(body); }
   roomTurn(body) { return this.rooms.turn(body); }
   roomMine(body) { return this.rooms.mine(body); }
+
+  /** Bronca: this device's trophies and its last live duels. */
+  async bronca(body) {
+    if (!validInstall(body?.install_id)) return { ok: false, reason: 'install_invalid', statusCode: 400 };
+    const hash = installHash(body.install_id);
+    if (!this.isEnabled('bronca', hash)) return { ok: false, reason: 'closed' };
+    const duelist = await this.store.duelist(hash);
+    const duels = (await this.store.duelsFor(hash)).map(row => {
+      const me = row.players.indexOf(hash);
+      return { id: row.id, ranked: row.ranked, rival: aliasFor(row.players[1 - me]), colonia: row.colonias[1 - me],
+        outcome: row.winner === 2 ? 'draw' : row.winner === me ? 'win' : 'loss', left: row.ending === 'left', change: row.trophies[me] };
+    });
+    return { ok: true, ...duelist, duels, live: Boolean(this.duels?.has(hash)) };
+  }
+
+  /** The plays of one match, to watch it again. The id is random and only its players have it. */
+  async broncaReplay(body) {
+    if (typeof body?.id !== 'string' || !/^[A-Za-z0-9_-]{16}$/.test(body.id)) return { ok: false, reason: 'replay_unknown', statusCode: 404 };
+    if (!this.isEnabled('bronca', validInstall(body.install_id) ? installHash(body.install_id) : 'anonymous')) return { ok: false, reason: 'closed' };
+    const duel = await this.store.getDuel(body.id);
+    if (duel) {
+      return { ok: true, recording: duel.recording, names: duel.players.map(aliasFor), colonias: duel.colonias,
+        me: validInstall(body.install_id) ? duel.players.indexOf(installHash(body.install_id)) : -1 };
+    }
+    const run = await this.store.getRun(body.id);
+    if (!run || run.mode !== 'bronca' || run.status !== 'verified' || !run.recording?.decks) return { ok: false, reason: 'replay_unknown', statusCode: 404 };
+    return { ok: true, recording: run.recording, names: [aliasFor(run.install_hash), ''], colonias: [run.colonia, ''], me: 0 };
+  }
 
   #check(body, { needsColonia = true } = {}) {
     const mode = POCKET_MODES[body?.mode];
@@ -187,7 +218,7 @@ export class PocketService {
       strength: boardStrength(entry.board),
       board: entry.board.map(unit => ({ id: unit.id, star: unit.star, col: unit.col, row: unit.row })) })));
     const answer = { ok: true, status: 'verified', score: verdict.score, won: verdict.won, ranked: Boolean(day),
-      ...(mode.sharePage ? { run_id: id } : {}) };
+      ...(mode.sharePage || mode.runId ? { run_id: id } : {}) };
     if (earned) {
       const week = await this.tabla({ install_id: body.install_id, window: 'week' });
       answer.points = { earned: earned.points, parts: earned.parts, rank: week.mine?.rank ?? null, total: week.mine?.points ?? 0,

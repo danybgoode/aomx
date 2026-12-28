@@ -4,6 +4,62 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: content/bronca.v1.json (line)
+msgid "Dogs with a nutritionist, people without one."
+msgstr "Perros con nutrióloga, gente sin nutrióloga."
+
+#: content/bronca.v1.json (line)
+msgid "Photocopies, quesadillas and a first fight."
+msgstr "Fotocopias, quesadillas y la primera bronca."
+
+#: content/bronca.v1.json (line)
+msgid "The tacos are the prize. The parking spot is the war."
+msgstr "Los tacos son el premio. El lugar para estacionarse es la guerra."
+
+#: content/bronca.v1.json (line)
+msgid "You made it. The rent also made it."
+msgstr "Llegaste. La renta también llegó."
+
+#: content/bronca.v1.json (name)
+msgid "Calm"
+msgstr "Tranqui"
+
+#: content/bronca.v1.json (name)
+msgid "Condesa"
+msgstr "Condesa"
+
+#: content/bronca.v1.json (name)
+msgid "Even"
+msgstr "Parejo"
+
+#: content/bronca.v1.json (name)
+msgid "Roma"
+msgstr "Roma"
+
+#: content/bronca.v1.json (name)
+msgid "Rough"
+msgstr "Rudo"
+
+#: content/bronca.v1.json (plain)
+msgid "Answers what you play and backs up its attacks."
+msgstr "Responde a lo que juegas y respalda sus ataques."
+
+#: content/bronca.v1.json (plain)
+msgid "Costs 4 Varos now and pays back 5 over the next 15 seconds."
+msgstr "Cuesta 4 varos ahora y te regresa 5 en los siguientes 15 segundos."
+
+#: content/bronca.v1.json (plain)
+msgid "Defends, then attacks."
+msgstr "Primero defiende, luego ataca."
+
+#: content/bronca.v1.json (plain)
+msgid "Hits every rival in the circle, then slows them to half speed for 5 seconds. Your Activistas inside hit 50% harder."
+msgstr "Golpea a todos los rivales en el círculo y los deja a media velocidad 5 segundos. Tus activistas adentro pegan 50% más fuerte."
+
+#: content/bronca.v1.json (plain)
+msgid "Takes its time and makes mistakes."
+msgstr "Se toma su tiempo y se equivoca."
+
 #: content/campaign.v2.json (body)
 msgid "A godín is an office drone, and now that's you. Backpack swapped for a badge, revolution for grocery vouchers. You've mastered Excel, basket tacos and looking busy on Teams."
 msgstr "Cambiaste la mochila por un gafete y la revolución por vales de despensa. Dominas Excel, los tacos de canasta y el noble arte de verte ocupado en Teams."
@@ -1635,10 +1691,6 @@ msgstr "Edad Foránea"
 #: content/canon.v1.json (name)
 msgid "Parking attendants' union"
 msgstr "Sindicato del viene-viene"
-
-#: content/canon.v1.json (name)
-msgid "Payday"
-msgstr "Quincena"
 
 #: content/canon.v1.json (name)
 msgid "Photocopies"
@@ -3879,7 +3931,7 @@ msgstr "Derrota"
 msgid "Delivering"
 msgstr "Entregando"
 
-#: i18n/game_text.gd
+#: i18n/game_text.gd pocket/bronca/bronca.gd
 msgid "Draw"
 msgstr "Empate"
 
@@ -4086,6 +4138,562 @@ msgstr "Se acabó el tiempo para reconectar. No se registró resultado."
 #: multiplayer_client.gd
 msgid "This build needs an updated match host. Solo play is available."
 msgstr "Esta versión necesita un servidor de partidas actualizado. Puedes jugar en solitario."
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "%d of 8 cards · average cost %.1f"
+msgstr "%d de 8 cartas · costo promedio %.1f"
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "%d trophies"
+msgstr "%d trofeos"
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "%s — %s"
+msgstr "%s — %s"
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "%s opens at %d trophies."
+msgstr "%s se abre con %d trofeos."
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "%s wins"
+msgstr "Gana %s"
+
+#: pocket/bronca/bronca.gd pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd skirmish_main.gd
+#, c-format
+msgid "%s: %s"
+msgstr "%s: %s"
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "$%d %s"
+msgstr "$%d %s"
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "A computer steps in after %d seconds."
+msgstr "En %d segundos entra una computadora."
+
+#: pocket/bronca/bronca.gd
+msgid "A draw"
+msgstr "Empate"
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "A friend can watch with this code: %s"
+msgstr "Un amigo puede ver con este código: %s"
+
+#: pocket/bronca/bronca.gd
+msgid "A friendly match. Trophies stay where they were."
+msgstr "Partida amistosa. Los trofeos se quedan como estaban."
+
+#: pocket/bronca/bronca.gd
+msgid "A match lasts 3 minutes. Whoever took more buildings wins."
+msgstr "La partida dura 3 minutos. Gana quien tiró más edificios."
+
+#: pocket/bronca/bronca.gd pocket/turnos/turnos.gd
+msgid "Against the computer"
+msgstr "Contra la computadora"
+
+#: pocket/bronca/bronca.gd
+msgid "Another one"
+msgstr "Otra"
+
+#: pocket/bronca/bronca.gd
+msgid "Arena"
+msgstr "Arena"
+
+#: pocket/bronca/bronca.gd
+msgid "Attacks from a distance. Makes 1 Varo every 7 seconds while she's standing."
+msgstr "Ataca de lejos. Genera 1 varo cada 7 segundos mientras siga en pie."
+
+#: pocket/bronca/bronca.gd
+msgid "Back to the roundabout"
+msgstr "Volver a la glorieta"
+
+#: pocket/bronca/bronca.gd
+msgid "Back to your match"
+msgstr "De vuelta a tu partida"
+
+#: pocket/bronca/bronca.gd
+msgid "Break their buildings"
+msgstr "Tira sus edificios"
+
+#: pocket/bronca/bronca.gd
+msgid "Break their stands. Then Cibeles."
+msgstr "Tira sus puestos. Luego, la Cibeles."
+
+#: pocket/bronca/bronca.gd pocket/pocket_main.gd
+msgid "Bronca en la Glorieta"
+msgstr "Bronca en la Glorieta"
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "Buildings %d – %d"
+msgstr "Edificios %d – %d"
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "Buildings %d – %d · score %d"
+msgstr "Edificios %d – %d · puntaje %d"
+
+#: pocket/bronca/bronca.gd
+msgid "Calling your friend"
+msgstr "Llamando a tu amigo"
+
+#: pocket/bronca/bronca.gd
+msgid "Can't play this one"
+msgstr "Esta no se puede ver"
+
+#: pocket/bronca/bronca.gd
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: pocket/bronca/bronca.gd
+msgid "Change deck"
+msgstr "Cambiar baraja"
+
+#: pocket/bronca/bronca.gd
+msgid "Checking the result…"
+msgstr "Revisando el resultado…"
+
+#: pocket/bronca/bronca.gd
+msgid "Cibeles only fights back once a stand falls or someone touches her."
+msgstr "La Cibeles solo se defiende cuando cae un puesto o alguien la toca."
+
+#: pocket/bronca/bronca.gd
+msgid "Computer"
+msgstr "Computadora"
+
+#: pocket/bronca/bronca.gd
+msgid "Connecting…"
+msgstr "Conectando…"
+
+#: pocket/bronca/bronca.gd
+msgid "Connection lost. Getting you back in…"
+msgstr "Se cayó la conexión. Te estamos regresando…"
+
+#: pocket/bronca/bronca.gd pocket/pocket_main.gd pocket/turnos/turnos.gd
+msgid "Copied"
+msgstr "Copiado"
+
+#: pocket/bronca/bronca.gd pocket/turnos/turnos.gd
+msgid "Copy the code"
+msgstr "Copiar el código"
+
+#: pocket/bronca/bronca.gd
+msgid "Couldn't reach the neighborhood. Check your connection and try again."
+msgstr "No pudimos conectar con el barrio. Revisa tu conexión e intenta de nuevo."
+
+#: pocket/bronca/bronca.gd
+msgid "Drag a card"
+msgstr "Arrastra una carta"
+
+#: pocket/bronca/bronca.gd
+msgid "Drag a card onto your half of the street. Varos come back on their own."
+msgstr "Arrastra una carta a tu mitad de la calle. Los varos regresan solos."
+
+#: pocket/bronca/bronca.gd
+msgid "Every card costs Varos. They fill up on their own, twice as fast in the last minute."
+msgstr "Cada carta cuesta varos. Se llenan solos, y al doble de velocidad en el último minuto."
+
+#: pocket/bronca/bronca.gd
+msgid "Every card is the same strength for everyone."
+msgstr "Cada carta tiene la misma fuerza para todos."
+
+#: pocket/bronca/bronca.gd
+msgid "Fast. Can start anywhere that isn't right next to a rival's building."
+msgstr "Rápido. Puede empezar donde sea, menos pegado a un edificio rival."
+
+#: pocket/bronca/bronca.gd
+msgid "Find a rival"
+msgstr "Buscar rival"
+
+#: pocket/bronca/bronca.gd
+msgid "From the start"
+msgstr "Desde el inicio"
+
+#: pocket/bronca/bronca.gd
+msgid "How the roundabout works"
+msgstr "Cómo funciona la glorieta"
+
+#: pocket/bronca/bronca.gd
+msgid "It counts as a loss."
+msgstr "Cuenta como derrota."
+
+#: pocket/bronca/bronca.gd
+msgid "It ended in a draw."
+msgstr "Terminó en empate."
+
+#: pocket/bronca/bronca.gd
+msgid "It was recorded with other rules."
+msgstr "Se grabó con otras reglas."
+
+#: pocket/bronca/bronca.gd pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
+msgid "Keep playing"
+msgstr "Seguir jugando"
+
+#: pocket/bronca/bronca.gd
+msgid "Last minute: Varos come in twice as fast"
+msgstr "Último minuto: los varos llegan al doble"
+
+#: pocket/bronca/bronca.gd pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/pocket_main.gd
+msgid "Leaderboard"
+msgstr "Tabla"
+
+#: pocket/bronca/bronca.gd pocket/hora_pico/hora_pico.gd pocket/mudanza/mudanza.gd pocket/pleito/pleito.gd
+msgid "Leave"
+msgstr "Salir"
+
+#: pocket/bronca/bronca.gd
+msgid "Leave this match?"
+msgstr "¿Dejar esta partida?"
+
+#: pocket/bronca/bronca.gd pocket/pleito/pleito.gd
+msgid "Link copied"
+msgstr "Enlace copiado"
+
+#: pocket/bronca/bronca.gd
+msgid "Live matches are closed right now. The computer is open."
+msgstr "Las partidas en vivo están cerradas por ahora. La computadora sí abre."
+
+#: pocket/bronca/bronca.gd
+msgid "Long range, hits a wide area and hurts buildings the most."
+msgstr "Ataca desde muy lejos, en un área amplia, y es quien más daña edificios."
+
+#: pocket/bronca/bronca.gd
+msgid "Looking for a rival"
+msgstr "Buscando rival"
+
+#: pocket/bronca/bronca.gd
+msgid "Lost"
+msgstr "Perdiste"
+
+#: pocket/bronca/bronca.gd
+msgid "Make a code"
+msgstr "Crear un código"
+
+#: pocket/bronca/bronca.gd
+msgid "Make a code and send it. The first friend to use it plays you; anyone after that watches. These matches don't move trophies."
+msgstr "Crea un código y mándalo. Quien lo use primero juega contra ti; los demás ven. Estas partidas no mueven trofeos."
+
+#: pocket/bronca/bronca.gd pocket/hora_pico/hora_pico.gd pocket/mudanza/mudanza.gd pocket/pleito/pleito.gd
+msgid "New best on this device"
+msgstr "Nueva marca en este dispositivo"
+
+#: pocket/bronca/bronca.gd
+msgid "New people come with your place, by playing any game. Every card is the same strength for everyone: nothing here levels up or is for sale."
+msgstr "La gente nueva llega con tu depa, jugando lo que sea. Cada carta tiene la misma fuerza para todos: aquí nada sube de nivel ni se vende."
+
+#: pocket/bronca/bronca.gd
+msgid "No match this time"
+msgstr "Esta vez no hubo partida"
+
+#: pocket/bronca/bronca.gd
+msgid "Nobody around, so this one's a computer. It isn't ranked."
+msgstr "No hay nadie, así que juegas contra una computadora. No cuenta para el ranking."
+
+#: pocket/bronca/bronca.gd
+msgid "Nobody is waiting with that code."
+msgstr "Nadie está esperando con ese código."
+
+#: pocket/bronca/bronca.gd
+msgid "Nobody moved. The traffic didn't either."
+msgstr "Nadie avanzó. El tráfico tampoco."
+
+#: pocket/bronca/bronca.gd
+msgid "Nobody used the code. Make a new one when they're ready."
+msgstr "Nadie usó el código. Crea otro cuando estén listos."
+
+#: pocket/bronca/bronca.gd
+msgid "Not enough Varos yet"
+msgstr "Todavía no te alcanza"
+
+#: pocket/bronca/bronca.gd
+msgid "Not right next to their building"
+msgstr "No tan pegado a su edificio"
+
+#: pocket/bronca/bronca.gd pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
+msgid "OK"
+msgstr "Va"
+
+#: pocket/bronca/bronca.gd
+msgid "One of the two Cibeles is a copy. Today it's theirs."
+msgstr "Una de las dos Cibeles es copia. Hoy es la suya."
+
+#: pocket/bronca/bronca.gd
+msgid "Opening the match…"
+msgstr "Abriendo la partida…"
+
+#: pocket/bronca/bronca.gd
+msgid "Overtime: the next building wins"
+msgstr "Tiempo extra: el siguiente edificio gana"
+
+#: pocket/bronca/bronca.gd
+msgid "Pause"
+msgstr "Pausa"
+
+#: pocket/bronca/bronca.gd
+msgid "Play"
+msgstr "Seguir"
+
+#: pocket/bronca/bronca.gd
+msgid "Play or watch a friend"
+msgstr "Jugar con un amigo o verlo"
+
+#: pocket/bronca/bronca.gd
+msgid "Playing people needs a connection. The computer is always here."
+msgstr "Para jugar con gente necesitas conexión. La computadora siempre está."
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "Practice trophies %+d · you have %d"
+msgstr "Trofeos de práctica %+d · tienes %d"
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "Practice trophies: %d. They stay on this phone and don't mix with ranked."
+msgstr "Trofeos de práctica: %d. Se quedan en este teléfono y no se mezclan con el ranking."
+
+#: pocket/bronca/bronca.gd
+msgid "Put people on your half of the street. They walk and fight on their own."
+msgstr "Pon gente en tu mitad de la calle. Caminan y pelean solos."
+
+#: pocket/bronca/bronca.gd
+msgid "Ranked. A real person, or a computer that says so if nobody shows up in 20 seconds."
+msgstr "Cuenta para el ranking. Es una persona real; si nadie llega en 20 segundos, juegas con una computadora y te avisamos."
+
+#: pocket/bronca/bronca.gd
+msgid "Replays"
+msgstr "Repeticiones"
+
+#: pocket/bronca/bronca.gd
+msgid "Send someone tough first and people who attack from a distance behind."
+msgstr "Manda primero a alguien aguantador y detrás a quienes atacan de lejos."
+
+#: pocket/bronca/bronca.gd
+msgid "Send this code. The match starts when they use it."
+msgstr "Manda este código. La partida empieza cuando lo usen."
+
+#: pocket/bronca/bronca.gd
+msgid "Share"
+msgstr "Compartir"
+
+#: pocket/bronca/bronca.gd
+msgid "Share the ending"
+msgstr "Compartir el final"
+
+#: pocket/bronca/bronca.gd
+msgid "Shared matches last 30 days, and only while the rules stay the same."
+msgstr "Las partidas compartidas duran 30 días, y solo mientras no cambien las reglas."
+
+#: pocket/bronca/bronca.gd
+msgid "Start on your half of the street"
+msgstr "Empieza en tu mitad de la calle"
+
+#: pocket/bronca/bronca.gd
+msgid "Sturdy in front"
+msgstr "Los fuertes adelante"
+
+#: pocket/bronca/bronca.gd
+msgid "Take a stand and you can start people from further up that side."
+msgstr "Si tiras un puesto, puedes empezar más adelante de ese lado."
+
+#: pocket/bronca/bronca.gd
+msgid "Take one out first."
+msgstr "Primero saca una."
+
+#: pocket/bronca/bronca.gd
+msgid "Tap a card to put it in or take it out. A deck saves itself when it has 8."
+msgstr "Toca una carta para meterla o sacarla. La baraja se guarda sola cuando tiene 8."
+
+#: pocket/bronca/bronca.gd
+msgid "That match is over."
+msgstr "Esa partida ya terminó."
+
+#: pocket/bronca/bronca.gd
+msgid "That match isn't here"
+msgstr "Esa partida ya no está"
+
+#: pocket/bronca/bronca.gd
+msgid "That's your own code. Send it to a friend."
+msgstr "Ese es tu propio código. Mándaselo a un amigo."
+
+#: pocket/bronca/bronca.gd
+msgid "The broadcast ended."
+msgstr "Se acabó la transmisión."
+
+#: pocket/bronca/bronca.gd
+msgid "The ending"
+msgstr "El final"
+
+#: pocket/bronca/bronca.gd
+msgid "The host couldn't check the match, so nobody won or lost trophies."
+msgstr "No pudimos revisar la partida, así que nadie ganó ni perdió trofeos."
+
+#: pocket/bronca/bronca.gd
+msgid "The match ended without you"
+msgstr "La partida terminó sin ti"
+
+#: pocket/bronca/bronca.gd
+msgid "The match ends here and won't count as finished."
+msgstr "La partida se acaba aquí y no cuenta como terminada."
+
+#: pocket/bronca/bronca.gd
+msgid "The roundabout is full. Try again in a minute."
+msgstr "La glorieta está llena. Intenta en un minuto."
+
+#: pocket/bronca/bronca.gd
+msgid "The roundabout is yours!"
+msgstr "¡La glorieta es tuya!"
+
+#: pocket/bronca/bronca.gd
+msgid "There's a newer version. Reload the page to play people."
+msgstr "Hay una versión más nueva. Recarga la página para jugar con gente."
+
+#: pocket/bronca/bronca.gd
+msgid "They took the roundabout"
+msgstr "Te ganaron la glorieta"
+
+#: pocket/bronca/bronca.gd
+msgid "This one doesn't count"
+msgstr "Esta no cuenta"
+
+#: pocket/bronca/bronca.gd
+msgid "This phone keeps your last 12 matches across all games. Shared links work for 30 days."
+msgstr "Este teléfono guarda tus últimas 12 partidas de todos los juegos. Los links compartidos sirven 30 días."
+
+#: pocket/bronca/bronca.gd
+msgid "Three quick, cheap cyclists at once."
+msgstr "Tres ciclistas rápidos y baratos de un jalón."
+
+#: pocket/bronca/bronca.gd
+msgid "Tied? One more minute, and the next building wins. Still tied, the most damaged building loses."
+msgstr "¿Empate? Un minuto más, y el siguiente edificio gana. Si sigue el empate, pierde quien tenga el edificio más dañado."
+
+#: pocket/bronca/bronca.gd
+msgid "To the roundabout"
+msgstr "A la glorieta"
+
+#: pocket/bronca/bronca.gd
+msgid "Top of the ladder. The neighborhood is watching."
+msgstr "Hasta arriba de la tabla. El barrio te está viendo."
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "Trophies %+d · you have %d · %s"
+msgstr "Trofeos %+d · tienes %d · %s"
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "Trophies: %+d."
+msgstr "Trofeos: %+d."
+
+#: pocket/bronca/bronca.gd
+msgid "Two at once. They attack from a distance, so keep someone sturdy in front."
+msgstr "Dos de un jalón. Atacan de lejos, así que pon a alguien fuerte adelante."
+
+#: pocket/bronca/bronca.gd
+msgid "Two stands and a Cibeles each. Take their Cibeles and you win on the spot."
+msgstr "Cada quien tiene dos puestos y una Cibeles. Si tiras su Cibeles, ganas ahí mismo."
+
+#: pocket/bronca/bronca.gd
+msgid "Use the code"
+msgstr "Usar el código"
+
+#: pocket/bronca/bronca.gd
+msgid "Varos come back"
+msgstr "Los varos regresan"
+
+#: pocket/bronca/bronca.gd
+msgid "Watch it again"
+msgstr "Verla otra vez"
+
+#: pocket/bronca/bronca.gd
+msgid "We couldn't reach the neighborhood in time."
+msgstr "No pudimos conectar con el barrio a tiempo."
+
+#: pocket/bronca/bronca.gd
+msgid "Won"
+msgstr "Ganaste"
+
+#: pocket/bronca/bronca.gd pocket/neighborhood.gd pocket/tabla.gd pocket/turnos/turnos.gd
+msgid "You"
+msgstr "Tú"
+
+#: pocket/bronca/bronca.gd
+msgid "You two already played 3 ranked matches today, so this one was for fun."
+msgstr "Ustedes ya jugaron 3 partidas de ranking hoy, así que esta fue por gusto."
+
+#: pocket/bronca/bronca.gd
+msgid "You won it anyway."
+msgstr "La ganaste de todos modos."
+
+#: pocket/bronca/bronca.gd
+msgid "Your deck"
+msgstr "Tu baraja"
+
+#: pocket/bronca/bronca.gd
+msgid "Your friend's code"
+msgstr "El código de tu amigo"
+
+#: pocket/bronca/bronca.gd
+msgid "Your last matches will be here."
+msgstr "Aquí van a estar tus últimas partidas."
+
+#: pocket/bronca/bronca.gd
+msgid "Your rival left."
+msgstr "Tu rival se fue."
+
+#: pocket/bronca/bronca.gd
+#, c-format
+msgid "Your rival lost the connection. They have %d seconds."
+msgstr "A tu rival se le cayó la conexión. Tiene %d segundos."
+
+#: pocket/bronca/bronca.gd
+msgid "Your rival wins if you leave."
+msgstr "Si te vas, gana tu rival."
+
+#: pocket/bronca/bronca.gd
+msgid "Yours was the copy. Madrid sends its regards."
+msgstr "La tuya era la copia. Madrid te manda saludos."
+
+#: pocket/bronca/field.gd
+msgid "Payday!"
+msgstr "¡Cayó la quincena!"
+
+#: pocket/bronca/field.gd pocket/pleito/arena.gd
+msgid "Stunned"
+msgstr "En shock"
+
+#: pocket/bronca/field.gd
+msgid "They took one of your stands"
+msgstr "Te tiraron un puesto"
+
+#: pocket/bronca/field.gd
+msgid "You took a stand! You can start from there now"
+msgstr "¡Tiraste un puesto! Ya puedes empezar desde ahí"
+
+#: pocket/bronca/field.gd
+msgid "Your rival got paid"
+msgstr "A tu rival le cayó la quincena"
+
+#: pocket/bronca/hand.gd
+msgid "March"
+msgstr "Marcha"
+
+#: pocket/bronca/hand.gd
+msgid "Next"
+msgstr "Sigue"
+
+#: pocket/bronca/hand.gd content/canon.v1.json (name)
+msgid "Payday"
+msgstr "Quincena"
 
 #: pocket/depa.gd
 #, c-format
@@ -4365,11 +4973,6 @@ msgstr "%s %s"
 msgid "%s is open"
 msgstr "Ya se abrió %s"
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd skirmish_main.gd
-#, c-format
-msgid "%s: %s"
-msgstr "%s: %s"
-
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
 msgid "+%d block of %s · %s"
@@ -4554,22 +5157,10 @@ msgstr "II"
 msgid "III"
 msgstr "III"
 
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
-msgid "Keep playing"
-msgstr "Seguir jugando"
-
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
 msgid "Kit%d"
 msgstr "Kit%d"
-
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/pocket_main.gd pocket/tabla.gd
-msgid "Leaderboard"
-msgstr "Tabla"
-
-#: pocket/hora_pico/hora_pico.gd pocket/mudanza/mudanza.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
-msgid "Leave"
-msgstr "Salir"
 
 #: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd
 msgid "Leave this run?"
@@ -4583,10 +5174,6 @@ msgstr "Largo alcance"
 #, c-format
 msgid "Need $%d more"
 msgstr "Faltan $%d"
-
-#: pocket/hora_pico/hora_pico.gd pocket/mudanza/mudanza.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
-msgid "New best on this device"
-msgstr "Nueva marca en este dispositivo"
 
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
@@ -4604,10 +5191,6 @@ msgstr "En esta oleada no: viene un jefe."
 #: pocket/hora_pico/hora_pico.gd
 msgid "Nothing special. Just the usual gentrifiers."
 msgstr "Nada especial. Los gentrificadores de siempre."
-
-#: pocket/hora_pico/hora_pico.gd pocket/pleito/pleito.gd pocket/turnos/turnos.gd
-msgid "OK"
-msgstr "Va"
 
 #: pocket/hora_pico/hora_pico.gd
 #, c-format
@@ -5418,10 +6001,6 @@ msgstr "Ayer"
 msgid "Yesterday · %d players. Only checked runs count."
 msgstr "Ayer · %d jugadores. Solo cuentan las partidas revisadas."
 
-#: pocket/neighborhood.gd pocket/tabla.gd pocket/turnos/turnos.gd
-msgid "You"
-msgstr "Tú"
-
 #: pocket/neighborhood.gd
 #, c-format
 msgid "Your run counts for %s: it's in their three best."
@@ -5434,10 +6013,6 @@ msgstr "Tus puntos suman para ella en la tabla de la cuadra. Puedes cambiarla de
 #: pocket/pleito/arena.gd
 msgid "Meeting!"
 msgstr "¡Junta!"
-
-#: pocket/pleito/arena.gd
-msgid "Stunned"
-msgstr "En shock"
 
 #: pocket/pleito/pleito.gd
 #, c-format
@@ -5554,10 +6129,6 @@ msgstr "Cómo funciona la cuadra"
 #: pocket/pleito/pleito.gd pocket/turnos/turnos.gd
 msgid "Let's go"
 msgstr "Vamos"
-
-#: pocket/pleito/pleito.gd
-msgid "Link copied"
-msgstr "Enlace copiado"
 
 #: pocket/pleito/pleito.gd
 msgid "Looking for neighbors"
@@ -5895,10 +6466,6 @@ msgid "Bring progress"
 msgstr "Traer progreso"
 
 #: pocket/pocket_main.gd
-msgid "Bronca en la Glorieta"
-msgstr "Bronca en la Glorieta"
-
-#: pocket/pocket_main.gd
 msgid "Bronze"
 msgstr "Bronce"
 
@@ -5928,10 +6495,6 @@ msgstr "Cobrar %d Varos"
 #: pocket/pocket_main.gd
 msgid "Collection"
 msgstr "Colección"
-
-#: pocket/pocket_main.gd pocket/turnos/turnos.gd
-msgid "Copied"
-msgstr "Copiado"
 
 #: pocket/pocket_main.gd
 msgid "Copy my progress"
@@ -6045,8 +6608,8 @@ msgid "Less motion"
 msgstr "Menos movimiento"
 
 #: pocket/pocket_main.gd
-msgid "Live street duel around Cibeles."
-msgstr "Duelo en vivo alrededor de Cibeles."
+msgid "Live street duel: your Cibeles against theirs."
+msgstr "Duelo callejero en vivo: tu Cibeles contra la suya."
 
 #: pocket/pocket_main.gd
 msgid "Maqueta art (new look)"
@@ -6332,12 +6895,16 @@ msgid "All games"
 msgstr "Todos"
 
 #: pocket/tabla.gd
+msgid "Bronca"
+msgstr "Bronca"
+
+#: pocket/tabla.gd
 msgid "Every match you finish, in every game, earns points."
 msgstr "Cada partida que terminas, en cualquier juego, suma puntos."
 
 #: pocket/tabla.gd
-msgid "Harder settings are worth more, up to twice: Hora Pico's levels and streets, 30 Turnos' computer level and rivals, later Mudanza trucks."
-msgstr "Lo difícil vale más, hasta el doble: los niveles y calles de Hora Pico, el nivel y los rivales de 30 Turnos, los camiones más avanzados de La Mudanza."
+msgid "Harder settings are worth more, up to twice: Hora Pico's levels and streets, 30 Turnos' computer level and rivals, later Mudanza trucks, Bronca's computer level and ranked matches."
+msgstr "Lo más difícil vale más, hasta el doble: los niveles y calles de Hora Pico, el nivel de la computadora y los rivales de 30 Turnos, los camiones más avanzados de Mudanza, el nivel de la computadora en Bronca y sus partidas de ranking."
 
 #: pocket/tabla.gd
 msgid "How points work"
@@ -6554,10 +7121,6 @@ msgid "After 30 turns the highest score wins. Take every capital to win early."
 msgstr "Tras 30 turnos gana el puntaje más alto. Toma todas las capitales para ganar antes."
 
 #: pocket/turnos/turnos.gd
-msgid "Against the computer"
-msgstr "Contra la computadora"
-
-#: pocket/turnos/turnos.gd
 msgid "Age up"
 msgstr "Subir de era"
 
@@ -6616,10 +7179,6 @@ msgstr "Las colonias producen"
 #: pocket/turnos/turnos.gd
 msgid "Comes with a later age."
 msgstr "Llega en una era más adelante."
-
-#: pocket/turnos/turnos.gd
-msgid "Copy the code"
-msgstr "Copiar el código"
 
 #: pocket/turnos/turnos.gd
 msgid "Couldn't reach the neighborhood."
@@ -9346,7 +9905,7 @@ msgstr "Rival clásico"
 msgid "Conquest"
 msgstr "Conquista"
 
-#: ui/home_screen.gd
+#: ui/home_screen.gd content/bronca.v1.json (name)
 msgid "Copilco"
 msgstr "Copilco"
 
@@ -9410,7 +9969,7 @@ msgstr "Marchas, lluvia y obras"
 msgid "Medium"
 msgstr "Mediano"
 
-#: ui/home_screen.gd
+#: ui/home_screen.gd content/bronca.v1.json (name)
 msgid "Narvarte"
 msgstr "Narvarte"
 

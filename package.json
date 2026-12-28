@@ -41,10 +41,13 @@
     "pocket:verify": "node scripts/pocket-verify.mjs",
     "pocket:integration": "node scripts/pocket-integration.mjs",
     "pocket:board-read": "node scripts/pocket-board-read.mjs",
-    "pleito:balance": "node scripts/pleito-balance.mjs"
+    "pleito:balance": "node scripts/pleito-balance.mjs",
+    "bronca:integration": "node scripts/bronca-integration.mjs",
+    "bronca:balance": "node scripts/bronca-balance.mjs"
   },
   "dependencies": {
     "@golden-frijoles/sdk": "1.1.0",
-    "pg": "8.16.3"
+    "pg": "8.16.3",
+    "ws": "8.23.4"
   }
 }

@@ -134,13 +134,15 @@ jobs:
       - uses: ./.github/actions/setup-godot
       - name: Pocket Godot tests
         run: |
-          for test in canon_test.gd pleito_test.gd depa_test.gd hora_pico_test.gd turnos_test.gd mudanza_test.gd \
+          for test in canon_test.gd pleito_test.gd depa_test.gd hora_pico_test.gd turnos_test.gd mudanza_test.gd bronca_test.gd bronca_client_test.gd \
             pocket_client_test.gd maqueta_pocket_test.gd pocket_layout_test.gd; do
             echo "::group::$test"
             "$GODOT_BIN" --headless --path game --script "res://tests/$test"
             echo "::endgroup::"
           done
       - run: npm run pocket:integration
+      - run: npm run bronca:integration
+      - run: npm run bronca:balance
 
   integrations:
     needs: changes

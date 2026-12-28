@@ -25,9 +25,10 @@ func _run() -> void:
 	hub.profile.data.extra.erase("colonia")
 	GameText.apply("en")
 	check(hub.find_children("Mode_*", "Button", true, false).size() == 5, "the hub lists five modes")
-	check(hub.find_child("Mode_bronca", true, false).disabled, "a mode that hasn't shipped can't be opened")
+	check(hub.find_children("Mode_*", "Button", true, false).all(func(tile: Button) -> bool: return not tile.disabled), "every mode can be opened")
 	check(hub.find_child("Depa", true, false) != null, "the hub shows your place")
 	_check_targets("hub")
+	check(load("res://pocket/kit.gd").display().has_char("»".unicode_at(0)), "the help strip's arrow has a glyph")
 	for glyph in "★♥☝✓":
 		check(ThemeDB.fallback_font.fallbacks.any(func(font: Font) -> bool: return font.has_char(glyph.unicode_at(0))), "the bundled fonts draw " + glyph)
 	hub.find_child("Mode_pleito", true, false).pressed.emit()

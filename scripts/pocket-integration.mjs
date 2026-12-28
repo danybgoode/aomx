@@ -102,6 +102,18 @@ try {
   const forgedRushAnswer = await post('/v1/match/pocket/submit', { mode: 'hora_pico', install_id: install(8), colonia: 'narvarte', recording: forgedRush });
   check(forgedRushAnswer.status === 'quarantined', 'a Hora Pico run with a changed score is quarantined');
 
+  // Bronca against the computer: checked, worth points, and watchable by its id.
+  const brawl = play({ mode: 'bronca', seed: 4242, level: 0 });
+  const brawlAnswer = await post('/v1/match/pocket/submit', { mode: 'bronca', install_id: install(11), colonia: 'narvarte', recording: brawl });
+  check(brawlAnswer.status === 'verified' && brawlAnswer.score === brawl.result.score && typeof brawlAnswer.run_id === 'string',
+    `a Bronca match against the computer is re-simulated and verified (score ${brawlAnswer.score})`);
+  const watched = await post('/v1/match/pocket/bronca/replay', { id: brawlAnswer.run_id });
+  check(watched.ok && watched.recording.actions.length === brawl.actions.length, 'its shared link brings back the whole match');
+  const forgedBrawl = structuredClone(brawl);
+  forgedBrawl.actions.push([brawl.ticks - 1, 0, 'foraneo', 10, 10]);
+  const forgedBrawlAnswer = await post('/v1/match/pocket/submit', { mode: 'bronca', install_id: install(12), colonia: 'narvarte', recording: forgedBrawl });
+  check(forgedBrawlAnswer.status === 'quarantined', `a padded Bronca recording is quarantined (${forgedBrawlAnswer.reason})`);
+
   // 30 Turnos rooms: two people and a computer rival; every turn is replayed by the headless game.
   const seats = [{ faction: 'regios', ai: -1 }, { faction: 'poblanos', ai: -1 }, { faction: 'oaxaquenos', ai: 1 }];
   const made = await post('/v1/match/pocket/room/create', { install_id: install(9), seats });

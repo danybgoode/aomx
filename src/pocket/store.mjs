@@ -71,6 +71,24 @@ export class MemoryPocketStore {
     return [...(this.rooms?.values() ?? [])].filter(room => room.members.includes(hash))
       .sort((a, b) => b.updated_at - a.updated_at).map(room => structuredClone(room));
   }
+  async duelist(hash) { return { trophies: 0, won: 0, lost: 0, ...(this.duelists?.get(hash) ?? {}) }; }
+  async moveTrophies(hash, change, outcome) {
+    this.duelists ??= new Map();
+    const row = await this.duelist(hash);
+    row.trophies = Math.max(0, row.trophies + change);
+    if (outcome === 'win') row.won += 1;
+    if (outcome === 'loss') row.lost += 1;
+    this.duelists.set(hash, row);
+    return row;
+  }
+  async insertDuel(duel) { (this.duelRows ??= new Map()).set(duel.id, structuredClone({ ...duel, at: Date.now() + this.duelRows.size })); }
+  async getDuel(id) { const row = this.duelRows?.get(id); return row ? structuredClone(row) : null; }
+  async duelsBetween(hashes, day) {
+    return [...(this.duelRows?.values() ?? [])].filter(row => row.ranked && row.day === day && hashes.every(hash => row.players.includes(hash))).length;
+  }
+  async duelsFor(hash) {
+    return [...(this.duelRows?.values() ?? [])].filter(row => row.players.includes(hash)).sort((a, b) => b.at - a.at).slice(0, 10).map(row => structuredClone(row));
+  }
   async close() {}
 }
 
@@ -203,6 +221,46 @@ export class PostgresPocketStore {
       from alpha_private.pocket_rooms where members @> jsonb_build_array($1::text)
       order by updated_at desc limit 40`, [hash]);
     return rows.map(row => ({ ...row, seed: Number(row.seed) }));
+  }
+
+  async duelist(hash) {
+    const { rows } = await this.pool.query('select trophies, won, lost from alpha_private.pocket_duelists where install_hash=$1', [hash]);
+    return rows[0] ?? { trophies: 0, won: 0, lost: 0 };
+  }
+
+  async moveTrophies(hash, change, outcome) {
+    const won = outcome === 'win' ? 1 : 0;
+    const lost = outcome === 'loss' ? 1 : 0;
+    const { rows } = await this.pool.query(`insert into alpha_private.pocket_duelists as d (install_hash, trophies, won, lost)
+      values ($1, greatest(0, $2::int), $3, $4) on conflict (install_hash) do update
+      set trophies = greatest(0, d.trophies + $2::int), won = d.won + $3, lost = d.lost + $4, updated_at = now()
+      returning trophies, won, lost`, [hash, change, won, lost]);
+    return rows[0];
+  }
+
+  async insertDuel(duel) {
+    await this.pool.query(`insert into alpha_private.pocket_duels (duel_id, rules, ranked, players, colonias, winner, ending, trophies, recording)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`, [duel.id, duel.rules, duel.ranked, JSON.stringify(duel.players), JSON.stringify(duel.colonias),
+      duel.winner, duel.ending, JSON.stringify(duel.trophies), JSON.stringify(duel.recording)]);
+  }
+
+  async getDuel(id) {
+    const { rows } = await this.pool.query(`select duel_id as id, ranked, players, colonias, winner, ending, trophies, recording
+      from alpha_private.pocket_duels where duel_id=$1`, [id]);
+    return rows[0] ?? null;
+  }
+
+  /** Ranked duels between these two devices on a Mexico City day. */
+  async duelsBetween(hashes, day) {
+    const { rows } = await this.pool.query(`select count(*)::int as n from alpha_private.pocket_duels
+      where ranked and players @> $1::jsonb and to_char(created_at at time zone 'America/Mexico_City', 'YYYY-MM-DD') = $2`, [JSON.stringify(hashes), day]);
+    return rows[0].n;
+  }
+
+  async duelsFor(hash) {
+    const { rows } = await this.pool.query(`select duel_id as id, ranked, players, colonias, winner, ending, trophies
+      from alpha_private.pocket_duels where players @> jsonb_build_array($1::text) order by created_at desc limit 10`, [hash]);
+    return rows;
   }
 
   async close() { await this.pool.end(); }

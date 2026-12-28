@@ -27,7 +27,7 @@ async function readJson(req, limit = MAX_BODY) {
 }
 
 export function serveMatch(session, { host = '127.0.0.1', port = 8790,
-  trustProxyClientIp = false, allowedWebOrigins = [], pocket = null } = {}) {
+  trustProxyClientIp = false, allowedWebOrigins = [], pocket = null, duels = null } = {}) {
   if (!Array.isArray(allowedWebOrigins)) throw new Error('allowedWebOrigins must be an array of exact HTTP(S) origins');
   const allowedOrigins = new Set();
   for (const origin of allowedWebOrigins) {
@@ -57,6 +57,7 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
           '/v1/match/pocket/start': 'POST', '/v1/match/pocket/submit': 'POST', '/v1/match/pocket/board': 'POST', '/v1/match/pocket/week': 'POST', '/v1/match/pocket/tabla': 'POST',
           '/v1/match/pocket/room/create': 'POST', '/v1/match/pocket/room/join': 'POST', '/v1/match/pocket/room/state': 'POST',
           '/v1/match/pocket/room/turn': 'POST', '/v1/match/pocket/room/mine': 'POST',
+          '/v1/match/pocket/bronca': 'POST', '/v1/match/pocket/bronca/replay': 'POST',
         };
         const requestedHeaders = (req.headers['access-control-request-headers'] ?? '').toLowerCase()
           .split(',').map(header => header.trim()).filter(Boolean);
@@ -94,7 +95,7 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
     if (hits.size > 10000) for (const [key, value] of hits) if (value.minute < minute) hits.delete(key);
     try {
       if (req.method === 'GET' && path === '/healthz') {
-        return send(res, 200, { ok: true, service: 'aomx-match', status: session.status });
+        return send(res, 200, { ok: true, service: 'aomx-match', status: session.status, ...(duels ? { duels: duels.size } : {}) });
       }
       if (req.method === 'POST' && path === '/v1/match/create' && typeof session.create === 'function') {
         if (limitedSource(5)) return send(res, 429, { ok: false, reason: 'rate_limited' });
@@ -151,7 +152,8 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
         // 30 Turnos rooms between friends (#34 S2).
         '/v1/match/pocket/room/create': ['roomCreate', 10, MAX_BODY], '/v1/match/pocket/room/join': ['roomJoin', 30, MAX_BODY],
         '/v1/match/pocket/room/state': ['roomState', 120, MAX_BODY], '/v1/match/pocket/room/turn': ['roomTurn', 30, 65536],
-        '/v1/match/pocket/room/mine': ['roomMine', 60, MAX_BODY] };
+        '/v1/match/pocket/room/mine': ['roomMine', 60, MAX_BODY],
+        '/v1/match/pocket/bronca': ['bronca', 60, MAX_BODY], '/v1/match/pocket/bronca/replay': ['broncaReplay', 60, MAX_BODY] };
       if (pocket && req.method === 'POST' && pocketRoutes[path]) {
         const [method, limit, bodyLimit] = pocketRoutes[path];
         if (limitedSource(limit * 5)) return send(res, 429, { ok: false, reason: 'rate_limited' });
@@ -169,6 +171,8 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
       return send(res, 503, { ok: false, reason: 'service_unavailable' });
     }
   });
+  // Bronca en la Glorieta: live duels over a WebSocket on the same port and origins.
+  duels?.attach(server, { allowedOrigins, trustProxyClientIp });
   server.listen(port, host);
   return server;
 }

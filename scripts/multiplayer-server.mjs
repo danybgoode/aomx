@@ -7,6 +7,7 @@ import { PublicRoomHub } from '../src/multiplayer/rooms.mjs';
 import { serveMatch } from '../src/multiplayer/http.mjs';
 import { PocketService } from '../src/pocket/service.mjs';
 import { PostgresPocketStore } from '../src/pocket/store.mjs';
+import { DuelHub } from '../src/pocket/duels.mjs';
 import { GodotPocketVerifier } from '../src/pocket/verifier.mjs';
 
 const databaseUrl = process.env.AOMX_MATCH_DATABASE_URL;
@@ -37,21 +38,25 @@ const session = process.env.AOMX_PUBLIC_ROOMS_ENABLED === '1'
 // Each pocket mode answers only while its `pocket.<mode>_enabled` flag serves true (default off).
 // Without migration 007 the pocket routes stay closed instead of failing the match host.
 let pocket = null;
+let duels = null;
 const pocketStore = new PostgresPocketStore(databaseUrl);
 try {
   await pocketStore.health();
-  pocket = new PocketService({ store: pocketStore, verifier: new GodotPocketVerifier({ godotBin, gamePath }),
-    isEnabled: (mode, installHash) => Boolean(provider?.resolveBooleanEvaluation(
-      `pocket.${mode}_enabled`, false, { targetingKey: installHash }).value) });
+  const isEnabled = (mode, installHash) => Boolean(provider?.resolveBooleanEvaluation(
+    `pocket.${mode}_enabled`, false, { targetingKey: installHash }).value);
+  pocket = new PocketService({ store: pocketStore, verifier: new GodotPocketVerifier({ godotBin, gamePath }), isEnabled });
+  // Results of live duels get their own checker, so a leaderboard queue never holds up an ending.
+  duels = new DuelHub({ store: pocketStore, verifier: new GodotPocketVerifier({ godotBin, gamePath }), isEnabled });
+  pocket.duels = duels;
 } catch (error) {
   process.stderr.write(`pocket store unavailable (${error.code ?? error.name}); pocket routes closed\n`);
   await pocketStore.close();
 }
-const server = serveMatch(session, { pocket, host: '0.0.0.0', port: Number(process.env.AOMX_MATCH_PORT ?? 8790),
+const server = serveMatch(session, { pocket, duels, host: '0.0.0.0', port: Number(process.env.AOMX_MATCH_PORT ?? 8790),
   trustProxyClientIp: process.env.AOMX_TRUST_PROXY_CLIENT_IP === '1',
   allowedWebOrigins: (process.env.AOMX_MATCH_WEB_ORIGINS ?? process.env.AOMX_MATCH_WEB_ORIGIN ?? '')
     .split(',').map(origin => origin.trim()).filter(Boolean) });
 server.on('listening', () => process.stdout.write(`aomx match listening on ${server.address().port}\n`));
-async function stop() { server.close(); session.close(); provider?.shutdown(); await store.close(); if (pocket) await pocketStore.close(); }
+async function stop() { duels?.close(); server.close(); session.close(); provider?.shutdown(); await store.close(); if (pocket) await pocketStore.close(); }
 process.once('SIGINT', stop);
 process.once('SIGTERM', stop);
