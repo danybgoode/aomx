@@ -30,6 +30,8 @@ func _run() -> void:
 	await process_frame
 	check(hub.profile.data.modes.bronca.seen_help, "the help shows once")
 	check(view.find_child("FindRival", true, false).disabled, "without a connection only the computer plays")
+	view.search("ranked")
+	check(view.searching.is_empty() and view.search_sheet == null and not view.find_children("Card", "PanelContainer", true, false).is_empty(), "playing people first asks which colonia you're from")
 	await _deck(view)
 	view.show_lobby()
 	view.find_child("Bot_0", true, false).pressed.emit()

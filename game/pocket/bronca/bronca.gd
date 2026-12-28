@@ -106,7 +106,7 @@ func _me() -> Dictionary:
 		"rules": Duel.content().rules, "canon": Canon.data().canon_id, "t": "hello"}
 
 func online() -> bool:
-	return neighbors.available() and not Neighborhood.colonia(hub).is_empty()
+	return neighbors.available()
 
 # ---------------------------------------------------------------- pages
 
@@ -362,6 +362,10 @@ static func card_rule(id: String) -> String:
 # ---------------------------------------------------------------- finding people
 
 func search(want: String, code: String = "") -> void:
+	if Neighborhood.colonia(hub).is_empty():
+		# First time playing people: which colonia are you from?
+		Neighborhood.pick_colonia(self, hub, func() -> void: search(want, code))
+		return
 	searching = want
 	search_left = GRACE
 	var hello := _me()
