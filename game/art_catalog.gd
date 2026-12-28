@@ -8,9 +8,11 @@ const MAQUETA_MANIFEST_PATH := "res://assets/maqueta-pack.json"
 const ILUSTRADO_MANIFEST_PATH := "res://assets/ilustrado-pack.json"
 const PIXEL_MANIFEST_PATH := "res://assets/pixel-pack.json"
 const MAQUETA_BLOCKS := 6
+const PIXEL_BLOCKS := ["centro", "condesa", "coyoacan", "delvalle", "romanorte", "santafe", "tepito", "offices", "polanco"]
+## Who plays each RTS role in pixel art.
+const PIXEL_CAST := {"worker": "foraneo", "melee": "asambleista", "ranged": "godin", "armored": "mirrey", "siege": "broker", "support": "barista", "bicitaxi": "bicitaxista"}
 
-## "classic" draws the first sprites; "pixel" draws those plus the finished pixel characters (px_<id>,
-## picked by the match) until everything is redrawn; "maqueta" swaps every id that has a Maqueta version (mq_<id>).
+## "classic" draws the first sprites (tests only now); "pixel" swaps in the pixel twins (px_<id>); "maqueta" swaps every id that has a Maqueta version (mq_<id>).
 var style := "classic"
 var aliases: Dictionary = {}
 ## Ilustrado CDMX (Hora Pico, owner call 2026-12-11): on top of Maqueta, every id that has an
@@ -88,9 +90,35 @@ func _load_scaled(id: String, record: Dictionary, image: Image) -> void:
 func resolve(id: String) -> String:
 	if id.begins_with("il_"):
 		return id if textures.has(id) else resolve("mq_" + id.trim_prefix("il_"))
+	if style == "pixel":
+		return _resolve_pixel(id)
 	var found := _resolve_maqueta(id)
 	if ilustrado and found.begins_with("mq_") and textures.has("il_" + found.trim_prefix("mq_")):
 		return "il_" + found.trim_prefix("mq_")
+	return found
+
+## Every Maqueta id has a pixel twin (px_<id>), so whatever the match asks for is found through Maqueta.
+func _resolve_pixel(id: String) -> String:
+	if id.begins_with("px_"):
+		return id
+	if aliases.has(id):
+		return aliases[id]
+	var found := id
+	if id.begins_with("prop_block_"):
+		found = "px_prop_block_%d" % maxi(0, PIXEL_BLOCKS.find(id.trim_prefix("prop_block_")))
+	elif id == "mq_landmark_roma":
+		found = "px_building_wonder"
+	else:
+		style = "maqueta"
+		found = "px_" + _resolve_maqueta(id).trim_prefix("mq_")
+		style = "pixel"
+		aliases.erase(id)
+		if found.begins_with("px_unit_"):
+			var parts := found.trim_prefix("px_unit_").trim_prefix("canon_").split("_")
+			found = "px_unit_%s_%s" % [PIXEL_CAST.get(parts[0], parts[0]), "red" if "red" in parts else "blue"]
+	if not textures.has(found):
+		found = id
+	aliases[id] = found
 	return found
 
 func _resolve_maqueta(id: String) -> String:
@@ -144,6 +172,10 @@ func facing(id: String, direction: Vector2) -> Dictionary:
 func is_maqueta(id: String) -> bool:
 	var drawn := resolve(id)
 	return drawn.begins_with("mq_") or drawn.begins_with("il_")
+
+## Redrawn art stands on its pivot and shows its own damage; the first sprites need help with both.
+func is_redrawn(id: String) -> bool:
+	return is_maqueta(id) or resolve(id).begins_with("px_")
 
 func texture(id: String) -> Texture2D:
 	id = resolve(id)

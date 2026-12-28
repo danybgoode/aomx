@@ -218,10 +218,10 @@ if (pixel.schema_version !== 1 || pixel.tile_ground_size?.join("x") !== "48x24")
 for (const asset of pixel.assets ?? []) {
   if (ids.has(asset.id)) errors.push("duplicate ID " + asset.id);
   ids.add(asset.id);
-  if (!/^px_unit_[a-z]+_(blue|red)$/.test(asset.id) || asset.rights !== "project-original-procedural" || asset.export_recipe !== "art/pixel/hoja.py") errors.push(asset.id + ": contract mismatch");
+  if (!(asset.category === "unit" ? /^px_unit_[a-z]+_(blue|red)$/ : /^px_[a-z0-9_]+$/).test(asset.id) || asset.rights !== "project-original-procedural" || asset.export_recipe !== `art/pixel/${asset.category === "unit" ? "hoja" : "juego"}.py`) errors.push(asset.id + ": contract mismatch");
   const png = fs.readFileSync(path.join(root, "game", String(asset.path).slice("res://".length)));
   if (crypto.createHash("sha256").update(png).digest("hex") !== asset.export_sha256) errors.push(asset.id + ": export_sha256 mismatch");
-  if (png.readUInt32BE(16) !== asset.canvas[0] || png.readUInt32BE(20) !== asset.canvas[1]) errors.push(asset.id + ": canvas mismatch");
+  if (png.readUInt32BE(16) !== asset.canvas[0] * (asset.frames?.length ?? 1) || png.readUInt32BE(20) !== asset.canvas[1]) errors.push(asset.id + ": canvas mismatch");
 }
 for (const [who, actor] of Object.entries(pixel.actors ?? {})) for (const color of ["blue", "red"]) {
   if (!ids.has(`px_unit_${who}_${color}`)) errors.push(`pixel ${who}/${color} still missing`);

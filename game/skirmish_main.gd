@@ -58,6 +58,7 @@ const RESULT_TIPS := {
 const RESOURCE_IDS := ["comida", "materiales", "varos", "terrenos"]
 const BUILD_CHOICES := ["depot", "housing", "registry", "barracks"]
 const LOT_ART := "mq_prop_lot"
+const UNIT_SHADOW := [Vector2(-9, 0), Vector2(-6, -3), Vector2(0, -4), Vector2(8, -3), Vector2(12, 0), Vector2(8, 3), Vector2(0, 4), Vector2(-6, 3)]
 const RESOURCE_COLORS := {"comida": Color("93d38b"), "materiales": Color("c4c8d2"), "varos": Color("f3c666"), "terrenos": Color("b9a4e8")}
 const AGE_NAMES := {"foranea": "Foránea", "universitaria": "Universitaria", "godin": "Godín", "gentrificacion": "Gentrificación"}
 const FACTION_NAMES := {"regios": "Regios", "poblanos": "Poblanos", "oaxaquenos": "Oaxaqueños", "veracruzanos": "Veracruzanos"}
@@ -3671,7 +3672,9 @@ func _actor_art_id(entity: Dictionary) -> String:
 	var kind := str(entity.kind)
 	if kind in sim.content.buildings:
 		var building_id := "building_cdmx_" + ("roma_command_post" if kind == "command_post" else kind)
-		if art.style == "maqueta" and entity.get("complete", true):
+		if kind == "wonder" and art_style == "pixel":
+			return "px_building_wonder"
+		if entity.get("complete", true):
 			# Damage shows in two stages: cracks below 70%, scaffolding and a tarp below 40%.
 			var full_health := float(sim._starting_health(entity.side, kind))
 			var share := float(entity.get("hp", full_health)) / maxf(1.0, full_health)
@@ -3691,7 +3694,7 @@ func _actor_art_id(entity: Dictionary) -> String:
 	return _canon_art_id(kind, _faction_color(entity.side))
 
 func _step_maqueta_life(delta: float) -> void:
-	if art_style != "maqueta" or sim == null:
+	if sim == null:
 		return
 	if fx_sim != sim.get_instance_id():
 		fx_sim = sim.get_instance_id()
@@ -4114,15 +4117,26 @@ func _draw_traffic() -> void:
 			if not sim.is_avenue(tile) or not sim.is_visible(Skirmish.HUMAN, tile) or not sim._walkable(tile) or sim._in_district(tile):
 				continue
 			var sitting := -1
+			var at_heart := false
 			for planton in sim.plantones:
 				if sim._distance(tile, planton.pos) <= int(sim.content.tricks.melee.radius):
 					sitting = planton.side
+					at_heart = at_heart or tile == planton.pos
 			if sitting != -1:
 				traffic_layer.draw_colored_polygon(_diamond(ground), Color(_team_tint(sitting), 0.3))
-				if sim._unit_at(tile) == -1:
+				if art_style == "pixel" and _club(sitting) == Skirmish.POBLANOS:
+					# His stand, and tables all the way down the street.
+					if at_heart:
+						_draw_street_prop("px_prop_stand", ground + Vector2(-16, -8))
+					elif sim._unit_at(tile) == -1:
+						_draw_street_prop("px_prop_table_%d" % posmod(tile.x * 5 + tile.y * 11, 4), ground)
+				elif sim._unit_at(tile) == -1:
 					_draw_marchers(ground, posmod(tile.x * 5 + tile.y * 11, 4))
 				continue
 			if works and posmod(tile.x * 7 + tile.y * 13, 5) == 0 and sim._unit_at(tile) == -1:
+				if art_style == "pixel":
+					_draw_street_prop("px_prop_cone", ground)
+					continue
 				for cone in [Vector2(-8, 2), Vector2(6, -3)]:
 					var foot: Vector2 = ground + cone
 					traffic_layer.draw_colored_polygon(PackedVector2Array([foot + Vector2(-4, 0), foot + Vector2(4, 0), foot + Vector2(0, -12)]), Color("f0742c"))
@@ -4137,7 +4151,13 @@ func _draw_traffic() -> void:
 			if pick < 4:
 				_draw_car(ground, not sim.is_avenue(tile + Vector2i.RIGHT) and not sim.is_avenue(tile + Vector2i.LEFT), CAR_COLORS[pick])
 
+func _draw_street_prop(id: String, ground: Vector2) -> void:
+	traffic_layer.draw_texture(art.texture(id), ground - art.pivot(id))
+
 func _draw_marchers(ground: Vector2, variant: int) -> void:
+	if art_style == "pixel":
+		_draw_street_prop("px_prop_march_%d" % (variant % 4), ground)
+		return
 	# Two or three people and one sign per tile. Small on purpose: the crowd is scenery, your crew isn't.
 	for i in 2 + variant % 2:
 		var at: Vector2 = ground + [Vector2(-9, 1), Vector2(6, 5), Vector2(3, -5)][i]
@@ -4152,6 +4172,9 @@ func _draw_marchers(ground: Vector2, variant: int) -> void:
 		traffic_layer.draw_line(pole + Vector2(-2, -25), pole + Vector2(5, -25), Color("c8394a"), 1.5)
 
 func _draw_car(ground: Vector2, along_y: bool, paint: Color) -> void:
+	if art_style == "pixel":
+		_draw_street_prop("px_car_%s_%s" % [["taxi", "pesero", "auto", "vocho"][maxi(0, CAR_COLORS.find(paint))], "b" if along_y else "a"], ground)
+		return
 	# Two boxes on the tile's axes: a body and a cabin, with the brake lights on.
 	var long := Vector2(-11, 5.5) if along_y else Vector2(11, 5.5)
 	var wide := Vector2(5.5, 2.75) if along_y else Vector2(-5.5, 2.75)
@@ -4405,16 +4428,16 @@ func _draw_city_edge(visible_board: Rect2, front: bool) -> void:
 			var fade := clampf(1.0 - float(depth - 1) / float(EDGE_TILES - 1), 0.0, 1.0)
 			var street := posmod(x, 4) == 0 or posmod(y, 4) == 0
 			if visible_board.grow(30).has_point(center):
-				terrain_layer.draw_texture(art.texture("terrain_asphalt_0" if street else "terrain_sidewalk_0"), center - Vector2(24, 12), Color(0.34, 0.38, 0.48, fade))
+				terrain_layer.draw_texture(art.texture("terrain_asphalt_0" if street else "terrain_sidewalk_0"), center - (art.pivot("terrain_asphalt_0") if art_style == "pixel" else Vector2(24, 12)), Color(0.34, 0.38, 0.48, fade))
 			if posmod(x, 4) == 1 and posmod(y, 4) == 1 and depth >= (8 if front else 2):
 				blocks.append(Vector3i(x, y, depth))
 	blocks.sort_custom(func(a: Vector3i, b: Vector3i) -> bool: return a.x + a.y < b.x + b.y if a.x + a.y != b.x + b.y else a.x < b.x)
 	for block in blocks:
 		var id: String = "prop_block_" + CITY_BLOCKS[posmod(block.x * 7 + block.y * 13 + block.x * block.y, CITY_BLOCKS.size())]
-		var foot := _tile_to_screen(Vector2i(block.x + 1, block.y + 1)) + Vector2(0, 12)
+		var foot := _tile_to_screen(Vector2i(block.x + 1, block.y + 1)) + Vector2(0, 24 if art_style == "pixel" else 12)
 		if visible_board.grow(130).has_point(foot):
 			var fade := clampf(1.15 - float(block.z) / float(EDGE_TILES), 0.0, 1.0)
-			var block_at := foot - art.pivot(id) if art.is_maqueta(id) else foot - Vector2(48, 123)
+			var block_at := foot - art.pivot(id) if art.is_redrawn(id) else foot - Vector2(48, 123)
 			terrain_layer.draw_texture(art.texture(id), block_at, Color(0.5, 0.54, 0.66, fade))
 
 func _scenery_tint(tile: Vector2i) -> Color:
@@ -4513,12 +4536,58 @@ func _draw_terrain() -> void:
 			var center := _tile_to_screen(tile)
 			if not area.has_point(center):
 				continue
-			terrain_layer.draw_texture(art.texture(_terrain_id(tile)), center - Vector2(24, 12))
+			if art_style == "pixel":
+				var ground_id := _terrain_id(tile)
+				terrain_layer.draw_texture(art.texture(ground_id), center - art.pivot(ground_id))
+			else:
+				terrain_layer.draw_texture(art.texture(_terrain_id(tile)), center - Vector2(24, 12))
+			if art_style == "pixel":
+				continue
 			if sim.elevated_tiles.has(tile):
 				terrain_layer.draw_colored_polygon(_diamond(center), Color(0.9, 0.79, 0.42, 0.25))
 			if sim._wall(tile):
 				terrain_layer.draw_texture(art.texture("prop_barricade"), center - art.pivot("prop_barricade"))
+	if art_style == "pixel":
+		_draw_pixel_streets(area, tiles)
 	_draw_city_edge(area, true)
+
+## Kerbs, gutters, lane marks and crossings, read from the map itself: what makes a grid look like a street.
+func _draw_pixel_streets(area: Rect2, tiles: Rect2i) -> void:
+	var sides := [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
+	var bounds := Rect2i(0, 0, sim.map_width, sim.map_height)
+	for y in range(tiles.position.y, tiles.end.y):
+		for x in range(tiles.position.x, tiles.end.x):
+			var tile := Vector2i(x, y)
+			var center := _tile_to_screen(tile)
+			if not area.has_point(center):
+				continue
+			var road := _terrain_id(tile).contains("asphalt")
+			var open: Array = sides.map(func(way: Vector2i) -> bool: return not bounds.has_point(tile + way) or _terrain_id(tile + way).contains("asphalt"))
+			for side in 4:
+				if road != bool(open[side]):
+					var edge := "px_terrain_%s_%d" % ["gutter" if road else "curb", side]
+					terrain_layer.draw_texture(art.texture(edge), center - art.pivot(edge))
+			if road and not sim._wall(tile):
+				for axis in 2:
+					# A street one tile wide that runs along this axis.
+					if open[axis] and open[axis + 2] and not open[1 - axis] and not open[3 - axis]:
+						var ahead: Vector2i = sides[axis]
+						var crossing: bool = _is_crossing(tile + ahead) or _is_crossing(tile - ahead)
+						var paint := "px_terrain_%s_%d" % ["zebra" if crossing else "lane", axis]
+						terrain_layer.draw_texture(art.texture(paint), center - art.pivot(paint))
+			if sim.elevated_tiles.has(tile):
+				terrain_layer.draw_colored_polygon(_diamond(center), Color(0.9, 0.79, 0.42, 0.25))
+			if sim._wall(tile):
+				terrain_layer.draw_texture(art.texture("prop_barricade"), center - art.pivot("prop_barricade"))
+
+func _is_crossing(tile: Vector2i) -> bool:
+	if not Rect2i(0, 0, sim.map_width, sim.map_height).has_point(tile) or not _terrain_id(tile).contains("asphalt"):
+		return false
+	var along := 0
+	for pair in [[Vector2i.RIGHT, Vector2i.LEFT], [Vector2i.DOWN, Vector2i.UP]]:
+		if pair.any(func(way: Vector2i) -> bool: return Rect2i(0, 0, sim.map_width, sim.map_height).has_point(tile + way) and _terrain_id(tile + way).contains("asphalt")):
+			along += 1
+	return along == 2
 
 func _draw() -> void:
 	var view_origin := BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset()
@@ -4542,7 +4611,9 @@ func _draw() -> void:
 		for spot in STREET_GREEN[sim.map_id][planted]:
 			for tile in [spot, Vector2i(sim.map_width - 1, sim.map_height - 1) - spot]:
 				if visible_board.grow(110).has_point(_tile_to_screen(tile)):
-					draw_texture(art.texture(planted), _tile_to_screen(tile) - art.pivot(planted), _scenery_tint(tile))
+					# Not every tree in the Roma is a jacaranda.
+					var grown: String = "px_prop_tree" if art_style == "pixel" and planted == "prop_jacaranda" and posmod(tile.x * 3 + tile.y * 5, 3) == 0 else planted
+					draw_texture(art.texture(grown), _tile_to_screen(tile) - art.pivot(grown), _scenery_tint(tile))
 	var medallion_id := "prop_cdmx_cibeles" if sim.map_id == "la_roma" else "prop_plaza_medallion"
 	var center_tile := _center_tile()
 	if visible_board.grow(110).has_point(_tile_to_screen(center_tile)):
@@ -4585,9 +4656,8 @@ func _draw() -> void:
 			if station == selected_source_tile:
 				_draw_sprite_outline("prop_metro", station_rect, MARK_BLUE)
 			draw_texture(art.texture("prop_metro"), station_rect.position, Color.WHITE if sim.is_visible(Skirmish.HUMAN, station) else Color(0.6, 0.64, 0.74))
-	if art_style == "maqueta":
-		_draw_maqueta_ground(visible_board)
-	elif art_style == "pixel":
+	_draw_maqueta_ground(visible_board)
+	if art_style == "pixel":
 		_draw_pixel_fallen(visible_board)
 	_draw_street_rules(visible_board)
 	_draw_rally()
@@ -4626,6 +4696,8 @@ func _draw() -> void:
 			var reach := float(sim.mission_definition.twist.radius)
 			_draw_ground_mark(ground, 24.0 * (reach * 2.0 + 1.0), Color(_team_tint(e.side), 0.4 + 0.5 * boss_pulse), 0.12 + 0.3 * boss_pulse, 2.0)
 		if not is_building:
+			if not pixel.is_empty():
+				draw_colored_polygon(PackedVector2Array(UNIT_SHADOW.map(func(rim: Vector2) -> Vector2: return ground + rim)), Color(0.106, 0.063, 0.157, 0.35))
 			if selected:
 				_draw_ground_mark(ground, 21.0, MARK_BLUE, 0.6)
 			else:
@@ -4640,7 +4712,7 @@ func _draw() -> void:
 				0.0, Vector2(-board_zoom, board_zoom))
 		if id == hovered_entity_id and not selected:
 			_draw_texture_outline(art.texture(art_id) if pixel.is_empty() else pixel.texture, sprite_rect, MARK_BLUE if sim._team(e.side) == 0 else _team_tint(e.side))
-		var hit_left: float = fx_hit.get(id, 0.0) if art_style == "maqueta" else 0.0
+		var hit_left: float = fx_hit.get(id, 0.0)
 		if hit_left > 0.0 and not reduced_motion:
 			sprite_rect.position.x += sin(float(Time.get_ticks_msec()) * 0.08) * 2.5 * hit_left / 0.22
 		draw_texture_rect(_pose_texture(e, art_id, is_building) if pixel.is_empty() else pixel.texture, sprite_rect, false, Color(1.9, 1.9, 1.9) if hit_left > 0.12 else Color.WHITE)
@@ -4648,7 +4720,7 @@ func _draw() -> void:
 			var pole := ground + Vector2(0, art.top(art_id) - art.pivot(art_id).y)
 			draw_line(pole + Vector2(0, 6), pole + Vector2(0, -16), Color("2a2320"), 2.0)
 			draw_colored_polygon(PackedVector2Array([pole + Vector2(1, -16), pole + Vector2(19, -11), pole + Vector2(1, -5)]), _team_tint(e.side))
-		if e.kind == "wonder":
+		if e.kind == "wonder" and art_style != "pixel":
 			var crest := ground + Vector2(0, -67)
 			draw_arc(crest, 19, 0, TAU, 24, Color("f7cf67"), 3.0)
 			draw_string(ThemeDB.fallback_font, crest + Vector2(-11, 7), GameText.name("wonder").substr(0, 1), HORIZONTAL_ALIGNMENT_CENTER, 22, 22, Color("fff2ae"))
@@ -4671,7 +4743,7 @@ func _draw() -> void:
 		if is_building and e.hp <= 0:
 			draw_rect(Rect2(ground - art.pivot(art_id), art.texture(art_id).get_size()), Color(0.15, 0.1, 0.1, 0.6))
 		var max_hp: int = sim.max_health(e)
-		if sim.map_id == "la_roma" and is_building and e.hp > 0 and e.hp < max_hp / 2 and not art.is_maqueta(art_id):
+		if sim.map_id == "la_roma" and is_building and e.hp > 0 and e.hp < max_hp / 2 and not art.is_redrawn(art_id):
 			draw_line(ground + Vector2(-30, -54), ground + Vector2(24, -18), Color("f0a275"), 2.0)
 			draw_line(ground + Vector2(24, -53), ground + Vector2(-14, -16), Color("f0a275"), 2.0)
 		if selected or id == hovered_entity_id or e.hp < max_hp or e.job == "attack":
@@ -4700,10 +4772,9 @@ func _draw() -> void:
 			draw_circle(ground + Vector2(-11 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("f9c45e"))
 	for lot in vacant:
 		_draw_lot(lot)
-	if art_style == "maqueta":
-		for chip in fx_debris:
-			var at: Vector2 = chip.pos - Vector2(0, chip.z)
-			draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(chip.color, clampf(float(chip.life), 0.0, 1.0)))
+	for chip in fx_debris:
+		var at: Vector2 = chip.pos - Vector2(0, chip.z)
+		draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(chip.color, clampf(float(chip.life), 0.0, 1.0)))
 	for projectile in sim.projectiles:
 		if _projectile_visible(projectile):
 			var flight := clampf(float(sim.tick_number - int(projectile.launch)) / float(int(projectile.arrival) - int(projectile.launch)), 0.0, 1.0)

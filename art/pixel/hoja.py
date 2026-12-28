@@ -48,4 +48,5 @@ if __name__=='__main__':
             path='render/pixel/taquero_%s_still.png'%side
             assets.append(dict(id='px_unit_taquero_%s'%side,category='unit',path='res://assets/'+path,canvas=[sw,sh],pivot=[ox,oy],rights='project-original-procedural',runtime_use='match',export_sha256=hashlib.sha256(open(G+path,'rb').read()).hexdigest(),export_recipe='art/pixel/hoja.py'))
         # hit: when the blade lands, so the game can line it up with the damage.
-        json.dump(dict(schema_version=1,pack='la-roma-pixel-art-v1',tile_ground_size=[48,24],assets=assets,actors=dict(taquero=dict(hit=385,acts={a:{s:[[int(v) for v in(*gp[i],w,h_,ox,oy,ms)] for i,w,h_,ox,oy,ms in L] for s,L in d.items()} for a,d in sp.items()}))),open(G+'pixel-pack.json','w'),separators=(',',':'))
+        old=json.load(open(G+'pixel-pack.json'))['assets'] if os.path.exists(G+'pixel-pack.json') else []
+        json.dump(dict(schema_version=1,pack='la-roma-pixel-art-v1',tile_ground_size=[48,24],assets=assets+[a for a in old if a['export_recipe']!='art/pixel/hoja.py'],actors=dict(taquero=dict(hit=385,acts={a:{s:[[int(v) for v in(*gp[i],w,h_,ox,oy,ms)] for i,w,h_,ox,oy,ms in L] for s,L in d.items()} for a,d in sp.items()}))),open(G+'pixel-pack.json','w'),separators=(',',':'))
