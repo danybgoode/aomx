@@ -1,6 +1,6 @@
 ---
-status: scaffolded
-phase: Shaping
+status: in-progress
+phase: Building
 slug: bronca-en-la-glorieta
 title: "Bronca en la Glorieta: the real-time lane duel"
 area: 04-pocket-la-roma

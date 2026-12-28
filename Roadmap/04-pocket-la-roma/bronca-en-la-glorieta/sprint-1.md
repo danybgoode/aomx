@@ -7,7 +7,7 @@ stories_total: 3
 
 # Bronca en la Glorieta: the real-time lane duel · Sprint 1: A duel against the machine
 
-**Status:** ⬜ Planned
+**Status:** 🟡 Building
 
 ## Stories
 
