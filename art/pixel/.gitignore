@@ -1,0 +1,6 @@
+out/
+__pycache__/
+# Review pages live in the private artifacts hub, not here
+page.html
+build.py
+audio/tomas/

@@ -1,0 +1,10 @@
+# Pixel art kit (direction study, 2026-12-28)
+
+Native-resolution, palette-indexed art for the RTS. Nothing is resampled: every pixel is one of the slots in `px.py`.
+
+- `px.py` engine and palette · `city.py` façades, foliage, rooftop life · `places.py` buildings · `street.py` Cibeles, props, vehicles · `cast.py` people and animation · `extra.py` animals, trompo, laundry · `portrait.py` 96×96 portraits
+- `scene.py out/` bakes the ground, sprite atlas and scene · `glorieta.js` live runtime
+
+- `vida.py` trucks, stands, empty lot, dogs · `hitos.py` landmarks · `sonidos.py` bell and horn (the famous scrap-truck recording is registered, never use it) · `voces.py` Mexican voices: Chatterbox es-MX/LatAm model (Resemble AI, MIT; weights in `~/tts-lab/mx`), speakers invented by `voces_refs.py` from the Ald Mexican Spanish dataset (Unlicense) · `estira.py` stretches the gas call · chosen calls in `audio/` · `mapa.py <overpass.json> datos/roma.png` real streets; query in `datos/consulta-overpass.txt`. Map data © OpenStreetMap contributors, ODbL: keep the credit wherever the map shows.
+
+Run with Python 3.11+, numpy and Pillow: `mkdir -p out && python scene.py out/`. `out/` is generated.
