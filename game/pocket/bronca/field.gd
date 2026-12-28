@@ -23,6 +23,8 @@ var flash: Dictionary = {}
 var clock := 0.0
 var banner := ""
 var banner_left := 0.0
+var note := "" # a small line above your hand: why a card can't go there
+var note_left := 0.0
 var aim := "" # card being placed
 var aim_at := Vector2.INF
 var sent: Array[Dictionary] = [] # plays on their way to the host: {id, at, left}
@@ -77,8 +79,13 @@ func shout(text: String, seconds: float = 2.2) -> void:
 	banner = text
 	banner_left = seconds
 
+func hint(text: String) -> void:
+	note = text
+	note_left = 1.4
+
 func _process(delta: float) -> void:
 	clock += delta
+	note_left -= delta
 	banner_left -= delta
 	spoke -= delta
 	for list in [floats, bubbles, shots, falls, bursts, sent]:
@@ -164,7 +171,7 @@ func _say(f: Dictionary, moment: String) -> void:
 		hub.say_line(line)
 
 func _bubble(at: Vector2, text: String) -> void:
-	if bubbles.size() < 2 and not text.is_empty():
+	if bubbles.is_empty() and not text.is_empty():
 		bubbles.append({"at": at, "text": text, "left": 1.9})
 
 func _float(at: Vector2, text: String, color: Color) -> void:
@@ -216,6 +223,10 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, at, item.text, HORIZONTAL_ALIGNMENT_CENTER, 100, 14, shade)
 	for bubble in bubbles:
 		_draw_bubble(bubble)
+	if note_left > 0.0:
+		var fade := clampf(note_left * 3.0, 0.0, 1.0)
+		draw_rect(Rect2(0, size.y - 26.0, size.x, 26), Color(Kit.NIGHT, 0.85 * fade))
+		draw_string(ThemeDB.fallback_font, Vector2(8, size.y - 8.0), note, HORIZONTAL_ALIGNMENT_CENTER, size.x - 16.0, 15, Color(Kit.CREAM, fade))
 	if banner_left > 0.0:
 		var alpha := clampf(banner_left * 3.0, 0.0, 1.0)
 		var font := Kit.display()
@@ -377,10 +388,9 @@ func _draw_stand(stand: Dictionary) -> void:
 
 func _draw_bubble(bubble: Dictionary) -> void:
 	var font := ThemeDB.fallback_font
-	var need := font.get_string_size(bubble.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-	var width := minf(190.0, need + 18.0)
-	var height := 10.0 + 17.0 * float(ceili((need + 18.0) / 182.0))
+	var width := minf(190.0, font.get_string_size(bubble.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 20.0)
+	var height := font.get_multiline_string_size(bubble.text, HORIZONTAL_ALIGNMENT_LEFT, width - 18.0, 13, 3).y + 10.0
 	var anchor := spot(bubble.at.x, bubble.at.y) + Vector2(0, -50)
 	var corner := Vector2(clampf(anchor.x - width * 0.5, 4.0, size.x - width - 4.0), clampf(anchor.y - height, 2.0, size.y - height - 10.0))
 	draw_style_box(Kit.box(Kit.CREAM, Kit.NIGHT, 9, 2, 0), Rect2(corner, Vector2(width, height)))
-	draw_multiline_string(font, corner + Vector2(9, 18), bubble.text, HORIZONTAL_ALIGNMENT_LEFT, width - 14.0, 13, 3, Kit.NIGHT)
+	draw_multiline_string(font, corner + Vector2(9, 18), bubble.text, HORIZONTAL_ALIGNMENT_LEFT, width - 18.0, 13, 3, Kit.NIGHT)

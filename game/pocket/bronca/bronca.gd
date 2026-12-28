@@ -722,7 +722,7 @@ func play_card(id: String, at: Vector2i) -> bool:
 	var why := duel.refuse(seat, id, at.x, at.y)
 	if not why.is_empty():
 		hub.cue("order-reject")
-		field.shout({"varos": tr("Not enough Varos yet"), "their_side": tr("Start on your half of the street"), "too_close": tr("Not right next to their building")}.get(why, ""), 1.1)
+		field.hint({"varos": tr("Not enough Varos yet"), "their_side": tr("Start on your half of the street"), "too_close": tr("Not right next to their building")}.get(why, ""))
 		return false
 	if kind == "bot":
 		duel.act(seat, id, at.x, at.y)

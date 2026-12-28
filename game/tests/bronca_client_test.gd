@@ -121,7 +121,7 @@ func _hands(view: Control) -> void:
 	field.tapped.emit(Vector2i(6300, 9000))
 	check(view.duel.actions.size() == 2 and hand.picked.is_empty(), "a tap on the street plays it")
 	view.duel.varos[0] = 0
-	check(not view.play_card(view.duel.hands[0][0], Vector2i(1700, 9000)) and field.banner == "Not enough Varos yet", "too expensive says why")
+	check(not view.play_card(view.duel.hands[0][0], Vector2i(1700, 9000)) and field.note == "Not enough Varos yet", "too expensive says why")
 	await process_frame
 
 ## From the other end of the street, your half is still at the bottom.

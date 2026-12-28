@@ -4,7 +4,7 @@ extends RefCounted
 
 const Kit = preload("res://pocket/kit.gd")
 
-## panels: [{"pics": [Texture2D or a short mark like "→"], "title": String, "line": String}].
+## panels: [{"pics": [Texture2D or a short mark like "→" (drawn as », which the bundled fonts have)], "title": String, "line": String}].
 static func strip(panels: Array, columns: int = 2) -> VBoxContainer:
 	# Rows of equal panels: nothing inside a panel asks for width, so each gets the same share.
 	var grid := Kit.column(8)
@@ -50,7 +50,7 @@ static func _panel(number: int, entry: Dictionary) -> Control:
 		if pic is Texture2D:
 			pics.add_child(Kit.picture(pic, Vector2(38, 58), false, true))
 		else:
-			var mark := Kit.label(str(pic), 22, Kit.GOLD, true)
+			var mark := Kit.label("»" if str(pic) == "→" else str(pic), 22, Kit.GOLD, true)
 			mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			mark.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 			pics.add_child(mark)
