@@ -6,9 +6,11 @@ const BOARD_MANIFEST_PATH := "res://assets/board-pack.json"
 const CANON_MANIFEST_PATH := "res://assets/canon-pack.json"
 const MAQUETA_MANIFEST_PATH := "res://assets/maqueta-pack.json"
 const ILUSTRADO_MANIFEST_PATH := "res://assets/ilustrado-pack.json"
+const PIXEL_MANIFEST_PATH := "res://assets/pixel-pack.json"
 const MAQUETA_BLOCKS := 6
 
-## "classic" draws today's art; "maqueta" swaps every id that has a Maqueta version (mq_<id>).
+## "classic" draws the first sprites; "pixel" draws those plus the finished pixel characters (px_<id>,
+## picked by the match) until everything is redrawn; "maqueta" swaps every id that has a Maqueta version (mq_<id>).
 var style := "classic"
 var aliases: Dictionary = {}
 ## Ilustrado CDMX (Hora Pico, owner call 2026-12-11): on top of Maqueta, every id that has an
@@ -26,7 +28,7 @@ func load_manifest(include_pilot: bool = false) -> void:
 	hit_images.clear()
 	tops.clear()
 	aliases.clear()
-	for manifest_path in [MANIFEST_PATH, CDMX_MANIFEST_PATH, BOARD_MANIFEST_PATH, CANON_MANIFEST_PATH, MAQUETA_MANIFEST_PATH, ILUSTRADO_MANIFEST_PATH]:
+	for manifest_path in [MANIFEST_PATH, CDMX_MANIFEST_PATH, BOARD_MANIFEST_PATH, CANON_MANIFEST_PATH, MAQUETA_MANIFEST_PATH, ILUSTRADO_MANIFEST_PATH, PIXEL_MANIFEST_PATH]:
 		var source := FileAccess.get_file_as_string(manifest_path)
 		assert(not source.is_empty(), "Art manifest is missing: " + manifest_path)
 		var data: Variant = JSON.parse_string(source)
@@ -38,7 +40,7 @@ func load_manifest(include_pilot: bool = false) -> void:
 			assert(not records.has(id), "Duplicate art asset: " + id)
 			records[id] = record
 			# An export may leave out art it never draws (Pocket skips the RTS's Maqueta units).
-			if (str(record.id).begins_with("mq_") or str(record.id).begins_with("il_")) and not ResourceLoader.exists(record.path):
+			if (str(record.id).begins_with("mq_") or str(record.id).begins_with("il_") or str(record.id).begins_with("px_")) and not ResourceLoader.exists(record.path):
 				continue
 			var texture: Resource = ResourceLoader.load(record.path)
 			assert(texture is Texture2D, "Missing art texture: " + record.path)

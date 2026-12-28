@@ -211,6 +211,27 @@ for (const asset of ilustrado.assets ?? []) {
   if (asset.category === "unit" && (asset.frames?.join() !== (asset.id.includes("_club") ? "idle,attack" : "idle,walk_a,walk_b,attack") || asset.faces !== "right")) errors.push(asset.id + ": frames missing");
 }
 if (ilustradoBytes > 3 * 1024 * 1024) errors.push("Ilustrado pack exceeds its 3 MB budget");
+// Pixel art: the RTS redraw in progress, drawn by art/pixel (hoja.py). Each finished character has a
+// still and a sheet per side, and every action in the five drawn directions.
+const pixel = JSON.parse(fs.readFileSync(path.join(root, "game/assets/pixel-pack.json"), "utf8"));
+if (pixel.schema_version !== 1 || pixel.tile_ground_size?.join("x") !== "48x24") errors.push("Pixel pack geometry mismatch");
+for (const asset of pixel.assets ?? []) {
+  if (ids.has(asset.id)) errors.push("duplicate ID " + asset.id);
+  ids.add(asset.id);
+  if (!/^px_unit_[a-z]+_(blue|red)$/.test(asset.id) || asset.rights !== "project-original-procedural" || asset.export_recipe !== "art/pixel/hoja.py") errors.push(asset.id + ": contract mismatch");
+  const png = fs.readFileSync(path.join(root, "game", String(asset.path).slice("res://".length)));
+  if (crypto.createHash("sha256").update(png).digest("hex") !== asset.export_sha256) errors.push(asset.id + ": export_sha256 mismatch");
+  if (png.readUInt32BE(16) !== asset.canvas[0] || png.readUInt32BE(20) !== asset.canvas[1]) errors.push(asset.id + ": canvas mismatch");
+}
+for (const [who, actor] of Object.entries(pixel.actors ?? {})) for (const color of ["blue", "red"]) {
+  if (!ids.has(`px_unit_${who}_${color}`)) errors.push(`pixel ${who}/${color} still missing`);
+  const png = fs.readFileSync(path.join(root, `game/assets/render/pixel/${who}_${color}.png`));
+  for (const act of ["idle", "walk", "chop", "hurt", "defeat", "party", "salute", "flourish", "serve"]) for (const side of ["S", "SE", "E", "NE", "N"]) {
+    const strip = actor.acts[act]?.[side];
+    if (!strip?.length) errors.push(`pixel ${who} ${act}/${side} missing`);
+    else if (strip.some(([x, y, w, h, , , ms]) => x + w > png.readUInt32BE(16) || y + h > png.readUInt32BE(20) || ms <= 0)) errors.push(`pixel ${who} ${act}/${side} leaves its sheet`);
+  }
+}
 for (const kind of ["worker", "melee", "ranged", "armored", "siege", "bicitaxi", "support"]) for (const color of ["blue", "red"]) for (let tier = 1; tier <= 3; tier++)
   if (!ids.has(`mq_unit_${kind}_${color}_t${tier}`)) errors.push(`Maqueta unit ${kind}/${color}/t${tier} missing`);
 for (const kind of ["roma_command_post", "barracks", "depot", "housing", "registry"]) for (const state of ["", "_d1", "_d2"])

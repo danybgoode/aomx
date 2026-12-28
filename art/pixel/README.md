@@ -14,4 +14,6 @@ Run with Python 3.11+, numpy and Pillow: `mkdir -p out && python scene.py out/`.
 - `cuerpo.py` a small body posed once in body space (his right, forward, up) and drawn from five sides; the game mirrors three more. Limbs, tools and smears are projected; heads and torsos are hand-placed pixels per side.
 - `taquero.py` the first complete character: twelve performances. `python taquero.py OUT/ walk chop` renders contact sheets.
 - `hoja.py out/` packs him into one indexed sheet plus `taquero.json` (rectangles, origins, milliseconds). Colour ramps `club` and `tela` are the ones a match recolours.
+- `hoja.py out/ ../../game` also writes the game's copy: `game/assets/pixel-pack.json` and a coloured sheet per side in `game/assets/render/pixel/`. `game/pixel_actor.gd` picks the drawing, `skirmish_main.gd` decides the action (view only), and `ui/crisp_pixel.gdshader` keeps pixels even at any zoom.
+- In the match he is the Poblanos' melee unit (`Canon.CLUB_UNITS`): same numbers, his own name, look and words.
 - Rule: no red cap with blue trousers. A moustache makes that somebody else's character.

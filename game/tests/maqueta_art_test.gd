@@ -96,8 +96,8 @@ func _run() -> void:
 	var skin_before: StyleBoxFlat = client.hud_ui.menu_button.get_theme_stylebox("normal")
 	client._set_art_style(false)
 	check(client.hud_ui.menu_button.get_theme_stylebox("normal") == skin_before, "the interface is the same in both art styles")
-	check(client.art.style == "classic" and not client.art.is_maqueta(client._actor_art_id(worker)), "Classic brings back the old art")
-	check(client.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Classic stays pixel-sharp")
+	check(client.art.style == "pixel" and not client.art.is_maqueta(client._actor_art_id(worker)), "the switch leaves Maqueta for pixel art")
+	check(client.material == client.crisp_pixel and client.terrain_layer.material == client.crisp_pixel, "pixel art draws even pixels")
 	client._set_art_style(true)
 	await process_frame
 	client.queue_free()

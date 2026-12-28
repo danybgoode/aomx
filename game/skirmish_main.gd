@@ -4,6 +4,8 @@ const Skirmish = preload("res://skirmish.gd")
 const FunnelOutbox = preload("res://funnel_outbox.gd")
 const AlphaConfig = preload("res://alpha_config.gd")
 const ArtCatalog = preload("res://art_catalog.gd")
+const PixelActor = preload("res://pixel_actor.gd")
+const CrispPixelShader = preload("res://ui/crisp_pixel.gdshader")
 const BattleHud = preload("res://ui/battle_hud.gd")
 const HomeScreen = preload("res://ui/home_screen.gd")
 const MatchSave = preload("res://skirmish_persistence.gd")
@@ -237,8 +239,17 @@ var ui_scale := 1.0
 ## The language the player picked; empty means follow the device or browser language.
 var chosen_locale := ""
 var reduced_motion := false
-## The owner-approved Maqueta art (2026-12-09) is the default; Classic keeps the previous sprites.
+## The owner-approved Maqueta art (2026-12-09) is the default. "pixel" is the redraw in
+## progress (owner call 2026-12-28): finished characters in pixel art, the previous sprites for the rest.
 var art_style := "maqueta"
+# Pixel life (view-only, like Maqueta's): what each pixel character is doing, and the ones that just fell.
+var pixel_actor := PixelActor.new()
+var pixel_clock := 0.0
+var pixel_sim := 0
+var pixel_life: Dictionary = {}
+var pixel_glide: Dictionary = {}
+var pixel_fallen: Array[Dictionary] = []
+var crisp_pixel: ShaderMaterial
 # Maqueta life (view-only, never in the simulation or its hash): hit flashes, debris, rubble and critters.
 const STREET_GREEN := {
 	"la_roma": {"prop_owned_flowers": [Vector2i(2, 14), Vector2i(17, 6), Vector2i(21, 11), Vector2i(28, 5), Vector2i(34, 11), Vector2i(17, 26)],
@@ -466,8 +477,9 @@ func _load_ui_settings() -> void:
 			reduced_motion = bool(settings.reduced_motion)
 		if settings is Dictionary and settings.get("city_events") is bool:
 			city_events = settings.city_events
-		if settings is Dictionary and settings.get("art_style") in ["maqueta", "classic"]:
-			art_style = str(settings.art_style)
+		if settings is Dictionary and settings.get("art_style") in ["maqueta", "pixel", "classic"]:
+			# Pixel takes the place of Classic, so whoever chose that gets this.
+			art_style = "maqueta" if settings.art_style == "maqueta" else "pixel"
 		if settings is Dictionary and settings.get("reduced_effects") is bool:
 			reduced_effects = bool(settings.reduced_effects)
 		else:
@@ -477,7 +489,7 @@ func _load_ui_settings() -> void:
 		home.surprises.select(0 if city_events else 1)
 	hud_ui.reduced_motion_choice.set_quietly(reduced_motion)
 	hud_ui.reduced_effects_choice.set_quietly(reduced_effects)
-	hud_ui.art_style_choice.set_quietly(art_style == "maqueta")
+	hud_ui.art_style_choice.set_quietly(art_style == "pixel")
 	_apply_art_style()
 	if legacy:
 		_save_ui_settings()
@@ -492,15 +504,22 @@ func _set_ui_scale(value: float, persist: bool = true) -> void:
 		_save_ui_settings()
 
 func _set_art_style(maqueta: bool) -> void:
-	art_style = "maqueta" if maqueta else "classic"
+	art_style = "maqueta" if maqueta else "pixel"
 	_apply_art_style()
 	_save_ui_settings()
 
 func _apply_art_style() -> void:
 	art.style = art_style
 	art.aliases.clear()
-	# Maqueta sprites are 2x with mipmaps: filter them smoothly. Classic stays pixel-sharp.
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if art_style == "maqueta" else CanvasItem.TEXTURE_FILTER_NEAREST
+	# Maqueta sprites are 2x with mipmaps: filter them smoothly. Pixel art keeps even pixels at any zoom.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if art_style == "maqueta" else CanvasItem.TEXTURE_FILTER_LINEAR
+	if crisp_pixel == null:
+		crisp_pixel = ShaderMaterial.new()
+		crisp_pixel.shader = CrispPixelShader
+	for layer in [self, terrain_layer, traffic_layer]:
+		if layer != null:
+			layer.material = crisp_pixel if art_style == "pixel" else null
+	pixel_sim = 0
 	terrain_sim = 0
 	fx_sim = 0
 	critters.clear()
@@ -1607,6 +1626,7 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 
 func _process(delta: float) -> void:
 	_step_maqueta_life(delta)
+	_step_pixel_life(delta)
 	for i in range(cue_effects.size() - 1, -1, -1):
 		cue_effects[i].seconds = float(cue_effects[i].seconds) - delta
 		if cue_effects[i].seconds <= 0.0:
@@ -1723,7 +1743,7 @@ func _say(id: int, moment: String, speaker: Dictionary = {}) -> void:
 	var who: Dictionary = speaker if not speaker.is_empty() else sim.entities.get(id, {})
 	if who.is_empty() or replay_active or offline_replay:
 		return
-	var archetype := str(Canon.rts(str(who.kind)).get("archetype", ""))
+	var archetype := str(Canon.rts(str(who.kind), _club(who.side)).get("archetype", ""))
 	var now := Time.get_ticks_msec()
 	if archetype.is_empty() or moment in ["ability", "defeat"] and now < bark_ready_msec:
 		return
@@ -1766,7 +1786,7 @@ func _observe_events() -> void:
 				var gentrified: bool = slot < last_claims.size() and int(last_claims[slot]) >= int(sim.content.city.value_ticks) - 20
 				hud_ui.show_notice("The block is yours, and so is its building. Room for 4 more." if gentrified else "Card approved: the building is yours. Room for 4 more.", true, entity.pos)
 			if entity.kind in sim.content.units and id not in was_riding:
-				hud_ui.show_notice(tr("%s ready") % GameText.name(str(entity.kind)))
+				hud_ui.show_notice(tr("%s ready") % GameText.name(str(entity.kind), _club(entity.side)))
 				_emit_cue("construction", "%s:ready:%d" % [match_id, id], entity.pos)
 		elif not last_event_entities[id].complete and entity.complete:
 			hud_ui.show_notice(tr("%s complete") % GameText.name(str(entity.kind)))
@@ -1803,7 +1823,7 @@ func _observe_events() -> void:
 			continue
 		var previous: Dictionary = last_event_entities[id]
 		if previous.side == Skirmish.HUMAN and previous.kind in sim.content.units:
-			hud_ui.show_notice(tr("Lost: %s") % GameText.name(str(previous.kind)), true, previous.pos)
+			hud_ui.show_notice(tr("Lost: %s") % GameText.name(str(previous.kind), _club(previous.side)), true, previous.pos)
 			_say(id, "defeat", previous)
 			var visible_tile: Vector2i = previous.pos if sim.is_visible(Skirmish.HUMAN, previous.pos) else Vector2i(-1, -1)
 			_emit_cue("destruction", "%s:lost:%d" % [match_id, id], visible_tile)
@@ -2252,7 +2272,7 @@ func _order_message(kind: String, target: Variant, result: Dictionary) -> String
 			"research": return tr("Research started: %s.") % GameText.name(str(target))
 			"advance": return tr("Advancing to %s: %s.") % [_age_display(sim.card_age(str(target))), GameText.name(str(target))]
 			"metro": return "Taking the Metro."
-			"train": return tr("%s queued.") % GameText.name(str(target))
+			"train": return tr("%s queued.") % GameText.name(str(target), _club(Skirmish.HUMAN))
 			"cancel": return "Paid order canceled; refund returned."
 			"attack": return "Attacking target."
 			"steal": return "Going after their cargo."
@@ -2263,7 +2283,7 @@ func _order_message(kind: String, target: Variant, result: Dictionary) -> String
 			"hold": return "Holding this position."
 			"mole": return "Mole on the stove. Give it a minute."
 			"exchange": return tr("Dollars bought at %d.") % sim.dollar_rate() if str(target) == "bank" else tr("Dollars sold at %d.") % sim.dollar_rate()
-			"trick": return Canon.trick(str(result.reason)).name if Canon.has("tricks", str(result.reason)) else "On it."
+			"trick": return Canon.trick(str(result.reason), _club(Skirmish.HUMAN)).name if Canon.has("tricks", str(result.reason)) else "On it."
 	match str(result.get("reason", "invalid_order")):
 		"metro_closed": return "The Metro opens with your Godín age."
 		"avenue_required": return "Pick a free spot on an avenue, outside the center."
@@ -2347,10 +2367,28 @@ func _short_of(costs: Dictionary) -> Array:
 	return RESOURCE_IDS.filter(func(id: String) -> bool: return sim.balance(Skirmish.HUMAN, id) < int(costs.get(id, 0)))
 
 func _card_art(kind: String) -> Texture2D:
+	var own := _club_unit_art(kind, "blue", _club(Skirmish.HUMAN), 1)
+	if own != "":
+		return art.texture(own)
 	for id in ["building_cdmx_" + kind, "mq_building_" + kind, "mq_unit_%s_blue_t1" % kind if art.style == "maqueta" else "", _canon_art_id(kind, "blue")]:
 		if art.records.has(id):
 			return art.texture(id)
 	return art.texture("building_cdmx_registry")
+
+## The club a side plays for, so its own people get their name, look and words.
+func _club(side: int) -> String:
+	return str(sim.factions[side]) if sim != null and side >= 0 and side < sim.factions.size() else ""
+
+## The sprite of a club's own person in this role, or "" when it fields the usual one.
+func _club_unit_art(kind: String, color: String, club: String, tier: int) -> String:
+	if not Canon.CLUB_UNITS.get(club, {}).has(kind):
+		return ""
+	var who := str(Canon.rts(kind, club).archetype)
+	var tail := "" if tier < 2 else "_t%d" % tier
+	for id in ["px_unit_%s_%s" % [who, color] if art_style == "pixel" else "mq_unit_canon_%s_%s%s" % [who, color, tail], "unit_canon_%s_%s" % [who, color]]:
+		if art.textures.has(id):
+			return id
+	return ""
 
 func _canon_art_id(kind: String, color: String) -> String:
 	return "unit_canon_%s_%s" % [Canon.rts(kind).get("archetype", ""), color]
@@ -2499,7 +2537,7 @@ func _command_state(action: String) -> Dictionary:
 			visible = sim.content.tricks.has(kind)
 			if visible:
 				var rule: Dictionary = sim.content.tricks[kind]
-				words = Canon.trick(rule.id)
+				words = Canon.trick(rule.id, _club(Skirmish.HUMAN))
 				glyph = rule.id
 				reason = _trick_reason(kind)
 		"mole":
@@ -2543,7 +2581,7 @@ func _command_state(action: String) -> Dictionary:
 				reason = _advance_reason(_next_age_id())
 		"train_worker", "train_melee", "train_ranged", "train_armored", "train_siege", "train_bicitaxi", "train_support":
 			visible = kind in ["command_post", "barracks"] and role in sim.content.buildings[kind].trains
-			label = tr("Recruit %s · %s") % [GameText.name(role), _cost_text(sim._costs(Skirmish.HUMAN, role))]
+			label = tr("Recruit %s · %s") % [GameText.name(role, _club(Skirmish.HUMAN)), _cost_text(sim._costs(Skirmish.HUMAN, role))]
 			if visible and not sim.entities[selected_id].complete:
 				reason = "Construction in progress"
 			elif visible and sim.entities[selected_id].queue.size() >= 3:
@@ -2927,7 +2965,7 @@ func _show_cancel_choices() -> void:
 			var order: Dictionary = queue[index]
 			var percent := 50 if index == 0 else 100
 			choices.append({"id": "cancel_queue_%d" % index,
-				"label": tr("Cancel %s · refund %s") % [GameText.name(str(order.role)), _refund_text(sim._order_costs(Skirmish.HUMAN, order), percent)],
+				"label": tr("Cancel %s · refund %s") % [GameText.name(str(order.role), _club(Skirmish.HUMAN)), _refund_text(sim._order_costs(Skirmish.HUMAN, order), percent)],
 				"enabled": true, "reason": ""})
 	if not choices.is_empty():
 		hud_ui.show_choices("CANCEL PAID ORDER", choices)
@@ -2945,7 +2983,7 @@ func _target_prompt() -> String:
 		"trick":
 			match _selected_kind():
 				"ranged": return "Meeting: click where the people are. Esc cancels."
-				"melee": return "Sit-in: click a spot on an avenue. Esc cancels."
+				"melee": return ("Taco stand: click a spot on an avenue. Esc cancels." if _club(Skirmish.HUMAN) == Skirmish.POBLANOS else "Sit-in: click a spot on an avenue. Esc cancels.")
 				"armored": return "Daddy's card: click an empty building. Esc cancels."
 				"siege": return "Render: click an enemy building. Esc cancels."
 		"rally": return "Meet at: click ground or a resource. Click the building itself to clear it."
@@ -3153,6 +3191,7 @@ func _update_hud() -> void:
 		selected_ids.clear()
 	var seconds := floori(float(sim.tick_number) / 10.0)
 	ui.timer_label.text = "%02d:%02d" % [seconds / 60, seconds % 60]
+	ui.club = sim.factions[Skirmish.HUMAN]
 	ui.faction_icon.texture = HudSkin.CRESTS[sim.factions[Skirmish.HUMAN]]
 	ui.age_icon.texture = art.texture(["building_command_post_blue", "building_barracks_blue", "building_cdmx_registry", "building_cdmx_roma_command_post"][sim.age_index[Skirmish.HUMAN]])
 	ui.faction_badge.tooltip_text = tr("%s · %s") % [GameText.name(sim.factions[Skirmish.HUMAN]), tr(MAP_NAMES[sim.map_id])]
@@ -3279,11 +3318,11 @@ func _update_hud() -> void:
 			stats = tr("Construction %d%%") % roundi(100.0 * actor.progress / maxi(1, int(sim.content.buildings[actor.kind].build_ticks))) if not actor.complete else tr(Canon.rts(str(actor.kind)).get("plain", "Ready"))
 			if not actor.queue.is_empty():
 				var first: Dictionary = actor.queue[0]
-				stats = tr("Queue %d: %s %ds") % [actor.queue.size(), GameText.name(str(first.role)), ceili(float(first.remaining) / 10.0)]
-		ui.set_selection(_actor_texture(actor), tr("%d UNITS") % selected_ids.size() if selected_ids.size() > 1 else GameText.name(str(actor.kind)),
+				stats = tr("Queue %d: %s %ds") % [actor.queue.size(), GameText.name(str(first.role), _club(Skirmish.HUMAN)), ceili(float(first.remaining) / 10.0)]
+		ui.set_selection(_actor_texture(actor), tr("%d UNITS") % selected_ids.size() if selected_ids.size() > 1 else GameText.name(str(actor.kind), _club(actor.side)),
 			actor.hp if selected_ids.size() <= 1 else 0, max_hp if selected_ids.size() <= 1 else 0,
 			"Group selected" if selected_ids.size() > 1 else activity, tr("%d selected • tap a portrait for one") % selected_ids.size() if selected_ids.size() > 1 else stats)
-		var about: Dictionary = Canon.rts(str(actor.kind))
+		var about: Dictionary = Canon.rts(str(actor.kind), _club(actor.side))
 		var about_text := "%s\n%s" % [tr(about.plain), tr(about.joke)] if not about.is_empty() and selected_ids.size() <= 1 else ""
 		for spot: Control in [ui.selection_portrait, ui.selection_stats]:
 			spot.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -3621,6 +3660,9 @@ func _sorted_entity_ids() -> Array:
 	return ids
 
 func _actor_ground(entity: Dictionary) -> Vector2:
+	if art_style == "pixel" and pixel_glide.has(entity.get("id", -1)):
+		var glide: Dictionary = pixel_glide[entity.id]
+		return glide.from.lerp(_tile_to_screen(entity.pos), clampf((pixel_clock - glide.start) / glide.ms, 0.0, 1.0))
 	return _tile_to_screen(entity.pos) + (Vector2(0, 36) if entity.kind in sim.content.buildings else Vector2.ZERO)
 
 func _actor_art_id(entity: Dictionary) -> String:
@@ -3637,9 +3679,12 @@ func _actor_art_id(entity: Dictionary) -> String:
 			if art.records.has(damaged):
 				return damaged
 		return building_id if art.records.has(building_id) else "mq_building_" + kind if art.records.has("mq_building_" + kind) else "building_cdmx_registry"
+	# The side's age picks the archetype's tier: ages 1-2 street, age 3 upgraded, age 4 final form.
+	var tier: int = [1, 1, 2, 3][clampi(int(sim.age_index.get(entity.side, 0)), 0, 3)]
+	var own := _club_unit_art(kind, _faction_color(entity.side), _club(entity.side), tier)
+	if own != "":
+		return own
 	if art.style == "maqueta":
-		# The side's age picks the archetype's tier: ages 1-2 street, age 3 upgraded, age 4 final form.
-		var tier: int = [1, 1, 2, 3][clampi(int(sim.age_index.get(entity.side, 0)), 0, 3)]
 		var maqueta_id := "mq_unit_%s_%s_t%d" % [kind, _faction_color(entity.side), tier]
 		if art.records.has(maqueta_id):
 			return maqueta_id
@@ -3727,6 +3772,118 @@ func _critter_tile() -> Vector2i:
 			return tile
 	return Vector2i(-1, -1)
 
+## Units step from tile to tile; in pixel art they walk the distance instead of jumping it.
+func _start_glide(e: Dictionary, from: Vector2i) -> void:
+	if art_style != "pixel" or reduced_motion:
+		return
+	var here := _tile_to_screen(from)
+	var last := -10000.0
+	if pixel_glide.has(e.id):
+		var glide: Dictionary = pixel_glide[e.id]
+		last = glide.start
+		here = glide.from.lerp(here, clampf((pixel_clock - last) / glide.ms, 0.0, 1.0))
+	# The Metro moves people further than anybody walks.
+	if maxi(absi(e.pos.x - from.x), absi(e.pos.y - from.y)) > 2:
+		pixel_glide.erase(e.id)
+		return
+	pixel_glide[e.id] = {"from": here, "start": pixel_clock, "ms": clampf(pixel_clock - last, 200.0, 600.0) if pixel_clock - last < 900.0 else 300.0}
+
+func _step_pixel_life(delta: float) -> void:
+	if art_style != "pixel" or sim == null:
+		return
+	if pixel_sim != sim.get_instance_id():
+		pixel_sim = sim.get_instance_id()
+		pixel_life.clear()
+		pixel_glide.clear()
+		pixel_fallen.clear()
+	if not paused:
+		pixel_clock += delta * 1000.0
+	var busy := not pixel_fallen.is_empty() or not pixel_glide.is_empty()
+	for id in sim.entities:
+		var e: Dictionary = sim.entities[id]
+		if e.kind in sim.content.buildings:
+			continue
+		var art_id := _actor_art_id(e)
+		if not art_id.begins_with("px_"):
+			continue
+		busy = true
+		var life: Dictionary = pixel_life.get(id, {"hp": int(e.hp), "cooldown": 0, "hurt": -10000.0, "strike": -10000.0, "greet": -10000.0, "chosen": false, "born": pixel_clock})
+		if int(e.hp) < int(life.hp):
+			life.hurt = pixel_clock
+		if e.job == "attack" and int(e.cooldown) > int(life.cooldown):
+			life.strike = pixel_clock
+			life.every = float(e.cooldown) * 100.0
+		var chosen: bool = id == selected_id or id in selected_ids
+		if chosen and not life.chosen:
+			life.greet = pixel_clock
+		life.merge({"hp": int(e.hp), "cooldown": int(e.cooldown), "chosen": chosen, "side": e.side, "art": art_id, "pos": e.pos,
+			"ground": _actor_ground(e), "heading": unit_heading.get(id, Vector2(1, 0.5)), "seen": not sim._is_enemy(Skirmish.HUMAN, e.side) or sim.is_entity_visible(Skirmish.HUMAN, e)}, true)
+		pixel_life[id] = life
+	for id in pixel_life.keys():
+		if sim.entities.has(id):
+			continue
+		var gone: Dictionary = pixel_life[id]
+		# Going down into the Metro is not dying.
+		if gone.seen and not sim.metro_riders.any(func(rider: Dictionary) -> bool: return int(rider.entity.id) == id):
+			gone.start = pixel_clock
+			pixel_fallen.append(gone)
+		pixel_life.erase(id)
+	for id in pixel_glide.keys():
+		if not sim.entities.has(id) or pixel_clock - pixel_glide[id].start > pixel_glide[id].ms + 150.0:
+			pixel_glide.erase(id)
+	pixel_fallen = pixel_fallen.filter(func(gone: Dictionary) -> bool: return pixel_clock - gone.start < 4200.0)
+	if busy:
+		queue_redraw()
+
+## What a pixel character is doing right now: [action, milliseconds into it].
+func _pixel_act(e: Dictionary) -> Array:
+	var life: Dictionary = pixel_life.get(e.id, {})
+	if life.is_empty():
+		return ["idle", 0.0]
+	var who := str(life.art).get_slice("_", 2)
+	var hit := float(pixel_actor.actors[who].hit)
+	if reduced_motion:
+		return ["chop", hit] if _is_striking(e) else ["idle", 0.0]
+	if sim.result != "" and sim.result == ("victory" if sim._team(e.side) == 0 else "defeat"):
+		return ["party", pixel_clock]
+	if pixel_glide.has(e.id):
+		return ["walk", pixel_clock * 1.5]
+	if e.job == "trick":
+		return ["serve", pixel_clock]
+	if e.job == "attack" and not sim.is_stunned(e):
+		# The blade lands when the damage does, and the next swing winds up just before the next blow.
+		var since: float = pixel_clock - float(life.strike)
+		var every: float = life.get("every", 1000.0)
+		if since < every + 150.0:
+			return ["chop", since - (every - hit) if since >= every - hit else since + hit]
+	if pixel_clock - float(life.hurt) < pixel_actor.length(who, "hurt"):
+		return ["hurt", pixel_clock - float(life.hurt)]
+	if pixel_clock - float(life.greet) < pixel_actor.length(who, "salute"):
+		return ["salute", pixel_clock - float(life.greet)]
+	# Left alone, he shows off now and then; everybody on their own clock.
+	var own := pixel_clock + float(posmod(int(e.id) * 2711, 11000))
+	var spare := fmod(own, 11000.0)
+	if e.job == "idle" and spare < pixel_actor.length(who, "flourish"):
+		return ["flourish", spare]
+	return ["idle", own]
+
+func _pixel_pose(e: Dictionary, art_id: String) -> Dictionary:
+	var doing := _pixel_act(e)
+	return pixel_actor.pose(art_id.get_slice("_", 2), art_id.get_slice("_", 3), doing[0], unit_heading.get(e.id, Vector2(1, 0.5)), doing[1])
+
+func _draw_pixel_fallen(visible_board: Rect2) -> void:
+	var view := BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset()
+	for gone in pixel_fallen:
+		if not visible_board.grow(110).has_point(gone.ground) or not sim.is_visible(Skirmish.HUMAN, gone.pos):
+			continue
+		var ago: float = pixel_clock - gone.start
+		var pose := pixel_actor.pose(str(gone.art).get_slice("_", 2), str(gone.art).get_slice("_", 3), "defeat", gone.heading, 100000.0 if reduced_motion else ago)
+		if pose.flip:
+			draw_set_transform(view + Vector2(gone.ground.x * 2.0 * board_zoom, 0), 0.0, Vector2(-board_zoom, board_zoom))
+		draw_texture(pose.texture, gone.ground - pose.origin, Color(1, 1, 1, clampf((4200.0 - ago) / 900.0, 0.0, 1.0)))
+		if pose.flip:
+			draw_set_transform(view, 0.0, Vector2.ONE * board_zoom)
+
 func _step_critters(delta: float) -> void:
 	for critter in critters:
 		if float(critter.away) > 0.0:
@@ -3786,7 +3943,7 @@ func _draw_maqueta_ground(visible_board: Rect2) -> void:
 		if int(critter.facing) < 0:
 			draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset(), 0.0, Vector2.ONE * board_zoom)
 
-## Maqueta units carry idle, walk and attack poses; Classic sprites have one pose.
+## Maqueta units carry idle, walk and attack poses; the first sprites have one pose.
 func _pose_texture(e: Dictionary, art_id: String, is_building: bool) -> Texture2D:
 	if is_building:
 		return art.texture(art_id)
@@ -3820,11 +3977,11 @@ func _pick_visual_entity(screen: Vector2, side: int) -> int:
 			var is_building: bool = entity.kind in sim.content.buildings
 			if (not sim._is_enemy(Skirmish.HUMAN, entity.side) if side == -1 else entity.side != side) or is_building != want_building or (side == -1 and not sim.is_entity_visible(Skirmish.HUMAN, entity)):
 				continue
-			var scale := 1.0 if is_building else UNIT_ART_SCALE
+			var art_id := _actor_art_id(entity)
+			var scale := 1.0 if is_building or art_id.begins_with("px_") else UNIT_ART_SCALE
 			var delta := (board - _actor_ground(entity)) / scale
 			if not is_building and unit_facing.get(id, 1) < 0:
 				delta.x = -delta.x
-			var art_id := _actor_art_id(entity)
 			if (art.records.has(art_id) and art.hit_test(art_id, art.pivot(art_id) + delta)) or (is_building and not art.records.has(art_id) and Rect2(Vector2(-38, -58), Vector2(76, 72)).has_point(delta)):
 				return id
 	# Near misses still count: take the closest unit within a fingertip.
@@ -4162,6 +4319,7 @@ func _update_unit_facing() -> void:
 		if prior_unit_positions.has(id):
 			var delta: Vector2i = e.pos - prior_unit_positions[id]
 			if delta != Vector2i.ZERO:
+				_start_glide(e, prior_unit_positions[id])
 				unit_facing[id] = 1 if delta.x - delta.y >= 0 else -1
 				unit_heading[id] = Vector2(delta.x - delta.y, (delta.x + delta.y) * 0.5).normalized()
 			elif e.job == "attack" and sim.entities.has(e.target_id):
@@ -4207,7 +4365,9 @@ func _district_color() -> Color:
 	return Color("e2c87e")
 
 func _draw_sprite_outline(art_id: String, rect: Rect2, color: Color) -> void:
-	var texture := art.texture(art_id)
+	_draw_texture_outline(art.texture(art_id), rect, color)
+
+func _draw_texture_outline(texture: Texture2D, rect: Rect2, color: Color) -> void:
 	for offset in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
 		draw_texture_rect(texture, Rect2(rect.position + offset, rect.size), false, color)
 
@@ -4427,6 +4587,8 @@ func _draw() -> void:
 			draw_texture(art.texture("prop_metro"), station_rect.position, Color.WHITE if sim.is_visible(Skirmish.HUMAN, station) else Color(0.6, 0.64, 0.74))
 	if art_style == "maqueta":
 		_draw_maqueta_ground(visible_board)
+	elif art_style == "pixel":
+		_draw_pixel_fallen(visible_board)
 	_draw_street_rules(visible_board)
 	_draw_rally()
 	var ids := _sorted_entity_ids()
@@ -4447,13 +4609,18 @@ func _draw() -> void:
 			continue
 		var art_id := _actor_art_id(e)
 		var is_boss: bool = id == sim.mission_boss
-		var art_scale := 1.0 if is_building else BOSS_ART_SCALE if is_boss else UNIT_ART_SCALE
+		var pixel: Dictionary = _pixel_pose(e, art_id) if art_id.begins_with("px_") else {}
+		var art_scale := 1.0 if is_building or not pixel.is_empty() else BOSS_ART_SCALE if is_boss else UNIT_ART_SCALE
 		var selected: bool = id == selected_id or id in selected_ids
 		var bob := 0.0
-		if not is_building and not reduced_motion:
+		if not is_building and not reduced_motion and pixel.is_empty():
 			bob = -3.0 if e.job in ["move", "attack", "gather", "deliver", "build"] and sim.tick_number % 4 < 2 else -1.0 if sim.tick_number % 12 < 6 else 0.0
 		var sprite_rect := Rect2(ground - art.pivot(art_id) * art_scale + Vector2(0, bob),
 			art.texture(art_id).get_size() * art_scale)
+		var flip: bool = not is_building and unit_facing.get(id, 1) < 0
+		if not pixel.is_empty():
+			sprite_rect = Rect2((ground * board_zoom).round() / board_zoom - pixel.origin, pixel.texture.get_size())
+			flip = pixel.flip
 		if is_boss:
 			# What his next demolition reaches.
 			var reach := float(sim.mission_definition.twist.radius)
@@ -4463,20 +4630,20 @@ func _draw() -> void:
 				_draw_ground_mark(ground, 21.0, MARK_BLUE, 0.6)
 			else:
 				_draw_ground_mark(ground, 13.0, Color(_team_tint(e.side), 0.6), 0.55, 1.0)
-			if _is_covered(e, art_id, sprite_rect, covers):
-				hidden_units.append({"texture": _pose_texture(e, art_id, false), "rect": sprite_rect, "x": ground.x,
-					"flip": unit_facing.get(id, 1) < 0, "tint": MARK_BLUE if sim._team(e.side) == 0 else _team_tint(e.side)})
+			if _is_covered(e, art_id, sprite_rect if pixel.is_empty() else Rect2(ground - art.pivot(art_id), art.texture(art_id).get_size()), covers):
+				hidden_units.append({"texture": _pose_texture(e, art_id, false) if pixel.is_empty() else pixel.texture, "rect": sprite_rect, "x": ground.x,
+					"flip": flip, "tint": MARK_BLUE if sim._team(e.side) == 0 else _team_tint(e.side)})
 		elif selected:
 			_draw_ground_mark(_tile_to_screen(e.pos) + Vector2(0, 12), 56.0, MARK_BLUE, 0.35)
-		if not is_building and unit_facing.get(id, 1) < 0:
+		if flip:
 			draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset() + Vector2(ground.x * 2.0 * board_zoom, 0),
 				0.0, Vector2(-board_zoom, board_zoom))
 		if id == hovered_entity_id and not selected:
-			_draw_sprite_outline(art_id, sprite_rect, MARK_BLUE if sim._team(e.side) == 0 else _team_tint(e.side))
+			_draw_texture_outline(art.texture(art_id) if pixel.is_empty() else pixel.texture, sprite_rect, MARK_BLUE if sim._team(e.side) == 0 else _team_tint(e.side))
 		var hit_left: float = fx_hit.get(id, 0.0) if art_style == "maqueta" else 0.0
 		if hit_left > 0.0 and not reduced_motion:
 			sprite_rect.position.x += sin(float(Time.get_ticks_msec()) * 0.08) * 2.5 * hit_left / 0.22
-		draw_texture_rect(_pose_texture(e, art_id, is_building), sprite_rect, false, Color(1.9, 1.9, 1.9) if hit_left > 0.12 else Color.WHITE)
+		draw_texture_rect(_pose_texture(e, art_id, is_building) if pixel.is_empty() else pixel.texture, sprite_rect, false, Color(1.9, 1.9, 1.9) if hit_left > 0.12 else Color.WHITE)
 		if is_building:
 			var pole := ground + Vector2(0, art.top(art_id) - art.pivot(art_id).y)
 			draw_line(pole + Vector2(0, 6), pole + Vector2(0, -16), Color("2a2320"), 2.0)
@@ -4489,7 +4656,7 @@ func _draw() -> void:
 			var label_origin := ground + (Vector2(-35, 3) if sim.map_id == "la_roma" else Vector2(-35, -54))
 			draw_rect(Rect2(label_origin, Vector2(70, 16)), Color("1b2430"))
 			draw_string(ThemeDB.fallback_font, label_origin + Vector2(2, 12), GameText.name(str(e.kind)).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 66, 11, Color.WHITE)
-		if not is_building and unit_facing.get(id, 1) < 0:
+		if flip:
 			draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset(), 0.0, Vector2.ONE * board_zoom)
 		if e.kind in ["armored", "siege"] and (selected or id == hovered_entity_id):
 			var badge_color := Color("79a9df") if e.kind == "armored" else Color("e9bc66")
@@ -4527,7 +4694,7 @@ func _draw() -> void:
 				draw_rect(Rect2(slide.position + Vector2(3 + bar * 4.5, 9 - bar * 2.5), Vector2(3, 2 + bar * 2.5)), Color("c8394a"))
 		if is_boss:
 			boss_name_at = ground + Vector2(-60, -art.pivot(art_id).y * art_scale - 10.0)
-		if not is_building and _is_striking(e):
+		if not is_building and _is_striking(e) and pixel.is_empty():
 			draw_circle(ground + Vector2(10 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("ffe2a1"))
 		if not is_building and e.carry > 0:
 			draw_circle(ground + Vector2(-11 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("f9c45e"))
