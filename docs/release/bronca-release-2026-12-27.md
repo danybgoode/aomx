@@ -27,4 +27,4 @@ A three-minute live duel in La Roma Pocket: two lanes, two stands and a Cibeles 
 
 - Restarting the host ends live duels without a result. `/healthz` shows how many are open.
 - Found by playing the real Web build: a fallen stand drew a picture the Pocket export left out, which stopped the game. `tests/pocket-export-art.test.mjs` now guards that for every Pocket screen. The help arrow also had no glyph on the Web, in every mode.
-- The site's full-screen button covers "‹" in Pocket on browsers that offer full screen (not iPhone). It was there before this release.
+- The site's full-screen button covered "‹" in Pocket. Fixed the same day ([record](pocket-back-button-release-2026-12-27.md)).
