@@ -126,7 +126,10 @@ func _open(next: Control) -> void:
 	screen = next
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	content.add_child(screen)
+	_set_pocket_playing(true)
 
+## The site's own home and full-screen buttons sit at the top left, where every screen but the
+## hub has its back button, so the site only shows them on the hub.
 func _set_pocket_playing(playing: bool) -> void:
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("document.body.classList.toggle('bflr-pocket-playing', %s);" % ("true" if playing else "false"))
@@ -145,7 +148,6 @@ func open_mode(id: String, daily: bool = false, replay: String = "") -> void:
 			if not replay.is_empty() and "wants_replay" in next:
 				next.wants_replay = replay
 			_open(next)
-			_set_pocket_playing(true)
 			play_music(id)
 
 ## Every mode reports the same way, so modes can be compared.

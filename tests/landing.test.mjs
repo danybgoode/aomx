@@ -25,3 +25,11 @@ test('Spanish copy follows the voice guide spelling rules', () => {
   assert.doesNotMatch(es, /cóctel/i, 'use the Mexican spelling "coctel"');
   assert.doesNotMatch(es, /[“”]/, 'use « » quotes in Spanish copy');
 });
+
+test('the site buttons leave the top left corner to Pocket\'s own back button', () => {
+  const css = readFileSync('landing/static/pocket-controls.css', 'utf8');
+  assert.match(css, /body\.bflr-pocket-playing \.bflr-pocket-tools\{display:none\}/);
+  const game = readFileSync('game/pocket/pocket_main.gd', 'utf8');
+  assert.match(game, /func _open\(next: Control\) -> void:\n(?:\t.*\n)*?\t_set_pocket_playing\(true\)\n/, 'every screen hides them');
+  assert.match(game, /func show_home\(\) -> void:\n(?:\t.*\n)*?\t_open\(home\)\n\t_set_pocket_playing\(false\)\n/, 'the hub brings them back');
+});
