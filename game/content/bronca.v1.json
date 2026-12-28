@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "rules": "bronca-1",
+  "note": "Bronca en la Glorieta. Who people are, their health, damage and ability come from the canon; this file only says what a card costs here, how many arrive and how the street scales them. Percentages are of the canon's numbers. After changing anything run `npm run bronca:balance` and bump `rules`.",
+  "tick_ms": 100,
+  "regular_ticks": 1800,
+  "overtime_ticks": 600,
+  "rush_ticks": 1200,
+  "deck_size": 8,
+  "hand": 4,
+  "varos": {"start": 5000, "max": 10000, "per_tick": 36, "rush_percent": 200},
+  "deploy_ms": 1000,
+  "sight": 3200,
+  "stand": {"health": 1500, "damage": 60, "range": 4000, "attack_ms": 900},
+  "cibeles": {"health": 2600, "damage": 70, "range": 3800, "attack_ms": 1000},
+  "cards": [
+    {"id": "foraneo", "kind": "person", "cost": 3, "count": 1, "health": 300, "damage": 200, "structure": 100},
+    {"id": "bicitaxista", "kind": "person", "cost": 3, "count": 1, "health": 300, "damage": 240, "structure": 100},
+    {"id": "ciclista", "kind": "person", "cost": 3, "count": 3, "health": 105, "damage": 135, "structure": 100},
+    {"id": "repartidor", "kind": "person", "cost": 3, "count": 1, "health": 290, "damage": 270, "structure": 100},
+    {"id": "godin", "kind": "person", "cost": 4, "count": 2, "health": 130, "damage": 120, "structure": 100},
+    {"id": "asambleista", "kind": "person", "cost": 3, "count": 1, "health": 280, "damage": 260, "structure": 100},
+    {"id": "barista", "kind": "person", "cost": 3, "count": 1, "health": 200, "damage": 220, "structure": 100},
+    {"id": "taquero", "kind": "person", "cost": 4, "count": 1, "health": 330, "damage": 250, "structure": 100},
+    {"id": "contadora", "kind": "person", "cost": 4, "count": 1, "health": 220, "damage": 180, "structure": 100, "pay_ms": 7000},
+    {"id": "mirrey", "kind": "person", "cost": 5, "count": 1, "health": 330, "damage": 220, "structure": 100},
+    {"id": "influencer", "kind": "person", "cost": 4, "count": 1, "health": 220, "damage": 220, "structure": 100},
+    {"id": "broker", "kind": "person", "cost": 6, "count": 1, "health": 225, "damage": 170, "structure": 150},
+    {"id": "marcha", "kind": "event", "cost": 3, "damage": 120, "structure_damage": 60, "radius": 1700, "ms": 5000, "slow_percent": 50,
+      "plain": "Hits every rival in the circle, then slows them to half speed for 5 seconds. Your Activistas inside hit 50% harder."},
+    {"id": "quincena", "kind": "event", "cost": 4, "varos": 5000, "ms": 15000,
+      "plain": "Costs 4 Varos now and pays back 5 over the next 15 seconds."}
+  ],
+  "starter": ["foraneo", "ciclista", "repartidor", "godin", "asambleista", "barista", "taquero", "marcha"],
+  "bots": [
+    {"id": "calm", "name": "Calm", "plain": "Takes its time and makes mistakes.", "think": 24, "skip": 45, "attack_at": 7000, "counter": false, "trophies": 10},
+    {"id": "fair", "name": "Even", "plain": "Defends, then attacks.", "think": 14, "skip": 12, "attack_at": 7500, "counter": false, "trophies": 20},
+    {"id": "tough", "name": "Rough", "plain": "Answers what you play and backs up its attacks.", "think": 7, "skip": 0, "attack_at": 7500, "counter": true, "trophies": 30}
+  ],
+  "arenas": [
+    {"id": "copilco", "name": "Copilco", "trophies": 0, "base": "50555a", "mine": "4d85c7", "theirs": "cc4d4d", "line": "Photocopies, quesadillas and a first fight."},
+    {"id": "narvarte", "name": "Narvarte", "trophies": 150, "base": "62615b", "mine": "4f8fc0", "theirs": "c25a4a", "line": "The tacos are the prize. The parking spot is the war."},
+    {"id": "condesa", "name": "Condesa", "trophies": 400, "base": "3f6a3c", "mine": "5aa0d6", "theirs": "d06a5a", "line": "Dogs with a nutritionist, people without one."},
+    {"id": "roma", "name": "Roma", "trophies": 800, "base": "6b5a4c", "mine": "6fa6d8", "theirs": "d0644f", "line": "You made it. The rent also made it."}
+  ]
+}

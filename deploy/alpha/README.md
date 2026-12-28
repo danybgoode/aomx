@@ -355,3 +355,8 @@ Invited alpha builds keep their invite and every invite rule.
 **La Tabla (slice 41, 2026-12-13).** Apply `db/010_pocket_points.sql` as `aomx_admin` before the image that
 writes `points` (piped from the Mac: `ssh … 'cd /opt/aomx/repo && docker compose -p aomx -f deploy/alpha/compose.yml exec -T postgres psql -v ON_ERROR_STOP=1 -U aomx_admin -d aomx' < db/010_pocket_points.sql`).
 A rules change in any Pocket mode needs `game/tests/pocket_par.gd` re-run and committed, or that mode's matches earn no points.
+
+**Bronca en la Glorieta (#33, 2026-12-27).** Apply `db/011_pocket_duels.sql` as `aomx_admin` before the image that has it, the same
+way as 010. Live duels are a WebSocket at `/v1/match/pocket/duel`, inside the `/v1/match/*` route Caddy already proxies. The flag is
+`pocket.bronca_enabled`. `/healthz` shows how many duels are open: **restarting the host ends them without a result**, so deploy when it says 0.
+A change to `duel.gd`, `bot.gd` or `bronca.v1.json` needs a new `rules` name, `npm run bronca:balance`, and `game/tests/pocket_par.gd`.

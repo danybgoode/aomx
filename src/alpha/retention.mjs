@@ -21,6 +21,9 @@ export async function retention(client, { now = new Date(), playerId = null, app
   // 30 Turnos rooms go 30 days after their last move, or with any member's deletion request.
   const roomFilter = playerId === null ? 'updated_at < $1' : 'members @> jsonb_build_array($1::text)';
   const roomParameter = playerId === null ? cutoff : installHash(playerId);
+  // Bronca duels go after 30 days or with either player's deletion request; trophies after 30 days without playing.
+  const duelFilter = playerId === null ? 'created_at < $1' : 'players @> jsonb_build_array($1::text)';
+  const duelistFilter = playerId === null ? 'updated_at < $1' : 'install_hash = $1';
   const count = async (table, where, value) => Number((await client.query(
     `select count(*)::int as count from alpha_private.${table} where ${where}`, [value])).rows[0].count);
   const planned = {
@@ -30,7 +33,9 @@ export async function retention(client, { now = new Date(), playerId = null, app
     player_deletions: playerId === null ? await count('player_deletions', 'deleted_at < $1', cutoff) : 0,
     pocket_runs: await count('pocket_runs', pocketFilter, pocketParameter),
     pocket_rooms: await count('pocket_rooms', roomFilter, roomParameter),
-    pocket_board_views: await count('pocket_board_views', viewFilter, pocketParameter)
+    pocket_board_views: await count('pocket_board_views', viewFilter, pocketParameter),
+    pocket_duels: await count('pocket_duels', duelFilter, pocketParameter),
+    pocket_duelists: await count('pocket_duelists', duelistFilter, pocketParameter)
   };
   if (!apply) return { ok: true, applied: false, cutoff: cutoff.toISOString(), planned };
   await client.query('begin');
@@ -52,7 +57,9 @@ export async function retention(client, { now = new Date(), playerId = null, app
         'delete from alpha_private.player_deletions where deleted_at < $1', [cutoff])).rowCount : 0,
       pocket_runs: (await client.query(`delete from alpha_private.pocket_runs where ${pocketFilter}`, [pocketParameter])).rowCount,
       pocket_rooms: (await client.query(`delete from alpha_private.pocket_rooms where ${roomFilter}`, [roomParameter])).rowCount,
-      pocket_board_views: (await client.query(`delete from alpha_private.pocket_board_views where ${viewFilter}`, [pocketParameter])).rowCount
+      pocket_board_views: (await client.query(`delete from alpha_private.pocket_board_views where ${viewFilter}`, [pocketParameter])).rowCount,
+      pocket_duels: (await client.query(`delete from alpha_private.pocket_duels where ${duelFilter}`, [pocketParameter])).rowCount,
+      pocket_duelists: (await client.query(`delete from alpha_private.pocket_duelists where ${duelistFilter}`, [pocketParameter])).rowCount
     };
     await client.query('commit');
     return { ok: true, applied: true, cutoff: cutoff.toISOString(), deleted };

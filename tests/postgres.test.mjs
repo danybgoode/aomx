@@ -69,6 +69,18 @@ test('Postgres keeps a stable receipt across service restart and hides operator 
   await admin.query(fs.readFileSync(new URL('../db/009_pocket_board_views.sql', import.meta.url), 'utf8'));
   await admin.query(fs.readFileSync(new URL('../db/010_pocket_points.sql', import.meta.url), 'utf8'));
   await admin.query(fs.readFileSync(new URL('../db/010_pocket_points.sql', import.meta.url), 'utf8'));
+  await admin.query(fs.readFileSync(new URL('../db/011_pocket_duels.sql', import.meta.url), 'utf8'));
+  await admin.query(fs.readFileSync(new URL('../db/011_pocket_duels.sql', import.meta.url), 'utf8'));
+  const duelGrants = await admin.query(`select
+    has_table_privilege('aomx_match','alpha_private.pocket_duels','INSERT') as duel_insert,
+    has_table_privilege('aomx_match','alpha_private.pocket_duels','UPDATE') as duel_update,
+    has_table_privilege('aomx_match','alpha_private.pocket_duels','DELETE') as duel_delete,
+    has_table_privilege('aomx_match','alpha_private.pocket_duelists','UPDATE') as duelist_update,
+    has_table_privilege('aomx_retention','alpha_private.pocket_duels','DELETE') as retention_duels,
+    has_table_privilege('aomx_retention','alpha_private.pocket_duelists','DELETE') as retention_duelists,
+    has_table_privilege('aomx_ingest','alpha_private.pocket_duels','SELECT') as ingest_select`);
+  assert.deepEqual(duelGrants.rows[0], { duel_insert: true, duel_update: false, duel_delete: false, duelist_update: true,
+    retention_duels: true, retention_duelists: true, ingest_select: false }, 'migration 011 applies twice and a finished duel cannot be rewritten');
   const viewGrants = await admin.query(`select
     has_table_privilege('aomx_match','alpha_private.pocket_board_views','INSERT') as view_insert,
     has_column_privilege('aomx_match','alpha_private.pocket_board_views','views','UPDATE') as views_update,
@@ -236,19 +248,28 @@ test('30-day retention and verified player deletion remove only matching live re
     await view(installHash('0'.repeat(32)), '2026-09-01', '2026-09-01T00:00:00Z');
     await view(installHash('0'.repeat(32)), '2026-10-19', '2026-10-19T00:00:00Z');
     await view(installHash('ab'.repeat(16)), '2026-10-19', '2026-10-19T00:00:00Z');
+    const duel = (id, hashes, at) => client.query(`insert into alpha_private.pocket_duels
+      (duel_id, created_at, rules, ranked, players, colonias, winner, ending, trophies, recording)
+      values ($1,$2,'bronca-1',true,$3,'[]',0,'played','[]','{}')`, [id, at, JSON.stringify(hashes)]);
+    await duel('oldduel_oldduel1', [installHash('0'.repeat(32)), installHash('1'.repeat(32))], '2026-09-01T00:00:00Z');
+    await duel('newduel_newduel1', [installHash('0'.repeat(32)), installHash('ab'.repeat(16))], '2026-10-19T00:00:00Z');
+    const duelist = (hash, at) => client.query(`insert into alpha_private.pocket_duelists (install_hash, updated_at) values ($1,$2)`, [hash, at]);
+    await duelist(installHash('1'.repeat(32)), '2026-09-01T00:00:00Z');
+    await duelist(installHash('ab'.repeat(16)), '2026-10-19T00:00:00Z');
     const planned = (await retention(client, { now })).planned;
     assert.deepEqual(planned, { match_records: 1, audit_events: 1,
-      invite_tokens: 1, player_deletions: 0, pocket_runs: 1, pocket_rooms: 1, pocket_board_views: 1 });
+      invite_tokens: 1, player_deletions: 0, pocket_runs: 1, pocket_rooms: 1, pocket_board_views: 1, pocket_duels: 1, pocket_duelists: 1 });
     assert.equal((await client.query(`select count(*)::int as n from alpha_private.match_records`)).rows[0].n, 3);
     assert.deepEqual((await retention(client, { now, apply: true })).deleted,
-      { match_records: 1, audit_events: 1, invite_tokens: 1, player_deletions: 0, pocket_runs: 1, pocket_rooms: 1, pocket_board_views: 1 });
+      { match_records: 1, audit_events: 1, invite_tokens: 1, player_deletions: 0, pocket_runs: 1, pocket_rooms: 1, pocket_board_views: 1, pocket_duels: 1, pocket_duelists: 1 });
     const byDevice = (await retention(client, { now, playerId: 'ab'.repeat(16), apply: true })).deleted;
     assert.equal(byDevice.pocket_runs, 1, 'a deletion request with the install id removes that device\'s pocket runs');
     assert.equal(byDevice.pocket_rooms, 1, 'and the rooms it played in');
     assert.equal(byDevice.pocket_board_views, 1, 'and its board views');
+    assert.deepEqual([byDevice.pocket_duels, byDevice.pocket_duelists], [1, 1], 'and its live duels and trophies');
     const removal = await retention(client, { now, playerId: 'player_beta_0001', apply: true });
     assert.deepEqual(removal.deleted, { match_records: 1, audit_events: 4,
-      invite_tokens: 1, player_deletions: 0, pocket_runs: 0, pocket_rooms: 0, pocket_board_views: 0 });
+      invite_tokens: 1, player_deletions: 0, pocket_runs: 0, pocket_rooms: 0, pocket_board_views: 0, pocket_duels: 0, pocket_duelists: 0 });
     assert.deepEqual((await client.query(`select match_id from alpha_private.match_records`)).rows,
       [{ match_id: 'recent_match' }]);
     const store = new PostgresMatchStore(url);
@@ -318,5 +339,26 @@ test('Postgres pocket store keeps one run per recording, pools ghosts and ranks 
     const saved = await store.getRoom('ROOM22');
     assert.deepEqual([saved.members, saved.actions, saved.version, saved.seat, saved.seed], [[a, b], [{ a: 'end' }], 1, 1, 9]);
     assert.deepEqual((await store.roomsFor(b)).map(row => row.code), ['ROOM22']);
+  } finally { await store.close(); }
+});
+
+test('Postgres keeps Bronca duels and trophies, and forgets them on request', { skip: !url }, async () => {
+  const store = new PostgresPocketStore(url);
+  const ids = ['duel_player_a_20261227', 'duel_player_b_20261227'];
+  const [a, b] = ids.map(installHash);
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(new Date());
+  try {
+    assert.deepEqual(await store.duelist(a), { trophies: 0, won: 0, lost: 0 });
+    assert.deepEqual(await store.moveTrophies(a, 30, 'win'), { trophies: 30, won: 1, lost: 0 });
+    assert.deepEqual(await store.moveTrophies(a, -50, 'loss'), { trophies: 0, won: 1, lost: 1 }, 'never below zero');
+    assert.deepEqual(await store.moveTrophies(b, -5, 'loss'), { trophies: 0, won: 0, lost: 1 });
+    const id = 'AAAAbbbbCCCC1234';
+    await store.insertDuel({ id, rules: 'bronca-1', ranked: true, players: [a, b], colonias: ['roma_norte', 'narvarte'], winner: 0, ending: 'played', trophies: [30, 0], recording: { seed: 7 } });
+    const kept = await store.getDuel(id);
+    assert.deepEqual([kept.players, kept.recording, kept.winner], [[a, b], { seed: 7 }, 0]);
+    assert.equal(await store.duelsBetween([b, a], today), 1);
+    assert.equal(await store.duelsBetween([b, a], '2020-01-01'), 0);
+    assert.deepEqual((await store.duelsFor(b)).map(row => row.id), [id]);
+    assert.equal(await store.getDuel('missing_missing1'), null);
   } finally { await store.close(); }
 });

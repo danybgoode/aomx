@@ -662,5 +662,15 @@
       319
     ],
     "booster_cost": 0.15
+  },
+  "bronca": {
+    "rules": "bronca-1",
+    "par": 552,
+    "level_weight": [
+      0.8,
+      1.0,
+      1.4
+    ],
+    "ranked_weight": 1.3
   }
 }

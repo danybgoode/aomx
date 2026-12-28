@@ -20,7 +20,7 @@ const GAME_VERSION := "godot-4.7.2-pocket-1"
 const MODES := [
 	{"id": "pleito", "name": "Pleito de Vecindad", "line": "Hire neighbors, pair them up, watch the fight.", "time": "6 min", "card": "card_taquero", "scene": "res://pocket/pleito/pleito.gd"},
 	{"id": "hora_pico", "name": "Hora Pico", "line": "Defend your flat from the 6 p. m. wave.", "time": "8 min", "card": "card_repartidor", "scene": "res://pocket/hora_pico/hora_pico.gd"},
-	{"id": "bronca", "name": "Bronca en la Glorieta", "line": "Live street duel around Cibeles.", "time": "3 min", "card": "card_mirrey", "scene": ""},
+	{"id": "bronca", "name": "Bronca en la Glorieta", "line": "Live street duel: your Cibeles against theirs.", "time": "3 min", "card": "card_mirrey", "scene": "res://pocket/bronca/bronca.gd"},
 	{"id": "turnos", "name": "La Roma en 30 Turnos", "line": "Take the neighborhood, one turn at a time.", "time": "12 min", "card": "card_broker", "scene": "res://pocket/turnos/turnos.gd"},
 	{"id": "mudanza", "name": "La Mudanza", "line": "Everything you own has to fit in the truck.", "time": "3 min", "card": "card_foraneo", "scene": "res://pocket/mudanza/mudanza.gd"}
 ]
@@ -77,6 +77,18 @@ func _ready() -> void:
 	# iOS can settle the safe area a moment after launch without resizing the page.
 	get_tree().create_timer(0.6).timeout.connect(_frame)
 	show_home()
+	_open_shared_duel()
+
+## A shared Bronca link (…/play/pocket/?duelo=ID) opens straight on that match.
+func _open_shared_duel() -> void:
+	if not OS.has_feature("web"):
+		return
+	var id := str(JavaScriptBridge.eval("(new URLSearchParams(window.location.search).get('duelo')||'')", true))
+	if RegEx.create_from_string("^[A-Za-z0-9_-]{16}$").search(id) == null:
+		return
+	# Once: a reload shouldn't bring it back.
+	JavaScriptBridge.eval("history.replaceState(null,'',window.location.pathname)", true)
+	open_mode("bronca", false, id)
 
 func _frame() -> void:
 	# Keep the game column tied to the viewport width. Mobile browsers change the
@@ -123,13 +135,15 @@ func mode_enabled(mode: Dictionary) -> bool:
 	return not str(mode.scene).is_empty()
 
 ## `daily` opens straight into today's chamba, for modes that have one.
-func open_mode(id: String, daily: bool = false) -> void:
+func open_mode(id: String, daily: bool = false, replay: String = "") -> void:
 	for mode in MODES:
 		if mode.id == id and mode_enabled(mode):
 			var next: Control = load(mode.scene).new()
 			next.hub = self
 			if daily and "wants_daily" in next:
 				next.wants_daily = true
+			if not replay.is_empty() and "wants_replay" in next:
+				next.wants_replay = replay
 			_open(next)
 			_set_pocket_playing(true)
 			play_music(id)
@@ -209,7 +223,7 @@ func depa_nudge() -> Array:
 
 ## The RTS cue names the modes already use, played with Pocket's own sounds.
 const POCKET_CUES := {"construction": "hire", "economy": "coin", "objective": "card", "threat": "wave", "destruction": "hit", "result-win": "win"}
-const MUSIC := {"pleito": "pleito", "hora_pico": "hora_pico", "turnos": "turnos", "mudanza": "mudanza"}
+const MUSIC := {"pleito": "pleito", "hora_pico": "hora_pico", "turnos": "turnos", "mudanza": "mudanza", "bronca": "pleito"}
 var players: Array[AudioStreamPlayer] = []
 var next_player := 0
 var music_player: AudioStreamPlayer

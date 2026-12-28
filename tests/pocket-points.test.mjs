@@ -13,6 +13,8 @@ test('the par table covers every Pocket mode at its current rules version', () =
   assert.equal(T.hora_pico.rules, content('hora_pico.v1.json').rules);
   assert.equal(T.turnos.rules, content('turnos.v1.json').rules);
   assert.equal(T.mudanza.rules, content('mudanza.v1.json').rules);
+  assert.equal(T.bronca.rules, content('bronca.v1.json').rules);
+  assert.equal(T.bronca.level_weight.length, content('bronca.v1.json').bots.length);
   assert.deepEqual(Object.keys(T.hora_pico.streets).sort(), content('hora_pico.v1.json').maps.map(m => m.id).sort());
   assert.equal(T.mudanza.par.length, content('mudanza.v1.json').levels.length, 'run game/tests/pocket_par.gd after a rules change');
 });
@@ -21,6 +23,10 @@ test('a par match is worth about the base in every mode; harder settings and few
   const pleito = pointsFor('pleito', { rules: T.pleito.rules }, ok(T.pleito.setups.standard.par));
   assert.equal(pleito.points, T.base);
   assert.ok(pointsFor('pleito', { rules: T.pleito.rules, locked: ['a', 'b'] }, ok(T.pleito.setups.standard.par)).points > pleito.points, 'locked people add a little');
+  const bronca = extra => pointsFor('bronca', { rules: T.bronca.rules, ...extra }, ok(T.bronca.par)).points;
+  assert.equal(bronca({ bot: 1 }), T.base, 'the even computer at par');
+  assert.ok(bronca({ bot: 0 }) < T.base && bronca({ bot: 2 }) > T.base && bronca({ bot: -1, ranked: true }) > T.base);
+  assert.equal(pointsFor('bronca', { rules: T.bronca.rules, bot: -1 }, ok(500)), null, 'a duel nobody ranked earns nothing');
   const easiest = Object.entries(T.hora_pico.streets).sort((a, b) => b[1].win - a[1].win)[0][0];
   const normal = pointsFor('hora_pico', { rules: T.hora_pico.rules, map: easiest, level: 1 }, ok(T.hora_pico.streets[easiest].par));
   assert.equal(normal.points, T.base, 'Normal on the easiest street at par');

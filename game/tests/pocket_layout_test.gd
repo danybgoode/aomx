@@ -23,7 +23,7 @@ func _run() -> void:
 		for tile in hub.find_children("Mode_*", "Button", true, false):
 			var line: Control = tile.get_child(0)
 			check(tile.size.y + 0.5 >= line.get_combined_minimum_size().y + 16.0, "%d: %s is tall enough for its text" % [width, tile.name])
-		for mode in ["pleito", "hora_pico", "turnos", "mudanza"]:
+		for mode in ["pleito", "hora_pico", "bronca", "turnos", "mudanza"]:
 			hub.open_mode(mode)
 			await process_frame
 			var view: Control = hub.screen

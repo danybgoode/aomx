@@ -56,6 +56,14 @@ export function pointsFor(mode, recording, verdict) {
     return finish(score, tt.rivals[rivals].par, tt.level_weight[hardest] * tt.rivals_weight[rivals - 1], 1,
       { setup: `${rivals} rival${rivals > 1 ? 's' : ''} · level ${hardest + 1}` });
   }
+  if (mode === 'bronca') {
+    const br = table.bronca;
+    // Live duels are weigh a little more.
+    const level = Number(recording.bot);
+    if (recording.rules !== br.rules || (recording.ranked !== true && !br.level_weight[level])) return null;
+    return finish(score, br.par, recording.ranked === true ? br.ranked_weight : br.level_weight[level], 1,
+      { setup: recording.ranked === true ? 'Ranked' : `Level ${level + 1}` });
+  }
   if (mode === 'mudanza') {
     const md = table.mudanza;
     const level = Number(recording.level);
