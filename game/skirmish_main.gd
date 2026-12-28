@@ -4755,9 +4755,11 @@ func _draw() -> void:
 			draw_arc(crest, 19, 0, TAU, 24, Color("f7cf67"), 3.0)
 			draw_string(ThemeDB.fallback_font, crest + Vector2(-11, 7), GameText.name("wonder").substr(0, 1), HORIZONTAL_ALIGNMENT_CENTER, 22, 22, Color("fff2ae"))
 		if is_building and (selected or id == hovered_entity_id) and e.kind not in ["command_post", "barracks"]:
-			var label_origin := ground + (Vector2(-35, 3) if sim.map_id == "la_roma" else Vector2(-35, -54))
-			draw_rect(Rect2(label_origin, Vector2(70, 16)), Color("1b2430"))
-			draw_string(ThemeDB.fallback_font, label_origin + Vector2(2, 12), GameText.name(str(e.kind)).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 66, 11, Color.WHITE)
+			var label := GameText.name(str(e.kind)).to_upper()
+			var label_width := maxf(70.0, ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 10.0)
+			var label_origin := ground + Vector2(-label_width * 0.5, 3 if sim.map_id == "la_roma" else -54)
+			draw_rect(Rect2(label_origin, Vector2(label_width, 16)), Color("1b2430"))
+			draw_string(ThemeDB.fallback_font, label_origin + Vector2(0, 12), label, HORIZONTAL_ALIGNMENT_CENTER, label_width, 11, Color.WHITE)
 		if flip:
 			draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset(), 0.0, Vector2.ONE * board_zoom)
 		if e.kind in ["armored", "siege"] and pixel.is_empty() and (selected or id == hovered_entity_id):
