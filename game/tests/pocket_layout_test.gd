@@ -62,7 +62,10 @@ func _run() -> void:
 			hub.profile.data.extra.erase("colonia") # tests play offline
 			await process_frame
 			await process_frame
+			GameText.apply(locale) # the hub picks its own language when it starts
+			check(TranslationServer.get_locale() == locale, "%s is the language on screen" % locale)
 			await _check_board_holds_still(hub, "%s %dx%d" % [locale, phone.x, phone.y])
+			await _check_apartment(hub, "%s %dx%d" % [locale, phone.x, phone.y])
 			hub.queue_free()
 			await process_frame
 	GameText.apply("en")
@@ -181,6 +184,48 @@ func _check_board_holds_still(hub: Node, label: String) -> void:
 		check(page.get_global_rect().end.y <= bottom + 0.5, "%s: the screen ends above the phone's bottom edge" % name)
 	hub.show_home()
 	await process_frame
+
+## "Your place" ran off the right edge in Spanish because one long button stretched the page.
+## A new player's flat, every later stage and a full collection must all fit the phone.
+func _check_apartment(hub: Node, label: String) -> void:
+	hub.profile.data.extra.colonia = "narvarte" # online, so today's chamba shows
+	var state: Dictionary = hub.depa.state
+	for at in hub.depa.STAGES.size():
+		state.xp = int(hub.depa.STAGES[at].xp)
+		state.best_stage = at
+		if at > 0:
+			state.varos = 99999
+			state.moves = 12
+			for id in state.rooms:
+				state.rooms[id] = 1 if at == 1 else hub.depa.MAX_LEVEL - 1 if at == 2 else hub.depa.MAX_LEVEL
+			for entry in hub.depa.all_items():
+				if not hub.depa.owns(entry.id):
+					state.owned.append(entry.id)
+			var friends := {}
+			for critter in load("res://pocket/hora_pico/run.gd").content().critters:
+				friends[critter.id] = 6
+			hub.profile.data.extra.bichos = friends
+		hub.show_depa()
+		await process_frame
+		await process_frame
+		_check_scroll_page(hub, "%s: your place, stage %d" % [label, at + 1])
+		hub.show_collection()
+		await process_frame
+		await process_frame
+		_check_scroll_page(hub, "%s: collection, stage %d" % [label, at + 1])
+	hub.show_home()
+	await process_frame
+	await process_frame
+	_check_scroll_page(hub, "%s: hub" % label)
+	hub.profile.data.extra.erase("colonia")
+
+func _check_scroll_page(hub: Node, label: String) -> void:
+	var scroll: ScrollContainer = hub.screen.get_child(0)
+	var right: float = hub.content.get_global_rect().end.x # a wide page stretches the scroll too
+	for node in scroll.find_children("*", "Control", true, false):
+		var control := node as Control
+		if control.is_visible_in_tree() and control.get_child_count() == 0:
+			check(control.get_global_rect().end.x <= right + 0.5, "%s: %s \"%s\" stays inside the screen (ends at %.0f of %.0f, needs %.0f)" % [label, control.name, str(control.get("text")).left(50), control.get_global_rect().end.x, right, control.get_combined_minimum_size().x])
 
 static func _empty_slot(view: Control) -> int:
 	for i in view.run.street().slots.size():

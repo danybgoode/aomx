@@ -688,6 +688,7 @@ func show_depa() -> void:
 	body.add_child(Kit.paragraph("People you haven't met don't come to your Pleito market. Today's chamba always has everyone, so the board stays fair.", 13, Kit.MUTED))
 	var chest := Kit.button("Open the quincena chest", "gold", 17)
 	chest.name = "Chest"
+	chest.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART # one long line would stretch the whole page
 	if int(depa.state.best_stage) < Depa.CHEST_STAGE:
 		chest.text = "The quincena chest arrives with the Narvarte flat"
 		chest.disabled = true
