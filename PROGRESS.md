@@ -23,11 +23,12 @@ Battle for La Roma (RTS, Web and macOS) and La Roma Pocket (Pleito, Hora Pico, B
 2. Owner calls still open: recast any voice from the audition (artifacts hub `laroma/2026-12-08-pocket-voice-audition`), accounts (review slice 8), Pleito's new bosses.
 
 ## Watch out
+- Pixel art comes from code: after a change under `art/pixel/`, run `python juego.py ../../game` (street) and `python hoja.py ../../game` (characters) there with numpy and Pillow, then the Godot import. Never write letters on a character's props: the game mirrors them.
 - Play the exported Web build before releasing: a picture the export leaves out stops the Web game, and desktop tests never notice.
 - Restarting the match host ends live Bronca duels without a result; deploy when `/healthz` says `duels: 0`.
 - Run Godot tests with their own `HOME` when running several at once: they share one settings folder and overwrite each other. Set `AOMX_FUNNEL_ENDPOINT=http://127.0.0.1:9/v1/events` when opening an exported public build locally, or the launch counts as real play.
 - Pocket export needs `GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot` and `AOMX_PUBLIC_MATCH_URL=https://alpha-api.159.54.158.4.sslip.io` (without it the build ships with no match endpoint); butler lives at `~/.local/share/butler/butler`. After pulling new art, run `godot --headless --path game --import` before local captures or tests.
-- Client tests start from saved settings in Godot's user folder (`BattleForLaRomaPrototype`), and Maqueta is now the default: a test that checks Classic art ids must call `_set_art_style(false)`. To mirror CI, run tests with `ui-settings.v2.json` removed.
+- Client tests start from saved settings in Godot's user folder (`BattleForLaRomaPrototype`), and pixel art is now the default: a test that checks Maqueta art ids must call `_set_art_style(true)`. To mirror CI, run tests with `ui-settings.v2.json` removed.
 - `public:verify` fails host `/healthz` with 403 when this Mac's IP isn't on the VM's operator allowlist (Caddy `@operator`); match routes are unaffected.
 - Hora Pico's balance gate is the plain bot (`hora_pico_test` tier bands): it fills every corner before upgrading, so adding corners makes it weaker. Tune corner positions, not counts.
 - A rules change (anything in `run.gd`, `wave.gd`, content `rules`) needs the match host redeployed (`deploy.sh <sha>`, run by the owner) before the Pocket build goes to itch.

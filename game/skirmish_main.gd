@@ -245,6 +245,7 @@ var reduced_motion := false
 var art_style := "pixel"
 # Pixel life (view-only, like Maqueta's): what each pixel character is doing, and the ones that just fell.
 var pixel_actor := PixelActor.new()
+var pointer_is_touch := false
 var pixel_clock := 0.0
 var pixel_sim := 0
 var pixel_life: Dictionary = {}
@@ -700,8 +701,15 @@ func _navigate_minimap(tile: Vector2i) -> void:
 	hud_ui.minimap.queue_redraw()
 	queue_redraw()
 
+## A finger leaves the pointer wherever it last tapped. Only a real mouse can rest at the edge of the screen.
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		pointer_is_touch = true
+	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
+		pointer_is_touch = false
+
 func _pan_at_screen_edge(delta: float) -> void:
-	if not touch_points.is_empty() or drag_active or hud_ui.diagnostics.visible or hud_ui.choice_panel.visible or hud_ui.result_panel.visible or hud_ui.story_panel.visible:
+	if pointer_is_touch or not touch_points.is_empty() or drag_active or hud_ui.diagnostics.visible or hud_ui.choice_panel.visible or hud_ui.result_panel.visible or hud_ui.story_panel.visible:
 		return
 	if not get_window().has_focus() or Input.get_mouse_mode() != Input.MOUSE_MODE_VISIBLE:
 		return
@@ -4478,7 +4486,9 @@ func _draw_city_edge(visible_board: Rect2, front: bool) -> void:
 		if visible_board.grow(130).has_point(foot):
 			var fade := clampf(1.15 - float(block.z) / float(EDGE_TILES), 0.0, 1.0)
 			var block_at := foot - art.pivot(id) if art.is_redrawn(id) else foot - Vector2(48, 123)
-			terrain_layer.draw_texture(art.texture(id), block_at, Color(0.5, 0.54, 0.66, fade))
+			# Pixel blocks sit close together, so they sink into the night instead of turning see-through.
+			var night := lerpf(0.4, 1.0, fade)
+			terrain_layer.draw_texture(art.texture(id), block_at, Color(0.5 * night, 0.54 * night, 0.66 * night) if art_style == "pixel" else Color(0.5, 0.54, 0.66, fade))
 
 func _scenery_tint(tile: Vector2i) -> Color:
 	return Color.WHITE if sim.is_visible(Skirmish.HUMAN, tile) else Color(0.6, 0.63, 0.7) if sim.is_explored(Skirmish.HUMAN, tile) else Color(0.2, 0.23, 0.32)

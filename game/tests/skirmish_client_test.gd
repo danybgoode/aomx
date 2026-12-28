@@ -156,6 +156,10 @@ func _run() -> void:
 	var play_top := 120.0
 	var play_bottom := 600.0
 	var edge_view := Vector2(1280, 800)
+	client._input(InputEventScreenTouch.new())
+	check(client.pointer_is_touch, "a tap near the edge doesn't send the camera away")
+	client._input(InputEventMouseMotion.new())
+	check(not client.pointer_is_touch, "a mouse brings edge scrolling back")
 	check(client._edge_pan_direction(Vector2(1, 300), edge_view, play_top, play_bottom).x > 0.0 and
 		client._edge_pan_direction(Vector2(edge_view.x - 1, 300), edge_view, play_top, play_bottom).x < 0.0 and
 		client._edge_pan_direction(Vector2(edge_view.x * 0.5, play_top + 1), edge_view, play_top, play_bottom).y > 0.0 and
