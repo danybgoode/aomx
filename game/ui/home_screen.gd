@@ -35,6 +35,7 @@ var act_words: Label
 var teams: Container
 var goal: Container
 var rival: Container
+var surprises: Container
 var more: Button
 var more_open := false
 var resume: Button
@@ -197,6 +198,9 @@ func _build_match() -> void:
 	goal.add_item("La Roma", "Take Cibeles or their Vecindad")
 	goal.add_item("Conquest", "Only their Vecindad")
 	goal.add_item("Wonder", "Build it, hold it 90 s")
+	surprises = _choice(_block("surprises", column, "City surprises"), 120, 48)
+	surprises.add_item("Yes", "Marches, rain and roadworks")
+	surprises.add_item("No", "Just you and your rival")
 	rival = _choice(_block("rival", column, "Your rival"), 120, 48)
 	rival.add_item("Classic rival", "No club, no mercy")
 	for faction in Skirmish.FACTION_IDS:
@@ -263,6 +267,8 @@ func dress(art: RefCounted) -> void:
 	goal.set_pictures(1, [post])
 	goal.set_pictures(2, [art.texture("mq_landmark_roma")])
 	rival.set_pictures(0, [red])
+	surprises.set_pictures(0, [art.texture("mq_prop_barricade")])
+	surprises.set_pictures(1, [art.texture("mq_prop_jacaranda")])
 	for i in 4:
 		if i < acts.get_item_count():
 			acts.set_pictures(i, [art.texture("stage_%d" % (i + 1))])
@@ -289,6 +295,7 @@ func refresh(team_match: bool = teams.selected == 2) -> void:
 	blocks.teams.visible = solo
 	blocks.goal.visible = solo and not team_match
 	blocks.rival.visible = fight and more_open
+	blocks.surprises.visible = solo and more_open
 	blocks.online.visible = section == "multiplayer"
 	blocks.help.visible = section == "help"
 	note.visible = fight

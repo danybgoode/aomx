@@ -56,7 +56,10 @@ const SMALL_AVENUES := {
 	"narvarte": [[5, 12, 19, 20, 27, 34], [4, 11, 19, 20, 28, 35]],
 	"copilco": [[4, 9, 15, 24, 30, 35], [5, 12, 27, 34]],
 }
-const HOLD_TICKS := 750
+const HOLD_TICKS := 1200
+const EVENT_IDS := ["marcha", "lluvia", "obra_eterna", "se_fue_la_luz"]
+const PLAZA_OBSERVER := -1
+const PLAZA_SIGHT := 9
 const GAME_VERSION := "godot-4.7.2-skirmish-17"
 const CONTENT_VERSION := "la-roma-world-11"
 const COMMAND_SCHEMA_VERSION := 6
@@ -118,9 +121,12 @@ var city_busy := false
 var metro_stations: Array[Vector2i] = []
 # People underground: {"entity", "arrival", "exit"}. They are not in `entities`.
 var metro_riders: Array[Dictionary] = []
-# Buildings nobody owns yet: {"pos", "valet", "building"}. The block always stands;
-# `building` is the id of whoever's building it is now, or -1.
+# Buildings nobody owns yet: {"pos", "valet", "building", "claim", "claim_side"}. The block always
+# stands; `building` is the id of whoever's building it is now, or -1. `claim` counts how long the
+# value around it has belonged to `claim_side`.
 var lots: Array[Dictionary] = []
+# Whether the city interrupts this match. When and which follows from the seed and the clock.
+var events_on := false
 # Per side: dollars the Regios have put away, and the tick the Poblanos lit the mole (0: cold).
 var dollars: Dictionary = {HUMAN: 0, COMPUTER: 0}
 var mole_lit: Dictionary = {HUMAN: 0, COMPUTER: 0}
@@ -150,7 +156,7 @@ var ai_last_rejection := ""
 var team_ai_state: Dictionary = {}
 var pending_footprint := Vector2i(-1, -1)
 
-func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed: int = 1, difficulty: String = "standard", selected_map: String = "la_roma", opponent_faction: String = "", selected_mission: String = "", selected_objective: String = "la_roma", selected_team_mode: bool = false) -> void:
+func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed: int = 1, difficulty: String = "standard", selected_map: String = "la_roma", opponent_faction: String = "", selected_mission: String = "", selected_objective: String = "la_roma", selected_team_mode: bool = false, city_events: bool = false) -> void:
 	assert(human_faction in FACTION_IDS, "Choose a supported faction.")
 	assert(difficulty in AI_LEVELS, "Choose a supported opponent level.")
 	assert(selected_objective in OBJECTIVE_IDS, "Choose a supported objective.")
@@ -159,6 +165,8 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 	assert(not selected_team_mode or selected_map == "la_roma_large" and selected_objective == "conquest" and selected_mission.is_empty(), "2v2 requires a large solo Conquest map.")
 	objective_id = selected_objective
 	team_mode = selected_team_mode
+	# The campaign writes its own surprises.
+	events_on = city_events and selected_mission.is_empty()
 	if opponent_faction.is_empty():
 		opponent_faction = POBLANOS if human_faction == REGIOS else REGIOS
 	assert(opponent_faction in FACTION_IDS, "Choose a supported opponent.")
@@ -233,7 +241,7 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 		metro_stations.append(_point(point))
 		source_tiles[_point(point)] = true
 	for index in content.map.lots.size():
-		lots.append({"pos": _point(content.map.lots[index]), "valet": _point(content.map.valet_spots[index]), "building": -1})
+		lots.append({"pos": _point(content.map.lots[index]), "valet": _point(content.map.valet_spots[index]), "building": -1, "claim": 0, "claim_side": -1})
 		_occupy_building(lots[-1].pos)
 	_init_discovery_sources()
 	for side in _sides():
@@ -636,7 +644,7 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 			elif not is_entity_visible(side, entities[target]):
 				rejected.reason = "target_not_visible"
 			else:
-				var reach := int(content.units[actor.kind].range)
+				var reach := unit_range(actor.kind)
 				var route := _route_until(actor.pos, func(tile: Vector2i) -> bool: return _distance_to_entity(tile, entities[target]) <= reach)
 				if route.is_empty() and _distance_to_entity(actor.pos, entities[target]) > reach:
 					rejected.reason = "target_unreachable"
@@ -743,6 +751,7 @@ func tick() -> void:
 	_tick_sources()
 	_tick_city()
 	_tick_verbs()
+	_tick_value()
 	_tick_metro_arrivals()
 	if ai_enabled and tick_number % int(_ai_profile().step_ticks) == 0:
 		_refresh_visibility()
@@ -817,7 +826,7 @@ func tick() -> void:
 			_track_prey(entity)
 		if entity.job == "idle" and entity.kind in COMBAT_KINDS and tick_number % 5 == 0:
 			_guard_nearby(entity)
-		if entity.job == "attack" and not entity.path.is_empty() and _distance_to_entity(entity.pos, entities[entity.target_id]) <= int(content.units[entity.kind].range):
+		if entity.job == "attack" and not entity.path.is_empty() and _distance_to_entity(entity.pos, entities[entity.target_id]) <= unit_range(entity.kind):
 			# Two fighters closing on each other would otherwise wait for the
 			# tile between them instead of striking.
 			entity.path.clear()
@@ -1004,7 +1013,7 @@ func _reroute_occupied(entity: Dictionary) -> void:
 		"deliver", "build", "repair", "attack", "steal":
 			if entities.has(entity.target_id):
 				var target: Dictionary = entities[entity.target_id]
-				var reach := int(content.units[entity.kind].range) if entity.job == "attack" else 1
+				var reach := unit_range(entity.kind) if entity.job == "attack" else 1
 				if reach > 1 or _has_free_approach(target.pos, target.kind in content.buildings):
 					route = _route_until(entity.pos, func(tile: Vector2i) -> bool: return _distance_to_entity(tile, target) <= reach, true)
 	if route.is_empty() and entity.blocked_ticks >= 90:
@@ -1046,7 +1055,7 @@ func _take_free_spot(entity: Dictionary, occupant: Dictionary) -> void:
 				return
 			target = entities[entity.target_id]
 			target_pos = target.pos
-			reach = int(content.units[entity.kind].range) if entity.job == "attack" else 1
+			reach = unit_range(entity.kind) if entity.job == "attack" else 1
 		_:
 			return
 	if reach == 1 and not _has_free_approach(target_pos, not target.is_empty() and target.kind in content.buildings):
@@ -1076,7 +1085,7 @@ func _direct_route(entity: Dictionary) -> Array[Vector2i]:
 		"deliver", "build", "repair", "attack", "steal":
 			if entities.has(entity.target_id):
 				var target: Dictionary = entities[entity.target_id]
-				var reach := int(content.units[entity.kind].range) if entity.job == "attack" else 1
+				var reach := unit_range(entity.kind) if entity.job == "attack" else 1
 				return _route_until(entity.pos, func(tile: Vector2i) -> bool: return _distance_to_entity(tile, target) <= reach)
 	return none
 
@@ -1153,7 +1162,7 @@ func _retry_waiting_job(entity: Dictionary) -> void:
 				entity.blocked_ticks = 0
 				return
 			var target: Dictionary = entities[entity.target_id]
-			var reach := int(content.units[entity.kind].range) if entity.job == "attack" else 1
+			var reach := unit_range(entity.kind) if entity.job == "attack" else 1
 			if _distance_to_entity(entity.pos, target) <= reach:
 				entity.blocked_ticks = 0
 				return
@@ -1219,9 +1228,36 @@ func rent_rate(side: int) -> int:
 		rate += mini(int(hike.max_varos), maxi(0, tick_number - 1) / int(content.city.clock_ticks) * int(hike.varos))
 	return rate
 
+## What the city is up to: {"id", "starts_in", "left"}. Announced once `starts_in` is set, on while
+## `left` is. {} the rest of the time. The same for everyone, and never saved: it follows from the
+## seed and the clock.
+func city_event() -> Dictionary:
+	var rule: Dictionary = content.events
+	var since := tick_number - int(rule.first) + int(rule.notice)
+	if not events_on or since < 0 or since % int(rule.every) >= int(rule.notice) + int(rule.ticks):
+		return {}
+	var turn := since / int(rule.every)
+	var within := since % int(rule.every) - int(rule.notice)
+	# Four events, no repeats until all have come. The seed picks the first one and the direction.
+	var id: String = EVENT_IDS[posmod(initial_seed + turn * (1 if initial_seed / 4 % 2 == 0 else 3), 4)]
+	return {"id": id, "starts_in": maxi(0, -within), "left": int(rule.ticks) - within if within >= 0 else 0}
+
+func event_on(id: String) -> bool:
+	if not events_on:
+		return false
+	var event := city_event()
+	return not event.is_empty() and event.id == id and event.left > 0
+
+## How far this kind reaches today. In the rain, shooters come one tile closer.
+func unit_range(kind: String) -> int:
+	var reach := int(content.units[kind].range)
+	return maxi(1, reach - int(content.events.lluvia_range)) if reach > 1 and event_on("lluvia") else reach
+
 ## Ticks the march still holds the avenues, 0 when there is none.
 func march_ticks_left() -> int:
 	var march := _twist("march")
+	if event_on("marcha"):
+		return city_event().left
 	if march.is_empty() or tick_number < int(march.first):
 		return 0
 	return maxi(0, int(march.ticks) - (tick_number - int(march.first)) % int(march.every))
@@ -1341,9 +1377,11 @@ func _steps_now(entity: Dictionary) -> bool:
 	var interval := int(content.units[entity.kind].move_ticks) * (2 if entity.carry > 0 else 1) if entity.kind == RAIDER_KIND else int(content.factions[factions[entity.side]].move_ticks)
 	if entity.kind != RAIDER_KIND and rush_ticks_left() > 0 and is_avenue(entity.pos):
 		interval *= int(content.city.rush_slowdown)
-	elif march_ticks_left() > 0 and entity.kind not in [RAIDER_KIND, _twist("march").unit] and is_avenue(entity.pos):
+	elif march_ticks_left() > 0 and entity.kind not in [RAIDER_KIND, "melee"] and is_avenue(entity.pos):
 		interval *= int(content.city.rush_slowdown)
 	var percent := _card_amount(entity.side, "move_percent", 100)
+	if event_on("obra_eterna"):
+		percent = percent * int(content.events.obra_speed) / 100
 	if percent == 100:
 		return tick_number % interval == 0
 	return tick_number * percent / (interval * 100) > (tick_number - 1) * percent / (interval * 100)
@@ -1414,24 +1452,63 @@ func _tick_district() -> void:
 		district_progress = 0
 		return
 	if present[HUMAN] and present[COMPUTER]:
+		# Both inside: nobody gains, nobody loses.
 		district_state = "contested"
-		district_side = -1
-		district_progress = 0
 		return
-	if not present[HUMAN] and not present[COMPUTER]:
-		district_state = "reset" if district_progress > 0 else "neutral"
+	var owner: int = HUMAN if present[HUMAN] else COMPUTER if present[COMPUTER] else -1
+	if owner == -1 or district_side not in [-1, owner]:
+		# Left alone, or in the other club's hands: the hold runs out, faster than it was won.
+		district_progress = maxi(0, district_progress - int(content.objectives.district_drain))
+		if district_progress > 0:
+			district_state = "draining"
+			return
 		district_side = -1
-		district_progress = 0
-		return
-	var owner: int = HUMAN if present[HUMAN] else COMPUTER
-	if district_side == owner:
-		district_progress += 1
-	else:
-		district_side = owner
-		district_progress = 1
-		district_state = "human_hold" if owner == HUMAN else "computer_hold"
+		if owner == -1:
+			district_state = "neutral"
+			return
+	district_side = owner
+	district_progress += 1
+	district_state = "human_hold" if owner == HUMAN else "computer_hold"
+	if district_progress >= int(content.objectives.district_varos_ticks) and district_progress % int(content.objectives.district_varos_every) == 0:
+		_add_balance(owner, "varos", 1)
 	if district_progress >= int(content.objectives.district_hold_ticks):
 		_finish("win" if owner == HUMAN else "loss", "district")
+
+## Whose block this is: buildings within reach, counted for each team. The team that is ahead by
+## enough gets the block. Returns the side with the most buildings in that team, or -1.
+func value_side(tile: Vector2i) -> int:
+	var counts := {}
+	var teams := [0, 0]
+	for entity in entities.values():
+		if entity.kind in content.buildings and entity.complete and entity.hp > 0 and _distance(entity.pos, tile) <= int(content.city.value_radius):
+			counts[entity.side] = int(counts.get(entity.side, 0)) + 1
+			teams[_team(entity.side)] += 1
+	if absi(teams[0] - teams[1]) < int(content.city.value_lead):
+		return -1
+	var ahead := 0 if teams[0] > teams[1] else 1
+	var best := -1
+	for side in _sides():
+		if _team(side) == ahead and counts.has(side) and (best == -1 or counts[side] > counts[best]):
+			best = side
+	return best
+
+func _tick_value() -> void:
+	if tick_number % 10 != 0:
+		return
+	for lot in lots:
+		if lot.building != -1:
+			continue
+		var side := value_side(lot.pos)
+		if side != -1 and lot.claim_side in [-1, side]:
+			lot.claim_side = side
+			lot.claim += 10
+			if lot.claim >= int(content.city.value_ticks):
+				_claim_lot(lot, side)
+		elif lot.claim_side != -1:
+			lot.claim -= 10
+			if lot.claim <= 0:
+				lot.claim = 0
+				lot.claim_side = -1
 
 func _tick_wonder() -> void:
 	for side in [HUMAN, COMPUTER]:
@@ -1493,7 +1570,7 @@ func snapshot() -> Dictionary:
 		"age_cards": _sides().map(func(side: int) -> Array: return age_cards[side].duplicate()),
 		"rent_late": _sides().map(func(side: int) -> bool: return rent_late[side]), "city_busy": city_busy,
 		"dollars": _sides().map(func(side: int) -> int: return dollars[side]), "mole_lit": _sides().map(func(side: int) -> int: return mole_lit[side]),
-		"lots": lots.map(func(lot: Dictionary) -> Dictionary: return {"building": lot.building}),
+		"events": events_on, "lots": lots.map(func(lot: Dictionary) -> Dictionary: return {"building": lot.building, "claim": lot.claim, "claim_side": lot.claim_side}),
 		"metro_riders": metro_riders.map(func(rider: Dictionary) -> Dictionary: return {"entity": _entity_state(rider.entity), "arrival": rider.arrival, "exit": [rider.exit.x, rider.exit.y]}),
 		"entities": list, "projectiles": projectiles.map(func(p: Dictionary) -> Dictionary: return {"target_id": p.target_id, "tile": [p.tile.x, p.tile.y], "origin": [p.origin.x, p.origin.y], "damage": p.damage, "launch": p.launch, "arrival": p.arrival}),
 		"explored": _sides().map(func(side: int) -> Array: return _sorted_points(explored_tiles[side])),
@@ -1990,8 +2067,8 @@ func _tick_attack(e: Dictionary, damages: Dictionary) -> void:
 		if e.side == HUMAN:
 			feedback = "Target lost from sight. Scout before attacking again."
 		return
-	if _distance_to_entity(e.pos, target) > int(content.units[e.kind].range):
-		e.path = _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance_to_entity(tile, target) <= int(content.units[e.kind].range))
+	if _distance_to_entity(e.pos, target) > unit_range(e.kind):
+		e.path = _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance_to_entity(tile, target) <= unit_range(e.kind))
 		if e.path.is_empty():
 			e.job = "idle"
 		return
@@ -2017,7 +2094,7 @@ func _tick_auto_attack(e: Dictionary, damages: Dictionary) -> bool:
 		# Idle fighters answer units only; tearing down a building takes an order.
 		if e.job == "idle" and target.kind in content.buildings:
 			continue
-		if _is_enemy(e.side, target.side) and target.hp > 0 and is_entity_visible(e.side, target) and _distance_to_entity(e.pos, target) <= int(content.units[e.kind].range):
+		if _is_enemy(e.side, target.side) and target.hp > 0 and is_entity_visible(e.side, target) and _distance_to_entity(e.pos, target) <= unit_range(e.kind):
 			target_id = id
 			break
 	if target_id == -1:
@@ -2038,7 +2115,7 @@ func _guard_nearby(e: Dictionary) -> void:
 	var target := _nearest_enemy_unit(e, GUARD_TILES)
 	if target == -1:
 		return
-	var reach := int(content.units[e.kind].range)
+	var reach := unit_range(e.kind)
 	var route := _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance_to_entity(tile, entities[target]) <= reach)
 	if not route.is_empty():
 		e.path = route
@@ -2066,8 +2143,14 @@ func _attack_damage(attacker: Dictionary, target: Dictionary) -> int:
 	var bonus_key := "structure" if target.kind in content.buildings else str(target.kind)
 	if target.kind in content.units and factions[target.side] == POBLANOS and _covered_by_talavera(target):
 		armor += int(content.verbs.talavera.damage_cut)
+	if target.kind in content.units and event_on("obra_eterna"):
+		armor += int(content.events.obra_armor)
 	var damage := maxi(1, _unit_damage(attacker.side, attacker.kind) + int(rule.bonuses.get(bonus_key, 0)) - armor)
-	return damage * int(_twist("march").damage_percent) / 100 if march_ticks_left() > 0 and attacker.kind == _twist("march").unit else damage
+	if march_ticks_left() > 0 and attacker.kind == "melee":
+		return damage * int(_twist("march").get("damage_percent", content.events.marcha_damage)) / 100
+	if attacker.kind == "ranged" and event_on("se_fue_la_luz"):
+		return maxi(1, damage * int(content.events.luz_damage) / 100)
+	return damage
 
 ## Someone in a Junta: not moving, not hitting, not working.
 func is_stunned(entity: Dictionary) -> bool:
@@ -2088,6 +2171,8 @@ func bocina_radius(speaker: Dictionary) -> int:
 	return mini(int(rule.max_radius), int(rule.radius) + (int(speaker.progress) - int(content.buildings.bocina.build_ticks)) / int(rule.grow_ticks))
 
 func _in_own_noise(e: Dictionary) -> bool:
+	if event_on("se_fue_la_luz"):
+		return false
 	for other in entities.values():
 		if other.kind == "bocina" and other.side == e.side and other.hp > 0 and other.complete and _distance_to_entity(e.pos, other) <= bocina_radius(other):
 			return true
@@ -2258,6 +2343,8 @@ func _tick_trick(e: Dictionary) -> void:
 
 func _claim_lot(lot: Dictionary, side: int) -> void:
 	lot.building = _add_entity(side, "housing", lot.pos)
+	lot.claim = 0
+	lot.claim_side = -1
 
 func _convert_building(building: Dictionary, side: int) -> void:
 	var before := _starting_health(building.side, building.kind)
@@ -2305,7 +2392,7 @@ func _ai_target_side(side: int) -> int:
 
 func _ai_attack(side: int, id: int, target: int) -> bool:
 	# Someone boxed in, or a target nobody can stand next to, is not worth an order.
-	var reach := int(content.units[entities[id].kind].range)
+	var reach := unit_range(entities[id].kind)
 	if _distance_to_entity(entities[id].pos, entities[target]) > reach and _route_until(entities[id].pos, func(tile: Vector2i) -> bool: return _distance_to_entity(tile, entities[target]) <= reach).is_empty():
 		return false
 	return issue(side, "attack", id, target).ok
@@ -2653,6 +2740,8 @@ func _ai_build(kind: String, side: int = COMPUTER) -> bool:
 	if post_id == -1:
 		return false
 	var post: Dictionary = entities[post_id]
+	if kind == "housing" and _ai_build_by_lot(side, worker_ids, post.pos):
+		return true
 	for radius in range(1, 15):
 		for y in range(1, map_height - 1):
 			for x in range(1, map_width - 1):
@@ -2662,6 +2751,29 @@ func _ai_build(kind: String, side: int = COMPUTER) -> bool:
 				for worker_id in worker_ids:
 					if _ai_try_build(side, kind, worker_id, at):
 						return true
+	return false
+
+## Once the base stands, new rooms go up next to an empty building: enough of them and it is ours.
+func _ai_build_by_lot(side: int, worker_ids: Array, home: Vector2i) -> bool:
+	if not _ai_profile().counter or rented_buildings(side) < 4 or _count_fighters(side) < 2:
+		return false
+	var wanted := lots.filter(func(lot: Dictionary) -> bool: return lot.building == -1 and is_explored(side, lot.pos) and _nearer_to_home(side, lot.pos) and value_side(lot.pos) == -1)
+	wanted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _distance(a.pos, home) < _distance(b.pos, home))
+	if wanted.is_empty():
+		return false
+	var lot: Dictionary = wanted[0]
+	var tries := 0
+	for radius in range(3, int(content.city.value_radius) + 1):
+		for y in range(maxi(1, lot.pos.y - radius), mini(map_height - 1, lot.pos.y + radius + 1)):
+			for x in range(maxi(1, lot.pos.x - radius), mini(map_width - 1, lot.pos.x + radius + 1)):
+				var at := Vector2i(x, y)
+				if _distance(at, lot.pos) != radius or is_avenue(at) or not is_explored(side, at) or not _clear_footprint(at, side):
+					continue
+				if _ai_try_build(side, "housing", worker_ids[0], at):
+					return true
+				tries += 1
+				if tries >= 6:
+					return false
 	return false
 
 func _ai_try_build(side: int, kind: String, worker_id: int, at: Vector2i) -> bool:
@@ -2899,7 +3011,9 @@ func _ai_step(side: int = COMPUTER) -> void:
 			if enemy.kind in COMBAT_KINDS and (_distance(enemy.pos, entities[own_post].pos) <= 6 or own_wonder != -1 and _distance(enemy.pos, entities[own_wonder].pos) <= 6):
 				nearby_threat = enemy.id
 				break
-	if tick_number < int(profile.attack_tick if objective_id in ["conquest", "wonder"] else profile.district_tick) or age_index[side] < (2 if objective_id in ["conquest", "wonder"] else 1):
+	# Everyone can read the Cibeles clock. A rival who means it does not wait to be told.
+	var losing_center: bool = objective_id == "la_roma" and profile.counter and district_side != -1 and _is_enemy(side, district_side) and district_progress >= int(content.objectives.district_vision_ticks) / 2
+	if not losing_center and (tick_number < int(profile.attack_tick if objective_id in ["conquest", "wonder"] else profile.district_tick) or age_index[side] < (2 if objective_id in ["conquest", "wonder"] else 1)):
 		# The easy rival lets you hold the center until its own time comes.
 		var early_target := human_district if human_district != -1 and profile.counter else nearby_threat
 		if early_target != -1:
@@ -3083,7 +3197,9 @@ func _population_cap(side: int) -> int:
 	var cap: int = int(content.population.base_cap)
 	for entity in entities.values():
 		if entity.side == side and entity.kind == "housing" and entity.hp > 0 and entity.complete:
-			cap += int(content.population.housing_bonus)
+			var block := value_side(entity.pos)
+			# Nobody rents a room in the other club's block at full price.
+			cap += int(content.city.value_housing) if block != -1 and _is_enemy(side, block) else int(content.population.housing_bonus)
 	return mini(cap, int(content.population.max_cap))
 
 func _construction_rate(side: int) -> int:
@@ -3180,6 +3296,20 @@ func _refresh_visibility() -> void:
 			visible_tiles[side][tile] = true
 			explored_tiles[side][tile] = true
 		observer_sight[id] = {"side": side, "pos": observer.pos, "radius": radius, "sight": sight}
+	if objective_id == "la_roma" and district_side != -1 and district_progress >= int(content.objectives.district_vision_ticks):
+		# From the top of the fountain you can see who is coming.
+		live_observers[PLAZA_OBSERVER] = true
+		if observer_sight.has(PLAZA_OBSERVER) and observer_sight[PLAZA_OBSERVER].side != district_side:
+			_remove_observer_sight(observer_sight[PLAZA_OBSERVER])
+			observer_sight.erase(PLAZA_OBSERVER)
+		if not observer_sight.has(PLAZA_OBSERVER):
+			var plaza := (_point(content.map.district_min) + _point(content.map.district_max)) / 2
+			var view: Dictionary = _sight_for(plaza, PLAZA_SIGHT)
+			for tile in view:
+				visibility_counts[district_side][tile] = int(visibility_counts[district_side].get(tile, 0)) + 1
+				visible_tiles[district_side][tile] = true
+				explored_tiles[district_side][tile] = true
+			observer_sight[PLAZA_OBSERVER] = {"side": district_side, "pos": plaza, "radius": PLAZA_SIGHT, "sight": view}
 	for id in observer_sight.keys():
 		if not live_observers.has(id):
 			_remove_observer_sight(observer_sight[id])

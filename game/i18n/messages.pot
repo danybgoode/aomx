@@ -1017,6 +1017,10 @@ msgid "A 1994 lease. The landlord asks about your health a lot."
 msgstr ""
 
 #: content/canon.v1.json (joke)
+msgid "A café opened. Start packing."
+msgstr ""
+
+#: content/canon.v1.json (joke)
 msgid "A room with a view of forty water tanks."
 msgstr ""
 
@@ -1046,6 +1050,10 @@ msgstr ""
 
 #: content/canon.v1.json (joke)
 msgid "Everyone outside. Nobody brought keys."
+msgstr ""
+
+#: content/canon.v1.json (joke)
+msgid "Everyone wants it. Nobody knows how to drive around it."
 msgstr ""
 
 #: content/canon.v1.json (joke)
@@ -1641,6 +1649,10 @@ msgid "Power's out"
 msgstr ""
 
 #: content/canon.v1.json (name)
+msgid "Property value"
+msgstr ""
+
+#: content/canon.v1.json (name)
 msgid "Remote workers on mute"
 msgstr ""
 
@@ -1985,6 +1997,10 @@ msgid "Attacks from a distance. Keep someone sturdy in front."
 msgstr ""
 
 #: content/canon.v1.json (plain)
+msgid "Avenues at half speed, except for Asambleístas and Bicitaxistas. Asambleístas hit 50% harder."
+msgstr ""
+
+#: content/canon.v1.json (plain)
 msgid "Boss. Every 5 seconds he damages your whole crew."
 msgstr ""
 
@@ -2045,7 +2061,15 @@ msgid "Everyone walks 25% faster, but 1 attack in 5 misses."
 msgstr ""
 
 #: content/canon.v1.json (plain)
+msgid "Everyone walks 25% slower and takes 1 less damage from every hit."
+msgstr ""
+
+#: content/canon.v1.json (plain)
 msgid "Everyone walks 50% faster, and speakers make fighters hit faster. Workers fill up slower, fighters cost 2 more Varos and buildings have 15% less health."
+msgstr ""
+
+#: content/canon.v1.json (plain)
+msgid "Everyone who attacks from a distance reaches one tile less. Get close."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -2073,6 +2097,10 @@ msgid "From the Godín age, send people in here and they come out at the other s
 msgstr ""
 
 #: content/canon.v1.json (plain)
+msgid "Godínez deal half damage and speakers go quiet."
+msgstr ""
+
+#: content/canon.v1.json (plain)
 msgid "Godínez deal half damage."
 msgstr ""
 
@@ -2086,6 +2114,10 @@ msgstr ""
 
 #: content/canon.v1.json (plain)
 msgid "Heals the most hurt person nearby. Does not fight, so keep one behind your crew."
+msgstr ""
+
+#: content/canon.v1.json (plain)
+msgid "Hold it with fighters: at 30 seconds you see around it, at 60 it pays 1 Varo every 2 seconds, at 120 you win. A fight stops the clock; leave and it runs back three times as fast."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -2125,7 +2157,7 @@ msgid "Nobody attacks for the first 2 seconds."
 msgstr ""
 
 #: content/canon.v1.json (plain)
-msgid "Nobody's yet. A Mirrey can buy it with Daddy's card, and its owner has room for 4 more people."
+msgid "Nobody's yet. A Mirrey can buy it with Daddy's card, or build around it until the block is yours. Room for 4 more people."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -2170,6 +2202,10 @@ msgstr ""
 
 #: content/canon.v1.json (plain)
 msgid "Sturdy front-line fighter. Takes less damage from every hit."
+msgstr ""
+
+#: content/canon.v1.json (plain)
+msgid "The club with 2 more buildings than its rival within 6 tiles owns the block. After 60 seconds its empty building is theirs. A rooftop room inside a rival block fits 2 people, not 4."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -7204,6 +7240,21 @@ msgid "%s SOURCE"
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "%s: %d seconds. %s"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "%s: it starts in"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "%s: time left"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "2 v 2 Conquest: destroy both opposing command posts. Your AI ally has its own economy."
 msgstr ""
 
@@ -7488,8 +7539,16 @@ msgstr ""
 msgid "Choose where new people meet"
 msgstr ""
 
-#: skirmish_main.gd
+#: skirmish_main.gd content/canon.v1.json (name)
 msgid "Cibeles"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Cibeles is paying the enemy. Send fighters."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Cibeles pays: 1 Varo every 2 seconds while you hold it."
 msgstr ""
 
 #: skirmish_main.gd
@@ -7548,7 +7607,7 @@ msgid "Construction in progress"
 msgstr ""
 
 #: skirmish_main.gd
-msgid "Contested — hold reset"
+msgid "Contested — the clock is stopped"
 msgstr ""
 
 #: skirmish_main.gd
@@ -7594,7 +7653,7 @@ msgid "Destroy the enemy post"
 msgstr ""
 
 #: skirmish_main.gd
-msgid "Destroy the opposing command post or hold Cibeles for 75 seconds."
+msgid "Destroy the opposing command post or hold Cibeles for 120 seconds."
 msgstr ""
 
 #: skirmish_main.gd
@@ -7608,16 +7667,17 @@ msgid "Dollars sold at %d."
 msgstr ""
 
 #: skirmish_main.gd
-msgid "Empty — hold reset"
-msgstr ""
-
-#: skirmish_main.gd
 msgid "Enemy command post destroyed."
 msgstr ""
 
 #: skirmish_main.gd
 #, c-format
 msgid "Enemy hold %d / %d seconds — contest it"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Enemy hold is running out: %d seconds"
 msgstr ""
 
 #: skirmish_main.gd
@@ -7674,7 +7734,7 @@ msgstr ""
 
 #: skirmish_main.gd
 #, c-format
-msgid "Fight at %s. Nobody's hold counts."
+msgid "Fight at %s. The clock stops until one side is left."
 msgstr ""
 
 #: skirmish_main.gd
@@ -7700,6 +7760,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Finish group"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "From Cibeles you can see who is coming."
 msgstr ""
 
 #: skirmish_main.gd
@@ -7751,11 +7815,26 @@ msgstr ""
 
 #: skirmish_main.gd
 #, c-format
+msgid "Hold %s: %s to get paid"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Hold %s: %s to see around it"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
 msgid "Hold %s: %s to win"
 msgstr ""
 
 #: skirmish_main.gd
 msgid "Holding this position."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "In %d seconds: %s. %s"
 msgstr ""
 
 #: skirmish_main.gd
@@ -7829,6 +7908,11 @@ msgstr ""
 #: skirmish_main.gd
 #, c-format
 msgid "Locked: finish %s first."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Losing %s. Get back in!"
 msgstr ""
 
 #: skirmish_main.gd
@@ -8351,6 +8435,11 @@ msgid "Return to the faction screen before importing a save."
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "Rival block: room for %d, not %d"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Room code from a friend"
 msgstr ""
 
@@ -8531,6 +8620,10 @@ msgid "The 60-second reconnect window expired. No result was recorded."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "The block is yours, and so is its building. Room for 4 more."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "the center"
 msgstr ""
 
@@ -8558,6 +8651,10 @@ msgstr ""
 #: skirmish_main.gd
 #, c-format
 msgid "The Developer: %d of %d health"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "The enemy can see everything around Cibeles."
 msgstr ""
 
 #: skirmish_main.gd
@@ -8590,6 +8687,11 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "The worker cannot reach this field."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Their block: %d%% of the way"
 msgstr ""
 
 #: skirmish_main.gd
@@ -8702,12 +8804,22 @@ msgid "Your Bicitaxista took %d %s."
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "Your block: %d%% of the way"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Your command post fell."
 msgstr ""
 
 #: skirmish_main.gd
 #, c-format
 msgid "Your hold %d / %d seconds"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Your hold is running out: %d seconds"
 msgstr ""
 
 #: skirmish_main.gd
@@ -9223,6 +9335,10 @@ msgid "Carry more"
 msgstr ""
 
 #: ui/home_screen.gd
+msgid "City surprises"
+msgstr ""
+
+#: ui/home_screen.gd
 msgid "Classic rival"
 msgstr ""
 
@@ -9271,6 +9387,10 @@ msgid "How spicy?"
 msgstr ""
 
 #: ui/home_screen.gd
+msgid "Just you and your rival"
+msgstr ""
+
+#: ui/home_screen.gd
 msgid "La Roma"
 msgstr ""
 
@@ -9283,11 +9403,19 @@ msgid "Map"
 msgstr ""
 
 #: ui/home_screen.gd
+msgid "Marches, rain and roadworks"
+msgstr ""
+
+#: ui/home_screen.gd
 msgid "Medium"
 msgstr ""
 
 #: ui/home_screen.gd
 msgid "Narvarte"
+msgstr ""
+
+#: ui/home_screen.gd
+msgid "No"
 msgstr ""
 
 #: ui/home_screen.gd
@@ -9368,6 +9496,10 @@ msgstr ""
 
 #: ui/home_screen.gd
 msgid "WITH EVERYTHING? · Teams, how you win and rival"
+msgstr ""
+
+#: ui/home_screen.gd
+msgid "Yes"
 msgstr ""
 
 #: ui/home_screen.gd

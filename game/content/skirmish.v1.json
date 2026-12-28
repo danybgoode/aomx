@@ -177,7 +177,7 @@
     "oaxaquenos": {"carry_limit": 4, "combat_cost_extra": 0, "building_health_percent": 90, "gather_ticks": 6, "move_ticks": 3},
     "veracruzanos": {"carry_limit": 4, "combat_cost_extra": 2, "building_health_percent": 85, "gather_ticks": 12, "move_ticks": 2}
   },
-  "objectives": {"draw_tick": 9000, "district_hold_ticks": 750, "hold_unlock_ticks": {"learner": 3600, "standard": 2850, "challenger": 2700}},
+  "objectives": {"draw_tick": 9000, "district_hold_ticks": 1200, "district_vision_ticks": 300, "district_varos_ticks": 600, "district_varos_every": 20, "district_drain": 3, "hold_unlock_ticks": {"learner": 3600, "standard": 2850, "challenger": 2700}},
   "ai": {
     "step_ticks": 20,
     "district_tick": 2400,
@@ -232,7 +232,8 @@
     "terrenos": {"source_positions": [[7, 7], [32, 32]], "amount": 120, "refresh_amount": 30, "refresh_ticks": 250, "refresh_count": 6}
   },
   "population": {"base_cap": 6, "max_cap": 24, "housing_bonus": 4},
-  "city": {"clock_ticks": 900, "payday_tick": 450, "rush_ticks": 200, "rush_slowdown": 2, "payday_age": 2, "payday_varos": 2, "rent_by_age": [0, 1, 2, 3], "terrenos_per_building": 8, "metro_age": 2, "metro_ticks": 40, "ai_rent_notice": 200},
+  "city": {"value_radius": 6, "value_lead": 2, "value_ticks": 600, "value_housing": 2, "clock_ticks": 900, "payday_tick": 450, "rush_ticks": 200, "rush_slowdown": 2, "payday_age": 2, "payday_varos": 2, "rent_by_age": [0, 1, 2, 3], "terrenos_per_building": 8, "metro_age": 2, "metro_ticks": 40, "ai_rent_notice": 200},
+  "events": {"first": 2000, "every": 1200, "notice": 200, "ticks": 300, "marcha_damage": 150, "lluvia_range": 1, "obra_speed": 75, "obra_armor": 1, "luz_damage": 50},
   "verbs": {
     "age": "universitaria",
     "tequio": {"bonus": 1},

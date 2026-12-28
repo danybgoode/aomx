@@ -54,7 +54,7 @@ func _handle(message: Dictionary) -> Dictionary:
 			var seed = message.get("seed", 1)
 			if map_id not in RulesContent.MAP_IDS or not factions is Array or factions.size() != 2 or factions[0] not in Skirmish.FACTION_IDS or factions[1] not in Skirmish.FACTION_IDS or not _whole(seed) or seed <= 0:
 				return {"ok": false, "reason": "invalid_setup"}
-			game = Skirmish.new(factions[0], {}, int(seed), "standard", map_id, factions[1])
+			game = Skirmish.new(factions[0], {}, int(seed), "standard", map_id, factions[1], "", "la_roma", false, true)
 			game.ai_enabled = false
 			return _state("initialized")
 		"tick":
@@ -147,6 +147,9 @@ func _view(side: int) -> Dictionary:
 	for lot in state.lots:
 		if not seen.has(int(lot.building)):
 			lot.building = -1
+		if int(lot.claim_side) == enemy and not game.is_visible(side, game.lots[state.lots.find(lot)].pos):
+			lot.claim = 0
+			lot.claim_side = -1
 	state.metro_riders = state.metro_riders.filter(func(rider: Dictionary) -> bool: return rider.entity.side == side)
 	state.explored[enemy] = []
 	state.last_seen[enemy] = []

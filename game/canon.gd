@@ -150,7 +150,7 @@ static func validate(value: Variant) -> String:
 		return "canon_schema"
 	var d: Dictionary = value
 	var seen := {}
-	for rule in [["archetypes", 12], ["buildings", 7], ["traits", 9], ["events", 12], ["ages", 4], ["cards", 6], ["city", 5], ["verbs", 3], ["tricks", 4], ["rivals", 24], ["bosses", 2]]:
+	for rule in [["archetypes", 12], ["buildings", 7], ["traits", 9], ["events", 12], ["ages", 4], ["cards", 6], ["city", 11], ["verbs", 3], ["tricks", 4], ["rivals", 24], ["bosses", 2]]:
 		if not d.get(rule[0]) is Array or d[rule[0]].size() < rule[1]:
 			return "too_few_" + rule[0]
 		for entry in d[rule[0]]:

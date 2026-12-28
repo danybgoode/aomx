@@ -20,14 +20,27 @@ func _initialize() -> void:
 		check(game.district_state == "human_hold" and game.district_progress == 1, "human hold starts at one tick")
 		var enemy: int = game._add_entity(Skirmish.COMPUTER, "ranged", Vector2i(21, 20))
 		game.tick()
-		check(game.district_state == "contested" and game.district_progress == 0, "combat contest resets hold")
+		check(game.district_state == "contested" and game.district_progress == 1, "a contest freezes the hold where it was")
 		game.entities[enemy].pos = Vector2i(22, 20)
 		game.tick()
-		check(game.district_progress == 1, "hold restarts after contest")
+		check(game.district_progress == 2, "the hold goes on after the contest")
 		game.entities[enemy].pos = Vector2i(30, 32)
 		game.entities[fighter].pos = Vector2i(17, 20)
+		game.district_progress = 5
 		game.tick()
-		check(game.district_state == "reset" and game.district_progress == 0, "empty zone resets hold")
+		check(game.district_state == "draining" and game.district_progress == 2 and game.district_side == Skirmish.HUMAN, "an empty center runs out three times faster")
+		game.tick()
+		check(game.district_state == "neutral" and game.district_progress == 0 and game.district_side == -1, "until it is nobody's")
+		game.district_side = Skirmish.HUMAN
+		game.district_progress = 4
+		game.entities[enemy].pos = Vector2i(21, 20)
+		game.tick()
+		check(game.district_state == "draining" and game.district_progress == 1, "a rival alone inside undoes your hold first")
+		game.tick()
+		check(game.district_state == "computer_hold" and game.district_side == Skirmish.COMPUTER and game.district_progress == 1, "and only then starts its own")
+		game.entities[enemy].pos = Vector2i(30, 32)
+		game.district_side = -1
+		game.district_progress = 0
 		game.entities[fighter].pos = Vector2i(19, 20)
 		for i in range(Skirmish.HOLD_TICKS - 1):
 			game.tick()
@@ -115,7 +128,7 @@ func _initialize() -> void:
 			return order.side == Skirmish.COMPUTER and order.kind in ["move", "attack_move"]),
 			"opponent issues a legal objective route in a normal match")
 	if not failed:
-		print("District checks passed: hold, contest, reset, precedence, AI counter, replay")
+		print("District checks passed: hold, contest, drain, precedence, AI counter, replay")
 	quit(1 if failed else 0)
 
 func check(ok: bool, label: String) -> void:

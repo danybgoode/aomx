@@ -5,7 +5,7 @@ const Replay = preload("res://multiplayer_replay.gd")
 var failed := false
 
 func _initialize() -> void:
-	var game = Skirmish.new(Skirmish.REGIOS, {}, 1, "standard", "la_roma", Skirmish.POBLANOS)
+	var game = Skirmish.new(Skirmish.REGIOS, {}, 1, "standard", "la_roma", Skirmish.POBLANOS, "", "la_roma", false, true)
 	game.ai_enabled = false
 	var first_hash: String = game.state_hash()
 	var second_worker: int = game._find(Skirmish.COMPUTER, "worker")

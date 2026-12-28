@@ -17,6 +17,8 @@ const SUPPORT_ID := "support"
 const BUILDING_IDS := ["command_post", "barracks", "depot", "housing", "registry"]
 # Buildings only one club puts up. They pay no rent and cannot be converted.
 const CLUB_BUILDINGS := {"talavera": "poblanos", "bocina": "veracruzanos"}
+const EVENT_KEYS := ["first", "every", "notice", "ticks", "marcha_damage", "lluvia_range", "obra_speed", "obra_armor", "luz_damage"]
+const VALUE_KEYS := ["value_radius", "value_lead", "value_ticks", "value_housing"]
 const TRICKS := {"melee": "planton", "ranged": "junta", "armored": "tarjetazo", "siege": "render"}
 const VERB_NUMBERS := {"tequio": ["bonus"], "talavera": ["radius", "damage_cut"], "mole": ["cook_ticks", "buff_ticks", "damage", "heal_ticks"],
 	"bocina": ["radius", "max_radius", "grow_ticks", "cooldown_cut"], "dollars": ["step_ticks", "lot", "max"]}
@@ -109,7 +111,7 @@ static func validate(value: Variant) -> Dictionary:
 	var map_check := _map(d.get("map"))
 	if not map_check.ok:
 		return map_check
-	for section in ["resources", "units", "buildings", "factions", "objectives", "ai", "population", "city", "verbs", "tricks", "ages", "techs"]:
+	for section in ["resources", "units", "buildings", "factions", "objectives", "ai", "population", "city", "events", "verbs", "tricks", "ages", "techs"]:
 		if not d.get(section) is Dictionary:
 			return _bad("missing_" + section)
 	if not _known_keys(d.resources, RESOURCE_IDS):
@@ -253,7 +255,7 @@ static func validate(value: Variant) -> Dictionary:
 			return _bad("invalid_population_%s" % key)
 	if int(d.population.max_cap) < int(d.population.base_cap) or int(d.buildings.housing.population_bonus) != int(d.population.housing_bonus):
 		return _bad("invalid_population_cap")
-	for key in ["draw_tick", "district_hold_ticks"]:
+	for key in ["draw_tick", "district_hold_ticks", "district_vision_ticks", "district_varos_ticks", "district_varos_every", "district_drain"]:
 		if not _whole(d.objectives.get(key), 1):
 			return _bad("invalid_objective_" + key)
 	if not d.objectives.get("hold_unlock_ticks") is Dictionary or d.objectives.hold_unlock_ticks.size() != AI_LEVELS.size():
@@ -293,6 +295,15 @@ static func validate(value: Variant) -> Dictionary:
 			return _bad("invalid_city_" + key)
 	if int(d.city.payday_tick) + int(d.city.rush_ticks) > int(d.city.clock_ticks) or not d.city.get("rent_by_age") is Array or d.city.rent_by_age.size() != AGE_IDS.size() or not d.city.rent_by_age.all(func(rate: Variant) -> bool: return _whole(rate, 0)):
 		return _bad("invalid_city_clock")
+	if not VALUE_KEYS.all(func(key: String) -> bool: return _whole(d.city.get(key), 1)) or int(d.city.value_housing) > int(d.population.housing_bonus):
+		return _bad("invalid_city_value")
+	if d.events.size() != EVENT_KEYS.size() or not EVENT_KEYS.all(func(key: String) -> bool: return _whole(d.events.get(key), 1)):
+		return _bad("invalid_events")
+	# Every event is announced after the last one is over, and the first one is announced after the start.
+	if int(d.events.ticks) + int(d.events.notice) > int(d.events.every) or int(d.events.notice) > int(d.events.first) or int(d.events.obra_speed) > 100 or int(d.events.luz_damage) > 100:
+		return _bad("invalid_events")
+	if int(d.objectives.district_vision_ticks) >= int(d.objectives.district_varos_ticks) or int(d.objectives.district_varos_ticks) >= int(d.objectives.district_hold_ticks):
+		return _bad("invalid_district_steps")
 	if d.verbs.get("age") not in AGE_IDS or d.verbs.size() != VERB_NUMBERS.size() + 1:
 		return _bad("invalid_verbs")
 	for id in VERB_NUMBERS:

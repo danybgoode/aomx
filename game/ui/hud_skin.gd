@@ -59,6 +59,8 @@ const ICONS := {
 	"convert": preload("res://assets/brand/icons/convert.svg"), "junta": preload("res://assets/brand/icons/junta.svg"),
 	"planton": preload("res://assets/brand/icons/planton.svg"), "tarjetazo": preload("res://assets/brand/icons/card.svg"),
 	"render": preload("res://assets/brand/icons/render.svg"),
+	"marcha": preload("res://assets/brand/icons/planton.svg"), "lluvia": preload("res://assets/brand/icons/lluvia.svg"),
+	"obra_eterna": preload("res://assets/brand/icons/obra_eterna.svg"), "se_fue_la_luz": preload("res://assets/brand/icons/se_fue_la_luz.svg"),
 	"reset": preload("res://assets/brand/icons/reset.svg"), "sound": preload("res://assets/brand/icons/sound.svg")}
 const CRESTS := {
 	"regios": preload("res://assets/brand/crests/regios.svg"), "poblanos": preload("res://assets/brand/crests/poblanos.svg"),

@@ -147,7 +147,7 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 		if not _validate_history(payload.command_log, payload.hash_checkpoints, state, loaded.data):
 			return _bad("save_history_invalid")
 	var selected_mission := str(state.get("mission_id", ""))
-	var game = Skirmish.new(state.factions[0], {}, int(state.initial_seed), state.ai_difficulty, map_id, state.factions[1], selected_mission, str(state.get("objective_id", "la_roma")), state.get("team_mode", false))
+	var game = Skirmish.new(state.factions[0], {}, int(state.initial_seed), state.ai_difficulty, map_id, state.factions[1], selected_mission, str(state.get("objective_id", "la_roma")), state.get("team_mode", false), state.events)
 	if not selected_mission.is_empty():
 		game.mission_steps = state.mission_steps.duplicate()
 		game.mission_result = state.mission_result
@@ -192,6 +192,8 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 		game.mole_lit[side] = int(state.mole_lit[side])
 	for index in game.lots.size():
 		game.lots[index].building = int(state.lots[index].building)
+		game.lots[index].claim = int(state.lots[index].claim)
+		game.lots[index].claim_side = int(state.lots[index].claim_side)
 	for index in game.map_sites.size():
 		game.map_sites[index].amount = int(state.map_sites[index].amount)
 		game.map_sites[index].refresh_remaining = int(state.map_sites[index].refresh_remaining)
@@ -350,10 +352,12 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String) ->
 			return _bad("state_verbs_invalid")
 	if s.dollars.any(func(amount: Variant) -> bool: return int(amount) > int(content.verbs.dollars.max)) or s.mole_lit.any(func(lit: Variant) -> bool: return int(lit) > maxi(1, int(s.tick))):
 		return _bad("state_verbs_invalid")
+	if not s.get("events") is bool or s.events and s.has("mission_id"):
+		return _bad("state_events_invalid")
 	if not s.get("lots") is Array or s.lots.size() != content.map.lots.size():
 		return _bad("state_lots_invalid")
 	for lot in s.lots:
-		if not _keys_exact(lot, ["building"]) or not _integer(lot.building, -1) or int(lot.building) == 0 or int(lot.building) >= int(s.get("next_id", 0)):
+		if not _keys_exact(lot, ["building", "claim", "claim_side"]) or not _integer(lot.claim, 0) or int(lot.claim) >= int(content.city.value_ticks) or not _integer(lot.claim_side, -1) or int(lot.claim_side) >= side_count or not _integer(lot.building, -1) or int(lot.building) == 0 or int(lot.building) >= int(s.get("next_id", 0)):
 			return _bad("state_lots_invalid")
 	var field_layout = Skirmish.new(s.factions[0], {}, int(s.initial_seed), "standard", content.map_id, s.factions[1], "", str(s.get("objective_id", "la_roma")), team_mode)
 	if team_mode and (s.factions[2] != field_layout.factions[2] or s.factions[3] != field_layout.factions[3]):

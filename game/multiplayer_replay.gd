@@ -77,7 +77,7 @@ static func _open(data: Dictionary) -> Dictionary:
 		previous = int(checkpoint.tick)
 	var player = new()
 	player.recording = data
-	player.game = Skirmish.new(data.factions[0], {}, int(data.initial_seed), "standard", data.map_id, data.factions[1])
+	player.game = Skirmish.new(data.factions[0], {}, int(data.initial_seed), "standard", data.map_id, data.factions[1], "", "la_roma", false, true)
 	player.game.ai_enabled = false
 	return {"ok": true, "player": player}
 

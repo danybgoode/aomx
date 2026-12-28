@@ -107,7 +107,7 @@ static func _check_steps(steps: Variant, has_boss: bool) -> Dictionary:
 			"building_exists": ok = step.building in RulesContent.BUILDING_IDS and step.building != "command_post"
 			"unit_exists": ok = step.unit in RulesContent.UNIT_IDS and _bounded(step.amount, 1, 10)
 			"age_reached": ok = step.age in AGES
-			"district_progress_gte": ok = _bounded(step.ticks, 1, 749)
+			"district_progress_gte": ok = _bounded(step.ticks, 1, 1199)
 			"boss_defeated": ok = has_boss
 		if not ok:
 			return _bad("mission_condition_invalid")
