@@ -1,20 +1,25 @@
-"""Voices La Roma Pocket's barks with a local text-to-speech model, in English and Spanish.
+"""Voices La Roma Pocket's barks with local text-to-speech, in English and Mexican Spanish.
 
-Model: Chatterbox Multilingual (Resemble AI, MIT license), its stock voice only: nobody's
-voice is cloned. Each character gets its own pitch, pace and delivery, and some get a sox
-effect (a megaphone for the assembly, a phone line for the broker, a room for the bosses).
+English: Chatterbox Multilingual (Resemble AI, MIT license), its stock voice, with a pitch, pace and
+delivery per character. Spanish: scripts/mexican_voice.py (es-MX model, invented Mexican speakers).
+Some characters get a sox effect (a megaphone for the assembly, a phone line for the broker, a room for
+the bosses). Every Spanish take is checked with a speech recogniser, for its words and for Spain's "th" sound, and read again until it is clear.
 
-  HF_HOME=~/tts-lab/hf ~/tts-lab/.venv/bin/python -I scripts/voice-pocket.py [--audition DIR] [--only id,id]
+  HF_HOME=~/tts-lab/hf ~/tts-lab/.venv/bin/python -I scripts/voice-pocket.py [--audition DIR] [--only id,id] [--redo es|en]
 
 Writes game/assets/audio/pocket/voice/<lang>/<key>.mp3, voice/index.json ({lang: {line: file}}),
 and adds a rights line per clip to game/assets/audio/pocket/audio-rights.json. Lines already
-voiced are skipped, so a rerun only voices what's new. --audition writes a casting sample
-(one line per character and language) to DIR instead.
+voiced are skipped, so a rerun only voices what's new; --redo voices a language again, in place, and
+picks up where it stopped. --again KEY,KEY re-records single clips, --from N starting at take N + 1. --audition writes a casting sample (one line per character and language)
+to DIR instead.
 """
+import fcntl
 import hashlib, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import mexican_voice as mx
 GAME = ROOT / "game"
 OUT = GAME / "assets/audio/pocket/voice"
 RIGHTS = GAME / "assets/audio/pocket/audio-rights.json"
@@ -49,6 +54,7 @@ EFFECTS = {
     "phone": ["highpass", "350", "lowpass", "3000", "gain", "-1"],
     "room": ["reverb", "35", "50", "60"],
     "": [],
+    "bright phone": ["highpass", "320", "lowpass", "7000", "treble", "4", "5000", "overdrive", "4"],  # keeps the s
 }
 
 
@@ -86,42 +92,93 @@ def key(lang, text):
     return hashlib.sha1(f"{lang}|{text}".encode("utf-8")).hexdigest()[:12]
 
 
-def render(model, ta, torch, speaker, lang, text, target):
-    pitch, tempo, ex, fx = CAST[speaker]
-    torch.manual_seed(int(hashlib.sha1(speaker.encode()).hexdigest()[:6], 16))
-    wav = model.generate(text, language_id=lang, exaggeration=ex, cfg_weight=0.5, temperature=0.75)
+LOCK = Path(tempfile.gettempdir()) / "voice-pocket.lock"
+
+
+def shape(wav, sr, target, pitch, tempo, fx):
+    """Trims, tunes and encodes one reading."""
+    import torchaudio as ta
     with tempfile.TemporaryDirectory() as tmp:
         raw, shaped = Path(tmp) / "raw.wav", Path(tmp) / "shaped.wav"
-        ta.save(str(raw), wav, model.sr)
+        ta.save(str(raw), wav, sr)
+        tune = ["pitch", str(pitch), "tempo", str(tempo)] if (pitch, tempo) != (0, 1.0) else []
         subprocess.run(["sox", str(raw), "-r", "22050", "-c", "1", str(shaped), "silence", "1", "0.05", "0.5%", "reverse", "silence", "1", "0.05", "0.5%", "reverse",
-                        "pitch", str(pitch), "tempo", str(tempo), *EFFECTS[fx], "norm", "-1"], check=True)
+                        *tune, *EFFECTS[fx], "norm", "-1"], check=True)
         target.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(shaped), "-codec:a", "libmp3lame", "-b:a", "40k", "-ac", "1",
                         "-map_metadata", "-1", "-id3v2_version", "0", "-write_xing", "0", str(target)], check=True)
 
 
+class Studio:
+    """Loads each engine only when a line needs it."""
+    english = spanish = None
+
+    def render(self, speaker, lang, text, target, start=0):
+        seed = int(hashlib.sha1(speaker.encode()).hexdigest()[:6], 16)
+        if lang == "en":
+            import torch
+            if self.english is None:
+                from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+                self.english = ChatterboxMultilingualTTS.from_pretrained(device="mps" if torch.backends.mps.is_available() else "cpu")
+            pitch, tempo, ex, fx = CAST[speaker]
+            torch.manual_seed(seed)
+            shape(self.english.generate(text, language_id=lang, exaggeration=ex, cfg_weight=0.5, temperature=0.75), self.english.sr, target, pitch, tempo, fx)
+            return ""
+        self.spanish = self.spanish or mx.Voice()
+        best = None
+        for n in range(start, start + 7):
+            wav = self.spanish.take(speaker, text, seed % 100000 + n * 101)
+            heard, seconds = self.spanish.hear(wav, self.spanish.sr), wav.shape[1] / self.spanish.sr
+            slow = seconds > 1.6 + len(text) * 0.1
+            score = mx.match(text, heard) - (0.25 if slow else 0)
+            with tempfile.TemporaryDirectory() as tmp:  # judge the finished clip: an effect can turn an s into a th
+                import torchaudio as ta
+                done, back = Path(tmp) / "done.mp3", Path(tmp) / "done.wav"
+                shape(wav, self.spanish.sr, done, 0, 1.0, mx.CAST[speaker][6])
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(done), str(back)], check=True)
+                sounds = self.spanish.sounds(*ta.load(str(back)))
+            score -= 0.5 if "θ" in sounds else 0  # a voice from Spain
+            if best is None or score > best[0]:
+                best = (score, wav, f"{heard.strip()} [{sounds}]", n)
+            if best[0] >= 0.999 or (n >= start + 3 and best[0] >= 0.96):  # word for word, or near enough after four tries
+                break
+        shape(best[1], self.spanish.sr, target, 0, 1.0, mx.CAST[speaker][6])
+        if speaker == "gas":
+            with tempfile.TemporaryDirectory() as tmp:
+                calm, long = Path(tmp) / "calm.wav", Path(tmp) / "long.wav"
+                subprocess.run(["sox", str(target), str(calm)], check=True)
+                mx.hold_vowel(calm, long)
+                import torchaudio as ta
+                shape(*ta.load(str(long)), target, 0, 1.0, "")
+        return f"{best[0]:.2f} take {best[3] + 1} heard: {best[2].strip()}"
+
+
 def main():
     args = sys.argv[1:]
-    audition = Path(args[args.index("--audition") + 1]) if "--audition" in args else None
-    only = set(args[args.index("--only") + 1].split(",")) if "--only" in args else None
-    import torch, torchaudio as ta
-    from chatterbox.mtl_tts import ChatterboxMultilingualTTS
-    model = ChatterboxMultilingualTTS.from_pretrained(device="mps" if torch.backends.mps.is_available() else "cpu")
-    es = spanish()
-    jobs = lines()
+    option = lambda name: args[args.index(name) + 1] if name in args else None
+    audition = Path(option("--audition")) if "--audition" in args else None
+    only = set(option("--only").split(",")) if "--only" in args else None
+    redo = option("--redo")
+    again = set((option("--again") or "").split(",")) - {""}
+    start = int(option("--from") or 0)
+    studio, es, jobs = Studio(), spanish(), lines()
     if audition:
         picked = {}
         for speaker, line in jobs:
             picked.setdefault(speaker, line)
         for speaker, line in picked.items():
+            if only and speaker not in only:
+                continue
             for lang, text in (("en", line), ("es", es.get(line, line))):
-                render(model, ta, torch, speaker, lang, text, audition / f"{speaker}-{lang}.mp3")
-                print("audition", speaker, lang, flush=True)
+                if redo and lang != redo:
+                    continue
+                print("audition", speaker, lang, studio.render(speaker, lang, text, audition / f"{speaker}-{lang}.mp3"), flush=True)
         return
     index_path = OUT / "index.json"
     index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else {"en": {}, "es": {}}
     rights = json.loads(RIGHTS.read_text(encoding="utf-8"))
-    known = {a["path"] for a in rights["assets"]}
+    known = {a["path"]: a for a in rights["assets"]}
+    terms = {"en": (SOURCE, MODEL), "es": ("scripts/mexican_voice.py", mx.RIGHTS)}
     for speaker, line in jobs:
         if only and speaker not in only:
             continue
@@ -129,18 +186,28 @@ def main():
             if not text:
                 continue
             name = f"{key(lang, text)}.mp3"
-            target = OUT / lang / name
-            if not target.exists():
-                render(model, ta, torch, speaker, lang, text, target)
-                print("voiced", speaker, lang, text, flush=True)
-            index[lang][text] = f"res://assets/audio/pocket/voice/{lang}/{name}"
-            path = index[lang][text]
-            if path not in known:
-                rights["assets"].append({"id": f"voice-{lang}-{key(lang, text)}", "kind": "voice", "path": path, "speaker": speaker,
-                                         "line": text, "sha256": hashlib.sha256(target.read_bytes()).hexdigest(), "source": SOURCE, "rights": MODEL})
-                known.add(path)
-            index_path.write_text(json.dumps(index, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-            RIGHTS.write_text(json.dumps(rights, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            target, path = OUT / lang / name, f"res://assets/audio/pocket/voice/{lang}/{name}"
+            asset = known.get(path)
+            if again and name[:-4] not in again:
+                continue
+            stale = bool(again) or (redo == lang and asset is not None and asset["source"] != terms[lang][0])
+            if target.exists() and asset and not stale:
+                index[lang][text] = path
+                continue
+            if stale or not target.exists():
+                print("voiced", speaker, lang, text, "|", studio.render(speaker, lang, text, target, start), flush=True)
+            with LOCK.open("w") as lock:  # two runs with different --only can share the files
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else index
+                rights = json.loads(RIGHTS.read_text(encoding="utf-8"))
+                known = {a["path"]: a for a in rights["assets"]}
+                index[lang][text] = path
+                if path not in known:
+                    known[path] = {"id": f"voice-{lang}-{key(lang, text)}", "kind": "voice", "path": path, "speaker": speaker, "line": text}
+                    rights["assets"].append(known[path])
+                known[path].update(sha256=hashlib.sha256(target.read_bytes()).hexdigest(), source=terms[lang][0], rights=terms[lang][1])
+                index_path.write_text(json.dumps(index, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+                RIGHTS.write_text(json.dumps(rights, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print("voiced", sum(len(v) for v in index.values()), "lines")
 
 

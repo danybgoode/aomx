@@ -198,9 +198,9 @@
       "path": "res://assets/audio/pocket/voice/es/1019db2f59da.mp3",
       "speaker": "foraneo",
       "line": "¿Aquí sigue siendo la Roma?",
-      "sha256": "fd07ca8664ce97f14d943fec8e7d4da4f7c1fd691883fa176231cfa753a02eb6",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "d9c8623406bda171a3cabf0a29a132b6c258a9ef00022662a31cd64a59ec3764",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-c14111c57d06",
@@ -218,9 +218,9 @@
       "path": "res://assets/audio/pocket/voice/es/24ab903ec4df.mp3",
       "speaker": "foraneo",
       "line": "Estoy a cinco minutos.",
-      "sha256": "b5fd713b125de5528ebfe13071ee87d99fa5f8a51360d2b131d40e60dbc5340a",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "3efdb3e74935a9bccf14439a42f038c39a0417c5bbbaec40358cdcbb2041ff3d",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-20a8f52a0bab",
@@ -238,9 +238,9 @@
       "path": "res://assets/audio/pocket/voice/es/bddb71f65402.mp3",
       "speaker": "foraneo",
       "line": "¿Cuál es la línea rosa del Metro?",
-      "sha256": "75a0850034c36bbad09f390e84dc76fa70516e9473f5adc3b574d2f5190ea3a0",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "d1ec88daf3906c2cef210b142e05fbcb4ff5aa0858de6185f10370654ee0c685",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-f6f0f07ad54c",
@@ -258,9 +258,9 @@
       "path": "res://assets/audio/pocket/voice/es/4b17042c5ead.mp3",
       "speaker": "foraneo",
       "line": "Yo he subido garrafones seis pisos.",
-      "sha256": "a46295784e2852e805dcdd5922a630cf183412f288784f84a4c11696ce8b4637",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "ce5a00d26342837589b93787c6bf7339fc5c4ac6dc46dcb012439c19efc4f626",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-7f0df5f6aa2a",
@@ -278,9 +278,9 @@
       "path": "res://assets/audio/pocket/voice/es/d6f13570291d.mp3",
       "speaker": "foraneo",
       "line": "Esto no es nada. Yo ya vi depósitos.",
-      "sha256": "c1b529ddedff4d32d652b403499180aecd240427026066d0396d2ff4ce6c2283",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "7de352fea8430a156227bb741fdfce74c3c1890496880d1dfe3e76d077a36aac",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-6db3ae7b7a24",
@@ -298,9 +298,9 @@
       "path": "res://assets/audio/pocket/voice/es/13691c0389df.mp3",
       "speaker": "foraneo",
       "line": "Seis roomies me entrenaron para esto.",
-      "sha256": "2309c5e76167960da2035752a7b9f54f1b8ae2e3b03031dbbea71abf799fef28",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "627bc4caa7c2bc3001a6f618aecc334671caac3e4d42ca9ad3062da4bc0e1708",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-e7595e3a0b4f",
@@ -318,9 +318,9 @@
       "path": "res://assets/audio/pocket/voice/es/9786820683bb.mp3",
       "speaker": "foraneo",
       "line": "Ya somos tres. Como depa compartido de verdad.",
-      "sha256": "854a6d1845120900dd96872d9a0808b90c4a02fc93e6cdeda4f06e02af51879c",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "9ad276994ba0244d467f9d6dc29673a5c2b3dc3fddc193394415d9c1ffa760db",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-227c29e2a494",
@@ -338,9 +338,9 @@
       "path": "res://assets/audio/pocket/voice/es/d342a888e354.mp3",
       "speaker": "foraneo",
       "line": "Juntamos el depósito.",
-      "sha256": "b0a659cf870e0fded050d10e978d75655bbb4bb8a6e0340b57c6cace957bb6b9",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "d17cca220f4ce1f5e0bacb6b580d260d102dfbe33956bd49a8f2840379f1069a",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-0f591e2c9feb",
@@ -358,9 +358,9 @@
       "path": "res://assets/audio/pocket/voice/es/3bcd2690dbea.mp3",
       "speaker": "foraneo",
       "line": "Díganle a mi mamá que sí estoy comiendo.",
-      "sha256": "b8b86162639570af129367e1edd7d6d97dbdc1fd912fcf85b57e490ffccd440c",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "d52cef5547610ab1eede855320c203d20fb1b854eb583ae0612b1d1c4d8aca87",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-59ae1a07513b",
@@ -378,9 +378,9 @@
       "path": "res://assets/audio/pocket/voice/es/ce64883fd589.mp3",
       "speaker": "foraneo",
       "line": "Cuando menos tengo roomie.",
-      "sha256": "79b9dcf2066058704fa89978036b1d18df797b00c4bae58cb8b350124fbf1ffa",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "cdbdd3bbf90564cf23d0fe8f95d9049593ba95c48de8ead032842edc9161d64c",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-6bf6bd1eb05e",
@@ -398,9 +398,9 @@
       "path": "res://assets/audio/pocket/voice/es/66acc2add008.mp3",
       "speaker": "bicitaxista",
       "line": "¿A dónde, jefe?",
-      "sha256": "2d1b5c351d77b9044b7f41f2f41f549d6c778f785736fed760cb4df0b57c38cd",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "20dae7daaed07f791b2176cbdc90864d81399fb1fee176b40b4c66118c475005",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-e0875d43ee19",
@@ -418,9 +418,9 @@
       "path": "res://assets/audio/pocket/voice/es/1a433b847a47.mp3",
       "speaker": "bicitaxista",
       "line": "Súbale, es pura bajada.",
-      "sha256": "0cd4b1ff7cf9232d59fbceb36e6e929a5bb58fa804ed3ac385f7c0647cf07412",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "40bda6872fc252881598af866bc89e493d6375202c22244c5bfb5369631c9fdc",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-af210be3bbf9",
@@ -438,9 +438,9 @@
       "path": "res://assets/audio/pocket/voice/es/8baec74ff609.mp3",
       "speaker": "bicitaxista",
       "line": "Súbase, que ya va a llover.",
-      "sha256": "286fd3379c203dccf4c61718b7ac472a1d5bc932753abba34a8f423a91346e0f",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "9fbe3cf199e965d88fe73391856c8c6e27023ca51424f1d98061484f2fc6ae82",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-caf9f1854707",
@@ -458,9 +458,9 @@
       "path": "res://assets/audio/pocket/voice/es/85a7657a5447.mp3",
       "speaker": "bicitaxista",
       "line": "¡Ahí les voy por atrás!",
-      "sha256": "ea666267e5709d3be41ab7d5994f818cc2e9ddda2488abb8b4e8dbacb6d761cb",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "a9a5d6bf2de80dcc748aabb95a08eccdf962007654eca21d7d6b38c8429be8ed",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-ac680287c8c1",
@@ -478,9 +478,9 @@
       "path": "res://assets/audio/pocket/voice/es/6d9d5a453508.mp3",
       "speaker": "bicitaxista",
       "line": "El tráfico es para los coches.",
-      "sha256": "6effd1f40a06808ba0ca2f9f23b01f6e85bc3b29836cbc48c51d13eca3506fb1",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "ca453732bcf8f642f86c4db2a1d1aee5bb26cf1c9046a091a6d0071da489c2ee",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-0273402b488a",
@@ -498,9 +498,9 @@
       "path": "res://assets/audio/pocket/voice/es/3b2e7f749e49.mp3",
       "speaker": "bicitaxista",
       "line": "¡Atrás de ti!",
-      "sha256": "88660f81c78a38094f0915249b89a37747caedbd0e918668ba380822d7db3471",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "2351e2a1bf9096cd3a30a3c698ebe8da6f7df06fd369cd3b9d3963fbda6d8511",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-ce07c656c61b",
@@ -518,9 +518,9 @@
       "path": "res://assets/audio/pocket/voice/es/a0df925cc59e.mp3",
       "speaker": "bicitaxista",
       "line": "Tres bicis, un convoy.",
-      "sha256": "e6287ba13d0e5163b6799d8e9a5cfd623c07307a9fcb402550ed0a9a1131dc0d",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "69469500acd9f566284abfb4a4d85124fbd43b994b3adaee00c839d4bb72637c",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-9711d395649e",
@@ -538,9 +538,9 @@
       "path": "res://assets/audio/pocket/voice/es/d571828a65a3.mp3",
       "speaker": "bicitaxista",
       "line": "Ahora con bocina.",
-      "sha256": "a253c2c67882627b0c4f757057ef9fdf07a5fae7d26559c61f312cc7fc336fb0",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "450579c372a3e8458c6677dc324ee694e6625bb7ba3e092ec2b1f0d974cadb8f",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-8e7af4e7da31",
@@ -558,9 +558,9 @@
       "path": "res://assets/audio/pocket/voice/es/39251724e2a0.mp3",
       "speaker": "bicitaxista",
       "line": "Se ponchó. Siempre.",
-      "sha256": "023f5f9a97647a32149af7549bf955423773199667494b18a0efb47f0daf1f29",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "75783bab157b59937a34601f3c282e461946691c34f07756494e76be118a0315",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-17b68a1a9579",
@@ -578,9 +578,9 @@
       "path": "res://assets/audio/pocket/voice/es/a4569836a33a.mp3",
       "speaker": "bicitaxista",
       "line": "De todos modos le cobro la dejada.",
-      "sha256": "c5fa5bfc165db76b159f74757b6c7b668926cf706fcd2931858d2f40874a23a8",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "9d9b50a5bffa2a5340e3e78300f319f20765c64c9a50baac1f92b224bff8849d",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-6bfa2249084f",
@@ -598,9 +598,9 @@
       "path": "res://assets/audio/pocket/voice/es/4884cc128991.mp3",
       "speaker": "ciclista",
       "line": "La ciclovía es por allá.",
-      "sha256": "2e56ab9e3ae20ffc5d3f378f969573eb6945e079f519f6252eee3f76b841a25c",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "78bdd63b5bfac7ca98c690ab79767b6bd2923370f36def54ef97cf9eb5e745ab",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-1693b7a7b8ff",
@@ -618,9 +618,9 @@
       "path": "res://assets/audio/pocket/voice/es/d3b8416886bb.mp3",
       "speaker": "ciclista",
       "line": "Casco puesto.",
-      "sha256": "140f299ce221ff3abc5120112a63739f615dc1e283b318588b9b1e43ad98a712",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "23989d23ffb85152a6e4b9194f4884703bb1848fbc1cd8a8b7be9620090e0a45",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-9ee03bbdbded",
@@ -638,9 +638,9 @@
       "path": "res://assets/audio/pocket/voice/es/e4279a3e41ba.mp3",
       "speaker": "ciclista",
       "line": "Paseo dominical, diario.",
-      "sha256": "e3b67c33b413fa27863175458c9ff8797cd9db1bfd3a2b3e753153797caa5e5f",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "cf7295dadf790c522439e4b1af6eff6e06872b4f50ba746112bf0706f949bdcd",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-3ba2743574a6",
@@ -658,9 +658,9 @@
       "path": "res://assets/audio/pocket/voice/es/9b40c2cd11f1.mp3",
       "speaker": "ciclista",
       "line": "¡Es ciclovía, no estacionamiento!",
-      "sha256": "7f3c21a8f3e847dd1eb9b62615ac2e900ec65f6128e5c2a6c037865356079e1d",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "88d80806a65a9dd42f1a49ba40c9238686cf819ed355a6e396fbce98beebe8e1",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-26b04134716d",
@@ -678,9 +678,9 @@
       "path": "res://assets/audio/pocket/voice/es/3a4154884827.mp3",
       "speaker": "ciclista",
       "line": "¡Por la izquierda!",
-      "sha256": "a3db790174dedb783e594c152fa3e87e21839e7a5e4258a8503d9869a520820e",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "18db6fc83c575517741b3b3bff7ee4f3317a0df1aaa584fd9727ed33ff17c0c9",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-ff4551e1d42a",
@@ -698,9 +698,9 @@
       "path": "res://assets/audio/pocket/voice/es/1b2dfa219a4a.mp3",
       "speaker": "ciclista",
       "line": "¡Calle sin coches, ya!",
-      "sha256": "345e43287040d71c6ca7f624a8f0039d8156e4880e4fce95b3bff6a6a4d554ba",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "5cf9b70931c06d55328faa5b9f9277cd0f4c03227cf2a404dd7e9cc4eed3564f",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-74c4311c510e",
@@ -718,9 +718,9 @@
       "path": "res://assets/audio/pocket/voice/es/3770962bb188.mp3",
       "speaker": "ciclista",
       "line": "¡Masa crítica!",
-      "sha256": "90885b26c94ed422cfc9ecd16a4881ee3bb592a8ae172d398f12c6ac30b5a775",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "58b04c8e07b1736a12dcc356f9bf3c56f1ddb8af4e219f23fc316849e3d746fa",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-e5a054a381a4",
@@ -738,9 +738,9 @@
       "path": "res://assets/audio/pocket/voice/es/54e0bd4e569a.mp3",
       "speaker": "ciclista",
       "line": "Ya se armó la rodada.",
-      "sha256": "cdae65827081a007bf37a7c46aeaf01a53dc663a04e1c3a1dc13e73ce5bd294e",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "5d7d027634fd3c2177690ddfb75db05a3cab9a220b9bfae4bd7b13d393a7346e",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-f27086318ce5",
@@ -758,9 +758,9 @@
       "path": "res://assets/audio/pocket/voice/es/5c34be7c6500.mp3",
       "speaker": "ciclista",
       "line": "Una camioneta en doble fila. Obvio.",
-      "sha256": "0224b0227e796baea0fdc186d3a06c70aaf80ac66541be8d5dae4889a2762848",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "b18c9381d4f27a452c92e9da407e0c7afc4873ebea772c6e8d5d40b2cf4f831a",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-fcaf6b16f89d",
@@ -778,9 +778,9 @@
       "path": "res://assets/audio/pocket/voice/es/41b35ec54a04.mp3",
       "speaker": "ciclista",
       "line": "Salven la bici.",
-      "sha256": "4eef722410a092563116d36503ab7ea73ee8cba431c54bfa1cb21b2384b01004",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "91311036200da1979606e20befc04acfb9720843fca13c6df174496eb30c6ea0",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-2653294d7e0c",
@@ -798,9 +798,9 @@
       "path": "res://assets/audio/pocket/voice/es/2eefa3de893a.mp3",
       "speaker": "repartidor",
       "line": "¿Pedido para la Roma?",
-      "sha256": "6ef287d1fc8058a38a53feeb16d0f75fca2b7fe195f6b3dd208ba278037dc86e",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "38f32f79cf4c0ea7357e42b5a024ec0f0296906c53252f4c86586666b2bb58a0",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-f0e17659516e",
@@ -818,9 +818,9 @@
       "path": "res://assets/audio/pocket/voice/es/71f3ed00062c.mp3",
       "speaker": "repartidor",
       "line": "Estoy abajo.",
-      "sha256": "8c933f012a414c376b0e8d4e3d9a96babeac9a13f7b975fd33429945679084c9",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "de6efd5ee516d8fbbf651f9b1e2ec862c9857adacc5e12c784fc6f2ab0842bfd",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-86df89be5a08",
@@ -838,9 +838,9 @@
       "path": "res://assets/audio/pocket/voice/es/659951de2428.mp3",
       "speaker": "repartidor",
       "line": "Tu pedido va en camino. Creo.",
-      "sha256": "51e97cda3c20b8f8c26fa45918c7e8d9846bd75b616a6481ce43ae08e6fc0809",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "9ab5aa4566e9a0b6a70051f2cb0547c1fe97ddbd21b75a7747606427bf0b3a84",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-ee1bbadc9671",
@@ -858,9 +858,9 @@
       "path": "res://assets/audio/pocket/voice/es/9923356e33af.mp3",
       "speaker": "repartidor",
       "line": "¡Pedido para el que va cojeando!",
-      "sha256": "5e197c8747bb57a15da7897f7fb4e9f943a605f5bd1cae20308ab51eefad06a3",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "21c60b97b8e8327f7d03eff09a4fb578128a5c95035f026dd4926609ab52f801",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-2a91a8623ad2",
@@ -878,9 +878,9 @@
       "path": "res://assets/audio/pocket/voice/es/2cdbe3e32456.mp3",
       "speaker": "repartidor",
       "line": "Firme aquí.",
-      "sha256": "e7f2b889561ef8f99c17000948b9b060d0f4b3136db445a9a418b2766b0cef4e",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "e45a42bf656db2025c4d47cc660ce2722b32ced301016d981ecac5af56992bc1",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-63f00596797a",
@@ -898,9 +898,9 @@
       "path": "res://assets/audio/pocket/voice/es/a33168863013.mp3",
       "speaker": "repartidor",
       "line": "¡Entregado!",
-      "sha256": "c971c5ad7ceeacd8305541dc40cdeeb2662d612ef81c1b0946796d4932243a44",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "3422bb7d4001b54ac2148b33159b5fec3811f2bdf566f65179529fe5641a6d21",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-6eed5528a073",
@@ -918,9 +918,9 @@
       "path": "res://assets/audio/pocket/voice/es/4e8a270828c0.mp3",
       "speaker": "repartidor",
       "line": "¡Pedido al mayoreo!",
-      "sha256": "e51e5f2889b8ed064c003f70f8fb7cd65864eedc8634f7e6a6e7722d2eb05075",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "324f9b04b1a8b4fd05f2a5ed7b5360db9fed5c44579076c181d4fdb357cc1903",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-9a265f6cd798",
@@ -938,9 +938,9 @@
       "path": "res://assets/audio/pocket/voice/es/0885a3c31216.mp3",
       "speaker": "repartidor",
       "line": "Tres bolsas, un repartidor.",
-      "sha256": "87dec8a29e8c267a232d0fc5c2c6be5fc5f3336f4ccf55126134bb10940d946b",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "233a92a46ae2d03674cb3826a532787e057bbb0890f5214bd34aa87e51d3c9cf",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-c511a64ebae9",
@@ -958,9 +958,9 @@
       "path": "res://assets/audio/pocket/voice/es/ba5dbce5b398.mp3",
       "speaker": "repartidor",
       "line": "Me cancelaron el pedido.",
-      "sha256": "51ab3b48890eb6500b1013c08fd74562ae09408175cc2af94864596df9089688",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "d14c3e1ed9111c1244f0debf02ce84e5694c8dc31a37e6432210254c471c4082",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-eaca66b1bc81",
@@ -978,9 +978,9 @@
       "path": "res://assets/audio/pocket/voice/es/2fc272048bc9.mp3",
       "speaker": "repartidor",
       "line": "Y ni propina.",
-      "sha256": "6b29472a155b3b16f30539ea07f51ec10ffb362ed5fdb06ba2cc46689b918419",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "c3c361539246f03c79097f9ee7e8918f55078a2fab392f518e6b5bb6af12f79f",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-41246cd3afa2",
@@ -998,9 +998,9 @@
       "path": "res://assets/audio/pocket/voice/es/dffc60b12980.mp3",
       "speaker": "godin",
       "line": "Tengo un compromiso a las seis.",
-      "sha256": "ee7248d748a67482ac504bf3a2389278b15a9b8d66eec07f08b943b7d5650069",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "af60c4102bfa1d31bb61ab59e41fd6ea8b76a9f8aa0a34f28dc891f92877d369",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-130d6bfae922",
@@ -1018,9 +1018,9 @@
       "path": "res://assets/audio/pocket/voice/es/10be1adb3d0d.mp3",
       "speaker": "godin",
       "line": "Como te comentaba en mi correo…",
-      "sha256": "9cf62f328d19c1cf2246805e5befb787c5319c5934b22026d7326d03454d41ba",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "f41a9192496bc1bd92af1addff6b5801655826612cfd6ee53ce3be0b463dfd17",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-b1cc6b64990c",
@@ -1038,9 +1038,9 @@
       "path": "res://assets/audio/pocket/voice/es/45ea962fcc40.mp3",
       "speaker": "godin",
       "line": "Va adjunto.",
-      "sha256": "626f933ba71c7de2f045b910f4a4b7ee9c9441e8e840ce41a6bf3c28081728f3",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "2e3f70ff0fccd1dc9134f9c04b3ad2e05d74ed23b33bc2288909be79d481f1a8",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-613a05ffada9",
@@ -1058,9 +1058,9 @@
       "path": "res://assets/audio/pocket/voice/es/5e0538a73727.mp3",
       "speaker": "godin",
       "line": "Les comparto pantalla.",
-      "sha256": "5513c7de9a57dbff7f4d26f94a7b3b506a1e318b38f17f1ea811158819e44199",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "2dd90a91d72c3336d1395e45f48702fdc52bbca927d77568f10e7586ade326e2",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-5835a14ed39a",
@@ -1078,9 +1078,9 @@
       "path": "res://assets/audio/pocket/voice/es/f2f7c2884e9d.mp3",
       "speaker": "godin",
       "line": "¡Responder a todos!",
-      "sha256": "596b0a565f3ed70ee9d8e4c1dbc94ae6d45d61953a7a039fb0766f5b6d464c92",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "14f17c3edbc73740ead77d34cb2458c7eab53c51af89d8d42019ef050edebc5c",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-d0342e0e4681",
@@ -1098,9 +1098,9 @@
       "path": "res://assets/audio/pocket/voice/es/18f2f9720eb0.mp3",
       "speaker": "godin",
       "line": "Me ascendieron. Mismo escritorio.",
-      "sha256": "31ee0a42e67ed16111df60d5fe5ae3ddbea603756386147ea467657ca3c2f559",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "df5efb00858a59707b4ba32b1c3707fcd1c612ca741e42c905eca31a4ef06cdc",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-290ef3a90cd9",
@@ -1118,9 +1118,9 @@
       "path": "res://assets/audio/pocket/voice/es/4c8e688206f0.mp3",
       "speaker": "godin",
       "line": "Ya tengo asistente.",
-      "sha256": "8dfe6005cfc4df760c452e6105e01a2d90e2f054cb99d04e27eb18c8cb595141",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "3aeb767f8493d987ccec9ee1cdeab24db2a7256c90f4867f22d12b55d03e344e",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-42dd2f9942c2",
@@ -1138,9 +1138,9 @@
       "path": "res://assets/audio/pocket/voice/es/3237d7c2a699.mp3",
       "speaker": "godin",
       "line": "Me negaron el home office.",
-      "sha256": "6cb35a97b255ce2436449af7890b10a85b5d8c6a9109e77185e7128bcb903dc8",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "2393c5bfe766377565894069fd72e95db8e346b25fd91dd7b454bfaffc3df16c",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-ecc138db8458",
@@ -1158,9 +1158,9 @@
       "path": "res://assets/audio/pocket/voice/es/6b6f94d3456f.mp3",
       "speaker": "godin",
       "line": "Me quedaban vacaciones.",
-      "sha256": "c7a557753b630cb1718e2b61ca6aa427e6347b8c042f74bbc57f5ba1fd0b34ee",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "479f9493773b60bb89c8aa1f0de935ffec29799223f529baedafa080747f8ed6",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-460d3f8c7bfd",
@@ -1178,9 +1178,9 @@
       "path": "res://assets/audio/pocket/voice/es/92a49f4c0298.mp3",
       "speaker": "asambleista",
       "line": "Moción de orden, compa.",
-      "sha256": "90a02784f2de0475f93ac2dc97738c75e183c046b3608cdad46914eff5d66112",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "ae40d146482b7286b464959ad0f6dbf3bd8508b015da7335a2c2c44314d2b8cd",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-9914a65802f2",
@@ -1198,9 +1198,9 @@
       "path": "res://assets/audio/pocket/voice/es/8542367c9b7a.mp3",
       "speaker": "asambleista",
       "line": "¿Esto queda en el acta?",
-      "sha256": "acdcca4f264be8130602e8c7db807d304bbae5d5b3b72071f8825ead6188bc08",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "e10e462833ed1f6e42c906a2ce498ce64c441c759c326051db1049ffe7fe6681",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-8c3c2a73f75b",
@@ -1218,9 +1218,9 @@
       "path": "res://assets/audio/pocket/voice/es/c15881d4bcda.mp3",
       "speaker": "asambleista",
       "line": "Esta asamblea se declara permanente.",
-      "sha256": "5a8a71815a50d36dc1310617b209851c9b85a66e6a9ea2929012a0baf2f6fc8e",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "fb5bd17a80cd2c674ddfc9056bacb71de6b9f15a1af2a2eb6c86fa9104673bb1",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-12220696f015",
@@ -1238,9 +1238,9 @@
       "path": "res://assets/audio/pocket/voice/es/f014e062b663.mp3",
       "speaker": "asambleista",
       "line": "¡Nadie se mueve hasta que se vote!",
-      "sha256": "c6d3845423d7d07d090a8b7c46dbf1ebc9fb9434338643ddafe5741d06de0f05",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "69bbdfe69d3f8c8ba85d6a5cbab57da3421344f91b343252cd5e17758a9ecb41",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-80fbceb9896d",
@@ -1258,9 +1258,9 @@
       "path": "res://assets/audio/pocket/voice/es/12ad4e6ced05.mp3",
       "speaker": "asambleista",
       "line": "¡Calle cerrada!",
-      "sha256": "fb5c5f3a6b2510233c32642413f01b9af379dab3485a4c0bb399067851350e80",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "83e5154a263da34624f0f3edf9c4d0d5a36eab792af5012b5a987392975f4a4b",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-65b052d29061",
@@ -1278,9 +1278,9 @@
       "path": "res://assets/audio/pocket/voice/es/6962ac83f464.mp3",
       "speaker": "asambleista",
       "line": "¡Todos sentados!",
-      "sha256": "87133c4ef591d87150d298c5695ddec2692d77621eaf8142b706cc554a422bf1",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "d70e30b106927629b7722c3d10c330e9dd6358ebffe3ade016b67db857714743",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-084fe1978da7",
@@ -1298,9 +1298,9 @@
       "path": "res://assets/audio/pocket/voice/es/695ffe6c8ec1.mp3",
       "speaker": "asambleista",
       "line": "Ahora sí es marcha.",
-      "sha256": "a3875e794976fdecae5609b1d2cb9c165e37850dc0eb12ae19295b0722cebd98",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "d77a488b2558ff1a1ee4660c8a0118f330a5109ef6e1ad2e5efcc5a104f39b7b",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-15c81ba6581d",
@@ -1318,9 +1318,9 @@
       "path": "res://assets/audio/pocket/voice/es/d3ae2bda228f.mp3",
       "speaker": "asambleista",
       "line": "Llegó toda la facultad.",
-      "sha256": "a05bd5ec6aeb9f8ddad3a343a93fbbf327619e6f1023298213246b91e4f0cc83",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "b64371101be2d776a468c623b86be9e9bf1e544ad7437eaf48c5f708bf335090",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-e148b03c7cc6",
@@ -1338,9 +1338,9 @@
       "path": "res://assets/audio/pocket/voice/es/caac8164ca26.mp3",
       "speaker": "asambleista",
       "line": "La asamblea sigue sin mí.",
-      "sha256": "3f13195b60bb1122d254a4c7240be5c525acfde26c4533e68af69267c7c33098",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "1cede2884fa812ca6e10fe06a9f1c797398275c3d558c53f2a9960841b701f32",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-940113a7c506",
@@ -1358,9 +1358,9 @@
       "path": "res://assets/audio/pocket/voice/es/86be36039ffb.mp3",
       "speaker": "asambleista",
       "line": "Que conste mi inconformidad.",
-      "sha256": "5827c372f69a90ed7bad92ad2721a02242ecbe8051a37604835d71914182af7c",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "0ebf5fba0b6d457559059311a63e3b5348054d9d04b060bc76dab3f8ab57f85d",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-721fa4abf943",
@@ -1378,9 +1378,9 @@
       "path": "res://assets/audio/pocket/voice/es/49bdcb027931.mp3",
       "speaker": "barista",
       "line": "Solo manejamos leche de avena.",
-      "sha256": "13f13645903dc5bd2064e8387b6246ff3e35070045e069cc5b3acd323ab2be16",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "b7003f20a6a24e2306083dca87fed7e9114a3928b344a76f349aa76ed917f22a",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-771ea55110db",
@@ -1398,9 +1398,9 @@
       "path": "res://assets/audio/pocket/voice/es/c1ee6f6ccbe8.mp3",
       "speaker": "barista",
       "line": "¿A nombre de quién?",
-      "sha256": "9c40b26776bd5e0d3cee6f92b756e84193f7ef52ff618e5e16d4438841d1798b",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "9a55d66d89435d7b0a993af8446ab5ec7e2cef5a48a83443300a12ad8a302739",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-75d417a91c7d",
@@ -1418,9 +1418,9 @@
       "path": "res://assets/audio/pocket/voice/es/961b8551269c.mp3",
       "speaker": "barista",
       "line": "La de avena son 20 más.",
-      "sha256": "8262fe3595aad61f6f14684a60cd5a1155020f2975136a26460a71570e23250d",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "01cdc73b77ed0c0ba0c28003109d94a34b96d20ca5c8d41a420d4f4b43355b46",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-faf97e16e0fa",
@@ -1438,9 +1438,9 @@
       "path": "res://assets/audio/pocket/voice/es/ca0ad1fc5377.mp3",
       "speaker": "barista",
       "line": "Notas de cacao y recuperación.",
-      "sha256": "981ccb3677e7cee9a7c2db8e0bed145a0adf83da28d5f3fad3f601dad435666d",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "1d21b9006fd529912275792c34eead2085457e5bbdbf371bbf0de8d296eb30f4",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-d35cc3b5a797",
@@ -1458,9 +1458,9 @@
       "path": "res://assets/audio/pocket/voice/es/becb4a024356.mp3",
       "speaker": "barista",
       "line": "Este va por la casa.",
-      "sha256": "d3b75448f050b08123618a53b68a6425e9808fb944390dcc4f340ce025325201",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "dfca485070f7498c98434a94cba8796a7d44c3353967200850cf70b9321c5931",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-9a6c04d66242",
@@ -1478,9 +1478,9 @@
       "path": "res://assets/audio/pocket/voice/es/f9d94021c50f.mp3",
       "speaker": "barista",
       "line": "¡Refill gratis!",
-      "sha256": "3631b150fbcd660876b008c149268ce08c675070dddcedda9ab360c43e123b51",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "24a946c95f14ad373723ccf4948f12e6bfdf65bce30d4f61e220f7180d14dfe1",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-c71c412e08ff",
@@ -1498,9 +1498,9 @@
       "path": "res://assets/audio/pocket/voice/es/e16053975463.mp3",
       "speaker": "barista",
       "line": "Ahora tostamos el nuestro.",
-      "sha256": "38e3bd3622ba422d26fc5de5252aaa4908a4bd77d2b36c4add3c2d333f9c47f1",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "ccb5eab99e7f0bcc1dd9c7ea36798948805bc77b7f95b3f5036e3340a919dd4e",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-54cc53165ba8",
@@ -1518,9 +1518,9 @@
       "path": "res://assets/audio/pocket/voice/es/33018904a7ce.mp3",
       "speaker": "barista",
       "line": "Tres baristas, una barra.",
-      "sha256": "fe41d9ef5c77afe230bada8798784cb34375f8abae95c3fdb23ff9575069b6ca",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "2f107a0daf05a496286ac30ede1dd9d71dd75df3d3f72fffcc6a09db9e0bacae",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-cc11ecca61ec",
@@ -1538,9 +1538,9 @@
       "path": "res://assets/audio/pocket/voice/es/a23d7d6543c4.mp3",
       "speaker": "barista",
       "line": "Apágame el molino.",
-      "sha256": "10818cbab1959afabf8c30ca4abdff5d04fdd68d24bb133bcba96f4d98100b28",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "840cf6f34ce4a35cddedc3350cc7ce206555ecdf76fc53a4bddd6c88a38dac95",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-6011f2d02f6a",
@@ -1558,9 +1558,9 @@
       "path": "res://assets/audio/pocket/voice/es/1ee4c8d2e27e.mp3",
       "speaker": "barista",
       "line": "Era de un solo origen…",
-      "sha256": "58f144122cd25db841e0fb08051fcc6b7802d84edbf4290700d4918ab980a103",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "3dce996f0add79794d00bba4fe255ee28a61c512c8710233df5822aac13d45cc",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-5a81b3c39acf",
@@ -1578,9 +1578,9 @@
       "path": "res://assets/audio/pocket/voice/es/81e407180262.mp3",
       "speaker": "taquero",
       "line": "¿Con todo?",
-      "sha256": "daed6485e671585bba1dedc74b01a4fc7fb0a7cd476a00c5b9e3f7851e6875d8",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "0aeb460123e1fbb0d9f6f4bce4e6c1fcba3ba7784799c1cb179713165056c98b",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-448b88f385f7",
@@ -1598,9 +1598,9 @@
       "path": "res://assets/audio/pocket/voice/es/8ee429b75e30.mp3",
       "speaker": "taquero",
       "line": "¿Cuántos van a ser?",
-      "sha256": "4961615bbbfb4f5fabee8501f739d1f771b7c5a802fb393f795ced710a6b16db",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "6877ab0b0a2a6fba3387e387c90910334d02dd727d194814d3dbf2cc77dfef41",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-5e49d02ec648",
@@ -1618,9 +1618,9 @@
       "path": "res://assets/audio/pocket/voice/es/bb9ab48841ec.mp3",
       "speaker": "taquero",
       "line": "¿Con todo, jefe?",
-      "sha256": "a5333a69317ca5d7c5ef9f14bcce22bb014ddb0ce8e2e98eae8fa37294ddefe8",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "0bd550f14109e9ff1b947a8b34de6e9fcf47f16bf8fecdb5164eef854e6d229a",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-006e855adb06",
@@ -1638,9 +1638,9 @@
       "path": "res://assets/audio/pocket/voice/es/a800d7610a2d.mp3",
       "speaker": "taquero",
       "line": "¡Pastor para todos!",
-      "sha256": "5b6cb1c8a6de5333c459a86d60491116ccb400fc81607bd8fdd548598b8deb83",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "c6e1f53e9ca8d55e483d77b89195de0ba54e855192730b8da7b5b166fdb2d2c4",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-ad5f7d7ae614",
@@ -1658,9 +1658,9 @@
       "path": "res://assets/audio/pocket/voice/es/51dd2c5a0deb.mp3",
       "speaker": "taquero",
       "line": "Aguas, esa salsa sí pica.",
-      "sha256": "8bfba93aa44ed71ac73deec9119a0edb4016e0381ac1de205cdd1afca70e8ad3",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "21443988a392388d8e93c0383177b62e1a5075554e0f1f17b066cc956c44e772",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-556704227ed6",
@@ -1678,9 +1678,9 @@
       "path": "res://assets/audio/pocket/voice/es/e98f805ddd92.mp3",
       "speaker": "taquero",
       "line": "¡Salsa para todos!",
-      "sha256": "c05025edbacaa963d92564590278616be424afb122d1aab47a58cbf1a6e0b9d1",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "a50f8459b8014d7b8a807c771c68f7a45c37ab27746a26a7327506f7e72f50d4",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-6f6270f3a54b",
@@ -1698,9 +1698,9 @@
       "path": "res://assets/audio/pocket/voice/es/cda436bba11f.mp3",
       "speaker": "taquero",
       "line": "Ascendí a maestro taquero. Mismo sueldo.",
-      "sha256": "a8c0a8d2a6148290e14ee86c0126497a2b44ccd43e643f3d48fd7667a4744743",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "e57583d5ae75afa5d410f0bb951114ec8cac203e2d52fe65204eb4fabc3ea652",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-481c37ddc06b",
@@ -1718,9 +1718,9 @@
       "path": "res://assets/audio/pocket/voice/es/ab9f016d837e.mp3",
       "speaker": "taquero",
       "line": "Trompo más grande.",
-      "sha256": "8c0fd625c4f57cd8eeb54d6821dd0c98df569c3d72b4bc43fc610a284fda75d6",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "6d459080050d4fffe3d5f5d68bb34b6c2f991ef27cc5ea052bd48ae4d60496aa",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-0d0cf9532517",
@@ -1738,9 +1738,9 @@
       "path": "res://assets/audio/pocket/voice/es/6de13daf3fe9.mp3",
       "speaker": "taquero",
       "line": "Apaguen el trompo.",
-      "sha256": "4d861c0e26a82d39baeb7408223bba4dbe6207107a21c58dad5e0ef2a8e18e40",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "cd7f083bcf70882a2f65973aaa49faf6872cfd297aa0649912af5be3e4c053e3",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-391f88f45a69",
@@ -1758,9 +1758,9 @@
       "path": "res://assets/audio/pocket/voice/es/280c9dd86dc4.mp3",
       "speaker": "taquero",
       "line": "Me quedaron a deber dos.",
-      "sha256": "07177116ca3cb4c52ee63797faf02a7d4734852dfc39353c6523658068cf4011",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "07583927ecf04d84acce4a9e92676b728b126358e408bdd5ba2c18c33b250c70",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-88f2df759583",
@@ -1778,9 +1778,9 @@
       "path": "res://assets/audio/pocket/voice/es/68129fa05eb5.mp3",
       "speaker": "contadora",
       "line": "¿Tienes la factura?",
-      "sha256": "e41ec5eb733ede1fdb6f9d8958b82f74a99ff2f542ccbc9307c6dd531439bed0",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "66f4e219302b39b05d43d9df106e9a3e9eddfeea9c29e57c27174ef8d140a93e",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-6daab723787c",
@@ -1798,9 +1798,9 @@
       "path": "res://assets/audio/pocket/voice/es/4688b46388c4.mp3",
       "speaker": "contadora",
       "line": "Ya toca la anual.",
-      "sha256": "f98f8da770b998194ccd36239d62fa69a0d81c9ac65a7ba78b0725a94dabd966",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "35fa2d47a007bfd01fee782402e3f73c532afc64af5b06934b592c6d959c8c6f",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-b5a0de73cd2d",
@@ -1818,9 +1818,9 @@
       "path": "res://assets/audio/pocket/voice/es/ab8e6d87e217.mp3",
       "speaker": "contadora",
       "line": "¿Tienes tus facturas?",
-      "sha256": "6f2e4b9e2bfb3f26c18872a699dade6166da9a29d98c3e7ab0875a06d3e6833b",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "f35249aebbabb297c3d89cfd5cdf51c3ff97db0476f043abb72dcfa0f18adba4",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-93b6e7b776f5",
@@ -1838,9 +1838,9 @@
       "path": "res://assets/audio/pocket/voice/es/2d11b63b02f6.mp3",
       "speaker": "contadora",
       "line": "Esto es deducible.",
-      "sha256": "85bcb0666dfe300756dd678cb061b92e49e1a5303832aa7882bcbdcf99a10434",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "81cf7475a0e398751298f8ead48c376ea06d5c46f9cf78458c4f9865cdc35663",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-b1adec438c8e",
@@ -1858,9 +1858,9 @@
       "path": "res://assets/audio/pocket/voice/es/d0da620d6e04.mp3",
       "speaker": "contadora",
       "line": "Cayó la quincena.",
-      "sha256": "f7c36e4ed94747a1435602c083d522a8e3b2930cba1b5d05e4bd8d70c6786de7",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "91f92ba3be22f083805e6814d3a31f762c315554a93e2602f3f51d31483e46cb",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-18c3ede8da64",
@@ -1878,9 +1878,9 @@
       "path": "res://assets/audio/pocket/voice/es/064b946237f0.mp3",
       "speaker": "contadora",
       "line": "¡Auditoría!",
-      "sha256": "cf16259bf6fa3ba7dcd35609f67b7484d69db2e2017ef86fee15bf746ed8d751",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "e00d005bc3ff640ff3f0ecb59d51789763d426a03b06bf31dcbe64ecca1781d8",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-bf376d1b3fc5",
@@ -1898,9 +1898,9 @@
       "path": "res://assets/audio/pocket/voice/es/35124c49c967.mp3",
       "speaker": "contadora",
       "line": "Ahora es despacho.",
-      "sha256": "8a825e7ae71c0b7d20e6af34146bac4ad68c1c4f3b0872d784f9e9e2b0a7790e",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "4057482f0383105be3b22bd00322d27ba42787d8deda13bf84a88ce33a4ddbbe",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-ac19f6912989",
@@ -1918,9 +1918,9 @@
       "path": "res://assets/audio/pocket/voice/es/5dfd16bdc2c5.mp3",
       "speaker": "contadora",
       "line": "Tres libros, cuadrados.",
-      "sha256": "8a2b730549dea3d46881ac5e20a2f77f6ae5b2378cf1e024333f283f61525dd3",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "b50e8fba936fa2a7872e86e9a696e47c92d5920e7f9d041bb6de8dc78da50a81",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-cd8475b0106a",
@@ -1938,9 +1938,9 @@
       "path": "res://assets/audio/pocket/voice/es/4dceb1e6e6cb.mp3",
       "speaker": "contadora",
       "line": "Guarden los recibos cinco años.",
-      "sha256": "6b92a09d5ff510e6fb8c2d44fa70da79b19047e1d682e9a6fd47f04fe193db07",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "46cbb661462de58b9237ca4a047acef9e71617a88d12f06b63f2c24fb6af5235",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-60354d0d1296",
@@ -1958,9 +1958,9 @@
       "path": "res://assets/audio/pocket/voice/es/b00c77a80546.mp3",
       "speaker": "contadora",
       "line": "No me cuadró.",
-      "sha256": "0de8c12702b74462165a88d122c5fb24b2c21bf9939b0f3f4e59733944ab0c5b",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "bf78ab3077e786f0e01c2dd618f9b649e01eaf3d1f9d513b81885a8f502b71f1",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-0fff65848e7d",
@@ -1978,9 +1978,9 @@
       "path": "res://assets/audio/pocket/voice/es/7b30485e7515.mp3",
       "speaker": "mirrey",
       "line": "¿Sabes quién es mi papá?",
-      "sha256": "b6e86e6bbd0ebf4bb5780fc587e4e77b07a52670293aa397b7fbe19d83a9b3d2",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "6d0e196c042ad358e435edad42e319017ad55cb6af71c3ad0c2ea624712a12db",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-bd514d620bed",
@@ -1998,9 +1998,9 @@
       "path": "res://assets/audio/pocket/voice/es/7c024f4c253e.mp3",
       "speaker": "mirrey",
       "line": "A la tarjeta.",
-      "sha256": "840bc7e557f995a5b11dab708f3b072f066abd478614eeebd00270525c54b4b5",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "097221b83d4b0cd3e6ca7d0b30d978d9391042e0b949c0f68ec6b9a3bea40902",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-7f4e983d5bf6",
@@ -2018,9 +2018,9 @@
       "path": "res://assets/audio/pocket/voice/es/49896d0fadef.mp3",
       "speaker": "mirrey",
       "line": "¿Doble fila? Equis.",
-      "sha256": "7641c86030cd41bb4b341cd3417bdf2bb2b63f0cd9d4ae77dee23d9475b7c66e",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "8d7a40014ca3d5451d3ce285a822f875a09bf4f2aab1629e0ac10a4385996008",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-ebeef94ce7ac",
@@ -2038,9 +2038,9 @@
       "path": "res://assets/audio/pocket/voice/es/b65faf255d5d.mp3",
       "speaker": "mirrey",
       "line": "¡Botella!",
-      "sha256": "26a8375ce6be9bfdeffc6a41f33a5a2b5171c45d55f7932d04f86c80d3817e58",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "6f48493b8ab3e27bc3bea2ffe0284cf77f425f946f1cda0740db74fcac6ce16e",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-424584967e98",
@@ -2058,9 +2058,9 @@
       "path": "res://assets/audio/pocket/voice/es/4f0c129343d8.mp3",
       "speaker": "mirrey",
       "line": "Esta chamarra no se toca.",
-      "sha256": "52b5d193d9ce6b0b132c9adff0c7a084cea85086f0e9ed2d4da93a65ad437cd2",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "e76fb60379cd279c340bf830580849decdcd975dfc7e037571594fa7b04a5741",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-be713baec3c7",
@@ -2078,9 +2078,9 @@
       "path": "res://assets/audio/pocket/voice/es/c191999ed27e.mp3",
       "speaker": "mirrey",
       "line": "Ahora con tres coches.",
-      "sha256": "7d10e2b383907fe06a1667ef910acec06d7ad11112867a319327aebca2e53c29",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "b57eaf7fc2a867a23889c052834c42b85a5bc38e53a041375e6d629b1187ae4d",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-1ed18ac50f16",
@@ -2098,9 +2098,9 @@
       "path": "res://assets/audio/pocket/voice/es/5883527f014e.mp3",
       "speaker": "mirrey",
       "line": "Toda la mesa es VIP.",
-      "sha256": "74e48a2b609c5a733b1a35f499f6ab13fe39b709a4b4bbe373a2c0a234023559",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "7a1c48cb4ead61c103b4a89d87fe47ec86a8403e2b0cb10facbde6e6842ae732",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-5fd2bdbae2cc",
@@ -2118,9 +2118,9 @@
       "path": "res://assets/audio/pocket/voice/es/5631fbe362e6.mp3",
       "speaker": "mirrey",
       "line": "Le voy a hablar a mi abogado.",
-      "sha256": "6cd672ac37234ba6ad76d8c7b0d4dd880a9fa3e50a68735906237b1ad44e21c3",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "86b04ff5cefcd54be6467a6c462f6a1cd0356d2dfa603c8162c303b6f5726115",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-b44bded6abb6",
@@ -2138,9 +2138,9 @@
       "path": "res://assets/audio/pocket/voice/es/c94bc8353f36.mp3",
       "speaker": "mirrey",
       "line": "Me rebotó la tarjeta.",
-      "sha256": "a4382648fa55a739be538357973ae0a36e586b232946f22a172b0b7f62b53fc9",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "8780bf1303aaf5336fd0ee77409312f1bea9b0a3e3270f728eedf03ff7a6cf62",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-a4edf32b8920",
@@ -2158,9 +2158,9 @@
       "path": "res://assets/audio/pocket/voice/es/bb382de72a30.mp3",
       "speaker": "influencer",
       "line": "Espérate, estoy en vivo.",
-      "sha256": "d5d100111a396cc9b62b82676daec2207c3a7f939c4948c4f8422a645c54af0c",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "b158a22212348d2366fd6762b61813562e59b6f15c4a39a2abc974bbee057691",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-89dcdbddce7d",
@@ -2178,9 +2178,9 @@
       "path": "res://assets/audio/pocket/voice/es/21ef5e7b882f.mp3",
       "speaker": "influencer",
       "line": "¿Aquí hay buena luz?",
-      "sha256": "69da803391e2bd0104b0cf61515ac5e1d25089244cfc3af57fbeb0289cba6250",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "74f3956600b8913d6d8e853e3c641b42af1658b27c38b4758d30c6beaa2d919b",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-2c4cc9aed623",
@@ -2198,9 +2198,9 @@
       "path": "res://assets/audio/pocket/voice/es/d7da7e7addfc.mp3",
       "speaker": "influencer",
       "line": "Link en la bio.",
-      "sha256": "e37dd8e745ea46e143aed119300f2e19c26fb2823a9a4904e005487a50c8cf7a",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "ddd78782c2c60298f9d20a06c663e99c4e6d272f92af06c0850d608a7975e84c",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-c1e9dd3545a6",
@@ -2218,9 +2218,9 @@
       "path": "res://assets/audio/pocket/voice/es/b67057e40f76.mp3",
       "speaker": "influencer",
       "line": "¡Saluden al live!",
-      "sha256": "6ed347ec88af71cb08f7752f70bd87ec88ee93d3260e9d186da4a755aab826fa",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "ca9684dfb8ef1b5ad0e9dcb7842549502039aba89cd9b5fff81ed52de72c0e1d",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-062eaddb1fce",
@@ -2238,9 +2238,9 @@
       "path": "res://assets/audio/pocket/voice/es/bbe6d35e1198.mp3",
       "speaker": "influencer",
       "line": "Esta cuadra es súper auténtica.",
-      "sha256": "b4ed3deb38d329d1cd2b8b521dcdb11765261b46be2e5085a27dd3dec1bf4b46",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "737ea701b21cc6d9558c6366944a59afa50730ee44bbe7ededd69b1a7f77ebf2",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-da6d1ce219c7",
@@ -2258,9 +2258,9 @@
       "path": "res://assets/audio/pocket/voice/es/68952e6b2226.mp3",
       "speaker": "influencer",
       "line": "¡Like y comparte!",
-      "sha256": "bd6cd54210f3450f53fc1e7b90beff52f5dd4ab94ce0b744c4c7d76b79de61ad",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "09e6c192c51e5ecfe102c2ab025e91330f0a24b443a878109afaebd26983131e",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-706bb08695e5",
@@ -2278,9 +2278,9 @@
       "path": "res://assets/audio/pocket/voice/es/90e9c6f5e897.mp3",
       "speaker": "influencer",
       "line": "¡Verificada!",
-      "sha256": "8c6b041065c5992e95b8d377a04341c1d6d40fbd4321df0ccdf51cbac5284e48",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "cdab78a0ecdc43d3abb433d7f48f53508e22ad504961c1babe9381d3f0ee6bb4",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-66438e15251b",
@@ -2298,9 +2298,9 @@
       "path": "res://assets/audio/pocket/voice/es/13154a336e67.mp3",
       "speaker": "influencer",
       "line": "Firmé con una marca.",
-      "sha256": "05a20c886e6b5ddf61b96c10bd296a0e7cf147ed11406ecb588016fa00698c80",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "8aeb8cdccf9727585529134f7e8f498e2cf5b8ab75ea30506c46c01ce991ad9b",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-cff479488740",
@@ -2318,9 +2318,9 @@
       "path": "res://assets/audio/pocket/voice/es/60dd832984b2.mp3",
       "speaker": "influencer",
       "line": "Voy a subir un video de disculpa.",
-      "sha256": "46fd562c9bf01693be63d8c5deff6e759670686cfa6d7d410a23ac5a1a425722",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "6e5011062eeaae465b7652b18d668060c90eeec6ffcbf8fc12fc044b3bd3dcfd",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-78cd5005e01f",
@@ -2338,9 +2338,9 @@
       "path": "res://assets/audio/pocket/voice/es/b5a6f873901e.mp3",
       "speaker": "influencer",
       "line": "Se me fue la señal.",
-      "sha256": "d0caa55517ab568cb927f2543a5dcc1774ad1e008230d088d6e0e14b1093a21a",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "55d573653388099e594760e6d7a29e73eabea240a4fc7a5e074ef5ab1a17da4f",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-c0a84636c3d3",
@@ -2358,9 +2358,9 @@
       "path": "res://assets/audio/pocket/voice/es/e2936c7d00d8.mp3",
       "speaker": "broker",
       "line": "La zona está por explotar. En plusvalía.",
-      "sha256": "8d0b94cd27834ed24fe6f409ea077874d2b6b351519f7adc42303fb27864f145",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "1566129af8729389070b9d78f0e579f1927bc57cc8d4b4d05bc4a2a425290214",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-1be7835364ae",
@@ -2378,9 +2378,9 @@
       "path": "res://assets/audio/pocket/voice/es/07da6a592855.mp3",
       "speaker": "broker",
       "line": "¿De contado o a crédito?",
-      "sha256": "04de26aef951db38ede87bb576c2374022fd8b10858d3c18f4573dc0dbc4077b",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "dae3493ce5250bfc1250bc95c7f9a3dd2846643eb90e33bd8812957af2a3b68a",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-00508894d80f",
@@ -2398,9 +2398,9 @@
       "path": "res://assets/audio/pocket/voice/es/2a393f2c621b.mp3",
       "speaker": "broker",
       "line": "Este depa tiene muchísimo potencial… para triplicarse.",
-      "sha256": "35111282cc64e18c4b3758bebb3e03e87df3fdf580d96633672563a981deeed1",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "d3cf91ed4dca1db7def4a8b7271443cca345a38a71280991da761dd2e1cf426c",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-30844a38b381",
@@ -2418,9 +2418,9 @@
       "path": "res://assets/audio/pocket/voice/es/2d960d838dbd.mp3",
       "speaker": "broker",
       "line": "Imagínate aquí un rooftop.",
-      "sha256": "a247055b5718fdd912e92e5793630987badc898056b03888da9fa8b782a4254b",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "61965c92a5ce106cd51e7e55eeee1d7e8bfeb987f928d24da71949306065f283",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-0e0ba5bedbc7",
@@ -2438,9 +2438,9 @@
       "path": "res://assets/audio/pocket/voice/es/1bf393b1b1c9.mp3",
       "speaker": "broker",
       "line": "¡Arranca la preventa!",
-      "sha256": "7458816306757ce6a9bea09b83500411715a204862b64d53d6fc6ed9bc0519bb",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "259ba5543d929de19d1d2c520598422450c5aaefbc5c88d06b0fc02e1e70cbf2",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-66d824428d76",
@@ -2458,9 +2458,9 @@
       "path": "res://assets/audio/pocket/voice/es/4ea51aa2572c.mp3",
       "speaker": "broker",
       "line": "¡Subió la renta!",
-      "sha256": "707a0f54b0d2532a62ce0a5004d816f48fca346b75730d331a0f03d6a0da189a",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "c4eece6ecf8bee7c1253613d9f35d43badb80c5ebdf4c635c02cf4db6022823a",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-16124cde5c1f",
@@ -2478,9 +2478,9 @@
       "path": "res://assets/audio/pocket/voice/es/55e85a3a1381.mp3",
       "speaker": "broker",
       "line": "Ahora soy agencia.",
-      "sha256": "668450809b3568c6aba5dee2c8cbb74af74d8000f3c840c3f2341d629acbea54",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "384d69203d3d9f7730ba6845c80f6ea3835e8011d57b74d8979db59e7966ec5a",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-49c5dd186487",
@@ -2498,9 +2498,9 @@
       "path": "res://assets/audio/pocket/voice/es/6d8eb52b7765.mp3",
       "speaker": "broker",
       "line": "Tres anuncios, una torre.",
-      "sha256": "ca408c1fceacd143cee21de1ce5cae42220bc9275c441c8b5c2b2b8dfa9af1ee",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "9ec98dc087cf6df19230a067340787b5c81a32b07d0c9c09afe4a7018ce369c0",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-3feb16e8d6b9",
@@ -2518,9 +2518,9 @@
       "path": "res://assets/audio/pocket/voice/es/42710c3afc72.mp3",
       "speaker": "broker",
       "line": "El mercado está corrigiendo.",
-      "sha256": "87506cd74c6f04982cb28218f1a0286485673106b66e19b49e870e880532550e",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "668e498124c2e33727a08078acff228097d4d884daa4461c06aa0464ba41b02e",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-3a6fed9431c7",
@@ -2538,9 +2538,9 @@
       "path": "res://assets/audio/pocket/voice/es/00f00d67fe5c.mp3",
       "speaker": "broker",
       "line": "Te vas a arrepentir de no comprar.",
-      "sha256": "eb50515e2ffbedb4b6bc68b13b4098cbfe5a4957a9f3db145f80261bc9813e39",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "ec043cce5acaaaeaaa7e6f338dd9efcffecd9db039589664e283cb4b9bfc78b6",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-4d02bee785f3",
@@ -2558,9 +2558,9 @@
       "path": "res://assets/audio/pocket/voice/es/6e7dabcf6bc1.mp3",
       "speaker": "casero",
       "line": "Nomás vengo a ver el medidor.",
-      "sha256": "fb4e0953af7a25bb69747334be93c4e06e9ffafcce9b03f1c57662495f63f42b",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "522a5da494a9413c145653568af278a19562a525bfbca4fdc8bbc89e29e42cdc",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-47ada49202e0",
@@ -2578,9 +2578,9 @@
       "path": "res://assets/audio/pocket/voice/es/fb1fab220049.mp3",
       "speaker": "casero",
       "line": "El goterón lo arreglo el mes que entra.",
-      "sha256": "5330f48d9c6a521eed85c36c0741ee2db51ef8d16fd14edd3eb3354e681d0a50",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "abd661cf5cf61dfe757db704c06138dbcdd24dbc1a2365896c1a9981dfb11f26",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-b83685f0485a",
@@ -2598,9 +2598,9 @@
       "path": "res://assets/audio/pocket/voice/es/a5ca118ebe85.mp3",
       "speaker": "casero",
       "line": "¿Ya viste el contrato nuevo?",
-      "sha256": "56906d66916b299b9262fee90ffa0934cff5d06f5e3b23874d3297d478f30c10",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "14a029fe6a1e6d7c78fe04c9396734d71014dc09da6af2b53262438d53ed77c3",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-20fb7ac9f7b1",
@@ -2618,9 +2618,9 @@
       "path": "res://assets/audio/pocket/voice/es/6b9dc9b95dcf.mp3",
       "speaker": "casero",
       "line": "¡Ya es día de pago!",
-      "sha256": "f047205024de9fef97c26307eb10281b29b7f8f144b529044991837171c4f0bf",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "7cba9f3a9902914365a5a548578715dcc97f076082176f4d857dcda80146fb32",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-039e96efb974",
@@ -2638,9 +2638,9 @@
       "path": "res://assets/audio/pocket/voice/es/25ec09e5f4d1.mp3",
       "speaker": "casero",
       "line": "Y el depósito se queda.",
-      "sha256": "5c9901b4fafc4c503c14e4d47a5a678ee2d38b536a196a6a05f920e87b66664e",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "734b203ef3ed9a46bf3cc9c1cace9c02d8bd0132e1659a6b083b298b38367ee3",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-f160b361d793",
@@ -2658,9 +2658,9 @@
       "path": "res://assets/audio/pocket/voice/es/29fabc6640ba.mp3",
       "speaker": "casero",
       "line": "¡Recargo por atraso!",
-      "sha256": "235354bcd1703a37c0489293a523ed2d605ef6619df4620df6abfc63a3c661dd",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "c21ff84f5784e2c124f640a61c19573549a51026c1af69ec19fa06022ac79e59",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-e0195a458d88",
@@ -2678,9 +2678,9 @@
       "path": "res://assets/audio/pocket/voice/es/e5e5bba85a41.mp3",
       "speaker": "casero",
       "line": "¡Hora de la inspección!",
-      "sha256": "9ac05e55ac2f910477f708ec51dbe895c0bf4e04e70434a70815189f7c88e662",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "0e0bb20dffb184fe5c95fb52da4383ebe0f73b5454d22b168575fc54093e7bc8",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-2f6c0d536fb5",
@@ -2698,9 +2698,9 @@
       "path": "res://assets/audio/pocket/voice/es/eea37f3629f5.mp3",
       "speaker": "desarrollador",
       "line": "Imagínate cuarenta pisos.",
-      "sha256": "5d442d68d99f102569d9ce8c609973d04555aabe72102033746a0e12d4c40422",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "1cbd1e1c23beff6ae23904b5296cf955ce4b75b68a3260096a40122dc62346af",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-d994d1e3021e",
@@ -2718,9 +2718,9 @@
       "path": "res://assets/audio/pocket/voice/es/bce5540d0a48.mp3",
       "speaker": "desarrollador",
       "line": "Ya tengo los permisos. No preguntes cómo.",
-      "sha256": "915f0ad294ae91092326a3f1210ff4483c59f56b27631aa48240d2482e41cc06",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "bfa8d9de6f721f7dea5a6a23a313990b87edf4fcd7dd17acdb3e20af3dc62720",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-b1d688ceb5da",
@@ -2738,9 +2738,9 @@
       "path": "res://assets/audio/pocket/voice/es/5d826be96031.mp3",
       "speaker": "desarrollador",
       "line": "Lofts de lujo, próximamente.",
-      "sha256": "6bba29485e9ed87e3d71ac739fe6b29bdd4b975dc895ec0cc3986517844a0e85",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "1cf6f4b83d4f6ac8c0c84f259b66ae7ae910da04ad18c7632272ce0ca02f20c6",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-eba2c5565abd",
@@ -2758,9 +2758,9 @@
       "path": "res://assets/audio/pocket/voice/es/b04898e1402c.mp3",
       "speaker": "desarrollador",
       "line": "¡Abran paso al progreso!",
-      "sha256": "5b455a60a990642911bee480a24f2af65fd6f76d2ee5d6ac23d829f249ea7f01",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "54b19b5a7fc3e06b9a879acb0aa3739f85418f921131c9b548d94fd40e4e66ef",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-ad273ae96585",
@@ -2778,9 +2778,9 @@
       "path": "res://assets/audio/pocket/voice/es/47a32aa61746.mp3",
       "speaker": "desarrollador",
       "line": "Ese muro no era de carga.",
-      "sha256": "58c1b92ef678d312ed80d6e3e45b4f65964c6fa14eb9b24d40965e7bcb9be8ee",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "d8b00bc134b4984ac6ece3d662bc7483ebf6dd67524fa2fe881050e3006d7b4f",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-9eda451ea4a6",
@@ -2798,9 +2798,9 @@
       "path": "res://assets/audio/pocket/voice/es/9a9051dbcd88.mp3",
       "speaker": "desarrollador",
       "line": "¡Otro piso!",
-      "sha256": "583fe77548e63b558fc93dd962b1d5fb56392581b79033dc63f0ea085ac22264",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "3a868af0e8dde9545cf9e13d45f1071e7d3f5e629fcb58f0972a97130a6a199a",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-766aba1f8f61",
@@ -2818,9 +2818,9 @@
       "path": "res://assets/audio/pocket/voice/es/3a78a7fd78a3.mp3",
       "speaker": "desarrollador",
       "line": "¡Demolición aprobada!",
-      "sha256": "e52aafbcd64989e233f3d945a31651110bc0b4cae8321934d09edfae5705b50b",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "7ba5ffeae8a89fdce25a6265845e5cab8f8cbbf1d957c99093d2d40df0be8f79",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-6271ce27f5b2",
@@ -2838,9 +2838,9 @@
       "path": "res://assets/audio/pocket/voice/es/5039bfbef35a.mp3",
       "speaker": "influencer",
       "line": "Check-in autónomo, autónomo todo.",
-      "sha256": "65985188ac21127ac053fc6c3dc9ac3995d13a7623e9972e36596984b082821d",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "d5b2ff1315fc64db323459feb7319afebf9c39c1cde4f992974ed8583416ca39",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-ccc0c9095ebb",
@@ -2858,9 +2858,9 @@
       "path": "res://assets/audio/pocket/voice/es/942126106aa5.mp3",
       "speaker": "influencer",
       "line": "¿Alguien sabe el wifi?",
-      "sha256": "321f47151681729649653f11cdfa3c800383d7ce75a5597526876143d1928e5b",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "ea2f626958d415877d06a3071b3c13845db55cb0d2383675b7c9b9191791d373",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-962d516e27ec",
@@ -2878,9 +2878,9 @@
       "path": "res://assets/audio/pocket/voice/es/e1b4aecef0b2.mp3",
       "speaker": "influencer",
       "line": "Calle de cinco estrellas.",
-      "sha256": "a15238e280147757b6405e37217f5e2baec8a59291f1fb220e867d65fd8faa9b",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "c7a6fcf17fe2e4d36adc11dbaefc5235466c324095e0243f4e9c7fdcaedb65bc",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-e6268d6968fe",
@@ -2898,9 +2898,9 @@
       "path": "res://assets/audio/pocket/voice/es/3715874739a8.mp3",
       "speaker": "influencer",
       "line": "¡Check-in hecho!",
-      "sha256": "571657bbc97813cf75fc746fa80538d771b365f190f407db422a352d0ab331fa",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "4b4e368439dcb28e5c2365c7fa197e7f183c765f9d0bec1e5d63d6df07a5184b",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-db570bab7e76",
@@ -2918,9 +2918,9 @@
       "path": "res://assets/audio/pocket/voice/es/ebad727b359c.mp3",
       "speaker": "influencer",
       "line": "¡Cinco estrellas para mí!",
-      "sha256": "e380bf94eb985ae21c3d551e40808d0a8b96de29b07479261cd569dfe29b96b1",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "871148635f2380296d72e8917e8f4baa993b84a8c7f5f15393551c39aa4c3610",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-b95de7c1ae38",
@@ -2938,9 +2938,9 @@
       "path": "res://assets/audio/pocket/voice/es/ff1e3d7d69d3.mp3",
       "speaker": "repartidor",
       "line": "Se lo dejo a dos cuadras. O a dos colonias.",
-      "sha256": "345c0198e1871778a0d511b6263271d6f97d2575a18ba4ff88b1d30480653307",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "92a58011fe14eb8ef738e57cd106fbcc85dab7997c572d1a6a0ecd8544eef870",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-afff6b4d08d2",
@@ -2958,9 +2958,9 @@
       "path": "res://assets/audio/pocket/voice/es/152c309e41de.mp3",
       "speaker": "repartidor",
       "line": "Las llaves, por favor.",
-      "sha256": "2bd592585cc6b024067e78106abf95e90ae5546513c946472da4bb141abd9970",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "e09c3d5e222004cc4f5ebca2b9a3bea84ffa7f3000de750aeb327c10ffc43539",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-565769c9968b",
@@ -2978,9 +2978,9 @@
       "path": "res://assets/audio/pocket/voice/es/51c510af1dc4.mp3",
       "speaker": "repartidor",
       "line": "¿Prohibido estacionarse? Ni problema.",
-      "sha256": "4494d72edca4437433ff1a8b3a721937a7f0b3bbfdaf2891233b0fb24bc76e99",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "b9c348e9dcb27c17dd4816c02e61a1999f343bf43a3c885fe75d7b6dba99e3f0",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-9761fba0a59e",
@@ -2998,9 +2998,9 @@
       "path": "res://assets/audio/pocket/voice/es/ae75814bcc11.mp3",
       "speaker": "repartidor",
       "line": "¡Me estacioné en tu entrada!",
-      "sha256": "9bf0a75bfc45b68241789f9d9f60ade3faf0dcedafc46d99cd679b79985e19ce",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "4c52577a696ab97ac7b8899c82156ac4bb0d81fc65dae0920879e6599d6d1ab7",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-f6ac4135dfff",
@@ -3018,9 +3018,9 @@
       "path": "res://assets/audio/pocket/voice/es/1d8cefb9725b.mp3",
       "speaker": "repartidor",
       "line": "El boleto está en el parabrisas.",
-      "sha256": "22e7e2eab54c8cd5d84cdca1a3384985d02b7714a0cb1105e12e641eea2a225a",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "1f1b810c1830e2bf28eb7a927f42c2bfaad2c0aaeda24b715555878b9b474d1f",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-9d5e00da83ce",
@@ -3038,9 +3038,9 @@
       "path": "res://assets/audio/pocket/voice/es/0d55d4fd7877.mp3",
       "speaker": "mirrey",
       "line": "Quítate, voy tarde al brunch.",
-      "sha256": "3b10020e842daaca35f6fc17376c96e097b28aed17de614ea8e44d5b51a83fa2",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "784c48a4acf2e3dc1edb88946d568d9c094dc6cc545d9f0cb94f7b824aec23cc",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-7747e6f2365a",
@@ -3058,9 +3058,9 @@
       "path": "res://assets/audio/pocket/voice/es/8c3410c50b75.mp3",
       "speaker": "mirrey",
       "line": "¿Hay fila VIP?",
-      "sha256": "2f24c1501ff346b48f6804436dede6858d85b823ba19bfb83be558133448752d",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "4fe06bc58cd308181e273fca0bd7d88ad6e0b60757065eb56922be9883af4372",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-37b37245d96b",
@@ -3078,9 +3078,9 @@
       "path": "res://assets/audio/pocket/voice/es/16a99440437e.mp3",
       "speaker": "mirrey",
       "line": "Wey, esta calle no tiene valet.",
-      "sha256": "d1b41f1c22aa7014bd0847317fbb7147ab54b34a3f3c9c5f0ba02c9520f74c62",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "b9fb0d3af406a51196ef224ce9a4e3c9a4abda0e25a19aabcdf18644a3247ee3",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-211fbe65c9f7",
@@ -3098,9 +3098,9 @@
       "path": "res://assets/audio/pocket/voice/es/c88b0f799543.mp3",
       "speaker": "mirrey",
       "line": "Compré el edificio, wey.",
-      "sha256": "733cd877d684815cba79adceb90a03b324cb8ff4a6c3d0e85b9901d406c61851",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "37451aff1a2dd037ea240089939f2923c636f32d2c6ec8c88ad67ff7cd1d3bab",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-114d278ce20e",
@@ -3118,9 +3118,9 @@
       "path": "res://assets/audio/pocket/voice/es/28eff36eff44.mp3",
       "speaker": "mirrey",
       "line": "¡Fiesta en tu azotea!",
-      "sha256": "1f3fa48a9e67355bf60a355366cf980f190b594bd9272a6f6260f9a2d8ecfe4d",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "a9f751457f12fee13a56170bc4a602aa4a5306b4f21d5cebe5bf77fd563376ac",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-a31f632d5e4b",
@@ -3138,9 +3138,9 @@
       "path": "res://assets/audio/pocket/voice/es/1d8a90705d33.mp3",
       "speaker": "broker",
       "line": "Esta cuadra tiene potencial.",
-      "sha256": "68a694bdd99b522d08d5a12e82c675708e9c57192a67bdd17c4f84efbe67acc7",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "9962854e0544d6e7a2fa2e0ec9b000a622c9fcf7d66948efee18174fea3c0a5a",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-37abd7e425c3",
@@ -3158,9 +3158,9 @@
       "path": "res://assets/audio/pocket/voice/es/d737a9f41bff.mp3",
       "speaker": "broker",
       "line": "Imagínate un gym en ese techo.",
-      "sha256": "5acffef135648ddc9a8039db16daf7a32feac2d805477e2f71a6c7815cf89129",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "c942a3c721786ed21c2332abfe57e84fddb7f40c2332e7e779759ca5fa003301",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-b51403d8a434",
@@ -3178,9 +3178,9 @@
       "path": "res://assets/audio/pocket/voice/es/486f17d7b479.mp3",
       "speaker": "broker",
       "line": "Las rentas nomás van para arriba.",
-      "sha256": "284c933d3707f54510bc6fee94d5ba9c82e612f1362d844ac942524ea5967f49",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "800a5820986a0b0a80a3093e7f91938452c546b526f7ce6eebe964a987216e3d",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-b251418cbaf1",
@@ -3198,9 +3198,9 @@
       "path": "res://assets/audio/pocket/voice/es/fe1e828c27de.mp3",
       "speaker": "broker",
       "line": "¡Se duplicó la renta!",
-      "sha256": "43de220839be8e888f797bbd267a3ce45166f81f93122981e15f19cc05ebb9a8",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "42bfe2650f987ddc231d90ad21a354a12f1eda859e3b344bff07b019f32273a0",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-1ca93e39c3da",
@@ -3218,9 +3218,9 @@
       "path": "res://assets/audio/pocket/voice/es/9e5f43286c20.mp3",
       "speaker": "broker",
       "line": "¡Ya está publicado!",
-      "sha256": "bc6a7fdebadec066872cbbe2cf551fc0d537e7e4356d1bf25b3884031fdd6adb",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "9afd2ec927a3cb0df724d4db7bb011c818bccb434b5d69b58697131cc80f32cb",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-37067f3a4f53",
@@ -3238,9 +3238,9 @@
       "path": "res://assets/audio/pocket/voice/es/f9c4dcdbde19.mp3",
       "speaker": "gas",
       "line": "«¡El gaaas!»",
-      "sha256": "735a9ce6f7e40e0c062299953db28666be4c88e7aa260d7bb51e698082406841",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "8a34e977f0b25c6c68db03b545227479054141268a1a08433732fdc0779a2f72",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-c09c26499fc1",
@@ -3258,9 +3258,9 @@
       "path": "res://assets/audio/pocket/voice/es/35a8bfd2f36e.mp3",
       "speaker": "tamalero",
       "line": "«Ricos tamales oaxaqueños…»",
-      "sha256": "67e45f293a067a42d754a9ea146cdb5fffaf2858aea8f40abecc77df146400f9",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "37eae0f35829bb47fd3aaa98e4ae29b71f4ef5c52bc02e04e01fb7ba82bb0ca6",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     },
     {
       "id": "voice-en-5e4ea64019fa",
@@ -3278,9 +3278,9 @@
       "path": "res://assets/audio/pocket/voice/es/5bf788417df5.mp3",
       "speaker": "pesero",
       "line": "«¡Súbale, súbale, hay lugar!»",
-      "sha256": "fa6c066768201a1a15064a52bf3bb28246f5d3f198f73f7fde1ece6498eadbdb",
-      "source": "scripts/voice-pocket.py",
-      "rights": "Chatterbox Multilingual (Resemble AI), MIT license, stock voice (no cloning)"
+      "sha256": "2ef78126751d0f60d8022aa6cfa406570073c8a9e15033a1fb3f42e5d9c1857f",
+      "source": "scripts/mexican_voice.py",
+      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
     }
   ]
 }

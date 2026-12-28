@@ -23,7 +23,8 @@ test('every Pocket sound has a rights line that matches the file', () => {
     assert.ok(asset, `no rights line for ${res}`);
     assert.equal(sha256(fs.readFileSync(file)), asset.sha256, `hash mismatch: ${res}`);
     assert.match(asset.rights, /Project-original|MIT license/);
-    assert.ok(['scripts/generate-pocket-audio.mjs', 'scripts/voice-pocket.py'].includes(asset.source));
+    assert.ok(['scripts/generate-pocket-audio.mjs', 'scripts/voice-pocket.py', 'scripts/mexican_voice.py'].includes(asset.source));
+    if (res.includes('/voice/es/')) assert.equal(asset.source, 'scripts/mexican_voice.py', `not a Mexican voice: ${asset.line}`);
   }
   for (const id of ['hire', 'upgrade', 'upgrade3', 'hit', 'leak', 'coin', 'card', 'merge', 'boss', 'tip', 'wave', 'win', 'music-pleito', 'music-hora_pico', 'music-turnos', 'music-mudanza']) {
     assert.ok(rights.assets.some((asset) => asset.id === id), `missing ${id}`);
