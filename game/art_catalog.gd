@@ -117,7 +117,10 @@ func _resolve_pixel(id: String) -> String:
 			var parts := found.trim_prefix("px_unit_").trim_prefix("canon_").split("_")
 			found = "px_unit_%s_%s" % [PIXEL_CAST.get(parts[0], parts[0]), "red" if "red" in parts else "blue"]
 	if not textures.has(found):
-		found = id
+		# Menu posters and the like: the newest picture there is.
+		style = "maqueta"
+		found = _resolve_maqueta(id)
+		style = "pixel"
 	aliases[id] = found
 	return found
 
