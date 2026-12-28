@@ -172,6 +172,38 @@ def damage(cv,k):
             for j in range(h): o.px(x,y+j,C('blue',3 if (i+j//6)%7==0 else 2 if i%9 else 1))
             o.px(x,y,C('blue',4))
     return o
+def obra_(k):
+    """A building on its way: bare lot, half a wall, then block, scaffolding and the tarp."""
+    H=[0,20,40][k]; cv,a,b=base(H+30); r=R(6); cv.top(a,b,W,W,0,lambda q,w:C('stone',2 if (int(q)*3+int(w)*7+int(q*w)//7)%5 else 3))
+    if H:
+        fs=[]
+        for side in'lr':
+            f=Face(W,H,side); f.rect(0,0,W,H,f.c('road',4))
+            for y in range(H-5,-6,-5):
+                f.h_(0,y,W,f.c('road',3)); [f.v_(q,y,5,f.c('road',3)) for q in range((y//5)%2*4,W,8)]
+            for q in(0,W//2-2,W-4): f.rect(q,0,4,H,f.c('white',2)); f.v_(q,0,H,f.c('white',3))
+            for q in(8,28): f.rect(q,max(6,H-32),9,12 if H>30 else H-6,INK); H>30 and f.rect(q,H-14,9,14 if side=='l' and q==8 else 0,INK)
+            fs.append(f)
+        cv.top(a,b,W,W,H-8,C('ink',0)); 
+        for i in range(W):
+            for w in((a+i,b),(a,b+i)): x,y=P(*w,H); cv.rect(x,y,1,7,C('road',2)); cv.px(x,y,C('white',2))
+        hang(cv,*fs,H)
+    for q,w in((a+2,b+2),(-2,b+2),(a+2,-2),(-2,-2),(a+22,-2),(-2,b+22)): x,y=P(q,w,H); cv.v_(x,y-9,10,C('brick',1)); cv.v_(x+1,y-9,10,C('brick',3))
+    if k==0:
+        for i in range(W+1):
+            for w in((a+i,0),(0,a+i),(a+i,b),(a,b+i)): x,y=P(*w,0); cv.px(x,y,C('white',3)); 
+        for q in range(3): cv.box(-30+q*7,-24,0,6,9,5,'brick',(4,3,1))
+        cv.box(-26,-24,5,6,9,5,'brick',(4,3,1)); x,y=P(-12,-10); cv.blob(x,y-3,11,5,'stone',2,5); cv.line(x+6,y-4,x+10,y-15,C('wood',3),2)
+    c=cv
+    if k==2:
+        for i in range(0,W+1,11): x,y=P(a+i,4); c.v_(x,y-44,45,C('wood',3)); c.v_(x+1,y-44,45,C('wood',1))
+        for z in(14,30,44):
+            for i in range(-2,W+3): x,y=P(a+i,4,z); c.px(x,y,C('wood',4)); c.px(x,y+1,C('wood',3)); c.px(x,y+2,C('wood',1))
+        for i in range(24):
+            x,y=P(a+13+i,3,41)
+            for j in range(24+round(2*sin(i*.6))): c.px(x,y+j,C('blue',3 if (i+j//6)%7==0 else 2 if i%9 else 1))
+            c.px(x,y,C('blue',4))
+    return cv
 # --- resources and street things ----------------------------------------------------------------
 def tacos():
     cv=Cv(80,90,40,66); s=puesto(); 
@@ -346,6 +378,7 @@ def catalogue():
     o={}
     for n,f in B.items():
         c=f(); o['building_'+n]=([c],None,W); o['building_%s_d1'%n]=([damage(c,1)],None,W); o['building_%s_d2'%n]=([damage(c,2)],None,W)
+    for k in range(3): o['building_site_%d'%k]=([obra_(k)],None,W)
     o['building_wonder']=([monumento()],None,W); o['prop_lot']=([lote_()],None,W); o['prop_rubble']=([cascajo()],None,0); o['prop_cibeles']=([cibeles_()],None,0); o['prop_plaza_medallion']=([medallon()],None,0)
     for n,f in dict(site_comida=tacos,site_materiales=ladrillos,site_varos=cajero,site_terrenos=terreno,food_field=milpa,owned_flowers=flores,barricade=barrera,metro=metro,cone=cono,stand=puesto_).items(): o['prop_'+n]=([f()],None,{'site_comida':16,'site_materiales':17,'site_varos':12,'metro':22,'owned_flowers':9,'stand':20}.get(n,0))
     o['prop_jacaranda']=(tree('jaca',3,.8,1),None,13); o['prop_tree']=(tree('leaf',5,.75,1),None,13)

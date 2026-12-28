@@ -1276,7 +1276,7 @@ func _build_settings() -> void:
 	for button in match_grid.get_children():
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
-	art_style_choice = _switch(column, "Pixel art (in progress)")
+	art_style_choice = _switch(column, "Pixel art")
 	art_style_choice.toggled.connect(func(value: bool) -> void: art_style_changed.emit(not value))
 	sound_mute = _switch(column, "Sound", true)
 	sound_volume = HSlider.new()

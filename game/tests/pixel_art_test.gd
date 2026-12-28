@@ -1,7 +1,7 @@
 extends SceneTree
 
-# Pixel art in the RTS (owner call 2026-12-28): the Taquero is the Poblanos' close fighter. He keeps the
-# role's numbers, brings his own name, words and look, and turns to eight directions.
+# Pixel art, the RTS default (owner call 2026-12-28): the whole crew turns to eight directions and nothing
+# older is left in a match. The Taquero is the Poblanos' close fighter: same numbers, own name, words and look.
 const ArtCatalog = preload("res://art_catalog.gd")
 const PixelActor = preload("res://pixel_actor.gd")
 const Scene = preload("res://skirmish_main.tscn")
@@ -17,10 +17,11 @@ func _run() -> void:
 	var ways := {Vector2(1, 0): 0, Vector2(1, 0.5): 1, Vector2(0, 1): 2, Vector2(-1, 0.5): 3, Vector2(-1, 0): 4, Vector2(-1, -0.5): 5, Vector2(0, -1): 6, Vector2(1, -0.5): 7}
 	for heading in ways:
 		check(PixelActor.turn(heading.normalized()) == ways[heading], "heading %s turns him to %d" % [heading, ways[heading]])
-		for act in actor.actors.taquero.acts:
-			for color in ["blue", "red"]:
-				var pose := actor.pose("taquero", color, act, heading, actor.length("taquero", act) * 0.5)
-				check(pose.texture.get_size().x > 8 and pose.flip == (heading.x < 0.0), "%s %s draws facing %s" % [color, act, heading])
+		for who in actor.actors:
+			for act in actor.actors[who].acts:
+				for color in ["blue", "red"]:
+					var pose := actor.pose(who, color, act, heading, actor.length(who, act) * 0.5)
+					check(pose.texture.get_size().x > 1 and pose.flip == (heading.x < 0.0), "%s %s %s draws facing %s" % [who, color, act, heading])
 
 	root.size = Vector2i(1440, 900)
 	var client = Scene.instantiate()
@@ -28,6 +29,11 @@ func _run() -> void:
 	client.ui_settings_path = "user://pixel-settings-%d.json" % Time.get_ticks_usec()
 	root.add_child(client)
 	client._set_locale("es")
+	check(client.art_style == "pixel" and client.hud_ui.art_style_choice.button_pressed, "pixel art is the default")
+	client._set_art_style(true)
+	client.art_style = "pixel"
+	client._load_ui_settings()
+	check(client.art_style == "maqueta", "choosing Maqueta is remembered")
 	client._set_art_style(false)
 	client.selected_opponent = Skirmish.REGIOS
 	client._choose_faction(Skirmish.POBLANOS)
@@ -40,7 +46,23 @@ func _run() -> void:
 	var theirs: int = sim._add_entity(Skirmish.COMPUTER, "melee", Vector2i(9, 9))
 	var him: Dictionary = sim.entities[ours]
 	check(client._actor_art_id(him) == "px_unit_taquero_blue", "a Poblanos fighter is the pixel Taquero")
-	check(client._actor_art_id(sim.entities[theirs]).begins_with("unit_canon_asambleista"), "every other club keeps the Asambleísta")
+	check(client._actor_art_id(sim.entities[theirs]).begins_with("px_unit_asambleista"), "every other club keeps the Asambleísta")
+	# Nothing older than the redraw is left on the board.
+	for kind in sim.content.units:
+		for side in [Skirmish.HUMAN, Skirmish.COMPUTER]:
+			check(client._actor_art_id({"kind": kind, "side": side, "id": 1}).begins_with("px_unit_"), "%s is redrawn" % kind)
+		check(client.art.resolve(client._canon_art_id(kind, "blue")).begins_with("px_"), "%s has a pixel card" % kind)
+	for kind in sim.content.buildings.keys() + ["talavera", "bocina", "wonder"]:
+		for share in [1.0, 0.5, 0.2]:
+			if sim.content.buildings.has(kind):
+				var worn := {"kind": kind, "side": 0, "complete": true, "hp": sim._starting_health(0, kind) * share}
+				check(client.art.resolve(client._actor_art_id(worn)).begins_with("px_building_"), "%s at %s is redrawn" % [kind, share])
+	for id in client.art.records:
+		# Pocket's cards, the other landmarks and the gold cart are in the Maqueta pack, but no match draws them.
+		if str(id).get_slice("_", 1) in ["building", "prop", "terrain", "critter"] and str(id).begins_with("mq_") and id != "mq_prop_gold_cart" or id == "mq_landmark_roma":
+			check(client.art.resolve(id).begins_with("px_"), "%s is redrawn" % id)
+	for name in client.CITY_BLOCKS:
+		check(client.art.resolve("prop_block_" + name).begins_with("px_prop_block_"), "block %s is redrawn" % name)
 	check(client._actor_texture(him) != null and client._card_art("melee") == client.art.texture("px_unit_taquero_blue"), "his card and portrait show him")
 	check(GameText.name("melee", "poblanos") == "Taquero" and GameText.name("melee", "regios") == "Asambleísta", "names follow the club")
 	for text in [Canon.rts("melee", "poblanos").plain, Canon.trick("planton", "poblanos").name, Canon.trick("planton", "poblanos").joke, Canon.trick("planton", "poblanos").plain]:

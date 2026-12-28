@@ -240,9 +240,9 @@ var ui_scale := 1.0
 ## The language the player picked; empty means follow the device or browser language.
 var chosen_locale := ""
 var reduced_motion := false
-## The owner-approved Maqueta art (2026-12-09) is the default. "pixel" is the redraw in
-## progress (owner call 2026-12-28): finished characters in pixel art, the previous sprites for the rest.
-var art_style := "maqueta"
+## Pixel art is the default (owner call 2026-12-28): everything a match draws has a px_ twin.
+## The Maqueta art (2026-12-09) stays one switch away.
+var art_style := "pixel"
 # Pixel life (view-only, like Maqueta's): what each pixel character is doing, and the ones that just fell.
 var pixel_actor := PixelActor.new()
 var pixel_clock := 0.0
@@ -478,9 +478,10 @@ func _load_ui_settings() -> void:
 			reduced_motion = bool(settings.reduced_motion)
 		if settings is Dictionary and settings.get("city_events") is bool:
 			city_events = settings.city_events
-		if settings is Dictionary and settings.get("art_style") in ["maqueta", "pixel", "classic"]:
-			# Pixel takes the place of Classic, so whoever chose that gets this.
-			art_style = "maqueta" if settings.art_style == "maqueta" else "pixel"
+		# Older files saved "art_style" with every other setting, chosen or not, so only a
+		# choice made since pixel art became the default counts.
+		if settings is Dictionary and settings.get("look") in ["maqueta", "pixel"]:
+			art_style = settings.look
 		if settings is Dictionary and settings.get("reduced_effects") is bool:
 			reduced_effects = bool(settings.reduced_effects)
 		else:
@@ -546,7 +547,7 @@ func _set_reduced_effects(value: bool) -> void:
 func _save_ui_settings() -> void:
 	var file := FileAccess.open(ui_settings_path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "art_style": art_style, "city_events": city_events, "locale": chosen_locale}))
+		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "look": art_style, "city_events": city_events, "locale": chosen_locale}))
 
 func _apply_saved_locale() -> void:
 	if FileAccess.file_exists(ui_settings_path):
@@ -2371,7 +2372,7 @@ func _card_art(kind: String) -> Texture2D:
 	var own := _club_unit_art(kind, "blue", _club(Skirmish.HUMAN), 1)
 	if own != "":
 		return art.texture(own)
-	for id in ["building_cdmx_" + kind, "mq_building_" + kind, "mq_unit_%s_blue_t1" % kind if art.style == "maqueta" else "", _canon_art_id(kind, "blue")]:
+	for id in ["px_building_wonder" if kind == "wonder" and art_style == "pixel" else "", "building_cdmx_" + kind, "mq_building_" + kind, "mq_unit_%s_blue_t1" % kind if art.style == "maqueta" else "", _canon_art_id(kind, "blue")]:
 		if art.records.has(id):
 			return art.texture(id)
 	return art.texture("building_cdmx_registry")
@@ -2392,6 +2393,8 @@ func _club_unit_art(kind: String, color: String, club: String, tier: int) -> Str
 	return ""
 
 func _canon_art_id(kind: String, color: String) -> String:
+	if art_style == "pixel":
+		return "px_unit_%s_%s" % [Canon.rts(kind).get("archetype", ""), color]
 	return "unit_canon_%s_%s" % [Canon.rts(kind).get("archetype", ""), color]
 
 func _action_costs(action: String) -> Dictionary:
@@ -3672,6 +3675,8 @@ func _actor_art_id(entity: Dictionary) -> String:
 	var kind := str(entity.kind)
 	if kind in sim.content.buildings:
 		var building_id := "building_cdmx_" + ("roma_command_post" if kind == "command_post" else kind)
+		if art_style == "pixel" and not entity.get("complete", true):
+			return "px_building_site_%d" % clampi(3 * int(entity.get("progress", 0)) / maxi(1, int(sim.content.buildings[kind].build_ticks)), 0, 2)
 		if kind == "wonder" and art_style == "pixel":
 			return "px_building_wonder"
 		if entity.get("complete", true):
@@ -3816,6 +3821,8 @@ func _step_pixel_life(delta: float) -> void:
 		if e.job == "attack" and int(e.cooldown) > int(life.cooldown):
 			life.strike = pixel_clock
 			life.every = float(e.cooldown) * 100.0
+		if e.kind == Skirmish.SUPPORT_KIND and int(e.cooldown) > int(life.cooldown):
+			life.strike = pixel_clock
 		var chosen: bool = id == selected_id or id in selected_ids
 		if chosen and not life.chosen:
 			life.greet = pixel_clock
@@ -3845,15 +3852,22 @@ func _pixel_act(e: Dictionary) -> Array:
 		return ["idle", 0.0]
 	var who := str(life.art).get_slice("_", 2)
 	var hit := float(pixel_actor.actors[who].hit)
+	var acts: Dictionary = pixel_actor.actors[who].acts
 	if reduced_motion:
-		return ["chop", hit] if _is_striking(e) else ["idle", 0.0]
+		return ["chop", hit] if _is_striking(e) and acts.has("chop") else ["idle", 0.0]
 	if sim.result != "" and sim.result == ("victory" if sim._team(e.side) == 0 else "defeat"):
 		return ["party", pixel_clock]
 	if pixel_glide.has(e.id):
-		return ["walk", pixel_clock * 1.5]
-	if e.job == "trick":
+		return ["carry" if int(e.carry) > 0 and acts.has("carry") else "walk", pixel_clock * 1.5]
+	if e.job == "steal" and acts.has("steal"):
+		return ["steal", pixel_clock]
+	if e.job in ["gather", "build", "repair", "plant"] and acts.has("work"):
+		return ["work", pixel_clock + float(posmod(int(e.id) * 137, 500))]
+	if e.kind == Skirmish.SUPPORT_KIND and pixel_clock - float(life.strike) < pixel_actor.length(who, "chop"):
+		return ["chop", pixel_clock - float(life.strike)]
+	if e.job == "trick" and acts.has("serve"):
 		return ["serve", pixel_clock]
-	if e.job == "attack" and not sim.is_stunned(e):
+	if e.job == "attack" and acts.has("chop") and not sim.is_stunned(e):
 		# The blade lands when the damage does, and the next swing winds up just before the next blow.
 		var since: float = pixel_clock - float(life.strike)
 		var every: float = life.get("every", 1000.0)
@@ -4394,6 +4408,32 @@ func _draw_texture_outline(texture: Texture2D, rect: Rect2, color: Color) -> voi
 	for offset in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
 		draw_texture_rect(texture, Rect2(rect.position + offset, rect.size), false, color)
 
+func _draw_source(site: Dictionary, visible_board: Rect2) -> void:
+	var resource_id: String = site.id
+	var source: Dictionary = site.source
+	var ground := _tile_to_screen(source.pos)
+	if not visible_board.grow(48).has_point(ground):
+		return
+	var visible := sim.is_visible(Skirmish.HUMAN, source.pos)
+	var amount := int(source.get("amount", 0))
+	var capacity := int(sim.content.resources[resource_id].amount)
+	var state := 2 if amount >= capacity / 2 else 1 if amount > 0 else 0
+	var art_id := "prop_cdmx_food_field" if site.get("field", false) else "prop_site_" + resource_id
+	var art_rect := Rect2(ground - art.pivot(art_id), art.texture(art_id).get_size())
+	var resource_tint: Color = RESOURCE_COLORS[resource_id]
+	if visible:
+		_draw_resource_backplate(ground, resource_id, Color(resource_tint, 0.32))
+	if (resource_id == hovered_source_id or source.pos == selected_source_tile):
+		_draw_sprite_outline(art_id, art_rect, MARK_BLUE)
+	draw_texture(art.texture(art_id), art_rect.position, Color.WHITE if visible and state == 2 else resource_tint.darkened(0.2) if visible and state == 1 else Color(0.43, 0.47, 0.5, 0.8) if visible else Color(0.52, 0.57, 0.68, 0.9))
+	if visible:
+		var gauge := Rect2(ground + Vector2(-14, -art.pivot(art_id).y - 5.0), Vector2(28, 5))
+		draw_rect(gauge, Color("17212a"))
+		if amount > 0:
+			draw_rect(Rect2(gauge.position, Vector2(gauge.size.x * clampf(float(amount) / maxi(1, capacity), 0, 1), gauge.size.y)), resource_tint)
+		else:
+			draw_line(gauge.position, gauge.end, Color("a3a9ae"), 1.5)
+
 func _draw_resource_backplate(ground: Vector2, id: String, tint: Color) -> void:
 	var center := ground + Vector2(0, -5)
 	match id:
@@ -4621,34 +4661,12 @@ func _draw() -> void:
 		draw_texture(art.texture(medallion_id), _tile_to_screen(center_tile) - art.pivot(medallion_id), landmark_tint)
 	if sim.map_id in ["narvarte", "copilco"]:
 		draw_string(ThemeDB.fallback_font, _tile_to_screen(_center_tile()) + Vector2(-120, -46), tr(MAP_NAMES[sim.map_id]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 240, 15, Color.WHITE)
+	var stands: Array = []
 	for side in sim._sides():
 		for site in _source_sites(side):
-			var resource_id: String = site.id
-			var source: Dictionary = site.source
-			if source.is_empty() or not _knows_source(source.pos):
-				continue
-			var ground := _tile_to_screen(source.pos)
-			if not visible_board.grow(48).has_point(ground):
-				continue
-			var visible := sim.is_visible(Skirmish.HUMAN, source.pos)
-			var amount := int(source.get("amount", 0))
-			var capacity := int(sim.content.resources[resource_id].amount)
-			var state := 2 if amount >= capacity / 2 else 1 if amount > 0 else 0
-			var art_id := "prop_cdmx_food_field" if site.get("field", false) else "prop_site_" + resource_id
-			var art_rect := Rect2(ground - art.pivot(art_id), art.texture(art_id).get_size())
-			var resource_tint: Color = RESOURCE_COLORS[resource_id]
-			if visible:
-				_draw_resource_backplate(ground, resource_id, Color(resource_tint, 0.32))
-			if (resource_id == hovered_source_id or source.pos == selected_source_tile):
-				_draw_sprite_outline(art_id, art_rect, MARK_BLUE)
-			draw_texture(art.texture(art_id), art_rect.position, Color.WHITE if visible and state == 2 else resource_tint.darkened(0.2) if visible and state == 1 else Color(0.43, 0.47, 0.5, 0.8) if visible else Color(0.52, 0.57, 0.68, 0.9))
-			if visible:
-				var gauge := Rect2(ground + Vector2(-14, -art.pivot(art_id).y - 5.0), Vector2(28, 5))
-				draw_rect(gauge, Color("17212a"))
-				if amount > 0:
-					draw_rect(Rect2(gauge.position, Vector2(gauge.size.x * clampf(float(amount) / maxi(1, capacity), 0, 1), gauge.size.y)), resource_tint)
-				else:
-					draw_line(gauge.position, gauge.end, Color("a3a9ae"), 1.5)
+			if not site.source.is_empty() and _knows_source(site.source.pos):
+				stands.append(site)
+	stands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.source.pos.x + a.source.pos.y < b.source.pos.x + b.source.pos.y)
 	for station in sim.metro_stations:
 		var ground := _tile_to_screen(station)
 		if visible_board.grow(64).has_point(ground):
@@ -4671,6 +4689,8 @@ func _draw() -> void:
 		var e: Dictionary = sim.entities[id]
 		while not vacant.is_empty() and vacant[0].pos.x + vacant[0].pos.y + 1 <= _draw_depth(e):
 			_draw_lot(vacant.pop_front())
+		while not stands.is_empty() and stands[0].source.pos.x + stands[0].source.pos.y <= _draw_depth(e):
+			_draw_source(stands.pop_front(), visible_board)
 		if sim._is_enemy(Skirmish.HUMAN, e.side) and not sim.is_entity_visible(Skirmish.HUMAN, e):
 			continue
 		var is_building: bool = e.kind in sim.content.buildings
@@ -4679,8 +4699,8 @@ func _draw() -> void:
 			continue
 		var art_id := _actor_art_id(e)
 		var is_boss: bool = id == sim.mission_boss
-		var pixel: Dictionary = _pixel_pose(e, art_id) if art_id.begins_with("px_") else {}
-		var art_scale := 1.0 if is_building or not pixel.is_empty() else BOSS_ART_SCALE if is_boss else UNIT_ART_SCALE
+		var pixel: Dictionary = _pixel_pose(e, art_id) if not is_building and art_id.begins_with("px_") else {}
+		var art_scale := 1.0 if is_building else (1.5 if is_boss else 1.0) if not pixel.is_empty() else BOSS_ART_SCALE if is_boss else UNIT_ART_SCALE
 		var selected: bool = id == selected_id or id in selected_ids
 		var bob := 0.0
 		if not is_building and not reduced_motion and pixel.is_empty():
@@ -4689,7 +4709,7 @@ func _draw() -> void:
 			art.texture(art_id).get_size() * art_scale)
 		var flip: bool = not is_building and unit_facing.get(id, 1) < 0
 		if not pixel.is_empty():
-			sprite_rect = Rect2((ground * board_zoom).round() / board_zoom - pixel.origin, pixel.texture.get_size())
+			sprite_rect = Rect2((ground * board_zoom).round() / board_zoom - pixel.origin * art_scale, pixel.texture.get_size() * art_scale)
 			flip = pixel.flip
 		if is_boss:
 			# What his next demolition reaches.
@@ -4697,7 +4717,7 @@ func _draw() -> void:
 			_draw_ground_mark(ground, 24.0 * (reach * 2.0 + 1.0), Color(_team_tint(e.side), 0.4 + 0.5 * boss_pulse), 0.12 + 0.3 * boss_pulse, 2.0)
 		if not is_building:
 			if not pixel.is_empty():
-				draw_colored_polygon(PackedVector2Array(UNIT_SHADOW.map(func(rim: Vector2) -> Vector2: return ground + rim)), Color(0.106, 0.063, 0.157, 0.35))
+				draw_colored_polygon(PackedVector2Array(UNIT_SHADOW.map(func(rim: Vector2) -> Vector2: return ground + rim * (1.7 if e.kind == Skirmish.RAIDER_KIND else art_scale))), Color(0.106, 0.063, 0.157, 0.35))
 			if selected:
 				_draw_ground_mark(ground, 21.0, MARK_BLUE, 0.6)
 			else:
@@ -4730,14 +4750,15 @@ func _draw() -> void:
 			draw_string(ThemeDB.fallback_font, label_origin + Vector2(2, 12), GameText.name(str(e.kind)).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 66, 11, Color.WHITE)
 		if flip:
 			draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset(), 0.0, Vector2.ONE * board_zoom)
-		if e.kind in ["armored", "siege"] and (selected or id == hovered_entity_id):
+		if e.kind in ["armored", "siege"] and pixel.is_empty() and (selected or id == hovered_entity_id):
 			var badge_color := Color("79a9df") if e.kind == "armored" else Color("e9bc66")
 			var badge := Rect2(ground + Vector2(-10, -46), Vector2(20, 16))
 			draw_rect(badge, Color("1b2430"))
 			draw_rect(badge, badge_color, false, 2.0)
 			draw_string(ThemeDB.fallback_font, badge.position + Vector2(5, 12), GameText.name(str(e.kind)).substr(0, 1), HORIZONTAL_ALIGNMENT_CENTER, 10, 12, Color.WHITE)
 		if is_building and not e.complete:
-			draw_rect(Rect2(ground + Vector2(-47, -27), Vector2(94, 26)), Color(0.63, 0.46, 0.28, 0.35))
+			if art_style != "pixel":
+				draw_rect(Rect2(ground + Vector2(-47, -27), Vector2(94, 26)), Color(0.63, 0.46, 0.28, 0.35))
 			draw_rect(Rect2(ground + Vector2(-22, -33), Vector2(44, 4)), Color("3b3029"))
 			draw_rect(Rect2(ground + Vector2(-22, -33), Vector2(44.0 * e.progress / maxi(1, int(sim.content.buildings[e.kind].build_ticks)), 4)), Color("e5c36f"))
 		if is_building and e.hp <= 0:
@@ -4768,10 +4789,12 @@ func _draw() -> void:
 			boss_name_at = ground + Vector2(-60, -art.pivot(art_id).y * art_scale - 10.0)
 		if not is_building and _is_striking(e) and pixel.is_empty():
 			draw_circle(ground + Vector2(10 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("ffe2a1"))
-		if not is_building and e.carry > 0:
+		if not is_building and e.carry > 0 and pixel.is_empty():
 			draw_circle(ground + Vector2(-11 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("f9c45e"))
 	for lot in vacant:
 		_draw_lot(lot)
+	for site in stands:
+		_draw_source(site, visible_board)
 	for chip in fx_debris:
 		var at: Vector2 = chip.pos - Vector2(0, chip.z)
 		draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(chip.color, clampf(float(chip.life), 0.0, 1.0)))
@@ -4779,7 +4802,19 @@ func _draw() -> void:
 		if _projectile_visible(projectile):
 			var flight := clampf(float(sim.tick_number - int(projectile.launch)) / float(int(projectile.arrival) - int(projectile.launch)), 0.0, 1.0)
 			var point := _tile_to_screen(projectile.origin).lerp(_tile_to_screen(projectile.tile), flight)
-			draw_circle(point + Vector2(0, -18), 5.0, Color("ffe2a1"))
+			if art_style == "pixel":
+				# A paper plane from the office, or a notice from the Broker, who is the slower one.
+				var slow: bool = int(projectile.arrival) - int(projectile.launch) >= int(sim.content.units.siege.projectile_ticks)
+				var way := _tile_to_screen(projectile.tile) - _tile_to_screen(projectile.origin)
+				var shot := pixel_actor.pose("aviso" if slow else "avion", "blue", "idle", way, 0.0 if reduced_motion else pixel_clock)
+				var view := BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset()
+				if shot.flip:
+					draw_set_transform(view + Vector2(point.x * 2.0 * board_zoom, 0), 0.0, Vector2(-board_zoom, board_zoom))
+				draw_texture(shot.texture, point - shot.origin)
+				if shot.flip:
+					draw_set_transform(view, 0.0, Vector2.ONE * board_zoom)
+			else:
+				draw_circle(point + Vector2(0, -18), 5.0, Color("ffe2a1"))
 	_draw_sky(visible_board)
 	for income in income_floats:
 		var tint: Color = income.color

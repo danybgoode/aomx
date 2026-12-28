@@ -211,8 +211,8 @@ for (const asset of ilustrado.assets ?? []) {
   if (asset.category === "unit" && (asset.frames?.join() !== (asset.id.includes("_club") ? "idle,attack" : "idle,walk_a,walk_b,attack") || asset.faces !== "right")) errors.push(asset.id + ": frames missing");
 }
 if (ilustradoBytes > 3 * 1024 * 1024) errors.push("Ilustrado pack exceeds its 3 MB budget");
-// Pixel art: the RTS redraw in progress, drawn by art/pixel (hoja.py). Each finished character has a
-// still and a sheet per side, and every action in the five drawn directions.
+// Pixel art, the RTS default: the street (juego.py) and the crew (hoja.py). Every character has a still and a
+// sheet per club, and every action in the five drawn directions; every Maqueta sprite has a pixel twin.
 const pixel = JSON.parse(fs.readFileSync(path.join(root, "game/assets/pixel-pack.json"), "utf8"));
 if (pixel.schema_version !== 1 || pixel.tile_ground_size?.join("x") !== "48x24") errors.push("Pixel pack geometry mismatch");
 for (const asset of pixel.assets ?? []) {
@@ -223,15 +223,18 @@ for (const asset of pixel.assets ?? []) {
   if (crypto.createHash("sha256").update(png).digest("hex") !== asset.export_sha256) errors.push(asset.id + ": export_sha256 mismatch");
   if (png.readUInt32BE(16) !== asset.canvas[0] * (asset.frames?.length ?? 1) || png.readUInt32BE(20) !== asset.canvas[1]) errors.push(asset.id + ": canvas mismatch");
 }
+const crew = {taquero: ["chop", "serve"], foraneo: ["work", "carry"], asambleista: ["chop", "serve"], godin: ["chop", "serve"], mirrey: ["chop", "serve"], broker: ["chop", "serve"], barista: ["chop"], bicitaxista: ["carry", "steal"], avion: null, aviso: null};
+if (Object.keys(crew).sort().join() !== Object.keys(pixel.actors ?? {}).sort().join()) errors.push("pixel crew mismatch");
 for (const [who, actor] of Object.entries(pixel.actors ?? {})) for (const color of ["blue", "red"]) {
-  if (!ids.has(`px_unit_${who}_${color}`)) errors.push(`pixel ${who}/${color} still missing`);
+  if (crew[who] && !ids.has(`px_unit_${who}_${color}`)) errors.push(`pixel ${who}/${color} still missing`);
   const png = fs.readFileSync(path.join(root, `game/assets/render/pixel/${who}_${color}.png`));
-  for (const act of ["idle", "walk", "chop", "hurt", "defeat", "party", "salute", "flourish", "serve"]) for (const side of ["S", "SE", "E", "NE", "N"]) {
+  for (const act of crew[who] ? ["idle", "walk", "hurt", "defeat", "party", "salute", "flourish", ...crew[who]] : ["idle"]) for (const side of ["S", "SE", "E", "NE", "N"]) {
     const strip = actor.acts[act]?.[side];
     if (!strip?.length) errors.push(`pixel ${who} ${act}/${side} missing`);
     else if (strip.some(([x, y, w, h, , , ms]) => x + w > png.readUInt32BE(16) || y + h > png.readUInt32BE(20) || ms <= 0)) errors.push(`pixel ${who} ${act}/${side} leaves its sheet`);
   }
 }
+for (const id of [...ids]) if (/^mq_(building|prop|terrain|critter)_/.test(id) && !/^mq_prop_(block_|gold_cart)/.test(id) && !ids.has(id.replace("mq_", "px_"))) errors.push(id + ": no pixel twin");
 for (const kind of ["worker", "melee", "ranged", "armored", "siege", "bicitaxi", "support"]) for (const color of ["blue", "red"]) for (let tier = 1; tier <= 3; tier++)
   if (!ids.has(`mq_unit_${kind}_${color}_t${tier}`)) errors.push(`Maqueta unit ${kind}/${color}/t${tier} missing`);
 for (const kind of ["roma_command_post", "barracks", "depot", "housing", "registry"]) for (const state of ["", "_d1", "_d2"])

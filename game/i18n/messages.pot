@@ -9715,7 +9715,7 @@ msgid "Pause / resume • Space"
 msgstr ""
 
 #: ui/battle_hud.gd
-msgid "Pixel art (in progress)"
+msgid "Pixel art"
 msgstr ""
 
 #: ui/battle_hud.gd
