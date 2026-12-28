@@ -74,6 +74,16 @@ func _run() -> void:
 		guard += 1
 		view._process(0.1)
 	check(view.duel.state_hash() == ended, "the replay ends exactly like the match")
+	# Every picture the street draws exists in both art styles.
+	for style in ["classic", "maqueta"]:
+		hub.art.style = style
+		hub.art.aliases.clear()
+		for id in ["mq_prop_rubble", "prop_gold_cart", "prop_cdmx_cibeles", "prop_plaza_medallion"] + Duel.content().cards.map(func(entry: Dictionary) -> String: return view.Hand.portrait(entry.id)):
+			check(hub.art.textures.has(hub.art.resolve(id)), "%s is there in %s" % [id, style])
+		for entry in Duel.content().cards:
+			if entry.kind == "person":
+				for side in ["blue", "red"]:
+					check(hub.art.textures.has(hub.art.resolve("%s_%s" % [Canon.archetype(entry.id).art.sprite, side])), "%s walks in %s" % [entry.id, style])
 	view.show_replays()
 	await process_frame
 	check(view.find_children("Replay", "Button", true, false).size() == 1, "the match is in the list")

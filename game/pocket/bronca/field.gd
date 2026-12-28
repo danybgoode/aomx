@@ -370,7 +370,7 @@ func _draw_stand(stand: Dictionary) -> void:
 	draw_circle(Vector2.ZERO, wide * 0.52, Color(0, 0, 0, 0.3))
 	draw_arc(Vector2.ZERO, wide * 0.52, 0, TAU, 40, Color(color, 0.95), 4.0)
 	draw_set_transform(Vector2.ZERO)
-	var picture: Texture2D = hub.art.texture("prop_rubble" if stand.health <= 0 else "prop_cdmx_cibeles" if stand.king else "prop_gold_cart")
+	var picture: Texture2D = hub.art.texture("mq_prop_rubble" if stand.health <= 0 else "prop_cdmx_cibeles" if stand.king else "prop_gold_cart")
 	if stand.health <= 0:
 		wide *= 0.8
 	var tall := wide * picture.get_height() / picture.get_width()
