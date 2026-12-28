@@ -660,7 +660,13 @@
     {"id": "payday", "name": "Payday", "joke": "It arrived. It's already gone.", "plain": "From the Godín age, every 90 seconds each worker brings 2 Varos."},
     {"id": "rush_hour", "name": "Rush hour", "joke": "Insurgentes is a parking lot with ambition.", "plain": "For 20 seconds after payday, everyone on an avenue walks at half speed, except Bicitaxistas."},
     {"id": "metro", "name": "Metro", "joke": "Excuse me, are you getting off at the next one?", "plain": "From the Godín age, send people in here and they come out at the other station 4 seconds later. No traffic below."},
-    {"id": "lot", "name": "Empty building", "joke": "Two months' deposit, a guarantor and a letter from your mother.", "plain": "Nobody's yet. A Mirrey can buy it with Daddy's card, and its owner has room for 4 more people."}
+    {"id": "lot", "name": "Empty building", "joke": "Two months' deposit, a guarantor and a letter from your mother.", "plain": "Nobody's yet. A Mirrey can buy it with Daddy's card, or build around it until the block is yours. Room for 4 more people."},
+    {"id": "value", "name": "Property value", "joke": "A café opened. Start packing.", "plain": "The club with 2 more buildings than its rival within 6 tiles owns the block. After 60 seconds its empty building is theirs. A rooftop room inside a rival block fits 2 people, not 4."},
+    {"id": "cibeles", "name": "Cibeles", "joke": "Everyone wants it. Nobody knows how to drive around it.", "plain": "Hold it with fighters: at 30 seconds you see around it, at 60 it pays 1 Varo every 2 seconds, at 120 you win. A fight stops the clock; leave and it runs back three times as fast."},
+    {"id": "marcha", "name": "March on Reforma", "joke": "Today the avenue belongs to the people on foot.", "plain": "Avenues at half speed, except for Asambleístas and Bicitaxistas. Asambleístas hit 50% harder."},
+    {"id": "lluvia", "name": "Five o'clock rain", "joke": "Punctual. Unlike everyone it soaks.", "plain": "Everyone who attacks from a distance reaches one tile less. Get close."},
+    {"id": "obra_eterna", "name": "Eternal roadworks", "joke": "Estimated completion: yes.", "plain": "Everyone walks 25% slower and takes 1 less damage from every hit."},
+    {"id": "se_fue_la_luz", "name": "Power's out", "joke": "The whole building discovers it has neighbors.", "plain": "Godínez deal half damage and speakers go quiet."}
   ],
   "verbs": [
     {"id": "tequio", "name": "Tequio", "joke": "Nobody gets paid. Everybody gets fed.", "plain": "When several workers build the same thing, each one adds more than the last: two build like three, three like six."},

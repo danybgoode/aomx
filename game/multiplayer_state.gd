@@ -24,6 +24,11 @@ static func restore_for_side(state: Dictionary, match_id: String, side: int) -> 
 			if not entity is Dictionary or not _whole(entity.get("side")) or int(entity.side) not in [0, 1]:
 				return {"ok": false, "reason": "network_state_invalid"}
 			entity.side = 1 - int(entity.side)
+		for lot in local_state.get("lots", []):
+			if not lot is Dictionary or not _whole(lot.get("claim_side")):
+				return {"ok": false, "reason": "network_state_invalid"}
+			if int(lot.claim_side) in [0, 1]:
+				lot.claim_side = 1 - int(lot.claim_side)
 		if _whole(local_state.get("district_side")) and int(local_state.district_side) in [0, 1]:
 			local_state.district_side = 1 - int(local_state.district_side)
 		if local_state.get("district_state") == "human_hold":

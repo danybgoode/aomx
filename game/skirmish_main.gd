@@ -83,6 +83,7 @@ var selected_difficulty := "standard"
 var selected_map := "la_roma"
 var next_map_seed := 1
 var selected_objective := "la_roma"
+var city_events := true
 var setup_objective: Container
 var campaign_mode := false
 var team_mode := false
@@ -204,6 +205,10 @@ var terrain_sim := 0
 var fog_layer: Node2D
 var traffic_layer: Node2D
 var last_meeting_notice_tick := -1000
+var last_district_side := -1
+var last_district_progress := 0
+var last_city_event := ""
+var last_claims: Array = []
 var traffic_key := ""
 var last_marching := false
 var last_rent_rate := 0
@@ -459,6 +464,8 @@ func _load_ui_settings() -> void:
 			ui_scale = clampf(float(settings.scale) / 2.0, 1.0, 1.5) if legacy else float(settings.scale)
 		if settings is Dictionary and settings.get("reduced_motion") is bool:
 			reduced_motion = bool(settings.reduced_motion)
+		if settings is Dictionary and settings.get("city_events") is bool:
+			city_events = settings.city_events
 		if settings is Dictionary and settings.get("art_style") in ["maqueta", "classic"]:
 			art_style = str(settings.art_style)
 		if settings is Dictionary and settings.get("reduced_effects") is bool:
@@ -466,6 +473,8 @@ func _load_ui_settings() -> void:
 		else:
 			reduced_effects = reduced_motion
 	_set_ui_scale(ui_scale, false)
+	if home != null:
+		home.surprises.select(0 if city_events else 1)
 	hud_ui.reduced_motion_choice.set_quietly(reduced_motion)
 	hud_ui.reduced_effects_choice.set_quietly(reduced_effects)
 	hud_ui.art_style_choice.set_quietly(art_style == "maqueta")
@@ -517,7 +526,7 @@ func _set_reduced_effects(value: bool) -> void:
 func _save_ui_settings() -> void:
 	var file := FileAccess.open(ui_settings_path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "art_style": art_style, "locale": chosen_locale}))
+		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "art_style": art_style, "city_events": city_events, "locale": chosen_locale}))
 
 func _apply_saved_locale() -> void:
 	if FileAccess.file_exists(ui_settings_path):
@@ -591,6 +600,10 @@ func _baseline_presentation() -> void:
 	last_presented_tick = sim.tick_number
 	last_rent_due = sim.rent_due(Skirmish.HUMAN)
 	last_payday_due = sim.payday_due(Skirmish.HUMAN)
+	last_district_side = sim.district_side
+	last_district_progress = sim.district_progress
+	last_claims = sim.lots.map(func(lot: Dictionary) -> int: return lot.claim)
+	last_city_event = ""
 	last_marching = sim.march_ticks_left() > 0
 	last_rent_rate = sim.rent_rate(Skirmish.HUMAN)
 	last_boss = sim.entities[sim.mission_boss].duplicate(true) if sim.entities.has(sim.mission_boss) else {}
@@ -766,6 +779,11 @@ func _build_home(layer: CanvasLayer) -> void:
 	setup_objective.item_selected.connect(_choose_objective)
 	setup_mission.item_selected.connect(_choose_mission)
 	setup_opponent.item_selected.connect(_choose_opponent)
+	home.surprises.select(0 if city_events else 1)
+	home.surprises.item_selected.connect(func(index: int) -> void:
+		city_events = index == 0
+		home.surprises.select(index)
+		_save_ui_settings())
 	setup_resume.pressed.connect(_resume_match)
 	setup_start.pressed.connect(_press_start)
 	setup_replay_button.pressed.connect(_choose_replay_file)
@@ -889,7 +907,7 @@ func _goal_text() -> String:
 	if selected_objective == "wonder":
 		return "Wonder: build at Godín, defend for 90 seconds, or destroy the enemy post."
 	if selected_map == "la_roma":
-		return str(MapGeography.map_copy("la_roma", GameText.current()).get("wins", "Destroy the opposing command post or hold Cibeles for 75 seconds."))
+		return str(MapGeography.map_copy("la_roma", GameText.current()).get("wins", "Destroy the opposing command post or hold Cibeles for 120 seconds."))
 	var hold_seconds := int(sim.content.objectives.district_hold_ticks / 10)
 	if selected_map in ["la_roma_medium", "la_roma_large"]:
 		return tr("Explore the larger district; destroy the opposing post or hold the center for %d seconds.") % hold_seconds
@@ -1522,7 +1540,7 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	replay_button.hide()
 	var level := selected_difficulty if difficulty.is_empty() else difficulty
 	var map_seed := next_map_seed if selected_map in ["la_roma_medium", "la_roma_large"] and not campaign_mode else 1
-	sim = Skirmish.new(faction, {}, map_seed, level, selected_map, selected_opponent, selected_mission if campaign_mode else "", "la_roma" if campaign_mode else selected_objective, team_mode)
+	sim = Skirmish.new(faction, {}, map_seed, level, selected_map, selected_opponent, selected_mission if campaign_mode else "", "la_roma" if campaign_mode else selected_objective, team_mode, city_events and not campaign_mode)
 	outbox.content_version = sim.content.content_id
 	paused = false
 	hud_ui.set_play_state(false)
@@ -1744,7 +1762,9 @@ func _observe_events() -> void:
 			last_meeting_notice_tick = sim.tick_number
 		if not last_event_entities.has(id):
 			if entity.kind == "housing" and entity.complete and not sim.lot_at(entity.pos).is_empty():
-				hud_ui.show_notice("Card approved: the building is yours. Room for 4 more.", false, entity.pos)
+				var slot: int = sim.lots.find(sim.lot_at(entity.pos))
+				var gentrified: bool = slot < last_claims.size() and int(last_claims[slot]) >= int(sim.content.city.value_ticks) - 20
+				hud_ui.show_notice("The block is yours, and so is its building. Room for 4 more." if gentrified else "Card approved: the building is yours. Room for 4 more.", true, entity.pos)
 			if entity.kind in sim.content.units and id not in was_riding:
 				hud_ui.show_notice(tr("%s ready") % GameText.name(str(entity.kind)))
 				_emit_cue("construction", "%s:ready:%d" % [match_id, id], entity.pos)
@@ -1787,8 +1807,9 @@ func _observe_events() -> void:
 			_say(id, "defeat", previous)
 			var visible_tile: Vector2i = previous.pos if sim.is_visible(Skirmish.HUMAN, previous.pos) else Vector2i(-1, -1)
 			_emit_cue("destruction", "%s:lost:%d" % [match_id, id], visible_tile)
+	_observe_city_event()
 	if sim.district_state != last_district_state:
-		var hold_seconds := int(sim.content.objectives.district_hold_ticks / 10)
+		var hold_seconds := ceili(float(int(sim.content.objectives.district_hold_ticks) - sim.district_progress) / 10.0)
 		if sim.district_state == "human_hold":
 			hud_ui.show_notice(tr("You hold %s. Keep a fighter there for %d seconds to win.") % [_center_name(), hold_seconds], true, _center_tile())
 			hud_ui.minimap.ping(_center_tile())
@@ -1796,7 +1817,7 @@ func _observe_events() -> void:
 			hud_ui.show_notice(tr("The enemy is holding %s! Send a fighter within %d seconds or you lose.") % [_center_name(), hold_seconds], true, _center_tile())
 			hud_ui.minimap.ping(_center_tile(), 12.0)
 		elif sim.district_state == "contested":
-			hud_ui.show_notice(tr("Fight at %s. Nobody's hold counts.") % _center_name(), true, _center_tile())
+			hud_ui.show_notice(tr("Fight at %s. The clock stops until one side is left.") % _center_name(), true, _center_tile())
 			hud_ui.minimap.ping(_center_tile())
 		elif last_district_state == "locked" and sim.district_state != "terminal":
 			hud_ui.show_notice(tr("%s is open. A fighter inside for %d seconds wins the match.") % [_center_name(), hold_seconds], true, _center_tile())
@@ -1804,6 +1825,14 @@ func _observe_events() -> void:
 		if sim.district_state in ["human_hold", "computer_hold", "contested"]:
 			_emit_cue("objective", "%s:objective:%s:%d" % [match_id, sim.district_state, sim.tick_number],
 				_center_tile() if sim.is_visible(Skirmish.HUMAN, _center_tile()) else Vector2i(-1, -1))
+	var goals: Dictionary = sim.content.objectives
+	for step: Array in [["district_vision_ticks", "From Cibeles you can see who is coming.", "The enemy can see everything around Cibeles."],
+		["district_varos_ticks", "Cibeles pays: 1 Varo every 2 seconds while you hold it.", "Cibeles is paying the enemy. Send fighters."]]:
+		if sim.district_side != -1 and sim.district_side == last_district_side and last_district_progress < int(goals[step[0]]) and sim.district_progress >= int(goals[step[0]]):
+			hud_ui.show_notice(step[1 if sim.district_side == Skirmish.HUMAN else 2], true, _center_tile())
+	last_claims = sim.lots.map(func(lot: Dictionary) -> int: return lot.claim)
+	last_district_side = sim.district_side
+	last_district_progress = sim.district_progress
 	last_district_state = sim.district_state
 	if sim.result != "" and last_presentation_result == "" and not replay_active and not offline_replay:
 		_emit_cue("result-" + sim.result, "%s:result" % match_id)
@@ -2851,6 +2880,11 @@ func _lot_at(screen: Vector2, tile: Vector2i) -> Dictionary:
 			return lot
 	return {}
 
+func _lot_status(lot: Dictionary) -> String:
+	if lot.claim > 0:
+		return tr("Your block: %d%% of the way" if not sim._is_enemy(Skirmish.HUMAN, lot.claim_side) else "Their block: %d%% of the way") % (100 * int(lot.claim) / int(sim.content.city.value_ticks))
+	return tr("%d Varos with a Mirrey") % int(sim.content.tricks.armored.varos)
+
 func _lot_ground(lot: Dictionary) -> Vector2:
 	return _tile_to_screen(lot.pos) + Vector2(0, 36)
 
@@ -2985,9 +3019,14 @@ func _update_city() -> void:
 	hud_ui.set_city(rent, sim.rent_late[Skirmish.HUMAN] or due > sim.balance(Skirmish.HUMAN, "varos"), next, rush > 0, "rush" if rush > 0 else "payday")
 	hud_ui.rent_badge.tooltip_text = tr("Rent: how much, and when") + "\n" + tr(Canon.city("rent").plain) if not sim.rent_late[Skirmish.HUMAN] else tr("Behind on rent: recruiting and research run at half speed until you pay in full.")
 	hud_ui.payday_badge.tooltip_text = tr("Rush hour: time left" if rush > 0 else "Payday: how much, and when") + "\n" + tr(Canon.city("rush_hour").plain if rush > 0 else Canon.city("payday").plain)
-	if sim.march_ticks_left() > 0:
+	if not sim.mission_id.is_empty() and sim.march_ticks_left() > 0:
 		hud_ui.set_city(rent, sim.rent_late[Skirmish.HUMAN] or due > sim.balance(Skirmish.HUMAN, "varos"), _countdown(sim.march_ticks_left()), true, "alert")
 		hud_ui.payday_badge.tooltip_text = tr("March: time left") + "\n" + tr(sim.mission_definition.twist.plain)
+	var event: Dictionary = sim.city_event()
+	if not event.is_empty():
+		var on: bool = event.left > 0
+		hud_ui.set_city(rent, sim.rent_late[Skirmish.HUMAN] or due > sim.balance(Skirmish.HUMAN, "varos"), _countdown(event.left if on else event.starts_in), on, event.id)
+		hud_ui.payday_badge.tooltip_text = tr("%s: time left" if on else "%s: it starts in") % tr(Canon.city(event.id).name) + "\n" + tr(Canon.city(event.id).plain)
 	var picked: Array[String] = []
 	for card_id in sim.age_cards[Skirmish.HUMAN]:
 		picked.append("%s: %s" % [GameText.name(str(card_id)), tr(Canon.card(str(card_id)).plain)])
@@ -3018,6 +3057,22 @@ func _observe_city() -> void:
 			hud_ui.show_notice("Rush hour: avenues at half speed for 20 seconds.")
 	last_rent_due = sim.rent_due(Skirmish.HUMAN)
 	last_payday_due = sim.payday_due(Skirmish.HUMAN)
+
+## Heard twice: 20 seconds before, so there is time to do something about it, and when it starts.
+func _observe_city_event() -> void:
+	var event: Dictionary = sim.city_event()
+	var now := "" if event.is_empty() else "%s:%s" % [event.id, "on" if event.left > 0 else "soon"]
+	if now == last_city_event:
+		return
+	last_city_event = now
+	if event.is_empty() or replay_active or offline_replay:
+		return
+	var words: Dictionary = Canon.city(event.id)
+	if event.left > 0:
+		hud_ui.show_notice(tr("%s: %d seconds. %s") % [tr(words.name), ceili(float(event.left) / 10.0), tr(words.plain)], true)
+	else:
+		hud_ui.show_notice(tr("In %d seconds: %s. %s") % [ceili(float(event.starts_in) / 10.0), tr(words.name), tr(words.plain)], true)
+	_emit_cue("objective", "%s:event:%s:%d" % [match_id, now, sim.tick_number], Vector2i(-1, -1))
 
 func _observe_twist() -> void:
 	if sim.mission_id.is_empty():
@@ -3120,7 +3175,7 @@ func _update_hud() -> void:
 			ui.objective_title.text = mission.data.steps[step_index].label
 			ui.objective_title.tooltip_text = tr(mission.data.twist.plain)
 	ui.objective_progress.value = sim.district_progress
-	ui.objective_progress.tooltip_text = _district_note()
+	ui.objective_progress.tooltip_text = _district_note() + ("\n" + tr(Canon.city("cibeles").plain) if sim.objective_id == "la_roma" and not campaign_mode else "")
 	ui.objective_progress.max_value = int(sim.content.objectives.district_hold_ticks)
 	ui.objective_alternative.text = "or destroy enemy command post"
 	if not campaign_mode and sim.objective_id == "conquest":
@@ -3166,7 +3221,7 @@ func _update_hud() -> void:
 			selected_source_tile = Vector2i(-1, -1)
 		else:
 			var vacant: Dictionary = Canon.city("lot")
-			ui.set_selection(art.texture(LOT_ART), tr(vacant.name), 0, 0, tr("%d Varos with a Mirrey") % int(sim.content.tricks.armored.varos), tr(vacant.plain))
+			ui.set_selection(art.texture(LOT_ART), tr(vacant.name), 0, 0, _lot_status(sim.lot_at(selected_source_tile)), tr(vacant.plain))
 	elif selected_id == -1 and selected_source_tile.x >= 0:
 		var chosen_site := _source_site_at(Vector2(-999, -999), selected_source_tile)
 		if not chosen_site.is_empty():
@@ -3195,6 +3250,10 @@ func _update_hud() -> void:
 		var activity: String = GameText.name(str(actor.job))
 		if int(actor.blocked_ticks) >= 90:
 			activity = tr("Route blocked • rechecking")
+		if actor.kind == "housing" and actor.complete:
+			var block: int = sim.value_side(actor.pos)
+			if block != -1 and sim._is_enemy(Skirmish.HUMAN, block):
+				activity = tr("Rival block: room for %d, not %d") % [int(sim.content.city.value_housing), int(sim.content.population.housing_bonus)]
 		var load_note := ""
 		if actor.kind in ["worker", Skirmish.RAIDER_KIND]:
 			if actor.carry > 0:
@@ -3205,7 +3264,7 @@ func _update_hud() -> void:
 		var stats := ""
 		if actor.kind in Skirmish.COMBAT_KINDS:
 			var rule: Dictionary = sim.content.units[actor.kind]
-			stats = tr("Attack %d • range %d • armor %d • %s") % [sim._unit_damage(Skirmish.HUMAN, actor.kind), int(rule.range), int(rule.armor), GameText.name(str(rule.attack_class)).to_lower()]
+			stats = tr("Attack %d • range %d • armor %d • %s") % [sim._unit_damage(Skirmish.HUMAN, actor.kind), sim.unit_range(actor.kind), int(rule.armor), GameText.name(str(rule.attack_class)).to_lower()]
 			if not rule.bonuses.is_empty():
 				stats += tr(" • counter: %s") % ", ".join(rule.bonuses.keys().map(func(k: String) -> String: return GameText.name(k).to_lower()))
 		elif actor.kind == "worker":
@@ -3320,8 +3379,8 @@ func _district_note() -> String:
 		"human_hold": return tr("Your hold %d / %d seconds") % [int(sim.district_progress / 10), int(sim.content.objectives.district_hold_ticks / 10)]
 		"computer_hold": return tr("Enemy hold %d / %d seconds — contest it") % [int(sim.district_progress / 10), int(sim.content.objectives.district_hold_ticks / 10)]
 		"locked": return tr("Opens in %s. Then a fighter inside for %d seconds wins.") % [_clock(sim.hold_unlock_tick() - sim.tick_number), int(sim.content.objectives.district_hold_ticks / 10)]
-		"contested": return "Contested — hold reset"
-		"reset": return "Empty — hold reset"
+		"contested": return "Contested — the clock is stopped"
+		"draining": return tr("Your hold is running out: %d seconds") % int(sim.district_progress / 10) if sim.district_side == Skirmish.HUMAN else tr("Enemy hold is running out: %d seconds") % int(sim.district_progress / 10)
 		"terminal": return tr("Complete: %s (%s).") % [GameText.name(sim.result), sim.result_reason.replace("_", " ")]
 	return "Neutral — bring a fighter to center"
 
@@ -3341,9 +3400,16 @@ func _objective_brief() -> String:
 		return "Build and defend the project"
 	var left := _clock(int(sim.content.objectives.district_hold_ticks) - sim.district_progress)
 	match sim.district_state:
-		"human_hold": return tr("Hold %s: %s to win") % [_center_name(), left]
+		"human_hold":
+			var goals: Dictionary = sim.content.objectives
+			if sim.district_progress < int(goals.district_vision_ticks):
+				return tr("Hold %s: %s to see around it") % [_center_name(), _clock(int(goals.district_vision_ticks) - sim.district_progress)]
+			if sim.district_progress < int(goals.district_varos_ticks):
+				return tr("Hold %s: %s to get paid") % [_center_name(), _clock(int(goals.district_varos_ticks) - sim.district_progress)]
+			return tr("Hold %s: %s to win") % [_center_name(), left]
 		"computer_hold": return tr("Enemy holds %s: %s left") % [_center_name(), left]
 		"contested": return tr("Fight at %s") % _center_name()
+		"draining": return tr("Losing %s. Get back in!") % _center_name() if sim.district_side == Skirmish.HUMAN else tr("Hold %s with fighters") % _center_name()
 	if sim.tick_number < sim.hold_unlock_tick():
 		return tr("%s opens in %s") % [_center_name(), _clock(sim.hold_unlock_tick() - sim.tick_number)]
 	return tr("Hold %s with fighters") % _center_name()
@@ -3878,8 +3944,9 @@ func _draw_ground_mark(center: Vector2, half_width: float, color: Color, fill: f
 
 func _draw_traffic() -> void:
 	# A jam on every avenue in sight. Decoration only: people walk through it, slowly.
-	if sim == null or sim.rush_ticks_left() == 0 and sim.march_ticks_left() == 0 and sim.plantones.is_empty():
+	if sim == null or sim.rush_ticks_left() == 0 and sim.march_ticks_left() == 0 and sim.plantones.is_empty() and not sim.event_on("obra_eterna"):
 		return
+	var works: bool = sim.event_on("obra_eterna")
 	var jam: bool = sim.rush_ticks_left() > 0
 	var marching: bool = sim.march_ticks_left() > 0
 	var bounds := _view_tile_bounds().intersection(Rect2i(0, 0, sim.map_width, sim.map_height))
@@ -3898,6 +3965,11 @@ func _draw_traffic() -> void:
 				if sim._unit_at(tile) == -1:
 					_draw_marchers(ground, posmod(tile.x * 5 + tile.y * 11, 4))
 				continue
+			if works and posmod(tile.x * 7 + tile.y * 13, 5) == 0 and sim._unit_at(tile) == -1:
+				for cone in [Vector2(-8, 2), Vector2(6, -3)]:
+					var foot: Vector2 = ground + cone
+					traffic_layer.draw_colored_polygon(PackedVector2Array([foot + Vector2(-4, 0), foot + Vector2(4, 0), foot + Vector2(0, -12)]), Color("f0742c"))
+					traffic_layer.draw_line(foot + Vector2(-2.6, -4.5), foot + Vector2(2.6, -4.5), Color("fff6df"), 2.0)
 			if not marching and not jam:
 				continue
 			traffic_layer.draw_colored_polygon(_diamond(ground), Color(0.55, 0.35, 0.85, 0.2) if marching else Color(0.91, 0.35, 0.29, 0.16))
@@ -3967,10 +4039,28 @@ func _draw_street_rules(visible_board: Rect2) -> void:
 		if int(rule.radius) > 0:
 			_draw_reach(aim, int(rule.radius), false, Color(MARK_BLUE, 0.3))
 
+## Rain and blackouts cover the whole board, under the numbers and the orders.
+func _draw_sky(visible_board: Rect2) -> void:
+	if sim.event_on("se_fue_la_luz"):
+		draw_rect(visible_board, Color(0.04, 0.04, 0.16, 0.34))
+	elif sim.event_on("lluvia"):
+		draw_rect(visible_board, Color(0.16, 0.24, 0.4, 0.16))
+		var fall := 0.0 if reduced_motion else fmod(float(Time.get_ticks_msec()) * 0.35, 90.0)
+		var from := (visible_board.position / 90.0).floor() * 90.0
+		for row in ceili(visible_board.size.y / 90.0) + 2:
+			for column in ceili(visible_board.size.x / 60.0) + 2:
+				var drop := from + Vector2(column * 60.0 + posmod(row * 37 + column * 11, 40), (row - 1) * 90.0 + posmod(column * 53, 90) + fall)
+				draw_line(drop, drop + Vector2(-5, 16), Color(0.8, 0.9, 1.0, 0.34), 1.3)
+
 func _draw_lot(lot: Dictionary) -> void:
 	var corner := _lot_ground(lot) - art.pivot(LOT_ART)
 	if lot.pos == selected_source_tile:
 		_draw_sprite_outline(LOT_ART, Rect2(corner, art.texture(LOT_ART).get_size()), MARK_BLUE)
+	if lot.claim > 0:
+		# How far the block has gone up, in the color of whoever is doing it.
+		var bar := _lot_ground(lot) + Vector2(-20, -art.pivot(LOT_ART).y - 8)
+		draw_rect(Rect2(bar, Vector2(40, 6)), Color("242a2b"))
+		draw_rect(Rect2(bar, Vector2(40.0 * float(lot.claim) / float(sim.content.city.value_ticks), 6)), _team_tint(lot.claim_side))
 	draw_texture(art.texture(LOT_ART), corner, Color.WHITE if sim.is_visible(Skirmish.HUMAN, lot.pos) else Color(0.6, 0.64, 0.74))
 
 func _draw_rally() -> void:
@@ -4113,6 +4203,7 @@ func _district_color() -> Color:
 		"human_hold": return Color("398ac0") if _faction_color(Skirmish.HUMAN) == "blue" else Color("bf5f51")
 		"computer_hold": return Color("398ac0") if _faction_color(Skirmish.COMPUTER) == "blue" else Color("bf5f51")
 		"contested": return Color("b086d0")
+		"draining": return Color("9aa7b5")
 	return Color("e2c87e")
 
 func _draw_sprite_outline(art_id: String, rect: Rect2, color: Color) -> void:
@@ -4191,7 +4282,7 @@ func _refresh_ground(view_origin: Vector2) -> void:
 		_update_fog(bounds)
 		fog_layer.queue_redraw()
 	# The jam only changes with what you can see: once a second is plenty.
-	var jam := "%d:%d:%s" % [sim.get_instance_id(), sim.tick_number / 10, bounds] if sim.rush_ticks_left() > 0 or sim.march_ticks_left() > 0 else ""
+	var jam := "%d:%d:%s" % [sim.get_instance_id(), sim.tick_number / 10, bounds] if sim.rush_ticks_left() > 0 or sim.march_ticks_left() > 0 or not sim.plantones.is_empty() or sim.event_on("obra_eterna") else ""
 	if jam != traffic_key:
 		traffic_key = jam
 		traffic_layer.queue_redraw()
@@ -4276,7 +4367,7 @@ func _draw() -> void:
 	var playfield := Rect2(Vector2.ZERO, get_viewport_rect().size).grow(24)
 	var visible_board := Rect2(_screen_to_board(playfield.position), _screen_to_board(playfield.end) - _screen_to_board(playfield.position))
 	var district_tint := _district_color()
-	district_tint.a = 0.27 if sim.district_state in ["locked", "neutral", "reset"] else 0.45
+	district_tint.a = 0.27 if sim.district_state in ["locked", "neutral"] else 0.45
 	for y in range(int(sim.content.map.district_min[1]), int(sim.content.map.district_max[1]) + 1):
 		for x in range(int(sim.content.map.district_min[0]), int(sim.content.map.district_max[0]) + 1):
 			var tile := Vector2i(x, y)
@@ -4451,6 +4542,7 @@ func _draw() -> void:
 			var flight := clampf(float(sim.tick_number - int(projectile.launch)) / float(int(projectile.arrival) - int(projectile.launch)), 0.0, 1.0)
 			var point := _tile_to_screen(projectile.origin).lerp(_tile_to_screen(projectile.tile), flight)
 			draw_circle(point + Vector2(0, -18), 5.0, Color("ffe2a1"))
+	_draw_sky(visible_board)
 	for income in income_floats:
 		var tint: Color = income.color
 		tint.a = clampf(float(income.seconds) * 2.0, 0.0, 1.0)

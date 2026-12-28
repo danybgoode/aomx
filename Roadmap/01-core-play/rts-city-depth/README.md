@@ -1,6 +1,6 @@
 ---
-status: scaffolded
-phase: Shaping
+status: in-progress
+phase: Building
 slug: rts-city-depth
 title: "RTS city depth: faction verbs, city events and a contested Cibeles"
 area: 01-core-play

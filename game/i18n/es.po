@@ -1017,6 +1017,10 @@ msgid "A 1994 lease. The landlord asks about your health a lot."
 msgstr "Un contrato de 1994. El casero pregunta mucho por tu salud."
 
 #: content/canon.v1.json (joke)
+msgid "A café opened. Start packing."
+msgstr "Abrieron una cafetería. Ve empacando."
+
+#: content/canon.v1.json (joke)
 msgid "A room with a view of forty water tanks."
 msgstr "Cuarto con vista a cuarenta tinacos."
 
@@ -1047,6 +1051,10 @@ msgstr "Todos venían por un mes. Aquí siguen."
 #: content/canon.v1.json (joke)
 msgid "Everyone outside. Nobody brought keys."
 msgstr "Todos afuera. Nadie trae llaves."
+
+#: content/canon.v1.json (joke)
+msgid "Everyone wants it. Nobody knows how to drive around it."
+msgstr "Todos la quieren. Nadie sabe darle la vuelta en coche."
 
 #: content/canon.v1.json (joke)
 msgid "Everything's on sale and nothing has a price tag."
@@ -1641,6 +1649,10 @@ msgid "Power's out"
 msgstr "Se fue la luz"
 
 #: content/canon.v1.json (name)
+msgid "Property value"
+msgstr "Plusvalía"
+
+#: content/canon.v1.json (name)
 msgid "Remote workers on mute"
 msgstr "Home office en mute"
 
@@ -1985,6 +1997,10 @@ msgid "Attacks from a distance. Keep someone sturdy in front."
 msgstr "Ataca a distancia. Ponle a alguien que aguante enfrente."
 
 #: content/canon.v1.json (plain)
+msgid "Avenues at half speed, except for Asambleístas and Bicitaxistas. Asambleístas hit 50% harder."
+msgstr "Las avenidas van a la mitad de velocidad, menos para Asambleístas y Bicitaxistas. Los Asambleístas pegan 50% más fuerte."
+
+#: content/canon.v1.json (plain)
 msgid "Boss. Every 5 seconds he damages your whole crew."
 msgstr "Jefe. Cada 5 segundos daña a toda tu banda."
 
@@ -2045,8 +2061,16 @@ msgid "Everyone walks 25% faster, but 1 attack in 5 misses."
 msgstr "Todos caminan 25% más rápido, pero 1 de cada 5 ataques falla."
 
 #: content/canon.v1.json (plain)
+msgid "Everyone walks 25% slower and takes 1 less damage from every hit."
+msgstr "Todos caminan 25% más lento y reciben 1 menos de daño en cada golpe."
+
+#: content/canon.v1.json (plain)
 msgid "Everyone walks 50% faster, and speakers make fighters hit faster. Workers fill up slower, fighters cost 2 more Varos and buildings have 15% less health."
 msgstr "Todos caminan 50% más rápido y con bocinas los peleadores pegan más seguido. Los obreros tardan más en llenarse, los peleadores cuestan 2 Varos más y los edificios tienen 15% menos vida."
+
+#: content/canon.v1.json (plain)
+msgid "Everyone who attacks from a distance reaches one tile less. Get close."
+msgstr "Todos los que atacan de lejos alcanzan un cuadro menos. Acércate."
 
 #: content/canon.v1.json (plain)
 msgid "Fast raider. Starts the fight behind the enemy's back line."
@@ -2073,6 +2097,10 @@ msgid "From the Godín age, send people in here and they come out at the other s
 msgstr "Desde la edad Godín, mete gente aquí y sale en la otra estación 4 segundos después. Abajo no hay tráfico."
 
 #: content/canon.v1.json (plain)
+msgid "Godínez deal half damage and speakers go quiet."
+msgstr "Los Godínez hacen la mitad de daño y las bocinas se callan."
+
+#: content/canon.v1.json (plain)
 msgid "Godínez deal half damage."
 msgstr "Los Godínez pegan la mitad."
 
@@ -2087,6 +2115,10 @@ msgstr "Curar sirve la mitad."
 #: content/canon.v1.json (plain)
 msgid "Heals the most hurt person nearby. Does not fight, so keep one behind your crew."
 msgstr "Cura a quien esté más lastimado cerca. No pelea: déjalo atrás de tu banda."
+
+#: content/canon.v1.json (plain)
+msgid "Hold it with fighters: at 30 seconds you see around it, at 60 it pays 1 Varo every 2 seconds, at 120 you win. A fight stops the clock; leave and it runs back three times as fast."
+msgstr "Aguántala con peleadores: a los 30 segundos ves todo alrededor, a los 60 paga 1 Varo cada 2 segundos y a los 120 ganas. Una pelea detiene el reloj; si te vas, retrocede tres veces más rápido."
 
 #: content/canon.v1.json (plain)
 msgid "In 12 seconds an enemy building becomes yours, for 14 Varos. Never their Vecindad. Hit the Broker and the deal is off. Ready again in 90 seconds."
@@ -2125,8 +2157,8 @@ msgid "Nobody attacks for the first 2 seconds."
 msgstr "Nadie ataca los primeros 2 segundos."
 
 #: content/canon.v1.json (plain)
-msgid "Nobody's yet. A Mirrey can buy it with Daddy's card, and its owner has room for 4 more people."
-msgstr "Todavía no es de nadie. Un Mirrey lo puede comprar de un tarjetazo, y al dueño le caben 4 personas más."
+msgid "Nobody's yet. A Mirrey can buy it with Daddy's card, or build around it until the block is yours. Room for 4 more people."
+msgstr "Todavía no es de nadie. Un Mirrey lo compra de un tarjetazo, o construye alrededor hasta que la cuadra sea tuya. Caben 4 personas más."
 
 #: content/canon.v1.json (plain)
 msgid "Poblanos only, up to 4. Very tough, pays no rent. Your people within 2 tiles take 1 less damage from every hit."
@@ -2171,6 +2203,10 @@ msgstr "Lugar para 4 personas más."
 #: content/canon.v1.json (plain)
 msgid "Sturdy front-line fighter. Takes less damage from every hit."
 msgstr "Aguanta al frente. Cada golpe le hace menos daño."
+
+#: content/canon.v1.json (plain)
+msgid "The club with 2 more buildings than its rival within 6 tiles owns the block. After 60 seconds its empty building is theirs. A rooftop room inside a rival block fits 2 people, not 4."
+msgstr "El bando con 2 edificios más que su rival a 6 cuadros o menos se queda con la cuadra. A los 60 segundos, el edificio vacío es suyo. En un cuarto de azotea dentro de una cuadra rival caben 2 personas, no 4."
 
 #: content/canon.v1.json (plain)
 msgid "The first re-roll is free."
@@ -7204,6 +7240,21 @@ msgid "%s SOURCE"
 msgstr "FUENTE DE %s"
 
 #: skirmish_main.gd
+#, c-format
+msgid "%s: %d seconds. %s"
+msgstr "%s: %d segundos. %s"
+
+#: skirmish_main.gd
+#, c-format
+msgid "%s: it starts in"
+msgstr "%s: empieza en"
+
+#: skirmish_main.gd
+#, c-format
+msgid "%s: time left"
+msgstr "%s: tiempo restante"
+
+#: skirmish_main.gd
 msgid "2 v 2 Conquest: destroy both opposing command posts. Your AI ally has its own economy."
 msgstr "Conquista 2 contra 2: tumba las dos vecindades rivales. Tu IA aliada tiene su propia economía."
 
@@ -7488,9 +7539,17 @@ msgstr "Elige tecnología"
 msgid "Choose where new people meet"
 msgstr "Elige dónde se junta la gente nueva"
 
-#: skirmish_main.gd
+#: skirmish_main.gd content/canon.v1.json (name)
 msgid "Cibeles"
 msgstr "Cibeles"
+
+#: skirmish_main.gd
+msgid "Cibeles is paying the enemy. Send fighters."
+msgstr "Cibeles le está pagando al rival. Manda peleadores."
+
+#: skirmish_main.gd
+msgid "Cibeles pays: 1 Varo every 2 seconds while you hold it."
+msgstr "Cibeles paga: 1 Varo cada 2 segundos mientras la aguantes."
 
 #: skirmish_main.gd
 msgid "Click a friendly building."
@@ -7548,8 +7607,8 @@ msgid "Construction in progress"
 msgstr "Obra en proceso"
 
 #: skirmish_main.gd
-msgid "Contested — hold reset"
-msgstr "En disputa — el aguante se reinicia"
+msgid "Contested — the clock is stopped"
+msgstr "En disputa: el reloj está detenido"
 
 #: skirmish_main.gd
 #, c-format
@@ -7594,8 +7653,8 @@ msgid "Destroy the enemy post"
 msgstr "Tumba la vecindad rival"
 
 #: skirmish_main.gd
-msgid "Destroy the opposing command post or hold Cibeles for 75 seconds."
-msgstr "Tumba la vecindad rival o aguanta la Glorieta de Cibeles 75 segundos."
+msgid "Destroy the opposing command post or hold Cibeles for 120 seconds."
+msgstr "Tumba la vecindad rival o aguanta la Glorieta de Cibeles 120 segundos."
 
 #: skirmish_main.gd
 #, c-format
@@ -7608,10 +7667,6 @@ msgid "Dollars sold at %d."
 msgstr "Dólares vendidos a %d."
 
 #: skirmish_main.gd
-msgid "Empty — hold reset"
-msgstr "Vacío — el aguante se reinicia"
-
-#: skirmish_main.gd
 msgid "Enemy command post destroyed."
 msgstr "Tumbaste la vecindad rival."
 
@@ -7619,6 +7674,11 @@ msgstr "Tumbaste la vecindad rival."
 #, c-format
 msgid "Enemy hold %d / %d seconds — contest it"
 msgstr "Aguante rival %d / %d segundos — disputáselo"
+
+#: skirmish_main.gd
+#, c-format
+msgid "Enemy hold is running out: %d seconds"
+msgstr "Al rival se le acaba el control: %d segundos"
 
 #: skirmish_main.gd
 #, c-format
@@ -7674,8 +7734,8 @@ msgstr "Pelea en %s"
 
 #: skirmish_main.gd
 #, c-format
-msgid "Fight at %s. Nobody's hold counts."
-msgstr "Pelea en %s. No le cuenta a nadie."
+msgid "Fight at %s. The clock stops until one side is left."
+msgstr "Pelea en %s. El reloj se detiene hasta que quede un solo bando."
 
 #: skirmish_main.gd
 msgid "Final age"
@@ -7701,6 +7761,10 @@ msgstr "Primero termina el acto %s"
 #: skirmish_main.gd
 msgid "Finish group"
 msgstr "Terminar grupo"
+
+#: skirmish_main.gd
+msgid "From Cibeles you can see who is coming."
+msgstr "Desde Cibeles ya ves quién viene."
 
 #: skirmish_main.gd
 msgid "Full"
@@ -7751,12 +7815,27 @@ msgstr "Aguanta %s con peleadores"
 
 #: skirmish_main.gd
 #, c-format
+msgid "Hold %s: %s to get paid"
+msgstr "Aguanta %s: %s para cobrar"
+
+#: skirmish_main.gd
+#, c-format
+msgid "Hold %s: %s to see around it"
+msgstr "Aguanta %s: %s para ver alrededor"
+
+#: skirmish_main.gd
+#, c-format
 msgid "Hold %s: %s to win"
 msgstr "Aguanta %s: %s para ganar"
 
 #: skirmish_main.gd
 msgid "Holding this position."
 msgstr "Aguantando aquí."
+
+#: skirmish_main.gd
+#, c-format
+msgid "In %d seconds: %s. %s"
+msgstr "En %d segundos: %s. %s"
 
 #: skirmish_main.gd
 msgid "Invite code saved. Saved play will sync when online."
@@ -7830,6 +7909,11 @@ msgstr "El almacenamiento local no está disponible."
 #, c-format
 msgid "Locked: finish %s first."
 msgstr "Bloqueada: primero termina «%s»."
+
+#: skirmish_main.gd
+#, c-format
+msgid "Losing %s. Get back in!"
+msgstr "Estás perdiendo %s. ¡Regresa!"
 
 #: skirmish_main.gd
 #, c-format
@@ -8351,6 +8435,11 @@ msgid "Return to the faction screen before importing a save."
 msgstr "Regresa a la pantalla de bandos antes de importar una partida."
 
 #: skirmish_main.gd
+#, c-format
+msgid "Rival block: room for %d, not %d"
+msgstr "Cuadra rival: caben %d, no %d"
+
+#: skirmish_main.gd
 msgid "Room code from a friend"
 msgstr "Código de sala de un amigo"
 
@@ -8531,6 +8620,10 @@ msgid "The 60-second reconnect window expired. No result was recorded."
 msgstr "Pasaron los 60 segundos para reconectar. No se registró resultado."
 
 #: skirmish_main.gd
+msgid "The block is yours, and so is its building. Room for 4 more."
+msgstr "La cuadra es tuya, y su edificio también. Caben 4 más."
+
+#: skirmish_main.gd
 msgid "the center"
 msgstr "el centro"
 
@@ -8559,6 +8652,10 @@ msgstr "Llegó El Desarrollador, y trae permisos."
 #, c-format
 msgid "The Developer: %d of %d health"
 msgstr "El Desarrollador: %d de %d de vida"
+
+#: skirmish_main.gd
+msgid "The enemy can see everything around Cibeles."
+msgstr "El rival ya ve todo alrededor de Cibeles."
 
 #: skirmish_main.gd
 #, c-format
@@ -8591,6 +8688,11 @@ msgstr "Subió la renta: %d Varos por edificio."
 #: skirmish_main.gd
 msgid "The worker cannot reach this field."
 msgstr "El obrero no puede llegar a esta milpa."
+
+#: skirmish_main.gd
+#, c-format
+msgid "Their block: %d%% of the way"
+msgstr "Su cuadra: va al %d%%"
 
 #: skirmish_main.gd
 msgid "There is no age after this one. All that's left is winning."
@@ -8702,6 +8804,11 @@ msgid "Your Bicitaxista took %d %s."
 msgstr "Tu Bicitaxista se llevó %d de %s."
 
 #: skirmish_main.gd
+#, c-format
+msgid "Your block: %d%% of the way"
+msgstr "Tu cuadra: va al %d%%"
+
+#: skirmish_main.gd
 msgid "Your command post fell."
 msgstr "Cayó tu vecindad."
 
@@ -8709,6 +8816,11 @@ msgstr "Cayó tu vecindad."
 #, c-format
 msgid "Your hold %d / %d seconds"
 msgstr "Tu aguante %d / %d segundos"
+
+#: skirmish_main.gd
+#, c-format
+msgid "Your hold is running out: %d seconds"
+msgstr "Se te acaba el control: %d segundos"
 
 #: skirmish_main.gd
 msgid "Your people are under attack"
@@ -9223,6 +9335,10 @@ msgid "Carry more"
 msgstr "Cargan más"
 
 #: ui/home_screen.gd
+msgid "City surprises"
+msgstr "Sorpresas de la ciudad"
+
+#: ui/home_screen.gd
 msgid "Classic rival"
 msgstr "Rival clásico"
 
@@ -9271,6 +9387,10 @@ msgid "How spicy?"
 msgstr "¿Qué tan picoso?"
 
 #: ui/home_screen.gd
+msgid "Just you and your rival"
+msgstr "Nomás tú y tu rival"
+
+#: ui/home_screen.gd
 msgid "La Roma"
 msgstr "La Roma"
 
@@ -9283,12 +9403,20 @@ msgid "Map"
 msgstr "Mapa"
 
 #: ui/home_screen.gd
+msgid "Marches, rain and roadworks"
+msgstr "Marchas, lluvia y obras"
+
+#: ui/home_screen.gd
 msgid "Medium"
 msgstr "Mediano"
 
 #: ui/home_screen.gd
 msgid "Narvarte"
 msgstr "Narvarte"
+
+#: ui/home_screen.gd
+msgid "No"
+msgstr "No"
 
 #: ui/home_screen.gd
 msgid "No club, no mercy"
@@ -9369,6 +9497,10 @@ msgstr "¿CON TODO? · Mapa, picante y rival"
 #: ui/home_screen.gd
 msgid "WITH EVERYTHING? · Teams, how you win and rival"
 msgstr "¿CON TODO? · Equipos, victoria y rival"
+
+#: ui/home_screen.gd
+msgid "Yes"
+msgstr "Sí"
 
 #: ui/home_screen.gd
 msgid "You and a rival"

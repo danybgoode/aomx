@@ -24,6 +24,11 @@ func _initialize() -> void:
 						if home == away:
 							continue
 						var game: RefCounted = _play(home, away, map_id, level, int(seed), used)
+						var ending := "end " + str(game.result_reason)
+						used[ending] = int(used.get(ending, 0)) + 1
+						used["ticks"] = int(used.get("ticks", 0)) + game.tick_number
+						var blocks: int = game.get_meta("blocks", 0)
+						used["blocks won"] = int(used.get("blocks won", 0)) + blocks
 						played[home] += 1
 						played[away] += 1
 						if game.result == "draw":
@@ -54,10 +59,14 @@ func _list(variable: String, fallback: String) -> PackedStringArray:
 	return (value if not value.is_empty() else fallback).split(",")
 
 func _play(home: String, away: String, map_id: String, level: String, seed: int, used: Dictionary) -> RefCounted:
-	var game = Skirmish.new(home, {}, seed, level, map_id, away)
+	var game = Skirmish.new(home, {}, seed, level, map_id, away, "", "la_roma", false, true)
 	var every := int(game.content.ai.levels[level].step_ticks)
 	while game.result == "" and game.tick_number < Skirmish.DRAW_TICK + 10:
+		var claims: Array = game.lots.map(func(lot: Dictionary) -> int: return lot.claim)
 		game.tick()
+		for index in claims.size():
+			if claims[index] >= int(game.content.city.value_ticks) - 10 and game.lots[index].building != -1:
+				game.set_meta("blocks", int(game.get_meta("blocks", 0)) + 1)
 		for entity in game.entities.values():
 			# A trick that went off starts its rest; that is the moment to count it.
 			if entity.trick_wait > 0 and entity.trick_wait == int(game.content.tricks[entity.kind].cooldown_ticks):

@@ -7,7 +7,7 @@ stories_total: 2
 
 # RTS city depth: faction verbs, city events and a contested Cibeles · Sprint 1: Verbs
 
-**Status:** 🟡 Built, in review
+**Status:** 🟡 Merged ([#246](https://github.com/danybgoode/aomx/pull/246)), releasing with sprint 2
 
 ## Stories
 
