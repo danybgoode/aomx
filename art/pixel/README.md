@@ -8,3 +8,10 @@ Native-resolution, palette-indexed art for the RTS. Nothing is resampled: every 
 - `vida.py` trucks, stands, empty lot, dogs · `hitos.py` landmarks · `sonidos.py` bell and horn (the famous scrap-truck recording is registered, never use it) · `voces.py` Mexican voices: Chatterbox es-MX/LatAm model (Resemble AI, MIT; weights in `~/tts-lab/mx`), speakers invented by `voces_refs.py` from the Ald Mexican Spanish dataset (Unlicense) · `estira.py` stretches the gas call · chosen calls in `audio/` · `mapa.py <overpass.json> datos/roma.png` real streets; query in `datos/consulta-overpass.txt`. Map data © OpenStreetMap contributors, ODbL: keep the credit wherever the map shows.
 
 Run with Python 3.11+, numpy and Pillow: `mkdir -p out && python scene.py out/`. `out/` is generated.
+
+## Characters that turn
+
+- `cuerpo.py` a small body posed once in body space (his right, forward, up) and drawn from five sides; the game mirrors three more. Limbs, tools and smears are projected; heads and torsos are hand-placed pixels per side.
+- `taquero.py` the first complete character: twelve performances. `python taquero.py OUT/ walk chop` renders contact sheets.
+- `hoja.py out/` packs him into one indexed sheet plus `taquero.json` (rectangles, origins, milliseconds). Colour ramps `club` and `tela` are the ones a match recolours.
+- Rule: no red cap with blue trousers. A moustache makes that somebody else's character.

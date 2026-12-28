@@ -25,6 +25,7 @@ RAMPS = {  # dark -> light. Shadows lean violet, lights lean warm: that is the w
  'lamp':  ['d9cfa8','fff3c4'],                                      # bulbs
  'neon':  ['b53a7a','ff8fc0'],
  'glow':  ['1d2348','2c3f6b','4d6f95','9cc6cf'],                    # same glass by day; somebody is home at night
+ 'tela':  ['6b1038','a81b3d','de3440','ff6f5c'],                    # a uniform's cloth: red at the stand, club colour in a match
 }
 PAL=[(0,0,0)]; IDX={}
 for n,cs in RAMPS.items():
