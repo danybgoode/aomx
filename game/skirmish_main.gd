@@ -898,8 +898,11 @@ func _refresh_home() -> void:
 	setup_panel.modulate.a = 0.0 if settings else 1.0
 	setup_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE if settings else Control.MOUSE_FILTER_STOP
 	setup_panel.get_child(0).visible = not settings
-	hud_ui.set_home(at_home, home)
 	home.section = home_section
+	home.short = settings or home_section in ["help", "multiplayer"]
+	home.layout(get_viewport().get_visible_rect().size, ui_scale)
+	hud_ui.home_rect = home.get_meta("place")
+	hud_ui.set_home(at_home, home)
 	home.refresh(team_mode)
 	setup_start.text = "PRACTICE NOW" if home_section == "help" else tr("PLAY ACT %s") % ["I", "II", "III", "IV"][maxi(0, CampaignMissions.MISSION_IDS.find(selected_mission))] if campaign_mode else "¡INICIAR BATALLA!"
 	home.rail.light("settings" if settings else home_section)
@@ -929,8 +932,6 @@ func _layout_setup() -> void:
 		return
 	var view := get_viewport().get_visible_rect().size
 	setup_goal.text = _goal_text()
-	home.layout(view, ui_scale)
-	hud_ui.home_rect = home.get_meta("place")
 	_refresh_home()
 	if replay_button != null:
 		var objectives: Panel = hud_ui.objective_panel
@@ -4916,7 +4917,7 @@ func _draw() -> void:
 		var landmark_tint := Color.WHITE if sim.is_visible(Skirmish.HUMAN, center_tile) else Color(0.5, 0.55, 0.64)
 		draw_texture(art.texture(medallion_id), _tile_to_screen(center_tile) - art.pivot(medallion_id), landmark_tint)
 	if sim.map_id in ["narvarte", "copilco"]:
-		draw_string(ThemeDB.fallback_font, _tile_to_screen(_center_tile()) + Vector2(-120, -46), tr(MAP_NAMES[sim.map_id]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 240, 15, Color.WHITE)
+		draw_string(HudSkin.SIGN, _tile_to_screen(_center_tile()) + Vector2(-120, -46), tr(MAP_NAMES[sim.map_id]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 240, 15, Color.WHITE)
 	var stands: Array = []
 	for side in sim._sides():
 		for site in _source_sites(side):

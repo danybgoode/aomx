@@ -3,10 +3,10 @@ extends SceneTree
 #   Godot --headless --path game --script res://tests/bake_boards.gd
 const Scene = preload("res://skirmish_main.tscn")
 const Skirmish = preload("res://skirmish.gd")
-const COLORS := {"grass": Color("6fb35b"), "asphalt": Color("4a5273"), "sidewalk": Color("d8c49a"), "plaza": Color("ffc72c")}
-const SCALE := {40: 0.7, 56: 0.8, 96: 1.0}
-const W := 320
-const H := 176
+const COLORS := {"grass": Color("629b3c"), "asphalt": Color("ddccb9"), "plaza": Color("ffd04f")}
+const TEAMS := [Color("3873cf"), Color("de3440")]
+const W := 64  # art pixels; saved five times bigger so they stay square on a card
+const H := 42
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -17,34 +17,36 @@ func _run() -> void:
 	for map_id in Skirmish.MAP_IDS:
 		client.sim = Skirmish.new(Skirmish.REGIOS, {}, 1, "standard", map_id)
 		var side: int = client.sim.map_width
-		var share: float = SCALE.get(side, 0.7)
+		var half: int = {40: 24, 56: 27, 96: 31}.get(side, 24)
 		var image := Image.create_empty(W, H, false, Image.FORMAT_RGBA8)
-		var homes: Array = []
-		for team in 2:
-			homes.append(Vector2(client.sim.entities[client.sim._find(team, "command_post")].pos))
+		var middle := Vector2(W * 0.5, 19.0)
+		var last := -1
 		for y in H:
 			for x in W:
-				# Four samples per pixel keep the diamond's edge smooth.
-				var sum := Color(0, 0, 0, 0)
-				for shift in [Vector2(0.25, 0.25), Vector2(0.75, 0.25), Vector2(0.25, 0.75), Vector2(0.75, 0.75)]:
-					var p: Vector2 = (Vector2(x, y) + shift - Vector2(W, H - 14) * 0.5) / (Vector2(W * 0.5, (H - 16) * 0.5) * share)
-					var tile: Vector2 = Vector2((p.x + p.y + 1.0) * 0.5, (p.y - p.x + 1.0) * 0.5) * side
-					var c := Color(0, 0, 0, 0)
-					if tile.x >= 0 and tile.y >= 0 and tile.x < side and tile.y < side:
-						c = COLORS[client._terrain_id(Vector2i(tile)).trim_prefix("terrain_").trim_prefix("cdmx_").get_slice("_", 0)]
-						for team in 2:
-							var far: float = (tile - homes[team] - Vector2(0.5, 0.5)).length() * share / side
-							if far < 0.055:
-								c = Color("1f4bb8") if team == 0 else Color("cf3323")
-							elif far < 0.075:
-								c = Color.WHITE
-					else:
-						# The board is a slab, so it has a side.
-						var up := p - Vector2(0, 0.09 / share * 0.8)
-						if p.y > 0 and absf(up.x) + absf(up.y) <= 1.0:
-							c = Color("3f6b34")
-					sum += Color(c.r * c.a, c.g * c.a, c.b * c.a, c.a) * 0.25
-				if sum.a > 0:
-					image.set_pixel(x, y, Color(sum.r / sum.a, sum.g / sum.a, sum.b / sum.a, sum.a))
+				var p := Vector2(x + 0.5, y + 0.5) - middle
+				var tile := Vector2((p.x / half + p.y * 2.0 / half + 1.0) * 0.5, (p.y * 2.0 / half - p.x / half + 1.0) * 0.5) * side
+				if tile.x >= 0 and tile.y >= 0 and tile.x < side and tile.y < side:
+					var kind: String = client._terrain_id(Vector2i(tile)).trim_prefix("terrain_").trim_prefix("cdmx_").get_slice("_", 0)
+					# At this size only the streets tell one map from another, not the pavement or the walls.
+					if kind == "asphalt" and not client.sim.is_avenue(Vector2i(tile)):
+						kind = "grass"
+					image.set_pixel(x, y, COLORS["grass" if kind == "sidewalk" else kind])
+		# The board is a slab, so it has a side: grass, earth and a dark line.
+		var top := image.duplicate()
+		for x in W:
+			last = -1
+			for y in H:
+				if top.get_pixel(x, y).a > 0.0:
+					last = y
+			if last >= 0:
+				for deep in 4:
+					image.set_pixel(x, last + 1 + deep, [Color("2f713f"), Color("60362e"), Color("60362e"), Color("1b1028")][deep])
+		for team in 2:
+			var tile := Vector2(client.sim.entities[client.sim._find(team, "command_post")].pos) + Vector2.ONE
+			var at := Vector2i(middle + Vector2((tile.x - tile.y) / side * half, (tile.x + tile.y - side) / side * half * 0.5))
+			image.fill_rect(Rect2i(at + Vector2i(-3, -4), Vector2i(7, 7)), Color("1b1028"))
+			image.fill_rect(Rect2i(at + Vector2i(-2, -3), Vector2i(5, 5)), Color("fffdf4"))
+			image.fill_rect(Rect2i(at + Vector2i(-1, -2), Vector2i(3, 3)), TEAMS[team])
+		image.resize(W * 5, H * 5, Image.INTERPOLATE_NEAREST)
 		image.save_png(ProjectSettings.globalize_path("res://assets/ui/board-%s.png" % map_id))
 	quit()

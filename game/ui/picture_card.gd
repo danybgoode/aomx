@@ -54,7 +54,7 @@ func _draw() -> void:
 	if not pictures.is_empty():
 		_draw_pictures(Rect2(PAD, y, room, picture_height * k))
 		y += (picture_height + 4.0) * k
-	var name_text := words(title)
+	var name_text := words(title).to_upper()
 	var font: Font = HudSkin.SIGN
 	var name_size := title_size * k
 	var wide := font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(name_size)).x

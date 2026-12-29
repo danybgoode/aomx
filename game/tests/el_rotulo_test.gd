@@ -1,4 +1,5 @@
 extends SceneTree
+const PixelBox = preload("res://ui/pixel_box.gd")
 # El rótulo, sprint 1: the brand kit is in the game and the button rule holds.
 const Scene = preload("res://skirmish_main.tscn")
 const Outbox = preload("res://funnel_outbox.gd")
@@ -71,12 +72,12 @@ func _check_rule(where: String) -> void:
 			continue
 		if node is Button:
 			buttons_seen += 1
-			var box := node.get_theme_stylebox("normal") as StyleBoxFlat
+			var box := node.get_theme_stylebox("normal") as PixelBox
 			check(box != null and box.border_width_bottom == client.HudSkin.LIP, "%s: %s '%s' looks pressable" % [where, node.name, node.text])
-			var flat := node.get_theme_stylebox("disabled") as StyleBoxFlat
+			var flat := node.get_theme_stylebox("disabled") as PixelBox
 			check(flat != null and flat.border_width_bottom == 0, "%s: %s goes flat when it can't be pressed" % [where, node.name])
 		elif node is Panel or node is PanelContainer:
-			var board := node.get_theme_stylebox("panel") as StyleBoxFlat
+			var board := node.get_theme_stylebox("panel") as PixelBox
 			check(board == null or board.border_width_bottom == 0, "%s: %s is a board, not a button" % [where, node.name])
 
 func check(ok: bool, label: String) -> void:

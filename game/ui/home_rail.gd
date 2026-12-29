@@ -24,8 +24,6 @@ class Station extends Button:
 		add_theme_font_size_override("font_size", roundi(16.0 * k))
 		# Without words the tile is the button, so it wears the color all the time.
 		var face := color if lit or wordless else Color("2d2350")
-		if lit and wordless:
-			face = Color.WHITE
 		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 			var box := HudSkin.button("plain", "pressed" if state == "hover_pressed" else state)
 			if state != "disabled":
@@ -50,10 +48,11 @@ class Station extends Button:
 		var box := tile()
 		var sunk := 3.0 if button_pressed or get_draw_mode() == DRAW_PRESSED else 0.0
 		box.position.y += sunk
-		if not wordless:
-			var plate := HudSkin.bar(HudSkin.FLAT_INK if disabled else Color.WHITE if lit else color, 0, roundi(8.0 * k))
-			draw_style_box(plate, box)
-		draw_texture_rect(glyph, box.grow(-box.size.x * (0.06 if wordless else 0.17)), false, color if lit else Color.WHITE)
+		# Every picture sits on the same cream tile, like a Metro sign.
+		var plate := HudSkin.bar(HudSkin.FLAT if disabled else HudSkin.BUTTONS.chosen[0] if lit else HudSkin.PAPER, 0, 8)
+		plate.line = HudSkin.INK
+		draw_style_box(plate, box)
+		draw_texture_rect(glyph, box.grow(-box.size.x * 0.1), false, HudSkin.FADED if disabled else Color.WHITE)
 
 var stations: Dictionary = {}
 var lit := ""
@@ -110,7 +109,7 @@ func _place() -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.055, 0.15, 0.86))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.055, 0.15, 0.6))
 	var stops: Array = stations.values().filter(func(s: Station) -> bool: return s != stations.get("exit") or mode != "wide")
 	if stops.size() < 2:
 		return
