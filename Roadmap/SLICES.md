@@ -422,18 +422,18 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Inputs:** owner's request after slice 62 (2026-12-29).
 - **Deliverables:** five buildings in four versions, with their own paint, walls, roof and sign, still, moving and falling (`art/pixel/clubes.py`). The pictures of a club load when it plays. Pixel only; Maqueta unchanged.
 - **Acceptance:** none of the pictures that were there before change; seen with the four clubs on one street.
-- **Status:** 🔨 building · branch `feat/club-looks-rain-online-2v2`.
+- **Status:** ✅ shipped 2026-12-29 · [PR #279](https://github.com/danybgoode/aomx/pull/279), host `fe89450` first, Pages `9a0e7ebc`, `public-f93aa7aa0e57` Web #2965386, macOS #2965387 ([record](../docs/release/rts-club-looks-rain-online-release-2026-12-29.md)).
 
 ## Slice 64 — Rain that changes the street
 - **Goal:** when it rains the street looks, sounds and behaves like it rains.
 - **Inputs:** owner's request after slice 62 (2026-12-29); the rain only drew lines over the board.
 - **Deliverables:** puddles that grow and dry, splashes, umbrellas for the crew and passers-by, tarps over the stands, a wet street and its sound (`art/pixel/lluvia.py`, `game/ui/rain.gd`). View only: the rule (one tile less reach) stays. Maqueta keeps its lines.
 - **Acceptance:** Godot tests pass; with reduced motion nothing moves; saves and replays do not know about it.
-- **Status:** 🔨 building · branch `feat/club-looks-rain-online-2v2`.
+- **Status:** ✅ shipped 2026-12-29 · [PR #279](https://github.com/danybgoode/aomx/pull/279), host `fe89450` first, Pages `9a0e7ebc`, `public-f93aa7aa0e57` Web #2965386, macOS #2965387 ([record](../docs/release/rts-club-looks-rain-online-release-2026-12-29.md)).
 
 ## Slice 65 — 2 v 2 online with real people
 - **Goal:** up to four friends play two against two on the maps of real streets.
 - **Inputs:** owner's request after slice 62 (2026-12-29); rooms were for two.
 - **Deliverables:** a room for four with a table where you pick your chair; whoever opened it starts, and the computer plays the free chairs; somebody who loses the connection, or comes late, takes the chair back from the computer; one board seen from four seats, a team shares its eyes and nothing reaches the other; replays that repeat every change of hands. `db/012_team_matches.sql` first, then the host, then the clients.
 - **Acceptance:** integration test with three and four real clients; a replay that matches to the last hash; a room of four in production.
-- **Status:** 🔨 building · branch `feat/club-looks-rain-online-2v2`.
+- **Status:** ✅ shipped 2026-12-29 · [PR #279](https://github.com/danybgoode/aomx/pull/279), host `fe89450` first, Pages `9a0e7ebc`, `public-f93aa7aa0e57` Web #2965386, macOS #2965387 ([record](../docs/release/rts-club-looks-rain-online-release-2026-12-29.md)).
