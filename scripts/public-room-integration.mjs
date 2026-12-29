@@ -66,6 +66,7 @@ try {
   const rooms = await Promise.all(ROOM_MAPS.map(play));
   // Two against two: four people, then three and the computer.
   hub.maxPlaying = 10;
+  hub.maxTeamsPlaying = 10;
   const four = async (map, people) => {
     const versions = SkirmishVersions.public();
     const first = await post('/v1/match/create', { player_id: `${map}0001`, team: true, map_id: map, map_hash: SkirmishVersions.teamHash(map), ...versions });

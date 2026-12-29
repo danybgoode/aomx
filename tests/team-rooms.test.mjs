@@ -105,7 +105,7 @@ test('with nobody left there is no result', async () => {
 });
 
 test('rooms for four respect the host limit and the maps with four homes', async () => {
-  const { hub, create, join } = setup({ maxPlaying: 1 });
+  const { hub, create, join } = setup();
   assert.deepEqual(TEAM_ROOM_MAPS.filter(map => !ROOM_MAPS.includes(map)), []);
   assert.equal((await hub.create({ player_id: 'player0001', team: true, map_id: 'la_roma', ...versions })).reason, 'map_invalid');
   assert.equal((await hub.create({ player_id: 'player0001', team: true, map_id: 'estadio', map_hash: SkirmishVersions.mapHash('estadio'), ...versions })).reason, 'version_mismatch');

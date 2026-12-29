@@ -39,7 +39,7 @@ class SharedRoomStore {
 // simulation and slot state; a process restart ends active rooms without a result.
 export class PublicRoomHub {
   constructor({ legacySession, records, workerFactory, now = () => Date.now(),
-    maxRooms = 8, maxPlaying = 2, waitingTtlMs = 15 * 60_000,
+    maxRooms = 8, maxPlaying = 2, maxTeamsPlaying = 1, waitingTtlMs = 15 * 60_000,
     finishedTtlMs = 30 * 60_000, tickMs = 100 } = {}) {
     if (!legacySession || !records || !workerFactory) throw new Error('room dependencies missing');
     this.legacySession = legacySession;
@@ -48,6 +48,8 @@ export class PublicRoomHub {
     this.now = now;
     this.maxRooms = maxRooms;
     this.maxPlaying = maxPlaying;
+    // Measured on the production host (one CPU for every room): one match of four takes 32 ms of each 100, two at once skip ticks.
+    this.maxTeamsPlaying = maxTeamsPlaying;
     this.waitingTtlMs = waitingTtlMs;
     this.finishedTtlMs = finishedTtlMs;
     this.tickMs = tickMs;
@@ -125,7 +127,8 @@ export class PublicRoomHub {
   begin(token) {
     const session = this.tokens.get(token)?.session;
     if (!session) return { ok: false, reason: 'unauthorized', statusCode: 401 };
-    if (this.#playing() >= this.maxPlaying) return { ok: false, reason: 'rooms_busy', statusCode: 429 };
+    const teams = [...this.rooms.values()].filter(({ session: other }) => other.team && other.status === 'playing').length;
+    if (this.#playing() >= this.maxPlaying || teams >= this.maxTeamsPlaying) return { ok: false, reason: 'rooms_busy', statusCode: 429 };
     return session.begin(token);
   }
 
