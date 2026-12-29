@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { serveMatch } from '../src/multiplayer/http.mjs';
 
-test('private match invite quotas are independent behind a shared proxy', async () => {
+test('private match invite quotas are independent behind a shared proxy', async t => {
+  t.mock.method(Date, 'now', () => 1_800_000_000_000); // quotas count per clock minute: stay inside one
   const calls = [];
   const session = { status: 'waiting', async join(body) {
     calls.push(body.invite_code);

@@ -66,7 +66,7 @@ const RESOURCE_COLORS := {"comida": Color("93d38b"), "materiales": Color("c4c8d2
 const AGE_NAMES := {"foranea": "Foránea", "universitaria": "Universitaria", "godin": "Godín", "gentrificacion": "Gentrificación"}
 const FACTION_NAMES := {"regios": "Regios", "poblanos": "Poblanos", "oaxaquenos": "Oaxaqueños", "veracruzanos": "Veracruzanos"}
 const MAP_NAMES := {"la_roma": "La Roma Small", "narvarte": "Narvarte Small", "copilco": "Copilco Small", "la_roma_medium": "La Roma Medium", "la_roma_large": "La Roma Large", "insurgentes": "Insurgentes", "estadio": "University Stadium", "castillo": "Chapultepec Castle"}
-const CENTER_NAMES := {"insurgentes": "Insurgentes", "estadio": "the stadium", "castillo": "the six columns"}
+const CENTER_NAMES := {"insurgentes": "Insurgentes", "estadio": "the stadium", "castillo": "the monument"}
 # Paint on the ground that is bigger than a tile: [drawing, its first tile, its size in tiles].
 const GROUND_PAINT := {"estadio": ["px_terrain_pitch", Vector2i(28, 7), Vector2i(8, 6)]}
 # These stand on two by two tiles, their front corner on the ground.
