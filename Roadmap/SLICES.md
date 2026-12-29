@@ -330,3 +330,9 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Deliverables:** the garbage bell at 0:25 (a bell man walks ahead of the truck), the gas truck at 1:40, the scrap truck at 3:10, a torta stand at 3:40, a pesero's horn when Rush hour starts and a quesadilla stand from 8:00 (`game/ui/street_life.gd`). Each one is heard, and says its line in a bubble. Three more yellow dogs walk, scratch and sleep near home. Trucks only take open streets and are drawn only where you can see. Pixel art only; nobody bumps into them and no rule knows they are there.
 - **Acceptance:** `street_life_test` (every map has a way through, nothing shows where you can't see, mute is mute, the match hash never moves); the exported Web build played; the owner's look.
 - **Status:** ✅ shipped 2026-12-28 · [PR #261](https://github.com/danybgoode/aomx/pull/261), client only (host stays `1bd4c5d`), Pages `919ea2c2`, `public-156e1ce87689` #2948829 / #2948795 ([record](../docs/release/rts-street-life-release-2026-12-28.md)).
+
+## Slice 50 — Menus and icons in pixel
+- **Goal:** the menus belong to the same city as the board. Owner's pick of 2026-12-28.
+- **Deliverables:** 47 icons, the four goods, four club crests, three salsas, four campaign pictures and five maps drawn as whole pixels in full color (`art/pixel/menu.py`); pixel boxes with a market awning on every page (`game/ui/pixel_box.gd`); Jersey 15 for names, buttons and numbers, while sentences keep the plain font; the Glorieta de Cibeles behind the menus, in the light of the player's own clock (`game/ui/home_square.gd`). The brush logo stays. One interface for both art styles, so Maqueta players get it too. Pocket keeps its own look.
+- **Acceptance:** `pixel_menu_test` (every picture is whole pixels, the letters cover both languages, the light never jumps), the three rótulo tests; the exported Web build played; the owner's look.
+- **Status:** 🔎 in review, not released. Client only.
