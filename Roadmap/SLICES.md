@@ -374,3 +374,24 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Deliverables:** match day (tunnels packed for 45 seconds, hold clock stopped, 1 Varo every 2 seconds for a club alone on the pitch; full stands, two teams, a referee, fans) and the school visit (truce at the monument, 1 Comida every 2 seconds for each club there; bus, teacher, twelve children, a rope). At 6:10, 10:10 and 14:10, announced 20 seconds before, with City surprises on, never in the campaign. Numbers in the map files (`happening`), rules in `game/skirmish.gd`, the scene in `game/ui/map_events.gd`, art in `art/pixel/fiestas.py`. Pocket unchanged.
 - **Acceptance:** Godot and Node tests pass; the other maps' pinned hashes do not move; 96 computer matches per map stay balanced; both events seen in the exported Web build.
 - **Status:** ✅ shipped 2026-12-29 · [PR #273](https://github.com/danybgoode/aomx/pull/273), `08a8838`, host first, Pages `c322d671`, `public-08a883825033` Web #2961608, macOS #2961610 ([record](../docs/release/rts-map-events-release-2026-12-29.md)).
+
+## Slice 57 — Emos against punks
+- **Goal:** Insurgentes has something happen that only happens there.
+- **Inputs:** owner's request after slice 56 (2026-12-29); the stand-off of March 2008 at the real roundabout.
+- **Deliverables:** for 45 seconds at 6:10, 10:10 and 14:10 the hold clock runs double for whoever holds the roundabout alone, announced 20 seconds before. Emos and punks face off, singers come out of the Metro and it becomes a party. Nobody is hit and no religion is named. Numbers in `game/content/maps/insurgentes.json`, scene in `game/ui/map_events.gd`, art in `art/pixel/fiestas.py`.
+- **Acceptance:** Godot and Node tests pass; the other maps' pinned hashes do not move; 96 computer matches stay balanced.
+- **Status:** ✅ shipped 2026-12-29 · [PR #275](https://github.com/danybgoode/aomx/pull/275), `4141886`, host first, Pages `64757e42`, `public-4141886fea55` Web #2962399, macOS #2962401 ([record](../docs/release/rts-emos-rooms-intro-release-2026-12-29.md)).
+
+## Slice 58 — Private rooms on the real-street maps
+- **Goal:** two people can play each other on Insurgentes, the stadium and the castle.
+- **Inputs:** owner's request after slice 56 (2026-12-29); private rooms only used the small La Roma map.
+- **Deliverables:** a map picker for whoever opens the room; the host checks the map's fingerprint; the second player's client builds the map from its own corner; scenery, street life and fog survive each message from the host.
+- **Acceptance:** integration test with two real clients on each of the four maps; a room created and joined in production.
+- **Status:** ✅ shipped 2026-12-29 · [PR #275](https://github.com/danybgoode/aomx/pull/275), `4141886`, host first, Pages `64757e42`, `public-4141886fea55` Web #2962399, macOS #2962401 ([record](../docs/release/rts-emos-rooms-intro-release-2026-12-29.md)).
+
+## Slice 59 — The opening
+- **Goal:** the game opens with a short pixel art scene.
+- **Inputs:** owner's request after slice 56 (2026-12-29).
+- **Deliverables:** from the Metro at dawn to Cibeles in eight seconds, then only the three-second ending on later visits. Any key or tap skips it. Not shown with reduced motion, in Maqueta or with a room code waiting. No sound on the Web. `art/pixel/intro.py`, `game/ui/intro.gd`.
+- **Acceptance:** ends once, skips, fills the window, never runs in tests; seen in the exported Web build at desktop and phone size.
+- **Status:** ✅ shipped 2026-12-29 · [PR #275](https://github.com/danybgoode/aomx/pull/275), `4141886`, host first, Pages `64757e42`, `public-4141886fea55` Web #2962399, macOS #2962401 ([record](../docs/release/rts-emos-rooms-intro-release-2026-12-29.md)).
