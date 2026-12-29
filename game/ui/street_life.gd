@@ -25,6 +25,7 @@ var roads: Dictionary = {}
 var size := Vector2i.ZERO
 var home := Vector2i.ZERO
 var routes: Dictionary = {}
+var busy: Array = []  # what already stands near home: nobody takes a picture behind the taco stand
 
 func _init(map_size: Vector2i, open_roads: Array, home_tile: Vector2i) -> void:
 	size = map_size
@@ -66,8 +67,26 @@ func route(index: int) -> Dictionary:
 					tiles.reverse()
 					corner = tiles.size() - 1 - corner
 				routes[index] = {"tiles": tiles, "stop": clampf(corner + (3.0 if index % 2 == 1 else -3.0), 1.0, tiles.size() - 1.0)}
+				if DAY[index].has("with"):
+					routes[index].stop = _clear_stretch(tiles, corner)
 				return routes[index]
 	return {}
+
+## Where the two of them have room for a picture: near the corner, away from everything in `busy`.
+func _clear_stretch(tiles: Array, corner: int) -> float:
+	var best := clampf(corner - 3.0, 1.0, tiles.size() - 3.0)
+	var best_room := -1.0
+	for away in [3, 4, 5, 6, 7, 8]:
+		for step: int in [corner - away, corner + away]:
+			if step < 2 or step > tiles.size() - 4:
+				continue
+			var room := 4.0
+			for thing: Vector2i in busy:
+				room = minf(room, minf(thing.distance_to(tiles[step]), thing.distance_to(tiles[step + 1])))
+			if room > best_room + 0.01:
+				best_room = room
+				best = step
+	return best
 
 func _flood(from: Vector2i, closed: Dictionary) -> Dictionary:
 	var found := {from: {"far": 0, "back": from}}

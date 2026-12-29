@@ -8233,6 +8233,11 @@ msgid "Destroy the enemy Vecindad or hold the Insurgentes roundabout for %d seco
 msgstr "Tumba la vecindad rival o aguanta la Glorieta de los Insurgentes %d segundos."
 
 #: skirmish_main.gd
+#, c-format
+msgid "Destroy the enemy Vecindad or hold the stadium for %d seconds."
+msgstr "Destruye la Vecindad enemiga o defiende el estadio durante %d segundos."
+
+#: skirmish_main.gd
 msgid "Destroy the opposing command post or hold Cibeles for 120 seconds."
 msgstr "Tumba la vecindad rival o aguanta la Glorieta de Cibeles 120 segundos."
 
@@ -8349,6 +8354,10 @@ msgstr "Desde Cibeles ya ves quién viene."
 #: skirmish_main.gd
 msgid "From the roundabout you can see who is coming."
 msgstr "Desde la glorieta se ve quién viene."
+
+#: skirmish_main.gd
+msgid "From the top row you can see who is coming."
+msgstr "Desde la última fila se ve quién viene."
 
 #: skirmish_main.gd
 msgid "Full"
@@ -9263,6 +9272,10 @@ msgid "The enemy is holding %s! Send a fighter within %d seconds or you lose."
 msgstr "¡El rival está aguantando %s! Manda un peleador en %d segundos o pierdes."
 
 #: skirmish_main.gd
+msgid "The enemy is in the top row and can see everything around the stadium."
+msgstr "El enemigo está en la última fila y ve todo alrededor del estadio."
+
+#: skirmish_main.gd
 #, c-format
 msgid "The march holds the avenues: %s"
 msgstr "La marcha tiene las avenidas: %s"
@@ -9292,6 +9305,18 @@ msgstr "La glorieta le está pagando al rival. Manda peleadores."
 #: skirmish_main.gd
 msgid "The roundabout pays: 1 Varo every 2 seconds while you hold it."
 msgstr "La glorieta paga: 1 Varo cada 2 segundos mientras la aguantes."
+
+#: skirmish_main.gd
+msgid "the stadium"
+msgstr "el estadio"
+
+#: skirmish_main.gd
+msgid "The stadium is paying the enemy. Send fighters."
+msgstr "El estadio le está pagando al enemigo. Manda peleadores."
+
+#: skirmish_main.gd
+msgid "The stadium pays: 1 Varo every 2 seconds while you hold it."
+msgstr "El estadio paga: 1 Varo cada 2 segundos mientras lo tengas."
 
 #: skirmish_main.gd
 msgid "The worker cannot reach this field."
@@ -9334,6 +9359,10 @@ msgstr "PARA LLEGAR A LA EDAD %s"
 #: skirmish_main.gd
 msgid "TRY AGAIN"
 msgstr "OTRA VEZ"
+
+#: skirmish_main.gd
+msgid "University Stadium"
+msgstr "Estadio Universitario"
 
 #: skirmish_main.gd
 msgid "unseen"
@@ -9712,6 +9741,10 @@ msgid "Main menu"
 msgstr "Menú principal"
 
 #: ui/battle_hud.gd
+msgid "Maps marked “Real streets” were drawn from: © OpenStreetMap contributors, openstreetmap.org/copyright"
+msgstr "Los mapas de “Calles reales” salieron de: © OpenStreetMap contributors, openstreetmap.org/copyright"
+
+#: ui/battle_hud.gd
 msgid "Match time"
 msgstr "Tiempo de partida"
 
@@ -9864,10 +9897,6 @@ msgstr "Tumbaste la vecindad rival."
 #: ui/battle_hud.gd
 msgid "The enemy held the center long enough."
 msgstr "El rival aguantó el centro el tiempo necesario."
-
-#: ui/battle_hud.gd
-msgid "The Insurgentes map follows real streets: © OpenStreetMap contributors, openstreetmap.org/copyright"
-msgstr "El mapa de Insurgentes sigue calles reales: © colaboradores de OpenStreetMap, openstreetmap.org/copyright"
 
 #: ui/battle_hud.gd
 msgid "The match reached its time limit."
@@ -10085,6 +10114,10 @@ msgstr "Equipos"
 #: ui/home_screen.gd
 msgid "THAT'S ENOUGH"
 msgstr "ASÍ ESTÁ BIEN"
+
+#: ui/home_screen.gd
+msgid "The Stadium"
+msgstr "El Estadio"
 
 #: ui/home_screen.gd
 msgid "These are fictional strategies, not descriptions of regional people."

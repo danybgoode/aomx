@@ -40,7 +40,7 @@ func _run() -> void:
 	for who in StreetLife.DAY:
 		check(load("res://assets/audio/street/%s.mp3" % who.sound) is AudioStream, "%s has a voice" % who.id)
 
-	for map_id in ["la_roma", "la_roma_medium", "la_roma_large", "narvarte", "copilco"]:
+	for map_id in ["la_roma", "la_roma_medium", "la_roma_large", "narvarte", "copilco", "insurgentes", "estadio"]:
 		var sim = Skirmish.new(Skirmish.REGIOS, {}, 1, "standard", map_id)
 		var size := Vector2i(sim.map_width, sim.map_height)
 		for side in [0, 1]:
@@ -67,7 +67,7 @@ func _run() -> void:
 					check(last.x < 0 or last.distance_to(truck.tile) < 0.3, "it drives, never jumps: " + where)
 					last = truck.tile
 					second += 0.1
-				check(second > 8.0 and second < 90.0, "it comes and it goes (%.0f s): %s" % [second, where])
+				check(second > 8.0 and second < (160.0 if StreetLife.DAY[index].has("with") else 110.0), "it comes and it goes (%.0f s): %s" % [second, where])
 
 	var client = load("res://skirmish_main.tscn").instantiate()
 	client.outbox = Outbox.new("user://street-%d.json" % Time.get_ticks_usec())
@@ -80,6 +80,13 @@ func _run() -> void:
 	sim.ai_enabled = false
 	client.hud_ui.sound_mute.button_pressed = false
 	client.hud_ui.sound_volume.value = 80
+	client._step_street_life()
+	for index in StreetLife.DAY.size():
+		if StreetLife.DAY[index].has("with"):
+			var way: Dictionary = client.street_life.route(index)
+			var at: Vector2i = way.tiles[int(way.stop)]
+			for thing: Vector2i in sim.source_tiles:
+				check(thing.distance_to(at) >= 2.0, "%s has room for a picture: %s is at %s" % [StreetLife.DAY[index].id, thing, at])
 	var before: String = sim.state_hash()
 	var shown := {}
 	for tick in range(0, 9000, 2):
@@ -126,7 +133,7 @@ func _run() -> void:
 	client._step_street_life()
 	check(client.street_passing.is_empty(), "Maqueta keeps its own street")
 	client._set_art_style(false)
-	for map_id in ["la_roma_medium", "la_roma_large", "narvarte", "copilco"]:
+	for map_id in ["la_roma_medium", "la_roma_large", "narvarte", "copilco", "insurgentes", "estadio"]:
 		client.sim = Skirmish.new(Skirmish.REGIOS, {}, 1, "standard", map_id)
 		for tick in [2300, 2310, 4900, 4910]:
 			client.sim.tick_number = tick

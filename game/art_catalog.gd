@@ -53,9 +53,15 @@ func load_manifest(include_pilot: bool = false) -> void:
 				# A strip: the first frame stands for the sprite, the rest answer frame().
 				var strip: Image = (texture as Texture2D).get_image()
 				var size := Vector2i(int(record.canvas[0]), int(record.canvas[1]))
+				var columns := strip.get_width() / size.x
 				for index in record.frames.size():
-					var pose := strip.get_region(Rect2i(Vector2i(size.x * index, 0), size))
-					textures["%s/%s" % [id, record.frames[index]]] = ImageTexture.create_from_image(pose)
+					var pose := strip.get_region(Rect2i(Vector2i(size.x * (index % columns), size.y * (index / columns)), size))
+					var key := "%s/%s" % [id, record.frames[index]]
+					textures[key] = ImageTexture.create_from_image(pose)
+					if record.has("pieces"):
+						# One drawing per tile of something big, like the stadium: each stands, and hides people, on its own.
+						records[key] = {"pivot": record.pivot, "canvas": record.canvas}
+						hit_images[key] = pose
 					if index == 0:
 						hit_images[id] = pose
 				textures[id] = textures["%s/%s" % [id, record.frames[0]]]
