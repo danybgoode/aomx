@@ -54,6 +54,23 @@ for c in(0,4,7,12,16): add(b,5.9+c*.004,pluck(N(c),2.4,.5))
 add(b,5.9,boom(62,.3,1.1)); add(b,5.9,clap(.6)); add(b,5.9,jingle(.7))
 for k in range(4): add(b,6.32+k*.42,boom(78,.16,.55)); add(b,6.53+k*.42,boom(150,.07,.35)); add(b,6.53+k*.42,jingle(.34))
 add(b,8.0,pluck(N(12),.6,.4)); out(b,'intro')
+# The endings. Winning: the opening's tune with the whole block in it. Losing: the same tune, slow, in the rain. A draw: one guitar for two clubs.
+def rain(d): n=int(d*SR); x=r.normal(0,1,n); x=x-np.convolve(x,np.ones(9)/9,'same'); t=np.arange(n)/SR; return x*np.minimum(1,t/.8)*np.minimum(1,(d-t)/1.2)
+b=np.zeros(int(7.4*SR)); T=.3
+for k,c in enumerate((0,4,7,12,12,9,7,4,5,9,12,14,12,None,12,None)):
+    at=.5+k*T; add(b,at,boom(78,.14,.6)) if k%2==0 else add(b,at,boom(150,.06,.35)); k%2 and add(b,at,jingle(.36))
+    if c is not None: add(b,at,pluck(N(c+12),.9,.5)); add(b,at,pluck(N(c),.9,.3))
+    if k%4==0: [add(b,at+j*.012,pluck(N(q),1.2,.3)) for j,q in enumerate(((0,4,7),(0,5,9),(5,9,12),(0,4,7))[k//4])]
+    if k>7 and k%2: add(b,at,clap(.4))
+for c in(0,4,7,12,16): add(b,5.4+c*.004,pluck(N(c),1.9,.45))
+add(b,5.4,boom(62,.3,1)); add(b,5.4,clap(.6)); add(b,5.4,jingle(.7)); out(b,'final-gana')
+b=np.zeros(int(8.6*SR)); add(b,0,rain(8.5)*.05)
+for k,c in enumerate((12,9,7,4,5,4,2,0)): add(b,.9+k*.72,pluck(N(c),1.9,.5)); k%2==0 and add(b,.9+k*.72,pluck(N((0,5,2,0)[k//2]-12),2.4,.4))
+out(b,'final-pierde')
+b=np.zeros(int(6.4*SR))
+for k,c in enumerate((0,4,7,9,7,4,5,7,4,0)): add(b,.6+k*.46,pluck(N(c+(12 if k%2 else 0)),1.3,.45)); k%2 and add(b,.6+k*.46,jingle(.2))
+for c in(0,4,7): add(b,5.2+c*.01,pluck(N(c),1.1,.4))
+out(b,'final-empate')
 if len(sys.argv)>1:
     v=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',sys.argv[1],'-f','s16le','-ar',str(SR),'-ac','1','-'],capture_output=True,check=True).stdout,'<i2')/32768
     b=np.zeros(int((len(v)/SR+.9)*SR)); add(b,0,roar(len(b)/SR,.15)*.42); add(b,.1,v*.95); out(b,'gol')

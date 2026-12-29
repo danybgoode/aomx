@@ -80,6 +80,7 @@ var mission_boss := -1
 var map_id := "la_roma"
 var objective_id := "la_roma"
 var team_mode := false
+var team_homes: Dictionary = {}
 var wonder_progress := [0, 0]
 var wonder_built_this_tick: Dictionary = {}
 var map_width := WIDTH
@@ -168,7 +169,7 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 	assert(selected_objective in OBJECTIVE_IDS, "Choose a supported objective.")
 	assert(selected_objective != "wonder" or selected_map in MAP_IDS, "Wonder requires a supported map.")
 	assert(selected_mission.is_empty() or selected_objective == "la_roma", "Missions pin their own objective.")
-	assert(not selected_team_mode or selected_map == "la_roma_large" and selected_objective == "conquest" and selected_mission.is_empty(), "2v2 requires a large solo Conquest map.")
+	assert(not selected_team_mode or selected_map in RulesContent.TEAM_MAP_IDS and selected_objective == "conquest" and selected_mission.is_empty(), "2v2 requires a solo Conquest match on a map with four homes.")
 	objective_id = selected_objective
 	team_mode = selected_team_mode
 	far_seat = from_far_seat
@@ -195,6 +196,8 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 		mission_id = selected_mission
 		mission_hash = mission.hash
 		mission_definition = mission.data
+	if team_mode:
+		team_homes = RulesContent.team_homes(map_id)
 	map_width = int(content.map.width)
 	map_height = int(content.map.height)
 	ground = content.map.get("ground", [])
@@ -235,12 +238,12 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 		other_stockpiles[side] = {"comida": 0, "materiales": 0, "terrenos": 0}
 		for resource_id in RESOURCE_IDS:
 			var rule: Dictionary = content.resources[resource_id]
-			var source_pos := _team_start_point(rule.source_positions, side)
+			var source_pos := _team_start_point(resource_id, side)
 			source_tiles[source_pos] = true
 			resource_sources[side][resource_id] = {"pos": source_pos,
 				"amount": int(rule.amount), "refresh_remaining": 0, "refreshes_left": int(rule.refresh_count)}
 			if map_id in RulesContent.EXPANSION_MAP_IDS:
-				var expansion_pos := _team_start_point(rule.expansion_positions, side)
+				var expansion_pos := _team_start_point(resource_id, side, true)
 				source_tiles[expansion_pos] = true
 				expansion_sources[side][resource_id] = {"pos": expansion_pos,
 					"amount": int(rule.amount), "refresh_remaining": 0, "refreshes_left": int(rule.refresh_count)}
@@ -254,13 +257,13 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 	_init_discovery_sources()
 	_init_gates()
 	for side in _sides():
-		_add_entity(side, "command_post", _team_start_point(content.map.command_posts, side))
-		var first_worker := _team_start_point(content.map.workers, side)
+		_add_entity(side, "command_post", _team_start_point("command_posts", side))
+		var first_worker := _team_start_point("workers", side)
 		_add_entity(side, "worker", first_worker)
 		for extra in int(content.start.workers) - 1:
 			_add_entity(side, "worker", _free_start_tile(side, first_worker))
 		if int(content.start.scouts) > 0:
-			_add_entity(side, "bicitaxi", _team_start_point(content.map.scouts, side) if content.map.has("scouts") else _free_start_tile(side, first_worker))
+			_add_entity(side, "bicitaxi", _team_start_point("scouts", side) if content.map.has("scouts") else _free_start_tile(side, first_worker))
 		for resource_id in RESOURCE_IDS:
 			_add_balance(side, resource_id, int(content.start.stockpile[resource_id]))
 	if not mission_id.is_empty():
@@ -285,8 +288,14 @@ func _twist(kind: String) -> Dictionary:
 func _sides() -> Array:
 	return [HUMAN, COMPUTER, ALLY, SECOND_OPPONENT] if team_mode else [HUMAN, COMPUTER]
 
-func _team_start_point(points: Array, side: int) -> Vector2i:
+## Where a side's home has its things: "command_posts", "workers"… or a resource, near or far from home.
+## The large map mirrors the first pair of homes for the second. A map of real streets has a second pair of its own.
+func _team_start_point(what: String, side: int, expansion: bool = false) -> Vector2i:
 	var corner := side if side < 2 else side - 2
+	var group := "expansion_sources" if expansion else "sources"
+	if side >= 2 and not team_homes.is_empty():
+		return _point(team_homes[group][what][corner] if what in RESOURCE_IDS else team_homes[what][corner])
+	var points: Array = content.map[what] if what not in RESOURCE_IDS else content.resources[what].expansion_positions if expansion else content.resources[what].source_positions
 	var point := _point(points[1 - corner if far_seat else corner])
 	return Vector2i(map_width - 1 - point.x, point.y) if side >= 2 else point
 
@@ -334,7 +343,10 @@ func _init_discovery_sources() -> void:
 				"refresh_remaining": 0, "refreshes_left": 2})
 
 func _discovery_clear_of_starts(tile: Vector2i) -> bool:
-	for point in content.map.command_posts + content.map.barracks_positions + content.map.workers:
+	var homes: Array = content.map.command_posts + content.map.barracks_positions + content.map.workers
+	if not team_homes.is_empty():
+		homes += team_homes.command_posts + team_homes.barracks_positions + team_homes.workers
+	for point in homes:
 		if _distance(tile, _point(point)) <= 4:
 			return false
 	return true
@@ -1282,18 +1294,21 @@ func _happening() -> Dictionary:
 
 func _tick_happening() -> void:
 	var event := _happening()
-	if event.is_empty() or event.left == 0 or event.id == "emos_punks" or event.left % int(content.map.happening.pay_every) != 0:
+	if event.is_empty() or event.left == 0 or event.id == "emos_punks" and objective_id != "conquest" or event.left % int(content.map.happening.pay_every) != 0:
 		return
 	var there := {}
+	var teams := {}
 	for e in entities.values():
 		if e.hp > 0 and e.kind in content.units and _in_district(e.pos):
 			there[e.side] = true
-	# The stands buy from whoever has the pitch to themselves. The children share lunch with everybody.
-	if event.id == "match_day" and there.size() > 1:
+			teams[_team(e.side)] = true
+	# The stands buy from whoever has the place to themselves, and so does the crowd at Insurgentes when there is
+	# no clock to run twice as fast. The children share lunch with everybody.
+	if event.id != "school_visit" and teams.size() > 1:
 		return
 	for side in _sides():
 		if there.has(side):
-			_add_balance(side, "varos" if event.id == "match_day" else "comida", 1)
+			_add_balance(side, "comida" if event.id == "school_visit" else "varos", 1)
 
 func _init_gates() -> void:
 	for point in content.map.get("happening", {}).get("gates", []):
@@ -2478,11 +2493,17 @@ func _ai_profile() -> Dictionary:
 	return content.ai.levels[ai_difficulty]
 
 func _ai_target_side(side: int) -> int:
+	var target := HUMAN
 	match side:
-		ALLY: return COMPUTER
-		SECOND_OPPONENT: return ALLY
-		HUMAN: return COMPUTER
-	return HUMAN
+		ALLY: target = COMPUTER
+		SECOND_OPPONENT: target = ALLY
+		HUMAN: target = COMPUTER
+	if team_mode and _find(target, "command_post") == -1:
+		# That one is out of the match. Their friend is not.
+		for other in _sides():
+			if _team(other) == _team(target) and other != target:
+				return other
+	return target
 
 func _ai_attack(side: int, id: int, target: int) -> bool:
 	# Someone boxed in, or a target nobody can stand next to, is not worth an order.
@@ -2627,7 +2648,7 @@ func _ai_ride(side: int) -> void:
 	if prey != -1:
 		issue(side, "steal", id, prey)
 		return
-	var stall := _team_start_point(content.resources.varos.source_positions, _ai_target_side(side))
+	var stall := _team_start_point("varos", _ai_target_side(side))
 	if _distance(entities[id].pos, stall) > 3:
 		_ai_issue_move(side, id, stall)
 
@@ -2661,7 +2682,7 @@ func _ai_verbs(side: int, observed: Array[Dictionary], goal: Dictionary) -> void
 			var fight_near := tick_number >= int(_ai_profile().district_tick) - int(content.verbs.mole.cook_ticks) or observed.any(func(enemy: Dictionary) -> bool: return enemy.kind in COMBAT_KINDS)
 			if mole_lit[side] == 0 and fight_near and _count_fighters(side) >= 2 and _ai_affords(side, content.verbs.mole.costs):
 				issue(side, "mole", post, "")
-			_ai_club_building(side, "talavera", _team_start_point(content.map.barracks_positions, side))
+			_ai_club_building(side, "talavera", _team_start_point("barracks_positions", side))
 		VERACRUZANOS:
 			var home: Vector2i = entities[post].pos
 			var lo := _point(content.map.district_min)
@@ -2780,7 +2801,7 @@ func _nearer_to_home(side: int, tile: Vector2i) -> bool:
 	var own := 9999
 	var other := 9999
 	for rival in _sides():
-		var away := _distance(tile, _team_start_point(content.map.command_posts, rival))
+		var away := _distance(tile, _team_start_point("command_posts", rival))
 		if _is_enemy(side, rival):
 			other = mini(other, away)
 		else:
@@ -2827,7 +2848,7 @@ func _ai_build(kind: String, side: int = COMPUTER) -> bool:
 			worker_ids.append(id)
 	if worker_ids.is_empty():
 		return false
-	var preferred := _team_start_point(content.map.barracks_positions, side)
+	var preferred := _team_start_point("barracks_positions", side)
 	if kind == "barracks":
 		for worker_id in worker_ids:
 			if _ai_try_build(side, kind, worker_id, preferred):
@@ -3139,7 +3160,7 @@ func _ai_step(side: int = COMPUTER) -> void:
 					if _ai_attack(side, id, attack_target):
 						ai_plan = "conquest"
 			elif unit.job in ["idle", "move"]:
-				var search_pos := _team_start_point(content.map.command_posts, _ai_target_side(side))
+				var search_pos := _team_start_point("command_posts", _ai_target_side(side))
 				for memory in last_seen[side].values():
 					if memory.kind == "command_post" and tick_number - int(memory.tick) <= int(profile.memory_ticks):
 						search_pos = memory.pos
@@ -3157,8 +3178,8 @@ func _ai_raid(side: int, ids: Array) -> bool:
 	if mission_definition.get("tutorial", false):
 		return false
 	var profile := _ai_profile()
-	var target := _team_start_point(content.resources.varos.source_positions, _ai_target_side(side))
-	var home := _team_start_point(content.map.barracks_positions, side)
+	var target := _team_start_point("varos", _ai_target_side(side))
+	var home := _team_start_point("barracks_positions", side)
 	var ends := int(profile.raid_tick) + int(profile.raid_ticks) + 3 * _distance(home, target)
 	if tick_number < int(profile.raid_tick) or tick_number >= ends + 10 * int(profile.step_ticks):
 		return false

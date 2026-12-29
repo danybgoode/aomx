@@ -90,9 +90,9 @@ func _check_match_from_pictures() -> void:
 	client.home.more.pressed.emit()
 	await process_frame
 	_press(client.setup_mode, 2)
-	check(client.team_mode and client.setup_map.disabled and not client.home.blocks.goal.visible, "2 v 2 picks its own map and victory")
+	check(client.team_mode and client.setup_map.is_item_disabled(0) and not client.home.blocks.goal.visible, "2 v 2 offers the maps with four homes and its own victory")
 	_press(client.setup_mode, 0)
-	check(not client.team_mode and not client.setup_map.disabled, "back to 1 v 1")
+	check(not client.team_mode and not client.setup_map.is_item_disabled(0), "back to 1 v 1")
 
 func _check_menu_pauses() -> void:
 	client._choose_mode(0)

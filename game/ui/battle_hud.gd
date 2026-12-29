@@ -186,6 +186,7 @@ var club := ""
 var reduced_effects_choice: Button
 var user_scale := 1.0
 var result_panel: Panel
+var result_over_street := false
 var result_next: Button
 var result_is_act := false
 var story_panel: Panel
@@ -819,6 +820,10 @@ func _layout_dialogs() -> void:
 		act_height += result_art.custom_minimum_size.y - 50.0
 	result_panel.size.y = minf(h - 24.0, act_height) if result_is_act else 340.0 if text_scale > 1.3 else 265.0
 	result_panel.position = (size - result_panel.size) * 0.5
+	if result_over_street:
+		if short and w >= 700.0 and text_scale <= 1.3:
+			result_panel.size.y = 222.0  # a phone on its side: leave room for the people
+		result_panel.position.y = 12.0
 	result_page.position = Vector2(15, 15)
 	result_page.size = result_panel.size - Vector2(30, 30)
 
@@ -1478,6 +1483,12 @@ func close_story() -> void:
 		story_panel.hide()
 		story_scrim.hide()
 		story_closed.emit()
+
+## With the street of the ending on screen, the card hangs from the sky instead of covering the people.
+func set_result_over_street(over: bool) -> void:
+	if result_over_street != over:
+		result_over_street = over
+		_layout_dialogs()
 
 func show_result(outcome: String, reason: String, tip: String = "") -> void:
 	result_next.hide()

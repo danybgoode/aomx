@@ -25,6 +25,7 @@ const EVENT_KEYS := ["first", "every", "notice", "ticks", "marcha_damage", "lluv
 const HAPPENINGS := {"estadio": "match_day", "castillo": "school_visit", "insurgentes": "emos_punks"}
 ## Read and checked once, then handed out as copies: an online match asks for its map with every message.
 static var _maps_read := {}
+static var _team_homes: Dictionary = {}
 const VALUE_KEYS := ["value_radius", "value_lead", "value_ticks", "value_housing"]
 const TRICKS := {"melee": "planton", "ranged": "junta", "armored": "tarjetazo", "siege": "render"}
 const VERB_NUMBERS := {"tequio": ["bonus"], "talavera": ["radius", "damage_cut"], "mole": ["cook_ticks", "buff_ticks", "damage", "heal_ticks"],
@@ -32,6 +33,9 @@ const VERB_NUMBERS := {"tequio": ["bonus"], "talavera": ["radius", "damage_cut"]
 const FACTION_IDS := ["regios", "poblanos", "oaxaquenos", "veracruzanos"]
 const MAP_IDS := ["la_roma", "narvarte", "copilco", "la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo"]
 const EXPANSION_MAP_IDS := ["la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo"]
+# Where 2 v 2 is played: four homes, all with their own resources.
+const TEAM_MAP_IDS := ["la_roma_large", "insurgentes", "estadio", "castillo"]
+const TEAM_HOMES_PATH := "res://content/maps/team_homes.json"
 # What a map drawn street by street says about each tile: grass, sidewalk, avenue, side street, plaza,
 # the middle of a boulevard, garden. Only avenues jam.
 const GROUND := "gsarpmkvtw"
@@ -98,6 +102,13 @@ static func _read_map(map_id: String) -> Dictionary:
 static func map_file_hash(map_id: String) -> String:
 	var path := DEFAULT_PATH if map_id == "la_roma" else "res://content/maps/%s.json" % map_id
 	return FileAccess.get_file_as_string(path).sha256_text() if map_id in MAP_IDS else ""
+
+## The second pair of homes on a map of real streets, or {} where it is the first pair seen in a mirror.
+## Kept apart from the map (scripts/team_homes.py), so matches of two do not depend on it.
+static func team_homes(map_id: String) -> Dictionary:
+	if _team_homes.is_empty():
+		_team_homes = JSON.parse_string(FileAccess.get_file_as_string(TEAM_HOMES_PATH))
+	return _team_homes.get(map_id, {})
 
 static func load_wonder(map_id: String) -> Dictionary:
 	if not WONDER_CONTENT_IDS.has(map_id):

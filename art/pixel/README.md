@@ -42,6 +42,10 @@ The roundabout's own event, after the real stand-off of March 2008. In `fiestas.
 
 `intro.py` draws a street seen from the front, from the Metro to Cibeles, in layers; `python intro.py X.png` puts them together. The people are the ones from the match. `game/ui/intro.gd` plays it: whole the first time, only the ending after that, never with reduced motion or with a room code waiting. `juego.py` draws it last, because which windows are lit at night depends on the order things are drawn in.
 
+The endings use the same street (`game/ui/ending.gd`): `intro.py` also draws everybody sitting on a crate with a taco, in both colours, and the blue tarp.
+
+Buildings move because their drawing functions in `juego.py` read `T` (the beat, 0 to 5) and `BUSY`. With `T=None` they draw the still picture, which is always the first frame. `beats()` draws the rest with the same windows lit; `fall()` is the collapse. `game/ui/building_life.gd` says when each one plays.
+
 ## A map of real streets
 
 `scripts/real_map.py` is the shared part (streets, half tiles, houses, trees, fairness); `scripts/estadio_map.py` and `scripts/castillo_map.py` use it.

@@ -6,6 +6,10 @@ from vida import *
 from extra import pigeon,laundry
 from math import sin,cos,pi
 W=44
+T=None                                   # the beat of a building that moves, 0 to 5; None is the still picture
+BUSY=False                               # somebody is being trained, a paper is being stamped, a delivery is coming in
+BEATS=6
+turn=lambda o=0:2*pi*((T or 0)/BEATS)+o
 def base(H): return Cv(W*2+44,H+W+70,W+22,H+W+52),-W,-W
 def hang(cv,f,g,H): cv.left(f,-W,0,H); cv.right(g,0,0,H)
 def parapet(cv,H,ramp,l,trim='white',k=4):
@@ -16,7 +20,7 @@ def line_of_clothes(cv,a0,b0,a1,b1,z,k=0):
     x0,y0=P(a0,b0,z); x1,y1=P(a1,b1,z); n=max(1,abs(x1-x0)); L=[('red',2),('white',4),('blue',2),('gold',3),('pink',3),('white',3)]
     for i in range(n+1):
         t=i/n; x=x0+(x1-x0)*t; y=y0+(y1-y0)*t+2.5*sin(pi*t); cv.px(x,y,C('white',1)); q=i%7
-        if q<5 and 2<i<n-2: c,l=L[(i//7+k)%6]; [cv.px(x,y+1+j,C(c,l-(q==4))) for j in range(6 if (i//7)%2 else 8)]
+        if q<5 and 2<i<n-2: c,l=L[(i//7+k)%6]; [cv.px(x+(0 if T is None else round(1.3*sin(turn(i//7*1.1))*j/6)),y+1+j,C(c,l-(q==4))) for j in range(6 if (i//7)%2 else 8)]
 def vecindad_():
     """Home: pink walls, the big doorway, and the whole building's washing on the roof."""
     G,F=26,20; H=G+F*2+6; cv,a,b=base(H+20); cv.top(a,b,W,W,H-4,rooft('brick',2)); parapet(cv,H,'pink',3)
@@ -31,6 +35,7 @@ def vecindad_():
         f.rect(0,H-G+2,W,G-2,f.c('jaca',1)); f.h_(0,H-G+1,W,f.c('white',4)); f.h_(0,H-G+2,W,f.c('white',1)); f.rect(0,H-3,W,3,f.c('road',2))
         if side=='l':
             f.rect(14,H-23,17,23,f.c('stone',5)); f.rect(16,H-21,13,21,INK); f.rect(18,H-22,9,2,INK); f.rect(17,H-13,11,13,f.c('ink',1)); f.rect(19,H-8,7,8,f.c('leaf',1)); f.rect(17,H-3,11,3,f.c('brick',2)); f.rect(22,H-19,2,3,C('lamp',1))
+            if BUSY: f.rect(16,H-16,13,13,C('lamp',0)); f.rect(16,H-16,13,1,C('lamp',1)); q=15+T*2; [f.rect(u,H-v,w_,h_,INK) for u,v,w_,h_ in((q,12,4,6),(q+1,15,3,3),(q+(T%2),6,1,3),(q+3-(T%2),6,1,3)) if 16<=u and u+w_<=29]
             f.rect(3,H-16,8,6,f.c('gold',3)); f.rect(4,H-15,6,4,f.c('white',4)); window(f,35,H-17,6,9,'white',4,'leaf',False)
         else: shutter(f,5,H-19,17,18,'white',3,'teal'); door(f,29,H-20,9,20,'leaf')
         fs.append(f)
@@ -50,12 +55,20 @@ def cantina():
         f.rect(0,32,W,H-32,f.c('wood',2)); [f.v_(q,34,H-36,f.c('wood',1)) for q in range(3,W,5)]; f.h_(0,32,W,f.c('gold',3)); f.h_(0,33,W,f.c('gold',1)); f.rect(0,H-3,W,3,f.c('road',2))
         if side=='l':
             f.rect(14,H-23,16,23,INK); f.rect(15,H-22,14,8,C('glow',1)); f.rect(15,H-6,14,6,f.c('ink',1))
-            for q in(15,23): f.rect(q,H-16,6,10,f.c('gold',2)); [f.h_(q,H-15+j,6,f.c('gold',1)) for j in(0,3,6)]; f.h_(q,H-16,6,f.c('gold',4))
+            if BUSY: f.rect(15,H-22,14,20,C('lamp',0)); f.rect(17+T,H-19,4,15,f.c('wood',1)); f.rect(18+T,H-20,2,2,f.c('wood',1))
+            for q in(15,23):
+                n=6 if not BUSY else 6-abs((T+(q>20)*3)%6-3); u=q if q<20 else q+6-n                    # they swing one after the other
+                f.rect(u,H-16,n,10,f.c('gold',2)); [f.h_(u,H-15+j,n,f.c('gold',1)) for j in(0,3,6)]; f.h_(u,H-16,n,f.c('gold',4))
         else:
             glass(f,5,H-22,15,12,1); f.h_(4,H-10,17,f.c('gold',3)); [f.rect(7+q*4,H-15,2,5,C(['leaf','gold','red'][q],3)) for q in range(3)]; door(f,28,H-21,10,21,'red')
         fs.append(f)
     hang(cv,*fs,H); s=Face(38,10,'l'); s.rect(0,0,38,10,C('ink',0)); s.h_(0,0,38,C('neon',1)); s.h_(0,9,38,C('neon',0)); s.v_(0,0,10,C('neon',1)); s.v_(37,0,10,C('neon',0)); cv.left(s,a+3,3,36); itext(cv,'l',a+3,3,5,33,'CANTINA',C('neon',1))
-    x,y=P(3,-8,48); cv.rect(x-1,y-6,9,15,INK); cv.poly([(x,y-4),(x+7,y-4),(x+4,y+1)],C('neon',1)); cv.v_(x+3,y,5,C('neon',1)); cv.h_(x+1,y+5,5,C('neon',0)); return cv
+    if T is not None:                                             # the second N has been about to go since 1994
+        if T in(2,4): itext(cv,'l',a+3,3,5+tw('CANTI')+1,33,'N',C('ink',1))
+        x,y=P(a+15,b+15,H+3); cv.px(x+T%3-3,y-1,C('white',3))
+    x,y=P(3,-8,48); cv.rect(x-1,y-6,9,15,INK); cv.poly([(x,y-4),(x+7,y-4),(x+4,y+1)],C('neon',1)); cv.v_(x+3,y,5,C('neon',1)); cv.h_(x+1,y+5,5,C('neon',0))
+    if T is not None: cv.poly([(x+1,y-3),(x+6,y-3),(x+4,y)],C('ink',0)); n=T%3; cv.rect(x+2,y-1-n,4 if n else 3,1,C('gold',3)); cv.px(x+3+T%2,y-3-n,C('white',4))
+    return cv
 def bodega():
     """A tin roof, two shutters and somebody's boxes."""
     H=36; cv,a,b=base(H+20)
@@ -74,12 +87,21 @@ def bodega():
         else: wall(f,'gold',2,seed=3)
         for q in range(9): f.h_((q*17)%30,h-30+q*3,5,f.c('gold',1 if q%2 else 3))
         f.rect(0,h-3,W,3,f.c('road',2))
-        if side=='l': shutter(f,4,h-24,16,23,'white',2,'teal'); shutter(f,24,h-24,16,23,'white',2); f.rect(24,h-10,16,10,INK); f.rect(27,h-8,7,7,f.c('wood',3)); f.h_(27,h-8,7,f.c('wood',4))
+        if side=='l': shutter(f,4,h-24,16,23,'white',2,'teal'); shutter(f,24,h-24,16,23,'white',2); o_=10 if not BUSY else 23; f.rect(24,h-o_,16,o_,INK); BUSY and (f.rect(25,h-22,14,21,C('lamp',0)),f.rect(25+T,h-15,6,14,f.c('blue',1)),f.rect(26+T,h-19,4,4,f.c('skin',2)),f.rect(29+T,h-13,7 if T<4 else 4,6,f.c('gold',2)),f.rect(24,h-3,16,3,f.c('road',2))); f.rect(27,h-8,7,7,f.c('wood',3)); f.h_(27,h-8,7,f.c('wood',4))
         else: glass(f,8,9,11,7); glass(f,25,9,11,7); f.h_(7,16,13,f.c('white',3)); f.h_(24,16,13,f.c('white',3))
         fs.append(f)
     cv.left(fs[0],a,0,H+10); cv.right(fs[1],0,0,H); itext(cv,'l',a,0,8,H+1,'BODEGA',C('red',1))
     for q,z,s in((-9,0,9),(-1,0,8),(-7,9,7)): cv.box(q,3,z,s,s,s,'wood',(4,3,2)); x,y=P(q+s//2,3+s,z+s); cv.v_(x,y+0,s-1,C('gold',3))
+    if T is not None: cat(cv,*P(-3,7,16))
     return cv
+def cat(cv,x,y):
+    """Asleep on the merchandise. The tail is awake."""
+    o=Cv(26,20,13,16); up=T in(2,3); G=lambda l:C('gold',l)
+    o.ell(1,-3+(-.5 if up else 0),4.5,3.2,G(2)); o.h_(-1,-6 if up else -5,4,G(3))                  # a loaf
+    o.rect(-7,-6,5,5,G(2)); o.h_(-7,-6,5,G(3)); o.px(-7,-7,G(2)); o.px(-3,-7,G(2)); o.px(-6,-4,INK); o.px(-4,-4,INK); o.px(-5,-3,C('pink',3))
+    for q in(0,2,4): o.v_(q,-5,2,G(1))
+    for a_,b_ in [(5,-1),(6,-1),(7,-2)]+[(8,[-2,-3,-4,-5,-4,-3][T]),(8,[-3,-4,-5,-6,-5,-4][T])]: o.px(a_,b_,G(1))
+    o.outline(); cv.blit(o,x,y)
 def azotea():
     """One room on a roof, forty water tanks, one view."""
     G=24; H=G+22; cv,a,b=base(H+34); cv.top(a,b,W,W,H-3,rooft('brick',2)); parapet(cv,H,'gold',3,'white',3)
@@ -94,6 +116,7 @@ def azotea():
     hang(cv,*fs,H); tinaco(cv,a+8,b+8,H-3,13,6); tinaco(cv,a+22,b+7,H-3,13,6)
     cv.box(a+17,b+17,H-3,22,19,19,'blue',(4,3,2)); f=Face(22,19,'l'); door(f,4,5,6,14,'white'); glass(f,14,6,5,6,1); cv.left(f,a+17,b+36,H+16); g=Face(19,19,'r'); glass(g,6,6,7,6,1); g.h_(5,12,9,g.c('white',4)); cv.right(g,a+39,b+36,H+16)
     cv.top(a+16,b+16,24,21,H+16,lambda q,w:C('white',3 if int(q)%3 else 2)); antenna(cv,a+22,b+22,H+16)
+    if T is not None: x,y=P(a+39,b+22,H+7); [cv.px(x-q,y+(q//2)-j,C('lamp',1 if T in(0,3,4) else 0) if T!=2 else C('glow',2)) for q in range(5) for j in range(3)]   # whoever lives up here is watching the match
     x,y=P(a+7,b+38,H-3); pot(cv,x,y,'pink',3,.8); x,y=P(a+13,b+41,H-3); pot(cv,x,y,None,5,.7); line_of_clothes(cv,a+38,b+4,a+42,b+40,H+13,2); return cv
 def notaria():
     """Three copies, two witnesses, four columns, one window. It closes at two."""
@@ -103,6 +126,9 @@ def notaria():
         for q in range(16,H,6): f.h_(0,q,W,f.c('stone',3))
         if side=='r':
             for k in range(2): window(f,8+k*20,17,8,14,'white',4,'teal',True); window(f,8+k*20,H-15,8,8,'white',3,'teal',False)
+            if BUSY:
+                for k in range(2):
+                    f.rect(8+k*20,17,8,14,C('lamp',0)); q=(T+k*3)%6; q<4 and f.rect(8+k*20+q*2,17,2,14,C('white',4)); f.v_(12+k*20,17,14,f.c('teal',2)); f.h_(8+k*20,21,8,f.c('teal',2))
         f.rect(0,H-4,W,4,f.c('stone',2)); fs.append(f)
     hang(cv,*fs,H)
     # the portico: steps, columns, a pediment
@@ -113,7 +139,10 @@ def notaria():
     for i in range(W-2):
         t=round(9*(1-abs(i-(W-2)/2)/((W-2)/2))); x,y=P(a+1+i,7,42)
         for j in range(t+1): cv.px(x,y-j,C('white',4 if j==t else 3 if 4<i<W-7 else 2))
-    cv.box(a+15,b+15,H,15,15,9,'stone',(5,4,2)); x,y=P(a+22,b+22,H+9); cv.blob(x,y-3,10,10,'teal',1,4); cv.rect(x-11,y+1,22,1,C('stone',5)); cv.v_(x,y-19,7,C('gold',3)); cv.px(x,y-20,C('gold',4)); x,y=P(a+22,b+30,H+5); cv.ell(x+.5,y+.5,3.5,3.5,C('white',4)); cv.v_(x,y-2,3,INK); cv.h_(x,y,3,INK)
+    cv.box(a+15,b+15,H,15,15,9,'stone',(5,4,2)); x,y=P(a+22,b+22,H+9); cv.blob(x,y-3,10,10,'teal',1,4); cv.rect(x-11,y+1,22,1,C('stone',5)); cv.v_(x,y-19,7,C('gold',3)); cv.px(x,y-20,C('gold',4)); x,y=P(a+22,b+30,H+5); cv.ell(x+.5,y+.5,3.5,3.5,C('white',4))
+    if T is None: cv.v_(x,y-2,3,INK); cv.h_(x,y,3,INK)
+    else:
+        cv.line(x,y,x+round(2*sin(turn())),y-round(2*cos(turn())),INK); cv.px(x+1,y,C('red',2))
     return cv
 def muro():
     """Load-bearing and dishwasher safe."""
@@ -126,21 +155,28 @@ def muro():
         d=abs(q-W/2)+abs(w-W/2); r=max(abs(q-W/2),abs(w-W/2))
         return C('blue',2) if r>19 else C('blue',4) if r>18 else C('gold',3) if d<5 else C('blue',2) if d<11 else C('white',4) if d<16 else C('blue',3) if d<18 else C('white',4) if (int(q)+int(w))%6 else C('blue',3)
     cv.top(a,b,W,W,H,star_); hang(cv,*fs,H)
+    if T is not None:
+        for side,x0 in((-1,-W),(1,0)):
+            for j in range(4,H-5):
+                x=x0+T*8+(j//3); y=(x if side<0 else -x)//2-H+j+(W if side<0 else 0)//1*0; y=-abs(x)//2-H+j
+                if x0<=x<x0+W-2 and j%2 and cv.get(x,y): cv.px(x,y,C('white',4))
     for q,w,c in((a+4,b+4,'pink'),(a+40,b+4,'gold'),(a+4,b+40,'red'),(a+40,b+40,'pink')): x,y=P(q,w,H); pot(cv,x,y,c,q+w,.8)
     return cv
 def bocinas():
     """The neighbours complained. We turned it up."""
     cv,a,b=base(96); cv.box(a,b,0,W,W,7,'wood',(3,2,1)); cv.box(a+4,b+4,7,36,32,46,'ink',(1,1,0),False)
-    def cone(f,x,y,r): f.ell(x,y,r,r,C('road',3)); f.ell(x,y,r-1,r-1,C('ink',0)); f.ell(x,y,r-2.4,r-2.4,C('road',1)); f.ell(x,y,r*.35,r*.35,C('road',4)); f.px(x-1,y-1,C('white',3))
+    def cone(f,x,y,r):
+        if T is not None and r>5: r=[7.6,7,6.5,7.3,6.7,6.2][T]
+        f.ell(x,y,r,r,C('road',4 if T in(0,3) else 3)); f.ell(x,y,r-1,r-1,C('ink',0)); f.ell(x,y,r-2.4,r-2.4,C('road',1)); f.ell(x,y,r*.35,r*.35,C('road',4)); f.px(x-1,y-1,C('white',3))
     f=Face(36,46,'l'); f.rect(0,0,36,46,C('ink',1)); f.rect(0,0,36,1,C('road',4))
     for i in range(2):
         for j in range(2): f.rect(1+i*18,15+j*15,16,14,C('road',0)); cone(f,9+i*18,22+j*15,6.5)
         f.rect(1+i*18,3,16,10,C('road',0)); cone(f,5+i*18,8,3.5); cone(f,12+i*18,8,3.5)
     cv.left(f,a+4,b+36,53); g=Face(32,46,'r'); g.rect(0,0,32,46,C('ink',0)); g.rect(3,5,26,18,C('pink',2)); g.rect(4,6,24,16,C('pink',3)); 
-    for k in range(6): g.rect(5+k*4,20-[5,9,13,7,11,4][k],3,[5,9,13,7,11,4][k],C('gold',3)); 
+    for k in range(6): h=[5,9,13,7,11,4][k] if T is None else 3+round(5.5*(1+sin(turn(k*1.9)*(1+k%2)))); g.rect(5+k*4,20-h,3,h,C('gold',3))
     g.rect(3,27,26,16,C('ink',1)); [g.h_(4,28+j*3,24,C('road',1)) for j in range(5)]; cv.right(g,a+40,b+36,53)
     cv.box(a+11,b+10,53,22,16,5,'gold',(3,2,1)); s=Face(34,10,'l'); s.rect(0,0,34,10,C('ink',0)); s.h_(0,0,34,C('neon',1)); s.h_(0,9,34,C('neon',1)); cv.left(s,a+5,b+37,66); itext(cv,'l',a+5,b+37,4,64,'SONIDO',C('neon',1))
-    for q,c in((8,'pink'),(20,'teal'),(33,'gold')): x,y=P(a+q,b+6,53); cv.v_(x,y-22,22,C('road',2)); cv.blob(x,y-24,4,4,c,1,4); cv.px(x-1,y-26,C('white',4))
+    for q,c in((8,'pink'),(20,'teal'),(33,'gold')): x,y=P(a+q,b+6,53); on=T is not None and (T//2)%3==(q>10)+(q>30); cv.v_(x,y-22,22,C('road',2)); cv.blob(x,y-24,5 if on else 4,5 if on else 4,c,2 if on else 1,4); cv.px(x-1,y-26,C('white',4))
     x,y=P(a+6,b+41,7); cv.box(a+3,b+38,7,9,5,11,'ink',(1,1,0)); return cv
 def monumento():
     """The Wonder: a column, a gold figure on top, and everybody's photo of it."""
@@ -151,7 +187,12 @@ def monumento():
     cyl(cv,x,y0,6,3,'stone',1,5); cyl(cv,x,y0-3,4,52,'stone',1,5)
     for j in range(0,50,10): cv.h_(x-4,y0-8-j,9,C('gold',2)); cv.h_(x-4,y0-8-j,3,C('gold',3))
     cyl(cv,x,y0-54,6,4,'stone',1,5,C('stone',5)); t=y0-58; g=lambda l:C('gold',l)
-    o=Cv(60,60,30,50); o.poly([(-3,0),(4,0),(2,-12),(-1,-12)],g(2)); o.v_(-1,-11,11,g(3)); o.v_(2,-10,10,g(1)); o.rect(-1,-15,3,4,g(3)); o.rect(-1,-18,3,3,g(4)); o.poly([(-2,-13),(-13,-21),(-11,-12),(-3,-8)],g(3)); o.poly([(3,-13),(14,-21),(12,-12),(4,-8)],g(2)); [o.line(-4-k*3,-11-k,-5-k*3,-14-k*2,g(1)) for k in range(3)]; o.line(2,-14,6,-23,g(3)); o.ell(7,-25,2.5,2,g(4)); o.px(6,-26,C('white',4)); o.outline(); cv.blit(o,x,t); return cv
+    o=Cv(60,60,30,50); o.poly([(-3,0),(4,0),(2,-12),(-1,-12)],g(2)); o.v_(-1,-11,11,g(3)); o.v_(2,-10,10,g(1)); o.rect(-1,-15,3,4,g(3)); o.rect(-1,-18,3,3,g(4)); o.poly([(-2,-13),(-13,-21),(-11,-12),(-3,-8)],g(3)); o.poly([(3,-13),(14,-21),(12,-12),(4,-8)],g(2)); [o.line(-4-k*3,-11-k,-5-k*3,-14-k*2,g(1)) for k in range(3)]; o.line(2,-14,6,-23,g(3)); o.ell(7,-25,2.5,2,g(4)); o.px(6,-26,C('white',4)); o.outline(); cv.blit(o,x,t)
+    if T is not None:
+        for q,w,at_ in((-38,-6,0),(-8,-14,2),(-20,-3,3),(-4,-34,5)):
+            if T==at_: X,Y=P(q,w,8); [cv.h_(X-n,Y+m,2*n+1,C('lamp',1)) for n,m in((0,-3),(0,-2),(1,-1),(3,0),(1,1),(0,2),(0,3))]
+        y=t-46+T*0; X=x+[-14,-8,-2,4,10,16][T]; o.p.any() and [cv.px(X+q,t-14+m,C('white',4)) for q,m in((0,0),(1,0),(0,1),(0,-1),(-1,0)) if cv.get(X+q,t-14+m)]
+    return cv
 def damage(cv,k):
     """1: cracks and broken panes. 2: more of it, plus scaffolding and the blue tarp every repair starts with."""
     o=Cv(cv.w,cv.h,cv.ox,cv.oy); o.p=cv.p.copy(); r=R(5); tall=lambda X:next((Y for Y in range(-cv.oy,40) if cv.get(X,Y) and Y>-10**9),0)
@@ -170,7 +211,7 @@ def damage(cv,k):
         for z in range(14,top,16):
             for i in range(-2,W+3): x,y=P(-W+i,4,z); o.px(x,y,C('wood',4)); o.px(x,y+1,C('wood',3)); o.px(x,y+2,C('wood',1))
         for i in range(24):                                # tarp
-            x,y=P(-W+13+i,3,top-3); h=26+round(2*sin(i*.6))
+            x,y=P(-W+13+i,3,top-3); h=26+round(2*sin(i*.6+(0 if T is None else turn())))
             for j in range(h): o.px(x,y+j,C('blue',3 if (i+j//6)%7==0 else 2 if i%9 else 1))
             o.px(x,y,C('blue',4))
     return o
@@ -203,8 +244,45 @@ def obra_(k):
             for i in range(-2,W+3): x,y=P(a+i,4,z); c.px(x,y,C('wood',4)); c.px(x,y+1,C('wood',3)); c.px(x,y+2,C('wood',1))
         for i in range(24):
             x,y=P(a+13+i,3,41)
-            for j in range(24+round(2*sin(i*.6))): c.px(x,y+j,C('blue',3 if (i+j//6)%7==0 else 2 if i%9 else 1))
+            for j in range(24+round(2*sin(i*.6+(0 if T is None else turn())))): c.px(x,y+j,C('blue',3 if (i+j//6)%7==0 else 2 if i%9 else 1))
             c.px(x,y,C('blue',4))
+    return cv
+def fall(cv,k):
+    """It goes column by column, each straight down into its own bit of ground, 0 to 5."""
+    o=Cv(cv.w,cv.h,cv.ox,cv.oy); r=R(11); tall=cv.oy-int(np.nonzero(cv.p.any(1))[0][0]); gone=tall*(k/5.2)**1.6; jag=[r.random() for _ in range(80)]
+    for x in range(-cv.ox,cv.w-cv.ox):
+        col=np.nonzero(cv.p[:,x+cv.ox])[0]
+        if not len(col): continue
+        foot=min(int(col[-1])-cv.oy,1-abs(x)//2+(3 if abs(x)<4 else 0)); top=int(col[0])-cv.oy; n=max(0,foot-top); drop=min(n,int(gone*(.92+.16*jag[(x+cv.ox)//11])+jag[(x+cv.ox)//11]*7*(k>0)))
+        for y in range(top,foot-drop+1):
+            c=cv.get(x,y)
+            if c: o.px(x,y+drop,c)
+        if drop<n and k>0: [o.px(x,top+drop+j,INK if j==0 else C('brick',1+(x+j)%3)) for j in range(3) if top+drop+j<=foot]
+    for _ in range(5+k*4):
+        x=r.randrange(-44,45); y=-abs(x)//2+r.randrange(-1,4); q=r.choice([('brick',2),('stone',3),('white',3),('stone',4)]); o.rect(x,y-2,r.choice([3,4,5]),3,C(q[0],q[1]-1)); o.h_(x,y-2,3,C(*q))
+    return o
+def smoke(k):
+    """One puff after another, rising: each beat they are where the next one was."""
+    cv=Cv(40,64,20,60)
+    for i in range(9,-1,-1):
+        t=(i+k/8)/10; y=-4-t*48; x=round(4*sin(t*5+i%2)+t*7); q=(2.5+5.5*t)*(1 if t<.7 else (1-t)*3.3)
+        q>.8 and cv.blob(x,round(y),max(1.2,q),max(1.2,q*.85),'road',1,4)
+    return cv
+def dust(k):
+    """What a building becomes when it has nothing else to say."""
+    cv=Cv(160,96,80,70); r=R(21); g=(k+.8)/8
+    for i in range(26):
+        a_=r.random()*2*pi; d=(.35+.65*r.random())*(20+46*g**.6); x=cos(a_)*d; y=sin(a_)*d*.42-22-18*g*r.random(); q=(6+9*r.random())*(min(1,g*2.4) if g<.5 else (1-g)*2)
+        q>1 and cv.blob(round(x),round(y),q,q*.8,'walk',2,5)
+    return cv
+def puff(k):
+    cv=Cv(32,28,16,20)
+    for i,(dx,dy) in enumerate(((-6,0),(0,-3),(6,0),(2,2))): q=[2.4,3.6,3.2,2,1][k]; cv.blob(round(dx*(1+k*.28)),round(dy-k*1.3),q,q*.8,'walk',2,5)
+    return cv
+def copy_(k):
+    """Three copies of everything, leaving by the window."""
+    cv=Cv(48,48,24,44)
+    for i in range(3): t=(i+k/6)/3; x=round(-10+t*22+3*sin(t*9)); y=round(-6-t*30); w=3+(i+k)%2; cv.rect(x,y,w,4,C('white',4)); cv.h_(x,y+3,w,C('white',2)); cv.px(x+1,y+1,C('blue',2))
     return cv
 # --- resources and street things ----------------------------------------------------------------
 def tacos():
@@ -478,13 +556,28 @@ def bellman():
 TRUCK={'se':('a',1),'nw':('a',-1),'sw':('b',1),'ne':('b',-1)}
 # --- the list -------------------------------------------------------------------------------------
 B=dict(roma_command_post=vecindad_,barracks=cantina,depot=bodega,housing=azotea,registry=notaria,talavera=muro,bocina=bocinas)
+WORKS=('roma_command_post','barracks','depot','registry')
+def moved(fn,c,k):
+    global T
+    T=k; out=fn(c,k); T=None; return out
+def beats(f,works):
+    """The still picture and every beat of it, with the same lights on. [(picture, beat)]"""
+    global T,BUSY
+    lit=HOME.getstate(); o=[(f(),None)]; after=HOME.getstate()
+    for busy in(False,True)[:1+works]:
+        for k in range(BEATS): HOME.setstate(lit); T,BUSY=k,busy; o.append((f(),k))
+    T,BUSY=None,False; HOME.setstate(after); return o
 def catalogue():
     """id -> (frames, frame names, ground shadow: half width of its diamond, 0 for none)"""
     o={}
     for n,f in B.items():
-        c=f(); o['building_'+n]=([c],None,W); o['building_%s_d1'%n]=([damage(c,1)],None,W); o['building_%s_d2'%n]=([damage(c,2)],None,W)
-    for k in range(3): o['building_site_%d'%k]=([obra_(k)],None,W)
-    o['building_wonder']=([monumento()],None,W); o['prop_lot']=([lote_()],None,W); o['prop_rubble']=([cascajo()],None,0); o['prop_cibeles']=([cibeles_()],None,0); o['prop_plaza_medallion']=([medallon()],None,0)
+        cs=beats(f,n in WORKS); names=['idle']+['calm_%d'%k for k in range(BEATS)]+['busy_%d'%k for k in range(BEATS if n in WORKS else 0)]
+        for tail,fn in(('',lambda c,k:c),('_d1',lambda c,k:damage(c,1)),('_d2',lambda c,k:damage(c,2))): o['building_%s%s'%(n,tail)]=([moved(fn,c,k) for c,k in cs],names,W)
+        o['building_%s_fall'%n]=([fall(damage(cs[0][0],1),k) for k in range(6)],['f%d'%k for k in range(6)],0)
+    for k in range(3): o['building_site_%d'%k]=([c for c,_ in beats(lambda:obra_(k),False)],['idle']+['calm_%d'%q for q in range(BEATS)],W) if k==2 else ([obra_(k)],None,W)
+    m=beats(monumento,False); o['building_wonder']=([c for c,_ in m],['idle']+['calm_%d'%k for k in range(BEATS)],W); o['building_wonder_fall']=([fall(m[0][0],k) for k in range(6)],['f%d'%k for k in range(6)],0)
+    for n,f,k_ in(('smoke',smoke,8),('dust',dust,7),('puff',puff,5),('copies',copy_,6)): o['fx_'+n]=([f(k) for k in range(k_)],['f%d'%k for k in range(k_)],0)
+    o['prop_lot']=([lote_()],None,W); o['prop_rubble']=([cascajo()],None,0); o['prop_cibeles']=([cibeles_()],None,0); o['prop_plaza_medallion']=([medallon()],None,0)
     for n,f in dict(site_comida=tacos,site_materiales=ladrillos,site_varos=cajero,site_terrenos=terreno,food_field=milpa,owned_flowers=flores,barricade=barrera,metro=metro,cone=cono,stand=puesto_,lamp=lamp).items(): o['prop_'+n]=([f()],None,{'site_comida':16,'site_materiales':17,'site_varos':12,'metro':22,'owned_flowers':9,'stand':20,'lamp':4}.get(n,0))
     o['prop_jacaranda']=(tree('jaca',3,.8,1),None,13); o['prop_tree']=(tree('leaf',5,.75,1),None,13)
     for v in range(4): o['prop_march_%d'%v]=([marcha(v)],None,0); o['prop_table_%d'%v]=([mesa(v)],None,8)

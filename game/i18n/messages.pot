@@ -8344,6 +8344,10 @@ msgid "Event synced to the audit."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Everyone is watching the roundabout. Alone there, you sell them water: 1 Varo every 2 seconds."
+msgstr ""
+
+#: skirmish_main.gd
 #, c-format
 msgid "Explore the larger district; destroy the opposing post or hold the center for %d seconds."
 msgstr ""
@@ -8766,6 +8770,10 @@ msgstr ""
 
 #: skirmish_main.gd ui/battle_hud.gd
 msgid "NO SELECTION"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Nobody gets in or out. Alone on the pitch: 1 Varo every 2 seconds."
 msgstr ""
 
 #: skirmish_main.gd
@@ -9563,7 +9571,7 @@ msgid "%s complete."
 msgstr ""
 
 #: skirmish.gd
-msgid "2v2 requires a large solo Conquest map."
+msgid "2v2 requires a solo Conquest match on a map with four homes."
 msgstr ""
 
 #: skirmish.gd
@@ -10031,6 +10039,10 @@ msgstr ""
 
 #: ui/battle_hud.gd
 msgid "Your side held the center long enough."
+msgstr ""
+
+#: ui/ending.gd
+msgid "Tap the street to see the board"
 msgstr ""
 
 #: ui/home_screen.gd
