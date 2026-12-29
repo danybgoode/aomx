@@ -21,7 +21,7 @@ The GDD sets the full standalone game's design direction. The roadmap and funded
 
 ## Credits
 
-The streets of the Insurgentes map were read from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, available under the Open Database License. `scripts/insurgentes_map.py` holds the positions used and builds the board from them; houses, lots and resources are invented.
+The streets of the Insurgentes and University Stadium maps were read from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, available under the Open Database License. `scripts/insurgentes_map.py` and `scripts/estadio_map.py` hold the positions used and build the boards from them; houses, lots and resources are invented.
 
 ## Golden Frijoles
 

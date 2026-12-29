@@ -3,7 +3,8 @@ extends SceneTree
 #   Godot --headless --path game --script res://tests/bake_boards.gd
 const Scene = preload("res://skirmish_main.tscn")
 const Skirmish = preload("res://skirmish.gd")
-const COLORS := {"grass": Color("629b3c"), "asphalt": Color("ddccb9"), "plaza": Color("ffd04f")}
+const COLORS := {"grass": Color("629b3c"), "asphalt": Color("ddccb9"), "plaza": Color("ffd04f"),
+	"field": Color("a3c64c"), "track": Color("d8694a"), "water": Color("4aa8d6")}
 const TEAMS := [Color("3873cf"), Color("de3440")]
 const W := 64  # art pixels; saved five times bigger so they stay square on a card
 const H := 42
@@ -28,12 +29,12 @@ func _run() -> void:
 				var step := (side + tall) * 0.5 / half
 				var tile := Vector2(p.x + p.y * 2.0, p.y * 2.0 - p.x) * 0.5 * step + Vector2(side, tall) * 0.5
 				if tile.x >= 0 and tile.y >= 0 and tile.x < side and tile.y < tall:
-					var kind: String = client._terrain_id(Vector2i(tile)).trim_prefix("terrain_").trim_prefix("cdmx_").get_slice("_", 0)
+					var kind: String = client._terrain_id(Vector2i(tile)).trim_prefix("px_").trim_prefix("terrain_").trim_prefix("cdmx_").get_slice("_", 0)
 					# At this size only the streets tell one map from another, not the pavement or the walls.
 					if kind == "asphalt" and not client.sim.is_avenue(Vector2i(tile)):
 						kind = "grass"
 					# Real avenues are narrow and slanted: a dot is street if any of what it covers is.
-					if not client.sim.ground.is_empty() and kind != "plaza":
+					if not client.sim.ground.is_empty() and kind not in ["plaza", "field", "track", "water"]:
 						for near: Vector2 in [Vector2(-0.6, -0.6), Vector2(0.6, -0.6), Vector2(-0.6, 0.6), Vector2(0.6, 0.6)]:
 							if client.sim.is_avenue(Vector2i((tile + near).floor())):
 								kind = "asphalt"

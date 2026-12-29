@@ -8233,6 +8233,11 @@ msgid "Destroy the enemy Vecindad or hold the Insurgentes roundabout for %d seco
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "Destroy the enemy Vecindad or hold the stadium for %d seconds."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Destroy the opposing command post or hold Cibeles for 120 seconds."
 msgstr ""
 
@@ -8348,6 +8353,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "From the roundabout you can see who is coming."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "From the top row you can see who is coming."
 msgstr ""
 
 #: skirmish_main.gd
@@ -9263,6 +9272,10 @@ msgid "The enemy is holding %s! Send a fighter within %d seconds or you lose."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "The enemy is in the top row and can see everything around the stadium."
+msgstr ""
+
+#: skirmish_main.gd
 #, c-format
 msgid "The march holds the avenues: %s"
 msgstr ""
@@ -9291,6 +9304,18 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "The roundabout pays: 1 Varo every 2 seconds while you hold it."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "the stadium"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "The stadium is paying the enemy. Send fighters."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "The stadium pays: 1 Varo every 2 seconds while you hold it."
 msgstr ""
 
 #: skirmish_main.gd
@@ -9333,6 +9358,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "TRY AGAIN"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "University Stadium"
 msgstr ""
 
 #: skirmish_main.gd
@@ -9712,6 +9741,10 @@ msgid "Main menu"
 msgstr ""
 
 #: ui/battle_hud.gd
+msgid "Maps marked “Real streets” were drawn from: © OpenStreetMap contributors, openstreetmap.org/copyright"
+msgstr ""
+
+#: ui/battle_hud.gd
 msgid "Match time"
 msgstr ""
 
@@ -9863,10 +9896,6 @@ msgstr ""
 
 #: ui/battle_hud.gd
 msgid "The enemy held the center long enough."
-msgstr ""
-
-#: ui/battle_hud.gd
-msgid "The Insurgentes map follows real streets: © OpenStreetMap contributors, openstreetmap.org/copyright"
 msgstr ""
 
 #: ui/battle_hud.gd
@@ -10084,6 +10113,10 @@ msgstr ""
 
 #: ui/home_screen.gd
 msgid "THAT'S ENOUGH"
+msgstr ""
+
+#: ui/home_screen.gd
+msgid "The Stadium"
 msgstr ""
 
 #: ui/home_screen.gd

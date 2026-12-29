@@ -526,9 +526,13 @@ def rgba(cs,sh):
 def write(game):
     from PIL import Image
     G=game+'/assets/'; os.makedirs(G+'render/pixel',exist_ok=True); A=[]
-    for n,(cs,names,sh) in catalogue().items():
-        im,size,piv=rgba(cs,sh); p='render/pixel/px_%s.png'%n; Image.fromarray(im,'RGBA').save(G+p,optimize=True)
-        A.append(dict(id='px_'+n,category=n.split('_')[0],path='res://assets/'+p,canvas=list(size),pivot=[int(v) for v in piv],rights='project-original-procedural',runtime_use='match',export_sha256=hashlib.sha256(open(G+p,'rb').read()).hexdigest(),export_recipe='art/pixel/juego.py',**({'frames':names} if names else {})))
+    from relieve import catalogue_cu
+    for n,(cs,names,sh,*kind) in {**catalogue(),**catalogue_cu()}.items():
+        im,size,piv=rgba(cs,sh)
+        if kind:                                                     # many pieces: rows of twenty, so no phone meets a picture too wide for it
+            w,h=size; n_=len(cs); im=np.concatenate([np.pad(im[:,r*20*w:(r+1)*20*w],((0,0),(0,max(0,20*w-im[:,r*20*w:(r+1)*20*w].shape[1])),(0,0))) for r in range((n_+19)//20)])
+        p='render/pixel/px_%s.png'%n; Image.fromarray(im,'RGBA').save(G+p,optimize=True)
+        A.append(dict(id='px_'+n,category=n.split('_')[0],path='res://assets/'+p,canvas=list(size),pivot=[int(v) for v in piv],rights='project-original-procedural',runtime_use='match',export_sha256=hashlib.sha256(open(G+p,'rb').read()).hexdigest(),export_recipe='art/pixel/juego.py',**({'frames':names} if names else {}),**({'pieces':True} if kind else {})))
     d=json.load(open(G+'pixel-pack.json')); d['assets']=[a for a in d['assets'] if a['export_recipe']!='art/pixel/juego.py']+A; json.dump(d,open(G+'pixel-pack.json','w'),separators=(',',':')); print(len(A),'sprites',sum(os.path.getsize(G+a['path'][13:]) for a in A)//1024,'KB')
 def see(path):
     from PIL import Image
