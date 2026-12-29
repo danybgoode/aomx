@@ -1546,6 +1546,7 @@ func _on_online_seats(seats: Array) -> void:
 	outbox.faction = str(seats[online_side].club)
 	if choosing_faction:
 		if before != seats:
+			home.table_scene.still = reduced_motion
 			home.set_table(seats if online_client.status == "waiting" else [], invite_code)
 		return
 	if before.size() != 4:

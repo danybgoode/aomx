@@ -46,6 +46,10 @@ The endings use the same street (`game/ui/ending.gd`): `intro.py` also draws eve
 
 Buildings move because their drawing functions in `juego.py` read `T` (the beat, 0 to 5) and `BUSY`. With `T=None` they draw the still picture, which is always the first frame. `beats()` draws the rest with the same windows lit; `fall()` is the collapse. `game/ui/building_life.gd` says when each one plays.
 
+## Each club's buildings, and the rain
+
+`clubes.py` paints the five buildings for the four clubs over the drawings in `juego.py`: a paint map, a wall skin, things on the roof and a sign. `python clubes.py X.png` shows them. They are 80 sheets, so the game loads only the clubs in the match (`on_demand` in the pack, `ensure()` in `game/art_catalog.gd`). `lluvia.py` draws puddles, splashes, umbrellas and the tarp over a stand; `game/ui/rain.gd` says where and when. Both go at the end of `juego.py`, so the lit windows of everything else stay as they were.
+
 ## A map of real streets
 
 `scripts/real_map.py` is the shared part (streets, half tiles, houses, trees, fairness); `scripts/estadio_map.py` and `scripts/castillo_map.py` use it.

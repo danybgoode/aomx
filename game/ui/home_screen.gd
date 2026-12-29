@@ -4,6 +4,7 @@ extends Control
 # It only builds and places things. What each choice means stays in skirmish_main.gd.
 const HudSkin = preload("res://ui/hud_skin.gd")
 const HomeRail = preload("res://ui/home_rail.gd")
+const TableScene = preload("res://ui/table_scene.gd")
 const PictureChoice = preload("res://ui/picture_choice.gd")
 const Skirmish = preload("res://skirmish.gd")
 const Canon = preload("res://canon.gd")
@@ -37,6 +38,8 @@ var room_size: Container
 var room_board: Container
 var tables: Array[Container] = []
 var table_words: Label
+var table_scene: Control
+var table_seats: Array = []
 var table_code: Label
 var table_copy: Button
 var table_start: Button
@@ -276,14 +279,21 @@ func _size_room(size_index: int) -> void:
 ## Where up to four friends sit down before a 2 v 2.
 func _build_table(parent: Node) -> void:
 	var table := _block("table", parent, "")
+	table_scene = TableScene.new()
+	table.add_child(table_scene)
 	table_words = _words(table, "", 15, HudSkin.PAPER_MUTED)
 	var sides := _grid(table)
 	sides.name = "Teams"
 	for team in 2:
-		var chairs := _choice(_block(["friends", "rivals"][team], sides, ["Your team", "The other team"][team]), 120, 56)
+		var chairs := _choice(_block(["friends", "rivals"][team], sides, ["Your team", "The other team"][team]), 120, 40)
 		for chair in 2:
 			chairs.add_item("Free seat", "Tap to sit here")
-		chairs.item_selected.connect(func(chair: int) -> void: chair_picked.emit(int(chairs.get_meta("sides")[chair])))
+		chairs.item_selected.connect(func(chair: int) -> void:
+			var side := int(chairs.get_meta("sides")[chair])
+			# The yellow card stays where you are until the host says you moved.
+			_mark_chairs()
+			if not table_seats[side].taken:
+				chair_picked.emit(side))
 		tables.append(chairs)
 	table_code = _words(table, "", 17)
 	table_code.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -298,9 +308,15 @@ func _build_table(parent: Node) -> void:
 	for button in [table_start, table_copy, table_leave]:
 		button.custom_minimum_size.x = 150
 
+func _mark_chairs() -> void:
+	for chairs in tables:
+		var sides: Array = chairs.get_meta("sides")
+		chairs.select(0 if table_seats[sides[0]].you else 1 if table_seats[sides[1]].you else -1)
+
 ## `seats` comes from the host: {taken, you, host, computer, club} in the order of the sides. Empty puts the table away.
 func set_table(seats: Array, room_code: String = "") -> void:
 	at_table = seats.size() == 4
+	table_seats = seats
 	if at_table:
 		var mine := 0
 		for side in 4:
@@ -310,18 +326,15 @@ func set_table(seats: Array, room_code: String = "") -> void:
 		for team in 2:
 			var here := [mine % 2, mine % 2 + 2] if team == 0 else [1 - mine % 2, 3 - mine % 2]
 			tables[team].set_meta("sides", here)
-			var chosen := -1
 			for chair in 2:
 				var seat: Dictionary = seats[here[chair]]
 				var club: String = seat.club
-				if seat.you:
-					chosen = chair
-				elif seat.taken:
+				table_scene.chairs[team * 2 + chair] = bool(seat.taken)
+				if seat.taken and not seat.you:
 					others += 1
 				tables[team].set_item(chair, GameText.source(club), "You" if seat.you else "A friend" if seat.taken else "Tap to sit here")
 				tables[team].set_pictures(chair, [HudSkin.CRESTS[club]])
-				tables[team].set_item_disabled(chair, seat.taken and not seat.you)
-			tables[team].select(chosen)
+		_mark_chairs()
 		var hosting: bool = seats[mine].host
 		table_start.visible = hosting
 		table_start.disabled = others == 0
@@ -354,6 +367,8 @@ func dress(art: RefCounted) -> void:
 	goal.set_pictures(1, [post])
 	goal.set_pictures(2, [art.texture("mq_landmark_roma")])
 	rival.set_pictures(0, [red])
+	table_scene.art = art
+	table_scene.visible = art.style == "pixel"
 	surprises.set_pictures(0, [art.texture("mq_prop_barricade")])
 	surprises.set_pictures(1, [art.texture("mq_prop_jacaranda")])
 	for i in 4:
@@ -442,7 +457,7 @@ func layout(view: Vector2, ui_scale: float) -> void:
 	for picture in step_pictures:
 		picture.custom_minimum_size.y = 190.0 if panel.size.y > 560.0 and steps.columns == 4 else 120.0
 	for friend in friends:
-		friend.custom_minimum_size = Vector2(130, 150) if panel.size.y > 560.0 else Vector2(84 if inner > 300.0 else 56, 90)
+		friend.custom_minimum_size = Vector2(110, 110) if panel.size.y > 560.0 else Vector2(84 if inner > 300.0 else 56, 90)
 	# A tall sheet has room for bigger pictures.
 	var roomy := panel.size.y > 640.0 and pair.columns == 2
 	for row in [[club, 100.0, 78.0], [board, 60.0, 52.0], [spice, 100.0, 52.0]]:
@@ -451,6 +466,7 @@ func layout(view: Vector2, ui_scale: float) -> void:
 	board.card_width = 120.0 if roomy else 80.0
 	board.queue_sort()
 	blocks.host.get_parent().columns = 2 if inner > 560.0 else 1
+	table_scene.custom_minimum_size.y = 184.0 if panel.size.y > 440.0 else 92.0
 	blocks.friends.get_parent().columns = blocks.host.get_parent().columns
 	title.add_theme_font_size_override("font_size", 30 if inner > 480.0 else 24)
 	start.custom_minimum_size.y = 60 if view.y > 500.0 else 48
