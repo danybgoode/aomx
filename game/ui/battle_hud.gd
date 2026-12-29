@@ -235,7 +235,8 @@ func _desired_scale(view: Vector2) -> float:
 
 func _is_stacked(view: Vector2) -> bool:
 	# Narrow and short windows keep the scrolling touch layout.
-	return view.x < 1200.0 * user_scale or view.y < 700.0
+	# The text size has no say: bigger words must not hand a laptop the phone's bar.
+	return view.x < 1200.0 or view.y < 700.0
 
 func is_compact() -> bool:
 	return _is_stacked(size)
@@ -263,6 +264,9 @@ func _refresh_text_scale() -> void:
 	_apply_text_scale(top, _top_scale() / scale.x)
 	objective_button.caption_scale = minf(boost, 1.4)
 	objective_button.queue_redraw()
+	_apply_text_scale(selection_panel, minf(boost, _selection_line(size.x < 620.0, boost)))
+	_fit_goal()
+	_place_idle()
 
 func _apply_text_scale(node: Node, boost: float) -> void:
 	if node is Control:
@@ -343,7 +347,10 @@ func set_menu_alert(alert: bool) -> void:
 
 func set_objective_caption(wonder: bool) -> void:
 	objective_wonder = wonder
-	(objective_button as CommandButton).caption = objective_brief if not objective_brief.is_empty() else "WONDER" if wonder else "OBJECTIVES"
+	var words := objective_brief if not objective_brief.is_empty() else "WONDER" if wonder else "OBJECTIVES"
+	if (objective_button as CommandButton).caption != words:
+		(objective_button as CommandButton).caption = words
+		_fit_goal()
 
 func _build() -> void:
 	top = _panel(self, 5, true)
@@ -570,16 +577,18 @@ func cancel_restart() -> void:
 
 func _top_scale() -> float:
 	# The top bar is one line (two on a phone): it grows until it fills the width.
-	return minf(_desired_scale(size), size.x / (390.0 if size.x < 620.0 else 1000.0))
+	# Bigger text counts half here, because its numbers are large already.
+	return minf(_desired_scale(size) * (1.0 + user_scale) * 0.5 / user_scale, size.x / (390.0 if size.x < 620.0 else 1000.0))
 
 func _slot_height() -> float:
-	# A normal window keeps three quarters of its height for the city.
+	# A normal window keeps almost four fifths of its height for the city. Bigger
+	# text takes a little more, never a phone's share.
 	var rows := 3.0 if size.x < 620.0 else 2.0
 	var k := _desired_scale(size)
 	if size.x < 620.0:
-		return 60.0
-	var room := size.y * 0.36 if is_compact() else size.y * 0.25 - _top_row_height() - 6.0
-	return clampf((room - 16.0) / rows, 44.0, 74.0 * k)
+		return 52.0
+	var room := size.y * 0.3 if is_compact() else size.y * (0.215 + 0.06 * (user_scale - 1.0)) - _top_row_height() - 6.0
+	return clampf((room - 16.0) / rows, 44.0, 64.0 * k)
 
 func _bar_height() -> float:
 	if size.x < 620.0:
@@ -603,7 +612,7 @@ func _settle_top() -> void:
 	top_low.size = Vector2(size.x - 16.0, 30.0 * _top_scale())
 
 func _top_row_height() -> float:
-	return maxf(48.0, 46.0 * _top_scale())
+	return maxf(48.0 if is_compact() else 40.0, 40.0 * _top_scale())
 
 func _layout_top() -> void:
 	var w := size.x
@@ -639,7 +648,7 @@ func _layout_top() -> void:
 	_font(rent_label, 14 if narrow else 16)
 	_font(payday_label, 14 if narrow else 16)
 	for button: Button in [pause_button, menu_button]:
-		button.custom_minimum_size = Vector2(maxf(44.0, 46.0 * k), 40.0 * maxf(1.0, k))
+		button.custom_minimum_size = Vector2(maxf(44.0, 44.0 * k), 40.0 if is_compact() else 34.0 * maxf(1.0, k))
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 func _picture_size(number: Label, side: float) -> void:
@@ -653,7 +662,7 @@ func _layout_field() -> void:
 	var narrow := w < 620.0
 	var gap := 8.0
 	var y := top.size.y + gap
-	var map_size := Vector2(112, 105) * (1.0 if narrow else minf(k, 1.4)) if compact else Vector2(184, 150) * k
+	var map_size := Vector2(112, 105) * (1.0 if narrow else clampf(k / user_scale, 1.0, 1.4)) if compact else Vector2(184, 150) * k / user_scale
 	minimap.position = Vector2(w - map_size.x - gap, y)
 	minimap.size = map_size
 	if not objective_panel.has_meta("initially_collapsed"):
@@ -667,18 +676,17 @@ func _layout_field() -> void:
 	objective_button.size_flags_horizontal = Control.SIZE_FILL
 	var pad := 6.0 if open else 0.0
 	objective_panel.position = Vector2(gap, y)
-	objective_panel.size = Vector2(minf(330.0 * k, w - map_size.x - 3.0 * gap), button_h + 2.0 * pad + (106.0 * k if open else 0.0))
+	var goal_w := minf(330.0 * k, w - map_size.x - 3.0 * gap)
+	objective_panel.size = Vector2(goal_w, button_h + 2.0 * pad + (106.0 * k if open else 0.0))
 	var objective_content: VBoxContainer = objective_panel.get_child(0)
 	objective_content.position = Vector2(pad, pad)
 	objective_content.size = objective_panel.size - Vector2(pad, pad) * 2.0
 	set_objective_caption(objective_wonder)
 	_font(idle_button, 14)
 	if narrow:
-		_place_notice(Vector2(gap, minimap.position.y + map_size.y + gap), Vector2(w - 2.0 * gap, 60.0))
-		idle_button.position = objective_panel.position + Vector2(0, objective_panel.size.y + gap)
-		idle_button.size = Vector2(objective_panel.size.x, 44.0)
+		_place_notice(Vector2(gap, minimap.position.y + map_size.y + gap), Vector2(w - 2.0 * gap, 60.0 * minf(k, 1.3)))
 	else:
-		var notice_w := minf(560.0 * k, w - 2.0 * (maxf(objective_panel.size.x, map_size.x) + 2.0 * gap))
+		var notice_w := minf(560.0 * k, w - 2.0 * (maxf(goal_w, map_size.x) + 2.0 * gap))
 		var notice_y := y
 		if notice_w < 300.0 * k:
 			# No room in the middle: under the goal instead.
@@ -687,11 +695,36 @@ func _layout_field() -> void:
 			_place_notice(Vector2(gap, notice_y), Vector2(notice_w, 56.0 * k))
 		else:
 			_place_notice(Vector2((w - notice_w) * 0.5, notice_y), Vector2(notice_w, 56.0 * k))
-		idle_button.position = minimap.position + Vector2(0, map_size.y + gap)
-		idle_button.size = Vector2(map_size.x, maxf(34.0 * k, 44.0 if compact else 0.0))
 	_font(notification_label, 14)
 	_font(command_help, 14)
 	_refresh_idle()
+
+## Closed, the goal is as wide as its words and no wider.
+func _fit_goal() -> void:
+	if objective_body.visible:
+		return
+	var button: CommandButton = objective_button
+	var limit := minf(330.0 * _desired_scale(size), size.x - minimap.size.x - 24.0)
+	# Digits count as the widest one, so a countdown doesn't make it tremble.
+	var words := ""
+	for letter in tr(button.caption).to_upper():
+		words += "0" if letter.is_valid_int() else letter
+	var side := minf((objective_button.custom_minimum_size.y - HudSkin.LIP) * 0.62, 26.0)
+	var wanted := side + 34.0 + HudSkin.SIGN.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(14.0 * button.caption_scale)).x
+	# A one-line button has to stay a one-line shape.
+	objective_panel.size.x = minf(limit, maxf(wanted, objective_button.custom_minimum_size.y * 3.6))
+	objective_panel.get_child(0).size.x = objective_panel.size.x
+
+func _place_idle() -> void:
+	# As wide as its words, and measured from the edge it must not cross.
+	var height := maxf(34.0 * _desired_scale(size), 44.0) if is_compact() else 34.0 * _desired_scale(size)
+	var wanted := idle_button.get_combined_minimum_size()
+	if size.x < 620.0:
+		idle_button.size = Vector2(wanted.x, 44.0)
+		idle_button.position = objective_panel.position + Vector2(0, objective_panel.size.y + 8.0)
+	else:
+		idle_button.size = Vector2(maxf(minimap.size.x, wanted.x), height)
+		idle_button.position = Vector2(size.x - 8.0 - idle_button.size.x, minimap.position.y + minimap.size.y + 8.0)
 
 func _place_notice(at: Vector2, area: Vector2) -> void:
 	notification_panel.position = at
@@ -839,12 +872,13 @@ func _layout_bar() -> void:
 	var select := Vector2(w - 12.0 - pad * 2.0, 72.0)
 	var item := Vector2((select.x - gap * 3.0) / 4.0, item_h)
 	if not narrow:
-		select = Vector2(minf(272.0 * k, w * 0.28), bar_h - pad * 2.0)
-		item.x = minf(108.0 * k, (w - 12.0 - pad * 3.0 - select.x + gap) / 6.0 - gap)
+		select = Vector2(minf(272.0 * k, w * 0.25), bar_h - pad * 2.0)
+		item.x = minf(minf(108.0 * k, item_h * 1.85), (w - 12.0 - pad * 3.0 - select.x + gap) / 6.0 - gap)
 	var grid := Vector2(float(columns) * (item.x + gap) - gap, bar_h - pad * 2.0)
 	# The bar is the same size for everyone, so no order ever moves.
 	bottom.size = Vector2(w - 12.0 if narrow else pad * 3.0 + select.x + grid.x, bar_h)
-	bottom.position = Vector2((w - bottom.size.x) * 0.5, size.y - bar_h - 6.0)
+	# From the corner: what a selection doesn't use on the right stays city.
+	bottom.position = Vector2(6.0, size.y - bar_h - 6.0)
 	selection_panel.position = Vector2(pad, pad)
 	selection_panel.size = select
 	command_panel.position = Vector2(pad, pad * 2.0 + select.y) if narrow else Vector2(pad * 2.0 + select.x, pad)
@@ -858,15 +892,15 @@ func _layout_bar() -> void:
 		button.custom_minimum_size = Vector2.ZERO
 		button.position = slot_wells[SLOTS[action]].position
 		button.size = item
-		button.caption_scale = clampf(minf(item.x / 100.0, item_h / 62.0), 0.85, 1.6)
+		button.caption_scale = clampf(minf(item.x / 100.0, item_h / 62.0) * (1.0 + (user_scale - 1.0) * 0.4), 0.85, 1.6)
 		button.touch = narrow
 		button.queue_redraw()
 	_font(selection_title, 18)
 	_font(selection_hp_label, 13)
 	_font(selection_details, 14)
 	_font(selection_stats, 13)
-	_layout_selection(narrow, k)
 	_refresh_wells()
+	_layout_selection(narrow, k)
 
 func _refresh_wells() -> void:
 	for well in slot_wells:
@@ -874,6 +908,29 @@ func _refresh_wells() -> void:
 	for action: String in SLOTS:
 		if command_buttons[action].visible:
 			slot_wells[SLOTS[action]].hide()
+	_trim_bar()
+
+## The bar ends at the last order in use. Orders keep their places.
+func _trim_bar() -> void:
+	var narrow := size.x < 620.0
+	var used := 0.0
+	for action: String in SLOTS:
+		if command_buttons[action].visible:
+			used = maxf(used, slot_wells[SLOTS[action]].position.x + slot_wells[SLOTS[action]].size.x)
+	command_panel.visible = used > 0.0
+	var height := _bar_height()
+	if narrow:
+		if used <= 0.0:
+			height = selection_panel.size.y + 12.0
+	else:
+		# With no orders beside them, the words get more room.
+		selection_panel.size.x = command_panel.position.x - 12.0 + (0.0 if used > 0.0 else minf(110.0 * _desired_scale(size), size.x * 0.12))
+		bottom.size.x = selection_panel.size.x + 12.0 + (used + 6.0 if used > 0.0 else 0.0)
+		for well in slot_wells:
+			if well.position.x >= used:
+				well.hide()
+	bottom.size.y = height
+	bottom.position.y = size.y - height - 6.0
 
 func set_idle(count: int) -> void:
 	if idle_count == count:
@@ -883,20 +940,25 @@ func set_idle(count: int) -> void:
 
 func _refresh_idle() -> void:
 	idle_button.text = tr("Idle workers: %d") % idle_count
+	_place_idle()
 	# On small screens the open goals list needs the same corner.
 	idle_button.visible = idle_count > 0 and not (is_compact() and objective_body.visible)
 
 func set_bar_visible(value: bool) -> void:
 	bottom.visible = value
 
+## How far the selection's words can grow before they run out of the panel.
+func _selection_line(narrow: bool, k: float) -> float:
+	return 1.0 if narrow else minf(k, (selection_panel.size.y - 12.0) / 92.0)
+
 func _layout_selection(narrow: bool, k: float) -> void:
 	# Portrait, name and health on one glance, details below.
 	var s := selection_panel.size
 	var inner := s.y - 12.0
-	var line := minf(k, inner / 92.0) if not narrow else 1.0
+	var line := _selection_line(narrow, k)
 	var group: CommandButton = command_buttons.group_select
 	group.custom_minimum_size = Vector2.ZERO
-	group.size = Vector2(84, minf(56.0, inner))
+	group.size = Vector2(84, minf(56.0, inner) if narrow else clampf(s.y - 58.0, 44.0, 56.0))
 	group.position = Vector2(s.x - 90.0, s.y - group.size.y - 6.0)
 	var right := 96.0 if group.visible and narrow else 8.0
 	var portrait := minf(76.0 * k, minf(inner, s.x * 0.3))
@@ -930,7 +992,7 @@ func _layout_selection(narrow: bool, k: float) -> void:
 	selection_stats.size = Vector2(maxf(0.0, text_w - (90.0 if group.visible and not narrow else 0.0)), maxf(0.0, s.y - stats_y - 4.0))
 	selection_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	selection_stats.clip_text = true
-	selection_stats.visible = not narrow and selection_stats.size.y >= 17.0 * k
+	selection_stats.visible = not narrow and selection_stats.size.y >= 17.0 * line
 
 func _canon_of(action: String) -> Dictionary:
 	if action == "build_wonder":

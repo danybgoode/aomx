@@ -418,6 +418,30 @@ func _run() -> void:
 			for button in client.command_buttons.values():
 				if button.visible:
 					check(button.get_global_rect().size.y >= 44, "mobile command touch target is at least 44 pixels high")
+	# The owner's laptop: the biggest text used to bring in the phone's bar and leave half the window.
+	client.hud_ui.objective_body.hide()
+	for viewport_size in [Vector2i(1510, 917), Vector2i(1280, 800)]:
+		root.size = viewport_size
+		for setting in [1.0, 1.25, 1.5]:
+			client._set_ui_scale(setting, false)
+			client.hud_ui.set_idle(12)
+			client._update_hud()
+			await process_frame
+			var label := "%s text at %s" % [setting, viewport_size]
+			var idle_rect: Rect2 = client.hud_ui.idle_button.get_global_rect()
+			check(client.hud_ui.bottom.visible and client.hud_ui.battlefield_share() >= (0.8 if setting == 1.0 else 0.75), "%s keeps the city (%.2f)" % [label, client.hud_ui.battlefield_share()])
+			check(idle_rect.end.x <= viewport_size.x and idle_rect.size.x >= client.hud_ui.idle_button.get_combined_minimum_size().x, label + " shows the whole idle button")
+	var kept: Array = [client.selected_id, client.selected_ids.duplicate()]
+	client.selected_id = -1
+	client.selected_ids.clear()
+	client.selected_source_tile = client.sim.resource_sources[Skirmish.HUMAN].comida.pos
+	client._update_hud()
+	check(client.hud_ui.bottom.visible and not client.hud_ui.command_panel.visible and is_equal_approx(client.hud_ui.bottom.size.x, client.hud_ui.selection_panel.size.x + 12.0), "a food stand shows no empty order places")
+	client.selected_source_tile = Vector2i(-1, -1)
+	client.selected_id = kept[0]
+	client.selected_ids.assign(kept[1])
+	client._set_ui_scale(1.0, false)
+	client._update_hud()
 	root.size = original_window_size
 	await process_frame
 	client.sim.entities[client.sim._find(Skirmish.COMPUTER, "command_post")].hp = 0
