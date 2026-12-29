@@ -112,7 +112,7 @@ jobs:
             wonder_cross_platform_hash_test.gd wonder_flag_cache_test.gd wonder_save_client_test.gd \
             skirmish_client_test.gd in_match_polish_test.gd platform_touch_test.gd campaign_missions_test.gd \
             campaign_progress_test.gd campaign_acts_test.gd campaign_flag_cache_test.gd campaign_client_test.gd large_map_client_test.gd \
-            newcomer_opening_test.gd first_match_client_test.gd large_map_layout_test.gd medium_map_test.gd insurgentes_map_test.gd estadio_map_test.gd castillo_map_test.gd map_events_test.gd map_events_view_test.gd intro_test.gd ending_test.gd building_life_test.gd rain_test.gd team_room_test.gd \
+            newcomer_opening_test.gd first_match_client_test.gd large_map_layout_test.gd medium_map_test.gd insurgentes_map_test.gd estadio_map_test.gd castillo_map_test.gd map_events_test.gd map_events_view_test.gd intro_test.gd ending_test.gd building_life_test.gd rain_test.gd team_room_test.gd multiplayer_rejoin_test.gd \
             solo_team_skirmish_test.gd solo_team_client_test.gd crowded_worker_income_test.gd \
             small_resource_spacing_test.gd maqueta_art_test.gd pixel_art_test.gd daylight_test.gd street_life_test.gd pixel_menu_test.gd geography_test.gd presentation_cues_test.gd \
             rules_content_test.gd strategic_economy_test.gd food_field_test.gd strategic_progression_test.gd \
