@@ -6,6 +6,7 @@ const AlphaConfig = preload("res://alpha_config.gd")
 const ArtCatalog = preload("res://art_catalog.gd")
 const PixelActor = preload("res://pixel_actor.gd")
 const RulesContent = preload("res://rules_content.gd")
+const BuildingLife = preload("res://ui/building_life.gd")
 const CrispPixelShader = preload("res://ui/crisp_pixel.gdshader")
 const BattleHud = preload("res://ui/battle_hud.gd")
 const HomeScreen = preload("res://ui/home_screen.gd")
@@ -46,6 +47,7 @@ const HiddenUnitShader = preload("res://ui/hidden_unit.gdshader")
 const FogShader = preload("res://ui/fog.gdshader")
 const Daylight = preload("res://ui/daylight.gd")
 const Intro = preload("res://ui/intro.gd")
+const Ending = preload("res://ui/ending.gd")
 const StreetLife = preload("res://ui/street_life.gd")
 const MapEvents = preload("res://ui/map_events.gd")
 const TERRAIN_MARGIN := 7
@@ -67,6 +69,9 @@ const UNIT_SHADOW := [Vector2(-9, 0), Vector2(-6, -3), Vector2(0, -4), Vector2(8
 const RESOURCE_COLORS := {"comida": Color("93d38b"), "materiales": Color("c4c8d2"), "varos": Color("f3c666"), "terrenos": Color("b9a4e8")}
 const AGE_NAMES := {"foranea": "Foránea", "universitaria": "Universitaria", "godin": "Godín", "gentrificacion": "Gentrificación"}
 const FACTION_NAMES := {"regios": "Regios", "poblanos": "Poblanos", "oaxaquenos": "Oaxaqueños", "veracruzanos": "Veracruzanos"}
+# In Conquest nobody holds anything, so these two say what is left.
+const CONQUEST_WORDS := {"match_day": "Nobody gets in or out. Alone on the pitch: 1 Varo every 2 seconds.",
+	"emos_punks": "Everyone is watching the roundabout. Alone there, you sell them water: 1 Varo every 2 seconds."}
 const MAP_NAMES := {"la_roma": "La Roma Small", "narvarte": "Narvarte Small", "copilco": "Copilco Small", "la_roma_medium": "La Roma Medium", "la_roma_large": "La Roma Large", "insurgentes": "Insurgentes", "estadio": "University Stadium", "castillo": "Chapultepec Castle"}
 # The maps a private room can be played on, in the order of the pictures. The host has the same list.
 const ROOM_MAPS := ["la_roma", "insurgentes", "estadio", "castillo"]
@@ -236,6 +241,8 @@ var fog_texture: ImageTexture
 var fog_key := ""
 var fog_sim := 0
 var intro_seen := false
+var ending: Ending
+var ending_board := 0  # the match somebody is watching live: only that one gets an ending
 var fog_band := 0
 var fog_tick := 0
 var income_floats: Array[Dictionary] = []
@@ -304,6 +311,7 @@ var fx_hit: Dictionary = {}
 var fx_known: Dictionary = {}
 var fx_debris: Array = []
 var fx_rubble: Array = []
+var building_life := BuildingLife.new()
 var critters: Array = []
 var fx_rng := RandomNumberGenerator.new()
 var reduced_effects := false
@@ -663,6 +671,65 @@ func _play_intro() -> void:
 		intro_seen = true
 		_save_ui_settings()
 
+## The street after the match. A replay, a save already over and the campaign, which has its own pictures, go straight to the card.
+func _step_ending() -> void:
+	if choosing_faction or campaign_mode or offline_replay or replay_active or art_style != "pixel":
+		ending_board = 0
+		_close_ending()
+		return
+	if sim.result == "":
+		ending_board = _board_id()
+		_close_ending()
+	elif ending_board == _board_id():
+		ending_board = 0
+		if get_tree().current_scene == self and DisplayServer.get_name() != "headless":
+			_play_ending()
+
+func _play_ending() -> void:
+	ending = Ending.new()
+	ending.z_index = hud_ui.result_panel.z_index - 1
+	hud_ui.add_child(ending)
+	hud_ui.set_result_over_street(true)
+	ending.settled.connect(_update_hud, CONNECT_DEFERRED)
+	ending.finished.connect(_close_ending)
+	var mine: Array = _ending_cast(Skirmish.HUMAN)
+	var theirs: Array = _ending_cast(Skirmish.COMPUTER)
+	if sim.team_mode:
+		# Two clubs a side: the ones who fight, and the one who carried the boxes.
+		mine = _mixed(mine, _ending_cast(Skirmish.ALLY))
+		theirs = _mixed(theirs, _ending_cast(Skirmish.SECOND_OPPONENT))
+	ending.show_ending(art, sim.result, mine, theirs, cue_voices[0].volume_db, hud_ui.sound_mute.button_pressed or hud_ui.sound_volume.value <= 0, reduced_motion)
+
+## One from each club in turn, and nobody twice.
+static func _mixed(one: Array, other: Array) -> Array:
+	var crowd: Array = []
+	for i in maxi(one.size(), other.size()):
+		for club: Array in [one, other]:
+			if i < club.size() and club[i] not in crowd:
+				crowd.append(club[i])
+	return crowd
+
+## A club's people by their pixel names, the fighters first.
+func _ending_cast(side: int) -> Array:
+	var cast: Array = []
+	for kind in ["melee", "worker", "ranged", "support", "armored", "siege"]:
+		var id := _club_unit_art(kind, "blue", _club(side), 1)
+		if id == "":
+			id = art.resolve(_canon_art_id(kind, "blue"))
+		var who := id.trim_prefix("px_unit_").trim_suffix("_blue")
+		if who not in cast:
+			cast.append(who)
+	return cast
+
+func _close_ending() -> void:
+	if ending == null:
+		return
+	var over := ending
+	ending = null
+	hud_ui.set_result_over_street(false)
+	if not over.done:
+		over.finish()
+
 func _baseline_presentation() -> void:
 	cue_policy.reset()
 	cue_effects.clear()
@@ -815,7 +882,7 @@ func _center_name() -> String:
 
 func _starting_camera_tile() -> Vector2i:
 	if sim.map_id in RulesContent.EXPANSION_MAP_IDS:
-		return sim._team_start_point(sim.content.map.workers, Skirmish.HUMAN)
+		return sim._team_start_point("workers", Skirmish.HUMAN)
 	var home_post: int = sim._find(Skirmish.HUMAN, "command_post")
 	if home_post != -1 and hud_ui.is_compact():
 		return sim.entities[home_post].pos
@@ -1012,6 +1079,8 @@ func _goal_text() -> String:
 
 func _show_setup() -> void:
 	choosing_faction = true
+	ending_board = 0
+	_close_ending()
 	next_map_seed = randi_range(1, 2147483647)
 	touch_points.clear()
 	touch_multifinger = false
@@ -1085,7 +1154,8 @@ func _choose_mode(index: int) -> void:
 			selected_map = chapter.data.map_id
 			setup_map.select(Skirmish.MAP_IDS.find(selected_map))
 	if team_mode:
-		selected_map = "la_roma_large"
+		if selected_map not in RulesContent.TEAM_MAP_IDS:
+			selected_map = "la_roma_large"
 		setup_map.select(Skirmish.MAP_IDS.find(selected_map))
 		selected_objective = "conquest"
 		setup_objective.select(Skirmish.OBJECTIVE_IDS.find(selected_objective))
@@ -1122,7 +1192,8 @@ func _refresh_campaign_setup() -> void:
 	if campaign_mode and not _campaign_allowed():
 		campaign_mode = false
 		setup_mode.select(0)
-	setup_map.disabled = team_mode
+	for i in Skirmish.MAP_IDS.size():
+		setup_map.set_item_disabled(i, team_mode and Skirmish.MAP_IDS[i] not in RulesContent.TEAM_MAP_IDS)
 	if not campaign_mode:
 		return
 	var progress := CampaignProgress.read(campaign_progress_path)
@@ -1187,7 +1258,7 @@ func _mission_title(id: String) -> String:
 	return str(found.data.title) if found.ok else id.replace("_", " ").capitalize()
 
 func _choose_map(index: int) -> void:
-	if index >= 0 and index < Skirmish.MAP_IDS.size():
+	if index >= 0 and index < Skirmish.MAP_IDS.size() and (not team_mode or Skirmish.MAP_IDS[index] in RulesContent.TEAM_MAP_IDS):
 		selected_map = Skirmish.MAP_IDS[index]
 		setup_map.select(index)
 		_refresh_wonder_setup()
@@ -3167,7 +3238,7 @@ func _update_city() -> void:
 	if not event.is_empty():
 		var on: bool = event.left > 0
 		hud_ui.set_city(rent, sim.rent_late[Skirmish.HUMAN] or due > sim.balance(Skirmish.HUMAN, "varos"), _countdown(event.left if on else event.starts_in), on, event.id)
-		hud_ui.payday_badge.tooltip_text = tr("%s: time left" if on else "%s: it starts in") % tr(Canon.city(event.id).name) + "\n" + tr(Canon.city(event.id).plain)
+		hud_ui.payday_badge.tooltip_text = tr("%s: time left" if on else "%s: it starts in") % tr(Canon.city(event.id).name) + "\n" + tr(_event_plain(event.id))
 	var picked: Array[String] = []
 	for card_id in sim.age_cards[Skirmish.HUMAN]:
 		picked.append("%s: %s" % [GameText.name(str(card_id)), tr(Canon.card(str(card_id)).plain)])
@@ -3199,6 +3270,10 @@ func _observe_city() -> void:
 	last_rent_due = sim.rent_due(Skirmish.HUMAN)
 	last_payday_due = sim.payday_due(Skirmish.HUMAN)
 
+func _event_plain(id: String) -> String:
+	var plain := str(Canon.city(id).plain)
+	return plain if sim.objective_id != "conquest" else str(CONQUEST_WORDS.get(id, plain))
+
 ## Heard twice: 20 seconds before, so there is time to do something about it, and when it starts.
 func _observe_city_event() -> void:
 	var event: Dictionary = sim.city_event()
@@ -3209,10 +3284,11 @@ func _observe_city_event() -> void:
 	if event.is_empty() or replay_active or offline_replay:
 		return
 	var words: Dictionary = Canon.city(event.id)
+	var plain := _event_plain(event.id)
 	if event.left > 0:
-		hud_ui.show_notice(tr("%s: %d seconds. %s") % [tr(words.name), ceili(float(event.left) / 10.0), tr(words.plain)], true)
+		hud_ui.show_notice(tr("%s: %d seconds. %s") % [tr(words.name), ceili(float(event.left) / 10.0), tr(plain)], true)
 	else:
-		hud_ui.show_notice(tr("In %d seconds: %s. %s") % [ceili(float(event.starts_in) / 10.0), tr(words.name), tr(words.plain)], true)
+		hud_ui.show_notice(tr("In %d seconds: %s. %s") % [ceili(float(event.starts_in) / 10.0), tr(words.name), tr(plain)], true)
 	_emit_cue("objective", "%s:event:%s:%d" % [match_id, now, sim.tick_number], Vector2i(-1, -1))
 
 func _observe_twist() -> void:
@@ -3456,7 +3532,10 @@ func _update_hud() -> void:
 	if alert and last_alert_state != "attention":
 		ui.show_notice("Sync needs attention • open menu", true)
 	last_alert_state = "attention" if alert else "clear"
-	if campaign_mode and sim.mission_result != "":
+	_step_ending()
+	if ending != null and not ending.is_settled:
+		ui.show_result("", "")
+	elif campaign_mode and sim.mission_result != "":
 		ui.show_result(sim.mission_result, "Mission complete" if sim.mission_result == "win" else "Mission failed")
 		var story: Dictionary = sim.mission_definition.story
 		var last_act: bool = sim.mission_id == CampaignMissions.FINALE
@@ -3919,8 +3998,10 @@ func _step_pixel_life(delta: float) -> void:
 		pixel_life.clear()
 		pixel_glide.clear()
 		pixel_fallen.clear()
+		building_life.clear()
 	if not paused:
 		pixel_clock += delta * 1000.0
+	building_life.step(sim, pixel_clock, {"art_of": _actor_art_id, "ground_of": _actor_ground, "seen": _is_building_seen}, reduced_effects or reduced_motion)
 	var busy := not pixel_fallen.is_empty() or not pixel_glide.is_empty()
 	for id in sim.entities:
 		var e: Dictionary = sim.entities[id]
@@ -3959,6 +4040,34 @@ func _step_pixel_life(delta: float) -> void:
 	pixel_fallen = pixel_fallen.filter(func(gone: Dictionary) -> bool: return pixel_clock - gone.start < 4200.0)
 	if busy:
 		queue_redraw()
+
+func _is_building_seen(e: Dictionary) -> bool:
+	return not sim._is_enemy(Skirmish.HUMAN, e.side) or sim.is_entity_visible(Skirmish.HUMAN, e)
+
+## Smoke over a building in trouble, copies out of a busy registry, dust where somebody is building.
+func _draw_building_life(e: Dictionary, art_id: String, ground: Vector2) -> void:
+	if art_style != "pixel" or reduced_motion:
+		return
+	var step := int(pixel_clock / 110.0) + int(e.id)
+	if e.complete and art_id.ends_with("_d2"):
+		_draw_fx("smoke", ground + Vector2(-14 + int(e.id) % 3 * 12, art.top(art_id) - art.pivot(art_id).y + 22), step % 8)
+	if e.kind == "registry" and building_life.is_busy(e, not sim._is_enemy(Skirmish.HUMAN, e.side)):
+		_draw_fx("copies", ground + Vector2(26, -34), step % 6)
+	if not e.complete and sim.entities.values().any(func(other: Dictionary) -> bool: return other.job == "build" and other.path.is_empty() and other.side == e.side and sim._distance(other.pos, e.pos) <= 3):
+		_draw_fx("puff", ground + Vector2([-26, 8, 30][step / 5 % 3], [-14, -2, -16][step / 5 % 3]), step % 5)
+
+func _draw_fx(kind: String, at: Vector2, beat: int) -> void:
+	var id := "px_fx_" + kind
+	draw_texture(art.frame(id, "f%d" % beat), at.round() - art.pivot(id))
+
+## It goes down in its own dust, and what is left is a lot for sale (fx_rubble).
+func _draw_fall(fall: Dictionary) -> void:
+	var since: float = pixel_clock - fall.start
+	var id := BuildingLife.fall_art(fall.kind)
+	if since < BuildingLife.FALL * 6.0 and not reduced_motion:
+		draw_texture(art.frame(id, "f%d" % int(since / BuildingLife.FALL)), fall.ground - art.pivot(id))
+	if since > 150.0 and not reduced_motion and not reduced_effects:
+		_draw_fx("dust", fall.ground, clampi(int((since - 150.0) / BuildingLife.DUST), 0, 6))
 
 ## What a pixel character is doing right now: [action, milliseconds into it].
 func _pixel_act(e: Dictionary) -> Array:
@@ -4060,6 +4169,8 @@ func _step_critters(delta: float) -> void:
 func _draw_maqueta_ground(visible_board: Rect2) -> void:
 	for lot in fx_rubble:
 		var ground: Vector2 = lot.ground
+		if art_style == "pixel" and not reduced_motion and float(lot.seconds) > 19.4:
+			continue  # it is still coming down
 		if visible_board.grow(110).has_point(ground):
 			var tint := Color(1, 1, 1, clampf(float(lot.seconds) / 2.0, 0.0, 1.0))
 			draw_texture(art.texture("mq_prop_rubble"), ground - art.pivot("mq_prop_rubble"), tint)
@@ -4084,7 +4195,7 @@ func _draw_maqueta_ground(visible_board: Rect2) -> void:
 ## Maqueta units carry idle, walk and attack poses; the first sprites have one pose.
 func _pose_texture(e: Dictionary, art_id: String, is_building: bool) -> Texture2D:
 	if is_building:
-		return art.texture(art_id)
+		return art.texture(art_id) if art_style != "pixel" else art.frame(art_id, building_life.pose(e, not sim._is_enemy(Skirmish.HUMAN, e.side), pixel_clock, reduced_motion))
 	var pose := "idle"
 	if _is_striking(e):
 		pose = "attack"
@@ -5308,6 +5419,8 @@ func _draw() -> void:
 	var ids := _sorted_entity_ids()
 	var vacant: Array = sim.lots.filter(func(lot: Dictionary) -> bool: return lot.building == -1 and sim.is_explored(Skirmish.HUMAN, lot.pos) and visible_board.grow(110).has_point(_lot_ground(lot)))
 	vacant.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.pos.x + a.pos.y < b.pos.x + b.pos.y)
+	var falling: Array = building_life.falls.duplicate() if art_style == "pixel" else []
+	falling.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.depth < b.depth)
 	var closed: Array = scenery.filter(func(thing: Dictionary) -> bool: return visible_board.intersects(thing.rect))
 	var posts: Array = street_lamps.filter(func(tile: Vector2i) -> bool: return visible_board.grow(64).has_point(_tile_to_screen(tile))) if art_style == "pixel" else []
 	var passers := street_passing.duplicate()
@@ -5321,6 +5434,8 @@ func _draw() -> void:
 			_draw_lamp_post(posts.pop_front())
 		while not closed.is_empty() and closed[0].depth <= _draw_depth(e):
 			_draw_scenery(closed.pop_front())
+		while not falling.is_empty() and float(falling[0].depth) <= _draw_depth(e):
+			_draw_fall(falling.pop_front())
 		while not passers.is_empty() and float(passers[0].depth) <= _draw_depth(e):
 			_draw_passing(passers.pop_front())
 		while not vacant.is_empty() and vacant[0].pos.x + vacant[0].pos.y + 1 <= _draw_depth(e):
@@ -5373,6 +5488,7 @@ func _draw() -> void:
 			sprite_rect.position.x += sin(float(Time.get_ticks_msec()) * 0.08) * 2.5 * hit_left / 0.22
 		draw_texture_rect(_pose_texture(e, art_id, is_building) if pixel.is_empty() else pixel.texture, sprite_rect, false, Color(1.9, 1.9, 1.9) if hit_left > 0.12 else Color.WHITE)
 		if is_building:
+			_draw_building_life(e, art_id, ground)
 			var pole := ground + Vector2(0, art.top(art_id) - art.pivot(art_id).y)
 			draw_line(pole + Vector2(0, 6), pole + Vector2(0, -16), Color("2a2320"), 2.0)
 			draw_colored_polygon(PackedVector2Array([pole + Vector2(1, -16), pole + Vector2(19, -11), pole + Vector2(1, -5)]), _team_tint(e.side))
@@ -5439,6 +5555,11 @@ func _draw() -> void:
 		_draw_lot(lot)
 	for site in stands:
 		_draw_source(site, visible_board)
+	for fall in falling:
+		_draw_fall(fall)
+	if art_style == "pixel":
+		for puff in building_life.puffs:
+			_draw_fx("puff", puff.at, mini(4, int((pixel_clock - puff.start) / BuildingLife.PUFF)))
 	for chip in fx_debris:
 		var at: Vector2 = chip.pos - Vector2(0, chip.z)
 		draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(chip.color, clampf(float(chip.life), 0.0, 1.0)))

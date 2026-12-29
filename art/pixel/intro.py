@@ -73,9 +73,28 @@ def carrito(k):
     cv=Cv(28,34,14,32); speaker(cv,0,-4,k,1); cv.rect(-10,-4,20,2,C('wood',3)); cv.h_(-10,-3,20,C('wood',1))
     for x in(-7,6): cv.ell(x+.5,-.5,2.4,2.4,INK); cv.px(x+(k%2),-1,C('white',3))
     cv.outline(); return cv
+# --- the endings happen on the same street ---
+SITS=('foraneo','asambleista','godin','mirrey','broker','barista','bicitaxista')
+def sit(w,k,club):
+    """On a crate with a taco, one bite every six beats. Whoever fought can sit."""
+    cv=Cv(40,44,20,38); up=k in(2,3); cv.rect(-8,-7,14,8,C('gold',1)); cv.h_(-8,-7,14,C('gold',3)); [cv.v_(x,-6,6,C('wood',1)) for x in(-5,-1,3)]; cv.h_(-8,0,14,C('wood',0))
+    c=seat(w,k,'SE',tool=None,z=ZB[k],R=(3,7,20) if up else (6,7,13),L=(-5,6,9),face='blink' if up else ''); p=c.p.copy()
+    for l in range(4): p[c.p==IDX['tela'][l]]=C('club' if club=='blue' else 'tela',l)
+    c.p=p; cv.blit(c,0,-4); x,y=(4,-21) if up else (8,-15); cv.h_(x-1,y,4,C('gold',4)); cv.h_(x-1,y+1,4,C('gold',2)); cv.h_(x,y-1,2,C('leaf',3)); cv.px(x+1,y-1,C('red',2)); return cv
+def lona(k):
+    """The blue tarp that goes up on every pavement at the first drop, full of water in the middle."""
+    cv=Cv(136,74,0,0)
+    for x in(3,131): cv.v_(x,4,68,C('wood',3)); cv.v_(x+1,4,68,C('wood',1))
+    for x in range(134):
+        d=round(4*sin(pi*x/133)+1.2*sin(x/9+k*pi/3)); cv.v_(x,2+d,9,C('blue',2 if (x//17)%2 else 3)); cv.px(x,2+d,C('blue',4)); cv.px(x,10+d,C('blue',1))
+    for i in range(5): cv.v_(12+i*27,14+(k*4+i*7)%22,3,C('blue',4))
+    return cv
 def catalogue_intro():
     o={'intro_street':([street()],None),'intro_far':([far()],None),'intro_ground':([ground()],None),'intro_sky':([heaven(n) for n in SKY],['f%d'%k for k in range(4)]),'intro_shutter':([metal(k) for k in range(6)],['f%d'%k for k in range(6)]),
        'intro_fuente':([fuente(k) for k in range(6)],['f%d'%k for k in range(6)]),'intro_metro':([boca(0),boca(1)],['f0','f1']),'intro_carrito':([carrito(0),carrito(1)],['f0','f1'])}
+    b=['f%d'%k for k in range(6)]; o['intro_lona']=([lona(k) for k in range(6)],b)
+    for w in SITS:
+        for club in('blue','red'): o['intro_sit_%s_%s'%(w,club)]=([sit(w,k,club) for k in range(6)],b)
     return {n:(c,f,0) for n,(c,f) in o.items()}
 if __name__=='__main__':
     big=Cv(1010,560,0,0); st=street(); big.blit(heaven('alba'),0,0); big.blit(heaven('alba'),320,0); big.blit(heaven('dia'),640,0); big.blit(heaven('dia'),960,0); big.blit(far(),0,50); big.blit(far(),640,50); big.blit(st,0,8); [big.blit(ground(),x,140) for x in(0,320,640,960)]

@@ -51,6 +51,11 @@ func _initialize() -> void:
 	check(Save.restore(tampered).reason == "state_factions_invalid", "save rejects a forged ally faction")
 	var verified := Replay.verify(Replay.record(active))
 	check(verified.ok and verified.hash == active.state_hash(), "four-side replay reconstructs the match")
+	var hunt = Skirmish.new(Skirmish.REGIOS, {}, 23, "standard", "insurgentes", Skirmish.POBLANOS, "", "conquest", true, true)
+	check(hunt._ai_target_side(Skirmish.ALLY) == Skirmish.COMPUTER, "the friend starts with the first rival")
+	hunt.entities.erase(hunt._find(Skirmish.COMPUTER, "command_post"))
+	check(hunt._ai_target_side(Skirmish.ALLY) == Skirmish.SECOND_OPPONENT, "and goes for the other once that one is out")
+	_check_real_streets()
 	print("Solo 2v2 checks: %s" % ("PASS" if failures == 0 else "FAIL"))
 	quit(1 if failures else 0)
 
@@ -58,3 +63,49 @@ func check(ok: bool, label: String) -> void:
 	if not ok:
 		printerr("FAIL: ", label)
 		failures += 1
+
+## The three maps of real streets: a second pair of homes, as good as the first and fair to both teams.
+func _check_real_streets() -> void:
+	for map_id in ["insurgentes", "estadio", "castillo"]:
+		var game = Skirmish.new(Skirmish.REGIOS, {}, 23, "standard", map_id, Skirmish.POBLANOS, "", "conquest", true, true)
+		var walks := {}
+		for side in game._sides():
+			var post: Dictionary = game.entities[game._find(side, "command_post")]
+			var from: Vector2i = game.entities[game._find(side, "worker")].pos
+			check(game._clear_footprint(game._team_start_point("barracks_positions", side), side), "%s: side %d has room for a cantina" % [map_id, side])
+			for id in Skirmish.RESOURCE_IDS:
+				for far in [false, true]:
+					var source: Dictionary = (game.expansion_sources if far else game.resource_sources)[side][id]
+					var way: Array[Vector2i] = game._route_until(from, func(tile: Vector2i) -> bool: return game._distance(tile, source.pos) == 1)
+					check(not game._wall(source.pos) and (not way.is_empty() or game._distance(from, source.pos) == 1), "%s: side %d reaches %s" % [map_id, side, id])
+					walks["%d %s %s" % [side, id, far]] = way.size()
+			for site in game.map_sites:
+				check(game._distance(site.pos, post.pos) > 2, "%s: nothing sits on a doorstep" % map_id)
+		for id in Skirmish.RESOURCE_IDS:
+			for far in [false, true]:
+				check(absi(walks["2 %s %s" % [id, far]] - walks["3 %s %s" % [id, far]]) <= 2, "%s: both friends walk as far for %s" % [map_id, id])
+		check(_event_pay(map_id, [Skirmish.HUMAN, Skirmish.ALLY]) == [22, 22, 0] and _event_pay(map_id, [Skirmish.HUMAN, Skirmish.COMPUTER]) == ([22, 0, 22] if map_id == "castillo" else [0, 0, 0]),
+			"%s: a team shares the place, two teams do not" % map_id)
+		for i in 200:
+			game.tick()
+		var saved := Save.restore(Save.capture(game, "solo_" + "d".repeat(32)))
+		check(saved.ok and saved.game.state_hash() == game.state_hash(), "%s: a match of four saves and opens again" % map_id)
+		check(Replay.verify(Replay.record(game)).ok, "%s: and replays" % map_id)
+
+## What a whole event pays the player, the friend and the first rival when these sides have somebody there.
+func _event_pay(map_id: String, there: Array) -> Array:
+	var game = Skirmish.new(Skirmish.REGIOS, {}, 23, "standard", map_id, Skirmish.POBLANOS, "", "conquest", true, true)
+	var what := "comida" if map_id == "castillo" else "varos"
+	var middle: Vector2i = game._point(game.content.map.district_min)
+	for side in there:
+		for tile in range(0, 4):
+			var at := middle + Vector2i(tile, side)
+			if game._walkable(at):
+				game._add_entity(side, "melee", at)
+				break
+	var sides := [Skirmish.HUMAN, Skirmish.ALLY, Skirmish.COMPUTER]
+	var had := sides.map(func(side: int) -> int: return game.balance(side, what))
+	for tick in range(int(game.content.map.happening.first), int(game.content.map.happening.first) + int(game.content.map.happening.ticks)):
+		game.tick_number = tick
+		game._tick_happening()
+	return sides.map(func(side: int) -> int: return game.balance(side, what) - had[sides.find(side)])

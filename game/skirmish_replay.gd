@@ -50,7 +50,7 @@ static func verify(recording: Dictionary) -> Dictionary:
 		return _bad("replay_objective_invalid", 0)
 	if recording.has("team_mode") and recording.team_mode != true:
 		return _bad("replay_team_invalid", 0)
-	if recording.get("team_mode", false) and (recording.map_id != "la_roma_large" or recording.get("objective_id") != "conquest" or recording.has("mission_id")):
+	if recording.get("team_mode", false) and (recording.map_id not in RulesContent.TEAM_MAP_IDS or recording.get("objective_id") != "conquest" or recording.has("mission_id")):
 		return _bad("replay_team_invalid", 0)
 	if recording.has("events") and (recording.events != true or recording.has("mission_id")):
 		return _bad("replay_events_invalid", 0)

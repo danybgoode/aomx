@@ -395,3 +395,24 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Deliverables:** from the Metro at dawn to Cibeles in eight seconds, then only the three-second ending on later visits. Any key or tap skips it. Not shown with reduced motion, in Maqueta or with a room code waiting. No sound on the Web. `art/pixel/intro.py`, `game/ui/intro.gd`.
 - **Acceptance:** ends once, skips, fills the window, never runs in tests; seen in the exported Web build at desktop and phone size.
 - **Status:** ✅ shipped 2026-12-29 · [PR #275](https://github.com/danybgoode/aomx/pull/275), `4141886`, host first, Pages `64757e42`, `public-4141886fea55` Web #2962399, macOS #2962401 ([record](../docs/release/rts-emos-rooms-intro-release-2026-12-29.md)).
+
+## Slice 60 — Buildings that move and break
+- **Goal:** the buildings are as alive as the people around them.
+- **Inputs:** owner's request after slice 59 (2026-12-29).
+- **Deliverables:** every building has a calm loop (washing, a neon letter about to go, a cat on the bodega's boxes, the notary's clock, speakers) and four have a busy one while your side trains, researches or delivers. Dust where they are hit or built, smoke when badly hurt, and a collapse that sinks into its own dust. A rival's building never shows that it is busy. `art/pixel/juego.py`, `game/ui/building_life.gd`. View only; Maqueta unchanged.
+- **Acceptance:** Godot tests pass; the still pictures are unchanged; reduced motion shows only the still picture.
+- **Status:** building
+
+## Slice 61 — The endings
+- **Goal:** winning, losing and drawing each have a scene.
+- **Inputs:** owner's request after slice 59 (2026-12-29).
+- **Deliverables:** on the street of the opening: your club at Cibeles with rockets while the others go home; your club eating tacos under a tarp in the rain while the others party; or both clubs at the same taquería. Three to five seconds, any key or tap skips it, then the result card hangs over the scene. Not in the campaign, replays or Maqueta. `game/ui/ending.gd`, `art/pixel/intro.py`, three tunes in `art/pixel/sonidos.py`.
+- **Acceptance:** the card always arrives; seen at desktop and both phone shapes, and in the exported Web build.
+- **Status:** building
+
+## Slice 62 — 2 v 2 on the real-street maps
+- **Goal:** the match with a computer friend can be played on Insurgentes, the stadium and the castle.
+- **Inputs:** owner's request after slice 59 (2026-12-29); 2 v 2 only ran on the large La Roma map.
+- **Deliverables:** a second pair of homes per map, as far from everything and with as much open ground as the first (`scripts/team_homes.py`, `game/content/maps/team_homes.json`), a map choice in the 2 v 2 setup, map events that count teams and not players, 1 Varo every 2 seconds at the roundabout in Conquest, and computer players who turn to the rival still standing once theirs is out.
+- **Acceptance:** Godot tests pass; matches of two keep their saves and pinned hashes; computer-only matches finish on each map without either team always winning.
+- **Status:** building

@@ -8344,6 +8344,10 @@ msgid "Event synced to the audit."
 msgstr "Evento sincronizado."
 
 #: skirmish_main.gd
+msgid "Everyone is watching the roundabout. Alone there, you sell them water: 1 Varo every 2 seconds."
+msgstr "Todo mundo está viendo la glorieta. Si estás solo ahí, les vendes agua: 1 Varo cada 2 segundos."
+
+#: skirmish_main.gd
 #, c-format
 msgid "Explore the larger district; destroy the opposing post or hold the center for %d seconds."
 msgstr "Explora el barrio más grande; tumba la vecindad rival o aguanta el centro %d segundos."
@@ -8767,6 +8771,10 @@ msgstr "No hay camino a esta estación del Metro."
 #: skirmish_main.gd ui/battle_hud.gd
 msgid "NO SELECTION"
 msgstr "NADA SELECCIONADO"
+
+#: skirmish_main.gd
+msgid "Nobody gets in or out. Alone on the pitch: 1 Varo every 2 seconds."
+msgstr "Nadie entra ni sale. Solo en la cancha: 1 Varo cada 2 segundos."
 
 #: skirmish_main.gd
 msgid "Nobody is free for that. Recruit a worker first."
@@ -9563,8 +9571,8 @@ msgid "%s complete."
 msgstr "Terminado: %s."
 
 #: skirmish.gd
-msgid "2v2 requires a large solo Conquest map."
-msgstr "El 2 contra 2 necesita un mapa grande de Conquista en solitario."
+msgid "2v2 requires a solo Conquest match on a map with four homes."
+msgstr "El 2 contra 2 necesita una partida de Conquista contra la computadora, en un mapa con cuatro casas."
 
 #: skirmish.gd
 msgid "Center held. Victory!"
@@ -10032,6 +10040,10 @@ msgstr "Tumbaron tu vecindad."
 #: ui/battle_hud.gd
 msgid "Your side held the center long enough."
 msgstr "Tu bando aguantó el centro el tiempo necesario."
+
+#: ui/ending.gd
+msgid "Tap the street to see the board"
+msgstr "Toca la calle para ver el tablero"
 
 #: ui/home_screen.gd
 msgid "“It isn't spicy”"

@@ -283,7 +283,7 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String, fa
 	var team_mode: bool = s.get("team_mode", false) == true
 	if s.has("team_mode") and s.team_mode != true:
 		return _bad("state_team_invalid")
-	if team_mode and (content.map_id != "la_roma_large" or s.get("objective_id") != "conquest" or s.has("mission_id")):
+	if team_mode and (content.map_id not in Skirmish.RulesContent.TEAM_MAP_IDS or s.get("objective_id") != "conquest" or s.has("mission_id")):
 		return _bad("state_team_invalid")
 	var side_count := 4 if team_mode else 2
 	# The old default is encoded by absence so its snapshot and hash stay byte-for-byte stable.
