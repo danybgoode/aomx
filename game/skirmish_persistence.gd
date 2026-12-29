@@ -115,6 +115,9 @@ static func export_file(destination: String, path: String = SAVE_PATH) -> Dictio
 	file.close()
 	return {"ok": true, "path": destination}
 
+static var _layout: RefCounted
+static var _layout_key: Array = []
+
 static func restore(payload: Dictionary, validate_history: bool = true, validate_hash: bool = true, seat: int = 0) -> Dictionary:
 	if payload.get("format") != "battle-for-la-roma-save":
 		return _bad("save_format_unknown")
@@ -362,7 +365,12 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String, se
 	for lot in s.lots:
 		if not _keys_exact(lot, ["building", "claim", "claim_side"]) or not _integer(lot.claim, 0) or int(lot.claim) >= int(content.city.value_ticks) or not _integer(lot.claim_side, -1) or int(lot.claim_side) >= side_count or not _integer(lot.building, -1) or int(lot.building) == 0 or int(lot.building) >= int(s.get("next_id", 0)):
 			return _bad("state_lots_invalid")
-	var field_layout = Skirmish.new(s.factions[0], {}, int(s.initial_seed), "standard", content.map_id, s.factions[1], "", str(s.get("objective_id", "la_roma")), team_mode, false, seat)
+	# An online match asks this several times a second, always about the same empty board. It is only read from.
+	var layout_key := [s.factions[0], s.factions[1], int(s.initial_seed), content.map_id, str(s.get("objective_id", "la_roma")), team_mode, seat]
+	if not from_host or _layout_key != layout_key:
+		_layout = Skirmish.new(s.factions[0], {}, int(s.initial_seed), "standard", content.map_id, s.factions[1], "", str(s.get("objective_id", "la_roma")), team_mode, false, seat)
+		_layout_key = layout_key
+	var field_layout := _layout
 	# From the host the four come in the order of whoever is looking, so only a save can be held to the order they were dealt in.
 	if team_mode and from_host and not s.factions.all(func(club: Variant) -> bool: return club in Skirmish.FACTION_IDS):
 		return _bad("state_factions_invalid")

@@ -4,12 +4,17 @@ const Save = preload("res://skirmish_persistence.gd")
 
 ## The board as one player may know it: a team shares its eyes and its books, and knows nothing of the others'.
 static func view_for_side(game: RefCounted, side: int, board: Dictionary) -> Dictionary:
-	var state: Dictionary = board.duplicate(true)
+	# Only what is changed below is copied: with four players the copies cost more than the match.
+	var state: Dictionary = board.duplicate()
+	for key in ["balances", "resource_sources", "expansion_sources", "researched", "field_renewal", "rent_late", "dollars", "mole_lit", "explored", "last_seen", "lots"]:
+		if state.has(key):
+			state[key] = board[key].duplicate(key == "lots" or key.ends_with("_sources"))
 	var enemies: Array = game._sides().filter(func(other: int) -> bool: return game._is_enemy(side, other))
 	var visible: Array = []
 	for entity in state.entities:
 		if int(entity.side) not in enemies or game.is_entity_visible(side, game.entities[int(entity.id)]):
 			if entity.side != side:
+				entity = entity.duplicate()
 				entity.rally = [-1, -1]
 			visible.append(entity)
 	state.entities = visible

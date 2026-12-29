@@ -1707,7 +1707,7 @@ func snapshot() -> Dictionary:
 		"events": events_on, "lots": lots.map(func(lot: Dictionary) -> Dictionary: return {"building": lot.building, "claim": lot.claim, "claim_side": lot.claim_side}),
 		"metro_riders": metro_riders.map(func(rider: Dictionary) -> Dictionary: return {"entity": _entity_state(rider.entity), "arrival": rider.arrival, "exit": [rider.exit.x, rider.exit.y]}),
 		"entities": list, "projectiles": projectiles.map(func(p: Dictionary) -> Dictionary: return {"target_id": p.target_id, "tile": [p.tile.x, p.tile.y], "origin": [p.origin.x, p.origin.y], "damage": p.damage, "launch": p.launch, "arrival": p.arrival}),
-		"explored": _sides().map(func(side: int) -> Array: return _sorted_points(explored_tiles[side])),
+		"explored": _sides().map(func(side: int) -> Array: return _explored_points(side)),
 		"last_seen": _sides().map(func(side: int) -> Array: return _sorted_sight_memory(side)),
 		"next_id": next_id, "next_command": next_command, "ai_next_role": ai_next_role,
 		"ai_enabled": ai_enabled, "ai_difficulty": ai_difficulty, "ai_opening": ai_opening,
@@ -3520,6 +3520,16 @@ func _line_visible(from: Vector2i, to: Vector2i) -> bool:
 		if _wall(tile) or (elevated_tiles.has(tile) and not elevated_tiles.has(from)):
 			return false
 	return true
+
+## Written out ten times a second online, and it only changes when somebody walks somewhere new: a street once seen stays seen.
+var _explored_written := {}
+
+func _explored_points(side: int) -> Array:
+	var written: Array = _explored_written.get(side, [])
+	if written.size() != explored_tiles[side].size():
+		written = _sorted_points(explored_tiles[side])
+		_explored_written[side] = written
+	return written.duplicate()
 
 func _sorted_points(points: Dictionary) -> Array:
 	var keys: Array = points.keys()
