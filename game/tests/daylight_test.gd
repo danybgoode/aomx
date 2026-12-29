@@ -28,6 +28,8 @@ func _run() -> void:
 	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/pixel-pack.json"))
 	var windows := 0
 	for asset in pack.assets:
+		if asset.category == "stage":
+			continue  # The campaign's pictures hang on a card, never on the board.
 		var bytes: PackedByteArray = (load(asset.path) as Texture2D).get_image().get_data()
 		var strange := 0
 		for i in range(3, bytes.size(), 4):

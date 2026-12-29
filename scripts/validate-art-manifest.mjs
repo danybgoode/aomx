@@ -221,14 +221,18 @@ for (const asset of pixel.assets ?? []) {
   if (!(asset.category === "unit" ? /^px_unit_[a-z]+_(blue|red)$/ : /^px_[a-z0-9_]+$/).test(asset.id) || asset.rights !== "project-original-procedural" || asset.export_recipe !== `art/pixel/${asset.category === "unit" ? "hoja" : "juego"}.py`) errors.push(asset.id + ": contract mismatch");
   const png = fs.readFileSync(path.join(root, "game", String(asset.path).slice("res://".length)));
   if (crypto.createHash("sha256").update(png).digest("hex") !== asset.export_sha256) errors.push(asset.id + ": export_sha256 mismatch");
-  if (png.readUInt32BE(16) !== asset.canvas[0] * (asset.frames?.length ?? 1) || png.readUInt32BE(20) !== asset.canvas[1]) errors.push(asset.id + ": canvas mismatch");
+  // Something you walk through is one drawing per tile, in rows of twenty.
+  const drawings = asset.frames?.length ?? 1, across = asset.pieces ? Math.min(20, drawings) : drawings;
+  if (png.readUInt32BE(16) !== asset.canvas[0] * across || png.readUInt32BE(20) !== asset.canvas[1] * Math.ceil(drawings / across)) errors.push(asset.id + ": canvas mismatch");
 }
 const crew = {taquero: ["chop", "serve"], foraneo: ["work", "carry"], asambleista: ["chop", "serve"], godin: ["chop", "serve"], mirrey: ["chop", "serve"], broker: ["chop", "serve"], barista: ["chop"], bicitaxista: ["carry", "steal"], avion: null, aviso: null};
-if (Object.keys(crew).sort().join() !== Object.keys(pixel.actors ?? {}).sort().join()) errors.push("pixel crew mismatch");
-for (const [who, actor] of Object.entries(pixel.actors ?? {})) for (const color of ["blue", "red"]) {
+// They only pass by: one sheet each, no club, no trade.
+const passersby = {ella: ["idle", "walk", "pose", "film", "check"], el: ["idle", "walk", "pose", "film", "check"]};
+if (Object.keys({...crew, ...passersby}).sort().join() !== Object.keys(pixel.actors ?? {}).sort().join()) errors.push("pixel crew mismatch");
+for (const [who, actor] of Object.entries(pixel.actors ?? {})) for (const color of passersby[who] ? ["street"] : ["blue", "red"]) {
   if (crew[who] && !ids.has(`px_unit_${who}_${color}`)) errors.push(`pixel ${who}/${color} still missing`);
   const png = fs.readFileSync(path.join(root, `game/assets/render/pixel/${who}_${color}.png`));
-  for (const act of crew[who] ? ["idle", "walk", "hurt", "defeat", "party", "salute", "flourish", ...crew[who]] : ["idle"]) for (const side of ["S", "SE", "E", "NE", "N"]) {
+  for (const act of passersby[who] ?? (crew[who] ? ["idle", "walk", "hurt", "defeat", "party", "salute", "flourish", ...crew[who]] : ["idle"])) for (const side of ["S", "SE", "E", "NE", "N"]) {
     const strip = actor.acts[act]?.[side];
     if (!strip?.length) errors.push(`pixel ${who} ${act}/${side} missing`);
     else if (strip.some(([x, y, w, h, , , ms]) => x + w > png.readUInt32BE(16) || y + h > png.readUInt32BE(20) || ms <= 0)) errors.push(`pixel ${who} ${act}/${side} leaves its sheet`);

@@ -1125,11 +1125,19 @@ func _act_name(mission: Dictionary) -> String:
 func _story_texture(id: String) -> Texture2D:
 	return art.texture(id)
 
+## An act's picture as it opens, or as it ends: a short loop in pixel art. The other look has one
+## still picture per act and none for the ending.
+func _story_frames(act: int, ending: bool = false) -> Array:
+	var id := "stage_%d%s" % [act, "_end" if ending else ""]
+	if art.style != "pixel":
+		return [] if ending else [art.texture(id)]
+	return art.records["px_" + id].frames.map(func(pose: String) -> Texture2D: return art.frame("px_" + id, pose))
+
 func _show_act_story() -> void:
 	var mission: Dictionary = sim.mission_definition
 	hud_ui.show_story({"title": _act_name(mission), "stamp": tr(mission.story.stamp), "quote": tr(mission.story.quote), "who": tr(mission.story.who),
 		"body": tr(mission.story.body), "headline": tr(mission.twist.headline), "plain": tr(mission.twist.plain),
-		"art": _story_texture("stage_%d" % int(mission.act)), "icon": _story_texture(str(mission.twist.icon))})
+		"art": _story_frames(int(mission.act)), "still": reduced_motion, "icon": _story_texture(str(mission.twist.icon))})
 
 func _next_act() -> void:
 	# The next act after a win, the same one after a loss.
@@ -3415,10 +3423,11 @@ func _update_hud() -> void:
 		ui.show_result(sim.mission_result, "Mission complete" if sim.mission_result == "win" else "Mission failed")
 		var story: Dictionary = sim.mission_definition.story
 		var last_act: bool = sim.mission_id == CampaignMissions.FINALE
+		var act := int(sim.mission_definition.act)
 		if sim.mission_result == "win":
-			ui.show_act_result(tr("Act %s complete") % tr(str(sim.mission_definition.title)), tr(story.outro), "" if last_act else "NEXT ACT")
+			ui.show_act_result(tr("Act %s complete") % tr(str(sim.mission_definition.title)), tr(story.outro), "" if last_act else "NEXT ACT", _story_frames(act, true), reduced_motion)
 		else:
-			ui.show_act_result(tr("DEFEAT"), tr(str(Canon.age(str(sim.mission_definition.age)).joke)), "TRY AGAIN")
+			ui.show_act_result(tr("DEFEAT"), tr(str(Canon.age(str(sim.mission_definition.age)).joke)), "TRY AGAIN", _story_frames(act), reduced_motion)
 		ui._layout_dialogs()
 	elif sim.result != "":
 		ui.show_result(sim.result, sim.result_reason, str(RESULT_TIPS.get("%s_%s" % [sim.result_reason, sim.result], RESULT_TIPS.get(sim.result_reason, ""))))

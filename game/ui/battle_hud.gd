@@ -22,6 +22,7 @@ signal language_changed(locale: String)
 signal look_requested(tile: Vector2i)
 signal idle_requested
 
+const StoryPicture = preload("res://ui/story_picture.gd")
 const HudSkin = preload("res://ui/hud_skin.gd")
 const PictureChoice = preload("res://ui/picture_choice.gd")
 const SwitchButton = preload("res://ui/switch_button.gd")
@@ -189,7 +190,12 @@ var result_next: Button
 var result_is_act := false
 var story_panel: Panel
 var story_scrim: ColorRect
-var story_art: TextureRect
+var story_art: StoryPicture
+var story_page: BoxContainer
+var story_side: VBoxContainer
+var story_words: VBoxContainer
+var result_art: StoryPicture
+var result_page: BoxContainer
 var story_title: Label
 var story_stamp: Label
 var story_quote: Label
@@ -508,7 +514,14 @@ func _build() -> void:
 	result_panel.z_index = 15
 	var result_column := VBoxContainer.new()
 	result_column.add_theme_constant_override("separation", 10)
-	result_panel.add_child(result_column)
+	result_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	result_page = BoxContainer.new()
+	result_page.vertical = true
+	result_page.add_theme_constant_override("separation", 12)
+	result_panel.add_child(result_page)
+	result_art = StoryPicture.new()
+	result_page.add_child(result_art)
+	result_page.add_child(result_column)
 	result_title = _label(result_column, "VICTORY", 28, HudSkin.GOLD)
 	result_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result_reason = _label(result_column, "", 18)
@@ -775,21 +788,39 @@ func _layout_dialogs() -> void:
 	choice_scroll.position = Vector2(12, 59)
 	choice_scroll.size = Vector2(choice_panel.size.x - 24, choice_panel.size.y - 71)
 	var short := h < 560.0
-	story_panel.size = Vector2(minf(680.0, w - 24.0), minf(h - 24.0, 620.0 * maxf(1.0, text_scale)))
+	# On a phone held sideways the picture goes beside the words; anywhere else, above them.
+	var beside := short and w >= 700.0 and story_art.is_pixel()
+	story_panel.size = Vector2(minf(840.0 if beside else 680.0, w - 24.0), minf(h - 24.0, (720.0 if story_art.is_pixel() else 620.0) * maxf(1.0, text_scale)))
 	story_panel.position = (size - story_panel.size) * 0.5
 	var story_scroll: ScrollContainer = story_panel.get_child(0)
 	story_scroll.position = Vector2(16, 16)
 	story_scroll.size = story_panel.size - Vector2(32, 88)
-	story_art.visible = not short
-	story_art.custom_minimum_size.y = 90.0 if w < 600.0 else 150.0
+	story_page.vertical = not beside
+	# The rule goes under the picture there, so it is read without scrolling.
+	var rule_home := story_side if beside else story_words
+	if story_twist.get_parent() != rule_home:
+		story_twist.reparent(rule_home, false)
+	story_side.visible = beside or not short
+	story_icon.visible = not beside
+	story_art.visible = not story_art.frames.is_empty() and (beside or not short)
+	story_art.custom_minimum_size = story_art.fit(320.0 if beside else story_scroll.size.x, h * 0.36)
+	story_art.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	story_scrim.size = size
 	story_button.position = Vector2(16, story_panel.size.y - 62)
 	story_button.size = Vector2(story_panel.size.x - 32, 48)
-	result_panel.size = Vector2(minf(650.0, w - 24.0), minf(h - 24.0, 430.0 if w < 600.0 or text_scale > 1.3 else 310.0) if result_is_act else 340.0 if text_scale > 1.3 else 265.0)
+	var act_height := 430.0 if w < 600.0 or text_scale > 1.3 else 310.0
+	beside = short and w >= 700.0 and result_art.is_pixel()
+	result_page.vertical = not beside
+	result_panel.size.x = minf(820.0 if beside else 680.0 if result_art.is_pixel() else 650.0, w - 24.0)
+	result_art.visible = result_is_act and result_art.is_pixel() and (beside or not short)
+	result_art.custom_minimum_size = result_art.fit(320.0 if beside else result_panel.size.x - 30.0, h * 0.36)
+	result_art.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	if result_art.visible and not beside:
+		act_height += result_art.custom_minimum_size.y - 50.0
+	result_panel.size.y = minf(h - 24.0, act_height) if result_is_act else 340.0 if text_scale > 1.3 else 265.0
 	result_panel.position = (size - result_panel.size) * 0.5
-	var result_column: VBoxContainer = result_panel.get_child(0)
-	result_column.position = Vector2(15, 15)
-	result_column.size = result_panel.size - Vector2(30, 30)
+	result_page.position = Vector2(15, 15)
+	result_page.size = result_panel.size - Vector2(30, 30)
 
 func _layout_bar() -> void:
 	var w := size.x
@@ -1222,8 +1253,10 @@ func log_event(message: String) -> void:
 	event_log_label.text = tr("EVENTS\n") + "\n".join(event_log)
 
 ## The end of a campaign act: its closing line, and the way on.
-func show_act_result(title: String, story: String, next: String) -> void:
+func show_act_result(title: String, story: String, next: String, picture: Array = [], still: bool = false) -> void:
 	result_is_act = true
+	if result_art.frames != picture:
+		result_art.show_frames(picture, still)
 	result_panel.show()
 	result_title.text = title
 	result_reason.text = story
@@ -1380,15 +1413,21 @@ func _build_story() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	story_panel.add_child(scroll)
+	story_page = BoxContainer.new()
+	story_page.vertical = true
+	story_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	story_page.add_theme_constant_override("separation", 14)
+	scroll.add_child(story_page)
+	story_art = StoryPicture.new()
+	story_side = VBoxContainer.new()
+	story_side.add_theme_constant_override("separation", 12)
+	story_page.add_child(story_side)
+	story_side.add_child(story_art)
 	var column := VBoxContainer.new()
+	story_words = column
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 8)
-	scroll.add_child(column)
-	story_art = TextureRect.new()
-	story_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	story_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	story_art.clip_contents = true
-	column.add_child(story_art)
+	story_page.add_child(column)
 	var heading := HBoxContainer.new()
 	column.add_child(heading)
 	story_title = _label(heading, "", 24, HudSkin.GOLD)
@@ -1421,8 +1460,9 @@ func show_story(card: Dictionary) -> void:
 	for entry in [[story_title, "title"], [story_stamp, "stamp"], [story_quote, "quote"], [story_who, "who"], [story_body, "body"], [story_headline, "headline"], [story_plain, "plain"]]:
 		entry[0].text = str(card.get(entry[1], ""))
 		entry[0].visible = not entry[0].text.is_empty()
-	story_art.texture = card.art
+	story_art.show_frames(card.art, card.get("still", false))
 	story_icon.texture = card.icon
+	story_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if story_art.is_pixel() else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	notification_panel.hide()
 	notification_age = 0.0
 	last_notification = ""
