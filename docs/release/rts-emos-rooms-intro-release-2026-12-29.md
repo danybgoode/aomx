@@ -21,7 +21,7 @@ An event for Insurgentes, private online rooms on the three real-street maps, an
 - Rooms: integration test with two real clients on each of the four maps. In production, a room on Insurgentes with two native clients running the release commit, and a room on the castle created and joined from the live page in two Chrome sessions. The stadium room was played only against a local host.
 - Opening: the exported Web build in headless Chrome at 1280×720 and 390×844: whole the first time, short after a reload, no errors.
 - Balance on Insurgentes with the event on, 96 matches: corners 52–44, clubs between 40% and 60%.
-- Event: seen from start to end by opening the game in Godot at those seconds, in the pixel and Maqueta looks.
+- Event: a match on the live page in headless Chrome played past 6:10: the notice and countdown came on time, 61 fps, no errors. Fog hid the crowd there, because the rival had already defeated the workers sent to the roundabout. The crowd was checked by opening the live `index.pck` in Godot at those seconds, and from start to end with the source, in the pixel and Maqueta looks.
 
 ## Not verified
 
