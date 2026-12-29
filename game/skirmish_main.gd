@@ -4488,6 +4488,9 @@ func _draw_bubble(text: String, over: Vector2, fade: float) -> void:
 	var box := Vector2(words.x + 20.0, words.y + 12.0)
 	var foot := _board_to_screen(over)
 	var at := Vector2(clampf(foot.x - box.x * 0.5, 8.0, maxf(8.0, view.x - box.x - 8.0)), foot.y - box.y - 8.0)
+	# Not under the top bar and the goal, as long as the speaker is on screen.
+	if foot.y > 0.0:
+		at.y = maxf(at.y, 78.0 * ui_scale)
 	var paper := Color("fff3dc", 0.96 * fade)
 	draw_style_box(HudSkin.bubble(paper), Rect2(at, box))
 	var tail := clampf(foot.x, at.x + 12.0, at.x + box.x - 12.0)
