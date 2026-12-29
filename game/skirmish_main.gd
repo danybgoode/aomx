@@ -43,6 +43,7 @@ const MARKER_SECONDS := 1.0
 const HIDDEN_SHARE := 0.4
 const HiddenUnitShader = preload("res://ui/hidden_unit.gdshader")
 const FogShader = preload("res://ui/fog.gdshader")
+const Daylight = preload("res://ui/daylight.gd")
 const TERRAIN_MARGIN := 7
 const WONDER_LINE := "Defend it for 90 seconds to win."
 const BARK_SECONDS := 2.4
@@ -252,6 +253,11 @@ var pixel_life: Dictionary = {}
 var pixel_glide: Dictionary = {}
 var pixel_fallen: Array[Dictionary] = []
 var crisp_pixel: ShaderMaterial
+var street_lamps: Array[Vector2i] = []
+var lamps_sim := 0
+var lamps_key := ""
+var lamps_turn := ""
+var lamps_texture: ImageTexture
 # Maqueta life (view-only, never in the simulation or its hash): hit flashes, debris, rubble and critters.
 const STREET_GREEN := {
 	"la_roma": {"prop_owned_flowers": [Vector2i(2, 14), Vector2i(17, 6), Vector2i(21, 11), Vector2i(28, 5), Vector2i(34, 11), Vector2i(17, 26)],
@@ -4254,6 +4260,10 @@ func _draw_sky(visible_board: Rect2) -> void:
 				var drop := from + Vector2(column * 60.0 + posmod(row * 37 + column * 11, 40), (row - 1) * 90.0 + posmod(column * 53, 90) + fall)
 				draw_line(drop, drop + Vector2(-5, 16), Color(0.8, 0.9, 1.0, 0.34), 1.3)
 
+## On the far corner of a crossing, where it never stands in front of anyone.
+func _draw_lamp_post(tile: Vector2i) -> void:
+	draw_texture(art.texture("px_prop_lamp"), _tile_to_screen(tile) + Vector2(0, -15) - art.pivot("px_prop_lamp"), _scenery_tint(tile))
+
 func _draw_lot(lot: Dictionary) -> void:
 	var corner := _lot_ground(lot) - art.pivot(LOT_ART)
 	if lot.pos == selected_source_tile:
@@ -4504,6 +4514,7 @@ func _refresh_ground(view_origin: Vector2) -> void:
 	for ground_layer: Node2D in [terrain_layer, fog_layer, traffic_layer]:
 		ground_layer.position = view_origin
 		ground_layer.scale = Vector2.ONE * board_zoom
+	_update_daylight(view_origin)
 	var bounds := _view_tile_bounds()
 	if terrain_sim != sim.get_instance_id() or not terrain_region.encloses(bounds):
 		terrain_sim = sim.get_instance_id()
@@ -4519,6 +4530,47 @@ func _refresh_ground(view_origin: Vector2) -> void:
 	if jam != traffic_key:
 		traffic_key = jam
 		traffic_layer.queue_redraw()
+
+## The hour, and where the lamps are. Only what you can see gives light: a glow in the dark would give away the rival.
+func _update_daylight(view_origin: Vector2) -> void:
+	if art_style != "pixel":
+		return
+	if lamps_sim != sim.get_instance_id():
+		lamps_sim = sim.get_instance_id()
+		lamps_key = ""
+		street_lamps.clear()
+		for y in sim.map_height:
+			for x in sim.map_width:
+				var tile := Vector2i(x, y)
+				if _is_crossing(tile) and not sim._wall(tile) and not street_lamps.any(func(near: Vector2i) -> bool: return maxi(absi(near.x - x), absi(near.y - y)) < 3):
+					street_lamps.append(tile)
+	var hour := Daylight.at((float(sim.tick_number) + accumulator / TICK_SECONDS) * TICK_SECONDS)
+	var turn := "%d:%d" % [lamps_sim, sim.tick_number / 5]
+	if hour.dark > 0.0 and turn != lamps_turn:
+		lamps_turn = turn
+		var spots: Array = street_lamps.map(func(tile: Vector2i) -> Vector3: return Vector3(tile.x - 0.4, tile.y - 0.4, 2.6))
+		for station: Vector2i in sim.metro_stations:
+			spots.append(Vector3(station.x, station.y, 1.8))
+		# Cibeles is lit for everyone, and tacos are a night business.
+		spots.append(Vector3(_center_tile().x, _center_tile().y, 3.6))
+		for side in sim._sides():
+			for site in _source_sites(side):
+				if site.id == "comida" and not site.has("field") and not site.source.is_empty() and _knows_source(site.source.pos):
+					spots.append(Vector3(site.source.pos.x, site.source.pos.y, 2.2))
+		for id in _sorted_entity_ids():
+			var e: Dictionary = sim.entities[id]
+			if e.hp > 0 and e.kind in sim.content.buildings and e.complete and (sim._team(e.side) == 0 or sim.is_entity_visible(Skirmish.HUMAN, e)):
+				spots.append(Vector3(e.pos.x + 1.0, e.pos.y + 1.0, 2.6))
+		var key := str(spots)
+		if key != lamps_key:
+			lamps_key = key
+			lamps_texture = ImageTexture.create_from_image(Daylight.light_map(Vector2i(sim.map_width, sim.map_height), spots))
+			crisp_pixel.set_shader_parameter("lamps", lamps_texture)
+	var light := {"sun": hour.sun, "shade": hour.shade, "haze": hour.haze, "dark": hour.dark, "power": 0.0 if sim.event_on("se_fue_la_luz") else 1.0,
+		"view_size": get_viewport_rect().size, "view_origin": view_origin, "zoom": board_zoom, "board_origin": ORIGIN,
+		"lamp_low": Vector2.ONE * -Daylight.MARGIN, "lamp_size": Vector2(sim.map_width, sim.map_height) + Vector2.ONE * Daylight.MARGIN * 2.0}
+	for what: String in light:
+		crisp_pixel.set_shader_parameter(what, light[what])
 
 func _view_tile_bounds() -> Rect2i:
 	var view := Rect2(Vector2.ZERO, get_viewport_rect().size)
@@ -4692,11 +4744,15 @@ func _draw() -> void:
 	var ids := _sorted_entity_ids()
 	var vacant: Array = sim.lots.filter(func(lot: Dictionary) -> bool: return lot.building == -1 and sim.is_explored(Skirmish.HUMAN, lot.pos) and visible_board.grow(110).has_point(_lot_ground(lot)))
 	vacant.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.pos.x + a.pos.y < b.pos.x + b.pos.y)
+	var posts: Array = street_lamps.filter(func(tile: Vector2i) -> bool: return visible_board.grow(64).has_point(_tile_to_screen(tile))) if art_style == "pixel" else []
+	posts.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x + a.y < b.x + b.y)
 	hidden_units.clear()
 	hidden_layer.queue_redraw()
 	var covers := _building_covers()
 	for id in ids:
 		var e: Dictionary = sim.entities[id]
+		while not posts.is_empty() and posts[0].x + posts[0].y - 1 <= _draw_depth(e):
+			_draw_lamp_post(posts.pop_front())
 		while not vacant.is_empty() and vacant[0].pos.x + vacant[0].pos.y + 1 <= _draw_depth(e):
 			_draw_lot(vacant.pop_front())
 		while not stands.is_empty() and stands[0].source.pos.x + stands[0].source.pos.y <= _draw_depth(e):
@@ -4803,6 +4859,8 @@ func _draw() -> void:
 			draw_circle(ground + Vector2(10 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("ffe2a1"))
 		if not is_building and e.carry > 0 and pixel.is_empty():
 			draw_circle(ground + Vector2(-11 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("f9c45e"))
+	for tile in posts:
+		_draw_lamp_post(tile)
 	for lot in vacant:
 		_draw_lot(lot)
 	for site in stands:

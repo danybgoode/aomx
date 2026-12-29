@@ -24,6 +24,7 @@ Battle for La Roma (RTS, Web and macOS) and La Roma Pocket (Pleito, Hora Pico, B
 2. Owner calls still open: recast any voice from the audition (artifacts hub `laroma/2026-12-08-pocket-voice-audition`), accounts (review slice 8), Pleito's new bosses.
 
 ## Watch out
+- Pixel art carries tags in its alpha (`tag` in `art/pixel/px.py`): 248 to 254 say what lights up at night. An image editor that flattens alpha breaks the night; `daylight_test` catches it.
 - Pixel art comes from code: after a change under `art/pixel/`, run `python juego.py ../../game` (street) and `python hoja.py ../../game` (characters) there with numpy and Pillow, then the Godot import. Never write letters on a character's props: the game mirrors them.
 - Play the exported Web build before releasing: a picture the export leaves out stops the Web game, and desktop tests never notice.
 - Restarting the match host ends live Bronca duels without a result; deploy when `/healthz` says `duels: 0`.

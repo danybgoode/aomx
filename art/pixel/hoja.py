@@ -50,7 +50,7 @@ if __name__=='__main__':
             for i,n in enumerate(NAMES):
                 if n: lut[i]=(*PAL[SLOT[(ramp,min(3,n[1]))] if n[0] in('club','tela') else i],255)
             lut[0]=0
-            for tail,p in files: Image.fromarray(lut[p],'RGBA').save(G+'render/pixel/%s_%s%s.png'%(w,side,tail),optimize=True)
+            for tail,p in files: Image.fromarray(np.dstack([lut[p][...,:3],tag(p,True)]),'RGBA').save(G+'render/pixel/%s_%s%s.png'%(w,side,tail),optimize=True)
             if w in CREW:
                 path='render/pixel/%s_%s_still.png'%(w,side)
                 assets.append(dict(id='px_unit_%s_%s'%(w,side),category='unit',path='res://assets/'+path,canvas=[sw,sh],pivot=[ox,oy],rights='project-original-procedural',runtime_use='match',export_sha256=hashlib.sha256(open(G+path,'rb').read()).hexdigest(),export_recipe='art/pixel/hoja.py'))

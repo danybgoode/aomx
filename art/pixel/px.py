@@ -48,6 +48,24 @@ OUT=np.full(len(PAL),INK,np.uint8)
 for i,n in enumerate(NAMES):
     if n and n[0] not in('ink','wave','lamp','neon','glass','glow','road'): OUT[i]=C(n[0],0)
 
+def tag(p,person=False):
+    """Alpha that tells the game what a pixel is, so it can light up at night: 254 anything, 250 bulbs, 249 neon, and
+    windows somebody is home behind in three turns, 253 first, 251 last. A person is 248: they keep more of their colour, so a fight reads at night."""
+    kind=lambda r:np.isin(p,IDX[r]); a=np.where(p>0,248 if person else 254,0).astype(np.uint8); a[kind('lamp')]=250; a[kind('neon')]=249; g=kind('glow'); a[g]=253
+    if person: return a
+    seen=np.zeros(p.shape,bool)
+    for y,x in zip(*np.nonzero(g)):
+        if seen[y,x]: continue
+        todo=[(y,x)]; seen[y,x]=True; pane=[]
+        while todo:
+            j,i=todo.pop(); pane.append((j,i))
+            for dj in(-2,-1,0,1,2):                                      # a window's bars don't split it
+                for di in(-2,-1,0,1,2):
+                    v,u=j+dj,i+di
+                    if 0<=v<p.shape[0] and 0<=u<p.shape[1] and g[v,u] and not seen[v,u]: seen[v,u]=True; todo.append((v,u))
+        for j,i in pane: a[j,i]=253-(x*7+y*3)%3
+    return a
+
 class Cv:
     def __init__(s,w,h,ox=0,oy=0): s.w,s.h,s.ox,s.oy=w,h,ox,oy; s.p=np.zeros((h,w),np.uint8)
     def px(s,x,y,c):

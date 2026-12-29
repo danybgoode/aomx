@@ -318,3 +318,9 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Deliverables:** the street (`art/pixel/juego.py`), the eight characters in eight directions (`art/pixel/taquero.py`, `elenco.py`, packed by `hoja.py`), the Taquero as the Poblanos' close fighter with his own words, his stand as their avenue closure, construction sites, paper planes and notices in flight. Maqueta stays in Settings. Also: a tap near the edge of a phone no longer sends the camera away, and stands are drawn in depth order.
 - **Acceptance:** the manifest check fails if anything a match draws has no pixel twin; `pixel_art_test`; the exported Web build played in a browser; the owner's look.
 - **Status:** ✅ shipped 2026-12-28 · [PR #257](https://github.com/danybgoode/aomx/pull/257), `10d4338`, client only (host stays `1bd4c5d`), Pages `8e3afe08`, `public-10d4338d801c` Web #2945236, macOS #2945238 ([record](../docs/release/rts-pixel-art-release-2026-12-28.md)). Waiting on the owner's look.
+
+## Slice 48 — Morning to night
+- **Goal:** the match clock moves the light, so every minute of a match looks different. Owner's pick of 2026-12-28.
+- **Deliverables:** early morning, noon at 3:00, golden hour when Cibeles opens (4:45), sunset at 6:00, night by 8:00 and dawn as the 15:00 limit nears (`game/ui/daylight.gd`). Windows light one by one, new street lamps stand on the corners, Cibeles and the taco stand are lit, and "Se fue la luz" turns it all off. The art tags what glows in its alpha (`tag` in `art/pixel/px.py`); marks, bars and labels keep their colour. Pixel art only, no rules touched.
+- **Acceptance:** `daylight_test` (no jumps, every art pixel tagged, a rival you can't see gives no light); the exported Web build played into the night; the owner's look.
+- **Status:** 🏗️ in review, client only (rules, content, saves and host unchanged).
