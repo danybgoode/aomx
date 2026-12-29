@@ -61,7 +61,7 @@ func verify() -> void:
   assert(not scene.setup_objective.is_item_disabled(2), "Wonder choice must be enabled")
   assert(scene.setup_online_code.visible, "Public room code entry must be visible")
   assert(scene.setup_online_create.visible, "Public room creation must be visible")
-  assert(scene.setup_map.get_item_count() == 5, "Public setup must include all five solo maps")
+  assert(scene.setup_map.get_item_count() == 6, "Public setup must include all six solo maps")
   assert(not scene.setup_mode.is_item_disabled(2), "Public team skirmish must be available")
   assert(scene.setup_online_button.visible, "Public room join must be visible")
   TranslationServer.set_locale("es")
@@ -77,7 +77,7 @@ func verify() -> void:
   print("Public channel setup checks passed")
   quit()
 `);
-  run(godot, ['--headless', '--path', game, '--script', 'res://public_channel_smoke.gd']);
+  run(godot, ['--headless', '--path', game, '--script', 'res://public_channel_smoke.gd'], { timeout: 120000 });
   fs.rmSync(smokePath);
   fs.writeFileSync(project, fs.readFileSync(project, 'utf8')
     .replace('config/custom_user_dir_name="BattleForLaRomaPublicExportQA"', 'config/custom_user_dir_name="BattleForLaRomaPublic"'));
@@ -104,7 +104,7 @@ func verify() -> void:
     channel: 'public',
     game_version: gameVersion,
     content_version: currentContentVersion,
-    scope: 'five solo maps, campaign, Wonder, solo 2v2, player-created private online rooms',
+    scope: 'six solo maps, campaign, Wonder, solo 2v2, player-created private online rooms',
     locales: ['es', 'en'],
     simulation_hash: SkirmishVersions.simulationHash,
     source_clean: !dirty,

@@ -29,7 +29,7 @@ npm run pocket:export
 ```
 
 These write `public-<sha>.json` and `pocket-<sha>.json` plus the public Web/macOS and Pocket Web ZIPs. Both exports must be clean and from the same checked-out commit. The RTS export fails unless:
-- the setup smoke passes (campaign, Wonder, five maps, 2 v 2, public rooms),
+- the setup smoke passes (campaign, Wonder, six maps, 2 v 2, public rooms),
 - Spanish and English translations load, and
 - both packages contain the translation catalogs.
 
