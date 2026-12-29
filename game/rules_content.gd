@@ -11,6 +11,7 @@ const WONDER_CONTENT_IDS := {
 	"la_roma_large": "la-roma-large-wonder-1",
 	"insurgentes": "insurgentes-wonder-1",
 	"estadio": "estadio-wonder-1",
+	"castillo": "castillo-wonder-1",
 }
 const RESOURCE_IDS := ["comida", "materiales", "varos", "terrenos"]
 const UNIT_IDS := ["worker", "melee", "ranged", "armored", "siege", "support"]
@@ -25,8 +26,8 @@ const TRICKS := {"melee": "planton", "ranged": "junta", "armored": "tarjetazo", 
 const VERB_NUMBERS := {"tequio": ["bonus"], "talavera": ["radius", "damage_cut"], "mole": ["cook_ticks", "buff_ticks", "damage", "heal_ticks"],
 	"bocina": ["radius", "max_radius", "grow_ticks", "cooldown_cut"], "dollars": ["step_ticks", "lot", "max"]}
 const FACTION_IDS := ["regios", "poblanos", "oaxaquenos", "veracruzanos"]
-const MAP_IDS := ["la_roma", "narvarte", "copilco", "la_roma_medium", "la_roma_large", "insurgentes", "estadio"]
-const EXPANSION_MAP_IDS := ["la_roma_medium", "la_roma_large", "insurgentes", "estadio"]
+const MAP_IDS := ["la_roma", "narvarte", "copilco", "la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo"]
+const EXPANSION_MAP_IDS := ["la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo"]
 # What a map drawn street by street says about each tile: grass, sidewalk, avenue, side street, plaza,
 # the middle of a boulevard, garden. Only avenues jam.
 const GROUND := "gsarpmkvtw"

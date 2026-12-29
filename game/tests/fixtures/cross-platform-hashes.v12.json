@@ -1,5 +1,9 @@
 {
     "cases": {
+        "castillo_oaxaquenos_700": "f8b2ce973adb044abc65f906b5bf0ed9b532872b3e7d58beefb86e915a748433",
+        "castillo_poblanos_700": "5df7d7b438bc9118cfb3f485d944b0a0e7c737d5f56f1fe4a083ddecdb5111d6",
+        "castillo_regios_700": "95bb97f2448c6f7418c65601b5ce8f95cf16d49b6cb7e623669ef0f2f8b3999a",
+        "castillo_veracruzanos_700": "20376a2293144d9bf6af0a3a9b208d52965fe5bf6e78ac23a1638ee0e8664550",
         "copilco_oaxaquenos_700": "62105f73db31af96eeb66c35833d6b395c616bd398affc18085738ddeace7135",
         "copilco_poblanos_700": "8377fec239543e8a76fd15fe563f64bc14e7a2a7016e4c896eb9e78f0ec6abaf",
         "copilco_regios_700": "b52de1071c5d6474e233b847df2ccdb714941e0f24bea8df8883069e86886b2e",

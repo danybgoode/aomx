@@ -42,8 +42,8 @@
       "publisher": "OpenStreetMap contributors",
       "url": "https://www.openstreetmap.org/copyright",
       "retrieved_utc": "2026-12-28",
-      "dataset": "Streets and squares of Roma Norte and southern Juárez, and of Ciudad Universitaria around the stadium, read through the Overpass API",
-      "use": "street positions of the Insurgentes and University Stadium maps, rounded to a 20 metre grid in scripts/insurgentes_map.py and scripts/estadio_map.py",
+      "dataset": "Streets and squares of Roma Norte and southern Juárez, of Ciudad Universitaria around the stadium, and of the first section of Chapultepec with Condesa and Anzures, read through the Overpass API",
+      "use": "street positions of the Insurgentes, University Stadium and Chapultepec Castle maps, rounded to a 20 metre grid in scripts/insurgentes_map.py, scripts/estadio_map.py and scripts/castillo_map.py",
       "geometry_import": true,
       "attribution": "© OpenStreetMap contributors",
       "license_review": "ODbL 1.0. Credited as © OpenStreetMap contributors in the game's menu, the README and the generator script."

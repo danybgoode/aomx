@@ -527,7 +527,8 @@ def write(game):
     from PIL import Image
     G=game+'/assets/'; os.makedirs(G+'render/pixel',exist_ok=True); A=[]
     from relieve import catalogue_cu
-    for n,(cs,names,sh,*kind) in {**catalogue(),**catalogue_cu()}.items():
+    from castillo import catalogue_castle
+    for n,(cs,names,sh,*kind) in {**catalogue(),**catalogue_cu(),**catalogue_castle()}.items():
         im,size,piv=rgba(cs,sh)
         if kind:                                                     # many pieces: rows of twenty, so no phone meets a picture too wide for it
             w,h=size; n_=len(cs); im=np.concatenate([np.pad(im[:,r*20*w:(r+1)*20*w],((0,0),(0,max(0,20*w-im[:,r*20*w:(r+1)*20*w].shape[1])),(0,0))) for r in range((n_+19)//20)])

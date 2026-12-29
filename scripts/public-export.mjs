@@ -61,7 +61,7 @@ func verify() -> void:
   assert(not scene.setup_objective.is_item_disabled(2), "Wonder choice must be enabled")
   assert(scene.setup_online_code.visible, "Public room code entry must be visible")
   assert(scene.setup_online_create.visible, "Public room creation must be visible")
-  assert(scene.setup_map.get_item_count() == 7, "Public setup must include all seven solo maps")
+  assert(scene.setup_map.get_item_count() == 8, "Public setup must include all eight solo maps")
   assert(not scene.setup_mode.is_item_disabled(2), "Public team skirmish must be available")
   assert(scene.setup_online_button.visible, "Public room join must be visible")
   TranslationServer.set_locale("es")
