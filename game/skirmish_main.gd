@@ -962,13 +962,13 @@ func _build_home(layer: CanvasLayer) -> void:
 	home.table_start.pressed.connect(func() -> void: online_client.begin())
 	home.table_copy.pressed.connect(func() -> void: DisplayServer.clipboard_set(invite_code))
 	home.table_leave.pressed.connect(_leave_table)
-	home.room_size.visible = public
 	setup_online_code.text_submitted.connect(_join_online_match.unbind(1))
 	var public := AlphaConfig.CHANNEL == "public"
 	setup_online_code.placeholder_text = "Room code from a friend" if public else "Private match invite code"
 	setup_online_code.secret = not public
 	setup_online_code.text = invite_code
 	setup_online_create.visible = public
+	home.room_size.visible = public
 	setup_online_copy.visible = public
 	setup_online_copy.disabled = true
 	setup_online_button.text = "Join room" if public else "Join private match · invite and host required"
