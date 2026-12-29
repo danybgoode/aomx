@@ -47,6 +47,12 @@ STRAW={
 'E':(0,["....gGGGGg......","..gGYYGYGGgg....","..GYGYGGGGGg....","..RQQRRRRRRr....","gGYYYYGYYGGGGGgg","ggGgGgGgGgGggggg",".mmmbbbbbbbbb..."]),
 'NE':(0,[".....gGGGGg.....","...gGYYGYGGgg...","...GYGYGGGGGg...","...RQQRRRRRRr...",".gGYYYYGYYGGGGg.",".ggGgGgGgGgGggg."]),
 'N':(0,["....gGGGGg....","..gGYYGYGGgg..","..GYGYGGGGGg..","..RQQRRRRRRr..","gGYYYYGYYGGGGg","ggGgGgGgGgGggg"])}
+BRIM={
+'S':(0,["....gGGGGg....","...GYYGGGGg...","...GYGGGGGg...","...RQQRRRRr...","gGYYYYGYYGGGGGg","GgGgGgGgGgGgGgg",".zzbbbbbbbbzz."]),
+'SE':(0,["....gGGGGg......","...GYYGGGGg.....","...GYGGGGGg.....","...RQQRRRRr.....","gGYYYYGYYGGGGGGg","GgGgGgGgGgGgGggg",".mzbbbbbbbbbz..."]),
+'E':(0,["....gGGGGg......","...GYYGGGGg.....","...GYGGGGGg.....","...RQQRRRRr.....","gGYYYYGYYGGGGGGg","ggGgGgGgGgGgGggg",".mmmbbbbbbbb...."]),
+'NE':(0,[".....gGGGGg.....","....GYYGGGGg....","....GYGGGGGg....","....RQQRRRRr....",".gGYYYYGYYGGGGGg",".GgGgGgGgGgGgGgg"]),
+'N':(0,["....gGGGGg....","...GYYGGGGg...","...GYGGGGGg...","...RQQRRRRr...","gGYYYYGYYGGGGGg","GgGgGgGgGgGgGgg"])}
 HAIR=dict(wood=(('wood',0),('wood',1),('wood',2),('wood',3)),ink=(('ink',0),('ink',1),('road',1),('road',3)),fair=(('wood',1),('wood',2),('wood',3),('gold',3)),dark=(('ink',1),('wood',0),('wood',1),('wood',2)))
 # --- 3D helpers, in body space ----------------------------------------------------------------------
 def at(b,q): return b.xy(q)[:2]
@@ -88,7 +94,19 @@ def keys(b,h,u,w,cv):
 def papers(b,h,u,w,cv):
     x,y=map(round,at(b,along(h,norm(u),3))); cv.rect(x-3,y-4,7,8,WHITE4); cv.h_(x-2,y-2,4,C('road',3)); cv.h_(x-2,y,5,C('road',3)); cv.rect(x+1,y+1,2,2,C('brick',2)); cv.v_(x+3,y-4,8,C('white',2))
 def fist(b,h,u,w,cv): pass
-TOOL=dict(hammer=hammer,mega=mega,plane=plane,card=card,phone=phone,pitcher=pitcher,keys=keys,papers=papers)
+def handset(b,o,cv,lit=0,wide=0):
+    """A telephone held up at o. Whoever stands behind it sees the picture; everybody else gets three lenses."""
+    x,y=map(round,at(b,o)); w,t=((8,5) if wide else (4,7)); w=w if abs(b.fx)<.9 else 2; x-=w//2; y-=t//2
+    if b.fy<-.3: cv.rect(x,y,w,t,C('glass',3)); cv.rect(x,y+t//2,w,t-t//2,C('leaf',3)); cv.rect(x+w//2-1,y+t//2-1,2,3,C('pink',3)); cv.px(x+w-1,y,C('red',2))
+    else:
+        cv.rect(x,y,w,t,C('pink',3)); cv.v_(x,y,t,C('pink',4)); cv.v_(x+w-1,y,t,C('pink',2)); w>2 and (cv.rect(x,y,2,3,INK),cv.px(x,y,C('glass',3)),cv.px(x,y+2,C('glass',3)))
+        lit and cv.rect(x+(w>2),y,2,2,C('lamp',1))
+def stick(b,h,u,w,cv):
+    """The arm they were not born with."""
+    u=norm(u); n=13; bar(b,cv,along(h,u,2),along(h,u,n),C('white',3)); bar(b,cv,along(h,u,-3),along(h,u,2),C('road',2),2); handset(b,along(h,u,n+2),cv)
+def snap_(b,h,u,w,cv): stick(b,h,u,w,cv); handset(b,along(h,norm(u),15),cv,1)
+def filming(b,h,u,w,cv): handset(b,(0,h[1]+2,h[2]+1),cv,0,1)
+TOOL=dict(hammer=hammer,mega=mega,plane=plane,card=card,phone=phone,pitcher=pitcher,keys=keys,papers=papers,stick=stick,snap=snap_,filming=filming)
 def cup(b,h,cv):
     x,y=map(round,at(b,h)); cv.rect(x-2,y-4,6,4,WHITE4); cv.v_(x+3,y-4,4,C('white',2)); cv.h_(x-1,y-4,4,C('wood',2)); cv.h_(x-3,y,8,C('white',2)); cv.px(x+4,y-3,C('white',3))
 def laptop(b,h,cv):
@@ -140,6 +158,17 @@ def d_barista(b,cv,x,y,s):
 def d_bici(b,cv,x,y,s):
     if s in('N','NE'): cv.h_(x-5,y-5,10,WHITE4); return
     cv.h_(x-5,y-5,10 if s!='E' else 9,WHITE4); s!='E' and cv.v_(x+(2 if s=='SE' else 0),y-9,10,T(1))
+def d_ella(b,cv,x,y,s):
+    """Linen set, thin gold belt, one tiny bag that fits the charger."""
+    w=9 if s!='E' else 8; cv.h_(x-5,y-2,w,C('gold',2)); cv.px(x+1,y-2,C('gold',4))
+    if s in('N','NE'): cv.line(x-4,y-9,x+4,y-3,C('pink',2)); return
+    c=x+dict(S=0,SE=2,E=3)[s]; cv.h_(c-2,y-9,4 if s!='E' else 2,C('skin',3)); cv.px(c-1,y-8,C('gold',3)); s!='E' and cv.px(c,y-8,C('gold',4)); cv.line(c+3,y-8,c-3,y-3,C('pink',2)); cv.rect(c-5,y-2,4,4,C('pink',3)); cv.h_(c-5,y-2,4,C('pink',4)); cv.px(c-4,y,C('gold',3))
+def d_el(b,cv,x,y,s):
+    """Holiday shirt, open one button more than the weather asked for."""
+    F=[(-4,-8),(-3,-4),(3,-6),(4,-2),(0,-3)] if s in('N','NE') else [(-4,-8),(-4,-4),(4,-7),(4,-3)]
+    for i,j in F: cv.px(x+i,y+j,C('pink',4)); cv.px(x+i+1,y+j,C('pink',3)); cv.px(x+i,y+j+1,C('pink',3))
+    if s in('N','NE'): return
+    c=x+dict(S=0,SE=2,E=3)[s]; w=dict(S=3,SE=3,E=2)[s]; cv.rect(c-1,y-9,w,9,WHITE4); cv.v_(c+w-2,y-8,8,C('white',3)); cv.h_(c-1,y-9,w,C('skin',3)); cv.px(c,y-7,C('gold',3)); cv.px(c-1,y-8,C('gold',2)); cv.h_(c-1,y-1,w,C('ink',1)); cv.px(c,y-1,C('gold',3))
 sh=lambda r,a,b_,c,d:(C(r,a),C(r,b_),C(r,c),C(r,d))
 WHO=dict(
  foraneo=dict(hair='wood',top=MESSY,shirt=sh('tela',3,2,1,0),arm='tela',long=1,leg=('blue',1),shoe=('white',4),dress=d_foraneo,tone=0),
@@ -148,6 +177,8 @@ WHO=dict(
  mirrey=dict(hair='fair',top=QUIFF,shirt=sh('pink',4,3,2,1),arm='pink',long=1,leg=('white',4),shoe=('wood',3),dress=d_mirrey,shades=1,tone=0),
  broker=dict(hair='ink',top=SLICK,shirt=sh('road',3,2,1,0),arm='road',al=2,long=1,leg=('road',2),shoe=('wood',1),dress=d_broker,grin=1,tone=0),
  barista=dict(hair='wood',top=BEANIE,shirt=sh('ink',1,1,0,0),arm='ink',al=1,long=0,leg=('road',3),shoe=('wood',2),dress=d_barista,beard=1,glasses=1,tone=0),
+ ella=dict(hair='fair',top=BRIM,keys=dict(R=('pink',3),r=('pink',2),Q=('pink',4)),mane=1,shirt=sh('teal',4,3,2,1),arm='teal',al=3,long=0,leg=('teal',3),shoe=('white',4),dress=d_ella,tone=0),
+ el=dict(hair='dark',top=PARTED,knot=1,shirt=sh('jaca',4,3,2,1),arm='jaca',al=3,long=0,leg=('white',4),shoe=('gold',2),dress=d_el,tone=0),
  bicitaxista=dict(hair='dark',top=STRAW,shirt=sh('tela',3,2,1,0),arm='tela',long=0,leg=('road',2),shoe=('white',4),dress=d_bici,tone=0))
 def curls(cv,X,Y,side):
     cx,cy={'S':(6.5,6),'SE':(6,6),'E':(5.4,6),'NE':(7.4,6),'N':(6.5,6)}[side]
@@ -161,9 +192,23 @@ def curls(cv,X,Y,side):
     for i in range(-2,16):
         if abs(i-cx)<8 and (side in('S','SE','E') or i<13): cv.px(X+i,Y+4,T(3 if i<cx else 2)); cv.px(X+i,Y+5,T(2 if i<cx+4 else 1))
     if side in('N','NE'): k=round(cx); cv.rect(X+k-1,Y+4,3,3,T(3)); cv.line(X+k-1,Y+7,X+k-3,Y+10,T(2),2); cv.line(X+k+1,Y+7,X+k+3,Y+10,T(1),2)
+def mane(cv,X,Y,side,k,front=0):
+    """Loose hair to the shoulder blades: behind the neck first, then what falls over the shoulders."""
+    W=dict(S=(1,12,18),SE=(0,9,18),E=(0,6,19),NE=(1,11,19),N=(1,12,19))[side]
+    if not front or side in('N','NE'):
+        for j in range(6,W[2]):
+            a,b=W[0]-(j>11),W[1]+(j>11)-(j>16)
+            for i in range(a+(j>16),b+1):
+                if side in('S','SE','E') and j>12 and dict(S=2,SE=3,E=4)[side]<i<dict(S=11,SE=20,E=20)[side]: continue   # behind the neck, not under the chin
+                cv.px(X+i,Y+j,k['N'] if (i*3+j)%11==0 and j<14 else k['m'] if i in(a,b) or (i+j//3)%4==0 or j==W[2]-1 else k['n'])
+        return
+    for i,w in dict(S=((0,2),(12,2)),SE=((0,3),),E=((0,4),))[side]:
+        for j in range(6,W[2]-1): [cv.px(X+i+q,Y+j,k['N'] if q==0 and 8<j<12 else k['m'] if q==w-1 else k['n']) for q in range(w)]
 def draw_head(cv,X,Y,side,c,mood):
     k=dict(K); [k.__setitem__(q,C(*v)) for q,v in zip('mnNM',HAIR[c['hair']])]
+    [k.__setitem__(q,C(*v)) for q,v in c.get('keys',{}).items()]
     base=FACE[side]; rows=['.'*len(base[0])]*6+base
+    if c.get('mane') and side!='N' and side!='NE': mane(cv,X,Y,side,k)
     if c['top'] is None: curls(cv,X,Y,side)
     cv.art(X,Y,rows,k); 
     if c['top'] is None: curls(cv,X,Y,side)
@@ -171,7 +216,14 @@ def draw_head(cv,X,Y,side,c,mood):
         B={'S':[(9,1,1),(9,12,1),(10,1,2),(10,11,2),(11,1,12),(12,1,12),(13,2,10),(14,3,8)],'SE':[(9,2,1),(10,2,2),(11,2,11),(12,2,11),(13,3,9),(14,4,6)],'E':[(9,4,2),(10,4,3),(11,3,10),(12,4,9),(13,4,9),(14,5,6)],'NE':[(10,12,1),(11,12,2),(12,11,3),(13,10,3)],'N':[]}[side]
         for j,i,n in B: cv.h_(X+i,Y+j,n,k['m']); [cv.px(X+q,Y+j,k['n']) for q in range(i,i+n) if (q+j*2)%4==0]
         if side in MOUTH: mx,my,mw=MOUTH[side]; cv.h_(X+mx+(side=='S'),Y+12,2,C('skin',1))
+    if c.get('mane'): mane(cv,X,Y,side,k,1)
     if c['top']: r0,rs=c['top'][side]; cv.art(X,Y+r0,rs,k)
+    if c.get('knot'):
+        i=dict(S=7,SE=5,E=3,NE=6,N=7)[side]; cv.ell(X+i,Y-1,3.4,3,k['m']); cv.ell(X+i-.4,Y-1.4,2.3,2,k['n']); cv.px(X+i-1,Y-3,k['N']); cv.h_(X+i-2,Y+1,4,C('pink',3))
+        if side in MOUTH: mx,my,mw=MOUTH[side]; cv.h_(X+mx-1,Y+11,mw+(side!='E')*2,k['n']); cv.h_(X+mx,Y+14,mw,k['n']); cv.px(X+mx+1,Y+14,k['m'])
+    if c.get('mane') and side in MOUTH and mood not in('shout','joy','ouch'): mx,my,mw=MOUTH[side]; cv.h_(X+mx+1,Y+12,2,C('red',2)); cv.px(X+mx+1,Y+13,C('red',1))
+    if mood=='kiss' and side in MOUTH: mx,my,mw=MOUTH[side]; cv.rect(X+mx+1,Y+12,2,2,C('red',2)); cv.px(X+mx+1,Y+12,C('red',3)); cv.h_(X+mx,Y+11,1,C('skin',2))
+    if mood=='wink' and side in EYES and EYES[side]: ex,ey=EYES[side][-1]; cv.rect(X+ex,Y+ey,2,2,C('skin',3)); cv.h_(X+ex,Y+ey+1,2,INK)
     if not c.get('shades'): face(cv,X,Y,side,mood)
     elif side in MOUTH and mood in('shout','joy','ouch'): face(cv,X,Y,side,mood)
     if side in EYES and EYES[side]:
@@ -191,7 +243,7 @@ def draw_head(cv,X,Y,side,c,mood):
         if c.get('grin') and mood not in('shout','ouch','blink'): mx,my,mw=MOUTH[side]; cv.h_(X+mx,Y+my-1,mw+(side!='E'),WHITE4); cv.h_(X+mx,Y+my,mw,C('skin',1))
 SKIN=('skin',3)
 def person(who,side,b=None,**kw):
-    c=WHO[who]; p={**BASE,**kw}; b=b or Body(side); z=-p['z']; root=(p['s'],p['f'],0); tw=p['twist']; T4=lambda v:(v[0]+root[0],v[1]+root[1],v[2]+z)
+    c=WHO[who]; p={**BASE,**kw}; b=b or Body(side); p['cu']=p['cu'][side] if isinstance(p['cu'],dict) else p['cu']; z=-p['z']; root=(p['s'],p['f'],0); tw=p['twist']; T4=lambda v:(v[0]+root[0],v[1]+root[1],v[2]+z)
     def turn(v): return (v[0]*cos(tw)+v[1]*sin(tw),v[1]*cos(tw)-v[0]*sin(tw)+p['lean'],v[2])
     lr,ll=c['leg']; sr,sl=c['shoe']; up=len(IDX[lr])-1
     for nm,sg in(('fr',1),('fl',-1)):
@@ -236,8 +288,9 @@ def person(who,side,b=None,**kw):
     b.flush(); b.cv.outline(); p['fx'] and p['fx'](b); return b.cv
 BASE=dict(z=0,f=0,s=0,lean=0,twist=0,R=(7,2,8.5),L=(-7,2,8.5),fr=(3,0,0),fl=(-3,0,0),head=(0,0,0),face='',tool=None,item=None,cu=(0,.6,-.8),cw=(0,.8,.6),fx=None,sit=0,ride=0,more=None)
 # --- how each one stands, walks and works ---------------------------------------------------------------
-STAND=dict(foraneo=dict(),asambleista=dict(tool='mega',R=(8,3,11),cu=(.45,.1,.9)),godin=dict(item='laptop',R=(4,7,10),L=(-4,7,10)),mirrey=dict(item='phone',L=(-5,8,14),R=(8,-1,9)),broker=dict(item='sale',L=(-11,0,11),tool='keys',R=(8,2,11),cu=(0,.1,-1)),barista=dict(item='cup',L=(-6,7,11),tool='pitcher',R=(8,2,9),cu=(0,0,1)))
-KEEP={'godin':('R','L'),'mirrey':('L',),'barista':('L',),'broker':('L',)}
+AIM=dict(S=(.85,.3,.6),SE=(-.9,.6,.85),E=(0,.8,.62),NE=(.3,.75,.6),N=(.5,.6,.6)); HIGH={k:(v[0]*.7,v[1]*.7,1) if k!="SE" else (-1,.6,1) for k,v in AIM.items()}      # past the face, never in front of it
+STAND=dict(ella=dict(tool='stick',R=(8,5,14),cu=AIM),el=dict(tool='stick',R=(8,5,14),cu=AIM),foraneo=dict(),asambleista=dict(tool='mega',R=(8,3,11),cu=(.45,.1,.9)),godin=dict(item='laptop',R=(4,7,10),L=(-4,7,10)),mirrey=dict(item='phone',L=(-5,8,14),R=(8,-1,9)),broker=dict(item='sale',L=(-11,0,11),tool='keys',R=(8,2,11),cu=(0,.1,-1)),barista=dict(item='cup',L=(-6,7,11),tool='pitcher',R=(8,2,9),cu=(0,0,1)))
+KEEP={'ella':('R',),'el':('R',),'godin':('R','L'),'mirrey':('L',),'barista':('L',),'broker':('L',)}
 bz=[0,0,1,1,1,1,0,0]
 def up(v,d): return (v[0],v[1],v[2]+d)
 def loop_idle(w):
@@ -324,6 +377,34 @@ def a_foraneo():
     return dict(work=[(dict(h,R=(7,4,14),cu=(0,.4,.9),cw=(0,1,-.4),z=1),110),(dict(h,R=a,cu=u0,cw=(0,1,.3),z=0,lean=-2),170),(dict(h,R=b_,cu=u1,cw=(0,-.3,-1),z=2,lean=3,f=1,face='mad',fx=lambda b:(smear(b,a,b_,u0,u1,.35,1,(5,10)),spark(b,(4,17,4),2))),80),(dict(h,R=b_,cu=u1,cw=(0,-.3,-1),z=2,lean=3,f=1,fx=lambda b:bits(b,3,(4,17,3),4,6,('wood','stone','gold'))),90),(dict(h,R=(5,8,11),cu=(0,.8,.4),cw=(0,.4,-.8),z=1,lean=1,fx=lambda b:bits(b,6,(4,17,3),4,6,('wood','stone','gold'))),110)],
      carry=loop_walk('foraneo',75,item='crate',R=(5,6,10),L=(-5,6,10)),
      flourish=[(dict(item='phone',L=(-4,8,14),z=0),320),(dict(item='phone',L=(-4,8,15),z=0,face='joy',head=(0,1,0)),420),(dict(item='phone',L=(-4,8,15),z=0,face='ouch'),300),(dict(item='phone',L=(-5,7,12),z=2,lean=1,head=(0,1,-1),face='blink'),620),(dict(z=0),200)])
+# --- the influencers: her and him ------------------------------------------------------------------------
+def flash(h,u,r):
+    def f(b):
+        o=along(h,norm(u[b.side] if isinstance(u,dict) else u),15); x,y=map(round,at(b,o)); cv=b.cv
+        for k in range(8): a=k*pi/4+.2; cv.line(x+cos(a)*r,y+sin(a)*r,x+cos(a)*(r+3+k%2*2),y+sin(a)*(r+3+k%2*2),C('lamp',1))
+        if r<8: cv.ell(x+.5,y+.5,3.5,3.5,C('lamp',1))
+    return f
+def looks(*poses):
+    """Wait for it, wait for it: hold still, flash, breathe out."""
+    o=[]
+    for q in poses:
+        q=dict(q); ms=q.pop('ms',420); q.setdefault('tool','stick'); z=q.get('z',0); up_=dict(q,z=z+1,face='')
+        o+=[(up_,100),(q,ms),(dict(q,tool='snap',fx=flash(q['R'],q['cu'],6)),70),(dict(q,tool='snap',fx=flash(q['R'],q['cu'],10)),80),(q,220)]
+    return o
+def likes(k):
+    def f(b):
+        for q in range(3): x,y=map(round,at(b,(6+q*5-(k+q)%2,6,24+(k*4+q*5)%14))); b.cv.art(x-2,y-2,['PP.PP','PPPPP','.PPP.','..P..'],{'P':C('pink',3)})
+    return f
+def record(w):
+    q=dict(tool='filming',R=(3,9,17),L=(-3,9,17)); return [(dict(q,z=k%2,head=((k//2)%2,1,0),face='joy' if k in(4,5) else ''),150) for k in range(8)]
+def scroll(w):
+    q=dict(item='phone',L=(-3,8,14),R=(8,-1,9),fl=(-4,1,0)); return [(dict(q,head=(0,1,-1)),420),(dict(q,R=(1,8,16),head=(0,1,-1)),160),(dict(q,R=(1,8,13),head=(0,1,-1)),160),(dict(q,R=(1,8,16),head=(0,1,-1)),160),(dict(q,head=(0,1,-1),face='ouch'),520),(dict(q,R=(1,8,14),head=(0,1,-1)),300)]+[(dict(q,face='joy',z=k%2,fx=likes(k)),150) for k in range(5)]
+def a_ella():
+    up1=dict(R=(8,7,19),cu=AIM); hip=dict(L=(-8,0,8.5),fr=(4,-1,0),fl=(-5,3,0),s=2,lean=-1,head=(-1.5,0,0)); behind=dict(L=(-7,-3,23),fr=(2,1,0),fl=(-6,2,0),s=1,twist=-.3,head=(1.5,0,0)); kick=dict(L=(-9,-2,19),fl=(-3,-7,6),fr=(1,0,0),lean=1,twist=.25,head=(-1,1,0)); low=dict(R=(8,6,21),cu=HIGH,L=(-4,6,19),z=4,fr=(5,-2,0),fl=(-4,5,0),head=(-1,1,0))
+    return dict(pose=looks(dict(up1,**hip,face='kiss'),dict(up1,**behind,face='wink'),dict(up1,**kick,face='joy'),dict(low,face='kiss',ms=520)),film=record('ella'),check=scroll('ella'))
+def a_el():
+    up1=dict(R=(8,7,19),cu=AIM); sweep=dict(L=(-6,1,25),fr=(4,1,0),fl=(-5,-1,0),s=-1,lean=-2,twist=.25,head=(-1,0,0)); chin=dict(L=(-2,6,17),fr=(3,-2,0),fl=(-4,4,0),head=(1,1,0),twist=-.25); flex=dict(L=(-11,1,21),fr=(5,0,0),fl=(-5,0,0),head=(-1,0,1)); lunge=dict(R=(9,6,21),cu=HIGH,L=(-9,-1,9),z=3,fr=(4,-6,0),fl=(-3,8,0),lean=2)
+    return dict(pose=looks(dict(up1,**chin,face='wink'),dict(up1,**sweep,face='blink'),dict(up1,**flex,face='kiss'),dict(lunge,face='joy',ms=520)),film=record('el'),check=scroll('el'))
 # --- the bicitaxi ---------------------------------------------------------------------------------------
 def wheel(b,cv,s,f,r,k):
     x,y=at(b,(s,f,r)); n=60
@@ -372,11 +453,13 @@ def a_bici():
 def acts(w):
     if w=='bicitaxista': return a_bici(),0
     d=globals()['a_'+w](); hit=0
+    if w in STREET: return dict(idle=loop_idle(w),walk=loop_walk(w),**d),0
     if 'chop' in d: hit,d['chop']=d['chop']
     return dict(dict(idle=loop_idle(w),walk=loop_walk(w),salute=hail(w),hurt=ouch(w),defeat=fall(w),party=fiesta(w)),**d),hit
 def frames(w,act,side):
-    f=trike if w=='bicitaxista' else (lambda s,**k:person(w,s,**k)); return [(f(side,**k),ms) for k,ms in acts(w)[0][act]]
-CREW=list(WHO)
+    f=trike if w=='bicitaxista' else (lambda sd_,**k:person(w,sd_,**k)); return [(f(side,**k),ms) for k,ms in acts(w)[0][act]]
+STREET=('ella','el')               # they only pass by: no trade, no fight, no club
+CREW=[w for w in WHO if w not in STREET]
 def shot(what,side,k):
     """What flies: a paper plane with a deadline, or a notice nobody asked for."""
     b=Body(side); o=(0,0,18)
@@ -386,7 +469,7 @@ def shot(what,side,k):
         inked(b,b.cv,lambda t:(face3(b,t,[q(-4,-3),q(4,-3),q(4,3),q(-4,3)],WHITE4),bar(b,t,q(-2,-2),q(-2,2),C('road',3)),bar(b,t,q(0,-2),q(0,2),C('road',3)),bar(b,t,q(2,1),q(3,1),C('brick',2),2)))
     return b.cv
 def sheet(a):
-    w,out=a; A=acts(w)[0]; n=max(len(v) for v in A.values()); W,H=(80,66) if w=='bicitaxista' else (48,50); ks=[(k,s) for k in A for s in(('S','SE','E','NE','N') if k in('idle','walk','chop','work') else ('SE','N') if k=='serve' else('SE',))]
+    w,out=a; A=acts(w)[0]; n=max(len(v) for v in A.values()); W,H=(80,66) if w=='bicitaxista' else (48,56); ks=[(k,s) for k in A for s in(('S','SE','E','NE','N') if k in('idle','walk','chop','work','pose') else ('SE','N') if k=='serve' else('SE',))]
     ks=[q for q in ks if not(q[0]=='idle' and 0)]; big=Cv(n*W,len(ks)*H)
     for j,(k,s) in enumerate(ks):
         for i,(c,_) in enumerate(frames(w,k,s)): big.blit(c,W//2-2+i*W,H-10+j*H)

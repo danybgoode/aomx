@@ -23,13 +23,20 @@ func _roads(sim) -> Array:
 	return open
 
 func _run() -> void:
+	var first = Skirmish.new(Skirmish.REGIOS, {}, 1, "standard", "la_roma")
+	var block := StreetLife.new(Vector2i(first.map_width, first.map_height), _roads(first), first.entities[first._find(0, "command_post")].pos)
 	var heard: Array = []
 	for step in 9100:
-		var index: int = StreetLife.cry_between(step * 0.1, (step + 1) * 0.1)
-		if index >= 0:
-			heard.append(StreetLife.DAY[index].id)
-	check(heard == ["basura", "gas", "fierro", "tortas", "quesas"], "each one is heard once, in order: %s" % [heard])
-	check(StreetLife.cry_between(10.0, 400.0) == -1, "loading a match does not play the whole morning")
+		for index in StreetLife.DAY.size():
+			if block.is_said(index, step * 0.1, (step + 1) * 0.1):
+				heard.append(StreetLife.DAY[index].id)
+	check(heard == ["basura", "gas", "ella", "fierro", "tortas", "el", "quesas"], "each one is heard once, in order: %s" % [heard])
+	check(not range(StreetLife.DAY.size()).any(func(index: int) -> bool: return block.is_said(index, 10.0, 400.0)), "loading a match does not play the whole morning")
+	for friend in [false, true]:
+		var scenes := {}
+		for tenth in int(StreetLife.SHOOT_SECONDS * 10):
+			scenes[StreetLife.shoot(tenth * 0.1, friend)[0]] = true
+		check(scenes.size() == 3 and scenes.has("pose") and scenes.has("film") and scenes.has("check"), "they pose, film and check: %s" % [scenes.keys()])
 	for who in StreetLife.DAY:
 		check(load("res://assets/audio/street/%s.mp3" % who.sound) is AudioStream, "%s has a voice" % who.id)
 
@@ -38,7 +45,7 @@ func _run() -> void:
 		var size := Vector2i(sim.map_width, sim.map_height)
 		for side in [0, 1]:
 			var life := StreetLife.new(size, _roads(sim), sim.entities[sim._find(side, "command_post")].pos)
-			for index in 3:
+			for index in range(StreetLife.DAY.size()).filter(func(i: int) -> bool: return StreetLife.DAY[i].has("speed")):
 				var tiles: Array = life.route(index).get("tiles", [])
 				var where := "%s, side %d, %s" % [map_id, side, StreetLife.DAY[index].id]
 				check(tiles.size() > 8, "there is a way through: " + where)
@@ -87,8 +94,8 @@ func _run() -> void:
 			check(near, "nobody shows where you can't see: %s" % passing.art)
 	sim.tick_number = 0
 	check(sim.state_hash() == before, "the street never touches the match")
-	for part in ["truck_basura", "truck_gas", "truck_fierro", "bellman", "stand_tortas", "stand_quesas"]:
-		check(shown.keys().any(func(id: String) -> bool: return id.contains(part)), "%s passes by home" % part)
+	for part in ["truck_basura", "truck_gas", "truck_fierro", "bellman", "stand_tortas", "stand_quesas", "ella", "el"]:
+		check(shown.keys().any(func(id: String) -> bool: return id.contains(part) if part.length() > 4 else id == part), "%s passes by home" % part)
 	for spot: Vector2i in client.street_spots.values():
 		check(sim._walkable(spot) and client._terrain_id(spot).contains("sidewalk"), "a stand stands on the pavement")
 	client._step_maqueta_life(0.1)

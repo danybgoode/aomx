@@ -4,15 +4,20 @@ extends RefCounted
 
 const PixelActor = preload("res://pixel_actor.gd")
 ## `cry` is said (and heard) `cry_at` seconds after the start. A truck drives past home; a stand stays `stay` seconds.
+## The two influencers walk in, stop in the middle of the avenue for their pictures, and walk off. `cry_at` counts from that stop.
 const DAY := [
 	{"id": "basura", "at": 25.0, "speed": 1.1, "sound": "campana", "cry_at": 1.0, "cry": "Garbage truck! Bring it out!"},
 	{"id": "gas", "at": 100.0, "speed": 1.5, "sound": "gas", "cry_at": 2.0, "cry": "Gaaas! Cooking gas!"},
+	{"id": "ella", "with": "el", "at": 145.0, "speed": 0.8, "pause": SHOOT_SECONDS, "sound": "toma", "cry_at": 0.0, "cry": "One more take. My eyes were closed."},
 	{"id": "fierro", "at": 190.0, "speed": 1.2, "sound": "fierro", "cry_at": 2.0, "cry": "Mattresses, washers, old iron: we buy it all!"},
 	{"id": "tortas", "at": 220.0, "stay": 65.0, "sound": "tortas", "cry_at": 1.0, "cry": "Tortas! Sandwiches with everything!"},
+	{"id": "el", "with": "ella", "at": 290.0, "speed": 0.8, "pause": SHOOT_SECONDS, "sound": "dorada", "cry_at": 0.0, "cry": "Nobody move! It's golden hour!"},
 	{"id": "quesas", "at": 480.0, "stay": 340.0, "sound": "quesadilla", "cry_at": 1.0, "cry": "With cheese, or without cheese?"},
 ]
 const CRY_SECONDS := 4.0
 const STOP_SECONDS := 4.0
+const SHOOT_SECONDS := 22.0
+const APART := 1.7  # tiles between the two of them
 const BELL_AHEAD := 3.4  # tiles between the bell man and his truck
 const WAYS := [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 
@@ -97,14 +102,18 @@ func drive(index: int, since: float) -> Dictionary:
 		return {}
 	var speed := float(DAY[index].speed)
 	var stop_at := float(way.stop) / speed
-	var rolling := since - clampf(since - stop_at, 0.0, STOP_SECONDS)
+	var pause := float(DAY[index].get("pause", STOP_SECONDS))
+	var rolling := since - clampf(since - stop_at, 0.0, pause)
 	var gone := rolling * speed
 	if gone > way.tiles.size() - 1:
 		return {}
 	var result := _place(way.tiles, gone)
-	result.moving = since < stop_at or since > stop_at + STOP_SECONDS
+	result.moving = since < stop_at or since > stop_at + pause
+	result.stopped = since - stop_at if not result.moving else -1.0
 	if DAY[index].id == "basura" and gone + BELL_AHEAD < way.tiles.size() - 1:
 		result.bell = _place(way.tiles, gone + BELL_AHEAD)
+	if DAY[index].has("with") and gone + APART < way.tiles.size() - 1:
+		result.friend = _place(way.tiles, gone + APART)
 	return result
 
 static func _place(tiles: Array, at: float) -> Dictionary:
@@ -114,12 +123,23 @@ static func _place(tiles: Array, at: float) -> Dictionary:
 	var heading := ahead - behind
 	return {"tile": (behind + ahead) * 0.5, "way": PixelActor.turn(Vector2(heading.x - heading.y, (heading.x + heading.y) * 0.5))}
 
-## A cry that starts between two moments of the match, or -1.
-static func cry_between(before: float, now: float) -> int:
-	if now <= before or now - before > 1.5:
-		return -1
-	for index in DAY.size():
-		var at: float = DAY[index].at + DAY[index].cry_at
-		if at > before and at <= now:
-			return index
-	return -1
+## What an influencer does `seconds` into the stop: the pictures, a look at them, a video, more pictures.
+static func shoot(seconds: float, friend: bool) -> Array:
+	var part := seconds
+	for scene: Array in [["film", 5.0], ["pose", 5.6], ["check", 2.6], ["pose", SHOOT_SECONDS]] if friend else [["pose", 7.5], ["check", 2.6], ["pose", 5.6], ["film", SHOOT_SECONDS]]:
+		if part < float(scene[1]):
+			return [scene[0], part * 1000.0]
+		part -= float(scene[1])
+	return ["idle", part * 1000.0]
+
+## When it is said. The pictures begin where they stop, and how far that is depends on the map.
+func said_at(index: int) -> float:
+	var at: float = DAY[index].at + DAY[index].cry_at
+	return at + float(route(index).get("stop", 0.0)) / float(DAY[index].speed) if DAY[index].has("with") else at
+
+## Whether this cry starts between two moments of the match. A match just loaded stays quiet.
+func is_said(index: int, before: float, now: float) -> bool:
+	if now <= before or now - before > 1.5 or now < float(DAY[index].at):
+		return false
+	var at := said_at(index)
+	return at > before and at <= now

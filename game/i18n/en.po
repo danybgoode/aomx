@@ -10155,6 +10155,14 @@ msgid "Mattresses, washers, old iron: we buy it all!"
 msgstr "Mattresses, washers, old iron: we buy it all!"
 
 #: ui/street_life.gd
+msgid "Nobody move! It's golden hour!"
+msgstr "Nobody move! It's golden hour!"
+
+#: ui/street_life.gd
+msgid "One more take. My eyes were closed."
+msgstr "One more take. My eyes were closed."
+
+#: ui/street_life.gd
 msgid "Tortas! Sandwiches with everything!"
 msgstr "Tortas! Sandwiches with everything!"
 

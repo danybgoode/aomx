@@ -15,6 +15,9 @@ CAST={
  'gas':('gas',.8,.5,'calle','¡El gas! ¡Ya llegó el gas!'),
  'pesero':('pesero',.8,.45,'calle','¡Súbale, súbale, hay lugares! ¡Insurgentes, Insurgentes!'),
  'tortas':('tortero',.7,.5,'calle','¡Tortas, ricas tortas! ¿Con todo, joven?'),
+ # Her voice is the one she has in La Roma Pocket; his is invented the same way.
+ 'toma':('pocket-influencer-1.19-224-1.3',.85,.45,'','Otra toma, otra. Salí con los ojos cerrados.'),
+ 'dorada':('pocket-mirrey-0.99-138-1.35',.75,.45,'','¡Nadie se mueva! ¡Es la hora dorada!'),
  'quesadilla':('marchanta',.65,.5,'','¿Qué le damos, joven? ¿Con queso, o sin queso?'),
  'quesadilla2':('marchanta2',.65,.5,'','¿Qué le damos, joven? ¿Con queso, o sin queso?')}
 def load(new=True):

@@ -18,6 +18,10 @@ Run with Python 3.11+, numpy and Pillow: `mkdir -p out && python scene.py out/`.
 - In the match he is the Poblanos' melee unit (`Canon.CLUB_UNITS`): same numbers, his own name, look and words.
 - Rule: no red cap with blue trousers. A moustache makes that somebody else's character.
 
+## The influencers
+
+`ella` and `el` are at the end of `elenco.py` (`STREET`): passers-by with one sheet each and no club colour. `looks()` turns poses into hold, flash, breathe; `AIM` keeps the phone beside the face from every side. `game/ui/street_life.gd` says when they come and what they do while they stop. No ring light: it reads as a sign.
+
 ## A map of real streets
 
 `scripts/insurgentes_map.py` holds street positions in metres and writes `game/content/maps/insurgentes.json`; `--look` prints the board. It stops if a walk from one home is longer than from the other, or if something stands on a street. Its landmarks, houses and half-road tiles are at the end of `juego.py`. After a change: run the script, `node scripts/pin-simulation-hash.mjs` if rules changed, `bake_boards.gd` for the menu picture, and `CLUB_MAPS=insurgentes` with `club_balance_report.gd`.
