@@ -1337,6 +1337,8 @@ func _build_settings() -> void:
 	invite_save = _paper_button(support_box, "Save invite code")
 	diagnostics_label = _label(support_box, "", 14, HudSkin.PAPER_MUTED)
 	diagnostics_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var streets := _label(support_box, "The Insurgentes map follows real streets: © OpenStreetMap contributors, openstreetmap.org/copyright", 14, HudSkin.PAPER_MUTED)
+	streets.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	event_log_label = _label(support_box, "EVENTS", 14, HudSkin.PAPER_MUTED)
 	event_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	support_box.hide()

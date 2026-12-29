@@ -373,6 +373,92 @@ def cebra(ax): return over(lambda a,b:C('white',3) if 4<(a if ax==0 else b)<20 a
 def block(k):
     f=[lambda:fachada(5,62,58,'blue',3,2),lambda:fachada(12,60,60,'pink',3,2),lambda:deco(2,56,56),lambda:fachada(6,62,58,'gold',2,3),lambda:casona(7,60,60,'stone',4,'white','cafe','jaca'),lambda:obra(3,60,56),lambda:fachada(8,62,58,'leaf',3,3),lambda:fachada(9,62,58,'jaca',3,3),lambda:casona(1,64,60)][k]
     return f()
+# --- the Insurgentes map ---------------------------------------------------------------------------
+def casa(k):
+    """Somebody else's house: shut, one or two floors, never in a club's colours."""
+    base_,l,trim,fl=[('stone',4,'white',1),('gold',2,'white',0),('leaf',4,'white',0),('walk',4,'brick',1)][k]
+    G,F=25,19; H=G+F*fl+5; cv,a,b=base(H+26); cv.top(a,b,W,W,H-4,rooft('brick' if k%2 else 'road',2)); parapet(cv,H,base_,l,trim)
+    tinaco(cv,a+12,b+12,H-4,10,5); (gas if k%2 else antenna)(cv,a+31,b+10,H-4); fs=[]
+    if k==2: line_of_clothes(cv,a+8,b+36,a+36,b+20,H+9,2)
+    for side in'lr':
+        f=Face(W,H,side); wall(f,base_,l,seed=k+20,rough=1); cornice(f,0,trim,3); under(f,5,2)
+        if fl: [window(f,8+q*20,10,8,11,trim if trim!='brick' else 'white',3,['teal','wood'][k%2],False) for q in range(2)]
+        f.rect(0,H-6,W,6,f.c(base_,l-2)); f.h_(0,H-7,W,f.c(base_,l-1))
+        if side=='l': shutter(f,5,H-19,18,18,'white',2,['jaca','pink','teal','jaca'][k]); door(f,30,H-19,9,19,['teal','leaf','brick','wood'][k])
+        else: window(f,9,H-19,8,11,'white',3,'wood',False); window(f,28,H-19,8,11,'white',3,'wood',False)
+        fs.append(f)
+    hang(cv,*fs,H)
+    if fl:
+        for q in(0,1): balcony(cv,'l',a,0,5+q*20,14,H-23,4,6,'pink' if q else 'gold',k+q)
+    if k in(1,2): vines(cv,P(0,b,H)[0]-12,P(0,b,H)[1]+8,11,16,k+3,'jaca' if k==1 else 'pink')
+    return cv
+def brujas():
+    """La Casa de las Brujas: red brick, and a pointed tower with a face. The windows really do look like eyes."""
+    F=17; H=F*3+20; cv,a,b=base(H+44); cv.top(a,b,W,W,H-4,rooft('road',1)); parapet(cv,H,'brick',2,'stone'); fs=[]
+    for side in'lr':
+        f=Face(W,H,side); wall(f,'brick',2,seed=31,rough=.5); cornice(f,0,'stone',3); under(f,5,2)
+        for y in range(8,H,4): f.h_(0,y,W,f.c('brick',1)) if y%8==0 else 0
+        for fl in range(3):
+            for q in((6,21) if side=='l' else (15,30)): window(f,q,10+F*fl,7,10,'stone',4,'wood',False)
+        f.rect(0,H-17,W,17,f.c('stone',2)); f.h_(0,H-18,W,f.c('stone',4)); [f.h_(0,q,W,f.c('stone',1)) for q in range(H-13,H,4)]
+        door(f,12,H-15,9,15,'wood',True,'stone') if side=='l' else [window(f,q,H-13,7,8,'stone',3,'wood',False) for q in(15,30)]
+        fs.append(f)
+    hang(cv,*fs,H)
+    # steep gables on the roof
+    for q in(8,24):
+        for side in'lr':
+            for i in range(13):
+                t=13-abs(i-6)*2; x,y=P(a+q+i-4,0,H) if side=='l' else P(0,b+q+i-4+4,H)
+                for j in range(max(0,t)): cv.px(x,y-j,C('brick',(3 if side=='l' else 2)-(j%4==3)))
+                if t>0: cv.px(x,y-t,C('stone',4 if side=='l' else 3))
+    # the corner tower
+    x,y=P(-2,-2,0); cyl(cv,x,y-2,10,H+24,'brick',1,3)
+    for j in range(12,H,8): [cv.px(x+q,y-j+round(4*(1-(q/10.5)**2)**.5),C('brick',1)) for q in range(-9,10)]
+    for j in(16,F+16,F*2+16,F*3+16):
+        for q,w in((-6,4),(1,4)): cv.rect(x+q-1,y-j-7,w+2,9,C('stone',4)); cv.rect(x+q,y-j-6,w,7,C('glow',1)); cv.h_(x+q,y-j-6,w,C('glow',0)); cv.v_(x+q+w//2,y-j-6,7,C('wood',1))
+    top=y-H-26; cv.ell(x+.5,top,12.5,5.5,C('stone',3)); cv.ell(x+.5,top-1,11.5,4.8,C('road',1))
+    for j in range(27):
+        w=11*(1-j/27); [cv.px(x+q,top-j,C('teal',3 if q<-w*.45 else 2 if q<w*.1 else 1 if q<w*.6 else 0)) for q in range(-int(w),int(w)+1)]
+        if j%5==4: [cv.px(x+q,top-j,C('teal',0 if q>0 else 1)) for q in range(-int(w),int(w)+1)]
+    # the face: two dormers for eyes, a dark mouth
+    for q in(-5,3): cv.rect(x+q-1,top-11,5,6,C('stone',4)); cv.rect(x+q,top-10,3,5,C('glow',1)); cv.px(x+q+1,top-13,C('stone',4)); cv.h_(x+q,top-12,3,C('stone',3))
+    cv.rect(x-2,top-3,5,3,INK); cv.v_(x,top-33,7,C('gold',2)); cv.px(x,top-34,C('gold',4)); return cv
+def estacion():
+    """Metro Insurgentes: a low round drum of carved stone in the middle of its own sunken plaza."""
+    cv=Cv(150,130,75,96); cyl(cv,0,0,46,4,'walk',1,5,C('walk',4)); cyl(cv,0,-4,42,20,'stone',1,4)
+    e=lambda q,r=42:round(r/2*(1-(q/(r+.4))**2)**.5)
+    rows=['....##....','.########.','.#..##..#.','.#.####.#.','.#..##..#.','.########.','..#....#..','.###..###.']; alt=['#......#..','##....##..','.######...','..#..#....','.######...','##.##.##..','#..##..#..','...##.....']
+    for q in range(-40,41):                                          # carved panels, two patterns by turns
+        u=int(np.arcsin(max(-1,min(1,q/42)))/pi*92)+46; col=u%11; pat=rows if (u//11)%2 else alt; l=4 if q<-15 else 3 if q<14 else 2
+        for j in range(8):
+            if col<10 and pat[j][col]=='#': cv.px(q,-22+e(q)+j+5,C('stone',l+1));
+        cv.px(q,-24+e(q)+5,C('stone',l-1)); cv.px(q,-24+e(q)+15,C('stone',l-1)); cv.px(q,-24+e(q)+1,C('gold',2)); cv.px(q,-24+e(q)+2,C('gold',1))
+    for q0,q1 in((-9,9),(-33,-25),(25,33)):                           # ways in
+        for q in range(q0,q1+1): [cv.px(q,-4+e(q)-j,INK if j>1 else C('ink',1)) for j in range(11)]; cv.px(q,-4+e(q)-11,C('stone',5))
+    cv.ell(.5,-24,42.5,21.5,C('stone',3)); cv.ell(.5,-25,41,20.5,C('stone',5)); cv.ell(.5,-25,36,18,C('stone',4)); cv.ell(.5,-25,35,17.4,C('walk',4))
+    for k in range(16): t=k/16*2*pi; cv.line(np.cos(t)*18,-25+np.sin(t)*9,np.cos(t)*34,-25+np.sin(t)*17,C('walk',3))
+    cyl(cv,0,-25,17,7,'stone',1,5,C('stone',5)); cv.ell(.5,-32,14.5,7,C('glass',1)); cv.ell(.5,-33,13,6,C('glow',1)); [cv.line(np.cos(t)*0,-33,np.cos(t)*13,-33+np.sin(t)*6,C('white',3)) for t in np.arange(0,2*pi,pi/4)]
+    # its name in orange, and the big M
+    cv.rect(-1,-76,3,44,C('road',1)); cv.v_(-1,-76,44,C('road',3)); cv.rect(-9,-94,19,20,C('gold',2)); cv.h_(-9,-94,19,C('gold',3)); cv.v_(9,-94,20,C('gold',1)); cv.h_(-9,-75,19,C('gold',0))
+    M=["#.....#","##...##","###.###","#.###.#","#..#..#","#.....#","#.....#","#.....#"]; [cv.rect(-6+i*2-(i>3)*1+0,-90+j,2,1,C('lamp',1)) for j,r_ in enumerate(M) for i,c in enumerate(r_) if c=='#']
+    n='INSURGENTES'; w=tw(n); cv.rect(-w//2-4,-73,w+9,11,C('gold',1)); cv.rect(-w//2-3,-72,w+7,9,C('gold',2)); text(cv,-w//2+1,-70,n,C('lamp',1)); return cv
+def estatua():
+    """The square's statue on its round pool. The real one is a David; ours keeps a coat on, it gets cold at night."""
+    cv=Cv(70,90,35,72); cyl(cv,0,0,21,5,'stone',1,5,C('stone',5)); cv.ell(.5,-5,18.5,9,lambda x,y:C('wave',int(((x*x+(2*(y+5))**2)**.5)/2.6)%6)); cyl(cv,0,-4,7,15,'stone',1,5,C('stone',5))
+    w=lambda l:C('white',l); y=-20
+    cv.rect(-4,y-13,3,13,w(3)); cv.v_(-4,y-13,13,w(4)); cv.rect(1,y-13,3,13,w(2)); cv.rect(-5,y-1,4,2,w(4)); cv.rect(1,y-1,5,2,w(3))
+    cv.poly([(-6,y-25),(5,y-25),(5,y-8),(-7,y-8)],w(3)); cv.v_(-6,y-24,15,w(4)); cv.v_(-3,y-24,15,w(4)); cv.v_(4,y-24,16,w(1)); cv.v_(1,y-22,14,w(2)); cv.h_(-7,y-8,12,w(1))
+    cv.line(5,y-24,8,y-17,w(2),2); cv.line(8,y-17,6,y-12,w(2),2); cv.line(-6,y-24,-9,y-18,w(4),2); cv.line(-9,y-18,-5,y-25,w(3),2)
+    cv.blob(0,y-30,4.6,5,'white',1,4); cv.ell(0,y-33,5,3.4,w(2)); [cv.px(q,y-34+(q%2),w(4)) for q in range(-4,4)]; cv.px(1,y-29,w(1)); cv.px(-2,y-29,w(1)); cv.outline(); return cv
+def media(s):
+    """Half a tile of road, for avenues that cut across the grid. s = the corner where the road is: 0 +x+y, 1 +y-x, 2 -x-y, 3 -y+x."""
+    cv=Cv(54,28,27,14)                                  # as wide as a whole tile, so it covers the sidewalk's own rim
+    for y in range(-14,14):
+        for x in range(-27,27):
+            a=(y+.5)+(x+.5)/2+12; b=(y+.5)-(x+.5)/2+12; d=[a+b-24,b-a,24-a-b,a-b][s]/1.414; inside=0<=a<24 and 0<=b<24
+            if d>=0 and -1.5<=a<25.5 and -1.5<=b<25.5: cv.px(x,y,C('road',0 if d<1.2 else 1 if d<2.2 else 2))
+            elif inside and d>-2.4: cv.px(x,y,C('walk',5 if d>-1.6 else 1))
+    return cv
 # --- who passes by ---------------------------------------------------------------------------------
 def with_seller(stand,who,over=None):
     """The stand with its person behind it, one drawing per frame of what they do."""
@@ -416,6 +502,8 @@ def catalogue():
     for n,f in dict(grass=grass,sidewalk=acera,asphalt=calle,plaza=plaza).items():
         for v in range(4): o['terrain_%s_%d'%(n,v)]=([f(v)],None,0)
     for s in range(4): o['terrain_curb_%d'%s]=([curb(s)],None,0); o['terrain_gutter_%d'%s]=([gutter(s)],None,0)
+    for s in range(4): o['terrain_half_%d'%s]=([media(s)],None,0); o['prop_house_%d'%s]=([casa(s)],None,W)
+    o['prop_brujas']=([brujas()],None,W); o['prop_station']=([estacion()],None,0); o['prop_statue']=([estatua()],None,0)
     for ax in(0,1): o['terrain_lane_%d'%ax]=([lane(ax)],None,0); o['terrain_zebra_%d'%ax]=([cebra(ax)],None,0)
     return o
 LUT=np.array(PAL,np.uint8)

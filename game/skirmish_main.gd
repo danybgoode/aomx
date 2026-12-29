@@ -5,6 +5,7 @@ const FunnelOutbox = preload("res://funnel_outbox.gd")
 const AlphaConfig = preload("res://alpha_config.gd")
 const ArtCatalog = preload("res://art_catalog.gd")
 const PixelActor = preload("res://pixel_actor.gd")
+const RulesContent = preload("res://rules_content.gd")
 const CrispPixelShader = preload("res://ui/crisp_pixel.gdshader")
 const BattleHud = preload("res://ui/battle_hud.gd")
 const HomeScreen = preload("res://ui/home_screen.gd")
@@ -64,7 +65,7 @@ const UNIT_SHADOW := [Vector2(-9, 0), Vector2(-6, -3), Vector2(0, -4), Vector2(8
 const RESOURCE_COLORS := {"comida": Color("93d38b"), "materiales": Color("c4c8d2"), "varos": Color("f3c666"), "terrenos": Color("b9a4e8")}
 const AGE_NAMES := {"foranea": "Foránea", "universitaria": "Universitaria", "godin": "Godín", "gentrificacion": "Gentrificación"}
 const FACTION_NAMES := {"regios": "Regios", "poblanos": "Poblanos", "oaxaquenos": "Oaxaqueños", "veracruzanos": "Veracruzanos"}
-const MAP_NAMES := {"la_roma": "La Roma Small", "narvarte": "Narvarte Small", "copilco": "Copilco Small", "la_roma_medium": "La Roma Medium", "la_roma_large": "La Roma Large"}
+const MAP_NAMES := {"la_roma": "La Roma Small", "narvarte": "Narvarte Small", "copilco": "Copilco Small", "la_roma_medium": "La Roma Medium", "la_roma_large": "La Roma Large", "insurgentes": "Insurgentes"}
 
 var sim: Skirmish = Skirmish.new()
 var art = ArtCatalog.new()
@@ -276,10 +277,13 @@ const STREET_GREEN := {
 	"copilco": {"prop_owned_flowers": [Vector2i(21, 9), Vector2i(5, 25), Vector2i(29, 7), Vector2i(10, 20)],
 		"prop_jacaranda": [Vector2i(19, 9), Vector2i(23, 9), Vector2i(3, 25), Vector2i(7, 25), Vector2i(29, 4), Vector2i(14, 22)]},
 }
-const CRITTER_MAPS := ["la_roma", "la_roma_medium", "la_roma_large"]
+const CRITTER_MAPS := ["la_roma", "la_roma_medium", "la_roma_large", "insurgentes"]
 const DEBRIS_COLORS := {"command_post": ["ec9a8a", "e9dcc8", "fbf6ee"], "barracks": ["ece6da", "ff3fd0", "9aa3b5"], "depot": ["f0b44c", "9aa3b5", "a8743f"],
 	"housing": ["f0b44c", "b5523b", "ff4fa3"], "registry": ["e3d7c2", "fbf6ee", "5fa38a"],
 	"talavera": ["f4f1e8", "1f56c8", "f2b632"], "bocina": ["3a3444", "ff3fd0", "8d879c"]}
+var scenery_sim := 0
+var scenery: Array[Dictionary] = []
+var halves: Dictionary = {}
 var fx_sim := 0
 var fx_hp: Dictionary = {}
 var fx_hit: Dictionary = {}
@@ -768,10 +772,10 @@ func _center_tile() -> Vector2i:
 		(int(sim.content.map.district_min[1]) + int(sim.content.map.district_max[1])) / 2)
 
 func _center_name() -> String:
-	return "Cibeles" if sim.map_id.begins_with("la_roma") else tr("the center")
+	return "Cibeles" if sim.map_id.begins_with("la_roma") else "Insurgentes" if sim.map_id == "insurgentes" else tr("the center")
 
 func _starting_camera_tile() -> Vector2i:
-	if sim.map_id in ["la_roma_medium", "la_roma_large"]:
+	if sim.map_id in RulesContent.EXPANSION_MAP_IDS:
 		var worker: Array = sim.content.map.workers[Skirmish.HUMAN]
 		return Vector2i(int(worker[0]), int(worker[1]))
 	var home_post: int = sim._find(Skirmish.HUMAN, "command_post")
@@ -958,7 +962,9 @@ func _goal_text() -> String:
 	if selected_map == "la_roma":
 		return str(MapGeography.map_copy("la_roma", GameText.current()).get("wins", "Destroy the opposing command post or hold Cibeles for 120 seconds."))
 	var hold_seconds := int(sim.content.objectives.district_hold_ticks / 10)
-	if selected_map in ["la_roma_medium", "la_roma_large"]:
+	if selected_map == "insurgentes":
+		return tr("Destroy the enemy Vecindad or hold the Insurgentes roundabout for %d seconds.") % hold_seconds
+	if selected_map in RulesContent.EXPANSION_MAP_IDS:
 		return tr("Explore the larger district; destroy the opposing post or hold the center for %d seconds.") % hold_seconds
 	return tr("Win by destroying the opposing command post or holding the center for %d seconds.") % hold_seconds
 
@@ -1588,7 +1594,7 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	replay_frame_count = 0
 	replay_button.hide()
 	var level := selected_difficulty if difficulty.is_empty() else difficulty
-	var map_seed := next_map_seed if selected_map in ["la_roma_medium", "la_roma_large"] and not campaign_mode else 1
+	var map_seed := next_map_seed if selected_map in RulesContent.EXPANSION_MAP_IDS and not campaign_mode else 1
 	sim = Skirmish.new(faction, {}, map_seed, level, selected_map, selected_opponent, selected_mission if campaign_mode else "", "la_roma" if campaign_mode else selected_objective, team_mode, city_events and not campaign_mode)
 	outbox.content_version = sim.content.content_id
 	paused = false
@@ -1877,8 +1883,12 @@ func _observe_events() -> void:
 			_emit_cue("objective", "%s:objective:%s:%d" % [match_id, sim.district_state, sim.tick_number],
 				_center_tile() if sim.is_visible(Skirmish.HUMAN, _center_tile()) else Vector2i(-1, -1))
 	var goals: Dictionary = sim.content.objectives
-	for step: Array in [["district_vision_ticks", "From Cibeles you can see who is coming.", "The enemy can see everything around Cibeles."],
-		["district_varos_ticks", "Cibeles pays: 1 Varo every 2 seconds while you hold it.", "Cibeles is paying the enemy. Send fighters."]]:
+	var steps := [["district_vision_ticks", "From Cibeles you can see who is coming.", "The enemy can see everything around Cibeles."],
+		["district_varos_ticks", "Cibeles pays: 1 Varo every 2 seconds while you hold it.", "Cibeles is paying the enemy. Send fighters."]]
+	if sim.map_id == "insurgentes":
+		steps = [["district_vision_ticks", "From the roundabout you can see who is coming.", "The enemy can see everything around the roundabout."],
+			["district_varos_ticks", "The roundabout pays: 1 Varo every 2 seconds while you hold it.", "The roundabout is paying the enemy. Send fighters."]]
+	for step: Array in steps:
 		if sim.district_side != -1 and sim.district_side == last_district_side and last_district_progress < int(goals[step[0]]) and sim.district_progress >= int(goals[step[0]]):
 			hud_ui.show_notice(step[1 if sim.district_side == Skirmish.HUMAN else 2], true, _center_tile())
 	last_claims = sim.lots.map(func(lot: Dictionary) -> int: return lot.claim)
@@ -3247,7 +3257,7 @@ func _update_hud() -> void:
 			ui.objective_title.text = mission.data.steps[step_index].label
 			ui.objective_title.tooltip_text = tr(mission.data.twist.plain)
 	ui.objective_progress.value = sim.district_progress
-	ui.objective_progress.tooltip_text = _district_note() + ("\n" + tr(Canon.city("cibeles").plain) if sim.objective_id == "la_roma" and not campaign_mode else "")
+	ui.objective_progress.tooltip_text = _district_note() + ("\n" + tr("Hold it with fighters: at 30 seconds you see around it, at 60 it pays 1 Varo every 2 seconds, at 120 you win.") if sim.map_id == "insurgentes" and sim.objective_id == "la_roma" else "\n" + tr(Canon.city("cibeles").plain) if sim.objective_id == "la_roma" and not campaign_mode else "")
 	ui.objective_progress.max_value = int(sim.content.objectives.district_hold_ticks)
 	ui.objective_alternative.text = "or destroy enemy command post"
 	if not campaign_mode and sim.objective_id == "conquest":
@@ -4512,10 +4522,37 @@ func _building_covers() -> Array[Dictionary]:
 		if lot.building == -1 and sim.is_explored(Skirmish.HUMAN, lot.pos):
 			var lot_corner := _lot_ground(lot) - art.pivot(LOT_ART)
 			covers.append({"art": LOT_ART, "corner": lot_corner, "rect": Rect2(lot_corner, art.texture(LOT_ART).get_size()), "depth": lot.pos.x + lot.pos.y + 1})
+	covers.append_array(scenery)
 	for passing in street_passing:
 		var foot: Vector2 = _spot_to_screen(passing.tile) - art.pivot(passing.art)
 		covers.append({"art": passing.art, "corner": foot, "rect": Rect2(foot, passing.texture.get_size()), "depth": passing.depth})
 	return covers
+
+## What the map itself puts on its closed tiles: houses, landmarks, trees. View only; the rules know them as walls.
+func _read_scenery() -> void:
+	if scenery_sim == sim.get_instance_id():
+		return
+	scenery_sim = sim.get_instance_id()
+	scenery.clear()
+	halves.clear()
+	for half: Array in sim.content.map.get("halves", []):
+		halves[Vector2i(int(half[0]), int(half[1]))] = int(half[2])
+	for thing: Array in sim.content.map.get("scenery", []):
+		var kind: String = thing[0]
+		var tile := Vector2i(int(thing[1]), int(thing[2]))
+		var id := "px_prop_" + kind
+		var foot := _tile_to_screen(tile)
+		if kind.begins_with("house") or kind == "brujas":
+			foot += Vector2(0, 36)
+		elif kind in ["station", "cibeles"]:
+			foot += Vector2(0, 12)  # the middle of its four tiles
+		var corner := foot - art.pivot(id)
+		scenery.append({"art": id, "tile": tile, "corner": corner, "rect": Rect2(corner, art.texture(id).get_size()), "depth": tile.x + tile.y + (0 if kind in ["tree", "jacaranda", "statue"] else 1)})
+	scenery.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.depth < b.depth or a.depth == b.depth and a.tile.x < b.tile.x)
+
+func _draw_scenery(thing: Dictionary) -> void:
+	var seen := Color.WHITE if _fog_lit(thing.tile, sim.is_visible) else Color(0.6, 0.63, 0.7) if _fog_lit(thing.tile, sim.is_explored) else Color(0.2, 0.23, 0.32)
+	draw_texture(art.texture(thing.art), thing.corner, seen)
 
 func _is_covered(e: Dictionary, art_id: String, rect: Rect2, covers: Array[Dictionary]) -> bool:
 	# Sample the sprite: is enough of it behind buildings drawn in front of it?
@@ -4582,7 +4619,9 @@ func _update_unit_facing() -> void:
 
 func _terrain_id(tile: Vector2i) -> String:
 	var kind := "grass"
-	if sim._in_district(tile):
+	if not sim.ground.is_empty():
+		kind = {"a": "asphalt", "r": "asphalt", "s": "sidewalk", "m": "sidewalk", "p": "plaza"}.get(sim.ground[tile.y][tile.x], "grass")
+	elif sim._in_district(tile):
 		kind = "plaza"
 	elif sim.map_id in ["la_roma_medium", "la_roma_large"]:
 		var block_size := 16 if sim.map_id == "la_roma_medium" else 24
@@ -4597,7 +4636,7 @@ func _terrain_id(tile: Vector2i) -> String:
 	elif sim.is_avenue_edge(tile):
 		kind = "sidewalk"
 	var prefix := "terrain_cdmx_" if sim.map_id == "la_roma" else "terrain_"
-	return "%s%s_%d" % [prefix, kind, 0 if sim.map_id in ["la_roma_medium", "la_roma_large"] else posmod(tile.x * 13 + tile.y * 7, 4)]
+	return "%s%s_%d" % [prefix, kind, 0 if sim.ground.is_empty() and sim.map_id in RulesContent.EXPANSION_MAP_IDS else posmod(tile.x * 13 + tile.y * 7, 4)]
 
 func _faction_color(side: int) -> String:
 	return "blue" if sim._team(side) == 0 else "red"
@@ -4724,6 +4763,7 @@ func _refresh_ground(view_origin: Vector2) -> void:
 
 ## The hour, and where the lamps are. Only what you can see gives light: a glow in the dark would give away the rival.
 func _update_daylight(view_origin: Vector2) -> void:
+	_read_scenery()
 	if art_style != "pixel":
 		return
 	if lamps_sim != sim.get_instance_id():
@@ -4733,7 +4773,7 @@ func _update_daylight(view_origin: Vector2) -> void:
 		for y in sim.map_height:
 			for x in sim.map_width:
 				var tile := Vector2i(x, y)
-				if _is_crossing(tile) and not sim._wall(tile) and not street_lamps.any(func(near: Vector2i) -> bool: return maxi(absi(near.x - x), absi(near.y - y)) < 3):
+				if _lamp_corner(tile) and not sim._wall(tile) and not street_lamps.any(func(near: Vector2i) -> bool: return maxi(absi(near.x - x), absi(near.y - y)) < (3 if sim.ground.is_empty() else 4)):
 					street_lamps.append(tile)
 	var hour := Daylight.at((float(sim.tick_number) + accumulator / TICK_SECONDS) * TICK_SECONDS)
 	var turn := "%d:%d" % [lamps_sim, sim.tick_number / 5]
@@ -4826,6 +4866,7 @@ func _draw_terrain() -> void:
 	var margin := float(TERRAIN_MARGIN) * TILE_W * 0.5
 	var area := Rect2(_screen_to_board(view.position), view.size / board_zoom).grow(margin)
 	_draw_city_edge(area, false)
+	_read_scenery()
 	var tiles := terrain_region.intersection(Rect2i(0, 0, sim.map_width, sim.map_height))
 	for y in range(tiles.position.y, tiles.end.y):
 		for x in range(tiles.position.x, tiles.end.x):
@@ -4840,9 +4881,13 @@ func _draw_terrain() -> void:
 				terrain_layer.draw_texture(art.texture(_terrain_id(tile)), center - Vector2(24, 12))
 			if art_style == "pixel":
 				continue
+			if halves.has(tile):
+				var rim := _diamond(center)  # top, right, bottom, left
+				var corner: int = [2, 3, 0, 1][halves[tile]]
+				terrain_layer.draw_colored_polygon(PackedVector2Array([rim[posmod(corner - 1, 4)], rim[corner], rim[(corner + 1) % 4]]), Color("484868"))
 			if sim.elevated_tiles.has(tile):
 				terrain_layer.draw_colored_polygon(_diamond(center), Color(0.9, 0.79, 0.42, 0.25))
-			if sim._wall(tile):
+			if sim._wall(tile) and scenery.is_empty():
 				terrain_layer.draw_texture(art.texture("prop_barricade"), center - art.pivot("prop_barricade"))
 	if art_style == "pixel":
 		_draw_pixel_streets(area, tiles)
@@ -4860,7 +4905,15 @@ func _draw_pixel_streets(area: Rect2, tiles: Rect2i) -> void:
 				continue
 			var road := _terrain_id(tile).contains("asphalt")
 			var open: Array = sides.map(func(way: Vector2i) -> bool: return not bounds.has_point(tile + way) or _terrain_id(tile + way).contains("asphalt"))
+			# An avenue that cuts across the grid takes half of the tile in its notch.
+			var half: int = halves.get(tile, -1)
+			if half != -1:
+				var wedge := "px_terrain_half_%d" % half
+				terrain_layer.draw_texture(art.texture(wedge), center - art.pivot(wedge))
 			for side in 4:
+				var next: int = halves.get(tile + sides[side], -1)
+				if half in [side, (side + 3) % 4] and half != -1 or next != -1 and next in [(side + 2) % 4, (side + 1) % 4]:
+					continue
 				if road != bool(open[side]):
 					var edge := "px_terrain_%s_%d" % ["gutter" if road else "curb", side]
 					terrain_layer.draw_texture(art.texture(edge), center - art.pivot(edge))
@@ -4874,8 +4927,20 @@ func _draw_pixel_streets(area: Rect2, tiles: Rect2i) -> void:
 						terrain_layer.draw_texture(art.texture(paint), center - art.pivot(paint))
 			if sim.elevated_tiles.has(tile):
 				terrain_layer.draw_colored_polygon(_diamond(center), Color(0.9, 0.79, 0.42, 0.25))
-			if sim._wall(tile):
+			if sim._wall(tile) and scenery.is_empty():
 				terrain_layer.draw_texture(art.texture("prop_barricade"), center - art.pivot("prop_barricade"))
+
+## Lamps stand at crossings. Where the map has real sidewalks, on the corner and not in the traffic.
+func _lamp_corner(tile: Vector2i) -> bool:
+	if sim.ground.is_empty():
+		return _is_crossing(tile)
+	if sim.ground[tile.y][tile.x] != "s" or halves.has(tile) or sim.source_tiles.has(tile):
+		return false
+	var bounds := Rect2i(0, 0, sim.map_width, sim.map_height)
+	for way: Vector2i in [Vector2i(-1, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1)]:
+		if [tile + way, tile + Vector2i(way.x, 0), tile + Vector2i(0, way.y)].all(func(near: Vector2i) -> bool: return bounds.has_point(near) and sim.ground[near.y][near.x] in "ar"):
+			return true
+	return false
 
 func _is_crossing(tile: Vector2i) -> bool:
 	if not Rect2i(0, 0, sim.map_width, sim.map_height).has_point(tile) or not _terrain_id(tile).contains("asphalt"):
@@ -4887,6 +4952,7 @@ func _is_crossing(tile: Vector2i) -> bool:
 	return along == 2
 
 func _draw() -> void:
+	_read_scenery()
 	var view_origin := BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset()
 	_refresh_ground(view_origin)
 	draw_set_transform(view_origin, 0.0, Vector2.ONE * board_zoom)
@@ -4897,8 +4963,11 @@ func _draw() -> void:
 	for y in range(int(sim.content.map.district_min[1]), int(sim.content.map.district_max[1]) + 1):
 		for x in range(int(sim.content.map.district_min[0]), int(sim.content.map.district_max[0]) + 1):
 			var tile := Vector2i(x, y)
-			if sim.is_explored(Skirmish.HUMAN, tile):
-				draw_colored_polygon(_diamond(_tile_to_screen(tile)), district_tint)
+			if sim.is_explored(Skirmish.HUMAN, tile) and (sim.ground.is_empty() or sim.ground[y][x] == "p"):
+				var paint := _diamond(_tile_to_screen(tile))
+				if halves.has(tile):
+					paint.remove_at([2, 3, 0, 1][halves[tile]])
+				draw_colored_polygon(paint, district_tint)
 	if marker.x >= 0:
 		# One mark per order: it lands wide, settles on the tile and fades.
 		var left := clampf(marker_seconds / MARKER_SECONDS, 0.0, 1.0)
@@ -4913,7 +4982,7 @@ func _draw() -> void:
 					draw_texture(art.texture(grown), _tile_to_screen(tile) - art.pivot(grown), _scenery_tint(tile))
 	var medallion_id := "prop_cdmx_cibeles" if sim.map_id == "la_roma" else "prop_plaza_medallion"
 	var center_tile := _center_tile()
-	if visible_board.grow(110).has_point(_tile_to_screen(center_tile)):
+	if scenery.is_empty() and visible_board.grow(110).has_point(_tile_to_screen(center_tile)):
 		var landmark_tint := Color.WHITE if sim.is_visible(Skirmish.HUMAN, center_tile) else Color(0.5, 0.55, 0.64)
 		draw_texture(art.texture(medallion_id), _tile_to_screen(center_tile) - art.pivot(medallion_id), landmark_tint)
 	if sim.map_id in ["narvarte", "copilco"]:
@@ -4939,6 +5008,7 @@ func _draw() -> void:
 	var ids := _sorted_entity_ids()
 	var vacant: Array = sim.lots.filter(func(lot: Dictionary) -> bool: return lot.building == -1 and sim.is_explored(Skirmish.HUMAN, lot.pos) and visible_board.grow(110).has_point(_lot_ground(lot)))
 	vacant.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.pos.x + a.pos.y < b.pos.x + b.pos.y)
+	var closed: Array = scenery.filter(func(thing: Dictionary) -> bool: return visible_board.intersects(thing.rect))
 	var posts: Array = street_lamps.filter(func(tile: Vector2i) -> bool: return visible_board.grow(64).has_point(_tile_to_screen(tile))) if art_style == "pixel" else []
 	var passers := street_passing.duplicate()
 	posts.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x + a.y < b.x + b.y)
@@ -4949,6 +5019,8 @@ func _draw() -> void:
 		var e: Dictionary = sim.entities[id]
 		while not posts.is_empty() and posts[0].x + posts[0].y - 1 <= _draw_depth(e):
 			_draw_lamp_post(posts.pop_front())
+		while not closed.is_empty() and closed[0].depth <= _draw_depth(e):
+			_draw_scenery(closed.pop_front())
 		while not passers.is_empty() and float(passers[0].depth) <= _draw_depth(e):
 			_draw_passing(passers.pop_front())
 		while not vacant.is_empty() and vacant[0].pos.x + vacant[0].pos.y + 1 <= _draw_depth(e):
@@ -5057,6 +5129,8 @@ func _draw() -> void:
 			draw_circle(ground + Vector2(10 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("ffe2a1"))
 		if not is_building and e.carry > 0 and pixel.is_empty():
 			draw_circle(ground + Vector2(-11 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("f9c45e"))
+	for thing in closed:
+		_draw_scenery(thing)
 	for passing in passers:
 		_draw_passing(passing)
 	for tile in posts:

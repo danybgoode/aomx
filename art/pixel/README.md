@@ -17,3 +17,7 @@ Run with Python 3.11+, numpy and Pillow: `mkdir -p out && python scene.py out/`.
 - `hoja.py out/ ../../game` also writes the game's copy: `game/assets/pixel-pack.json` and a coloured sheet per side in `game/assets/render/pixel/`. `game/pixel_actor.gd` picks the drawing, `skirmish_main.gd` decides the action (view only), and `ui/crisp_pixel.gdshader` keeps pixels even at any zoom.
 - In the match he is the Poblanos' melee unit (`Canon.CLUB_UNITS`): same numbers, his own name, look and words.
 - Rule: no red cap with blue trousers. A moustache makes that somebody else's character.
+
+## A map of real streets
+
+`scripts/insurgentes_map.py` holds street positions in metres and writes `game/content/maps/insurgentes.json`; `--look` prints the board. It stops if a walk from one home is longer than from the other, or if something stands on a street. Its landmarks, houses and half-road tiles are at the end of `juego.py`. After a change: run the script, `node scripts/pin-simulation-hash.mjs` if rules changed, `bake_boards.gd` for the menu picture, and `CLUB_MAPS=insurgentes` with `club_balance_report.gd`.

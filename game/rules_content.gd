@@ -9,6 +9,7 @@ const WONDER_CONTENT_IDS := {
 	"copilco": "copilco-wonder-1",
 	"la_roma_medium": "la-roma-medium-wonder-1",
 	"la_roma_large": "la-roma-large-wonder-1",
+	"insurgentes": "insurgentes-wonder-1",
 }
 const RESOURCE_IDS := ["comida", "materiales", "varos", "terrenos"]
 const UNIT_IDS := ["worker", "melee", "ranged", "armored", "siege", "support"]
@@ -23,8 +24,11 @@ const TRICKS := {"melee": "planton", "ranged": "junta", "armored": "tarjetazo", 
 const VERB_NUMBERS := {"tequio": ["bonus"], "talavera": ["radius", "damage_cut"], "mole": ["cook_ticks", "buff_ticks", "damage", "heal_ticks"],
 	"bocina": ["radius", "max_radius", "grow_ticks", "cooldown_cut"], "dollars": ["step_ticks", "lot", "max"]}
 const FACTION_IDS := ["regios", "poblanos", "oaxaquenos", "veracruzanos"]
-const MAP_IDS := ["la_roma", "narvarte", "copilco", "la_roma_medium", "la_roma_large"]
-const EXPANSION_MAP_IDS := ["la_roma_medium", "la_roma_large"]
+const MAP_IDS := ["la_roma", "narvarte", "copilco", "la_roma_medium", "la_roma_large", "insurgentes"]
+const EXPANSION_MAP_IDS := ["la_roma_medium", "la_roma_large", "insurgentes"]
+# What a map drawn street by street says about each tile: grass, sidewalk, avenue, side street, plaza,
+# the middle of a boulevard, garden. Only avenues jam.
+const GROUND := "gsarpmk"
 const AGE_IDS := ["foranea", "universitaria", "godin", "gentrificacion"]
 const TECH_IDS := ["carry_capacity_i", "construction_rate_i", "combat_training_i", "cooperative_build_i", "street_exchange_i"]
 const CARD_IDS := ["fotocopias", "aguas_locas", "vales", "horas_extra", "renta_congelada", "caseta"]
@@ -417,6 +421,13 @@ static func _map(value: Variant) -> Dictionary:
 			if terrain_lookup.has(terrain_tile):
 				return _bad("map_" + key + "_invalid")
 			terrain_lookup[terrain_tile] = true
+	if m.has("ground"):
+		if not m.ground is Array or m.ground.size() != h or not m.ground.all(func(row: Variant) -> bool: return row is String and row.length() == w and row.lstrip(GROUND).is_empty()):
+			return _bad("map_ground_invalid")
+		if not m.get("halves") is Array or not m.halves.all(func(half: Variant) -> bool: return half is Array and half.size() == 3 and _point(half.slice(0, 2), w, h) and _whole(half[2], 0) and int(half[2]) < 4):
+			return _bad("map_halves_invalid")
+		if not m.get("scenery") is Array or not m.scenery.all(func(thing: Variant) -> bool: return thing is Array and thing.size() == 3 and thing[0] is String and _point(thing.slice(1), w, h) and blocked_lookup.has(Vector2i(int(thing[1]), int(thing[2])))):
+			return _bad("map_scenery_invalid")
 	var impassable := {}
 	for p in m.blocked_tiles + m.cliff_tiles:
 		impassable[Vector2i(int(p[0]), int(p[1]))] = true

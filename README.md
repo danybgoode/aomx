@@ -19,6 +19,10 @@ The unified public game is available [in the browser and for macOS on itch.io](h
 
 The GDD sets the full standalone game's design direction. The roadmap and funded epics determine approved build scope; source and tests establish what works today. Age of Empires II: Definitive Edition is the fidelity reference; a specific build/patch and exception policy must be recorded before numerical parity claims. `references/` is ignored local source material, while the canonical GDD and selected production assets live in tracked project paths.
 
+## Credits
+
+The streets of the Insurgentes map were read from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, available under the Open Database License. `scripts/insurgentes_map.py` holds the positions used and builds the board from them; houses, lots and resources are invented.
+
 ## Golden Frijoles
 
 This repository is connected to the **aomx** product. The project scoped agent skills are in `.agents/skills/`, with their source recorded in `skills-lock.json`. The shared project settings are in `golden-frijoles.config.json`; local credentials and event ingest keys are in the ignored `.env.local`.

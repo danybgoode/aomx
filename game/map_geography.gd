@@ -23,8 +23,11 @@ static func validate(value: Variant) -> Dictionary:
 		return _bad("geography_shape_invalid")
 	for source_id in value.sources:
 		var source = value.sources[source_id]
-		if not source is Dictionary or not source.get("url") is String or not str(source.url).begins_with("https://") or not source.get("publisher") is String or str(source.publisher).is_empty() or not source.get("retrieved_utc") is String or not source.get("license_review") is String or source.get("geometry_import") != false:
+		if not source is Dictionary or not source.get("url") is String or not str(source.url).begins_with("https://") or not source.get("publisher") is String or str(source.publisher).is_empty() or not source.get("retrieved_utc") is String or not source.get("license_review") is String or not source.get("geometry_import") is bool:
 			return _bad("geography_source_invalid")
+		# Taking shapes from somebody's map is only fine when we say whose it is.
+		if source.geometry_import and (not source.get("attribution") is String or str(source.attribution).is_empty()):
+			return _bad("geography_attribution_missing")
 	var alcaldia_ids := {}
 	var codes := {}
 	if value.alcaldias.size() != 16:
