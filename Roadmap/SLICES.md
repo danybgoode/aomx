@@ -333,6 +333,6 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 
 ## Slice 50 — Menus and icons in pixel
 - **Goal:** the menus belong to the same city as the board. Owner's pick of 2026-12-28.
-- **Deliverables:** 47 icons, the four goods, four club crests, three salsas, four campaign pictures and five maps drawn as whole pixels in full color (`art/pixel/menu.py`); pixel boxes with a market awning on every page (`game/ui/pixel_box.gd`); Jersey 15 for names, buttons and numbers, while sentences keep the plain font; the Glorieta de Cibeles behind the menus, in the light of the player's own clock (`game/ui/home_square.gd`). The brush logo stays. One interface for both art styles, so Maqueta players get it too. Pocket keeps its own look.
+- **Deliverables:** 46 icons, the four goods, four club crests, three salsas, four campaign pictures and five maps drawn as whole pixels in full color (`art/pixel/menu.py`); pixel boxes with a market awning on every page (`game/ui/pixel_box.gd`); Jersey 15 for names, buttons and numbers, while sentences keep the plain font; the Glorieta de Cibeles behind the menus, in the light of the player's own clock (`game/ui/home_square.gd`). The brush logo stays. One interface for both art styles, so Maqueta players get it too. Pocket keeps its own look.
 - **Acceptance:** `pixel_menu_test` (every picture is whole pixels, the letters cover both languages, the light never jumps), the three rótulo tests; the exported Web build played; the owner's look.
 - **Status:** 🔎 in review, not released. Client only.
