@@ -366,4 +366,4 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Inputs:** owner's pick after slices 52–54 (2026-12-29); `game/content/campaign.v2.json` (text unchanged).
 - **Deliverables:** eight animated scenes, one place per act as it opens and as it ends, with the same newcomer, speaker and yellow dog in all of them; four rule icons; the campaign page's posters cut from the scenes; a picture on the win and defeat cards; on a phone held sideways, the picture and the act's rule beside the story. Drawn by `art/pixel/campana.py`, played by `game/ui/story_picture.gd`. The other look and Pocket are unchanged.
 - **Acceptance:** Godot and Node tests pass; pictures only show at whole-pixel sizes; reduced motion keeps them still; rules, saves and the match host are untouched.
-- **Status:** 🔎 built 2026-12-29, in review before release.
+- **Status:** ✅ shipped 2026-12-29 · [PR #271](https://github.com/danybgoode/aomx/pull/271), `2bb0273`, client only (host stays `5ccc5e5`), Pages `9a4a2e21`, `public-2bb0273a6705` Web #2959800, macOS #2959802 ([record](../docs/release/rts-campaign-pictures-release-2026-12-29.md)).
