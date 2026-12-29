@@ -4322,7 +4322,7 @@ func _step_street_life() -> void:
 		street_search = -1
 		street_rush = sim.rush_ticks_left() > 0
 		street_voice.stop()
-	var cry := StreetLife.cry_between(street_second, second)
+	var before := street_second
 	street_second = second
 	street_passing.clear()
 	if sim.result != "":
@@ -4349,17 +4349,24 @@ func _step_street_life() -> void:
 		var since: float = second - float(who.at)
 		if since < 0.0:
 			continue
-		var said: String = tr(who.cry) if who.has("cry") and since >= float(who.cry_at) and since < float(who.cry_at) + StreetLife.CRY_SECONDS else ""
+		if who.has("speed") and not street_life.routes.has(index):
+			# They know the block: no way through what stands in the road, if you can see it too.
+			for tile: Vector2i in sim.building_tiles:
+				if sim.is_visible(Skirmish.HUMAN, tile):
+					street_life.roads.erase(tile)
+		var said: String = tr(who.cry) if second >= street_life.said_at(index) and second < street_life.said_at(index) + StreetLife.CRY_SECONDS else ""
 		if who.has("speed"):
-			if not street_life.routes.has(index):
-				# They know the block: no way through what stands in the road, if you can see it too.
-				for tile: Vector2i in sim.building_tiles:
-					if sim.is_visible(Skirmish.HUMAN, tile):
-						street_life.roads.erase(tile)
 			var truck := street_life.drive(index, since)
 			if truck.is_empty():
 				continue
 			heard_at = Vector2i(truck.tile.round())
+			if who.has("with"):
+				_influencer(who.id, truck, float(truck.stopped), false, said)
+				if truck.has("friend"):
+					_influencer(who.with, truck.friend, float(truck.stopped), true, "")
+				if street_life.is_said(index, before, second):
+					_street_cry(who.sound, heard_at)
+				continue
 			var way: String = ["e", "se", "s", "sw", "w", "nw", "n", "ne"][truck.way]
 			_pass_by("px_prop_truck_%s_%s" % [who.id, way], "", truck.tile, false, "" if truck.has("bell") else said)
 			if truck.has("bell"):
@@ -4374,14 +4381,26 @@ func _step_street_life() -> void:
 				_pass_by("px_prop_stand_" + str(who.id), "f%d" % beat, Vector2(spot), false, said)
 				if not street_passing.is_empty() and street_passing[-1].art == "px_prop_stand_" + str(who.id):
 					street_passing[-1].stand = true
-		if index == cry:
+		if street_life.is_said(index, before, second):
 			_street_cry(who.sound, heard_at)
 	street_passing.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.depth < b.depth)
 	if not street_passing.is_empty():
 		queue_redraw()
 
+## Her or him. Walking they look where they go; for the pictures they turn to the light, which is you.
+func _influencer(id: String, place: Dictionary, stopped: float, friend: bool, said: String) -> void:
+	var heading := Vector2.from_angle(float(place.way) * PI / 4.0) * Vector2(1.0, 0.5)
+	var act := ["walk", pixel_clock]
+	if stopped >= 0.0:
+		act = StreetLife.shoot(stopped, friend)
+		heading = Vector2(-1.0, 0.5) if friend and act[0] == "pose" else Vector2(0.0, 0.5) if act[0] == "pose" else Vector2(1.0, 0.5)
+	if reduced_motion:
+		act[1] = 0.0
+	var pose := pixel_actor.pose(id, "street", act[0], heading, act[1])
+	_pass_by(id, "", place.tile, pose.flip, said, pose)
+
 ## Seen only where you have eyes, and it fades at the edge of what you see.
-func _pass_by(art_id: String, pose: String, tile: Vector2, flip: bool, said: String) -> void:
+func _pass_by(art_id: String, pose: String, tile: Vector2, flip: bool, said: String, drawn := {}) -> void:
 	if sim.building_tiles.has(Vector2i(tile.round())):
 		return
 	var seen := 0.0
@@ -4390,13 +4409,14 @@ func _pass_by(art_id: String, pose: String, tile: Vector2, flip: bool, said: Str
 			seen += 0.2
 	if seen < 0.15:
 		return
-	var texture := art.texture(art_id)
+	var texture: Texture2D = drawn.texture if not drawn.is_empty() else art.texture(art_id)
 	if pose != "":
 		var drawings: Array = art.records[art_id].frames
 		var action := pose.get_slice("_", 0)
 		var turns: Array = drawings.filter(func(name: String) -> bool: return name.get_slice("_", 0) == action) if "_" in pose else drawings
 		texture = art.frame(art_id, turns[int(pose) % turns.size()] if "_" not in pose else turns[int(pose.get_slice("_", 1)) % turns.size()])
-	street_passing.append({"art": art_id, "texture": texture, "tile": tile, "flip": flip, "said": said, "depth": tile.x + tile.y, "alpha": clampf(seen * 1.6, 0.0, 1.0)})
+	street_passing.append({"art": art_id, "texture": texture, "tile": tile, "flip": flip, "said": said, "depth": tile.x + tile.y, "alpha": clampf(seen * 1.6, 0.0, 1.0),
+		"foot": drawn.origin if not drawn.is_empty() else art.pivot(art_id), "tall": 44.0 if not drawn.is_empty() else art.pivot(art_id).y, "person": not drawn.is_empty()})
 
 ## A free corner of pavement near home, clear of the counter and of anything you have built.
 func _stand_spot(id: String) -> Vector2i:
@@ -4449,7 +4469,7 @@ func _draw_passing(passing: Dictionary) -> void:
 	foot = (foot * board_zoom).round() / board_zoom
 	if passing.flip:
 		draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset() + Vector2(foot.x * 2.0 * board_zoom, 0), 0.0, Vector2(-board_zoom, board_zoom))
-	draw_texture(passing.texture, foot - art.pivot(passing.art), Color(1, 1, 1, passing.alpha))
+	draw_texture(passing.texture, foot - passing.foot, Color(1, 1, 1, passing.alpha))
 	if passing.flip:
 		draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset(), 0.0, Vector2.ONE * board_zoom)
 
@@ -4524,7 +4544,9 @@ func _building_covers() -> Array[Dictionary]:
 			covers.append({"art": LOT_ART, "corner": lot_corner, "rect": Rect2(lot_corner, art.texture(LOT_ART).get_size()), "depth": lot.pos.x + lot.pos.y + 1})
 	covers.append_array(scenery)
 	for passing in street_passing:
-		var foot: Vector2 = _spot_to_screen(passing.tile) - art.pivot(passing.art)
+		if passing.person:
+			continue  # Nobody hides behind an influencer.
+		var foot: Vector2 = _spot_to_screen(passing.tile) - passing.foot
 		covers.append({"art": passing.art, "corner": foot, "rect": Rect2(foot, passing.texture.get_size()), "depth": passing.depth})
 	return covers
 
@@ -5199,7 +5221,7 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, boss_name_at, boss_name, HORIZONTAL_ALIGNMENT_CENTER, 120, 15, Color("fff6df"))
 	for passing in street_passing:
 		if passing.said != "":
-			_draw_bubble(passing.said, _spot_to_screen(passing.tile) - Vector2(0, art.pivot(passing.art).y), passing.alpha)
+			_draw_bubble(passing.said, _spot_to_screen(passing.tile) - Vector2(0, passing.tall), passing.alpha)
 	_draw_bark()
 	if drag_active and drag_start.distance_to(drag_current) > 12:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

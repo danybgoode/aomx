@@ -9,6 +9,7 @@ import taquero,elenco
 from px import *
 SHOTS=('avion','aviso')
 CREW=['taquero']+elenco.CREW
+STREET=list(elenco.STREET)     # passers-by belong to no club: one sheet each
 def cast(w): return (taquero.ACTS,385) if w=='taquero' else ({'idle':0},0) if w in SHOTS else elenco.acts(w)
 def job(a):
     w,act,side=a
@@ -39,13 +40,13 @@ if __name__=='__main__':
             img,acts=pack(w,R,0); Image.fromarray(img).save(out+w+'.png',optimize=True)
             json.dump(dict(pal=['%02x%02x%02x'%c for c in PAL],names=[('%s%d'%n) if n else '' for n in NAMES],shade=SHADE.tolist(),sprites=acts),open(out+w+'.json','w'),separators=(',',':'))
         sys.exit()
-    G=sys.argv[1]+'/assets/'; os.makedirs(G+'render/pixel',exist_ok=True); R=draw([*CREW,*SHOTS]); SLOT={n:i for i,n in enumerate(NAMES) if n}; assets=[]; actors={}
-    for w in [*CREW,*SHOTS]:
+    G=sys.argv[1]+'/assets/'; os.makedirs(G+'render/pixel',exist_ok=True); R=draw([*CREW,*SHOTS,*STREET]); SLOT={n:i for i,n in enumerate(NAMES) if n}; assets=[]; actors={}
+    for w in [*CREW,*SHOTS,*STREET]:
         sheet,acts=pack(w,R,1); actors[w]=dict(hit=cast(w)[1],acts=acts); files=[('',sheet)]
         if w in CREW:
             still=R[(w,'idle','SE')][0][0]; ox,oy,sw,sh=(20,35,48,41) if w!='bicitaxista' else (27,44,58,56)
             files.append(('_still',still.p[still.oy-oy:still.oy-oy+sh,still.ox-ox:still.ox-ox+sw]))
-        for side,ramp in(('blue','club'),('red','red')):
+        for side,ramp in((('street','club'),) if w in STREET else (('blue','club'),('red','red'))):
             lut=np.zeros((256,4),np.uint8)
             for i,n in enumerate(NAMES):
                 if n: lut[i]=(*PAL[SLOT[(ramp,min(3,n[1]))] if n[0] in('club','tela') else i],255)
@@ -54,7 +55,7 @@ if __name__=='__main__':
             if w in CREW:
                 path='render/pixel/%s_%s_still.png'%(w,side)
                 assets.append(dict(id='px_unit_%s_%s'%(w,side),category='unit',path='res://assets/'+path,canvas=[sw,sh],pivot=[ox,oy],rights='project-original-procedural',runtime_use='match',export_sha256=hashlib.sha256(open(G+path,'rb').read()).hexdigest(),export_recipe='art/pixel/hoja.py'))
-        print(w,sheet.shape,sum(len(L) for d in acts.values() for L in d.values()),'frames',os.path.getsize(G+'render/pixel/%s_blue.png'%w)//1024,'KB')
+        print(w,sheet.shape,sum(len(L) for d in acts.values() for L in d.values()),'frames',os.path.getsize(G+'render/pixel/%s_%s.png'%(w,'street' if w in STREET else 'blue'))//1024,'KB')
     # hit: when the blow lands, so the game can line it up with the damage.
     old=json.load(open(G+'pixel-pack.json'))['assets'] if os.path.exists(G+'pixel-pack.json') else []
     json.dump(dict(schema_version=1,pack='la-roma-pixel-art-v1',tile_ground_size=[48,24],assets=assets+[a for a in old if a['export_recipe']!='art/pixel/hoja.py'],actors=actors),open(G+'pixel-pack.json','w'),separators=(',',':'))
