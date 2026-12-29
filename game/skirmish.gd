@@ -128,6 +128,8 @@ var metro_riders: Array[Dictionary] = []
 var lots: Array[Dictionary] = []
 # Whether the city interrupts this match. When and which follows from the seed and the clock.
 var events_on := false
+## The second player of a room sees themselves as side 0, but lives in side 1's corner. Only their view is built like this.
+var far_seat := false
 # Per side: dollars the Regios have put away, and the tick the Poblanos lit the mole (0: cold).
 var dollars: Dictionary = {HUMAN: 0, COMPUTER: 0}
 var mole_lit: Dictionary = {HUMAN: 0, COMPUTER: 0}
@@ -160,7 +162,7 @@ var ai_last_rejection := ""
 var team_ai_state: Dictionary = {}
 var pending_footprint := Vector2i(-1, -1)
 
-func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed: int = 1, difficulty: String = "standard", selected_map: String = "la_roma", opponent_faction: String = "", selected_mission: String = "", selected_objective: String = "la_roma", selected_team_mode: bool = false, city_events: bool = false) -> void:
+func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed: int = 1, difficulty: String = "standard", selected_map: String = "la_roma", opponent_faction: String = "", selected_mission: String = "", selected_objective: String = "la_roma", selected_team_mode: bool = false, city_events: bool = false, from_far_seat: bool = false) -> void:
 	assert(human_faction in FACTION_IDS, "Choose a supported faction.")
 	assert(difficulty in AI_LEVELS, "Choose a supported opponent level.")
 	assert(selected_objective in OBJECTIVE_IDS, "Choose a supported objective.")
@@ -169,6 +171,7 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 	assert(not selected_team_mode or selected_map == "la_roma_large" and selected_objective == "conquest" and selected_mission.is_empty(), "2v2 requires a large solo Conquest map.")
 	objective_id = selected_objective
 	team_mode = selected_team_mode
+	far_seat = from_far_seat
 	# The campaign writes its own surprises.
 	events_on = city_events and selected_mission.is_empty()
 	if opponent_faction.is_empty():
@@ -283,7 +286,8 @@ func _sides() -> Array:
 	return [HUMAN, COMPUTER, ALLY, SECOND_OPPONENT] if team_mode else [HUMAN, COMPUTER]
 
 func _team_start_point(points: Array, side: int) -> Vector2i:
-	var point := _point(points[side if side < 2 else side - 2])
+	var corner := side if side < 2 else side - 2
+	var point := _point(points[1 - corner if far_seat else corner])
 	return Vector2i(map_width - 1 - point.x, point.y) if side >= 2 else point
 
 func _free_start_tile(side: int, near: Vector2i) -> Vector2i:
@@ -1278,7 +1282,7 @@ func _happening() -> Dictionary:
 
 func _tick_happening() -> void:
 	var event := _happening()
-	if event.is_empty() or event.left == 0 or event.left % int(content.map.happening.pay_every) != 0:
+	if event.is_empty() or event.left == 0 or event.id == "emos_punks" or event.left % int(content.map.happening.pay_every) != 0:
 		return
 	var there := {}
 	for e in entities.values():
@@ -1551,10 +1555,14 @@ func _tick_district() -> void:
 			district_state = "neutral"
 			return
 	district_side = owner
-	district_progress += 1
 	district_state = "human_hold" if owner == HUMAN else "computer_hold"
-	if district_progress >= int(content.objectives.district_varos_ticks) and district_progress % int(content.objectives.district_varos_every) == 0:
-		_add_balance(owner, "varos", 1)
+	# With both crowds watching, the time of whoever holds the roundabout counts double.
+	for beat in 2 if event_on("emos_punks") else 1:
+		district_progress += 1
+		if district_progress >= int(content.objectives.district_varos_ticks) and district_progress % int(content.objectives.district_varos_every) == 0:
+			_add_balance(owner, "varos", 1)
+		if district_progress >= int(content.objectives.district_hold_ticks):
+			break
 	if district_progress >= int(content.objectives.district_hold_ticks):
 		_finish("win" if owner == HUMAN else "loss", "district")
 

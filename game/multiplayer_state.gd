@@ -39,7 +39,7 @@ static func restore_for_side(state: Dictionary, match_id: String, side: int) -> 
 			local_state.result = "loss"
 		elif local_state.get("result") == "loss":
 			local_state.result = "win"
-	return Save.restore_network(local_state, match_id)
+	return Save.restore_network(local_state, match_id, side == 1)
 
 static func _whole(value: Variant) -> bool:
 	return (value is int or value is float) and float(value) == float(int(value))

@@ -85,16 +85,18 @@ func _versioned_request(installation_id: String) -> Dictionary:
 		"content_hash": RulesContent.load_default().get("hash", ""),
 		"simulation_hash": AlphaConfig.SIMULATION_HASH}
 
-func create_room(installation_id: String) -> void:
+func create_room(installation_id: String, map_id: String = "la_roma") -> void:
 	if joining or creating or endpoint.is_empty() or installation_id.is_empty():
 		problem.emit("Could not create a room. Check your connection.")
 		return
 	player_id = installation_id
 	creating = true
 	status = "creating"
+	var payload := _versioned_request(installation_id)
+	payload["map_id"] = map_id
+	payload["map_hash"] = RulesContent.map_file_hash(map_id)
 	var err := create_request.request(endpoint + "/v1/match/create",
-		["Content-Type: application/json"], HTTPClient.METHOD_POST,
-		JSON.stringify(_versioned_request(installation_id)))
+		["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(payload))
 	if err != OK:
 		creating = false
 		problem.emit("Could not create a room. Check your connection.")
@@ -143,6 +145,13 @@ func _on_join(result: int, response_code: int, _headers: PackedStringArray, body
 		status = "error"
 		reconnecting = false
 		problem.emit("This build needs an updated match host. Solo play is available." if reason == "version_mismatch" else ("Room: " if AlphaConfig.CHANNEL == "public" else "Private match: ") + reason.replace("_", " "))
+		return
+	# The host says which map the room plays. A build that draws it differently stays out.
+	var room_map := str(response.get("map_id", "la_roma"))
+	if response.has("map_hash") and RulesContent.map_file_hash(room_map) != str(response.map_hash):
+		status = "error"
+		reconnecting = false
+		problem.emit("This build needs an updated match host. Solo play is available.")
 		return
 	_accept_join(response)
 

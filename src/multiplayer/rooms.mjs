@@ -74,12 +74,18 @@ export class PublicRoomHub {
     if (!validPlayer(request.player_id) || await this.records.isDeleted(request.player_id)) {
       return { ok: false, reason: 'player_invalid', statusCode: 400 };
     }
+    const mapId = request.map_id ?? 'la_roma';
+    const mapHash = typeof mapId === 'string' ? SkirmishVersions.mapHash(mapId) : null;
+    if (!mapHash) return { ok: false, reason: 'map_invalid', statusCode: 400 };
+    if (request.map_id !== undefined && request.map_hash !== mapHash) {
+      return { ok: false, reason: 'version_mismatch', statusCode: 409 };
+    }
     if (this.rooms.size >= this.maxRooms) return { ok: false, reason: 'rooms_busy', statusCode: 429 };
     const code = randomBytes(18).toString('base64url');
     const store = new SharedRoomStore(code, this.records);
     const room = { createdAt: this.now(), session: new MatchSession({ store,
       evaluateAdmission: () => true, workerFactory: this.workerFactory, now: this.now,
-      tickMs: this.tickMs }) };
+      tickMs: this.tickMs, mapId }) };
     this.rooms.set(code, room);
     const joined = await room.session.join({ ...request, invite_code: code });
     if (!joined.ok) { room.session.close(); this.rooms.delete(code); return joined; }

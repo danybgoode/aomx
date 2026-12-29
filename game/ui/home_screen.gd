@@ -33,6 +33,7 @@ var blocks: Dictionary = {}
 var club: Container
 var club_rule: Label
 var board: Container
+var room_board: Container
 var spice: Container
 var acts: Container
 var twist: Label
@@ -232,7 +233,10 @@ func _build_online() -> void:
 	var sides := _grid(block)
 	sides.name = "Sides"
 	var host := _block("host", sides, "Start a room")
-	_words(host, "You get a code. Send it to the group chat and wait for someone to answer.", 15, HudSkin.PAPER_MUTED)
+	_words(host, "Pick a map. You get a code: send it to the group chat and wait for someone to answer.", 15, HudSkin.PAPER_MUTED)
+	room_board = _choice(host, 80, 52)
+	for entry in [["La Roma", "Small", "la_roma"], ["Insurgentes", "Real streets", "insurgentes"], ["The Stadium", "Real streets", "estadio"], ["The Castle", "Real streets", "castillo"]]:
+		room_board.add_item(entry[0], entry[1], [BOARDS[entry[2]]])
 	create = _button(host, "Create private room")
 	HudSkin.set_kind(create, "go")
 	copy = _button(host, "Copy room code")

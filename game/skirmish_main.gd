@@ -67,6 +67,8 @@ const RESOURCE_COLORS := {"comida": Color("93d38b"), "materiales": Color("c4c8d2
 const AGE_NAMES := {"foranea": "Foránea", "universitaria": "Universitaria", "godin": "Godín", "gentrificacion": "Gentrificación"}
 const FACTION_NAMES := {"regios": "Regios", "poblanos": "Poblanos", "oaxaquenos": "Oaxaqueños", "veracruzanos": "Veracruzanos"}
 const MAP_NAMES := {"la_roma": "La Roma Small", "narvarte": "Narvarte Small", "copilco": "Copilco Small", "la_roma_medium": "La Roma Medium", "la_roma_large": "La Roma Large", "insurgentes": "Insurgentes", "estadio": "University Stadium", "castillo": "Chapultepec Castle"}
+# The maps a private room can be played on, in the order of the pictures. The host has the same list.
+const ROOM_MAPS := ["la_roma", "insurgentes", "estadio", "castillo"]
 const CENTER_NAMES := {"insurgentes": "Insurgentes", "estadio": "the stadium", "castillo": "the monument"}
 # Paint on the ground that is bigger than a tile: [drawing, its first tile, its size in tiles].
 const GROUND_PAINT := {"estadio": ["px_terrain_pitch", Vector2i(28, 7), Vector2i(8, 6)]}
@@ -186,6 +188,7 @@ var order_flash_seconds := 0.0
 var order_flash_ok := true
 var order_flash_pending := false
 var accumulator := 0.0
+var online_ahead := 0.0  # seconds since the host last wrote, so the street keeps walking between two messages
 var syncing := false
 var syncing_event: Dictionary = {}
 var sync_note := ""
@@ -231,6 +234,8 @@ var fog_image: Image
 var fog_texture: ImageTexture
 var fog_key := ""
 var fog_sim := 0
+var fog_band := 0
+var fog_tick := 0
 var income_floats: Array[Dictionary] = []
 var cue_serial := 0
 var pending_online_cues: Array[Dictionary] = []
@@ -774,6 +779,13 @@ func _edge_pan_direction(mouse: Vector2, view: Vector2, play_top: float, play_bo
 		direction.y = -1.0
 	return direction.normalized()
 
+## Which match the pictures belong to. Online, every message from the host builds the match again, but it is still the same one.
+func _board_id() -> int:
+	# Until the first message the board behind the menu is still the menu's own.
+	if (online or offline_replay) and not choosing_faction:
+		return hash([match_id, sim.map_id, replay_active or offline_replay])
+	return sim.get_instance_id()
+
 func _center_tile() -> Vector2i:
 	return Vector2i((int(sim.content.map.district_min[0]) + int(sim.content.map.district_max[0])) / 2,
 		(int(sim.content.map.district_min[1]) + int(sim.content.map.district_max[1])) / 2)
@@ -783,8 +795,7 @@ func _center_name() -> String:
 
 func _starting_camera_tile() -> Vector2i:
 	if sim.map_id in RulesContent.EXPANSION_MAP_IDS:
-		var worker: Array = sim.content.map.workers[Skirmish.HUMAN]
-		return Vector2i(int(worker[0]), int(worker[1]))
+		return sim._team_start_point(sim.content.map.workers, Skirmish.HUMAN)
 	var home_post: int = sim._find(Skirmish.HUMAN, "command_post")
 	if home_post != -1 and hud_ui.is_compact():
 		return sim.entities[home_post].pos
@@ -1387,7 +1398,7 @@ func _create_online_room() -> void:
 		return
 	setup_online_create.disabled = true
 	setup_save_error.text = "Creating room…"
-	online_client.create_room(str(outbox.state.player_id))
+	online_client.create_room(str(outbox.state.player_id), ROOM_MAPS[home.room_board.selected])
 
 func _on_online_room_created(code: String) -> void:
 	invite_code = code
@@ -1425,6 +1436,8 @@ func _on_online_state(response: Dictionary) -> void:
 		if not loaded.ok:
 			_on_online_problem(tr("Match state failed validation: ") + str(loaded.reason))
 			return
+		if (loaded.game as Skirmish).tick_number != sim.tick_number:
+			online_ahead = 0.0
 		sim = loaded.game as Skirmish
 		if choosing_faction:
 			choosing_faction = false
@@ -1720,6 +1733,7 @@ func _process(delta: float) -> void:
 			_show_replay_file_frame(replay_frame_index + 1)
 		return
 	if online:
+		online_ahead = 0.0 if replay_active or sim.result != "" else minf(online_ahead + delta, 0.5)
 		if replay_active:
 			accumulator += delta
 			if accumulator >= 1.0 and replay_frame_index + 1 < replay_frame_count and not online_client.replay_frame_loading:
@@ -3485,8 +3499,8 @@ func _district_note() -> String:
 	if sim.objective_id == "wonder":
 		return tr("You: %s\nAI: %s") % [_wonder_status(Skirmish.HUMAN), _wonder_status(Skirmish.COMPUTER)]
 	match sim.district_state:
-		"human_hold": return tr("Your hold %d / %d seconds") % [int(sim.district_progress / 10), int(sim.content.objectives.district_hold_ticks / 10)]
-		"computer_hold": return tr("Enemy hold %d / %d seconds — contest it") % [int(sim.district_progress / 10), int(sim.content.objectives.district_hold_ticks / 10)]
+		"human_hold": return (tr("Double time! ") if sim.event_on("emos_punks") else "") + tr("Your hold %d / %d seconds") % [int(sim.district_progress / 10), int(sim.content.objectives.district_hold_ticks / 10)]
+		"computer_hold": return (tr("Double time! ") if sim.event_on("emos_punks") else "") + tr("Enemy hold %d / %d seconds — contest it") % [int(sim.district_progress / 10), int(sim.content.objectives.district_hold_ticks / 10)]
 		"locked": return tr("Opens in %s. Then a fighter inside for %d seconds wins.") % [_clock(sim.hold_unlock_tick() - sim.tick_number), int(sim.content.objectives.district_hold_ticks / 10)]
 		"contested": return "Contested — the clock is stopped"
 		"match_day": return "Match day — the clock is stopped until the final whistle"
@@ -3769,8 +3783,8 @@ func _actor_art_id(entity: Dictionary) -> String:
 func _step_maqueta_life(delta: float) -> void:
 	if sim == null:
 		return
-	if fx_sim != sim.get_instance_id():
-		fx_sim = sim.get_instance_id()
+	if fx_sim != _board_id():
+		fx_sim = _board_id()
 		for store in [fx_hp, fx_hit, fx_known]:
 			store.clear()
 		fx_debris.clear()
@@ -3880,8 +3894,8 @@ func _start_glide(e: Dictionary, from: Vector2i) -> void:
 func _step_pixel_life(delta: float) -> void:
 	if art_style != "pixel" or sim == null:
 		return
-	if pixel_sim != sim.get_instance_id():
-		pixel_sim = sim.get_instance_id()
+	if pixel_sim != _board_id():
+		pixel_sim = _board_id()
 		pixel_life.clear()
 		pixel_glide.clear()
 		pixel_fallen.clear()
@@ -4266,6 +4280,16 @@ func _draw_truce_and_gates() -> void:
 				traffic_layer.draw_colored_polygon(_diamond(_tile_to_screen(tile)), Color(0.62, 0.86, 0.42, 0.3))
 				if art_style != "pixel" and posmod(tile.x * 3 + tile.y * 5, 4) == 0 and sim._unit_at(tile) == -1:
 					_draw_marchers(_tile_to_screen(tile), 2)
+	elif sim.event_on("emos_punks"):
+		var second := _map_event_second()
+		for y in range(int(sim.content.map.district_min[1]), int(sim.content.map.district_max[1]) + 1):
+			for x in range(int(sim.content.map.district_min[0]), int(sim.content.map.district_max[0]) + 1):
+				var tile := Vector2i(x, y)
+				if sim._wall(tile) or not sim.is_explored(Skirmish.HUMAN, tile):
+					continue
+				traffic_layer.draw_colored_polygon(_diamond(_tile_to_screen(tile)), Color(0.98, 0.72, 0.2, 0.26))
+				if art_style != "pixel" and sim._unit_at(tile) == -1 and (absi(x - 18 - y) > 1 or second > MapEvents.DANCE_AT) and posmod(x + y, 2) == 0:
+					_draw_marchers(_tile_to_screen(tile), 2 + int(x - 18 > y))
 	elif sim.gates_shut():
 		for tile: Vector2i in _fan_tiles():
 			if sim.is_explored(Skirmish.HUMAN, tile):
@@ -4363,9 +4387,11 @@ func _step_street_life() -> void:
 		street_passing.clear()
 		street_voice.stop()
 		return
-	var second := float(sim.tick_number) * TICK_SECONDS + accumulator
-	if street_sim != sim.get_instance_id():
-		street_sim = sim.get_instance_id()
+	var second := float(sim.tick_number) * TICK_SECONDS + accumulator + online_ahead
+	if online_ahead > 0.0 and street_sim == _board_id() and second < street_second and street_second - second < 1.0:
+		second = street_second
+	if street_sim != _board_id():
+		street_sim = _board_id()
 		street_second = second
 		street_life = null
 		street_spots.clear()
@@ -4446,7 +4472,7 @@ func _map_event_second() -> float:
 	if not sim.events_on or rule.is_empty():
 		return -999.0
 	var turn := maxi(0, floori(float(sim.tick_number - int(rule.first) + int(rule.notice)) / float(rule.every)))
-	return float(sim.tick_number - int(rule.first) - turn * int(rule.every)) * TICK_SECONDS + accumulator
+	return float(sim.tick_number - int(rule.first) - turn * int(rule.every)) * TICK_SECONDS + accumulator + online_ahead
 
 func _step_map_event(passed: float) -> void:
 	var second := _map_event_second()
@@ -4469,6 +4495,21 @@ func _step_map_event(passed: float) -> void:
 			_street_cry("silbato", _center_tile())
 		if just.call(MapEvents.goal_second() + 0.6):
 			_street_cry("gol", _center_tile())
+		return
+	if sim.map_id == "insurgentes":
+		for person: Dictionary in MapEvents.roundabout(second):
+			var said := ""
+			if person.order == 0 and second > 2.0 and second < 2.0 + StreetLife.CRY_SECONDS:
+				said = tr("It's not a phase, mom!")
+			elif person.order == 1 and second > 8.5 and second < 8.5 + StreetLife.CRY_SECONDS:
+				said = tr("Comb your hair!")
+			_walk_by(person, said)
+		if just.call(2.0):
+			_street_cry("etapa", _center_tile())
+		if just.call(8.5):
+			_street_cry("peinate", _center_tile())
+		if just.call(MapEvents.SONG_AT + 1.0) or just.call(MapEvents.SONG_AT + 14.6):
+			_street_cry("tambores", _center_tile())
 		return
 	if visit.is_empty():
 		visit = _plan_visit()
@@ -4737,9 +4778,9 @@ func _building_covers() -> Array[Dictionary]:
 
 ## What the map itself puts on its closed tiles: houses, landmarks, trees. View only; the rules know them as walls.
 func _read_scenery() -> void:
-	if scenery_sim == sim.get_instance_id():
+	if scenery_sim == _board_id():
 		return
-	scenery_sim = sim.get_instance_id()
+	scenery_sim = _board_id()
 	scenery.clear()
 	halves.clear()
 	for half: Array in sim.content.map.get("halves", []):
@@ -4969,17 +5010,17 @@ func _refresh_ground(view_origin: Vector2) -> void:
 		ground_layer.scale = Vector2.ONE * board_zoom
 	_update_daylight(view_origin)
 	var bounds := _view_tile_bounds()
-	if terrain_sim != sim.get_instance_id() or not terrain_region.encloses(bounds):
-		terrain_sim = sim.get_instance_id()
+	if terrain_sim != _board_id() or not terrain_region.encloses(bounds):
+		terrain_sim = _board_id()
 		terrain_region = bounds.grow(TERRAIN_MARGIN)
 		terrain_layer.queue_redraw()
-	var key := "%d:%d:%s" % [sim.get_instance_id(), sim.tick_number, bounds]
+	var key := "%d:%d:%s" % [_board_id(), sim.tick_number, bounds]
 	if key != fog_key:
 		fog_key = key
 		_update_fog(bounds)
 		fog_layer.queue_redraw()
 	# The jam only changes with what you can see: once a second is plenty.
-	var jam := "%d:%d:%s" % [sim.get_instance_id(), sim.tick_number / 10, bounds] if sim.rush_ticks_left() > 0 or sim.march_ticks_left() > 0 or not sim.plantones.is_empty() or sim.event_on("obra_eterna") or sim.gates_shut() or sim.event_on("school_visit") else ""
+	var jam := "%d:%d:%s" % [_board_id(), sim.tick_number / 10, bounds] if sim.rush_ticks_left() > 0 or sim.march_ticks_left() > 0 or not sim.plantones.is_empty() or sim.event_on("obra_eterna") or sim.gates_shut() or sim.event_on("school_visit") or sim.event_on("emos_punks") else ""
 	if jam != traffic_key:
 		traffic_key = jam
 		traffic_layer.queue_redraw()
@@ -4989,8 +5030,8 @@ func _update_daylight(view_origin: Vector2) -> void:
 	_read_scenery()
 	if art_style != "pixel":
 		return
-	if lamps_sim != sim.get_instance_id():
-		lamps_sim = sim.get_instance_id()
+	if lamps_sim != _board_id():
+		lamps_sim = _board_id()
 		lamps_key = ""
 		street_lamps.clear()
 		for y in sim.map_height:
@@ -5044,8 +5085,8 @@ func _update_fog(bounds: Rect2i) -> void:
 	# What is on screen updates every tick. The rest only shows on the minimap,
 	# so it refreshes a fifth at a time.
 	var whole := Rect2i(0, 0, sim.map_width, sim.map_height)
-	if fog_image == null or fog_sim != sim.get_instance_id() or fog_image.get_size() != whole.size:
-		fog_sim = sim.get_instance_id()
+	if fog_image == null or fog_sim != _board_id() or fog_image.get_size() != whole.size:
+		fog_sim = _board_id()
 		fog_image = Image.create_empty(whole.size.x, whole.size.y, false, Image.FORMAT_RGBA8)
 		_paint_fog(whole)
 		fog_texture = ImageTexture.create_from_image(fog_image)
@@ -5053,8 +5094,13 @@ func _update_fog(bounds: Rect2i) -> void:
 	else:
 		_paint_fog(bounds.grow(1).intersection(whole))
 		var band := ceili(float(whole.size.y) / 5.0)
-		_paint_fog(Rect2i(0, posmod(sim.tick_number, 5) * band, whole.size.x, band).intersection(whole))
+		fog_band = posmod(fog_band + 1, 5)
+		if absi(sim.tick_number - fog_tick) > 10:
+			_paint_fog(whole)  # a replay turned a page
+		else:
+			_paint_fog(Rect2i(0, fog_band * band, whole.size.x, band).intersection(whole))
 		fog_texture.update(fog_image)
+	fog_tick = sim.tick_number
 	hud_ui.minimap.queue_redraw()
 
 func _paint_fog(area: Rect2i) -> void:

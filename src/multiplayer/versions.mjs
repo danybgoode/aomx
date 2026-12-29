@@ -8,7 +8,13 @@ const simulationHash = createHash('sha256')
 const contentHash = createHash('sha256')
   .update(readFileSync(gameFile('content/skirmish.v1.json'))).digest('hex');
 
+// The maps a room can be played on: small La Roma and the three made from real streets.
+export const ROOM_MAPS = ['la_roma', 'insurgentes', 'estadio', 'castillo'];
+const mapHashes = Object.fromEntries(ROOM_MAPS.map(id => [id, id === 'la_roma' ? contentHash
+  : createHash('sha256').update(readFileSync(gameFile(`content/maps/${id}.json`))).digest('hex')]));
+
 export const SkirmishVersions = {
+  mapHash(id) { return Object.hasOwn(mapHashes, id) ? mapHashes[id] : null; },
   protocol: 1,
   game: 'godot-4.7.2-skirmish-17',
   content: 'la-roma-world-11',

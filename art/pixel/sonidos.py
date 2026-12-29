@@ -25,6 +25,27 @@ b=np.zeros(int(3.6*SR))
 for at,d in((0,.16),(.26,.16),(.54,.75)):
     n=int(d*SR); t=np.arange(n)/SR; trill=1+.35*np.sign(np.sin(2*np.pi*34*t)); x=(np.sin(2*np.pi*2730*t)+.6*np.sin(2*np.pi*2960*t))*trill*np.minimum(1,np.minimum(np.arange(n)/150,np.arange(n)[::-1]/600)); add(b,at,x*.55)
 add(b,.7,roar(2.9,.5)*.9); out(b,'silbato')
+# The ones from the Metro: a hand drum, a tambourine, a guitar that lost a string, and everybody clapping by the end. Our own tune.
+BEAT=.4; b=np.zeros(int((32*BEAT+.9)*SR))
+def boom(f,d,a=1): n=int(d*3*SR); t=np.arange(n)/SR; return a*(np.sin(2*np.pi*(f*t+f*.35*.03*(1-np.exp(-t/.03))))*env(n,d)+r.normal(0,.25,n)*env(n,.006))
+def jingle(a): n=int(.16*SR); x=r.normal(0,1,n); x=np.diff(x,prepend=0); x=np.diff(x,prepend=0); t=np.arange(n)/SR; return a*(x*.12+sum(np.sin(2*np.pi*f*t) for f in(5210,6340,7480))*.12)*env(n,.045)
+def pluck(f,d,a):
+    n=int(d*SR); m=max(2,int(SR/f)); q=r.uniform(-1,1,m); q=np.convolve(q,np.ones(3)/3,'same'); y=np.zeros(n)
+    for i in range(n): y[i]=q[i%m]; q[i%m]=.4975*(q[i%m]+q[(i+1)%m])
+    return a*y
+def clap(a): n=int(.12*SR); x=np.convolve(r.normal(0,1,n),[.5,.2,-.3,-.4],'same'); return a*x*env(n,.018)
+N=lambda k:220*2**(k/12)
+tune=[7,7,9,7,5,4,5,None, 4,4,5,4,2,0,2,None, 7,7,9,11,12,11,9,7, 5,4,2,4,0,None,0,None]; chords=[(0,4,7),(5,9,12),(7,11,14),(0,4,7)]*2
+for k in range(32):
+    at=k*BEAT+.02; loud=min(1,.45+k/20)
+    add(b,at,boom(78,.16,.95 if k%4==0 else .6)*loud); k%2 and add(b,at+BEAT/2,boom(150,.07,.5)*loud)
+    for h in(0,.5): add(b,at+h*BEAT,jingle(.5 if (k%2 and h==0) else .26)*loud)
+    if k%4==0:
+        for j,c in enumerate(chords[k//4]): add(b,at+j*.018,pluck(N(c)/1,1.5,.42))
+        for j,c in enumerate(chords[k//4]): add(b,at+BEAT*2.5+j*.014,pluck(N(c),.7,.3))
+    if tune[k] is not None: add(b,at,pluck(N(tune[k]+12),.9,.62)); k>15 and add(b,at,pluck(N(tune[k]+16 if tune[k] in(0,5,7) else tune[k]+15),.9,.3))
+    if k>11 and k%2: [add(b,at+j,clap(.34)) for j in(0,.011,.02)]
+out(b,'tambores')
 if len(sys.argv)>1:
     v=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',sys.argv[1],'-f','s16le','-ar',str(SR),'-ac','1','-'],capture_output=True,check=True).stdout,'<i2')/32768
     b=np.zeros(int((len(v)/SR+.9)*SR)); add(b,0,roar(len(b)/SR,.15)*.42); add(b,.1,v*.95); out(b,'gol')

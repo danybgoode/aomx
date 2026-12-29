@@ -115,7 +115,7 @@ static func export_file(destination: String, path: String = SAVE_PATH) -> Dictio
 	file.close()
 	return {"ok": true, "path": destination}
 
-static func restore(payload: Dictionary, validate_history: bool = true, validate_hash: bool = true) -> Dictionary:
+static func restore(payload: Dictionary, validate_history: bool = true, validate_hash: bool = true, far_seat: bool = false) -> Dictionary:
 	if payload.get("format") != "battle-for-la-roma-save":
 		return _bad("save_format_unknown")
 	if not _integer(payload.get("save_schema_version"), 0) or int(payload.save_schema_version) != SAVE_SCHEMA_VERSION:
@@ -138,7 +138,7 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 	if not payload.get("state") is Dictionary or not payload.get("state_hash") is String:
 		return _bad("save_state_invalid")
 	var state: Dictionary = payload.state
-	var checked := _validate_state(state, loaded.data, loaded.hash)
+	var checked := _validate_state(state, loaded.data, loaded.hash, far_seat)
 	if not checked.ok:
 		return checked
 	if validate_history:
@@ -147,7 +147,7 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 		if not _validate_history(payload.command_log, payload.hash_checkpoints, state, loaded.data):
 			return _bad("save_history_invalid")
 	var selected_mission := str(state.get("mission_id", ""))
-	var game = Skirmish.new(state.factions[0], {}, int(state.initial_seed), state.ai_difficulty, map_id, state.factions[1], selected_mission, str(state.get("objective_id", "la_roma")), state.get("team_mode", false), state.events)
+	var game = Skirmish.new(state.factions[0], {}, int(state.initial_seed), state.ai_difficulty, map_id, state.factions[1], selected_mission, str(state.get("objective_id", "la_roma")), state.get("team_mode", false), state.events, far_seat)
 	if not selected_mission.is_empty():
 		game.mission_steps = state.mission_steps.duplicate()
 		game.mission_result = state.mission_result
@@ -265,7 +265,7 @@ static func _entity(e: Dictionary) -> Dictionary:
 		"rally": Vector2i(int(e.rally[0]), int(e.rally[1])),
 		"path": path, "queue": queue}
 
-static func restore_network(state: Dictionary, match_id: String) -> Dictionary:
+static func restore_network(state: Dictionary, match_id: String, far_seat: bool = false) -> Dictionary:
 	if not _match_id(match_id) or not state.get("content_hash") is String:
 		return _bad("network_state_invalid")
 	var payload := {"format": "battle-for-la-roma-save", "save_schema_version": SAVE_SCHEMA_VERSION,
@@ -273,9 +273,9 @@ static func restore_network(state: Dictionary, match_id: String) -> Dictionary:
 		"content_hash": state.content_hash, "map_id": state.get("map_id"),
 		"match_id": match_id, "completion_queued": false, "state": state,
 		"state_hash": JSON.stringify(state).sha256_text()}
-	return restore(payload, false, false)
+	return restore(payload, false, false, far_seat)
 
-static func _validate_state(s: Dictionary, content: Dictionary, hash: String) -> Dictionary:
+static func _validate_state(s: Dictionary, content: Dictionary, hash: String, far_seat: bool = false) -> Dictionary:
 	if s.get("state_schema_version") != Skirmish.STATE_SCHEMA_VERSION or s.get("content_version") != content.content_id or s.get("content_hash") != hash or s.get("map_id") != content.map_id:
 		return _bad("state_version_mismatch")
 	if s.get("objective_id", "la_roma") not in Skirmish.OBJECTIVE_IDS:
@@ -359,7 +359,7 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String) ->
 	for lot in s.lots:
 		if not _keys_exact(lot, ["building", "claim", "claim_side"]) or not _integer(lot.claim, 0) or int(lot.claim) >= int(content.city.value_ticks) or not _integer(lot.claim_side, -1) or int(lot.claim_side) >= side_count or not _integer(lot.building, -1) or int(lot.building) == 0 or int(lot.building) >= int(s.get("next_id", 0)):
 			return _bad("state_lots_invalid")
-	var field_layout = Skirmish.new(s.factions[0], {}, int(s.initial_seed), "standard", content.map_id, s.factions[1], "", str(s.get("objective_id", "la_roma")), team_mode)
+	var field_layout = Skirmish.new(s.factions[0], {}, int(s.initial_seed), "standard", content.map_id, s.factions[1], "", str(s.get("objective_id", "la_roma")), team_mode, false, far_seat)
 	if team_mode and (s.factions[2] != field_layout.factions[2] or s.factions[3] != field_layout.factions[3]):
 		return _bad("state_factions_invalid")
 	if s.map_sites.size() != field_layout.map_sites.size():
@@ -369,7 +369,8 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String) ->
 		var expected: Dictionary = field_layout.map_sites[index]
 		if not _keys_exact(site, ["pos", "resource_id", "amount", "refresh_remaining", "refreshes_left"]):
 			return _bad("state_map_sites_invalid")
-		if site.resource_id != expected.resource_id or site.pos != [expected.pos.x, expected.pos.y]:
+		# From the host every number arrives as a float, and [3.0] is not [3].
+		if site.resource_id != expected.resource_id or not site.pos is Array or site.pos.size() != 2 or not _integer(site.pos[0], 0) or not _integer(site.pos[1], 0) or Vector2i(int(site.pos[0]), int(site.pos[1])) != expected.pos:
 			return _bad("state_map_sites_invalid")
 		for key in ["amount", "refresh_remaining", "refreshes_left"]:
 			if not _integer(site[key], 0):

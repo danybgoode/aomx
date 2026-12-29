@@ -38,5 +38,12 @@ func _state(response: Dictionary) -> void:
 		printerr("online client restore side " + str(response.side) + ": " + str(loaded.reason))
 		quit(1)
 		return
+	var wanted := OS.get_environment("AOMX_TEST_EXPECT_MAP")
+	var game = loaded.game
+	var post: Dictionary = game.entities[game._find(0, "command_post")]
+	if wanted != "" and game.map_id != wanted or post.pos != game._point(game.content.map.command_posts[int(response.side)]) or game.resource_sources[0].varos.pos != game._point(game.content.resources.varos.source_positions[int(response.side)]):
+		printerr("online client sees the wrong map or the wrong corner: %s %s" % [game.map_id, post.pos])
+		quit(1)
+		return
 	print("AOMX_CLIENT_PASS tick=" + str(loaded.game.tick_number))
 	quit(0)

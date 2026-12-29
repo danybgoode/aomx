@@ -1,5 +1,6 @@
-"""What only two maps have. Match day: a full stadium, two faculties playing and the fans who plug the tunnels.
+"""What only three maps have. Match day: a full stadium, two faculties playing and the fans who plug the tunnels.
 School visit: a yellow bus, a teacher with a flag and four children with too much energy.
+Emos against punks: two crowds that came for a fight, and the three who walk out of the Metro with a drum.
 python fiestas.py OUT.png shows everything."""
 import sys
 import elenco
@@ -56,11 +57,91 @@ for w in TEAMS+('arbitro',): setattr(elenco,'a_'+w,lambda w=w:a_team(w))
 for w in KIDS: setattr(elenco,'a_'+w,lambda w=w:a_kid(w))
 elenco.a_maestra=lambda:dict(call=[(dict(tool='flag',cu=UP,R=(10,-1,18+k%2),L=(-3,9,20),face='joy' if k%2 else ''),150) for k in range(4)])
 elenco.STREET=tuple(elenco.STREET)+NEW
+# --- emos against punks, and the ones with the drum (this really happened at that roundabout, in 2008) ----------------
+LACIO={
+'S':(0,["....mmmmmm....","..mmnnnnnnmm..",".mnnnNNNnnnnm.",".mnnNNnnnnnnm.",".mnnnnnnnnnnm.",".mQnnnnnnnnnm.","mnRQnnnnnnnnnm"]),
+'SE':(0,["....mmmmmm......","..mmnnnnnnmm....",".mnnnNNNnnnnm...",".mnnNNnnnnnnm...",".mnnnnnnnnnnm...",".mnnnnQRnnnnnm..",".mmnnnQRnnnnnm.."]),
+'E':(0,["....mmmmmm......","..mmnnnnnnmm....",".mnnnNNNnnnnm...",".mnnNNnnnnnnnm..",".mnnnnnnnnQRnm..",".mnnnnnnnnnQRnm.",".mmnnnnnnmnnQnm."]),
+'NE':(0,["....mmmmmmm.....","...mnnnnnnnmm...","..mnnnNNNnnnnm..","..mnnNNnnnnnnm..","..mmnnnnnnnnnm..","..mmnnnnnnnnnnm."]),
+'N':(0,["....mmmmmm....","..mmnnnnnnmm..",".mnnnNNNnnnnm.",".mnnNNnnnnnnm.",".mmnnnnnnnnmm.",".mmnnnnnnnnmm."])}
+# The fringe goes on last: whatever the face is doing, one eye does not want to know.
+FLECO={'S':(0,7,["mnRQnnnnm.....","mnnRnnnm......","mnnnnnm.......","mnnnnm........",".mnnm.........","..mm.........."]),'SE':(0,7,["......nnnnnnnm..","......mnnnnnm...",".......mnnnnm...","........mnnm....",".........mm....."]),'E':(0,7,["..........nnnm..","...........nnm..","............m..."])}
+CRESTA={
+'S':(-5,["......QR......","......QR......",".....QRRr.....",".....QRRr.....",".....QRRr.....","....QRRRRr....","....QRRRRr....","....mRRRrm....","..mbcRRRrcbm..",".mbcccRrcccbm.",".mccccccccccm."]),
+'SE':(-5,["....QR..QR......","..QRRr.QRRr.....","..QRRrQRRRr.QR..",".QRRRRRRRRRQRr..",".QRRRRRRRRRRRr..",".QRRRRRRRRRRRr..",".rRRRRRRRRRRRr..","..rrRRRRRRRRr...","..mbrrrRRRRrc...",".mbbccccrrRcc...",".mmcccccccccc..."]),
+'E':(-5,["...QR..QR.......",".QRRr.QRRr.QR...",".QRRRQRRRRQRRr..","QRRRRRRRRRRRRr..","QRRRRRRRRRRRRRr.","QRRRRRRRRRRRRRr.","rRRRRRRRRRRRRRr.",".rrRRRRRRRRRRr..","..mbrrrrrrrrrc..",".mbbcccccccccc..",".mmbbbcccccccc.."]),
+'NE':(-5,["......QR..QR....",".QR..QRRr.QRr...",".QRRQRRRRQRRr...",".QRRRRRRRRRRRr..",".QRRRRRRRRRRRr..",".QRRRRRRRRRRRr..",".rRRRRRRRRRRRr..","..rRRRRRRRRRr...","..rRRRRRRrrbbm..",".mrRRrbbbbbbbb..",".mrRrbbbbbbbbc.."]),
+'N':(-5,["......QR......","......QR......",".....QRRr.....",".....QRRr.....",".....QRRr.....","....QRRRRr....","....QRRRRr....","....QRRRRr....",".mbbQRRRRrbbm.",".mbbbRRRrbbbm.",".mbbbRRRrbbbm."])}
+def d_emo(ramp):
+    def f(b,cv,x,y,s):
+        w=9 if s!='E' else 8; cv.h_(x-5,y-1,w,C('white',3)); [cv.px(x-4+q,y-1,C('ink',1)) for q in range(0,w-1,2)]          # a belt with studs
+        if s in('N','NE'): return
+        c=x+dict(S=0,SE=2,E=3)[s]; [cv.h_(x-5,y-q,w,C(ramp,3 if q==4 else 2)) for q in(4,7)]; cv.v_(c,y-9,5,C('red',2)); cv.px(c,y-4,C('red',1))
+    return f
+def d_punk(vest):
+    def f(b,cv,x,y,s):
+        w=9 if s!='E' else 8; cv.h_(x-5,y-1,w,C('white',4)); [cv.px(x-5+q,y-1,C('road',1)) for q in range(1,w,3)]; cv.px(x+3,y+1,C('white',3)); cv.px(x+4,y+2,C('white',3)); cv.px(x+3,y+3,C('white',3))      # a chain nobody has ever used
+        if s in('N','NE'): cv.rect(x-2,y-7,4,4,C(vest,3)); cv.px(x-1,y-6,WHITE4); cv.px(x+1,y-6,WHITE4); cv.h_(x-1,y-4,2,WHITE4); return
+        c=x+dict(S=0,SE=2,E=3)[s]; cv.rect(c-1,y-9,3,7,C(vest,3)); cv.v_(c-1,y-9,7,C(vest,4)); [cv.px(c-3,y-q,C('white',4)) for q in(9,7,5)]; s!='E' and [cv.px(c+3,y-q,C('white',4)) for q in(9,7,5)]
+    return f
+def d_canto(skirt,sash):
+    """Loose trousers or a long skirt, and a garland somebody made this morning."""
+    def f(b,cv,x,y,s):
+        w=9 if s!='E' else 8
+        for q in range(5): cv.h_(x-5-(q>1)-(q>3),y+q-1,w+(q>1)*2+(q>3)*2,C(skirt,3 if q in(1,) else 2))
+        cv.h_(x-7,y+4,w+4,C(sash,4))
+        if s in('N','NE'): cv.line(x-4,y-9,x+4,y-9,C(sash,4)); return
+        c=x+dict(S=0,SE=2,E=3)[s]
+        for q in range(-3,4): cv.px(c+q,y-4-abs(q)*1.5,C(sash,4)); cv.px(c+q,y-5-abs(q)*1.5,C('leaf' if q%2 else sash,3))
+    return f
+def pandero(b,h,u,w,cv):
+    o=along(h,norm(u),4); disc(b,cv,o,(0,1,0),5.6,C('wood',3)); disc(b,cv,o,(0,1,0),4,WHITE4)
+    x,y=map(round,at(b,o)); [cv.rect(x+i,y+j,2,2,C('gold',4)) for i,j in((-6,-1),(4,-1),(-1,-6),(-1,4))]
+elenco.TOOL['pandero']=pandero
+def tambor(b,h,cv):
+    """A tall drum on a strap: skin on top, rope down the sides."""
+    x,y=map(round,at(b,(0,h[1]-1,h[2]-4)))
+    for q in range(12): w=6-(q>3)-(q>8)*0; cv.h_(x-w,y-2+q,2*w,C('brick',2)); cv.rect(x-w,y-2+q,2,1,C('brick',3)); cv.rect(x+w-2,y-2+q,2,1,C('brick',1))
+    for i in(-5,-1,3): cv.line(x+i,y,x+i+2,y+8,C('gold',4)); cv.line(x+i+2,y+8,x+min(5,i+4),y,C('gold',3))
+    cv.h_(x-6,y,12,C('wood',1)); cv.h_(x-5,y+9,10,C('wood',1)); cv.ell(x,y-2,6,2.2,C('white',4)); cv.ell(x,y-2,3,1.1,C('white',3))
+G.update(
+ emo=dict(base,hair='ink',top=LACIO,fleco=1,keys=dict(Q=('pink',4),R=('pink',3)),shirt=sh('ink',1,1,1,0),arm='pink',al=2,long=1,leg=('ink',1),shoe=('white',4),dress=d_emo('pink')),
+ emo2=dict(base,hair='ink',top=LACIO,fleco=1,mane=1,keys=dict(Q=('jaca',4),R=('jaca',3)),shirt=sh('ink',1,1,1,0),arm='jaca',al=2,long=1,leg=('road',1),shoe=('pink',3),dress=d_emo('jaca')),
+ punk=dict(base,hair='dark',top=CRESTA,keys=dict(m=('skin',1),n=('skin',2),Q=('teal',4),R=('teal',3),r=('teal',2)),shirt=sh('ink',1,1,1,0),arm='skin',al=3,leg=('road',2),shoe=('ink',1),dress=d_punk('white')),
+ punk2=dict(base,hair='dark',top=CRESTA,mouth=1,keys=dict(m=('skin',1),n=('skin',2),Q=('gold',4),R=('gold',3),r=('brick',3)),shirt=sh('road',2,1,1,0),arm='skin',al=3,leg=('leaf',1),shoe=('ink',1),dress=d_punk('gold')),
+ canto=dict(base,hair='dark',top=PARTED,mane=1,shirt=sh('gold',4,4,3,2),arm='gold',al=3,long=1,leg=('skin',2),shoe=('wood',2),dress=d_canto('gold','pink')),
+ canto2=dict(base,hair='wood',top=PARTED,knot=1,shirt=sh('white',4,4,3,2),arm='white',long=1,leg=('skin',2),shoe=('wood',2),dress=d_canto('brick','gold')))
+BANDS=('emo','emo2','punk','punk2'); SINGERS=('canto','canto2')
+elenco.STAND.update(emo=dict(R=(3,6,11),L=(-3,6,12),head=(0,1,-1)),emo2=dict(R=(3,6,11),L=(-3,6,12),head=(0,1,-1)),punk={},punk2={},canto=dict(tool='pandero',R=(10,1,11),L=(-5,7,14),cu=(0,0,1)),canto2=dict(item='crate',R=(5,8,14),L=(-5,8,14)))
+elenco.KEEP.update(canto=('R','L'),canto2=('R','L'))
+def a_band(w):
+    if w[:3]=='emo': pose=[(dict(R=(1,8,23+(k in(1,2))),L=(-4,6,10),head=(-(k in(1,2)),0,0),lean=0),[240,120,120,520][k]) for k in range(4)]     # out of the way, fringe. No: back
+    else: pose=[(dict(R=(8,2,24+(k%2)*2),L=(-9,-1,9),fr=(5,1,0),fl=(-5,0,0),lean=1,face='shout' if k%2 else ''),[150,190][k%2]) for k in range(4)]
+    d=[(dict(z=-h,face='joy',R=(9,1,22-h//2),L=(-9,1,16+h),fr=(3.5,0,h),fl=(-3.5,0,h*.7),twist=.3*(1 if k<4 else -1)),80) for k,h in enumerate((0,4,7,4,0,4,7,4))] if w[:4]=='punk' else \
+      [(dict(s=q*1.4,z=-(k%2),face='joy',R=(9,2,20+q*2),L=(-9,2,20-q*2),twist=q*.25,head=(q*.6,0,0)),110) for k,q in enumerate((0,1,1.6,1,0,-1,-1.6,-1))]
+    return dict(walk=quick(w,84),yell=[(dict(lean=1+(k in(1,2)),face='shout' if k in(1,2) else '',R=(7,8,20+2*(k in(1,2))),L=(-8,1,10),fr=(4,3,0),fl=(-4,-2,0)),[150,110,170,130][k]) for k in range(4)],pose=pose,dance=d)
+def a_canto(w):
+    hop=(0,2,3,2,0,2,3,2)
+    if w=='canto': f=lambda k,h:dict(z=-h,tool='pandero',cu=(.3,0,1),face='joy' if k%4<2 else 'shout',R=(10,2,19+(k%2)*3),L=(-2+(k%2)*8,6,17+(k%2)*4),fr=(3.4,0,h),fl=(-3.4,0,h*.6),twist=.18*(1 if k<4 else -1))
+    else: f=lambda k,h:dict(z=-h//2,face='shout' if k%4<2 else 'joy',item='crate',R=(5,8,14+(4 if k%2 else 0)),L=(-5,8,14+(0 if k%2 else 4)),fr=(3.4,0,h*.6),fl=(-3.4,0,h*.4))
+    return dict(walk=quick(w,84),play=[(f(k,h),95) for k,h in enumerate(hop)])
+for w in BANDS: setattr(elenco,'a_'+w,lambda w=w:a_band(w))
+for w in SINGERS: setattr(elenco,'a_'+w,lambda w=w:a_canto(w))
+NEW=NEW+BANDS+SINGERS; elenco.STREET=tuple(elenco.STREET)+BANDS+SINGERS
+_head=elenco.draw_head
+def draw_head(cv,X,Y,side,c,mood):
+    _head(cv,X,Y,side,c,mood)
+    if c.get('fleco') and side in FLECO: k={q:C(*v) for q,v in zip('mnNM',HAIR[c['hair']])}; k.update({q:C(*v) for q,v in c['keys'].items()}); x,y,rows=FLECO[side]; cv.art(X+x,Y+y,rows,k)
+elenco.draw_head=draw_head
 def small(cv,cut=(4,6,10,12,14)):
     """The same drawing with shorter legs and a shorter back, and all of the head: a child."""
     keep=[r for r in range(cv.h) if cv.oy-r not in cut]; o=Cv(cv.w,len(keep),cv.ox,cv.oy-len(cut)); o.p=cv.p[keep].copy(); return o
 _frames=elenco.frames
 def frames(w,act,side):
+    if w=='canto2':
+        kept=HOLD['crate']; HOLD['crate']=tambor
+        try: return _frames(w,act,side)
+        finally: HOLD['crate']=kept
     if w not in KIDS: return _frames(w,act,side)
     kept=HOLD['drawing']; HOLD['drawing']=notebook
     try: return [(small(c),ms) for c,ms in _frames(w,act,side)]

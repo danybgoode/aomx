@@ -668,7 +668,8 @@
     {"id": "obra_eterna", "name": "Eternal roadworks", "joke": "Estimated completion: yes.", "plain": "Everyone walks 25% slower and takes 1 less damage from every hit."},
     {"id": "se_fue_la_luz", "name": "Power's out", "joke": "The whole building discovers it has neighbors.", "plain": "Godínez deal half damage and speakers go quiet."},
     {"id": "match_day", "name": "Match day", "joke": "Engineering against Law. The score from 1987 is still being appealed.", "plain": "Nobody gets in or out and the hold clock stops. Alone on the pitch: 1 Varo every 2 seconds."},
-    {"id": "school_visit", "name": "School visit", "joke": "Twelve children, one teacher, one rope.", "plain": "No hitting at the monument. Each club with someone there gets 1 Comida every 2 seconds."}
+    {"id": "school_visit", "name": "School visit", "joke": "Twelve children, one teacher, one rope.", "plain": "No hitting at the monument. Each club with someone there gets 1 Comida every 2 seconds."},
+    {"id": "emos_punks", "name": "Emos against punks", "joke": "It was going to be a fight. Then somebody brought a drum.", "plain": "Everyone is watching the roundabout. Hold it alone and the hold clock runs twice as fast."}
   ],
   "verbs": [
     {"id": "tequio", "name": "Tequio", "joke": "Nobody gets paid. Everybody gets fed.", "plain": "When several workers build the same thing, each one adds more than the last: two build like three, three like six."},
