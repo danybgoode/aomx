@@ -401,18 +401,18 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Inputs:** owner's request after slice 59 (2026-12-29).
 - **Deliverables:** every building has a calm loop (washing, a neon letter about to go, a cat on the bodega's boxes, the notary's clock, speakers) and four have a busy one while your side trains, researches or delivers. Dust where they are hit or built, smoke when badly hurt, and a collapse that sinks into its own dust. A rival's building never shows that it is busy. `art/pixel/juego.py`, `game/ui/building_life.gd`. View only; Maqueta unchanged.
 - **Acceptance:** Godot tests pass; the still pictures are unchanged; reduced motion shows only the still picture.
-- **Status:** building
+- **Status:** ✅ shipped 2026-12-29 · [PR #277](https://github.com/danybgoode/aomx/pull/277), `463453f`, host first, Pages `b2361207`, `public-463453f079da` Web #2963615, macOS #2963618 ([record](../docs/release/rts-buildings-endings-2v2-release-2026-12-29.md)).
 
 ## Slice 61 — The endings
 - **Goal:** winning, losing and drawing each have a scene.
 - **Inputs:** owner's request after slice 59 (2026-12-29).
 - **Deliverables:** on the street of the opening: your club at Cibeles with rockets while the others go home; your club eating tacos under a tarp in the rain while the others party; or both clubs at the same taquería. Three to five seconds, any key or tap skips it, then the result card hangs over the scene. Not in the campaign, replays or Maqueta. `game/ui/ending.gd`, `art/pixel/intro.py`, three tunes in `art/pixel/sonidos.py`.
 - **Acceptance:** the card always arrives; seen at desktop and both phone shapes, and in the exported Web build.
-- **Status:** building
+- **Status:** ✅ shipped 2026-12-29 · [PR #277](https://github.com/danybgoode/aomx/pull/277), `463453f`, host first, Pages `b2361207`, `public-463453f079da` Web #2963615, macOS #2963618 ([record](../docs/release/rts-buildings-endings-2v2-release-2026-12-29.md)).
 
 ## Slice 62 — 2 v 2 on the real-street maps
 - **Goal:** the match with a computer friend can be played on Insurgentes, the stadium and the castle.
 - **Inputs:** owner's request after slice 59 (2026-12-29); 2 v 2 only ran on the large La Roma map.
 - **Deliverables:** a second pair of homes per map, as far from everything and with as much open ground as the first (`scripts/team_homes.py`, `game/content/maps/team_homes.json`), a map choice in the 2 v 2 setup, map events that count teams and not players, 1 Varo every 2 seconds at the roundabout in Conquest, and computer players who turn to the rival still standing once theirs is out.
 - **Acceptance:** Godot tests pass; matches of two keep their saves and pinned hashes; computer-only matches finish on each map without either team always winning.
-- **Status:** building
+- **Status:** ✅ shipped 2026-12-29 · [PR #277](https://github.com/danybgoode/aomx/pull/277), `463453f`, host first, Pages `b2361207`, `public-463453f079da` Web #2963615, macOS #2963618 ([record](../docs/release/rts-buildings-endings-2v2-release-2026-12-29.md)).
