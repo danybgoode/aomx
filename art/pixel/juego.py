@@ -431,7 +431,7 @@ def estacion():
     for q in range(-40,41):                                          # carved panels, two patterns by turns
         u=int(np.arcsin(max(-1,min(1,q/42)))/pi*92)+46; col=u%11; pat=rows if (u//11)%2 else alt; l=4 if q<-15 else 3 if q<14 else 2
         for j in range(8):
-            if col<10 and pat[j][col]=='#': cv.px(q,-22+e(q)+j+5,C('stone',l+1)); 
+            if col<10 and pat[j][col]=='#': cv.px(q,-22+e(q)+j+5,C('stone',l+1));
         cv.px(q,-24+e(q)+5,C('stone',l-1)); cv.px(q,-24+e(q)+15,C('stone',l-1)); cv.px(q,-24+e(q)+1,C('gold',2)); cv.px(q,-24+e(q)+2,C('gold',1))
     for q0,q1 in((-9,9),(-33,-25),(25,33)):                           # ways in
         for q in range(q0,q1+1): [cv.px(q,-4+e(q)-j,INK if j>1 else C('ink',1)) for j in range(11)]; cv.px(q,-4+e(q)-11,C('stone',5))
