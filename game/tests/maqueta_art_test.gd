@@ -93,7 +93,7 @@ func _run() -> void:
 	client.sim.entities[house] = {}
 	client.sim.entities.erase(house)
 	check(JSON.stringify(client.sim.entities) == before, "effects and critters never change the simulation")
-	var skin_before: StyleBoxFlat = client.hud_ui.menu_button.get_theme_stylebox("normal")
+	var skin_before: StyleBox = client.hud_ui.menu_button.get_theme_stylebox("normal")
 	client._set_art_style(false)
 	check(client.hud_ui.menu_button.get_theme_stylebox("normal") == skin_before, "the interface is the same in both art styles")
 	check(client.art.style == "pixel" and not client.art.is_maqueta(client._actor_art_id(worker)), "the switch leaves Maqueta for pixel art")

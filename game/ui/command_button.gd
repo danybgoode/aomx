@@ -9,9 +9,7 @@ const PAPER := Color("ecdcb8")
 # What each order looks like. Anything not listed uses the icon of the same name.
 const GLYPHS := {"attack_move": "advance", "advance": "age_up", "rally": "meet", "auto_renew": "replant", "group_select": "people", "trick": "junta",
 	"objective": "goal", "play": "resume"}
-const COST_ICONS := {
-	"comida": preload("res://assets/ui/res-comida.webp"), "materiales": preload("res://assets/ui/res-materiales.webp"),
-	"varos": preload("res://assets/ui/res-varos.webp"), "terrenos": preload("res://assets/ui/res-terrenos.webp")}
+const COST_ICONS := HudSkin.GOODS
 var glyph := "move":
 	set(value):
 		if glyph != value:
@@ -99,14 +97,14 @@ func _cost_tint(id: String) -> Color:
 
 func _fit_text(at: Vector2, text: String, width: float, wanted: int, color: Color) -> void:
 	# Shrink a long word before clipping it; Spanish labels run longer.
-	var font := ThemeDB.fallback_font
+	var font := HudSkin.SIGN
 	var font_size := wanted
 	while font_size > 9 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
 		font_size -= 1
 	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, color)
 
 func _draw_costs(center_y: float, font_size: int) -> void:
-	var font := ThemeDB.fallback_font
+	var font := HudSkin.SIGN
 	var shown := COST_TINTS.keys().filter(func(id: String) -> bool: return int(costs.get(id, 0)) > 0)
 	if shown.size() > 2 and size.x < 130.0:
 		font_size = roundi(float(font_size) * 0.8)
@@ -145,7 +143,7 @@ func _draw() -> void:
 	if size.x > size.y * 3.5 and not caption.is_empty():
 		# A wide button reads as one line: icon, then words.
 		var side := minf(face.y * 0.62, 26.0)
-		draw_texture_rect(_glyph_icon(), Rect2(10, (face.y - side) * 0.5, side, side), false, c)
+		draw_texture_rect(_glyph_icon(), Rect2(10, (face.y - side) * 0.5, side, side), false, HudSkin.FADED if disabled else Color.WHITE)
 		var font_size := roundi(14.0 * caption_scale)
 		_fit_text(Vector2(side + 16.0, face.y * 0.5 + float(font_size) * 0.36), tr(caption).to_upper(), size.x - side - 24.0, font_size, c)
 		return
@@ -161,7 +159,7 @@ func _draw() -> void:
 		draw_texture_rect(art, Rect2(icon_area.get_center() - fitted * 0.5, fitted), false, Color(1, 1, 1, 0.45 if disabled else 1.0))
 	else:
 		var side := clampf(minf(icon_area.size.y, icon_area.size.x) * 0.9, 18.0, 56.0)
-		draw_texture_rect(_glyph_icon(), Rect2(icon_area.get_center() - Vector2.ONE * side * 0.5, Vector2.ONE * side), false, c)
+		draw_texture_rect(_glyph_icon(), Rect2(icon_area.get_center() - Vector2.ONE * side * 0.5, Vector2.ONE * side), false, HudSkin.FADED if disabled else Color.WHITE)
 	if not caption.is_empty():
 		_fit_text(Vector2(3, face.y - 5.0 - (float(caption_size) * 1.5 if has_cost else 0.0)), tr(caption).to_upper(), size.x - 6, caption_size, c)
 	if has_cost:
@@ -174,12 +172,12 @@ func _draw_picture(area: Rect2, c: Color) -> void:
 		draw_texture_rect(art, Rect2(area.get_center() - fitted * 0.5, fitted), false, Color(1, 1, 1, 0.45 if disabled else 1.0))
 	else:
 		var side := clampf(minf(area.size.y, area.size.x) * 0.92, 14.0, 64.0)
-		draw_texture_rect(_glyph_icon(), Rect2(area.get_center() - Vector2.ONE * side * 0.5, Vector2.ONE * side), false, c)
+		draw_texture_rect(_glyph_icon(), Rect2(area.get_center() - Vector2.ONE * side * 0.5, Vector2.ONE * side), false, HudSkin.FADED if disabled else Color.WHITE)
 
 func _draw_slot(c: Color, face: Vector2) -> void:
 	# Picture on the left, price beside it, name underneath.
 	var k := caption_scale
-	var font := ThemeDB.fallback_font
+	var font := HudSkin.SIGN
 	var words := roundi(12.0 * k)
 	var picture := Rect2(4, 3, face.x - 8.0, face.y - float(words) * 1.35 - 4.0)
 	var prices := COST_TINTS.keys().filter(func(id: String) -> bool: return int(costs.get(id, 0)) > 0)

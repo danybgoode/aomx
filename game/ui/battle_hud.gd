@@ -309,7 +309,9 @@ func _chip(parent: Node, texture: Texture2D, font_size: int) -> HBoxContainer:
 	chip.mouse_filter = Control.MOUSE_FILTER_STOP
 	parent.add_child(chip)
 	chip.add_child(_picture(texture))
-	_label(chip, "", font_size).mouse_filter = Control.MOUSE_FILTER_PASS
+	var number := _label(chip, "", font_size)
+	number.add_theme_font_override("font", HudSkin.SIGN)
+	number.mouse_filter = Control.MOUSE_FILTER_PASS
 	_explains(chip)
 	return chip
 
@@ -353,7 +355,7 @@ func _build() -> void:
 	resource_row.columns = 4
 	top_row.add_child(resource_row)
 	for id: String in RESOURCE_TINTS:
-		resource_labels[id] = _chip(resource_row, load("res://assets/ui/res-%s.webp" % id), 18).get_child(1)
+		resource_labels[id] = _chip(resource_row, HudSkin.GOODS[id], 18).get_child(1)
 	gold_label = resource_labels["varos"]
 	people_badge = _chip(top_row, HudSkin.ICONS.people, 18)
 	population_label = people_badge.get_child(1)
@@ -426,12 +428,14 @@ func _build() -> void:
 	selection_panel.add_child(group_grid)
 	group_grid.hide()
 	selection_title = _label(selection_panel, "NO SELECTION", 18, HudSkin.GOLD)
+	selection_title.add_theme_font_override("font", HudSkin.SIGN)
 	selection_hp = ProgressBar.new()
 	selection_hp.show_percentage = false
 	selection_hp.add_theme_stylebox_override("background", HudSkin.bar(HudSkin.INK))
 	selection_hp.add_theme_stylebox_override("fill", HudSkin.bar(HudSkin.GREEN))
 	selection_panel.add_child(selection_hp)
 	selection_hp_label = _label(selection_panel, "", 16)
+	selection_hp_label.add_theme_font_override("font", HudSkin.SIGN)
 	selection_details = _label(selection_panel, "", 16, HudSkin.MUTED)
 	selection_stats = _label(selection_panel, "", 16, HudSkin.TEXT)
 
@@ -1049,7 +1053,7 @@ func _fill_needs(needs: Dictionary) -> void:
 	var close := _button(head, "Close")
 	close.pressed.connect(hide_needs)
 	for id: String in needs.costs:
-		var row := _need_row(load("res://assets/ui/res-%s.webp" % id), 30.0 * k)
+		var row := _need_row(HudSkin.GOODS[id], 30.0 * k)
 		row.tooltip_text = GameText.name(id)
 		var bar := ProgressBar.new()
 		bar.show_percentage = false

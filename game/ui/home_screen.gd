@@ -9,12 +9,15 @@ const Skirmish = preload("res://skirmish.gd")
 const Canon = preload("res://canon.gd")
 const TITLES := {"quick": "PICK YOUR FIGHT", "campaign": "FROM ROOFTOP ROOM TO ROOFTOP BAR", "multiplayer": "PLAY A FRIEND", "help": "FOUR THINGS AND YOU KNOW IT"}
 const CLUB_WORDS := {"regios": "Carry more", "poblanos": "Tougher walls", "oaxaquenos": "Gather faster", "veracruzanos": "Walk faster"}
-const SALSAS := [preload("res://assets/brand/salsa-verde.svg"), preload("res://assets/brand/salsa-roja.svg"), preload("res://assets/brand/salsa-habanero.svg")]
+const HomeSquare = preload("res://ui/home_square.gd")
+const ACTS := [preload("res://assets/render/menu/act_1.png"), preload("res://assets/render/menu/act_2.png"), preload("res://assets/render/menu/act_3.png"), preload("res://assets/render/menu/act_4.png")]
+const SALSAS := [preload("res://assets/render/menu/salsa_verde.png"), preload("res://assets/render/menu/salsa_roja.png"), preload("res://assets/render/menu/salsa_habanero.png")]
 const BOARDS := {"la_roma": preload("res://assets/ui/board-la_roma.png"), "narvarte": preload("res://assets/ui/board-narvarte.png"),
 	"copilco": preload("res://assets/ui/board-copilco.png"), "la_roma_medium": preload("res://assets/ui/board-la_roma_medium.png"),
 	"la_roma_large": preload("res://assets/ui/board-la_roma_large.png")}
 
 var background: TextureRect
+var short := false  # a page with little on it leaves the square in view
 var logo: TextureRect
 var rail: Control
 var panel: PanelContainer
@@ -54,8 +57,7 @@ var section := "quick"
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	background = _fill(preload("res://assets/menu/roma-home-background.png"))
-	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	background = HomeSquare.new()
 	add_child(background)
 	rail = HomeRail.new()
 	background.add_child(rail)
@@ -66,7 +68,7 @@ func _init() -> void:
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 18)
-	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_top", 24)
 	panel.add_child(margin)
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 8)
@@ -271,7 +273,7 @@ func dress(art: RefCounted) -> void:
 	surprises.set_pictures(1, [art.texture("mq_prop_jacaranda")])
 	for i in 4:
 		if i < acts.get_item_count():
-			acts.set_pictures(i, [art.texture("stage_%d" % (i + 1))])
+			acts.set_pictures(i, [ACTS[i]])
 	for i in 4:
 		step_pictures[i].texture = [blue, art.texture("prop_cdmx_resource_comida"), art.texture("building_barracks_blue"), art.texture("mq_prop_cibeles")][i]
 	friends[0].texture = art.texture("unit_melee_blue")
@@ -327,6 +329,8 @@ func layout(view: Vector2, ui_scale: float) -> void:
 			logo.size = Vector2(rail_width - 24.0 * k, 124.0 * k)
 			rail.layout(mode, Vector2(rail_width, view.y), 152.0 * k, k)
 			place = Rect2(rail_width + 20.0, 20.0, minf(view.x - rail_width - 40.0, 1120.0 * factor), minf(view.y - 40.0, 860.0 * factor))
+			if short:
+				place.size.y = minf(place.size.y, 590.0 * factor)
 			place.position.y = (view.y - place.size.y) * 0.5
 		"side":
 			logo.position = Vector2(4, 6)
@@ -352,8 +356,11 @@ func layout(view: Vector2, ui_scale: float) -> void:
 		friend.custom_minimum_size = Vector2(130, 150) if panel.size.y > 560.0 else Vector2(84 if inner > 300.0 else 56, 90)
 	# A tall sheet has room for bigger pictures.
 	var roomy := panel.size.y > 640.0 and pair.columns == 2
-	for row in [[club, 100.0, 78.0], [board, 70.0, 52.0], [spice, 70.0, 52.0]]:
+	for row in [[club, 100.0, 78.0], [board, 60.0, 52.0], [spice, 100.0, 52.0]]:
 		row[0].set_picture_height(row[1] if roomy else row[2])
+	# Two rows of maps you can tell apart, rather than one row of stamps.
+	board.card_width = 120.0 if roomy else 80.0
+	board.queue_sort()
 	blocks.host.get_parent().columns = 2 if inner > 560.0 else 1
 	title.add_theme_font_size_override("font_size", 30 if inner > 480.0 else 24)
 	start.custom_minimum_size.y = 60 if view.y > 500.0 else 48
