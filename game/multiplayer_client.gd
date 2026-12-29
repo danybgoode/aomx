@@ -176,6 +176,11 @@ func _accept_join(response: Dictionary) -> void:
 	side = int(response.side)
 	team = response.get("team", false) == true
 	token = str(response.token)
+	# Whatever was asked with the old token will be refused, and that refusal must not throw us out again.
+	for asked in [state_request, order_request, room_request]:
+		asked.cancel_request()
+	polling = false
+	ordering = false
 	status = str(response.status)
 	if pending_orders.is_empty():
 		next_sequence = int(response.get("next_sequence", next_sequence))
@@ -189,7 +194,7 @@ func _accept_join(response: Dictionary) -> void:
 		_poll()
 
 func _poll() -> void:
-	if polling or token.is_empty() or status == "error":
+	if polling or joining or token.is_empty() or status == "error":
 		return
 	polling = true
 	var err := state_request.request(endpoint + "/v1/match/state",
