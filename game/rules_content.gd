@@ -21,6 +21,8 @@ const BUILDING_IDS := ["command_post", "barracks", "depot", "housing", "registry
 # Buildings only one club puts up. They pay no rent and cannot be converted.
 const CLUB_BUILDINGS := {"talavera": "poblanos", "bocina": "veracruzanos"}
 const EVENT_KEYS := ["first", "every", "notice", "ticks", "marcha_damage", "lluvia_range", "obra_speed", "obra_armor", "luz_damage"]
+## What only one map does, and on which one.
+const HAPPENINGS := {"estadio": "match_day", "castillo": "school_visit"}
 const VALUE_KEYS := ["value_radius", "value_lead", "value_ticks", "value_housing"]
 const TRICKS := {"melee": "planton", "ranged": "junta", "armored": "tarjetazo", "siege": "render"}
 const VERB_NUMBERS := {"tequio": ["bonus"], "talavera": ["radius", "damage_cut"], "mole": ["cook_ticks", "buff_ticks", "damage", "heal_ticks"],
@@ -308,6 +310,8 @@ static func validate(value: Variant) -> Dictionary:
 	# Every event is announced after the last one is over, and the first one is announced after the start.
 	if int(d.events.ticks) + int(d.events.notice) > int(d.events.every) or int(d.events.notice) > int(d.events.first) or int(d.events.obra_speed) > 100 or int(d.events.luz_damage) > 100:
 		return _bad("invalid_events")
+	if not _happening_fits(d):
+		return _bad("map_happening_invalid")
 	if int(d.objectives.district_vision_ticks) >= int(d.objectives.district_varos_ticks) or int(d.objectives.district_varos_ticks) >= int(d.objectives.district_hold_ticks):
 		return _bad("invalid_district_steps")
 	if d.verbs.get("age") not in AGE_IDS or d.verbs.size() != VERB_NUMBERS.size() + 1:
@@ -375,6 +379,23 @@ static func validate(value: Variant) -> Dictionary:
 			if AGE_IDS.find(d.techs[tech_id].age) >= index:
 				return _bad("invalid_%s_prerequisite_age" % id)
 	return {"ok": true}
+
+## A map's own event belongs to that map, and never shares the clock with one of the city's.
+static func _happening_fits(d: Dictionary) -> bool:
+	if not d.map.has("happening"):
+		return true
+	var rule: Variant = d.map.happening
+	if not rule is Dictionary or rule.get("id") != HAPPENINGS.get(d.map_id) or not ["first", "every", "notice", "ticks", "pay_every"].all(func(key: String) -> bool: return _whole(rule.get(key), 1)):
+		return false
+	if int(rule.notice) > int(rule.first) or int(rule.notice) + int(rule.ticks) > int(rule.every):
+		return false
+	if not rule.get("gates") is Array or not rule.gates.all(func(p: Variant) -> bool: return _point(p, int(d.map.width), int(d.map.height))):
+		return false
+	for turn in range(int(rule.first), int(d.objectives.draw_tick), int(rule.every)):
+		for city in range(int(d.events.first), int(d.objectives.draw_tick) + int(d.events.every), int(d.events.every)):
+			if turn - int(rule.notice) < city + int(d.events.ticks) and city - int(d.events.notice) < turn + int(rule.ticks):
+				return false
+	return true
 
 static func _map(value: Variant) -> Dictionary:
 	if not value is Dictionary:

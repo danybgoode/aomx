@@ -666,7 +666,9 @@
     {"id": "marcha", "name": "March on Reforma", "joke": "Today the avenue belongs to the people on foot.", "plain": "Avenues at half speed, except for Asambleístas and Bicitaxistas. Asambleístas hit 50% harder."},
     {"id": "lluvia", "name": "Five o'clock rain", "joke": "Punctual. Unlike everyone it soaks.", "plain": "Everyone who attacks from a distance reaches one tile less. Get close."},
     {"id": "obra_eterna", "name": "Eternal roadworks", "joke": "Estimated completion: yes.", "plain": "Everyone walks 25% slower and takes 1 less damage from every hit."},
-    {"id": "se_fue_la_luz", "name": "Power's out", "joke": "The whole building discovers it has neighbors.", "plain": "Godínez deal half damage and speakers go quiet."}
+    {"id": "se_fue_la_luz", "name": "Power's out", "joke": "The whole building discovers it has neighbors.", "plain": "Godínez deal half damage and speakers go quiet."},
+    {"id": "match_day", "name": "Match day", "joke": "Engineering against Law. The score from 1987 is still being appealed.", "plain": "Nobody gets in or out and the hold clock stops. Alone on the pitch: 1 Varo every 2 seconds."},
+    {"id": "school_visit", "name": "School visit", "joke": "Twelve children, one teacher, one rope.", "plain": "No hitting at the monument. Each club with someone there gets 1 Comida every 2 seconds."}
   ],
   "verbs": [
     {"id": "tequio", "name": "Tequio", "joke": "Nobody gets paid. Everybody gets fed.", "plain": "When several workers build the same thing, each one adds more than the last: two build like three, three like six."},

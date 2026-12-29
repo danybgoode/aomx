@@ -133,6 +133,9 @@ var dollars: Dictionary = {HUMAN: 0, COMPUTER: 0}
 var mole_lit: Dictionary = {HUMAN: 0, COMPUTER: 0}
 # This tick's plantones, and how many people have worked on each site so far. Never saved.
 var plantones: Array[Dictionary] = []
+# Match day at the stadium: the tiles the fans plug, and everything behind them. Fixed for the whole match.
+var gates: Dictionary = {}
+var pitch: Dictionary = {}
 var hands: Dictionary = {}
 var detour_side := -1
 var next_id := 1
@@ -246,6 +249,7 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 		lots.append({"pos": _point(content.map.lots[index]), "valet": _point(content.map.valet_spots[index]), "building": -1, "claim": 0, "claim_side": -1})
 		_occupy_building(lots[-1].pos)
 	_init_discovery_sources()
+	_init_gates()
 	for side in _sides():
 		_add_entity(side, "command_post", _team_start_point(content.map.command_posts, side))
 		var first_worker := _team_start_point(content.map.workers, side)
@@ -385,6 +389,8 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 		"attack_move":
 			if actor.kind not in COMBAT_KINDS + [SUPPORT_KIND] or not target is Vector2i or not _walkable(target):
 				rejected.reason = "combat_unit_and_tile_required"
+			elif shut_out(actor.pos, target):
+				rejected.reason = "tunnels_packed"
 			else:
 				var route := _route_to(actor.pos, target)
 				if route.is_empty() and actor.pos != target:
@@ -397,6 +403,8 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 		"move":
 			if actor.kind in content.buildings or not target is Vector2i or not _walkable(target):
 				rejected.reason = "blocked_or_invalid_tile"
+			elif shut_out(actor.pos, target):
+				rejected.reason = "tunnels_packed"
 			else:
 				var destination: Vector2i = _free_move_destination(actor, target)
 				var route: Array[Vector2i] = []
@@ -752,6 +760,7 @@ func tick() -> void:
 	wonder_built_this_tick.clear()
 	_tick_sources()
 	_tick_city()
+	_tick_happening()
 	_tick_verbs()
 	_tick_value()
 	_tick_metro_arrivals()
@@ -772,7 +781,7 @@ func tick() -> void:
 	var moved_ids: Dictionary = {}
 	var boarding: Array[int] = []
 	for projectile in projectiles:
-		if int(projectile.arrival) <= tick_number and entities.has(int(projectile.target_id)) and entities[projectile.target_id].hp > 0 and entities[projectile.target_id].pos == projectile.tile:
+		if int(projectile.arrival) <= tick_number and entities.has(int(projectile.target_id)) and entities[projectile.target_id].hp > 0 and entities[projectile.target_id].pos == projectile.tile and not in_truce(projectile.tile):
 			damages[projectile.target_id] = int(damages.get(projectile.target_id, 0)) + int(projectile.damage)
 	projectiles = projectiles.filter(func(p: Dictionary) -> bool: return int(p.arrival) > tick_number)
 	var ids: Array = entities.keys()
@@ -977,6 +986,11 @@ func _advance_mission() -> void:
 
 func _reroute_blocked(entity: Dictionary) -> void:
 	entity.path.clear()
+	if _waits_at_gate(entity):
+		entity.blocked_ticks = 90
+		if entity.side == HUMAN:
+			feedback = "The tunnels are packed. They will go through after the final whistle."
+		return
 	_reroute_occupied(entity)
 	if not entity.path.is_empty() or entity.blocked_ticks == 0:
 		return
@@ -988,6 +1002,8 @@ func _reroute_occupied(entity: Dictionary) -> void:
 	# A stationary neighbor can block an otherwise valid static path forever.
 	# Replan against current unit positions while preserving the order and the
 	# original path if the crowd has no open detour yet.
+	if _waits_at_gate(entity):
+		return
 	var route: Array[Vector2i] = []
 	match entity.job:
 		"move", "attack_move":
@@ -1236,6 +1252,9 @@ func rent_rate(side: int) -> int:
 ## `left` is. {} the rest of the time. The same for everyone, and never saved: it follows from the
 ## seed and the clock.
 func city_event() -> Dictionary:
+	var own := _happening()
+	if not own.is_empty():
+		return own
 	var rule: Dictionary = content.events
 	var since := tick_number - int(rule.first) + int(rule.notice)
 	if not events_on or since < 0 or since % int(rule.every) >= int(rule.notice) + int(rule.ticks):
@@ -1245,6 +1264,63 @@ func city_event() -> Dictionary:
 	# Four events, no repeats until all have come. The seed picks the first one and the direction.
 	var id: String = EVENT_IDS[posmod(initial_seed + turn * (1 if initial_seed / 4 % 2 == 0 else 3), 4)]
 	return {"id": id, "starts_in": maxi(0, -within), "left": int(rule.ticks) - within if within >= 0 else 0}
+
+## What only this map does, on a clock of its own that never meets the city's (RulesContent checks).
+func _happening() -> Dictionary:
+	var rule: Dictionary = content.map.get("happening", {})
+	if not events_on or rule.is_empty():
+		return {}
+	var since := tick_number - int(rule.first) + int(rule.notice)
+	if since < 0 or since % int(rule.every) >= int(rule.notice) + int(rule.ticks):
+		return {}
+	var within := since % int(rule.every) - int(rule.notice)
+	return {"id": str(rule.id), "starts_in": maxi(0, -within), "left": int(rule.ticks) - within if within >= 0 else 0}
+
+func _tick_happening() -> void:
+	var event := _happening()
+	if event.is_empty() or event.left == 0 or event.left % int(content.map.happening.pay_every) != 0:
+		return
+	var there := {}
+	for e in entities.values():
+		if e.hp > 0 and e.kind in content.units and _in_district(e.pos):
+			there[e.side] = true
+	# The stands buy from whoever has the pitch to themselves. The children share lunch with everybody.
+	if event.id == "match_day" and there.size() > 1:
+		return
+	for side in _sides():
+		if there.has(side):
+			_add_balance(side, "varos" if event.id == "match_day" else "comida", 1)
+
+func _init_gates() -> void:
+	for point in content.map.get("happening", {}).get("gates", []):
+		gates[_point(point)] = true
+	if gates.is_empty():
+		return
+	var line: Array[Vector2i] = [_point(content.map.district_min)]
+	pitch[line[0]] = true
+	while not line.is_empty():
+		var tile: Vector2i = line.pop_back()
+		for step in ROUTE_STEPS:
+			var next: Vector2i = tile + step
+			if not pitch.has(next) and not gates.has(next) and not _wall(next):
+				pitch[next] = true
+				line.append(next)
+
+func gates_shut() -> bool:
+	return not gates.is_empty() and event_on("match_day")
+
+## One of them is inside the stadium, the other is not, and the tunnels are full. Whoever stands in the tunnel can still step off.
+func shut_out(from: Vector2i, to: Vector2i) -> bool:
+	return gates_shut() and not gates.has(from) and pitch.has(from) != pitch.has(to)
+
+func _waits_at_gate(e: Dictionary) -> bool:
+	if e.job in ["move", "attack_move"]:
+		return shut_out(e.pos, e.order_pos)
+	return e.job == "attack" and entities.has(e.target_id) and shut_out(e.pos, entities[e.target_id].pos)
+
+## Nobody hits anybody in front of the children.
+func in_truce(tile: Vector2i) -> bool:
+	return events_on and _in_district(tile) and event_on("school_visit")
 
 func event_on(id: String) -> bool:
 	if not events_on:
@@ -1454,6 +1530,10 @@ func _tick_district() -> void:
 		district_state = "locked"
 		district_side = -1
 		district_progress = 0
+		return
+	if gates_shut():
+		# The referee keeps the time: nobody could come in to stop a hold.
+		district_state = "match_day"
 		return
 	if present[HUMAN] and present[COMPUTER]:
 		# Both inside: nobody gains, nobody loses.
@@ -2076,6 +2156,8 @@ func _tick_attack(e: Dictionary, damages: Dictionary) -> void:
 		if e.path.is_empty():
 			e.job = "idle"
 		return
+	if in_truce(e.pos) or in_truce(target.pos):
+		return
 	if e.cooldown == 0 and _shot_misses(e):
 		e.cooldown = _attack_ticks(e)
 	elif e.cooldown == 0:
@@ -2088,7 +2170,7 @@ func _tick_attack(e: Dictionary, damages: Dictionary) -> void:
 		e.cooldown = _attack_ticks(e)
 
 func _tick_auto_attack(e: Dictionary, damages: Dictionary) -> bool:
-	if e.kind not in COMBAT_KINDS:
+	if e.kind not in COMBAT_KINDS or in_truce(e.pos):
 		return false
 	var target_id := -1
 	var ids: Array = entities.keys()
@@ -2098,7 +2180,7 @@ func _tick_auto_attack(e: Dictionary, damages: Dictionary) -> bool:
 		# Idle fighters answer units only; tearing down a building takes an order.
 		if e.job == "idle" and target.kind in content.buildings:
 			continue
-		if _is_enemy(e.side, target.side) and target.hp > 0 and is_entity_visible(e.side, target) and _distance_to_entity(e.pos, target) <= unit_range(e.kind):
+		if _is_enemy(e.side, target.side) and target.hp > 0 and is_entity_visible(e.side, target) and _distance_to_entity(e.pos, target) <= unit_range(e.kind) and not in_truce(target.pos):
 			target_id = id
 			break
 	if target_id == -1:
@@ -2133,7 +2215,7 @@ func _nearest_enemy_unit(e: Dictionary, within: int) -> int:
 	ids.sort()
 	for id in ids:
 		var other: Dictionary = entities[id]
-		if other.hp <= 0 or other.kind not in content.units or not _is_enemy(e.side, other.side):
+		if other.hp <= 0 or other.kind not in content.units or not _is_enemy(e.side, other.side) or in_truce(other.pos):
 			continue
 		var distance := _distance(e.pos, other.pos)
 		if distance < best_distance and is_entity_visible(e.side, other):
@@ -2310,7 +2392,7 @@ func _tick_trick(e: Dictionary) -> void:
 	match e.kind:
 		"ranged":
 			for other in entities.values():
-				if other.hp > 0 and other.kind in content.units and _is_enemy(e.side, other.side) and other.stun == 0 and other.id != mission_boss and _distance(other.pos, e.order_pos) <= int(rule.radius):
+				if other.hp > 0 and other.kind in content.units and _is_enemy(e.side, other.side) and other.stun == 0 and other.id != mission_boss and _distance(other.pos, e.order_pos) <= int(rule.radius) and not in_truce(other.pos):
 					other.stun = int(rule.ticks) + STUN_REST_TICKS
 					if other.job == "trick":
 						_drop_trick(other)
@@ -2397,6 +2479,8 @@ func _ai_target_side(side: int) -> int:
 func _ai_attack(side: int, id: int, target: int) -> bool:
 	# Someone boxed in, or a target nobody can stand next to, is not worth an order.
 	var reach := unit_range(entities[id].kind)
+	if shut_out(entities[id].pos, entities[target].pos):
+		return false
 	if _distance_to_entity(entities[id].pos, entities[target]) > reach and _route_until(entities[id].pos, func(tile: Vector2i) -> bool: return _distance_to_entity(tile, entities[target]) <= reach).is_empty():
 		return false
 	return issue(side, "attack", id, target).ok
@@ -2799,7 +2883,7 @@ func _ai_try_build(side: int, kind: String, worker_id: int, at: Vector2i) -> boo
 func _ai_sites_stay_reachable(side: int) -> bool:
 	# Every worker must still reach every starter site around the new footprint.
 	for other in entities.values():
-		if other.side != side or other.kind != "worker" or other.hp <= 0:
+		if other.side != side or other.kind != "worker" or other.hp <= 0 or gates_shut() and pitch.has(other.pos):
 			continue
 		for resource_id in RESOURCE_IDS:
 			var site: Vector2i = resource_sources[side][resource_id].pos
@@ -2808,12 +2892,14 @@ func _ai_sites_stay_reachable(side: int) -> bool:
 	return true
 
 func _ai_issue_waypoint(actor_id: int, preferred: Vector2i, side: int = COMPUTER) -> bool:
+	if shut_out(entities[actor_id].pos, preferred):
+		return false
 	if _ai_take_metro(side, actor_id, preferred):
 		return true
 	for offset in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN,
 		Vector2i(-2, 0), Vector2i(0, -2), Vector2i(2, 0), Vector2i(0, 2)]:
 		var at: Vector2i = preferred + offset
-		if _walkable(at) and issue(side, "attack_move", actor_id, at).ok:
+		if _walkable(at) and not shut_out(entities[actor_id].pos, at) and issue(side, "attack_move", actor_id, at).ok:
 			return true
 	return false
 
@@ -3093,6 +3179,8 @@ func _ai_raid(side: int, ids: Array) -> bool:
 	return raiders > 0
 
 func _ai_issue_move(side: int, actor_id: int, preferred: Vector2i) -> bool:
+	if shut_out(entities[actor_id].pos, preferred):
+		return false
 	for offset in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i(-2, 0), Vector2i(0, -2), Vector2i(2, 0), Vector2i(0, 2)]:
 		var at: Vector2i = preferred + offset
 		if _walkable(at) and _unit_at(at) == -1 and not _route_until(entities[actor_id].pos, func(tile: Vector2i) -> bool: return tile == at, true, side).is_empty():
@@ -3403,7 +3491,7 @@ func _walkable(tile: Vector2i) -> bool:
 		return false
 	if building_tiles.has(tile):
 		return false
-	return true
+	return not (gates.has(tile) and event_on("match_day"))
 
 ## Free ground for a building. Given a side, its own idle people do not count:
 ## they step off the site when the building starts.
@@ -3440,7 +3528,7 @@ func _build_preserves_worker_routes(side: int) -> bool:
 		return false
 	var post: Dictionary = entities[post_id]
 	for worker in entities.values():
-		if worker.side != side or worker.kind != "worker" or worker.hp <= 0:
+		if worker.side != side or worker.kind != "worker" or worker.hp <= 0 or gates_shut() and pitch.has(worker.pos):
 			continue
 		if _distance_to_entity(worker.pos, post) == 1:
 			continue

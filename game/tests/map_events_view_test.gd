@@ -1,0 +1,58 @@
+extends SceneTree
+## The people of match day and the school visit: same second, same scene; nobody jumps, and everybody goes home.
+
+const MapEvents = preload("res://ui/map_events.gd")
+const Skirmish = preload("res://skirmish.gd")
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func check(ok: bool, text: String) -> void:
+	if not ok:
+		failures += 1
+		printerr("FAIL: " + text)
+
+func _run() -> void:
+	var corner := Vector2(28, 7)
+	check(MapEvents.players(-9.5, corner).is_empty() and MapEvents.players(60.0, corner).is_empty(), "the pitch is empty before and after")
+	check(MapEvents.players(12.3, corner) == MapEvents.players(12.3, corner), "the same second is the same scene")
+	check(MapEvents.players(12.0, corner).size() == 12, "ten players, a referee and a ball")
+	var last := MapEvents.players(0.5, corner)
+	var fastest := 0.0
+	for step in range(1, 440):
+		var now := MapEvents.players(0.5 + step * 0.1, corner)
+		for index in 11:
+			fastest = maxf(fastest, now[index].tile.distance_to(last[index].tile))
+			check(Rect2(corner - Vector2(1.6, 0.5), Vector2(10, 7)).has_point(now[index].tile), "%s stays on the grass at %.1f" % [now[index].who, step * 0.1])
+		last = now
+	check(fastest < 0.75, "nobody jumps across the pitch (%.2f tiles in a tenth)" % fastest)
+	check(MapEvents.ball(MapEvents.goal_second() + 0.6).x > 7.0, "the goal is a goal")
+	check(MapEvents.stand_state(Vector2(5, 5), -20.0, false) == -1 and MapEvents.stand_state(Vector2(5, 5), 10.0, true) == 1, "an empty stadium first, and still stands with reduced motion")
+	var states := {}
+	for angle in 24:
+		states[MapEvents.stand_state(Vector2.from_angle(angle * TAU / 24.0) * 8.0, 10.0, false)] = true
+	check(states.has(1) and states.has(3), "the wave: some are up while others sit")
+	# In a real match: the client plans the trip on the castle's own streets.
+	var client = load("res://skirmish_main.tscn").instantiate()
+	client.ui_settings_path = "user://test-map-events-view-ui.json"
+	client.audio_settings_path = "user://test-map-events-view-audio.json"
+	root.add_child(client)
+	client.selected_objective = "la_roma"
+	client._choose_map(Skirmish.MAP_IDS.find("castillo"))
+	client._start_match("poblanos")
+	client._set_art_style(false)
+	client._step_street_life()
+	var plan: Dictionary = client._plan_visit()
+	check(not plan.bus.is_empty() and plan.bus.stop > 5 and plan.bus.tiles.size() > plan.bus.stop + 5, "the bus drives in and out")
+	check(plan.paths.size() == MapEvents.CHILDREN + 1, "a way for the teacher and the twelve (%d)" % plan.paths.size())
+	for path: Array in plan.paths:
+		for tile: Vector2i in path:
+			check(client.sim._walkable(tile), "they walk where one can walk")
+	check(MapEvents.class_out(-8.0, plan.paths, plan.spots).is_empty(), "nobody is out before the bus stops")
+	check(MapEvents.class_out(20.0, plan.paths, plan.spots).size() == MapEvents.CHILDREN + 1, "all of them at the monument")
+	check(MapEvents.class_out(MapEvents.LASTS, plan.paths, plan.spots).is_empty(), "nobody is left behind (%d)" % MapEvents.class_out(MapEvents.LASTS, plan.paths, plan.spots).size())
+	client.queue_free()
+	await process_frame
+	print("map events view: %s" % ("PASS" if failures == 0 else "%d FAILED" % failures))
+	quit(1 if failures else 0)

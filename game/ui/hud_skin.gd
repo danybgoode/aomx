@@ -65,6 +65,7 @@ const ICONS := {
 	"planton": preload("res://assets/render/menu/icon_planton.png"), "tarjetazo": preload("res://assets/render/menu/icon_tarjetazo.png"),
 	"render": preload("res://assets/render/menu/icon_render.png"),
 	"marcha": preload("res://assets/render/menu/icon_planton.png"), "lluvia": preload("res://assets/render/menu/icon_lluvia.png"),
+	"match_day": preload("res://assets/render/menu/icon_match_day.png"), "school_visit": preload("res://assets/render/menu/icon_school_visit.png"),
 	"obra_eterna": preload("res://assets/render/menu/icon_obra_eterna.png"), "se_fue_la_luz": preload("res://assets/render/menu/icon_se_fue_la_luz.png"),
 	"reset": preload("res://assets/render/menu/icon_reset.png"), "sound": preload("res://assets/render/menu/icon_sound.png")}
 const CRESTS := {

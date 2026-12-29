@@ -6,6 +6,7 @@ import sys,json,os,hashlib
 from multiprocessing import Pool
 from PIL import Image
 import taquero,elenco
+import fiestas                  # match day and the school visit add their own people to the passers-by
 from px import *
 SHOTS=('avion','aviso')
 CREW=['taquero']+elenco.CREW

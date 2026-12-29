@@ -18,6 +18,9 @@ CAST={
  # Her voice is the one she has in La Roma Pocket; his is invented the same way.
  'toma':('pocket-influencer-1.19-224-1.3',.85,.45,'','Otra toma, otra. Salí con los ojos cerrados.'),
  'dorada':('pocket-mirrey-0.99-138-1.35',.75,.45,'','¡Nadie se mueva! ¡Es la hora dorada!'),
+ # Match day and the school visit.
+ 'gol':('pocket-pesero-1.05-168-1.3',.95,.4,'','¡Gol! ¡Gol, gol, gol! ¡Goooool!'),
+ 'maestra':('pocket-contadora-1.17-204-1.15',.8,.45,'','¡Nadie se suelte de la cuerda! ¡Nadie!'),
  'quesadilla':('marchanta',.65,.5,'','¿Qué le damos, joven? ¿Con queso, o sin queso?'),
  'quesadilla2':('marchanta2',.65,.5,'','¿Qué le damos, joven? ¿Con queso, o sin queso?')}
 def load(new=True):

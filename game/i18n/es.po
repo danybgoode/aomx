@@ -1117,6 +1117,10 @@ msgid "Checks the exchange rate before saying good morning."
 msgstr "Checa el tipo de cambio antes de dar los buenos días."
 
 #: content/canon.v1.json (joke)
+msgid "Engineering against Law. The score from 1987 is still being appealed."
+msgstr "Ingeniería contra Derecho. El marcador de 1987 sigue en apelación."
+
+#: content/canon.v1.json (joke)
 msgid "Estimated completion: yes."
 msgstr "Fecha de entrega: sí."
 
@@ -1299,6 +1303,10 @@ msgstr "Tres copias, dos testigos y una ventanilla que cierra a las dos."
 #: content/canon.v1.json (joke)
 msgid "Today the avenue belongs to the people on foot."
 msgstr "Hoy la avenida es de quien va a pie."
+
+#: content/canon.v1.json (joke)
+msgid "Twelve children, one teacher, one rope."
+msgstr "Doce niños, una maestra, una cuerda."
 
 #: content/canon.v1.json (joke)
 msgid "Two months' deposit, a guarantor and a letter from your mother."
@@ -1731,6 +1739,10 @@ msgstr "Home office en mute"
 #: content/canon.v1.json (name)
 msgid "Repartidor"
 msgstr "Repartidor"
+
+#: content/canon.v1.json (name)
+msgid "School visit"
+msgstr "Excursión escolar"
 
 #: content/canon.v1.json (name)
 msgid "Security booth"
@@ -2217,12 +2229,20 @@ msgid "New people are ready 30% sooner."
 msgstr "La gente nueva está lista 30% más rápido."
 
 #: content/canon.v1.json (plain)
+msgid "No hitting at the monument. Each club with someone there gets 1 Comida every 2 seconds."
+msgstr "En el monumento nadie pega. Cada club con alguien ahí recibe 1 de Comida cada 2 segundos."
+
+#: content/canon.v1.json (plain)
 msgid "No rent yet. Only cheap people for hire."
 msgstr "Todavía no pagas renta. Solo contratas gente barata."
 
 #: content/canon.v1.json (plain)
 msgid "Nobody attacks for the first 2 seconds."
 msgstr "Nadie ataca los primeros 2 segundos."
+
+#: content/canon.v1.json (plain)
+msgid "Nobody gets in or out and the hold clock stops. Alone on the pitch: 1 Varo every 2 seconds."
+msgstr "Nadie entra ni sale y el reloj para ganar se detiene. Solo en la cancha: 1 Varo cada 2 segundos."
 
 #: content/canon.v1.json (plain)
 msgid "Nobody's yet. A Mirrey can buy it with Daddy's card, or build around it until the block is yours. Room for 4 more people."
@@ -8398,6 +8418,10 @@ msgid "Going after their cargo."
 msgstr "Va por la carga."
 
 #: skirmish_main.gd
+msgid "Goooal!"
+msgstr "¡Goooool!"
+
+#: skirmish_main.gd
 msgid "Group ready for a command."
 msgstr "Grupo listo para recibir órdenes."
 
@@ -8537,6 +8561,15 @@ msgstr "Perdiste a: %s"
 #: skirmish_main.gd
 msgid "March: time left"
 msgstr "Marcha: lo que falta"
+
+#: skirmish_main.gd
+msgid "Match day — the clock is stopped until the final whistle"
+msgstr "Día de partido: el reloj está detenido hasta el silbatazo final"
+
+#: skirmish_main.gd
+#, c-format
+msgid "Match day: %s left"
+msgstr "Día de partido: faltan %s"
 
 #: skirmish_main.gd
 msgid "Match finished"
@@ -8714,6 +8747,10 @@ msgstr "NADA SELECCIONADO"
 #: skirmish_main.gd
 msgid "Nobody is free for that. Recruit a worker first."
 msgstr "No hay quién lo haga. Primero recluta a un Foráneo."
+
+#: skirmish_main.gd
+msgid "Nobody lets go of the rope!"
+msgstr "¡Nadie se suelte de la cuerda!"
 
 #: skirmish_main.gd
 msgid "none"
@@ -9348,6 +9385,10 @@ msgid "The stadium pays: 1 Varo every 2 seconds while you hold it."
 msgstr "El estadio paga: 1 Varo cada 2 segundos mientras lo tengas."
 
 #: skirmish_main.gd
+msgid "The tunnels are packed until the final whistle."
+msgstr "Los túneles están llenos hasta el silbatazo final."
+
+#: skirmish_main.gd
 msgid "The worker cannot reach this field."
 msgstr "El obrero no puede llegar a esta milpa."
 
@@ -9572,6 +9613,10 @@ msgstr "Ruta bloqueada; la unidad lo intentará de nuevo o puedes darle otra ord
 #: skirmish.gd
 msgid "Target lost from sight. Scout before attacking again."
 msgstr "Perdiste de vista el objetivo. Explora antes de volver a atacar."
+
+#: skirmish.gd
+msgid "The tunnels are packed. They will go through after the final whistle."
+msgstr "Los túneles están llenos. Pasarán después del silbatazo final."
 
 #: skirmish.gd
 msgid "Unknown content ID: "

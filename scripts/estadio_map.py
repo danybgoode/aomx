@@ -43,4 +43,6 @@ b.houses(keep,lambda x,y,n:'house_%d'%([0,3,1,2,3,0,2,1][n%8]) if x>47 or y<20 e
 b.trees(keep,lambda x,y,k:['tree','jacaranda','roca'][(x*5+y*3+k)%3],lambda x,y:x<27 or y>36,5)
 b.trees(keep,lambda x,y,k:['roca','roca','tree'][(x+y+k)%3],lambda x,y:x<27 or y>21,3,2,False)
 for x,y in((31,40),(38,45),(40,39),(34,46),(29,46),(33,39),(42,41),(39,41),(33,44),(42,46),(29,41)): b.stand(['tree','jacaranda'][(x+y)%2],x,y)                   # Las Islas has shade
+# Match day: the fans plug the middle of each tunnel. In ticks of a tenth of a second; it sits in the gaps the city's own surprises leave.
+b.happening=dict(id='match_day',first=3700,every=2400,notice=200,ticks=450,pay_every=20,gates=[[25,9],[25,10],[38,9],[38,10],[31,15],[32,15]])
 b.finish('estadio',(29,7,34,12),(5,38),(7,42),(8,39),(8,41),(3,12),lots,valets,src,exp,dis,(31,12))

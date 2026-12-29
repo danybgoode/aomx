@@ -52,4 +52,6 @@ keep=[p for t in(src,exp,dis) for p in t.values()]+[(11,15),(8,39),(8,41),(5,38)
 b.houses(keep,lambda x,y,n:'house_%d'%([0,3,1,2,3,0,2,1][n%8]),lambda x,y:y>30 or x<6)
 b.trees(keep,lambda x,y,k:['ahuehuete','tree','jacaranda','ahuehuete'][(x*5+y*3+k)%4],lambda x,y:y<30,4,2,False)
 b.trees(keep,lambda x,y,k:['tree','jacaranda'][(x+y+k)%2],lambda x,y:y>=30,5)
+# The school visit: a truce at the monument. In ticks of a tenth of a second; it sits in the gaps the city's own surprises leave.
+b.happening=dict(id='school_visit',first=3700,every=2400,notice=200,ticks=450,pay_every=20,gates=[])
 b.finish('castillo',(29,21,34,26),(5,38),(7,42),(8,39),(8,41),(11,15),lots,valets,src,exp,dis,(32,25))
