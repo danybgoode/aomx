@@ -33,7 +33,15 @@ var blocks: Dictionary = {}
 var club: Container
 var club_rule: Label
 var board: Container
+var room_size: Container
 var room_board: Container
+var tables: Array[Container] = []
+var table_words: Label
+var table_code: Label
+var table_copy: Button
+var table_start: Button
+var table_leave: Button
+var at_table := false
 var spice: Container
 var acts: Container
 var twist: Label
@@ -57,6 +65,9 @@ var note: Label
 var step_pictures: Array[TextureRect] = []
 var friends: Array[TextureRect] = []
 var section := "quick"
+
+## Somebody at the table of four picks a chair.
+signal chair_picked(side: int)
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -234,6 +245,10 @@ func _build_online() -> void:
 	sides.name = "Sides"
 	var host := _block("host", sides, "Start a room")
 	_words(host, "Pick a map. You get a code: send it to the group chat and wait for someone to answer.", 15, HudSkin.PAPER_MUTED)
+	room_size = _choice(host, 120, 40)
+	room_size.add_item("1 v 1", "You and a friend")
+	room_size.add_item("2 v 2", "Up to four friends")
+	room_size.item_selected.connect(_size_room)
 	room_board = _choice(host, 80, 52)
 	for entry in [["La Roma", "Small", "la_roma"], ["Insurgentes", "Real streets", "insurgentes"], ["The Stadium", "Real streets", "estadio"], ["The Castle", "Real streets", "castillo"]]:
 		room_board.add_item(entry[0], entry[1], [BOARDS[entry[2]]])
@@ -241,7 +256,7 @@ func _build_online() -> void:
 	HudSkin.set_kind(create, "go")
 	copy = _button(host, "Copy room code")
 	var guest := _block("guest", sides, "Got a code?")
-	_words(guest, "Paste it here. Same resources for both, so no excuses.", 15, HudSkin.PAPER_MUTED)
+	_words(guest, "Paste it here. Same resources for everyone, so no excuses.", 15, HudSkin.PAPER_MUTED)
 	code = LineEdit.new()
 	code.custom_minimum_size.y = 48
 	HudSkin.field(code)
@@ -249,6 +264,70 @@ func _build_online() -> void:
 	guest.add_child(code)
 	join = _button(guest, "Join room")
 	replay = _button(block, "")
+	_build_table(block)
+
+## La Roma has two homes; the maps of real streets have four.
+func _size_room(size_index: int) -> void:
+	room_board.cards[0].visible = size_index == 0
+	if size_index == 1 and room_board.selected == 0:
+		room_board.select(1)
+	room_board.queue_sort()
+
+## Where up to four friends sit down before a 2 v 2.
+func _build_table(parent: Node) -> void:
+	var table := _block("table", parent, "")
+	table_words = _words(table, "", 15, HudSkin.PAPER_MUTED)
+	var sides := _grid(table)
+	sides.name = "Teams"
+	for team in 2:
+		var chairs := _choice(_block(["friends", "rivals"][team], sides, ["Your team", "The other team"][team]), 120, 56)
+		for chair in 2:
+			chairs.add_item("Free seat", "Tap to sit here")
+		chairs.item_selected.connect(func(chair: int) -> void: chair_picked.emit(int(chairs.get_meta("sides")[chair])))
+		tables.append(chairs)
+	table_code = _words(table, "", 17)
+	table_code.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
+	table.add_child(row)
+	table_start = _button(row, "Start the match")
+	HudSkin.set_kind(table_start, "go")
+	table_copy = _button(row, "Copy room code")
+	table_leave = _button(row, "Leave the room")
+	for button in [table_start, table_copy, table_leave]:
+		button.custom_minimum_size.x = 150
+
+## `seats` comes from the host: {taken, you, host, computer, club} in the order of the sides. Empty puts the table away.
+func set_table(seats: Array, room_code: String = "") -> void:
+	at_table = seats.size() == 4
+	if at_table:
+		var mine := 0
+		for side in 4:
+			if seats[side].you:
+				mine = side
+		var others := 0
+		for team in 2:
+			var here := [mine % 2, mine % 2 + 2] if team == 0 else [1 - mine % 2, 3 - mine % 2]
+			tables[team].set_meta("sides", here)
+			var chosen := -1
+			for chair in 2:
+				var seat: Dictionary = seats[here[chair]]
+				var club: String = seat.club
+				if seat.you:
+					chosen = chair
+				elif seat.taken:
+					others += 1
+				tables[team].set_item(chair, GameText.source(club), "You" if seat.you else "A friend" if seat.taken else "Tap to sit here")
+				tables[team].set_pictures(chair, [HudSkin.CRESTS[club]])
+				tables[team].set_item_disabled(chair, seat.taken and not seat.you)
+			tables[team].select(chosen)
+		var hosting: bool = seats[mine].host
+		table_start.visible = hosting
+		table_start.disabled = others == 0
+		table_words.text = "Wait for whoever opened the room to start the match." if not hosting else "Send the code to your friends. You can start when one of them is here." if others == 0 else "Start when you like. The computer plays the free seats."
+		table_code.text = room_code
+	refresh()
 
 func _build_help() -> void:
 	var block := _block("help", column, "")
@@ -312,6 +391,10 @@ func refresh(team_match: bool = teams.selected == 2) -> void:
 	blocks.rival.visible = fight and more_open
 	blocks.surprises.visible = solo and more_open
 	blocks.online.visible = section == "multiplayer"
+	blocks.table.visible = at_table
+	blocks.host.get_parent().visible = not at_table
+	friends[0].get_parent().visible = not at_table
+	replay.visible = not at_table
 	blocks.help.visible = section == "help"
 	note.visible = fight
 	twist.text = goal_words.text
@@ -368,6 +451,7 @@ func layout(view: Vector2, ui_scale: float) -> void:
 	board.card_width = 120.0 if roomy else 80.0
 	board.queue_sort()
 	blocks.host.get_parent().columns = 2 if inner > 560.0 else 1
+	blocks.friends.get_parent().columns = blocks.host.get_parent().columns
 	title.add_theme_font_size_override("font_size", 30 if inner > 480.0 else 24)
 	start.custom_minimum_size.y = 60 if view.y > 500.0 else 48
 	goal_words.add_theme_font_size_override("font_size", 16 if inner > 480.0 else 14)

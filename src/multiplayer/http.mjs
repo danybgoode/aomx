@@ -53,6 +53,7 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
         const allowedMethods = {
           '/v1/match/create': 'POST', '/v1/match/join': 'POST', '/v1/match/state': 'GET',
           '/v1/match/order': 'POST', '/v1/match/replay': 'POST',
+          '/v1/match/seat': 'POST', '/v1/match/begin': 'POST',
           '/v1/match/replay/frame': 'POST',
           '/v1/match/pocket/start': 'POST', '/v1/match/pocket/submit': 'POST', '/v1/match/pocket/board': 'POST', '/v1/match/pocket/week': 'POST', '/v1/match/pocket/tabla': 'POST',
           '/v1/match/pocket/room/create': 'POST', '/v1/match/pocket/room/join': 'POST', '/v1/match/pocket/room/state': 'POST',
@@ -119,6 +120,15 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
         if (limitedSource(600)) return send(res, 429, { ok: false, reason: 'rate_limited' });
         if (limited(req.headers['x-aomx-match-token'], 600)) return send(res, 429, { ok: false, reason: 'rate_limited' });
         const answer = await session.order(req.headers['x-aomx-match-token'], await readJson(req));
+        return send(res, answer.statusCode ?? (answer.ok ? 200 : 400), answer);
+      }
+      // Two against two: pick a chair, and start with whoever came.
+      if (req.method === 'POST' && ['/v1/match/seat', '/v1/match/begin'].includes(path) && typeof session.sit === 'function') {
+        if (limitedSource(240)) return send(res, 429, { ok: false, reason: 'rate_limited' });
+        const token = req.headers['x-aomx-match-token'];
+        if (limited(token, 60)) return send(res, 429, { ok: false, reason: 'rate_limited' });
+        const body = await readJson(req);
+        const answer = await (path.endsWith('seat') ? session.sit(token, body.side) : session.begin(token));
         return send(res, answer.statusCode ?? (answer.ok ? 200 : 400), answer);
       }
       if (req.method === 'POST' && path === '/v1/match/replay') {

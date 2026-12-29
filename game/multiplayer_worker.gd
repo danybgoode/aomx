@@ -2,6 +2,7 @@ extends SceneTree
 
 const Skirmish = preload("res://skirmish.gd")
 const RulesContent = preload("res://rules_content.gd")
+const MultiplayerState = preload("res://multiplayer_state.gd")
 const MultiplayerReplay = preload("res://multiplayer_replay.gd")
 const PREFIX := "AOMX_MATCH:"
 const MAX_LINE := 16777216
@@ -52,21 +53,30 @@ func _handle(message: Dictionary) -> Dictionary:
 			var map_id = message.get("map_id", "la_roma")
 			var factions = message.get("factions", [Skirmish.REGIOS, Skirmish.POBLANOS])
 			var seed = message.get("seed", 1)
+			var team: bool = message.get("team", false) == true
 			if map_id not in RulesContent.MAP_IDS or not factions is Array or factions.size() != 2 or factions[0] not in Skirmish.FACTION_IDS or factions[1] not in Skirmish.FACTION_IDS or not _whole(seed) or seed <= 0:
 				return {"ok": false, "reason": "invalid_setup"}
-			game = Skirmish.new(factions[0], {}, int(seed), "standard", map_id, factions[1], "", "la_roma", false, true)
-			game.ai_enabled = false
+			if team and map_id not in RulesContent.TEAM_MAP_IDS:
+				return {"ok": false, "reason": "invalid_setup"}
+			game = MultiplayerReplay.new_match(factions, int(seed), map_id, team)
+			for side in message.get("computers", []):
+				if not _whole(side) or not game.set_computer(int(side), true):
+					return {"ok": false, "reason": "invalid_setup"}
 			return _state("initialized")
 		"tick":
 			if game == null:
 				return {"ok": false, "reason": "not_initialized"}
 			game.tick()
 			return _state("tick")
+		"seat":
+			if game == null or not _whole(message.get("side")) or not message.get("computer") is bool or not game.set_computer(int(message.side), message.computer):
+				return {"ok": false, "reason": "invalid_seat"}
+			return {"ok": true, "tick": game.tick_number}
 		"order":
 			if game == null:
 				return {"ok": false, "reason": "not_initialized"}
 			var side = message.get("side")
-			if not _whole(side) or int(side) not in [0, 1]:
+			if not _whole(side) or int(side) not in game._sides():
 				return {"ok": false, "reason": "invalid_side"}
 			var command := {"schema_version": Skirmish.COMMAND_SCHEMA_VERSION,
 				"issued_tick": game.tick_number, "sequence": game.next_command,
@@ -113,49 +123,14 @@ func _whole(value: Variant) -> bool:
 	return (value is int or value is float) and float(value) == float(int(value))
 
 func _state(kind: String) -> Dictionary:
+	# Written out once: with four players, doing it for each of them took most of the tick.
+	var board: Dictionary = game.snapshot()
 	return {"ok": true, "type": kind, "tick": game.tick_number,
 		"game_version": Skirmish.GAME_VERSION,
 		"command_schema_version": Skirmish.COMMAND_SCHEMA_VERSION,
 		"state_schema_version": Skirmish.STATE_SCHEMA_VERSION,
 		"content_version": game.content.content_id, "content_hash": game.content_hash,
-		"state": game.snapshot(), "views": [_view(0), _view(1)], "hash": game.state_hash()}
-
-func _view(side: int) -> Dictionary:
-	var state: Dictionary = game.snapshot()
-	var enemy := 1 - side
-	var visible: Array = []
-	for entity in state.entities:
-		if entity.side == side or game.is_entity_visible(side, game.entities[int(entity.id)]):
-			if entity.side != side:
-				entity.rally = [-1, -1]
-			visible.append(entity)
-	state.entities = visible
-	state.balances[enemy] = {"comida": 0, "materiales": 0, "varos": 0, "terrenos": 0}
-	for source in state.resource_sources[enemy]:
-		state.resource_sources[enemy][source] = {"amount": 0, "refresh_remaining": 0, "refreshes_left": 0}
-	if state.has("expansion_sources"):
-		for source in state.expansion_sources[enemy]:
-			state.expansion_sources[enemy][source] = {"amount": 0, "refresh_remaining": 0, "refreshes_left": 0}
-	state.researched[enemy] = []
-	state.field_renewal[enemy] = true
-	state.rent_late[enemy] = false
-	state.dollars[enemy] = 0
-	state.mole_lit[enemy] = 0
-	var seen := {}
-	for entity in visible:
-		seen[int(entity.id)] = true
-	for lot in state.lots:
-		if not seen.has(int(lot.building)):
-			lot.building = -1
-		if int(lot.claim_side) == enemy and not game.is_visible(side, game.lots[state.lots.find(lot)].pos):
-			lot.claim = 0
-			lot.claim_side = -1
-	state.metro_riders = state.metro_riders.filter(func(rider: Dictionary) -> bool: return rider.entity.side == side)
-	state.explored[enemy] = []
-	state.last_seen[enemy] = []
-	state.projectiles = state.projectiles.filter(func(projectile: Dictionary) -> bool:
-		return game.is_visible(side, Vector2i(int(projectile.tile[0]), int(projectile.tile[1]))))
-	return state
+		"state": board, "views": game._sides().map(func(side: int) -> Dictionary: return MultiplayerState.view_for_side(game, side, board)), "hash": JSON.stringify(board).sha256_text()}
 
 func _emit(value: Dictionary) -> void:
 	if peer != null:

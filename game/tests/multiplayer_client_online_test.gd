@@ -41,9 +41,15 @@ func _state(response: Dictionary) -> void:
 	var wanted := OS.get_environment("AOMX_TEST_EXPECT_MAP")
 	var game = loaded.game
 	var post: Dictionary = game.entities[game._find(0, "command_post")]
-	if wanted != "" and game.map_id != wanted or post.pos != game._point(game.content.map.command_posts[int(response.side)]) or game.resource_sources[0].varos.pos != game._point(game.content.resources.varos.source_positions[int(response.side)]):
+	if wanted != "" and game.map_id != wanted or not _at_home(game, post.pos, int(response.side)):
 		printerr("online client sees the wrong map or the wrong corner: %s %s" % [game.map_id, post.pos])
 		quit(1)
 		return
 	print("AOMX_CLIENT_PASS tick=" + str(loaded.game.tick_number))
 	quit(0)
+
+## The corner of the map this chair has, by the map's own file.
+func _at_home(game: RefCounted, post: Vector2i, side: int) -> bool:
+	if side > 1:
+		return post not in game.content.map.command_posts.map(game._point) and game.factions[2] == ["regios", "oaxaquenos"][side - 2]
+	return post == game._point(game.content.map.command_posts[side]) and game.resource_sources[0].varos.pos == game._point(game.content.resources.varos.source_positions[side])

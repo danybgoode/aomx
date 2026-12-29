@@ -59,7 +59,7 @@ static func verify(recording: Dictionary) -> Dictionary:
 	var end_tick = recording.get("end_tick")
 	if not match_id is String or not match_id.begins_with("online_") or match_id.length() != 39:
 		return _bad("replay_metadata_invalid")
-	if not _whole(side) or int(side) not in [0, 1] or not _whole(end_tick) or int(end_tick) < 0 or int(end_tick) > 100000:
+	if not _whole(side) or int(side) not in [0, 1, 2, 3] or not _whole(end_tick) or int(end_tick) < 0 or int(end_tick) > 100000:
 		return _bad("replay_metadata_invalid")
 	if recording.get("game_version") != Skirmish.GAME_VERSION or recording.get("content_version") != Skirmish.CONTENT_VERSION:
 		return _bad("game_version_mismatch")
@@ -75,18 +75,18 @@ static func verify(recording: Dictionary) -> Dictionary:
 	if not recording.get("frames_sha256") is String or recording.frames_sha256 != JSON.stringify(frames).sha256_text():
 		return _bad("replay_corrupt")
 	var terminal = recording.get("terminal")
-	if not terminal is Dictionary or not _whole(terminal.get("tick")) or int(terminal.tick) != int(end_tick) or not terminal.get("results") is Array or terminal.results.size() != 2 or terminal.results[int(side)] not in ["win", "loss", "draw"]:
+	if not terminal is Dictionary or not _whole(terminal.get("tick")) or int(terminal.tick) != int(end_tick) or not terminal.get("results") is Array or terminal.results.size() not in [2, 4] or int(side) >= terminal.results.size() or terminal.results[int(side)] not in ["win", "loss", "draw"]:
 		return _bad("replay_terminal_invalid")
 	for index in frames.size():
 		var frame = frames[index]
 		if not frame is Dictionary or frame.get("match_id") != match_id or not _whole(frame.get("side")) or int(frame.side) != int(side) or not _whole(frame.get("frame_index")) or int(frame.frame_index) != index or not _whole(frame.get("tick")) or int(frame.tick) != mini(int(end_tick), index * 10) or not frame.get("state") is Dictionary:
 			return _bad("replay_history_invalid", index * 10)
 		var state: Dictionary = frame.state
-		if not state.get("explored") is Array or state.explored.size() != 2 or not state.get("last_seen") is Array or state.last_seen.size() != 2 or not state.get("researched") is Array or state.researched.size() != 2:
+		if not state.get("explored") is Array or state.explored.size() != terminal.results.size() or not state.get("last_seen") is Array or state.last_seen.size() != terminal.results.size() or not state.get("researched") is Array or state.researched.size() != terminal.results.size():
 			return _bad("replay_state_invalid", int(frame.tick))
-		var enemy := 1 - int(side)
-		if not state.explored[enemy] is Array or not state.explored[enemy].is_empty() or not state.last_seen[enemy] is Array or not state.last_seen[enemy].is_empty() or not state.researched[enemy] is Array or not state.researched[enemy].is_empty():
-			return _bad("replay_fog_invalid", int(frame.tick))
+		for enemy in range(1 - int(side) % 2, terminal.results.size(), 2):
+			if not state.explored[enemy] is Array or not state.explored[enemy].is_empty() or not state.last_seen[enemy] is Array or not state.last_seen[enemy].is_empty() or not state.researched[enemy] is Array or not state.researched[enemy].is_empty():
+				return _bad("replay_fog_invalid", int(frame.tick))
 		var restored := MultiplayerState.restore_for_side(state, match_id, int(side))
 		if not restored.ok:
 			return _bad("replay_state_invalid", int(frame.tick))

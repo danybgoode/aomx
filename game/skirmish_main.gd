@@ -148,6 +148,7 @@ var web_import_load_callback
 var online_client: Node
 var online := false
 var online_side := -1
+var online_seats: Array = []  # a room for four: who sits where, as the host last said
 var offline_replay := false
 var replay_recording: Dictionary = {}
 var replay_active := false
@@ -358,6 +359,7 @@ func _ready() -> void:
 	online_client.joined.connect(_on_online_joined)
 	online_client.room_created.connect(_on_online_room_created)
 	online_client.state_received.connect(_on_online_state)
+	online_client.seats_changed.connect(_on_online_seats)
 	online_client.order_ack.connect(_on_online_order_ack)
 	online_client.replay_received.connect(_on_online_replay)
 	online_client.replay_frame_received.connect(_on_online_replay_frame)
@@ -956,6 +958,11 @@ func _build_home(layer: CanvasLayer) -> void:
 	setup_online_create.pressed.connect(_create_online_room)
 	setup_online_copy.pressed.connect(func() -> void: DisplayServer.clipboard_set(setup_online_code.text.strip_edges()))
 	setup_online_button.pressed.connect(_join_online_match)
+	home.chair_picked.connect(func(side: int) -> void: online_client.sit(side))
+	home.table_start.pressed.connect(func() -> void: online_client.begin())
+	home.table_copy.pressed.connect(func() -> void: DisplayServer.clipboard_set(invite_code))
+	home.table_leave.pressed.connect(_leave_table)
+	home.room_size.visible = public
 	setup_online_code.text_submitted.connect(_join_online_match.unbind(1))
 	var public := AlphaConfig.CHANNEL == "public"
 	setup_online_code.placeholder_text = "Room code from a friend" if public else "Private match invite code"
@@ -1122,6 +1129,8 @@ func _show_setup() -> void:
 		online_client.leave()
 	online = false
 	online_side = -1
+	online_seats = []
+	home.set_table([])
 	offline_replay = false
 	replay_recording = {}
 	replay_active = false
@@ -1498,7 +1507,7 @@ func _create_online_room() -> void:
 		return
 	setup_online_create.disabled = true
 	setup_save_error.text = "Creating room…"
-	online_client.create_room(str(outbox.state.player_id), ROOM_MAPS[home.room_board.selected])
+	online_client.create_room(str(outbox.state.player_id), ROOM_MAPS[home.room_board.selected], home.room_size.selected == 1)
 
 func _on_online_room_created(code: String) -> void:
 	invite_code = code
@@ -1512,6 +1521,12 @@ func _on_online_joined(info: Dictionary) -> void:
 	online = true
 	online_side = int(info.side)
 	match_id = str(info.match_id)
+	if info.get("team", false):
+		invite_code = online_client.invite_code
+		outbox.faction = str(info.seats[online_side].club)
+		setup_save_error.text = "" if info.status == "waiting" else "Loading match…"
+		_on_online_seats(info.seats)
+		return
 	if info.status == "waiting":
 		setup_save_error.text = tr("Share this room code with one friend: ") + invite_code if AlphaConfig.CHANNEL == "public" else "Waiting for the second invited player. Both players need separate codes."
 	elif info.status == "playing":
@@ -1521,9 +1536,44 @@ func _on_online_joined(info: Dictionary) -> void:
 	else:
 		outbox.faction = Skirmish.POBLANOS
 
+## Before the match this is the table. During it, somebody's connection comes and goes.
+func _on_online_seats(seats: Array) -> void:
+	if seats.size() != 4:
+		return
+	var before := online_seats
+	online_seats = seats
+	online_side = online_client.side
+	outbox.faction = str(seats[online_side].club)
+	if choosing_faction:
+		if before != seats:
+			home.set_table(seats if online_client.status == "waiting" else [], invite_code)
+		return
+	if before.size() != 4:
+		return
+	for side in 4:
+		if side == online_side or bool(before[side].computer) == bool(seats[side].computer):
+			continue
+		var friend := side % 2 == online_side % 2
+		if seats[side].computer:
+			hud_ui.show_notice("Your friend lost the connection. The computer plays for them until they return." if friend else "A rival lost the connection. The computer plays for them until they return.", true)
+		else:
+			hud_ui.show_notice("Your friend is here. The computer gave back the seat." if friend else "A rival is here. The computer gave back the seat.", true)
+
+func _leave_table() -> void:
+	online_client.leave()
+	online = false
+	online_side = -1
+	online_seats = []
+	setup_save_error.text = ""
+	setup_online_copy.disabled = true
+	setup_online_code.text = ""
+	home.set_table([])
+
 func _on_online_state(response: Dictionary) -> void:
 	if not online or response.get("match_id") != match_id:
 		return
+	if response.has("seats"):
+		_on_online_seats(response.seats)
 	if response.status == "no_result":
 		var terminal: Dictionary = response.get("terminal", {})
 		var reason := str(terminal.get("reason", "host_unavailable"))
@@ -1568,7 +1618,7 @@ func _on_online_state(response: Dictionary) -> void:
 	if response.status == "complete" and not completion_queued:
 		var terminal: Dictionary = response.get("terminal", {})
 		var results: Array = terminal.get("results", [])
-		if results.size() == 2 and results[online_side] in ["win", "loss", "draw"]:
+		if results.size() > online_side and results[online_side] in ["win", "loss", "draw"]:
 			var saved: Dictionary = outbox.queue("match_completed", match_id, str(results[online_side]), false, "multiplayer")
 			completion_queued = saved.ok
 			if not saved.ok:

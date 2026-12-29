@@ -71,6 +71,14 @@ test('Postgres keeps a stable receipt across service restart and hides operator 
   await admin.query(fs.readFileSync(new URL('../db/010_pocket_points.sql', import.meta.url), 'utf8'));
   await admin.query(fs.readFileSync(new URL('../db/011_pocket_duels.sql', import.meta.url), 'utf8'));
   await admin.query(fs.readFileSync(new URL('../db/011_pocket_duels.sql', import.meta.url), 'utf8'));
+  await admin.query(fs.readFileSync(new URL('../db/012_team_matches.sql', import.meta.url), 'utf8'));
+  await admin.query(fs.readFileSync(new URL('../db/012_team_matches.sql', import.meta.url), 'utf8'));
+  for (const [count, fits] of [[1, false], [2, true], [4, true], [5, false]]) {
+    const write = admin.query(`insert into alpha_private.match_records (match_id, players, terminal, replay, record_hash)
+      values ($1, $2, '{}', '{}', 'x')`, [`team_size_${count}`, JSON.stringify(Array(count).fill({}))]);
+    if (fits) await write; else await assert.rejects(write, /match_record_players/);
+  }
+  await admin.query("delete from alpha_private.match_records where match_id like 'team_size_%'");
   const duelGrants = await admin.query(`select
     has_table_privilege('aomx_match','alpha_private.pocket_duels','INSERT') as duel_insert,
     has_table_privilege('aomx_match','alpha_private.pocket_duels','UPDATE') as duel_update,

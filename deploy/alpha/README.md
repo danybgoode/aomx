@@ -360,3 +360,6 @@ A rules change in any Pocket mode needs `game/tests/pocket_par.gd` re-run and co
 way as 010. Live duels are a WebSocket at `/v1/match/pocket/duel`, inside the `/v1/match/*` route Caddy already proxies. The flag is
 `pocket.bronca_enabled`. `/healthz` shows how many duels are open: **restarting the host ends them without a result**, so deploy when it says 0.
 A change to `duel.gd`, `bot.gd` or `bronca.v1.json` needs a new `rules` name, `npm run bronca:balance`, and `game/tests/pocket_par.gd`.
+
+**Online 2 v 2 (slice 65).** Apply `db/012_team_matches.sql` as `aomx_admin` before the image that opens rooms for four, the same way as
+010. It only widens a check (2 to 4 people in a finished match), so the older host keeps working with it, and it stays if the host is rolled back.

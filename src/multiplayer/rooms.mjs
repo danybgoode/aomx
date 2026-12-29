@@ -6,7 +6,8 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const validPlayer = value => typeof value === 'string' && /^[A-Za-z0-9_-]{8,100}$/.test(value);
 
 class SharedRoomStore {
-  constructor(code, records) {
+  constructor(code, records, places = 2) {
+    this.places = places;
     this.code = code;
     this.codeHash = hash(code);
     this.players = new Set();
@@ -15,11 +16,13 @@ class SharedRoomStore {
 
   async claimInvite(code, playerId) {
     if (code !== this.code || !validPlayer(playerId) ||
-      (!this.players.has(playerId) && this.players.size >= 2) ||
+      (!this.players.has(playerId) && this.players.size >= this.places) ||
       await this.records.isDeleted(playerId)) return { ok: false, reason: 'room_invalid' };
     this.players.add(playerId);
     return { ok: true, codeHash: this.codeHash, playerId };
   }
+
+  release(playerId) { this.players.delete(playerId); }
 
   async verifyInvite(code, playerId) {
     return code === this.code && this.players.has(playerId) && !await this.records.isDeleted(playerId)
@@ -59,6 +62,8 @@ export class PublicRoomHub {
       if (room.session.status === 'playing') continue;
       const waiting = room.session.status === 'waiting';
       if (!waiting && !room.finishedAt) room.finishedAt = this.now();
+      // Four people take longer to gather than two: a table with somebody at it stays for an hour.
+      if (waiting && room.session.team && room.session.awake() && this.now() - room.createdAt < 4 * this.waitingTtlMs) continue;
       const ttl = waiting ? this.waitingTtlMs : this.finishedTtlMs;
       if (this.now() - (waiting ? room.createdAt : room.finishedAt) < ttl) continue;
       room.session.close();
@@ -75,17 +80,18 @@ export class PublicRoomHub {
       return { ok: false, reason: 'player_invalid', statusCode: 400 };
     }
     const mapId = request.map_id ?? 'la_roma';
-    const mapHash = typeof mapId === 'string' ? SkirmishVersions.mapHash(mapId) : null;
+    const team = request.team === true;
+    const mapHash = typeof mapId !== 'string' ? null : team ? SkirmishVersions.teamHash(mapId) : SkirmishVersions.mapHash(mapId);
     if (!mapHash) return { ok: false, reason: 'map_invalid', statusCode: 400 };
     if (request.map_id !== undefined && request.map_hash !== mapHash) {
       return { ok: false, reason: 'version_mismatch', statusCode: 409 };
     }
     if (this.rooms.size >= this.maxRooms) return { ok: false, reason: 'rooms_busy', statusCode: 429 };
     const code = randomBytes(18).toString('base64url');
-    const store = new SharedRoomStore(code, this.records);
+    const store = new SharedRoomStore(code, this.records, team ? 4 : 2);
     const room = { createdAt: this.now(), session: new MatchSession({ store,
       evaluateAdmission: () => true, workerFactory: this.workerFactory, now: this.now,
-      tickMs: this.tickMs, mapId }) };
+      tickMs: this.tickMs, mapId, team }) };
     this.rooms.set(code, room);
     const joined = await room.session.join({ ...request, invite_code: code });
     if (!joined.ok) { room.session.close(); this.rooms.delete(code); return joined; }
@@ -102,14 +108,25 @@ export class PublicRoomHub {
       }
       return this.legacySession.join(request);
     }
-    if (room.session.status === 'waiting' && room.session.slots.filter(Boolean).length === 1 &&
+    if (!room.session.team && room.session.status === 'waiting' && room.session.slots.filter(Boolean).length === 1 &&
       !room.session.slots.some(slot => slot?.playerId === request.player_id) &&
-      [...this.rooms.values()].filter(entry => entry.session.status === 'playing').length >= this.maxPlaying) {
+      this.#playing() >= this.maxPlaying) {
       return { ok: false, reason: 'rooms_busy', statusCode: 429 };
     }
     const joined = await room.session.join(request);
     if (joined.ok) this.tokens.set(joined.token, room);
     return joined;
+  }
+
+  #playing() { return [...this.rooms.values()].filter(entry => entry.session.status === 'playing').length; }
+
+  sit(token, side) { return this.tokens.get(token)?.session.sit(token, side) ?? { ok: false, reason: 'unauthorized', statusCode: 401 }; }
+
+  begin(token) {
+    const session = this.tokens.get(token)?.session;
+    if (!session) return { ok: false, reason: 'unauthorized', statusCode: 401 };
+    if (this.#playing() >= this.maxPlaying) return { ok: false, reason: 'rooms_busy', statusCode: 429 };
+    return session.begin(token);
   }
 
   state(token) { return (this.tokens.get(token)?.session ?? this.legacySession).state(token); }

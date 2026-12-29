@@ -103,6 +103,10 @@ static func map_file_hash(map_id: String) -> String:
 	var path := DEFAULT_PATH if map_id == "la_roma" else "res://content/maps/%s.json" % map_id
 	return FileAccess.get_file_as_string(path).sha256_text() if map_id in MAP_IDS else ""
 
+## What both ends of an online 2 v 2 compare: the map and where its second pair of homes is.
+static func team_file_hash(map_id: String) -> String:
+	return (map_file_hash(map_id) + FileAccess.get_file_as_string(TEAM_HOMES_PATH).sha256_text()).sha256_text() if map_id in TEAM_MAP_IDS else ""
+
 ## The second pair of homes on a map of real streets, or {} where it is the first pair seen in a mirror.
 ## Kept apart from the map (scripts/team_homes.py), so matches of two do not depend on it.
 static func team_homes(map_id: String) -> Dictionary:
