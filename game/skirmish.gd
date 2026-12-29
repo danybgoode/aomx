@@ -87,6 +87,7 @@ var map_height := HEIGHT
 var blocked_tiles: Dictionary = {}
 var cliff_tiles: Dictionary = {}
 var elevated_tiles: Dictionary = {}
+var ground: Array = []  # rows of letters, on maps drawn street by street (RulesContent.GROUND)
 var visible_tiles: Dictionary = {HUMAN: {}, COMPUTER: {}}
 var explored_tiles: Dictionary = {HUMAN: {}, COMPUTER: {}}
 var last_seen: Dictionary = {HUMAN: {}, COMPUTER: {}}
@@ -190,6 +191,7 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 		mission_definition = mission.data
 	map_width = int(content.map.width)
 	map_height = int(content.map.height)
+	ground = content.map.get("ground", [])
 	for point in content.map.blocked_tiles:
 		blocked_tiles[Vector2i(int(point[0]), int(point[1]))] = true
 	for point in content.map.cliff_tiles:
@@ -1189,6 +1191,8 @@ func _has_free_approach(target: Vector2i, is_building: bool) -> bool:
 
 ## The avenues drawn on each map. Rush hour slows whoever is standing on one.
 func is_avenue(tile: Vector2i) -> bool:
+	if not ground.is_empty():
+		return tile.x >= 0 and tile.y >= 0 and tile.x < map_width and tile.y < map_height and ground[tile.y][tile.x] == "a"
 	if map_id in RulesContent.EXPANSION_MAP_IDS:
 		var block_size := 16 if map_id == "la_roma_medium" else 24
 		return posmod(tile.x - 16, block_size) < 2 or posmod(tile.y - 16, block_size) < 2
@@ -2831,7 +2835,8 @@ func _ai_scout_expansion(side: int = COMPUTER) -> void:
 		return
 	# These geometric waypoints are map knowledge, not hidden enemy or source
 	# state. Workers may use an expansion only after normal sight explores it.
-	var waypoints: Array = [Vector2i(38, 30), Vector2i(35, 18), Vector2i(27, 27)] if map_id == "la_roma_medium" else [Vector2i(62, 68), Vector2i(69, 55), Vector2i(47, 47)]
+	var waypoints: Array = {"la_roma_medium": [Vector2i(38, 30), Vector2i(35, 18), Vector2i(27, 27)],
+		"insurgentes": [Vector2i(56, 17), Vector2i(40, 18), Vector2i(38, 38)]}.get(map_id, [Vector2i(62, 68), Vector2i(69, 55), Vector2i(47, 47)])
 	for waypoint in waypoints:
 		if not is_explored(side, waypoint):
 			for offset in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN]:

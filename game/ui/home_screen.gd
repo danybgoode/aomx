@@ -14,7 +14,8 @@ const ACTS := [preload("res://assets/render/menu/act_1.png"), preload("res://ass
 const SALSAS := [preload("res://assets/render/menu/salsa_verde.png"), preload("res://assets/render/menu/salsa_roja.png"), preload("res://assets/render/menu/salsa_habanero.png")]
 const BOARDS := {"la_roma": preload("res://assets/ui/board-la_roma.png"), "narvarte": preload("res://assets/ui/board-narvarte.png"),
 	"copilco": preload("res://assets/ui/board-copilco.png"), "la_roma_medium": preload("res://assets/ui/board-la_roma_medium.png"),
-	"la_roma_large": preload("res://assets/ui/board-la_roma_large.png")}
+	"la_roma_large": preload("res://assets/ui/board-la_roma_large.png"),
+	"insurgentes": preload("res://assets/ui/board-insurgentes.png")}
 
 var background: TextureRect
 var short := false  # a page with little on it leaves the square in view
@@ -179,7 +180,7 @@ func _build_match() -> void:
 	var board_block := _block("board", pair, "Map")
 	board_block.size_flags_stretch_ratio = 1.65
 	board = _choice(board_block, 80, 52)
-	for entry in [["La Roma", "Small"], ["Narvarte", "Small"], ["Copilco", "Small"], ["La Roma", "Medium"], ["La Roma", "Large"]]:
+	for entry in [["La Roma", "Small"], ["Narvarte", "Small"], ["Copilco", "Small"], ["La Roma", "Medium"], ["La Roma", "Large"], ["Insurgentes", "Real streets"]]:
 		board.add_item(entry[0], entry[1], [BOARDS[Skirmish.MAP_IDS[board.get_item_count()]]])
 	var spice_block := _block("spice", pair, "How spicy?")
 	spice = _choice(spice_block, 92, 52)

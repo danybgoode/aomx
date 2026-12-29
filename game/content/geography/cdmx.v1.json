@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "factual names and authored-map references; no source geometry imported",
+  "scope": "factual names and authored-map references; only the Insurgentes map takes street positions from a source",
   "sources": {
     "inegi_agem_2026_10_22": {
       "publisher": "INEGI",
@@ -37,6 +37,16 @@
       "use": "future source candidate only",
       "geometry_import": false,
       "license_review": "Portal displays CC-BY-4.0-ESP; exact resource terms require review before redistribution."
+    },
+    "osm_roma_norte_2026_12_28": {
+      "publisher": "OpenStreetMap contributors",
+      "url": "https://www.openstreetmap.org/copyright",
+      "retrieved_utc": "2026-12-28",
+      "dataset": "Streets and squares of Roma Norte and southern Juárez, read through the Overpass API",
+      "use": "street positions of the Insurgentes map, rounded to a 20 metre grid in scripts/insurgentes_map.py",
+      "geometry_import": true,
+      "attribution": "© OpenStreetMap contributors",
+      "license_review": "ODbL 1.0. Credited as © OpenStreetMap contributors in the game's menu, the README and the generator script."
     }
   },
   "alcaldias": [

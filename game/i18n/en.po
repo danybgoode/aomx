@@ -8228,6 +8228,11 @@ msgid "Destroy the enemy post"
 msgstr "Destroy the enemy Vecindad"
 
 #: skirmish_main.gd
+#, c-format
+msgid "Destroy the enemy Vecindad or hold the Insurgentes roundabout for %d seconds."
+msgstr "Destroy the enemy Vecindad or hold the Insurgentes roundabout for %d seconds."
+
+#: skirmish_main.gd
 msgid "Destroy the opposing command post or hold Cibeles for 120 seconds."
 msgstr "Destroy the opposing command post or hold Cibeles for 120 seconds."
 
@@ -8342,6 +8347,10 @@ msgid "From Cibeles you can see who is coming."
 msgstr "From Cibeles you can see who is coming."
 
 #: skirmish_main.gd
+msgid "From the roundabout you can see who is coming."
+msgstr "From the roundabout you can see who is coming."
+
+#: skirmish_main.gd
 msgid "Full"
 msgstr "Full"
 
@@ -8404,6 +8413,10 @@ msgid "Hold %s: %s to win"
 msgstr "Hold %s: %s to win"
 
 #: skirmish_main.gd
+msgid "Hold it with fighters: at 30 seconds you see around it, at 60 it pays 1 Varo every 2 seconds, at 120 you win."
+msgstr "Hold it with fighters: at 30 seconds you see around it, at 60 it pays 1 Varo every 2 seconds, at 120 you win."
+
+#: skirmish_main.gd
 msgid "Holding this position."
 msgstr "Holding this position."
 
@@ -8411,6 +8424,10 @@ msgstr "Holding this position."
 #, c-format
 msgid "In %d seconds: %s. %s"
 msgstr "In %d seconds: %s. %s"
+
+#: skirmish_main.gd ui/home_screen.gd
+msgid "Insurgentes"
+msgstr "Insurgentes"
 
 #: skirmish_main.gd
 msgid "Invite code saved. Saved play will sync when online."
@@ -9237,6 +9254,10 @@ msgid "The enemy can see everything around Cibeles."
 msgstr "The enemy can see everything around Cibeles."
 
 #: skirmish_main.gd
+msgid "The enemy can see everything around the roundabout."
+msgstr "The enemy can see everything around the roundabout."
+
+#: skirmish_main.gd
 #, c-format
 msgid "The enemy is holding %s! Send a fighter within %d seconds or you lose."
 msgstr "The enemy is holding %s! Send a fighter within %d seconds or you lose."
@@ -9263,6 +9284,14 @@ msgstr "The Metro opens with your Godín age."
 #, c-format
 msgid "The rent went up: %d Varos per building."
 msgstr "The rent went up: %d Varos per building."
+
+#: skirmish_main.gd
+msgid "The roundabout is paying the enemy. Send fighters."
+msgstr "The roundabout is paying the enemy. Send fighters."
+
+#: skirmish_main.gd
+msgid "The roundabout pays: 1 Varo every 2 seconds while you hold it."
+msgstr "The roundabout pays: 1 Varo every 2 seconds while you hold it."
 
 #: skirmish_main.gd
 msgid "The worker cannot reach this field."
@@ -9837,6 +9866,10 @@ msgid "The enemy held the center long enough."
 msgstr "The enemy held the center long enough."
 
 #: ui/battle_hud.gd
+msgid "The Insurgentes map follows real streets: © OpenStreetMap contributors, openstreetmap.org/copyright"
+msgstr "The Insurgentes map follows real streets: © OpenStreetMap contributors, openstreetmap.org/copyright"
+
+#: ui/battle_hud.gd
 msgid "The match reached its time limit."
 msgstr "The match reached its time limit."
 
@@ -10020,6 +10053,10 @@ msgstr "PICK YOUR FIGHT"
 #: ui/home_screen.gd
 msgid "PLAY A FRIEND"
 msgstr "PLAY A FRIEND"
+
+#: ui/home_screen.gd
+msgid "Real streets"
+msgstr "Real streets"
 
 #: ui/home_screen.gd
 msgid "Roja"
