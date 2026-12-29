@@ -437,3 +437,10 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Deliverables:** a room for four with a table where you pick your chair; whoever opened it starts, and the computer plays the free chairs; somebody who loses the connection, or comes late, takes the chair back from the computer; one board seen from four seats, a team shares its eyes and nothing reaches the other; replays that repeat every change of hands. `db/012_team_matches.sql` first, then the host, then the clients.
 - **Acceptance:** integration test with three and four real clients; a replay that matches to the last hash; a room of four in production.
 - **Status:** ✅ shipped 2026-12-29 · [PR #279](https://github.com/danybgoode/aomx/pull/279), host `fe89450` first, Pages `9a0e7ebc`, `public-f93aa7aa0e57` Web #2965386, macOS #2965387 ([record](../docs/release/rts-club-looks-rain-online-release-2026-12-29.md)).
+
+## Slice 66 — More street, less panel
+- **Goal:** the city gets the window; the panels take only what they use.
+- **Inputs:** owner's two screenshots (2026-12-29): with the biggest text on a laptop, the panels left 54% of the window and "Idle workers" was cut.
+- **Deliverables:** the text size no longer switches a laptop to the phone's bar; a lower top bar and order bar; the bar starts in the corner and ends at the last order in use, and a stand or a lot shows no empty places; the goal and the idle button are as wide as their words; the map keeps its size when text grows. Orders keep their places.
+- **Acceptance:** at 1510×917 with a worker selected the city keeps at least 80% with normal text and 75% with the biggest, checked by a test; the idle button never leaves the window.
+- **Status:** 🔨 building · branch `fix/more-street-less-hud`.

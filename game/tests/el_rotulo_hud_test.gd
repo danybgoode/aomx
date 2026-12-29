@@ -81,9 +81,10 @@ func _check_places(where: String) -> void:
 		[client.sim._find(0, "melee"), client.sim._find(0, "support")], [worker, client.sim._find(0, "melee")]]:
 		_pick(ids)
 		await process_frame
-		if not bar.has_area():
-			bar = hud.bottom.get_global_rect()
-		check(hud.bottom.get_global_rect() == bar, "%s: the bar keeps its size and place" % where)
+		# Its right edge follows the orders on offer; its corner and height never change.
+		if bar.has_area():
+			check(hud.bottom.get_global_rect().position == bar.position and hud.bottom.get_global_rect().size.y == bar.size.y, "%s: the bar keeps its corner and height" % where)
+		bar = hud.bottom.get_global_rect()
 		var used := {}
 		for action in hud.SLOTS:
 			var button: Control = hud.command_buttons[action]
