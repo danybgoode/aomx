@@ -2551,6 +2551,14 @@ func _card_art(kind: String) -> Texture2D:
 func _club(side: int) -> String:
 	return str(sim.factions[side]) if sim != null and side >= 0 and side < sim.factions.size() else ""
 
+## A club's own version of a building, or "" where it has none: the classic rival and the menus keep the usual ones.
+func _club_building_art(name: String, side: int) -> String:
+	if art_style != "pixel" or _club(side) == "":
+		return ""
+	var tail := name.right(3) if name.ends_with("_d1") or name.ends_with("_d2") else ""
+	var id := "px_building_%s_%s%s" % [name.trim_suffix(tail), _club(side), tail]
+	return id if art.ensure(id) else ""
+
 ## The sprite of a club's own person in this role, or "" when it fields the usual one.
 func _club_unit_art(kind: String, color: String, club: String, tier: int) -> String:
 	if not Canon.CLUB_UNITS.get(club, {}).has(kind):
@@ -3865,6 +3873,9 @@ func _actor_art_id(entity: Dictionary) -> String:
 			var full_health := float(sim._starting_health(entity.side, kind))
 			var share := float(entity.get("hp", full_health)) / maxf(1.0, full_health)
 			var damaged := "mq_building_%s%s" % ["roma_command_post" if kind == "command_post" else kind, "_d2" if share < 0.4 else "_d1" if share < 0.7 else ""]
+			var own_look := _club_building_art(damaged.trim_prefix("mq_building_"), entity.side)
+			if own_look != "":
+				return own_look
 			if art.records.has(damaged):
 				return damaged
 		return building_id if art.records.has(building_id) else "mq_building_" + kind if art.records.has("mq_building_" + kind) else "building_cdmx_registry"
@@ -3999,9 +4010,13 @@ func _step_pixel_life(delta: float) -> void:
 		pixel_glide.clear()
 		pixel_fallen.clear()
 		building_life.clear()
+		for club in sim.factions.values():
+			for kind in ["roma_command_post", "barracks", "depot", "housing", "registry"]:
+				for tail in ["", "_d1", "_d2", "_fall"]:
+					art.ensure("px_building_%s_%s%s" % [kind, club, tail])
 	if not paused:
 		pixel_clock += delta * 1000.0
-	building_life.step(sim, pixel_clock, {"art_of": _actor_art_id, "ground_of": _actor_ground, "seen": _is_building_seen}, reduced_effects or reduced_motion)
+	building_life.step(sim, pixel_clock, {"art_of": _actor_art_id, "club_of": func(e: Dictionary) -> String: return _club(e.side), "ground_of": _actor_ground, "seen": _is_building_seen}, reduced_effects or reduced_motion)
 	var busy := not pixel_fallen.is_empty() or not pixel_glide.is_empty()
 	for id in sim.entities:
 		var e: Dictionary = sim.entities[id]
@@ -4063,7 +4078,9 @@ func _draw_fx(kind: String, at: Vector2, beat: int) -> void:
 ## It goes down in its own dust, and what is left is a lot for sale (fx_rubble).
 func _draw_fall(fall: Dictionary) -> void:
 	var since: float = pixel_clock - fall.start
-	var id := BuildingLife.fall_art(fall.kind)
+	var id := BuildingLife.fall_art(fall.kind, fall.club)
+	if not art.ensure(id):
+		id = BuildingLife.fall_art(fall.kind)
 	if since < BuildingLife.FALL * 6.0 and not reduced_motion:
 		draw_texture(art.frame(id, "f%d" % int(since / BuildingLife.FALL)), fall.ground - art.pivot(id))
 	if since > 150.0 and not reduced_motion and not reduced_effects:

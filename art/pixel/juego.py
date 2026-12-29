@@ -9,6 +9,13 @@ W=44
 T=None                                   # the beat of a building that moves, 0 to 5; None is the still picture
 BUSY=False                               # somebody is being trained, a paper is being stamped, a delivery is coming in
 BEATS=6
+LOOK=None                                # whose building: a club's own paint, walls, sign and what it keeps on the roof (clubes.py)
+def K(ramp,l):
+    r_,d=(LOOK or {}).get('paint',{}).get(ramp,(ramp,0)); return r_,l+d
+def own(what,on,*a):
+    if not LOOK: return
+    bare=on.p==0; LOOK[what](on,*a)
+    if what=='skin': on.p[bare]=0                                  # a wall's pattern stops where the wall does
 turn=lambda o=0:2*pi*((T or 0)/BEATS)+o
 def base(H): return Cv(W*2+44,H+W+70,W+22,H+W+52),-W,-W
 def hang(cv,f,g,H): cv.left(f,-W,0,H); cv.right(g,0,0,H)
@@ -23,36 +30,36 @@ def line_of_clothes(cv,a0,b0,a1,b1,z,k=0):
         if q<5 and 2<i<n-2: c,l=L[(i//7+k)%6]; [cv.px(x+(0 if T is None else round(1.3*sin(turn(i//7*1.1))*j/6)),y+1+j,C(c,l-(q==4))) for j in range(6 if (i//7)%2 else 8)]
 def vecindad_():
     """Home: pink walls, the big doorway, and the whole building's washing on the roof."""
-    G,F=26,20; H=G+F*2+6; cv,a,b=base(H+20); cv.top(a,b,W,W,H-4,rooft('brick',2)); parapet(cv,H,'pink',3)
+    G,F=26,20; H=G+F*2+6; cv,a,b=base(H+20); cv.top(a,b,W,W,H-4,rooft(*K('brick',2))); parapet(cv,H,*K('pink',3))
     cv.box(a+5,b+5,H-4,17,15,15,'white',(4,3,2)); x,y=P(a+11,b+20,H-4); cv.rect(x-2,y-10,5,11,C('teal',2)); tinaco(cv,a+13,b+12,H+11,11,5); tinaco(cv,a+32,b+9,H-4,11,5)
     line_of_clothes(cv,a+6,b+36,a+38,b+20,H+12); 
     for q in((a+6,b+36),(a+38,b+20)): x,y=P(*q,H-4); cv.v_(x,y-16,17,C('wood',1))
     fs=[]
     for side in'lr':
-        f=Face(W,H,side); wall(f,'pink',3,seed=4,rough=.8); cornice(f,0,'white',3); under(f,5,2)
+        f=Face(W,H,side); wall(f,*K('pink',3),seed=4,rough=.8); own('skin',f); cornice(f,0,*K('white',3)); under(f,5,2)
         for fl in range(2):
             for k in range(2): window(f,8+k*20,11+F*fl,8,12,'white',4,'leaf',False)
-        f.rect(0,H-G+2,W,G-2,f.c('jaca',1)); f.h_(0,H-G+1,W,f.c('white',4)); f.h_(0,H-G+2,W,f.c('white',1)); f.rect(0,H-3,W,3,f.c('road',2))
+        f.rect(0,H-G+2,W,G-2,f.c(*K('jaca',1))); f.h_(0,H-G+1,W,f.c('white',4)); f.h_(0,H-G+2,W,f.c('white',1)); f.rect(0,H-3,W,3,f.c('road',2))
         if side=='l':
-            f.rect(14,H-23,17,23,f.c('stone',5)); f.rect(16,H-21,13,21,INK); f.rect(18,H-22,9,2,INK); f.rect(17,H-13,11,13,f.c('ink',1)); f.rect(19,H-8,7,8,f.c('leaf',1)); f.rect(17,H-3,11,3,f.c('brick',2)); f.rect(22,H-19,2,3,C('lamp',1))
+            f.rect(14,H-23,17,23,f.c(*K('stone',5))); f.rect(16,H-21,13,21,INK); f.rect(18,H-22,9,2,INK); f.rect(17,H-13,11,13,f.c('ink',1)); f.rect(19,H-8,7,8,f.c('leaf',1)); f.rect(17,H-3,11,3,f.c('brick',2)); f.rect(22,H-19,2,3,C('lamp',1))
             if BUSY: f.rect(16,H-16,13,13,C('lamp',0)); f.rect(16,H-16,13,1,C('lamp',1)); q=15+T*2; [f.rect(u,H-v,w_,h_,INK) for u,v,w_,h_ in((q,12,4,6),(q+1,15,3,3),(q+(T%2),6,1,3),(q+3-(T%2),6,1,3)) if 16<=u and u+w_<=29]
             f.rect(3,H-16,8,6,f.c('gold',3)); f.rect(4,H-15,6,4,f.c('white',4)); window(f,35,H-17,6,9,'white',4,'leaf',False)
         else: shutter(f,5,H-19,17,18,'white',3,'teal'); door(f,29,H-20,9,20,'leaf')
         fs.append(f)
     hang(cv,*fs,H)
     for side in'lr':
-        for k in range(2): balcony(cv,side,a if side=='l' else 0,0,5+k*20,14,H-24,4,6,'gold' if k else 'pink',k+3)
-    vines(cv,P(a,0,H)[0]+1,P(a,0,H)[1]+2,10,26,3,'jaca')
+        for k in range(2): balcony(cv,side,a if side=='l' else 0,0,5+k*20,14,H-24,4,6,K('gold',0)[0] if k else K('pink',0)[0] if not LOOK else LOOK.get('flower','pink'),k+3)
+    vines(cv,P(a,0,H)[0]+1,P(a,0,H)[1]+2,10,26,3,'jaca'); own('dress',cv,H)
     for l in range(4): cv.p[cv.p==C('glass',l)]=C('glow',l)      # home: somebody is always in
     return cv
 def cantina():
     """Swing doors, one neon sign, and every plan this city ever made."""
-    H=60; cv,a,b=base(H+24); cv.top(a,b,W,W,H-4,rooft('road',2)); parapet(cv,H,'teal',3)
+    H=60; cv,a,b=base(H+24); cv.top(a,b,W,W,H-4,rooft(*K('road',2))); parapet(cv,H,*K('teal',3))
     ac(cv,a+8,b+8,H-4); dish(cv,a+34,b+10,H-4); fs=[]
     for side in'lr':
-        f=Face(W,H,side); wall(f,'teal',3,seed=9,rough=.6); cornice(f,0,'gold',3); under(f,5,2)
-        for k in range(2): window(f,8+k*20,11,8,13,'gold',3,'wood',False)
-        f.rect(0,32,W,H-32,f.c('wood',2)); [f.v_(q,34,H-36,f.c('wood',1)) for q in range(3,W,5)]; f.h_(0,32,W,f.c('gold',3)); f.h_(0,33,W,f.c('gold',1)); f.rect(0,H-3,W,3,f.c('road',2))
+        f=Face(W,H,side); wall(f,*K('teal',3),seed=9,rough=.6); own('skin',f); cornice(f,0,*K('gold',3)); under(f,5,2)
+        for k in range(2): window(f,8+k*20,11,8,13,*K('gold',3),'wood',False)
+        f.rect(0,32,W,H-32,f.c(*K('wood',2))); [f.v_(q,34,H-36,f.c(*K('wood',1))) for q in range(3,W,5)]; f.h_(0,32,W,f.c(*K('gold',3))); f.h_(0,33,W,f.c(*K('gold',1))); f.rect(0,H-3,W,3,f.c('road',2))
         if side=='l':
             f.rect(14,H-23,16,23,INK); f.rect(15,H-22,14,8,C('glow',1)); f.rect(15,H-6,14,6,f.c('ink',1))
             if BUSY: f.rect(15,H-22,14,20,C('lamp',0)); f.rect(17+T,H-19,4,15,f.c('wood',1)); f.rect(18+T,H-20,2,2,f.c('wood',1))
@@ -62,13 +69,13 @@ def cantina():
         else:
             glass(f,5,H-22,15,12,1); f.h_(4,H-10,17,f.c('gold',3)); [f.rect(7+q*4,H-15,2,5,C(['leaf','gold','red'][q],3)) for q in range(3)]; door(f,28,H-21,10,21,'red')
         fs.append(f)
-    hang(cv,*fs,H); s=Face(38,10,'l'); s.rect(0,0,38,10,C('ink',0)); s.h_(0,0,38,C('neon',1)); s.h_(0,9,38,C('neon',0)); s.v_(0,0,10,C('neon',1)); s.v_(37,0,10,C('neon',0)); cv.left(s,a+3,3,36); itext(cv,'l',a+3,3,5,33,'CANTINA',C('neon',1))
+    hang(cv,*fs,H); s=Face(38,10,'l'); s.rect(0,0,38,10,C('ink',0)); s.h_(0,0,38,C('neon',1)); s.h_(0,9,38,C('neon',0)); s.v_(0,0,10,C('neon',1)); s.v_(37,0,10,C('neon',0)); cv.left(s,a+3,3,36); NAME=(LOOK or {}).get('name','CANTINA'); IN=(39-tw(NAME))//2 if LOOK else 5; itext(cv,'l',a+3,3,IN,33,NAME,C('neon',1))
     if T is not None:                                             # the second N has been about to go since 1994
-        if T in(2,4): itext(cv,'l',a+3,3,5+tw('CANTI')+1,33,'N',C('ink',1))
+        if T in(2,4): n=len(NAME)-2; itext(cv,'l',a+3,3,IN+tw(NAME[:n])+1,33,NAME[n],C('ink',1))
         x,y=P(a+15,b+15,H+3); cv.px(x+T%3-3,y-1,C('white',3))
     x,y=P(3,-8,48); cv.rect(x-1,y-6,9,15,INK); cv.poly([(x,y-4),(x+7,y-4),(x+4,y+1)],C('neon',1)); cv.v_(x+3,y,5,C('neon',1)); cv.h_(x+1,y+5,5,C('neon',0))
     if T is not None: cv.poly([(x+1,y-3),(x+6,y-3),(x+4,y)],C('ink',0)); n=T%3; cv.rect(x+2,y-1-n,4 if n else 3,1,C('gold',3)); cv.px(x+3+T%2,y-3-n,C('white',4))
-    return cv
+    own('dress',cv,H); return cv
 def bodega():
     """A tin roof, two shutters and somebody's boxes."""
     H=36; cv,a,b=base(H+20)
@@ -77,23 +84,24 @@ def bodega():
         for j in range(W+3):
             x,y=P(a-2+i,b+j-1,z); l=3 if i%4==0 else 2 if i%4<3 else 1; l+=(i<(W+4)/2)
             if (i*5+j//9*7)%31==0: c=C('brick',2)
-            else: c=C('white',l)
+            else: c=C(*K('white',l))
             cv.px(x,y,c); cv.px(x,y+1,c)
     fs=[]
     for side in'lr':
         f=Face(W,H+10 if side=='l' else H,side); h=f.h
         if side=='l':
-            for i in range(W): t=round(9*(1-abs(i-W/2)/(W/2))); f.v_(i,10-t,t+H,f.c('gold',2)); f.px(i,10-t,f.c('white',1))
-        else: wall(f,'gold',2,seed=3)
-        for q in range(9): f.h_((q*17)%30,h-30+q*3,5,f.c('gold',1 if q%2 else 3))
+            for i in range(W): t=round(9*(1-abs(i-W/2)/(W/2))); f.v_(i,10-t,t+H,f.c(*K('gold',2))); f.px(i,10-t,f.c('white',1))
+        else: wall(f,*K('gold',2),seed=3)
+        for q in range(9): f.h_((q*17)%30,h-30+q*3,5,f.c(*K('gold',1 if q%2 else 3)))
+        own('skin',f)
         f.rect(0,h-3,W,3,f.c('road',2))
         if side=='l': shutter(f,4,h-24,16,23,'white',2,'teal'); shutter(f,24,h-24,16,23,'white',2); o_=10 if not BUSY else 23; f.rect(24,h-o_,16,o_,INK); BUSY and (f.rect(25,h-22,14,21,C('lamp',0)),f.rect(25+T,h-15,6,14,f.c('blue',1)),f.rect(26+T,h-19,4,4,f.c('skin',2)),f.rect(29+T,h-13,7 if T<4 else 4,6,f.c('gold',2)),f.rect(24,h-3,16,3,f.c('road',2))); f.rect(27,h-8,7,7,f.c('wood',3)); f.h_(27,h-8,7,f.c('wood',4))
         else: glass(f,8,9,11,7); glass(f,25,9,11,7); f.h_(7,16,13,f.c('white',3)); f.h_(24,16,13,f.c('white',3))
         fs.append(f)
-    cv.left(fs[0],a,0,H+10); cv.right(fs[1],0,0,H); itext(cv,'l',a,0,8,H+1,'BODEGA',C('red',1))
-    for q,z,s in((-9,0,9),(-1,0,8),(-7,9,7)): cv.box(q,3,z,s,s,s,'wood',(4,3,2)); x,y=P(q+s//2,3+s,z+s); cv.v_(x,y+0,s-1,C('gold',3))
-    if T is not None: cat(cv,*P(-3,7,16))
-    return cv
+    cv.left(fs[0],a,0,H+10); cv.right(fs[1],0,0,H); itext(cv,'l',a,0,8,H+1,'BODEGA',C(*(LOOK or {}).get('ink',('red',1))))
+    for q,z,s in((-9,0,9),(-1,0,8),(-7,9,7)) if not LOOK else ((-9,0,9),): cv.box(q,3,z,s,s,s,'wood',(4,3,2)); x,y=P(q+s//2,3+s,z+s); cv.v_(x,y+0,s-1,C('gold',3))
+    if T is not None and not LOOK: cat(cv,*P(-3,7,16))
+    own('dress',cv,H); return cv
 def cat(cv,x,y):
     """Asleep on the merchandise. The tail is awake."""
     o=Cv(26,20,13,16); up=T in(2,3); G=lambda l:C('gold',l)
@@ -104,26 +112,27 @@ def cat(cv,x,y):
     o.outline(); cv.blit(o,x,y)
 def azotea():
     """One room on a roof, forty water tanks, one view."""
-    G=24; H=G+22; cv,a,b=base(H+34); cv.top(a,b,W,W,H-3,rooft('brick',2)); parapet(cv,H,'gold',3,'white',3)
+    G=24; H=G+22; cv,a,b=base(H+34); cv.top(a,b,W,W,H-3,rooft(*K('brick',2))); parapet(cv,H,*K('gold',3),'white',3)
     fs=[]
     for side in'lr':
-        f=Face(W,H,side); wall(f,'gold',3,seed=12,rough=.8); cornice(f,0,'white',3,0); under(f,4,2)
+        f=Face(W,H,side); wall(f,*K('gold',3),seed=12,rough=.8); own('skin',f); cornice(f,0,'white',3,0); under(f,4,2)
         for k in range(2): window(f,8+k*20,10,8,11,'white',4,'teal',False)
-        f.rect(0,H-G+3,W,G-3,f.c('gold',2)); f.h_(0,H-G+2,W,f.c('white',4)); f.rect(0,H-3,W,3,f.c('road',2))
+        f.rect(0,H-G+3,W,G-3,f.c(*K('gold',2))); f.h_(0,H-G+2,W,f.c('white',4)); f.rect(0,H-3,W,3,f.c('road',2))
         if side=='l': door(f,6,H-19,9,19,'blue'); shutter(f,21,H-17,18,16,'white',3,'pink')
         else: window(f,8,H-16,8,8,'white',4,'teal',False); window(f,28,H-16,8,8,'white',4,'teal',False)
         fs.append(f)
     hang(cv,*fs,H); tinaco(cv,a+8,b+8,H-3,13,6); tinaco(cv,a+22,b+7,H-3,13,6)
-    cv.box(a+17,b+17,H-3,22,19,19,'blue',(4,3,2)); f=Face(22,19,'l'); door(f,4,5,6,14,'white'); glass(f,14,6,5,6,1); cv.left(f,a+17,b+36,H+16); g=Face(19,19,'r'); glass(g,6,6,7,6,1); g.h_(5,12,9,g.c('white',4)); cv.right(g,a+39,b+36,H+16)
+    cv.box(a+17,b+17,H-3,22,19,19,K('blue',0)[0],(4,3,2)); f=Face(22,19,'l'); door(f,4,5,6,14,'white'); glass(f,14,6,5,6,1); cv.left(f,a+17,b+36,H+16); g=Face(19,19,'r'); glass(g,6,6,7,6,1); g.h_(5,12,9,g.c('white',4)); cv.right(g,a+39,b+36,H+16)
     cv.top(a+16,b+16,24,21,H+16,lambda q,w:C('white',3 if int(q)%3 else 2)); antenna(cv,a+22,b+22,H+16)
     if T is not None: x,y=P(a+39,b+22,H+7); [cv.px(x-q,y+(q//2)-j,C('lamp',1 if T in(0,3,4) else 0) if T!=2 else C('glow',2)) for q in range(5) for j in range(3)]   # whoever lives up here is watching the match
-    x,y=P(a+7,b+38,H-3); pot(cv,x,y,'pink',3,.8); x,y=P(a+13,b+41,H-3); pot(cv,x,y,None,5,.7); line_of_clothes(cv,a+38,b+4,a+42,b+40,H+13,2); return cv
+    x,y=P(a+7,b+38,H-3); pot(cv,x,y,'pink',3,.8); x,y=P(a+13,b+41,H-3); pot(cv,x,y,None,5,.7); line_of_clothes(cv,a+38,b+4,a+42,b+40,H+13,2); own('dress',cv,H); return cv
 def notaria():
     """Three copies, two witnesses, four columns, one window. It closes at two."""
-    H=52; cv,a,b=base(H+34); cv.top(a,b,W,W,H,lambda q,w:C('stone',4 if (int(q)//11+int(w)//11)%2 else 5)); fs=[]
+    H=52; cv,a,b=base(H+34); cv.top(a,b,W,W,H,lambda q,w:C(*K('stone',4 if (int(q)//11+int(w)//11)%2 else 5))); fs=[]
     for side in'lr':
-        f=Face(W,H,side); wall(f,'stone',4,seed=6,rough=.4); cornice(f,0,'stone',5); f.rect(0,5,W,6,f.c('stone',4)); f.h_(0,11,W,f.c('stone',2)); under(f,12,2)
-        for q in range(16,H,6): f.h_(0,q,W,f.c('stone',3))
+        f=Face(W,H,side); wall(f,*K('stone',4),seed=6,rough=.4); cornice(f,0,*K('stone',5)); f.rect(0,5,W,6,f.c(*K('stone',4))); f.h_(0,11,W,f.c(*K('stone',2))); under(f,12,2)
+        for q in range(16,H,6): f.h_(0,q,W,f.c(*K('stone',3)))
+        own('skin',f)
         if side=='r':
             for k in range(2): window(f,8+k*20,17,8,14,'white',4,'teal',True); window(f,8+k*20,H-15,8,8,'white',3,'teal',False)
             if BUSY:
@@ -139,11 +148,11 @@ def notaria():
     for i in range(W-2):
         t=round(9*(1-abs(i-(W-2)/2)/((W-2)/2))); x,y=P(a+1+i,7,42)
         for j in range(t+1): cv.px(x,y-j,C('white',4 if j==t else 3 if 4<i<W-7 else 2))
-    cv.box(a+15,b+15,H,15,15,9,'stone',(5,4,2)); x,y=P(a+22,b+22,H+9); cv.blob(x,y-3,10,10,'teal',1,4); cv.rect(x-11,y+1,22,1,C('stone',5)); cv.v_(x,y-19,7,C('gold',3)); cv.px(x,y-20,C('gold',4)); x,y=P(a+22,b+30,H+5); cv.ell(x+.5,y+.5,3.5,3.5,C('white',4))
+    cv.box(a+15,b+15,H,15,15,9,'stone',(5,4,2)); x,y=P(a+22,b+22,H+9); cv.blob(x,y-3,10,10,K('teal',0)[0],1,4); cv.rect(x-11,y+1,22,1,C('stone',5)); cv.v_(x,y-19,7,C('gold',3)); cv.px(x,y-20,C('gold',4)); x,y=P(a+22,b+30,H+5); cv.ell(x+.5,y+.5,3.5,3.5,C('white',4))
     if T is None: cv.v_(x,y-2,3,INK); cv.h_(x,y,3,INK)
     else:
         cv.line(x,y,x+round(2*sin(turn())),y-round(2*cos(turn())),INK); cv.px(x+1,y,C('red',2))
-    return cv
+    own('dress',cv,H); return cv
 def muro():
     """Load-bearing and dishwasher safe."""
     H=30; cv,a,b=base(H+24); fs=[]
@@ -626,13 +635,15 @@ def write(game):
     from intro import catalogue_intro
     flat=catalogue_campaign(); solid={**catalogue(),**catalogue_cu(),**catalogue_castle(),**catalogue_events()}
     flat.update(catalogue_intro())                               # last: which windows are lit at night follows the order they are drawn in
-    for n,(cs,names,sh,*kind) in {**solid,**flat}.items():
+    from clubes import catalogue_clubs
+    clubs=catalogue_clubs(sys.modules[__name__])                 # and these after it, for the same reason
+    for n,(cs,names,sh,*kind) in {**solid,**flat,**clubs}.items():
         if n in flat: im=np.concatenate([np.dstack([LUT[c.p],np.where(c.p>0,254,0).astype(np.uint8)]) for c in cs],1); size,piv=(cs[0].w,cs[0].h),(0,0)
         else: im,size,piv=rgba(cs,sh)
         if kind:                                                     # many pieces: rows of twenty, so no phone meets a picture too wide for it
             w,h=size; n_=len(cs); im=np.concatenate([np.pad(im[:,r*20*w:(r+1)*20*w],((0,0),(0,max(0,20*w-im[:,r*20*w:(r+1)*20*w].shape[1])),(0,0))) for r in range((n_+19)//20)])
         p='render/pixel/px_%s.png'%n; Image.fromarray(im,'RGBA').save(G+p,optimize=True)
-        A.append(dict(id='px_'+n,category=n.split('_')[0],path='res://assets/'+p,canvas=list(size),pivot=[int(v) for v in piv],rights='project-original-procedural',runtime_use='match',export_sha256=hashlib.sha256(open(G+p,'rb').read()).hexdigest(),export_recipe='art/pixel/juego.py',**({'frames':names} if names else {}),**({'pieces':True} if kind else {})))
+        A.append(dict(id='px_'+n,category=n.split('_')[0],path='res://assets/'+p,canvas=list(size),pivot=[int(v) for v in piv],rights='project-original-procedural',runtime_use='match',export_sha256=hashlib.sha256(open(G+p,'rb').read()).hexdigest(),export_recipe='art/pixel/juego.py',**({'frames':names} if names else {}),**({'pieces':True} if kind else {}),**({'on_demand':True} if n in clubs else {})))
     d=json.load(open(G+'pixel-pack.json')); d['assets']=[a for a in d['assets'] if a['export_recipe']!='art/pixel/juego.py']+A; json.dump(d,open(G+'pixel-pack.json','w'),separators=(',',':')); print(len(A),'sprites',sum(os.path.getsize(G+a['path'][13:]) for a in A)//1024,'KB')
 def see(path):
     from PIL import Image

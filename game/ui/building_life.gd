@@ -22,7 +22,7 @@ func clear() -> void:
 	_standing.clear()
 	_hp.clear()
 
-## `view` answers art_of(entity), ground_of(entity) and seen(entity); `quiet` leaves out what flies about.
+## `view` answers art_of(entity), club_of(entity), ground_of(entity) and seen(entity); `quiet` leaves out what flies about.
 func step(sim: RefCounted, clock: float, view: Dictionary, quiet: bool) -> void:
 	busy_depots.clear()
 	for id in sim.entities:
@@ -43,13 +43,13 @@ func step(sim: RefCounted, clock: float, view: Dictionary, quiet: bool) -> void:
 			for x in [-30, 0, 30]:
 				puffs.append({"at": ground + Vector2(x, -absi(x) / 2 + 4), "start": clock})
 		_hp[id] = int(e.hp)
-		_standing[id] = {"ground": ground, "art": view.art_of.call(e), "kind": str(e.kind), "tile": e.pos, "complete": bool(e.complete)}
+		_standing[id] = {"ground": ground, "art": view.art_of.call(e), "kind": str(e.kind), "club": view.club_of.call(e) if view.has("club_of") else "", "tile": e.pos, "complete": bool(e.complete)}
 	for id in _standing.keys():
 		if sim.entities.has(id):
 			continue
 		var gone: Dictionary = _standing[id]
 		if gone.complete:
-			falls.append({"ground": gone.ground, "kind": gone.kind, "tile": gone.tile, "start": clock, "depth": gone.tile.x + gone.tile.y})
+			falls.append({"ground": gone.ground, "kind": gone.kind, "club": gone.club, "tile": gone.tile, "start": clock, "depth": gone.tile.x + gone.tile.y})
 		_standing.erase(id)
 		_hp.erase(id)
 	falls = falls.filter(func(fall: Dictionary) -> bool: return clock - fall.start < FALL_MS)
@@ -72,5 +72,5 @@ func pose(e: Dictionary, ours: bool, clock: float, still: bool) -> String:
 	var beat := int(clock / BEAT + int(e.get("id", 0)) * 2.7) % 6
 	return "%s_%d" % ["busy" if is_busy(e, ours) and e.kind in ["command_post", "barracks", "depot", "registry"] else "calm", beat]
 
-static func fall_art(kind: String) -> String:
-	return "px_building_%s_fall" % ("roma_command_post" if kind == "command_post" else kind)
+static func fall_art(kind: String, club: String = "") -> String:
+	return "px_building_%s%s_fall" % ["roma_command_post" if kind == "command_post" else kind, "" if club == "" else "_" + club]
