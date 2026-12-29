@@ -9,7 +9,6 @@ const DAY := [
 	{"id": "gas", "at": 100.0, "speed": 1.5, "sound": "gas", "cry_at": 2.0, "cry": "Gaaas! Cooking gas!"},
 	{"id": "fierro", "at": 190.0, "speed": 1.2, "sound": "fierro", "cry_at": 2.0, "cry": "Mattresses, washers, old iron: we buy it all!"},
 	{"id": "tortas", "at": 220.0, "stay": 65.0, "sound": "tortas", "cry_at": 1.0, "cry": "Tortas! Sandwiches with everything!"},
-	{"id": "pesero", "at": 317.0, "sound": "pesero", "cry_at": 0.0},
 	{"id": "quesas", "at": 480.0, "stay": 340.0, "sound": "quesadilla", "cry_at": 1.0, "cry": "With cheese, or without cheese?"},
 ]
 const CRY_SECONDS := 4.0

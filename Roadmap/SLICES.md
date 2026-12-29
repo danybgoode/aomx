@@ -327,6 +327,6 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 
 ## Slice 49 — Street life
 - **Goal:** the city passes by on its own, and you can tell the time by who is shouting. Owner's pick of 2026-12-28.
-- **Deliverables:** the garbage bell at 0:25 (a bell man walks ahead of the truck), the gas truck at 1:40, the scrap truck at 3:10, a torta stand at 3:40, a pesero's horn in Rush hour and a quesadilla stand from 8:00 (`game/ui/street_life.gd`). Each one is heard, and says its line in a bubble. Three more yellow dogs walk, scratch and sleep near home. Trucks only take open streets and are drawn only where you can see. Pixel art only; nobody bumps into them and no rule knows they are there.
+- **Deliverables:** the garbage bell at 0:25 (a bell man walks ahead of the truck), the gas truck at 1:40, the scrap truck at 3:10, a torta stand at 3:40, a pesero's horn when Rush hour starts and a quesadilla stand from 8:00 (`game/ui/street_life.gd`). Each one is heard, and says its line in a bubble. Three more yellow dogs walk, scratch and sleep near home. Trucks only take open streets and are drawn only where you can see. Pixel art only; nobody bumps into them and no rule knows they are there.
 - **Acceptance:** `street_life_test` (every map has a way through, nothing shows where you can't see, mute is mute, the match hash never moves); the exported Web build played; the owner's look.
 - **Status:** 🏗️ in review, client only (rules, content, saves and host unchanged).

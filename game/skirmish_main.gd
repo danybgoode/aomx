@@ -264,6 +264,7 @@ var street_voice: AudioStreamPlayer
 var street_passing: Array[Dictionary] = []
 var street_spots: Dictionary = {}
 var street_search := -1
+var street_rush := false
 var lamps_turn := ""
 var lamps_texture: ImageTexture
 # Maqueta life (view-only, never in the simulation or its hash): hit flashes, debris, rubble and critters.
@@ -4308,6 +4309,7 @@ func _step_street_life() -> void:
 		street_life = null
 		street_spots.clear()
 		street_search = -1
+		street_rush = sim.rush_ticks_left() > 0
 		street_voice.stop()
 	var cry := StreetLife.cry_between(street_second, second)
 	street_second = second
@@ -4326,6 +4328,11 @@ func _step_street_life() -> void:
 		street_life = StreetLife.new(Vector2i(sim.map_width, sim.map_height), open, sim.entities[post].pos)
 	var beat := 0 if reduced_motion else int(Time.get_ticks_msec() / 140)
 	var heard_at := _center_tile()
+	# Rush hour has its own voice: whoever is stuck behind a pesero.
+	var rush: bool = sim.rush_ticks_left() > 0
+	if rush and not street_rush:
+		_street_cry("pesero", sim.entities[sim._find(Skirmish.HUMAN, "command_post")].pos if sim._find(Skirmish.HUMAN, "command_post") != -1 else heard_at)
+	street_rush = rush
 	for index in StreetLife.DAY.size():
 		var who: Dictionary = StreetLife.DAY[index]
 		var since: float = second - float(who.at)

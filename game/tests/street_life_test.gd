@@ -28,7 +28,7 @@ func _run() -> void:
 		var index: int = StreetLife.cry_between(step * 0.1, (step + 1) * 0.1)
 		if index >= 0:
 			heard.append(StreetLife.DAY[index].id)
-	check(heard == ["basura", "gas", "fierro", "tortas", "pesero", "quesas"], "each one is heard once, in order: %s" % [heard])
+	check(heard == ["basura", "gas", "fierro", "tortas", "quesas"], "each one is heard once, in order: %s" % [heard])
 	check(StreetLife.cry_between(10.0, 400.0) == -1, "loading a match does not play the whole morning")
 	for who in StreetLife.DAY:
 		check(load("res://assets/audio/street/%s.mp3" % who.sound) is AudioStream, "%s has a voice" % who.id)
@@ -99,10 +99,15 @@ func _run() -> void:
 	sim.tick_number = 1021
 	client._step_street_life()
 	check(client.street_voice.stream != null and client.street_voice.stream.resource_path.ends_with("gas.mp3"), "you hear the gas truck")
+	sim.tick_number = int(sim.content.city.payday_tick) - 1
+	client._step_street_life()
+	sim.tick_number += 2
+	client._step_street_life()
+	check(sim.rush_ticks_left() > 0 and client.street_voice.stream.resource_path.ends_with("pesero.mp3"), "Rush hour honks")
 	client.street_voice.stream = null
 	client.hud_ui.sound_mute.button_pressed = true
 	sim.tick_number = 1019
-	client.street_second = 101.9
+	client._step_street_life()
 	sim.tick_number = 1021
 	client._step_street_life()
 	check(client.street_voice.stream == null, "mute is mute")
