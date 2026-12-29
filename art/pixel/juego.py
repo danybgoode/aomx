@@ -636,6 +636,8 @@ def write(game):
     flat=catalogue_campaign(); solid={**catalogue(),**catalogue_cu(),**catalogue_castle(),**catalogue_events()}
     flat.update(catalogue_intro())                               # last: which windows are lit at night follows the order they are drawn in
     from clubes import catalogue_clubs
+    from lluvia import catalogue_rain
+    solid.update(catalogue_rain())
     clubs=catalogue_clubs(sys.modules[__name__])                 # and these after it, for the same reason
     for n,(cs,names,sh,*kind) in {**solid,**flat,**clubs}.items():
         if n in flat: im=np.concatenate([np.dstack([LUT[c.p],np.where(c.p>0,254,0).astype(np.uint8)]) for c in cs],1); size,piv=(cs[0].w,cs[0].h),(0,0)

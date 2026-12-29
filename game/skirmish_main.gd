@@ -7,6 +7,7 @@ const ArtCatalog = preload("res://art_catalog.gd")
 const PixelActor = preload("res://pixel_actor.gd")
 const RulesContent = preload("res://rules_content.gd")
 const BuildingLife = preload("res://ui/building_life.gd")
+const Rain = preload("res://ui/rain.gd")
 const CrispPixelShader = preload("res://ui/crisp_pixel.gdshader")
 const BattleHud = preload("res://ui/battle_hud.gd")
 const HomeScreen = preload("res://ui/home_screen.gd")
@@ -282,6 +283,10 @@ var street_life: StreetLife
 var street_sim := 0
 var street_second := 0.0
 var street_voice: AudioStreamPlayer
+var rain := Rain.new()
+var rain_ground: Array = []
+var rain_board := -1
+var rain_voice: AudioStreamPlayer
 var street_passing: Array[Dictionary] = []
 var street_spots: Dictionary = {}
 var street_search := -1
@@ -400,6 +405,10 @@ func _ready() -> void:
 	order_audio = cue_voices[0]
 	street_voice = AudioStreamPlayer.new()
 	add_child(street_voice)
+	rain_voice = AudioStreamPlayer.new()
+	rain_voice.stream = load("res://assets/audio/street/lluvia.ogg")
+	(rain_voice.stream as AudioStreamOggVorbis).loop = true
+	add_child(rain_voice)
 	_load_audio_settings()
 	instructions = Label.new()
 	instructions.visible = false
@@ -1786,6 +1795,7 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 func _process(delta: float) -> void:
 	_step_maqueta_life(delta)
 	_step_pixel_life(delta)
+	_step_rain(delta)
 	_step_street_life()
 	for i in range(cue_effects.size() - 1, -1, -1):
 		cue_effects[i].seconds = float(cue_effects[i].seconds) - delta
@@ -4517,6 +4527,8 @@ func _draw_street_rules(visible_board: Rect2) -> void:
 func _draw_sky(visible_board: Rect2) -> void:
 	if sim.event_on("se_fue_la_luz"):
 		draw_rect(visible_board, Color(0.04, 0.04, 0.16, 0.34))
+	elif art_style == "pixel":
+		_draw_pixel_rain(visible_board)
 	elif sim.event_on("lluvia"):
 		draw_rect(visible_board, Color(0.16, 0.24, 0.4, 0.16))
 		var fall := 0.0 if reduced_motion else fmod(float(Time.get_ticks_msec()) * 0.35, 90.0)
@@ -4526,8 +4538,81 @@ func _draw_sky(visible_board: Rect2) -> void:
 				var drop := from + Vector2(column * 60.0 + posmod(row * 37 + column * 11, 40), (row - 1) * 90.0 + posmod(column * 53, 90) + fall)
 				draw_line(drop, drop + Vector2(-5, 16), Color(0.8, 0.9, 1.0, 0.34), 1.3)
 
+## Two sheets of it, the near one longer and faster, and where some of it lands.
+func _draw_pixel_rain(visible_board: Rect2) -> void:
+	if rain.pour <= 0.0:
+		return
+	draw_rect(visible_board, Color(0.14, 0.2, 0.42, 0.17 * rain.pour))
+	var clock := 0.0 if reduced_motion else pixel_clock
+	for sheet in 1 if reduced_effects else 2:
+		var cell := Vector2(44, 60) if sheet == 0 else Vector2(34, 50)
+		var fall := fmod(clock * (0.42 if sheet == 0 else 0.3), cell.y * 8.0)
+		var size := Vector2(1, 9) if sheet == 0 else Vector2(1, 5)
+		var tint := Color(0.75, 0.9, 1.0, 0.55 if sheet == 0 else 0.34)
+		var first := Vector2i(((visible_board.position - Vector2(0, fall)) / cell).floor())
+		for row in ceili(visible_board.size.y / cell.y) + 2:
+			for column in ceili(visible_board.size.x / cell.x) + 2:
+				var spot := first + Vector2i(column, row)
+				var lot := posmod(spot.x * 41 + posmod(spot.y, 8) * 67 + spot.x * posmod(spot.y, 8) * 13, 100)
+				if lot >= int(rain.pour * 100.0):
+					continue
+				var drop := (Vector2(spot) * cell + Vector2(lot * 37 % int(cell.x), lot * 53 % int(cell.y) + fall)).round()
+				draw_rect(Rect2(drop, size), tint)
+				draw_rect(Rect2(drop + Vector2(-1, size.y), Vector2(1, size.y - 2)), tint)
+	if reduced_effects or reduced_motion:
+		return
+	var turn := int(clock / 90.0)
+	for n in int(visible_board.get_area() / 9000.0 * rain.pour):
+		var life := turn + n
+		var seed := posmod((life / 3) * 7919 + n * 104729, 1000003)
+		var at := visible_board.position + Vector2(seed % maxi(1, int(visible_board.size.x)), seed / 7 % maxi(1, int(visible_board.size.y)))
+		draw_texture(art.frame("px_fx_splash", "f%d" % (life % 3)), at.round())
+
 func _spot_to_screen(spot: Vector2) -> Vector2:
 	return ORIGIN + Vector2((spot.x - spot.y) * TILE_W * 0.5, (spot.x + spot.y) * TILE_H * 0.5)
+
+## The rain keeps the match's time: a paused street doesn't dry.
+func _step_rain(delta: float) -> void:
+	if sim == null or art_style != "pixel" or choosing_faction:
+		rain.clear()
+	elif not paused and not hud_ui.restart_scrim.visible:
+		rain.step(sim.event_on("lluvia") and sim.result == "", delta)
+	var heard: bool = rain.pour > 0.0 and not paused and not hud_ui.sound_mute.button_pressed and hud_ui.sound_volume.value > 0
+	if heard:
+		rain_voice.volume_db = linear_to_db(maxf(0.001, float(hud_ui.sound_volume.value) / 100.0 * rain.pour)) - 15.0
+		if not rain_voice.playing:
+			rain_voice.play()
+	elif rain_voice.playing:
+		rain_voice.stop()
+
+func _draw_puddles(visible_board: Rect2) -> void:
+	if rain.wet <= 0.0 or art_style != "pixel":
+		return
+	for tile: Vector2i in rain_tiles():
+		var at := _tile_to_screen(tile)
+		if not visible_board.grow(40).has_point(at) or not sim.is_explored(Skirmish.HUMAN, tile) or sim.building_tiles.has(tile):
+			continue
+		var pool: Dictionary = rain.puddle(tile)
+		if not pool.is_empty():
+			var id := "px_fx_puddle_%d" % pool.shape
+			draw_texture(art.frame(id, rain.puddle_frame(pool.size, tile, pixel_clock, reduced_motion or reduced_effects)), at + pool.off - art.pivot(id), Color.WHITE if sim.is_visible(Skirmish.HUMAN, tile) else Color(0.6, 0.64, 0.74))
+
+## Water stays on the asphalt; gardens drink it.
+func rain_tiles() -> Array:
+	if rain_board != _board_id():
+		rain_board = _board_id()
+		rain_ground.clear()
+		for y in sim.map_height:
+			for x in sim.map_width:
+				if sim.is_avenue(Vector2i(x, y)) and not sim._wall(Vector2i(x, y)) and not sim._in_district(Vector2i(x, y)):
+					rain_ground.append(Vector2i(x, y))
+	return rain_ground
+
+func _draw_umbrella(foot: Vector2, who: int, color: String, alpha := 1.0) -> void:
+	var beat: int = rain.umbrella(who, pixel_clock, reduced_motion)
+	if beat >= 0:
+		var id := "px_fx_umbrella_" + color
+		draw_texture(art.frame(id, "f%d" % beat), (foot + Vector2(5, -17) - art.pivot(id)).round(), Color(1, 1, 1, alpha))
 
 func _step_street_life() -> void:
 	street_voice.stream_paused = paused or hud_ui.restart_scrim.visible
@@ -4846,6 +4931,8 @@ func _draw_passing(passing: Dictionary) -> void:
 	draw_texture(passing.texture, foot - passing.foot, Color(1, 1, 1, passing.alpha))
 	if passing.flip:
 		draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset(), 0.0, Vector2.ONE * board_zoom)
+	if passing.person or passing.art == "px_prop_bellman":
+		_draw_umbrella(foot, str(passing.art).length(), "gold" if passing.art == "px_prop_bellman" else "pink", passing.alpha)
 
 ## On the far corner of a crossing, where it never stands in front of anyone.
 func _draw_lamp_post(tile: Vector2i) -> void:
@@ -5086,6 +5173,10 @@ func _draw_source(site: Dictionary, visible_board: Rect2) -> void:
 	if (resource_id == hovered_source_id or source.pos == selected_source_tile):
 		_draw_sprite_outline(art_id, art_rect, MARK_BLUE)
 	draw_texture(art.texture(art_id), art_rect.position, Color.WHITE if visible and state == 2 else resource_tint.darkened(0.2) if visible and state == 1 else Color(0.43, 0.47, 0.5, 0.8) if visible else Color(0.52, 0.57, 0.68, 0.9))
+	if art_style == "pixel" and resource_id in Rain.TARPED and not site.get("field", false):
+		var tarp: int = rain.tarp(source.pos, pixel_clock, reduced_motion)
+		if tarp >= 0:
+			draw_texture(art.frame("px_fx_lona", "f%d" % tarp), ground - art.pivot("px_fx_lona"), Color.WHITE if visible else Color(0.52, 0.57, 0.68, 0.9))
 	if visible:
 		var gauge := Rect2(ground + Vector2(-14, -art.pivot(art_id).y - 5.0), Vector2(28, 5))
 		draw_rect(gauge, Color("17212a"))
@@ -5429,6 +5520,7 @@ func _draw() -> void:
 				_draw_sprite_outline("prop_metro", station_rect, MARK_BLUE)
 			draw_texture(art.texture("prop_metro"), station_rect.position, Color.WHITE if sim.is_visible(Skirmish.HUMAN, station) else Color(0.6, 0.64, 0.74))
 	_draw_maqueta_ground(visible_board)
+	_draw_puddles(visible_board)
 	if art_style == "pixel":
 		_draw_pixel_fallen(visible_board)
 	_draw_street_rules(visible_board)
@@ -5521,6 +5613,8 @@ func _draw() -> void:
 			draw_string(ThemeDB.fallback_font, label_origin + Vector2(0, 12), label, HORIZONTAL_ALIGNMENT_CENTER, label_width, 11, Color.WHITE)
 		if flip:
 			draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset(), 0.0, Vector2.ONE * board_zoom)
+		if e.kind == "worker" and not pixel.is_empty():
+			_draw_umbrella(ground, id, _faction_color(e.side))
 		if e.kind in ["armored", "siege"] and pixel.is_empty() and (selected or id == hovered_entity_id):
 			var badge_color := Color("79a9df") if e.kind == "armored" else Color("e9bc66")
 			var badge := Rect2(ground + Vector2(-10, -46), Vector2(20, 16))
