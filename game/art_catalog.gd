@@ -44,30 +44,41 @@ func load_manifest(include_pilot: bool = false) -> void:
 			# An export may leave out art it never draws (Pocket skips the RTS's Maqueta units).
 			if (str(record.id).begins_with("mq_") or str(record.id).begins_with("il_") or str(record.id).begins_with("px_")) and not ResourceLoader.exists(record.path):
 				continue
-			var texture: Resource = ResourceLoader.load(record.path)
-			assert(texture is Texture2D, "Missing art texture: " + record.path)
-			if int(record.get("scale", 1)) > 1:
-				_load_scaled(id, record, (texture as Texture2D).get_image())
-				continue
-			if record.has("frames"):
-				# A strip: the first frame stands for the sprite, the rest answer frame().
-				var strip: Image = (texture as Texture2D).get_image()
-				var size := Vector2i(int(record.canvas[0]), int(record.canvas[1]))
-				var columns := strip.get_width() / size.x
-				for index in record.frames.size():
-					var pose := strip.get_region(Rect2i(Vector2i(size.x * (index % columns), size.y * (index / columns)), size))
-					var key := "%s/%s" % [id, record.frames[index]]
-					textures[key] = ImageTexture.create_from_image(pose)
-					if record.has("pieces"):
-						# One drawing per tile of something big, like the stadium: each stands, and hides people, on its own.
-						records[key] = {"pivot": record.pivot, "canvas": record.canvas}
-						hit_images[key] = pose
-					if index == 0:
-						hit_images[id] = pose
-				textures[id] = textures["%s/%s" % [id, record.frames[0]]]
-				continue
-			textures[id] = texture
-			hit_images[id] = (texture as Texture2D).get_image()
+			# A club's own buildings are read the first time somebody plays as that club.
+			if not record.get("on_demand", false):
+				_load(id, record)
+
+## Reads a picture that load_manifest left for later. False if there is no such picture here.
+func ensure(id: String) -> bool:
+	if not textures.has(id) and records.has(id) and ResourceLoader.exists(records[id].path):
+		_load(id, records[id])
+	return textures.has(id)
+
+func _load(id: String, record: Dictionary) -> void:
+	var texture: Resource = ResourceLoader.load(record.path)
+	assert(texture is Texture2D, "Missing art texture: " + record.path)
+	if int(record.get("scale", 1)) > 1:
+		_load_scaled(id, record, (texture as Texture2D).get_image())
+		return
+	if record.has("frames"):
+		# A strip: the first frame stands for the sprite, the rest answer frame().
+		var strip: Image = (texture as Texture2D).get_image()
+		var size := Vector2i(int(record.canvas[0]), int(record.canvas[1]))
+		var columns := strip.get_width() / size.x
+		for index in record.frames.size():
+			var pose := strip.get_region(Rect2i(Vector2i(size.x * (index % columns), size.y * (index / columns)), size))
+			var key := "%s/%s" % [id, record.frames[index]]
+			textures[key] = ImageTexture.create_from_image(pose)
+			if record.has("pieces"):
+				# One drawing per tile of something big, like the stadium: each stands, and hides people, on its own.
+				records[key] = {"pivot": record.pivot, "canvas": record.canvas}
+				hit_images[key] = pose
+			if index == 0:
+				hit_images[id] = pose
+		textures[id] = textures["%s/%s" % [id, record.frames[0]]]
+		return
+	textures[id] = texture
+	hit_images[id] = (texture as Texture2D).get_image()
 
 # Maqueta sprites are drawn at 2x: keep the full image with mipmaps but report the 1x size, so every
 # draw call, pivot and hit test keeps working in game pixels while the art stays sharp when zoomed in.

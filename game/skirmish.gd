@@ -130,7 +130,11 @@ var lots: Array[Dictionary] = []
 # Whether the city interrupts this match. When and which follows from the seed and the clock.
 var events_on := false
 ## The second player of a room sees themselves as side 0, but lives in side 1's corner. Only their view is built like this.
-var far_seat := false
+## Whose eyes this board is seen through online. The sides are renumbered so whoever looks is always HUMAN: side XOR seat.
+## 0 is the board as the host runs it, and every match against the computer.
+var seat := 0
+## Seats the computer plays in an online 2 v 2. Everywhere else `ai_enabled` says it all.
+var ai_seats: Array[int] = []
 # Per side: dollars the Regios have put away, and the tick the Poblanos lit the mole (0: cold).
 var dollars: Dictionary = {HUMAN: 0, COMPUTER: 0}
 var mole_lit: Dictionary = {HUMAN: 0, COMPUTER: 0}
@@ -163,7 +167,7 @@ var ai_last_rejection := ""
 var team_ai_state: Dictionary = {}
 var pending_footprint := Vector2i(-1, -1)
 
-func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed: int = 1, difficulty: String = "standard", selected_map: String = "la_roma", opponent_faction: String = "", selected_mission: String = "", selected_objective: String = "la_roma", selected_team_mode: bool = false, city_events: bool = false, from_far_seat: bool = false) -> void:
+func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed: int = 1, difficulty: String = "standard", selected_map: String = "la_roma", opponent_faction: String = "", selected_mission: String = "", selected_objective: String = "la_roma", selected_team_mode: bool = false, city_events: bool = false, from_seat: int = 0) -> void:
 	assert(human_faction in FACTION_IDS, "Choose a supported faction.")
 	assert(difficulty in AI_LEVELS, "Choose a supported opponent level.")
 	assert(selected_objective in OBJECTIVE_IDS, "Choose a supported objective.")
@@ -172,7 +176,7 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 	assert(not selected_team_mode or selected_map in RulesContent.TEAM_MAP_IDS and selected_objective == "conquest" and selected_mission.is_empty(), "2v2 requires a solo Conquest match on a map with four homes.")
 	objective_id = selected_objective
 	team_mode = selected_team_mode
-	far_seat = from_far_seat
+	seat = from_seat
 	# The campaign writes its own surprises.
 	events_on = city_events and selected_mission.is_empty()
 	if opponent_faction.is_empty():
@@ -285,18 +289,35 @@ func _twist(kind: String) -> Dictionary:
 	var twist: Dictionary = mission_definition.get("twist", {})
 	return twist if twist.get("kind", "") == kind else {}
 
+func is_computer(side: int) -> bool:
+	return ai_enabled and side != HUMAN or side in ai_seats
+
+## Online 2 v 2: somebody never came, left for good, or is back.
+func set_computer(side: int, plays: bool) -> bool:
+	if not team_mode or side not in _sides() or plays == (side in ai_seats):
+		return false
+	if plays:
+		ai_seats.append(side)
+		ai_seats.sort()
+		if not team_ai_state.has(side):
+			team_ai_state[side] = {"next_role": "melee", "opening": posmod(initial_seed + side, 2), "plan": "opening", "stall_reason": "", "rejections": 0, "last_rejection": ""}
+	else:
+		ai_seats.erase(side)
+	return true
+
 func _sides() -> Array:
 	return [HUMAN, COMPUTER, ALLY, SECOND_OPPONENT] if team_mode else [HUMAN, COMPUTER]
 
 ## Where a side's home has its things: "command_posts", "workers"… or a resource, near or far from home.
 ## The large map mirrors the first pair of homes for the second. A map of real streets has a second pair of its own.
 func _team_start_point(what: String, side: int, expansion: bool = false) -> Vector2i:
-	var corner := side if side < 2 else side - 2
+	side = side ^ seat
+	var corner := side % 2
 	var group := "expansion_sources" if expansion else "sources"
 	if side >= 2 and not team_homes.is_empty():
 		return _point(team_homes[group][what][corner] if what in RESOURCE_IDS else team_homes[what][corner])
 	var points: Array = content.map[what] if what not in RESOURCE_IDS else content.resources[what].expansion_positions if expansion else content.resources[what].source_positions
-	var point := _point(points[1 - corner if far_seat else corner])
+	var point := _point(points[corner])
 	return Vector2i(map_width - 1 - point.x, point.y) if side >= 2 else point
 
 func _free_start_tile(side: int, near: Vector2i) -> Vector2i:
@@ -761,7 +782,7 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 			"actor_id": actor_id, "target": _log_target(target), "game_version": GAME_VERSION,
 			"content_version": CONTENT_VERSION, "test_account": true})
 		next_command += 1
-	elif side != HUMAN and ai_enabled:
+	elif is_computer(side):
 		ai_rejections += 1
 		ai_last_rejection = rejected.reason
 	if side == HUMAN:
@@ -790,6 +811,12 @@ func tick() -> void:
 				_ai_step(side)
 				_save_team_ai(side)
 			_load_team_ai(COMPUTER)
+	elif not ai_seats.is_empty() and tick_number % int(_ai_profile().step_ticks) == 0:
+		_refresh_visibility()
+		for side in ai_seats:
+			_load_team_ai(side)
+			_ai_step(side)
+			_save_team_ai(side)
 	_tick_developer()
 	hands.clear()
 	_find_plantones()
@@ -1680,7 +1707,7 @@ func snapshot() -> Dictionary:
 		"events": events_on, "lots": lots.map(func(lot: Dictionary) -> Dictionary: return {"building": lot.building, "claim": lot.claim, "claim_side": lot.claim_side}),
 		"metro_riders": metro_riders.map(func(rider: Dictionary) -> Dictionary: return {"entity": _entity_state(rider.entity), "arrival": rider.arrival, "exit": [rider.exit.x, rider.exit.y]}),
 		"entities": list, "projectiles": projectiles.map(func(p: Dictionary) -> Dictionary: return {"target_id": p.target_id, "tile": [p.tile.x, p.tile.y], "origin": [p.origin.x, p.origin.y], "damage": p.damage, "launch": p.launch, "arrival": p.arrival}),
-		"explored": _sides().map(func(side: int) -> Array: return _sorted_points(explored_tiles[side])),
+		"explored": _sides().map(func(side: int) -> Array: return _explored_points(side)),
 		"last_seen": _sides().map(func(side: int) -> Array: return _sorted_sight_memory(side)),
 		"next_id": next_id, "next_command": next_command, "ai_next_role": ai_next_role,
 		"ai_enabled": ai_enabled, "ai_difficulty": ai_difficulty, "ai_opening": ai_opening,
@@ -1889,7 +1916,7 @@ func _tick_gather(e: Dictionary) -> void:
 
 func renews_fields(side: int) -> bool:
 	# The computer replants through _ai_plant_field, which keeps a reserve.
-	return field_renewal[side] and not (ai_enabled and side != HUMAN)
+	return field_renewal[side] and not is_computer(side)
 
 func _renew_field(e: Dictionary) -> bool:
 	# The worker whose field ran out pays the usual price to plant it again.
@@ -3493,6 +3520,16 @@ func _line_visible(from: Vector2i, to: Vector2i) -> bool:
 		if _wall(tile) or (elevated_tiles.has(tile) and not elevated_tiles.has(from)):
 			return false
 	return true
+
+## Written out ten times a second online, and it only changes when somebody walks somewhere new: a street once seen stays seen.
+var _explored_written := {}
+
+func _explored_points(side: int) -> Array:
+	var written: Array = _explored_written.get(side, [])
+	if written.size() != explored_tiles[side].size():
+		written = _sorted_points(explored_tiles[side])
+		_explored_written[side] = written
+	return written.duplicate()
 
 func _sorted_points(points: Dictionary) -> Array:
 	var keys: Array = points.keys()

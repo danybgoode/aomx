@@ -58,5 +58,36 @@ func _run() -> void:
 		square.light()
 		check(square.material.get_shader_parameter("dark") == 1.0, "the square is lit at night")
 		check(square.material.get_shader_parameter("zoom") >= maxf(size.x / 640.0, size.y / 360.0) - 0.001, "the square fills %s" % size)
+	_table()
 	print("pixel menu test: %d failures" % failures)
 	quit(1 if failures else 0)
+
+## The table for four: your team first wherever you sit, only the host starts, and a taken chair is not a button.
+func _table() -> void:
+	var home: Control = HomeScreen.new()
+	root.add_child(home)
+	home.section = "multiplayer"
+	var picked := []
+	home.chair_picked.connect(func(side: int) -> void: picked.append(side))
+	var clubs := ["regios", "oaxaquenos", "poblanos", "veracruzanos"]
+	var seats := range(4).map(func(side: int) -> Dictionary: return {"taken": side in [0, 3], "you": side == 3, "host": side == 0, "computer": false, "club": clubs[side]})
+	home.set_table(seats, "code")
+	check(home.at_table and home.blocks.table.visible and not home.blocks.host.get_parent().visible, "the table takes the page")
+	check(home.tables[0].get_meta("sides") == [1, 3] and home.tables[0].selected == 1 and home.tables[1].selected == -1, "you are in your own team")
+	check(home.table_scene.chairs == [false, true, true, false], "whoever arrived is sitting")
+	check(not home.table_start.visible, "a guest does not start")
+	home.tables[1].cards[0].pressed.emit()
+	home.tables[0].cards[0].pressed.emit()
+	check(picked == [1] and home.tables[0].selected == 1 and home.tables[1].selected == -1, "a free chair is asked for, a taken one is not: %s" % [picked])
+	seats[0].you = true
+	seats[3].you = false
+	home.set_table(seats, "code")
+	check(home.table_start.visible and not home.table_start.disabled, "the host starts once somebody is here")
+	seats[3].taken = false
+	home.set_table(seats, "code")
+	check(home.table_start.disabled, "but not alone")
+	home._size_room(1)
+	check(home.room_board.selected == 1 and not home.room_board.cards[0].visible, "La Roma has no room for four")
+	home.set_table([])
+	check(not home.blocks.table.visible and home.blocks.host.get_parent().visible, "and leaving puts the table away")
+	home.queue_free()

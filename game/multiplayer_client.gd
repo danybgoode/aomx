@@ -3,6 +3,8 @@ extends Node
 signal joined(info: Dictionary)
 signal room_created(code: String)
 signal state_received(state: Dictionary)
+## The table before a match of four: who sits where.
+signal seats_changed(seats: Array)
 signal order_ack(response: Dictionary)
 signal replay_received(response: Dictionary)
 signal replay_frame_received(response: Dictionary)
@@ -12,6 +14,10 @@ const AlphaConfig = preload("res://alpha_config.gd")
 const Skirmish = preload("res://skirmish.gd")
 const RulesContent = preload("res://rules_content.gd")
 const PROTOCOL_VERSION := 1
+## What the host says no to, in words.
+const ROOM_REASONS := {"rooms_busy": "All the rooms are taken right now. Try again in a few minutes.", "seat_taken": "Somebody sat there first.",
+	"nobody_else_yet": "Nobody else is here yet.", "not_the_host": "Only whoever opened the room can start it.",
+	"room_not_found": "That room is gone. Ask for a new code.", "match_full": "That room is full.", "room_invalid": "That room is full."}
 
 var endpoint := AlphaConfig.MATCH_ENDPOINT
 var invite_code := ""
@@ -29,6 +35,8 @@ var state_request: HTTPRequest
 var order_request: HTTPRequest
 var replay_request: HTTPRequest
 var replay_frame_request: HTTPRequest
+var room_request: HTTPRequest
+var team := false
 var replay_token := ""
 var replay_frame_loading := false
 var poll_timer: Timer
@@ -57,7 +65,7 @@ func _request_node() -> HTTPRequest:
 
 func _reset_requests() -> void:
 	request_generation += 1
-	for request_node in [join_request, create_request, state_request, order_request, replay_request, replay_frame_request]:
+	for request_node in [join_request, create_request, state_request, order_request, room_request, replay_request, replay_frame_request]:
 		if request_node != null:
 			request_node.cancel_request()
 			request_node.queue_free()
@@ -65,6 +73,8 @@ func _reset_requests() -> void:
 	create_request = _request_node()
 	state_request = _request_node()
 	order_request = _request_node()
+	room_request = _request_node()
+	room_request.request_completed.connect(_on_room.bind(request_generation))
 	replay_request = _request_node()
 	replay_frame_request = _request_node()
 	replay_request.timeout = 120.0
@@ -85,7 +95,7 @@ func _versioned_request(installation_id: String) -> Dictionary:
 		"content_hash": RulesContent.load_default().get("hash", ""),
 		"simulation_hash": AlphaConfig.SIMULATION_HASH}
 
-func create_room(installation_id: String, map_id: String = "la_roma") -> void:
+func create_room(installation_id: String, map_id: String = "la_roma", for_four: bool = false) -> void:
 	if joining or creating or endpoint.is_empty() or installation_id.is_empty():
 		problem.emit("Could not create a room. Check your connection.")
 		return
@@ -94,7 +104,9 @@ func create_room(installation_id: String, map_id: String = "la_roma") -> void:
 	status = "creating"
 	var payload := _versioned_request(installation_id)
 	payload["map_id"] = map_id
-	payload["map_hash"] = RulesContent.map_file_hash(map_id)
+	payload["map_hash"] = RulesContent.team_file_hash(map_id) if for_four else RulesContent.map_file_hash(map_id)
+	if for_four:
+		payload["team"] = true
 	var err := create_request.request(endpoint + "/v1/match/create",
 		["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(payload))
 	if err != OK:
@@ -108,7 +120,7 @@ func _on_create(result: int, response_code: int, _headers: PackedStringArray, bo
 	var response := _decode(body)
 	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200 or not response.get("ok", false):
 		status = "error"
-		problem.emit(tr("Room: ") + str(response.get("reason", "connection_failed")).replace("_", " "))
+		_refused(response)
 		return
 	invite_code = str(response.room_code)
 	room_created.emit(invite_code)
@@ -144,11 +156,15 @@ func _on_join(result: int, response_code: int, _headers: PackedStringArray, body
 			return
 		status = "error"
 		reconnecting = false
+		if AlphaConfig.CHANNEL == "public" and ROOM_REASONS.has(reason):
+			problem.emit(ROOM_REASONS[reason])
+			return
 		problem.emit("This build needs an updated match host. Solo play is available." if reason == "version_mismatch" else ("Room: " if AlphaConfig.CHANNEL == "public" else "Private match: ") + reason.replace("_", " "))
 		return
 	# The host says which map the room plays. A build that draws it differently stays out.
 	var room_map := str(response.get("map_id", "la_roma"))
-	if response.has("map_hash") and RulesContent.map_file_hash(room_map) != str(response.map_hash):
+	var drawn := RulesContent.team_file_hash(room_map) if response.get("team", false) == true else RulesContent.map_file_hash(room_map)
+	if response.has("map_hash") and drawn != str(response.map_hash):
 		status = "error"
 		reconnecting = false
 		problem.emit("This build needs an updated match host. Solo play is available.")
@@ -158,6 +174,7 @@ func _on_join(result: int, response_code: int, _headers: PackedStringArray, body
 func _accept_join(response: Dictionary) -> void:
 	match_id = str(response.match_id)
 	side = int(response.side)
+	team = response.get("team", false) == true
 	token = str(response.token)
 	status = str(response.status)
 	if pending_orders.is_empty():
@@ -190,12 +207,39 @@ func _on_state(result: int, response_code: int, _headers: PackedStringArray, bod
 		_reconnect()
 		return
 	status = str(response.status)
+	side = int(response.get("side", side))
 	latest_tick = int(response.get("tick", latest_tick))
 	state_received.emit(response)
 	if status in ["complete", "no_result"]:
 		poll_timer.stop()
 	else:
 		_send_next_order()
+
+func _refused(response: Dictionary) -> void:
+	var reason := str(response.get("reason", "connection_failed"))
+	problem.emit(ROOM_REASONS.get(reason, tr("Room: ") + reason.replace("_", " ")))
+
+func sit(chair: int) -> void:
+	_ask_room("/v1/match/seat", {"side": chair})
+
+func begin() -> void:
+	_ask_room("/v1/match/begin", {})
+
+func _ask_room(path: String, payload: Dictionary) -> void:
+	if token.is_empty() or status != "waiting" or room_request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		return
+	room_request.request(endpoint + path, ["Content-Type: application/json", "X-Aomx-Match-Token: " + token],
+		HTTPClient.METHOD_POST, JSON.stringify(payload))
+
+func _on_room(result: int, _response_code: int, _headers: PackedStringArray, body: PackedByteArray, generation: int) -> void:
+	if generation != request_generation or token.is_empty():
+		return
+	var response := _decode(body)
+	if result != HTTPRequest.RESULT_SUCCESS or not response.get("ok", false):
+		_refused(response)
+	elif response.has("seats"):
+		side = int(response.side)
+		seats_changed.emit(response.seats)
 
 func queue_order(kind: String, actor_id: int, target: Variant) -> Dictionary:
 	if status != "playing":
@@ -246,7 +290,7 @@ func _reconnect() -> void:
 	connect_match(invite_code, player_id)
 
 func _schedule_reconnect() -> void:
-	if Time.get_ticks_msec() - reconnect_started_ms >= 60000:
+	if Time.get_ticks_msec() - reconnect_started_ms >= (600000 if team else 60000):
 		status = "error"
 		reconnecting = false
 		problem.emit("The reconnect window expired. No result was recorded.")
@@ -304,6 +348,7 @@ func leave() -> void:
 	poll_timer.stop()
 	_reset_requests()
 	token = ""
+	team = false
 	replay_token = ""
 	replay_frame_loading = false
 	match_id = ""

@@ -17,6 +17,15 @@ func _initialize() -> void:
 					check(art.textures.has("px_building_%s%s/busy_%d" % [kind, tail, beat]), "%s%s works" % [kind, tail])
 	for kind in ["command_post", "barracks", "depot", "registry", "housing", "bocina", "talavera", "wonder"]:
 		check(art.textures.has(BuildingLife.fall_art(kind) + "/f5"), "%s comes down" % kind)
+	for club in Skirmish.FACTION_IDS:
+		for kind in ["roma_command_post", "barracks", "depot", "registry", "housing"]:
+			var usual: String = "px_building_" + kind
+			var own := "%s_%s" % [usual, club]
+			check(art.records.has(own) and not art.textures.has(own), "%s waits for its club" % own)
+			for tail in ["", "_d1", "_d2", "_fall"]:
+				check(art.ensure(own + tail), "%s%s loads" % [own, tail])
+				check(art.records[own + tail].frames == art.records[usual + tail].frames, "%s%s moves like the usual one" % [own, tail])
+	check(not art.ensure("px_building_talavera_regios"), "and says so when a club has none of its own")
 	var game := Skirmish.new(Skirmish.REGIOS, {}, 7)
 	game.ai_enabled = false
 	var life := BuildingLife.new()

@@ -7,6 +7,7 @@ const ArtCatalog = preload("res://art_catalog.gd")
 const PixelActor = preload("res://pixel_actor.gd")
 const RulesContent = preload("res://rules_content.gd")
 const BuildingLife = preload("res://ui/building_life.gd")
+const Rain = preload("res://ui/rain.gd")
 const CrispPixelShader = preload("res://ui/crisp_pixel.gdshader")
 const BattleHud = preload("res://ui/battle_hud.gd")
 const HomeScreen = preload("res://ui/home_screen.gd")
@@ -147,6 +148,7 @@ var web_import_load_callback
 var online_client: Node
 var online := false
 var online_side := -1
+var online_seats: Array = []  # a room for four: who sits where, as the host last said
 var offline_replay := false
 var replay_recording: Dictionary = {}
 var replay_active := false
@@ -282,6 +284,10 @@ var street_life: StreetLife
 var street_sim := 0
 var street_second := 0.0
 var street_voice: AudioStreamPlayer
+var rain := Rain.new()
+var rain_ground: Array = []
+var rain_board := -1
+var rain_voice: AudioStreamPlayer
 var street_passing: Array[Dictionary] = []
 var street_spots: Dictionary = {}
 var street_search := -1
@@ -353,6 +359,7 @@ func _ready() -> void:
 	online_client.joined.connect(_on_online_joined)
 	online_client.room_created.connect(_on_online_room_created)
 	online_client.state_received.connect(_on_online_state)
+	online_client.seats_changed.connect(_on_online_seats)
 	online_client.order_ack.connect(_on_online_order_ack)
 	online_client.replay_received.connect(_on_online_replay)
 	online_client.replay_frame_received.connect(_on_online_replay_frame)
@@ -400,6 +407,10 @@ func _ready() -> void:
 	order_audio = cue_voices[0]
 	street_voice = AudioStreamPlayer.new()
 	add_child(street_voice)
+	rain_voice = AudioStreamPlayer.new()
+	rain_voice.stream = load("res://assets/audio/street/lluvia.ogg")
+	(rain_voice.stream as AudioStreamOggVorbis).loop = true
+	add_child(rain_voice)
 	_load_audio_settings()
 	instructions = Label.new()
 	instructions.visible = false
@@ -947,12 +958,17 @@ func _build_home(layer: CanvasLayer) -> void:
 	setup_online_create.pressed.connect(_create_online_room)
 	setup_online_copy.pressed.connect(func() -> void: DisplayServer.clipboard_set(setup_online_code.text.strip_edges()))
 	setup_online_button.pressed.connect(_join_online_match)
+	home.chair_picked.connect(func(side: int) -> void: online_client.sit(side))
+	home.table_start.pressed.connect(func() -> void: online_client.begin())
+	home.table_copy.pressed.connect(func() -> void: DisplayServer.clipboard_set(invite_code))
+	home.table_leave.pressed.connect(_leave_table)
 	setup_online_code.text_submitted.connect(_join_online_match.unbind(1))
 	var public := AlphaConfig.CHANNEL == "public"
 	setup_online_code.placeholder_text = "Room code from a friend" if public else "Private match invite code"
 	setup_online_code.secret = not public
 	setup_online_code.text = invite_code
 	setup_online_create.visible = public
+	home.room_size.visible = public
 	setup_online_copy.visible = public
 	setup_online_copy.disabled = true
 	setup_online_button.text = "Join room" if public else "Join private match · invite and host required"
@@ -1113,6 +1129,8 @@ func _show_setup() -> void:
 		online_client.leave()
 	online = false
 	online_side = -1
+	online_seats = []
+	home.set_table([])
 	offline_replay = false
 	replay_recording = {}
 	replay_active = false
@@ -1489,7 +1507,7 @@ func _create_online_room() -> void:
 		return
 	setup_online_create.disabled = true
 	setup_save_error.text = "Creating room…"
-	online_client.create_room(str(outbox.state.player_id), ROOM_MAPS[home.room_board.selected])
+	online_client.create_room(str(outbox.state.player_id), ROOM_MAPS[home.room_board.selected], home.room_size.selected == 1)
 
 func _on_online_room_created(code: String) -> void:
 	invite_code = code
@@ -1503,6 +1521,12 @@ func _on_online_joined(info: Dictionary) -> void:
 	online = true
 	online_side = int(info.side)
 	match_id = str(info.match_id)
+	if info.get("team", false):
+		invite_code = online_client.invite_code
+		outbox.faction = str(info.seats[online_side].club)
+		setup_save_error.text = "" if info.status == "waiting" else "Loading match…"
+		_on_online_seats(info.seats)
+		return
 	if info.status == "waiting":
 		setup_save_error.text = tr("Share this room code with one friend: ") + invite_code if AlphaConfig.CHANNEL == "public" else "Waiting for the second invited player. Both players need separate codes."
 	elif info.status == "playing":
@@ -1512,9 +1536,45 @@ func _on_online_joined(info: Dictionary) -> void:
 	else:
 		outbox.faction = Skirmish.POBLANOS
 
+## Before the match this is the table. During it, somebody's connection comes and goes.
+func _on_online_seats(seats: Array) -> void:
+	if seats.size() != 4:
+		return
+	var before := online_seats
+	online_seats = seats
+	online_side = online_client.side
+	outbox.faction = str(seats[online_side].club)
+	if choosing_faction:
+		if before != seats:
+			home.table_scene.still = reduced_motion
+			home.set_table(seats if online_client.status == "waiting" else [], invite_code)
+		return
+	if before.size() != 4:
+		return
+	for side in 4:
+		if side == online_side or bool(before[side].computer) == bool(seats[side].computer):
+			continue
+		var friend := side % 2 == online_side % 2
+		if seats[side].computer:
+			hud_ui.show_notice("Your friend lost the connection. The computer plays for them until they return." if friend else "A rival lost the connection. The computer plays for them until they return.", true)
+		else:
+			hud_ui.show_notice("Your friend is here. The computer gave back the seat." if friend else "A rival is here. The computer gave back the seat.", true)
+
+func _leave_table() -> void:
+	online_client.leave()
+	online = false
+	online_side = -1
+	online_seats = []
+	setup_save_error.text = ""
+	setup_online_copy.disabled = true
+	setup_online_code.text = ""
+	home.set_table([])
+
 func _on_online_state(response: Dictionary) -> void:
 	if not online or response.get("match_id") != match_id:
 		return
+	if response.has("seats"):
+		_on_online_seats(response.seats)
 	if response.status == "no_result":
 		var terminal: Dictionary = response.get("terminal", {})
 		var reason := str(terminal.get("reason", "host_unavailable"))
@@ -1559,7 +1619,7 @@ func _on_online_state(response: Dictionary) -> void:
 	if response.status == "complete" and not completion_queued:
 		var terminal: Dictionary = response.get("terminal", {})
 		var results: Array = terminal.get("results", [])
-		if results.size() == 2 and results[online_side] in ["win", "loss", "draw"]:
+		if results.size() > online_side and results[online_side] in ["win", "loss", "draw"]:
 			var saved: Dictionary = outbox.queue("match_completed", match_id, str(results[online_side]), false, "multiplayer")
 			completion_queued = saved.ok
 			if not saved.ok:
@@ -1786,6 +1846,7 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 func _process(delta: float) -> void:
 	_step_maqueta_life(delta)
 	_step_pixel_life(delta)
+	_step_rain(delta)
 	_step_street_life()
 	for i in range(cue_effects.size() - 1, -1, -1):
 		cue_effects[i].seconds = float(cue_effects[i].seconds) - delta
@@ -2550,6 +2611,14 @@ func _card_art(kind: String) -> Texture2D:
 ## The club a side plays for, so its own people get their name, look and words.
 func _club(side: int) -> String:
 	return str(sim.factions[side]) if sim != null and side >= 0 and side < sim.factions.size() else ""
+
+## A club's own version of a building, or "" where it has none: the classic rival and the menus keep the usual ones.
+func _club_building_art(name: String, side: int) -> String:
+	if art_style != "pixel" or _club(side) == "":
+		return ""
+	var tail := name.right(3) if name.ends_with("_d1") or name.ends_with("_d2") else ""
+	var id := "px_building_%s_%s%s" % [name.trim_suffix(tail), _club(side), tail]
+	return id if art.ensure(id) else ""
 
 ## The sprite of a club's own person in this role, or "" when it fields the usual one.
 func _club_unit_art(kind: String, color: String, club: String, tier: int) -> String:
@@ -3865,6 +3934,9 @@ func _actor_art_id(entity: Dictionary) -> String:
 			var full_health := float(sim._starting_health(entity.side, kind))
 			var share := float(entity.get("hp", full_health)) / maxf(1.0, full_health)
 			var damaged := "mq_building_%s%s" % ["roma_command_post" if kind == "command_post" else kind, "_d2" if share < 0.4 else "_d1" if share < 0.7 else ""]
+			var own_look := _club_building_art(damaged.trim_prefix("mq_building_"), entity.side)
+			if own_look != "":
+				return own_look
 			if art.records.has(damaged):
 				return damaged
 		return building_id if art.records.has(building_id) else "mq_building_" + kind if art.records.has("mq_building_" + kind) else "building_cdmx_registry"
@@ -3999,9 +4071,13 @@ func _step_pixel_life(delta: float) -> void:
 		pixel_glide.clear()
 		pixel_fallen.clear()
 		building_life.clear()
+		for club in sim.factions.values():
+			for kind in ["roma_command_post", "barracks", "depot", "housing", "registry"]:
+				for tail in ["", "_d1", "_d2", "_fall"]:
+					art.ensure("px_building_%s_%s%s" % [kind, club, tail])
 	if not paused:
 		pixel_clock += delta * 1000.0
-	building_life.step(sim, pixel_clock, {"art_of": _actor_art_id, "ground_of": _actor_ground, "seen": _is_building_seen}, reduced_effects or reduced_motion)
+	building_life.step(sim, pixel_clock, {"art_of": _actor_art_id, "club_of": func(e: Dictionary) -> String: return _club(e.side), "ground_of": _actor_ground, "seen": _is_building_seen}, reduced_effects or reduced_motion)
 	var busy := not pixel_fallen.is_empty() or not pixel_glide.is_empty()
 	for id in sim.entities:
 		var e: Dictionary = sim.entities[id]
@@ -4063,7 +4139,9 @@ func _draw_fx(kind: String, at: Vector2, beat: int) -> void:
 ## It goes down in its own dust, and what is left is a lot for sale (fx_rubble).
 func _draw_fall(fall: Dictionary) -> void:
 	var since: float = pixel_clock - fall.start
-	var id := BuildingLife.fall_art(fall.kind)
+	var id := BuildingLife.fall_art(fall.kind, fall.club)
+	if not art.ensure(id):
+		id = BuildingLife.fall_art(fall.kind)
 	if since < BuildingLife.FALL * 6.0 and not reduced_motion:
 		draw_texture(art.frame(id, "f%d" % int(since / BuildingLife.FALL)), fall.ground - art.pivot(id))
 	if since > 150.0 and not reduced_motion and not reduced_effects:
@@ -4500,6 +4578,8 @@ func _draw_street_rules(visible_board: Rect2) -> void:
 func _draw_sky(visible_board: Rect2) -> void:
 	if sim.event_on("se_fue_la_luz"):
 		draw_rect(visible_board, Color(0.04, 0.04, 0.16, 0.34))
+	elif art_style == "pixel":
+		_draw_pixel_rain(visible_board)
 	elif sim.event_on("lluvia"):
 		draw_rect(visible_board, Color(0.16, 0.24, 0.4, 0.16))
 		var fall := 0.0 if reduced_motion else fmod(float(Time.get_ticks_msec()) * 0.35, 90.0)
@@ -4509,8 +4589,81 @@ func _draw_sky(visible_board: Rect2) -> void:
 				var drop := from + Vector2(column * 60.0 + posmod(row * 37 + column * 11, 40), (row - 1) * 90.0 + posmod(column * 53, 90) + fall)
 				draw_line(drop, drop + Vector2(-5, 16), Color(0.8, 0.9, 1.0, 0.34), 1.3)
 
+## Two sheets of it, the near one longer and faster, and where some of it lands.
+func _draw_pixel_rain(visible_board: Rect2) -> void:
+	if rain.pour <= 0.0:
+		return
+	draw_rect(visible_board, Color(0.14, 0.2, 0.42, 0.17 * rain.pour))
+	var clock := 0.0 if reduced_motion else pixel_clock
+	for sheet in 1 if reduced_effects else 2:
+		var cell := Vector2(44, 60) if sheet == 0 else Vector2(34, 50)
+		var fall := fmod(clock * (0.42 if sheet == 0 else 0.3), cell.y * 8.0)
+		var size := Vector2(1, 9) if sheet == 0 else Vector2(1, 5)
+		var tint := Color(0.75, 0.9, 1.0, 0.55 if sheet == 0 else 0.34)
+		var first := Vector2i(((visible_board.position - Vector2(0, fall)) / cell).floor())
+		for row in ceili(visible_board.size.y / cell.y) + 2:
+			for column in ceili(visible_board.size.x / cell.x) + 2:
+				var spot := first + Vector2i(column, row)
+				var lot := posmod(spot.x * 41 + posmod(spot.y, 8) * 67 + spot.x * posmod(spot.y, 8) * 13, 100)
+				if lot >= int(rain.pour * 100.0):
+					continue
+				var drop := (Vector2(spot) * cell + Vector2(lot * 37 % int(cell.x), lot * 53 % int(cell.y) + fall)).round()
+				draw_rect(Rect2(drop, size), tint)
+				draw_rect(Rect2(drop + Vector2(-1, size.y), Vector2(1, size.y - 2)), tint)
+	if reduced_effects or reduced_motion:
+		return
+	var turn := int(clock / 90.0)
+	for n in int(visible_board.get_area() / 9000.0 * rain.pour):
+		var life := turn + n
+		var seed := posmod((life / 3) * 7919 + n * 104729, 1000003)
+		var at := visible_board.position + Vector2(seed % maxi(1, int(visible_board.size.x)), seed / 7 % maxi(1, int(visible_board.size.y)))
+		draw_texture(art.frame("px_fx_splash", "f%d" % (life % 3)), at.round())
+
 func _spot_to_screen(spot: Vector2) -> Vector2:
 	return ORIGIN + Vector2((spot.x - spot.y) * TILE_W * 0.5, (spot.x + spot.y) * TILE_H * 0.5)
+
+## The rain keeps the match's time: a paused street doesn't dry.
+func _step_rain(delta: float) -> void:
+	if sim == null or art_style != "pixel" or choosing_faction:
+		rain.clear()
+	elif not paused and not hud_ui.restart_scrim.visible:
+		rain.step(sim.event_on("lluvia") and sim.result == "", delta)
+	var heard: bool = rain.pour > 0.0 and not paused and not hud_ui.sound_mute.button_pressed and hud_ui.sound_volume.value > 0
+	if heard:
+		rain_voice.volume_db = linear_to_db(maxf(0.001, float(hud_ui.sound_volume.value) / 100.0 * rain.pour)) - 15.0
+		if not rain_voice.playing:
+			rain_voice.play()
+	elif rain_voice.playing:
+		rain_voice.stop()
+
+func _draw_puddles(visible_board: Rect2) -> void:
+	if rain.wet <= 0.0 or art_style != "pixel":
+		return
+	for tile: Vector2i in rain_tiles():
+		var at := _tile_to_screen(tile)
+		if not visible_board.grow(40).has_point(at) or not sim.is_explored(Skirmish.HUMAN, tile) or sim.building_tiles.has(tile):
+			continue
+		var pool: Dictionary = rain.puddle(tile)
+		if not pool.is_empty():
+			var id := "px_fx_puddle_%d" % pool.shape
+			draw_texture(art.frame(id, rain.puddle_frame(pool.size, tile, pixel_clock, reduced_motion or reduced_effects)), at + pool.off - art.pivot(id), Color.WHITE if sim.is_visible(Skirmish.HUMAN, tile) else Color(0.6, 0.64, 0.74))
+
+## Water stays on the asphalt; gardens drink it.
+func rain_tiles() -> Array:
+	if rain_board != _board_id():
+		rain_board = _board_id()
+		rain_ground.clear()
+		for y in sim.map_height:
+			for x in sim.map_width:
+				if sim.is_avenue(Vector2i(x, y)) and not sim._wall(Vector2i(x, y)) and not sim._in_district(Vector2i(x, y)):
+					rain_ground.append(Vector2i(x, y))
+	return rain_ground
+
+func _draw_umbrella(foot: Vector2, who: int, color: String, alpha := 1.0) -> void:
+	var beat: int = rain.umbrella(who, pixel_clock, reduced_motion)
+	if beat >= 0:
+		var id := "px_fx_umbrella_" + color
+		draw_texture(art.frame(id, "f%d" % beat), (foot + Vector2(5, -17) - art.pivot(id)).round(), Color(1, 1, 1, alpha))
 
 func _step_street_life() -> void:
 	street_voice.stream_paused = paused or hud_ui.restart_scrim.visible
@@ -4829,6 +4982,8 @@ func _draw_passing(passing: Dictionary) -> void:
 	draw_texture(passing.texture, foot - passing.foot, Color(1, 1, 1, passing.alpha))
 	if passing.flip:
 		draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset(), 0.0, Vector2.ONE * board_zoom)
+	if passing.person or passing.art == "px_prop_bellman":
+		_draw_umbrella(foot, str(passing.art).length(), "gold" if passing.art == "px_prop_bellman" else "pink", passing.alpha)
 
 ## On the far corner of a crossing, where it never stands in front of anyone.
 func _draw_lamp_post(tile: Vector2i) -> void:
@@ -5069,6 +5224,10 @@ func _draw_source(site: Dictionary, visible_board: Rect2) -> void:
 	if (resource_id == hovered_source_id or source.pos == selected_source_tile):
 		_draw_sprite_outline(art_id, art_rect, MARK_BLUE)
 	draw_texture(art.texture(art_id), art_rect.position, Color.WHITE if visible and state == 2 else resource_tint.darkened(0.2) if visible and state == 1 else Color(0.43, 0.47, 0.5, 0.8) if visible else Color(0.52, 0.57, 0.68, 0.9))
+	if art_style == "pixel" and resource_id in Rain.TARPED and not site.get("field", false):
+		var tarp: int = rain.tarp(source.pos, pixel_clock, reduced_motion)
+		if tarp >= 0:
+			draw_texture(art.frame("px_fx_lona", "f%d" % tarp), ground - art.pivot("px_fx_lona"), Color.WHITE if visible else Color(0.52, 0.57, 0.68, 0.9))
 	if visible:
 		var gauge := Rect2(ground + Vector2(-14, -art.pivot(art_id).y - 5.0), Vector2(28, 5))
 		draw_rect(gauge, Color("17212a"))
@@ -5412,6 +5571,7 @@ func _draw() -> void:
 				_draw_sprite_outline("prop_metro", station_rect, MARK_BLUE)
 			draw_texture(art.texture("prop_metro"), station_rect.position, Color.WHITE if sim.is_visible(Skirmish.HUMAN, station) else Color(0.6, 0.64, 0.74))
 	_draw_maqueta_ground(visible_board)
+	_draw_puddles(visible_board)
 	if art_style == "pixel":
 		_draw_pixel_fallen(visible_board)
 	_draw_street_rules(visible_board)
@@ -5504,6 +5664,8 @@ func _draw() -> void:
 			draw_string(ThemeDB.fallback_font, label_origin + Vector2(0, 12), label, HORIZONTAL_ALIGNMENT_CENTER, label_width, 11, Color.WHITE)
 		if flip:
 			draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset(), 0.0, Vector2.ONE * board_zoom)
+		if e.kind == "worker" and not pixel.is_empty():
+			_draw_umbrella(ground, id, _faction_color(e.side))
 		if e.kind in ["armored", "siege"] and pixel.is_empty() and (selected or id == hovered_entity_id):
 			var badge_color := Color("79a9df") if e.kind == "armored" else Color("e9bc66")
 			var badge := Rect2(ground + Vector2(-10, -46), Vector2(20, 16))

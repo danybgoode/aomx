@@ -73,7 +73,7 @@ func _run() -> void:
 		check(own_art == "px_unit_%s_blue" % Canon.rts(kind).archetype and client.art.records.has(own_art), "unit role and team color: " + kind)
 	for kind in ["command_post", "barracks", "depot", "housing", "registry"]:
 		var expected: String = "roma_command_post" if kind == "command_post" else kind
-		check(client.art.resolve(client._actor_art_id({"kind": kind, "side": Skirmish.HUMAN})) == "px_building_" + expected, "La Roma maps building: " + kind)
+		check(client.art.resolve(client._actor_art_id({"kind": kind, "side": Skirmish.HUMAN})) == "px_building_" + expected + "_regios", "La Roma maps building: " + kind)
 	check(client.outbox.state.events.size() == 2, "faction choice saves one match start")
 	var start: Dictionary = client.outbox.state.events[1].event
 	check(start.type == "match_started" and start.test_account and start.faction == Skirmish.REGIOS, "client start is test tagged with chosen faction")

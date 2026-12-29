@@ -8,6 +8,7 @@ const MAX_COMMANDS := 200000
 var game: RefCounted
 var recording: Dictionary
 var command_index := 0
+var seat_index := 0
 
 static func verify(data: Dictionary) -> Dictionary:
 	var opened := _open(data)
@@ -28,13 +29,14 @@ static func verify(data: Dictionary) -> Dictionary:
 		var applied: Dictionary = player.apply_current_commands()
 		if not applied.ok:
 			return applied
-	if checkpoint_index != checkpoints.size() or player.command_index != data.commands.size():
+	if checkpoint_index != checkpoints.size() or player.command_index != data.commands.size() or player.seat_index != data.get("seats", []).size():
 		return _bad("history_out_of_range", int(data.end_tick))
 	if player.game.state_hash() != data.expected_hash:
 		return _bad("final_hash_mismatch", int(data.end_tick))
 	if int(data.terminal.get("tick", -1)) != int(data.end_tick) or data.terminal.get("hash") != data.expected_hash:
 		return _bad("terminal_mismatch", int(data.end_tick))
-	var expected := [player.game.result, "loss" if player.game.result == "win" else "win" if player.game.result == "loss" else "draw"]
+	var theirs: String = "loss" if player.game.result == "win" else "win" if player.game.result == "loss" else "draw"
+	var expected: Array = player.game._sides().map(func(side: int) -> String: return player.game.result if player.game._team(side) == 0 else theirs)
 	if data.terminal.get("results") != expected:
 		return _bad("terminal_mismatch", int(data.end_tick))
 	return {"ok": true, "tick": player.game.tick_number, "hash": player.game.state_hash()}
@@ -63,10 +65,21 @@ static func _open(data: Dictionary) -> Dictionary:
 		return _bad("replay_history_invalid", 0)
 	if not data.get("expected_hash") is String or data.expected_hash.length() != 64 or not data.get("terminal") is Dictionary:
 		return _bad("replay_hash_invalid", 0)
+	var team: bool = data.get("team", false) == true
+	if team and data.map_id not in RulesContent.TEAM_MAP_IDS or not team and data.has("seats"):
+		return _bad("replay_map_invalid", 0)
+	var last_change := 0
+	var changes: Variant = data.get("seats", [])
+	if not changes is Array or changes.size() > MAX_COMMANDS:
+		return _bad("replay_history_invalid", 0)
+	for change in changes:
+		if not change is Dictionary or not _whole(change.get("tick")) or int(change.tick) < last_change or int(change.tick) > int(data.end_tick) or not _whole(change.get("side")) or not change.get("computer") is bool:
+			return _bad("replay_history_invalid", 0)
+		last_change = int(change.tick)
 	var last_tick := -1
 	var last_sequence := 0
 	for command in data.commands:
-		if not command is Dictionary or command.get("schema_version") != Skirmish.COMMAND_SCHEMA_VERSION or not _whole(command.get("side")) or int(command.side) not in [0, 1] or not _whole(command.get("issued_tick")) or not _whole(command.get("sequence")) or int(command.issued_tick) < last_tick or int(command.issued_tick) > int(data.end_tick) or int(command.sequence) != last_sequence + 1:
+		if not command is Dictionary or command.get("schema_version") != Skirmish.COMMAND_SCHEMA_VERSION or not _whole(command.get("side")) or int(command.side) not in range(4 if team else 2) or not _whole(command.get("issued_tick")) or not _whole(command.get("sequence")) or int(command.issued_tick) < last_tick or int(command.issued_tick) > int(data.end_tick) or int(command.sequence) != last_sequence + 1:
 			return _bad("replay_history_invalid", 0)
 		last_tick = int(command.issued_tick)
 		last_sequence = int(command.sequence)
@@ -77,11 +90,21 @@ static func _open(data: Dictionary) -> Dictionary:
 		previous = int(checkpoint.tick)
 	var player = new()
 	player.recording = data
-	player.game = Skirmish.new(data.factions[0], {}, int(data.initial_seed), "standard", data.map_id, data.factions[1], "", "la_roma", false, true)
-	player.game.ai_enabled = false
+	player.game = new_match(data.factions, int(data.initial_seed), data.map_id, team)
 	return {"ok": true, "player": player}
 
+## The board every online match starts from: nobody's computer, the city's surprises on. Two against two play Conquest.
+static func new_match(factions: Array, seed: int, map_id: String, team: bool) -> RefCounted:
+	var fresh := Skirmish.new(factions[0], {}, seed, "standard", map_id, factions[1], "", "conquest" if team else "la_roma", team, true)
+	fresh.ai_enabled = false
+	return fresh
+
 func apply_current_commands() -> Dictionary:
+	var changes: Array = recording.get("seats", [])
+	while seat_index < changes.size() and int(changes[seat_index].tick) == game.tick_number:
+		if not game.set_computer(int(changes[seat_index].side), changes[seat_index].computer):
+			return _bad("replay_seat_invalid", game.tick_number)
+		seat_index += 1
 	while command_index < recording.commands.size() and int(recording.commands[command_index].issued_tick) == game.tick_number:
 		var response: Dictionary = game.issue_command(recording.commands[command_index])
 		if not response.ok:

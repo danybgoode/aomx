@@ -4128,6 +4128,10 @@ msgid "Your hold"
 msgstr "Your hold"
 
 #: multiplayer_client.gd
+msgid "All the rooms are taken right now. Try again in a few minutes."
+msgstr "All the rooms are taken right now. Try again in a few minutes."
+
+#: multiplayer_client.gd
 msgid "Connection interrupted. Rejoining your slot…"
 msgstr "Connection interrupted. Rejoining your slot…"
 
@@ -4164,6 +4168,14 @@ msgid "Finish a private match before opening its replay."
 msgstr "Finish a private match before opening its replay."
 
 #: multiplayer_client.gd
+msgid "Nobody else is here yet."
+msgstr "Nobody else is here yet."
+
+#: multiplayer_client.gd
+msgid "Only whoever opened the room can start it."
+msgstr "Only whoever opened the room can start it."
+
+#: multiplayer_client.gd
 msgid "Orders need a fresh session: "
 msgstr "Orders need a fresh session: "
 
@@ -4178,6 +4190,18 @@ msgstr "Replay unavailable: "
 #: multiplayer_client.gd
 msgid "Room: "
 msgstr "Room: "
+
+#: multiplayer_client.gd
+msgid "Somebody sat there first."
+msgstr "Somebody sat there first."
+
+#: multiplayer_client.gd pocket/turnos/turnos.gd
+msgid "That room is full."
+msgstr "That room is full."
+
+#: multiplayer_client.gd
+msgid "That room is gone. Ask for a new code."
+msgstr "That room is gone. Ask for a new code."
 
 #: multiplayer_client.gd
 msgid "The reconnect window expired. No result was recorded."
@@ -7547,10 +7571,6 @@ msgid "That game is already over."
 msgstr "That game is already over."
 
 #: pocket/turnos/turnos.gd
-msgid "That room is full."
-msgstr "That room is full."
-
-#: pocket/turnos/turnos.gd
 #, c-format
 msgid "The %s take the neighborhood!"
 msgstr "The %s take the neighborhood!"
@@ -7886,6 +7906,14 @@ msgstr "A field ran out. Send a worker to it to plant again."
 #: skirmish_main.gd
 msgid "A replay is read-only."
 msgstr "A replay is read-only."
+
+#: skirmish_main.gd
+msgid "A rival is here. The computer gave back the seat."
+msgstr "A rival is here. The computer gave back the seat."
+
+#: skirmish_main.gd
+msgid "A rival lost the connection. The computer plays for them until they return."
+msgstr "A rival lost the connection. The computer plays for them until they return."
 
 #: skirmish_main.gd
 msgid "A shared match keeps running for both players."
@@ -8562,6 +8590,10 @@ msgstr "Leave a fighter at home when you attack."
 #: skirmish_main.gd
 msgid "Leave target mode"
 msgstr "Leave target mode"
+
+#: skirmish_main.gd
+msgid "Loading match…"
+msgstr "Loading match…"
 
 #: skirmish_main.gd
 msgid "Local player ID is unavailable. Check device storage."
@@ -9552,6 +9584,14 @@ msgid "Your command post fell."
 msgstr "Your Vecindad fell."
 
 #: skirmish_main.gd
+msgid "Your friend is here. The computer gave back the seat."
+msgstr "Your friend is here. The computer gave back the seat."
+
+#: skirmish_main.gd
+msgid "Your friend lost the connection. The computer plays for them until they return."
+msgstr "Your friend lost the connection. The computer plays for them until they return."
+
+#: skirmish_main.gd
 #, c-format
 msgid "Your hold %d / %d seconds"
 msgstr "Your hold %d / %d seconds"
@@ -10074,6 +10114,10 @@ msgid "4. Take La Roma"
 msgstr "4. Take La Roma"
 
 #: ui/home_screen.gd
+msgid "A friend"
+msgstr "A friend"
+
+#: ui/home_screen.gd
 msgid "Build it, hold it 90 s"
 msgstr "Build it, hold it 90 s"
 
@@ -10118,6 +10162,10 @@ msgid "FOUR THINGS AND YOU KNOW IT"
 msgstr "FOUR THINGS AND YOU KNOW IT"
 
 #: ui/home_screen.gd
+msgid "Free seat"
+msgstr "Free seat"
+
+#: ui/home_screen.gd
 msgid "FROM ROOFTOP ROOM TO ROOFTOP BAR"
 msgstr "FROM ROOFTOP ROOM TO ROOFTOP BAR"
 
@@ -10148,6 +10196,10 @@ msgstr "La Roma"
 #: ui/home_screen.gd
 msgid "Large"
 msgstr "Large"
+
+#: ui/home_screen.gd
+msgid "Leave the room"
+msgstr "Leave the room"
 
 #: ui/home_screen.gd
 msgid "Map"
@@ -10182,8 +10234,8 @@ msgid "Only their Vecindad"
 msgstr "Only their Vecindad"
 
 #: ui/home_screen.gd
-msgid "Paste it here. Same resources for both, so no excuses."
-msgstr "Paste it here. Same resources for both, so no excuses."
+msgid "Paste it here. Same resources for everyone, so no excuses."
+msgstr "Paste it here. Same resources for everyone, so no excuses."
 
 #: ui/home_screen.gd
 msgid "Pick a map. You get a code: send it to the group chat and wait for someone to answer."
@@ -10206,6 +10258,10 @@ msgid "Roja"
 msgstr "Roja"
 
 #: ui/home_screen.gd
+msgid "Send the code to your friends. You can start when one of them is here."
+msgstr "Send the code to your friends. You can start when one of them is here."
+
+#: ui/home_screen.gd
 msgid "Slow rival"
 msgstr "Slow rival"
 
@@ -10218,8 +10274,20 @@ msgid "Start a room"
 msgstr "Start a room"
 
 #: ui/home_screen.gd
+msgid "Start the match"
+msgstr "Start the match"
+
+#: ui/home_screen.gd
+msgid "Start when you like. The computer plays the free seats."
+msgstr "Start when you like. The computer plays the free seats."
+
+#: ui/home_screen.gd
 msgid "Take Cibeles or their Vecindad"
 msgstr "Take Cibeles or their Vecindad"
+
+#: ui/home_screen.gd
+msgid "Tap to sit here"
+msgstr "Tap to sit here"
 
 #: ui/home_screen.gd
 msgid "Teams"
@@ -10234,6 +10302,10 @@ msgid "The Castle"
 msgstr "The Castle"
 
 #: ui/home_screen.gd
+msgid "The other team"
+msgstr "The other team"
+
+#: ui/home_screen.gd
 msgid "The Stadium"
 msgstr "The Stadium"
 
@@ -10246,12 +10318,20 @@ msgid "Tougher walls"
 msgstr "Tougher walls"
 
 #: ui/home_screen.gd
+msgid "Up to four friends"
+msgstr "Up to four friends"
+
+#: ui/home_screen.gd
 msgid "Verde"
 msgstr "Verde"
 
 #: ui/home_screen.gd
 msgid "VS"
 msgstr "VS"
+
+#: ui/home_screen.gd
+msgid "Wait for whoever opened the room to start the match."
+msgstr "Wait for whoever opened the room to start the match."
 
 #: ui/home_screen.gd
 msgid "Walk faster"
@@ -10270,6 +10350,10 @@ msgid "Yes"
 msgstr "Yes"
 
 #: ui/home_screen.gd
+msgid "You and a friend"
+msgstr "You and a friend"
+
+#: ui/home_screen.gd
 msgid "You and a rival"
 msgstr "You and a rival"
 
@@ -10284,6 +10368,10 @@ msgstr "Your club"
 #: ui/home_screen.gd
 msgid "Your rival"
 msgstr "Your rival"
+
+#: ui/home_screen.gd
+msgid "Your team"
+msgstr "Your team"
 
 #: ui/intro.gd
 msgid "Tap or press any key to skip"

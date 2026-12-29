@@ -71,6 +71,11 @@ b=np.zeros(int(6.4*SR))
 for k,c in enumerate((0,4,7,9,7,4,5,7,4,0)): add(b,.6+k*.46,pluck(N(c+(12 if k%2 else 0)),1.3,.45)); k%2 and add(b,.6+k*.46,jingle(.2))
 for c in(0,4,7): add(b,5.2+c*.01,pluck(N(c),1.1,.4))
 out(b,'final-empate')
+# Rain on the block: a loop with no seam, its tail laid over its head. Vorbis, because an mp3 leaves a gap where it starts again.
+n=int(8*SR); o=int(1.5*SR); q=np.random.default_rng(9); x=q.normal(0,1,n+o); x=np.convolve(x,np.ones(3)/3,'same')-np.convolve(x,np.ones(60)/60,'same'); x*=.16*(1+.25*np.sin(2*np.pi*np.arange(n+o)/n*2))
+for at in q.uniform(0,(n+o)/SR-.06,420): k=int(.03*SR); t=np.arange(k)/SR; add(x,at,q.uniform(.1,.5)*np.sin(2*np.pi*q.uniform(900,2600)*t*(1+6*t))*env(k,.006))
+w=np.linspace(0,1,o); x[:o]=x[:o]*w**.5+x[n:]*(1-w)**.5; x=x[:n]; x=np.tanh(x/np.abs(x).max()*2)*.6
+subprocess.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar',str(SR),'-ac','1','-i','-','-c:a','vorbis','-strict','-2','-ac','2','-b:a','48k','-map_metadata','-1','audio/lluvia.ogg'],input=(x*32767).astype('<i2').tobytes(),check=True)
 if len(sys.argv)>1:
     v=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',sys.argv[1],'-f','s16le','-ar',str(SR),'-ac','1','-'],capture_output=True,check=True).stdout,'<i2')/32768
     b=np.zeros(int((len(v)/SR+.9)*SR)); add(b,0,roar(len(b)/SR,.15)*.42); add(b,.1,v*.95); out(b,'gol')
