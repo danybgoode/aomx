@@ -7844,6 +7844,10 @@ msgid "A Broker rezoned your %s. It's theirs now."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "A cadet waves from the Castle: from up there you can see who is coming."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "A field ran out. Send a worker to it to plant again."
 msgstr ""
 
@@ -8079,6 +8083,10 @@ msgid "Chapter progress could not be read: %s. The file and saved match are kept
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Chapultepec Castle"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Check the invite code and try again."
 msgstr ""
 
@@ -8230,6 +8238,11 @@ msgstr ""
 #: skirmish_main.gd
 #, c-format
 msgid "Destroy the enemy Vecindad or hold the Insurgentes roundabout for %d seconds."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Destroy the enemy Vecindad or hold the six columns below the Castle for %d seconds."
 msgstr ""
 
 #: skirmish_main.gd
@@ -9267,6 +9280,10 @@ msgid "The enemy can see everything around the roundabout."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "The enemy has a friend at the Castle and can see everything around the six columns."
+msgstr ""
+
+#: skirmish_main.gd
 #, c-format
 msgid "The enemy is holding %s! Send a fighter within %d seconds or you lose."
 msgstr ""
@@ -9304,6 +9321,18 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "The roundabout pays: 1 Varo every 2 seconds while you hold it."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "the six columns"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "The six columns are paying the enemy. Send fighters."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "The six columns pay: 1 Varo every 2 seconds while you hold them."
 msgstr ""
 
 #: skirmish_main.gd
@@ -10113,6 +10142,10 @@ msgstr ""
 
 #: ui/home_screen.gd
 msgid "THAT'S ENOUGH"
+msgstr ""
+
+#: ui/home_screen.gd
+msgid "The Castle"
 msgstr ""
 
 #: ui/home_screen.gd

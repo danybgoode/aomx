@@ -7844,6 +7844,10 @@ msgid "A Broker rezoned your %s. It's theirs now."
 msgstr "Un Broker le cambió el uso de suelo a tu edificio (%s). Ya es suyo."
 
 #: skirmish_main.gd
+msgid "A cadet waves from the Castle: from up there you can see who is coming."
+msgstr "Un cadete saluda desde el Castillo: desde allá arriba se ve quién viene."
+
+#: skirmish_main.gd
 msgid "A field ran out. Send a worker to it to plant again."
 msgstr "Se acabó una milpa. Manda a un trabajador para volver a sembrarla."
 
@@ -8079,6 +8083,10 @@ msgid "Chapter progress could not be read: %s. The file and saved match are kept
 msgstr "No se pudo leer el avance del capítulo: %s. Se conservan el archivo y la partida guardada; contacta al soporte alfa para recuperarlo."
 
 #: skirmish_main.gd
+msgid "Chapultepec Castle"
+msgstr "Castillo de Chapultepec"
+
+#: skirmish_main.gd
 msgid "Check the invite code and try again."
 msgstr "Revisa el código de invitación e inténtalo otra vez."
 
@@ -8231,6 +8239,11 @@ msgstr "Tumba la vecindad rival"
 #, c-format
 msgid "Destroy the enemy Vecindad or hold the Insurgentes roundabout for %d seconds."
 msgstr "Tumba la vecindad rival o aguanta la Glorieta de los Insurgentes %d segundos."
+
+#: skirmish_main.gd
+#, c-format
+msgid "Destroy the enemy Vecindad or hold the six columns below the Castle for %d seconds."
+msgstr "Destruye la Vecindad enemiga o defiende las seis columnas al pie del Castillo durante %d segundos."
 
 #: skirmish_main.gd
 #, c-format
@@ -9267,6 +9280,10 @@ msgid "The enemy can see everything around the roundabout."
 msgstr "El rival ve todo lo que pasa alrededor de la glorieta."
 
 #: skirmish_main.gd
+msgid "The enemy has a friend at the Castle and can see everything around the six columns."
+msgstr "El enemigo tiene un cuate en el Castillo y ve todo alrededor de las seis columnas."
+
+#: skirmish_main.gd
 #, c-format
 msgid "The enemy is holding %s! Send a fighter within %d seconds or you lose."
 msgstr "¡El rival está aguantando %s! Manda un peleador en %d segundos o pierdes."
@@ -9305,6 +9322,18 @@ msgstr "La glorieta le está pagando al rival. Manda peleadores."
 #: skirmish_main.gd
 msgid "The roundabout pays: 1 Varo every 2 seconds while you hold it."
 msgstr "La glorieta paga: 1 Varo cada 2 segundos mientras la aguantes."
+
+#: skirmish_main.gd
+msgid "the six columns"
+msgstr "las seis columnas"
+
+#: skirmish_main.gd
+msgid "The six columns are paying the enemy. Send fighters."
+msgstr "Las seis columnas le están pagando al enemigo. Manda peleadores."
+
+#: skirmish_main.gd
+msgid "The six columns pay: 1 Varo every 2 seconds while you hold them."
+msgstr "Las seis columnas pagan: 1 Varo cada 2 segundos mientras las tengas."
 
 #: skirmish_main.gd
 msgid "the stadium"
@@ -10114,6 +10143,10 @@ msgstr "Equipos"
 #: ui/home_screen.gd
 msgid "THAT'S ENOUGH"
 msgstr "ASÍ ESTÁ BIEN"
+
+#: ui/home_screen.gd
+msgid "The Castle"
+msgstr "El Castillo"
 
 #: ui/home_screen.gd
 msgid "The Stadium"

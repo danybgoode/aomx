@@ -2837,7 +2837,8 @@ func _ai_scout_expansion(side: int = COMPUTER) -> void:
 	# state. Workers may use an expansion only after normal sight explores it.
 	var waypoints: Array = {"la_roma_medium": [Vector2i(38, 30), Vector2i(35, 18), Vector2i(27, 27)],
 		"insurgentes": [Vector2i(56, 17), Vector2i(40, 18), Vector2i(38, 38)],
-		"estadio": [Vector2i(56, 16), Vector2i(41, 19), Vector2i(41, 38)]}.get(map_id, [Vector2i(62, 68), Vector2i(69, 55), Vector2i(47, 47)])
+		"estadio": [Vector2i(56, 16), Vector2i(41, 19), Vector2i(41, 38)],
+		"castillo": [Vector2i(54, 27), Vector2i(39, 21), Vector2i(41, 38)]}.get(map_id, [Vector2i(62, 68), Vector2i(69, 55), Vector2i(47, 47)])
 	for waypoint in waypoints:
 		if not is_explored(side, waypoint):
 			for offset in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN]:

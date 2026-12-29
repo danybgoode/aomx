@@ -24,10 +24,10 @@ Run with Python 3.11+, numpy and Pillow: `mkdir -p out && python scene.py out/`.
 
 ## Big things you can walk into
 
-`relieve.py` draws them from a height for every point of the ground: `relief()` cuts the result into one piece per tile (`pieces` in the pack), so people pass in front, behind and inside. The University Stadium is the first. `python relieve.py X.png` shows the stadium, the library, the rectory and the faculties. `juego.py ../../game` writes them with everything else.
+`relieve.py` draws them from a height for every point of the ground: `relief()` cuts the result into one piece per tile (`pieces` in the pack), so people pass in front, behind and inside. The University Stadium is the first, Chapultepec Castle (`castillo.py`) the second. `python relieve.py X.png` shows the stadium, the library, the rectory and the faculties. `juego.py ../../game` writes them with everything else.
 
 ## A map of real streets
 
-`scripts/real_map.py` is the shared part (streets, half tiles, houses, trees, fairness); `scripts/estadio_map.py` uses it.
+`scripts/real_map.py` is the shared part (streets, half tiles, houses, trees, fairness); `scripts/estadio_map.py` and `scripts/castillo_map.py` use it.
 
 `scripts/insurgentes_map.py` holds street positions in metres and writes `game/content/maps/insurgentes.json`; `--look` prints the board. It stops if a walk from one home is longer than from the other, or if something stands on a street. Its landmarks, houses and half-road tiles are at the end of `juego.py`. After a change: run the script, `node scripts/pin-simulation-hash.mjs` if rules changed, `bake_boards.gd` for the menu picture, and `CLUB_MAPS=insurgentes` with `club_balance_report.gd`.

@@ -65,12 +65,12 @@ const UNIT_SHADOW := [Vector2(-9, 0), Vector2(-6, -3), Vector2(0, -4), Vector2(8
 const RESOURCE_COLORS := {"comida": Color("93d38b"), "materiales": Color("c4c8d2"), "varos": Color("f3c666"), "terrenos": Color("b9a4e8")}
 const AGE_NAMES := {"foranea": "Foránea", "universitaria": "Universitaria", "godin": "Godín", "gentrificacion": "Gentrificación"}
 const FACTION_NAMES := {"regios": "Regios", "poblanos": "Poblanos", "oaxaquenos": "Oaxaqueños", "veracruzanos": "Veracruzanos"}
-const MAP_NAMES := {"la_roma": "La Roma Small", "narvarte": "Narvarte Small", "copilco": "Copilco Small", "la_roma_medium": "La Roma Medium", "la_roma_large": "La Roma Large", "insurgentes": "Insurgentes", "estadio": "University Stadium"}
-const CENTER_NAMES := {"insurgentes": "Insurgentes", "estadio": "the stadium"}
+const MAP_NAMES := {"la_roma": "La Roma Small", "narvarte": "Narvarte Small", "copilco": "Copilco Small", "la_roma_medium": "La Roma Medium", "la_roma_large": "La Roma Large", "insurgentes": "Insurgentes", "estadio": "University Stadium", "castillo": "Chapultepec Castle"}
+const CENTER_NAMES := {"insurgentes": "Insurgentes", "estadio": "the stadium", "castillo": "the six columns"}
 # Paint on the ground that is bigger than a tile: [drawing, its first tile, its size in tiles].
 const GROUND_PAINT := {"estadio": ["px_terrain_pitch", Vector2i(28, 7), Vector2i(8, 6)]}
 # These stand on two by two tiles, their front corner on the ground.
-const HOUSES := ["house", "brujas", "biblioteca", "rectoria", "facultad"]
+const HOUSES := ["house", "brujas", "biblioteca", "rectoria", "facultad", "patria", "museo", "torre"]
 
 var sim: Skirmish = Skirmish.new()
 var art = ArtCatalog.new()
@@ -282,7 +282,7 @@ const STREET_GREEN := {
 	"copilco": {"prop_owned_flowers": [Vector2i(21, 9), Vector2i(5, 25), Vector2i(29, 7), Vector2i(10, 20)],
 		"prop_jacaranda": [Vector2i(19, 9), Vector2i(23, 9), Vector2i(3, 25), Vector2i(7, 25), Vector2i(29, 4), Vector2i(14, 22)]},
 }
-const CRITTER_MAPS := ["la_roma", "la_roma_medium", "la_roma_large", "insurgentes", "estadio"]
+const CRITTER_MAPS := ["la_roma", "la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo"]
 const DEBRIS_COLORS := {"command_post": ["ec9a8a", "e9dcc8", "fbf6ee"], "barracks": ["ece6da", "ff3fd0", "9aa3b5"], "depot": ["f0b44c", "9aa3b5", "a8743f"],
 	"housing": ["f0b44c", "b5523b", "ff4fa3"], "registry": ["e3d7c2", "fbf6ee", "5fa38a"],
 	"talavera": ["f4f1e8", "1f56c8", "f2b632"], "bocina": ["3a3444", "ff3fd0", "8d879c"]}
@@ -969,6 +969,8 @@ func _goal_text() -> String:
 	var hold_seconds := int(sim.content.objectives.district_hold_ticks / 10)
 	if selected_map == "insurgentes":
 		return tr("Destroy the enemy Vecindad or hold the Insurgentes roundabout for %d seconds.") % hold_seconds
+	if selected_map == "castillo":
+		return tr("Destroy the enemy Vecindad or hold the six columns below the Castle for %d seconds.") % hold_seconds
 	if selected_map == "estadio":
 		return tr("Destroy the enemy Vecindad or hold the stadium for %d seconds.") % hold_seconds
 	if selected_map in RulesContent.EXPANSION_MAP_IDS:
@@ -1895,6 +1897,9 @@ func _observe_events() -> void:
 	if sim.map_id == "insurgentes":
 		steps = [["district_vision_ticks", "From the roundabout you can see who is coming.", "The enemy can see everything around the roundabout."],
 			["district_varos_ticks", "The roundabout pays: 1 Varo every 2 seconds while you hold it.", "The roundabout is paying the enemy. Send fighters."]]
+	elif sim.map_id == "castillo":
+		steps = [["district_vision_ticks", "A cadet waves from the Castle: from up there you can see who is coming.", "The enemy has a friend at the Castle and can see everything around the six columns."],
+			["district_varos_ticks", "The six columns pay: 1 Varo every 2 seconds while you hold them.", "The six columns are paying the enemy. Send fighters."]]
 	elif sim.map_id == "estadio":
 		steps = [["district_vision_ticks", "From the top row you can see who is coming.", "The enemy is in the top row and can see everything around the stadium."],
 			["district_varos_ticks", "The stadium pays: 1 Varo every 2 seconds while you hold it.", "The stadium is paying the enemy. Send fighters."]]
@@ -4587,7 +4592,7 @@ func _read_scenery() -> void:
 		elif kind in ["station", "cibeles"]:
 			foot += Vector2(0, 12)  # the middle of its four tiles
 		var corner := foot - art.pivot(id)
-		scenery.append({"art": id, "tile": tile, "corner": corner, "rect": Rect2(corner, art.texture(id).get_size()), "depth": tile.x + tile.y + (0 if kind in ["tree", "jacaranda", "statue", "roca"] else 1)})
+		scenery.append({"art": id, "tile": tile, "corner": corner, "rect": Rect2(corner, art.texture(id).get_size()), "depth": tile.x + tile.y + (0 if kind in ["tree", "jacaranda", "statue", "roca", "columna", "leon", "estela", "ahuehuete", "lancha_0", "lancha_1", "lancha_2"] else 1)})
 	scenery.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.depth < b.depth or a.depth == b.depth and a.tile.x < b.tile.x)
 
 func _draw_scenery(thing: Dictionary) -> void:
