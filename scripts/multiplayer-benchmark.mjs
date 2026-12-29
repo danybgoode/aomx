@@ -8,13 +8,14 @@ const godotBin = process.env.GODOT_BIN;
 if (!godotBin) throw new Error('GODOT_BIN is required');
 const worker = await new GodotMatchWorker({ godotBin, gamePath: resolve('game') }).start();
 const timings = [];
-const ticks = 1000;
+const ticks = Number(process.env.BENCHMARK_TICKS ?? 1000);
+const mapId = process.env.BENCHMARK_MAP ?? 'la_roma';
 const percentile = (values, proportion) => {
   const ordered = [...values].sort((a, b) => a - b);
   return ordered[Math.min(ordered.length - 1, Math.ceil(ordered.length * proportion) - 1)];
 };
 try {
-  const initialized = await worker.request({ type: 'init', map_id: 'la_roma',
+  const initialized = await worker.request({ type: 'init', map_id: mapId,
     factions: ['regios', 'poblanos'], seed: 1 });
   if (!initialized.ok) throw new Error(`initialization failed: ${initialized.reason}`);
   let state = initialized;
@@ -28,7 +29,7 @@ try {
   try { rssKb = Number(execFileSync('ps', ['-o', 'rss=', '-p', String(worker.child.pid)],
     { encoding: 'utf8' }).trim()); } catch {}
   const report = { os: os.platform(), arch: os.arch(), node: process.version,
-    godot: '4.7.2.stable.official', map_id: 'la_roma', factions: ['regios', 'poblanos'],
+    godot: '4.7.2.stable.official', map_id: mapId, factions: ['regios', 'poblanos'],
     initial_seed: 1, entities: state.state.entities.length, fog: true,
     resources: ['comida', 'materiales', 'varos', 'terrenos'], ticks,
     tick_request_mean_ms: Number((timings.reduce((sum, ms) => sum + ms, 0) / ticks).toFixed(3)),

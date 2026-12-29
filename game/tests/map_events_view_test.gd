@@ -33,6 +33,20 @@ func _run() -> void:
 	for angle in 24:
 		states[MapEvents.stand_state(Vector2.from_angle(angle * TAU / 24.0) * 8.0, 10.0, false)] = true
 	check(states.has(1) and states.has(3), "the wave: some are up while others sit")
+	# The roundabout: nobody touches anybody until the music starts, nobody jumps, everybody takes the Metro home.
+	check(MapEvents.roundabout(-16.5).is_empty() and MapEvents.roundabout(58.9).is_empty(), "the roundabout is empty before and after")
+	check(MapEvents.roundabout(8.0).size() == 12 and MapEvents.roundabout(30.0).size() == 16, "two crowds of six, then four singers")
+	var where := {}
+	for step in range(-160, 590):
+		var now := {}
+		var standing := MapEvents.roundabout(step * 0.1)
+		for person: Dictionary in standing:
+			now[person.order] = person.tile
+			check(not where.has(person.order) or where[person.order].distance_to(person.tile) < 0.45, "%s walks, never jumps, at %.1f" % [person.who, step * 0.1])
+			for other: Dictionary in standing:
+				if step > 0 and step < 240 and person.who.begins_with("emo") and other.who.begins_with("punk"):
+					check(person.tile.distance_to(other.tile) > 1.0, "they keep their hands to themselves at %.1f" % (step * 0.1))
+		where = now
 	# In a real match: the client plans the trip on the castle's own streets.
 	var client = load("res://skirmish_main.tscn").instantiate()
 	client.ui_settings_path = "user://test-map-events-view-ui.json"
@@ -44,6 +58,21 @@ func _run() -> void:
 	client._set_art_style(false)
 	client._step_street_life()
 	var plan: Dictionary = client._plan_visit()
+	# An online match knows its id before its map: what the menu's board looked like must not stay on the new one.
+	var castle = client.sim
+	client.online = true
+	client.match_id = "online_0123456789abcdef0123456789abcdef"
+	client.choosing_faction = true
+	client.sim = Skirmish.new()
+	client._read_scenery()
+	client.choosing_faction = false
+	client.sim = castle
+	client._read_scenery()
+	check(client.scenery.size() > 20, "the online board has its own houses and trees: %d" % client.scenery.size())
+	var kept: int = client._board_id()
+	client.sim = load("res://skirmish_persistence.gd").restore(load("res://skirmish_persistence.gd").capture(castle, "solo_0123456789abcdef0123456789abcdef"), false).game
+	check(client._board_id() == kept, "and the next message does not start the pictures again")
+	client.online = false
 	check(not plan.bus.is_empty() and plan.bus.stop > 5 and plan.bus.tiles.size() > plan.bus.stop + 5, "the bus drives in and out")
 	check(plan.paths.size() == MapEvents.CHILDREN + 1, "a way for the teacher and the twelve (%d)" % plan.paths.size())
 	for path: Array in plan.paths:

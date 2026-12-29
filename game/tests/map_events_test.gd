@@ -12,6 +12,7 @@ func _initialize() -> void:
 	_calendar()
 	_match_day()
 	_school_visit()
+	_emos_punks()
 	_long_match()
 	if failures == 0:
 		print("Map events checks: PASS")
@@ -56,7 +57,7 @@ func _calendar() -> void:
 		bad.map.happening.first = 3700
 		bad.map.happening.id = "marcha"
 		check(RulesContent.validate(bad).get("reason", "") == "map_happening_invalid", "%s: somebody else's event is refused" % id)
-	check(_new("insurgentes")._happening().is_empty(), "other maps have none")
+	check(_new("narvarte")._happening().is_empty(), "other maps have none")
 
 func _match_day() -> void:
 	var game := _new("estadio")
@@ -132,6 +133,41 @@ func _school_visit() -> void:
 	for i in 30:
 		game.tick()
 	check(not game.entities.has(outside) or not game.entities.has(guard) or game.entities[outside].hp < game.max_health(game.entities[outside]), "one street away nobody saw any children")
+
+func _emos_punks() -> void:
+	for event in [true, false]:
+		for side in [Skirmish.HUMAN, Skirmish.COMPUTER]:
+			var game := _new("insurgentes", event)
+			game.tick_number = int(game.content.map.happening.first)
+			game._add_entity(side, "melee", Vector2i(30, 15))
+			for i in 100:
+				game.tick()
+			check(game.district_progress in ([198, 199, 200, 201] if event else [99, 100, 101]), "the clock runs %s: %d" % ["double" if event else "as always", game.district_progress])
+	var game := _new("insurgentes")
+	game.tick_number = int(game.content.map.happening.first)
+	var ours := game._add_entity(Skirmish.HUMAN, "armored", Vector2i(30, 15))
+	game.district_side = Skirmish.HUMAN
+	game.district_progress = 1000
+	var money := game.balance(Skirmish.HUMAN, "varos")
+	var food := game.balance(Skirmish.HUMAN, "comida")
+	for i in 80:
+		game.tick()
+	check(game.balance(Skirmish.HUMAN, "varos") - money == 8 and game.balance(Skirmish.HUMAN, "comida") == food, "the hold's own pay doubles with it, and nobody else pays: %d" % (game.balance(Skirmish.HUMAN, "varos") - money))
+	game.entities[ours].hp = 0
+	game._add_entity(Skirmish.HUMAN, "armored", Vector2i(30, 16))
+	game._add_entity(Skirmish.COMPUTER, "armored", Vector2i(33, 12))
+	var before := game.district_progress
+	for i in 10:
+		game.tick()
+	check(game.district_state == "contested" and game.district_progress <= before + 2, "with both clubs there nothing runs")
+	game = _new("insurgentes")
+	game.tick_number = int(game.content.map.happening.first)
+	game._add_entity(Skirmish.HUMAN, "melee", Vector2i(30, 15))
+	game.district_side = Skirmish.HUMAN
+	game.district_progress = int(game.content.objectives.district_hold_ticks) - 3
+	for i in 4:
+		game.tick()
+	check(game.result == "win" and game.district_progress == int(game.content.objectives.district_hold_ticks), "and an odd tick still wins, exactly: %s %d" % [game.result, game.district_progress])
 
 func _long_match() -> void:
 	# Rival against nobody, through both visits and both matches: no refused orders, and the replay agrees.

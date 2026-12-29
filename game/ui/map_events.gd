@@ -1,5 +1,5 @@
 extends RefCounted
-## Who comes to match day at the stadium and to the school visit at the castle, and what they do, second by second.
+## Who comes to match day at the stadium, to the school visit at the castle and to the roundabout, and what they do, second by second.
 ## View only: the rules know the packed tunnels and the truce, never the ball. Everything follows from the clock,
 ## so a pause, a save or a replay shows the same match and the same children. `second` 0 is when the event starts.
 
@@ -192,4 +192,89 @@ static func class_out(second: float, paths: Array, spots: Array) -> Array:
 		var loops := {"write": 1020.0, "point": 720.0, "jump": 600.0, "call": 600.0}
 		out.append({"who": "maestra" if number == 0 else KIDS[number % 4], "act": act, "ms": fposmod(ms, loops[act]) if loops.has(act) else ms, "tile": here, "heading": step,
 			"line": act == "walk" and (second < starts + path.size() / STROLL or second > goes), "number": number})
+	return out
+
+# --- emos against punks: nobody touches anybody. The singers come up from the Metro and it turns into a party ---
+const BAND_SPOTS := [Vector2(32.2, 16.0), Vector2(31.2, 15.5), Vector2(31.5, 16.7), Vector2(30.3, 15.1), Vector2(30.5, 16.2), Vector2(29.6, 15.6)]
+const SING_SPOTS := [Vector2(33.0, 15.0), Vector2(33.5, 15.5), Vector2(34.1, 15.9), Vector2(33.9, 14.9)]
+const STATION_DOOR := Vector2(32.6, 14.7)
+const SONG_AT := 17.0  # the first singer is up the stairs
+const DANCE_AT := 24.0
+const BAND_STROLL := 1.9
+
+## The punks stand exactly where the emos would if the roundabout were folded in half.
+static func _across(spot: Vector2) -> Vector2:
+	return Vector2(spot.y + 18.0, spot.x - 18.0)
+
+static func _along(from: Vector2, to: Vector2, gone: float) -> Vector2:
+	return from.move_toward(to, maxf(0.0, gone))
+
+static func _band_place(number: int, second: float) -> Vector2:
+	var spot: Vector2 = BAND_SPOTS[number]
+	var starts := -16.0 + number * 0.7
+	var here := _along(Vector2(22.0, 14.6 + (number % 3) * 0.5), Vector2(28.6, 14.8 + (number % 2) * 0.6), (second - starts) * BAND_STROLL)
+	var door := starts + 6.6 / BAND_STROLL
+	if second > door:
+		here = _along(here, spot, (second - door) * BAND_STROLL)
+	# Both crowds step up and step back, like the sea.
+	var heat := _smooth(0.0, 3.0, second) * (1.0 - _smooth(SONG_AT, SONG_AT + 2.0, second))
+	here += Vector2(0.35, -0.35) * sin(second * 1.3) * heat * (1.0 if number < 3 else 0.4)
+	# Then they mix.
+	var mix := _smooth(DANCE_AT, DANCE_AT + 5.0, second)
+	here += Vector2(1.0, -1.0) * mix * [0.15, 0.7, 0.5, 0.3, 0.75, 0.6][number]
+	return here
+
+static func roundabout(second: float) -> Array:
+	var out: Array = []
+	if second < -16.0 or second > LASTS + CREDITS:
+		return out
+	for order in BAND_SPOTS.size() * 2 + SING_SPOTS.size():
+		var sings := order >= BAND_SPOTS.size() * 2
+		var number := order - BAND_SPOTS.size() * 2 if sings else order / 2
+		var punk := order % 2 == 1
+		# Everybody goes home the same way: down the stairs, one behind the other.
+		var goes := LASTS + 0.6 + order * 0.45
+		var starts := SONG_AT + number * 0.8 if sings else -16.0 + number * 0.7
+		var place := func(at: float) -> Vector2:
+			var during := minf(at, goes)
+			var here: Vector2
+			if sings:
+				here = _along(STATION_DOOR, SING_SPOTS[number], (during - starts) * 0.8)
+			else:
+				here = _band_place(number, during)
+				if punk:
+					here = _across(here)
+			if at <= goes:
+				return here
+			var step_out := Vector2(33.0, 15.0)
+			var first := here.distance_to(step_out)
+			var gone := (at - goes) * BAND_STROLL
+			return _along(here, step_out, gone) if gone < first else _along(step_out, STATION_DOOR, gone - first)
+		if second < starts or second > goes and place.call(second).distance_to(STATION_DOOR) < 0.05:
+			continue
+		var here: Vector2 = place.call(second)
+		var step: Vector2 = (place.call(second + 0.12) - place.call(second - 0.12)) / 0.24
+		var act := "walk"
+		var ms := second * 1000.0 + order * 137.0
+		if step.length() < 0.75:
+			step = Vector2(1, 0) if sings and number % 2 else Vector2(0, 1) if sings or punk and number % 2 else Vector2(1, 0)
+			if sings:
+				act = "play"
+				ms = fposmod(second * 1000.0, 760.0)
+			elif second > DANCE_AT:
+				act = "dance"
+				ms = fposmod(second * 1000.0 + number * 80.0, 640.0 if punk else 880.0)
+			elif second > SONG_AT + 2.0 or second < 0.0:
+				act = "idle"  # what is that noise
+				step = Vector2(0, -1) if second > 0.0 and number > 2 and not punk else step
+			else:
+				if not punk:
+					step = Vector2(1, 0)  # across the square, at them
+				else:
+					step = Vector2(0, 1)
+				var turn := int(second / 2.2 + _chance(order, 4) * 3.0)
+				act = ["yell", "pose", "yell", "idle"][int(_chance(order, turn) * 3.99)]
+				ms = fposmod(ms, {"yell": 560.0, "pose": 1000.0 if not punk else 680.0}.get(act, 1000000.0))
+		out.append({"who": (["canto", "canto2"][number % 2]) if sings else ["emo", "punk"][order % 2] + ("2" if number % 2 else ""), "act": act, "ms": ms,
+			"tile": here, "heading": step, "order": order})
 	return out

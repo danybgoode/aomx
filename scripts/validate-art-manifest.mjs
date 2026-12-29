@@ -231,6 +231,8 @@ const passersby = {ella: ["idle", "walk", "pose", "film", "check"], el: ["idle",
 // Match day and the school visit bring their own.
 for (const who of ["once", "doce", "arbitro"]) passersby[who] = ["idle", "walk", "kick", "cheer"];
 for (const who of ["nina", "nino", "nina2", "nino2"]) passersby[who] = ["idle", "walk", "write", "point", "jump"];
+for (const who of ["emo", "emo2", "punk", "punk2"]) passersby[who] = ["idle", "walk", "yell", "pose", "dance"];
+for (const who of ["canto", "canto2"]) passersby[who] = ["idle", "walk", "play"];
 passersby.maestra = ["idle", "walk", "call"];
 if (Object.keys({...crew, ...passersby}).sort().join() !== Object.keys(pixel.actors ?? {}).sort().join()) errors.push("pixel crew mismatch");
 for (const [who, actor] of Object.entries(pixel.actors ?? {})) for (const color of passersby[who] ? ["street"] : ["blue", "red"]) {

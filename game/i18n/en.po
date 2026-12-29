@@ -1185,6 +1185,10 @@ msgid "It arrived. It's already gone."
 msgstr "It arrived. It's already gone."
 
 #: content/canon.v1.json (joke)
+msgid "It was going to be a fight. Then somebody brought a drum."
+msgstr "It was going to be a fight. Then somebody brought a drum."
+
+#: content/canon.v1.json (joke)
 msgid "Knows a street that doesn't exist on any app."
 msgstr "Knows a street that doesn't exist on any app."
 
@@ -1595,6 +1599,10 @@ msgstr "Doña Lupe and nephews"
 #: content/canon.v1.json (name)
 msgid "Earthquake drill"
 msgstr "Earthquake drill"
+
+#: content/canon.v1.json (name)
+msgid "Emos against punks"
+msgstr "Emos against punks"
 
 #: content/canon.v1.json (name)
 msgid "Empty building"
@@ -2123,6 +2131,10 @@ msgstr "Everyone has 15% less health."
 #: content/canon.v1.json (plain)
 msgid "Everyone in the marked area is stuck in a meeting for 3 seconds: no walking, no fighting. Ready again in 45 seconds."
 msgstr "Everyone in the marked area is stuck in a meeting for 3 seconds: no walking, no fighting. Ready again in 45 seconds."
+
+#: content/canon.v1.json (plain)
+msgid "Everyone is watching the roundabout. Hold it alone and the hold clock runs twice as fast."
+msgstr "Everyone is watching the roundabout. Hold it alone and the hold clock runs twice as fast."
 
 #: content/canon.v1.json (plain)
 msgid "Everyone moves 25% slower but takes less damage."
@@ -8175,6 +8187,10 @@ msgid "Click to select · Right-click to order · B choose building · HQ age up
 msgstr "Click to select · Right-click to order · B choose building · Vecindad age up · Notary research · 1/2/3 recruit · Esc cancel · +/- zoom · G fullscreen · R factions · F sync"
 
 #: skirmish_main.gd
+msgid "Comb your hair!"
+msgstr "Comb your hair!"
+
+#: skirmish_main.gd
 msgid "CÓMO JUGAR"
 msgstr "HOW TO PLAY"
 
@@ -8283,6 +8299,10 @@ msgstr "Dollars bought at %d."
 #, c-format
 msgid "Dollars sold at %d."
 msgstr "Dollars sold at %d."
+
+#: skirmish_main.gd
+msgid "Double time! "
+msgstr "Double time! "
 
 #: skirmish_main.gd
 msgid "Enemy command post destroyed."
@@ -8490,6 +8510,10 @@ msgstr "Invite code was not accepted. Re-enter it; saved play is still pending."
 #: skirmish_main.gd
 msgid "It's all here, stamps and copies included."
 msgstr "It's all here, stamps and copies included."
+
+#: skirmish_main.gd
+msgid "It's not a phase, mom!"
+msgstr "It's not a phase, mom!"
 
 #: skirmish_main.gd
 msgid "It's on its way. Paperwork takes a moment."
@@ -10150,6 +10174,10 @@ msgid "Paste it here. Same resources for both, so no excuses."
 msgstr "Paste it here. Same resources for both, so no excuses."
 
 #: ui/home_screen.gd
+msgid "Pick a map. You get a code: send it to the group chat and wait for someone to answer."
+msgstr "Pick a map. You get a code: send it to the group chat and wait for someone to answer."
+
+#: ui/home_screen.gd
 msgid "PICK YOUR FIGHT"
 msgstr "PICK YOUR FIGHT"
 
@@ -10238,16 +10266,16 @@ msgid "You and an AI friend"
 msgstr "You and an AI friend"
 
 #: ui/home_screen.gd
-msgid "You get a code. Send it to the group chat and wait for someone to answer."
-msgstr "You get a code. Send it to the group chat and wait for someone to answer."
-
-#: ui/home_screen.gd
 msgid "Your club"
 msgstr "Your club"
 
 #: ui/home_screen.gd
 msgid "Your rival"
 msgstr "Your rival"
+
+#: ui/intro.gd
+msgid "Tap or press any key to skip"
+msgstr "Tap or press any key to skip"
 
 #: ui/minimap_panel.gd
 msgid "LA ROMA MAP • click to center view"

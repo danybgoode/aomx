@@ -22,7 +22,9 @@ const BUILDING_IDS := ["command_post", "barracks", "depot", "housing", "registry
 const CLUB_BUILDINGS := {"talavera": "poblanos", "bocina": "veracruzanos"}
 const EVENT_KEYS := ["first", "every", "notice", "ticks", "marcha_damage", "lluvia_range", "obra_speed", "obra_armor", "luz_damage"]
 ## What only one map does, and on which one.
-const HAPPENINGS := {"estadio": "match_day", "castillo": "school_visit"}
+const HAPPENINGS := {"estadio": "match_day", "castillo": "school_visit", "insurgentes": "emos_punks"}
+## Read and checked once, then handed out as copies: an online match asks for its map with every message.
+static var _maps_read := {}
 const VALUE_KEYS := ["value_radius", "value_lead", "value_ticks", "value_housing"]
 const TRICKS := {"melee": "planton", "ranged": "junta", "armored": "tarjetazo", "siege": "render"}
 const VERB_NUMBERS := {"tequio": ["bonus"], "talavera": ["radius", "damage_cut"], "mole": ["cook_ticks", "buff_ticks", "damage", "heal_ticks"],
@@ -55,6 +57,15 @@ static func load_default() -> Dictionary:
 static func load_map(map_id: String) -> Dictionary:
 	if map_id not in MAP_IDS:
 		return _bad("unknown_map_id")
+	if not _maps_read.has(map_id):
+		var loaded := _read_map(map_id)
+		if not loaded.ok:
+			return loaded
+		_maps_read[map_id] = loaded
+	var ready: Dictionary = _maps_read[map_id]
+	return {"ok": true, "data": ready.data.duplicate(true), "hash": ready.hash}
+
+static func _read_map(map_id: String) -> Dictionary:
 	var base := load_default()
 	if not base.ok or map_id == "la_roma":
 		return base
@@ -82,6 +93,11 @@ static func load_map(map_id: String) -> Dictionary:
 	if not check.ok:
 		return check
 	return {"ok": true, "data": data, "hash": JSON.stringify(data).sha256_text()}
+
+## The map's own file, as two players' builds compare it before they share a room.
+static func map_file_hash(map_id: String) -> String:
+	var path := DEFAULT_PATH if map_id == "la_roma" else "res://content/maps/%s.json" % map_id
+	return FileAccess.get_file_as_string(path).sha256_text() if map_id in MAP_IDS else ""
 
 static func load_wonder(map_id: String) -> Dictionary:
 	if not WONDER_CONTENT_IDS.has(map_id):

@@ -9,8 +9,10 @@ const COMMAND_KINDS = new Set(['move', 'gather', 'attack_move', 'build', 'attack
 
 export class MatchSession {
   constructor({ store, workerFactory, evaluateAdmission, now = () => Date.now(),
-    reconnectMs = 60000, tickMs = 100, maxTicks = 100000 } = {}) {
+    reconnectMs = 60000, tickMs = 100, maxTicks = 100000, mapId = 'la_roma' } = {}) {
     if (!store || !workerFactory || !evaluateAdmission) throw new Error('match dependencies missing');
+    if (!SkirmishVersions.mapHash(mapId)) throw new Error('match map unsupported');
+    this.mapId = mapId;
     this.store = store;
     this.workerFactory = workerFactory;
     this.evaluateAdmission = evaluateAdmission;
@@ -60,15 +62,17 @@ export class MatchSession {
     return { ok: true, match_id: this.matchId, side, team_id: side, token,
       status: this.status, next_sequence: this.slots[side].nextSequence,
       reconnect_seconds: this.reconnectMs / 1000, terminal: this.terminal,
+      map_id: this.mapId, map_hash: SkirmishVersions.mapHash(this.mapId),
       ...SkirmishVersions.public() };
   }
 
   async #start() {
     try {
       this.worker = await this.workerFactory();
-      const init = await this.worker.request({ type: 'init', map_id: 'la_roma',
+      const init = await this.worker.request({ type: 'init', map_id: this.mapId,
         factions: ['regios', 'poblanos'], seed: 1 });
-      if (!init.ok || init.content_hash !== SkirmishVersions.contentHash ||
+      // Only La Roma's content hash is the file's own; the other maps are laid over it, and their file was compared at the door.
+      if (!init.ok || (this.mapId === 'la_roma' && init.content_hash !== SkirmishVersions.contentHash) ||
         init.game_version !== SkirmishVersions.game) throw new Error('match_init_version_mismatch');
       this.lastState = init;
       this.checkpoints.push({ tick: 0, hash: init.hash });
@@ -186,7 +190,7 @@ export class MatchSession {
     const replay = { format: 'battle-for-la-roma-multiplayer-replay', replay_schema_version: 1,
       match_id: this.matchId, game_version: SkirmishVersions.game,
       content_version: SkirmishVersions.content, content_hash: state.content_hash,
-      map_id: 'la_roma', factions: ['regios', 'poblanos'], initial_seed: 1,
+      map_id: this.mapId, factions: ['regios', 'poblanos'], initial_seed: 1,
       end_tick: state.tick, commands: this.acceptedCommands, checkpoints: this.checkpoints,
       expected_hash: state.hash, terminal: this.terminal };
     try {

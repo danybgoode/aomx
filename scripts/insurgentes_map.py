@@ -112,6 +112,8 @@ m=dict(width=W,height=H,ground=[''.join(r) for r in g],halves=halves,scenery=sce
     district_min=[29,11],district_max=[34,16],resource_positions=two(list(src['varos'])),resource_amount=80,
     command_posts=two2([5,38]),workers=two([8,39]),scouts=two([8,41]),barracks_positions=two2([7,42]),ai_district_target=[31,16],
     discovery_sources={k:two(list(p)) for k,p in dis.items()})
+# Emos against punks, 2008: both crowds came to this roundabout for a fight and the singers from the Metro ended it.
+m['happening']=dict(id='emos_punks',first=3700,every=2400,notice=200,ticks=450,pay_every=20,gates=[])
 bici=json.load(open(os.path.join(os.path.dirname(__file__),'../game/content/maps/la_roma_medium.json')))['units']
 out=dict(id='insurgentes',map=m,sources={k:two(list(p)) for k,p in src.items()},expansion_sources={k:two(list(p)) for k,p in exp.items()},units=bici)
 # --- is it fair, and does everything stand where it can? ----------------------------------------------------------

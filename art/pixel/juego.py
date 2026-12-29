@@ -530,8 +530,10 @@ def write(game):
     from castillo import catalogue_castle
     from campana import catalogue_campaign
     from fiestas import catalogue_events
-    flat=catalogue_campaign()
-    for n,(cs,names,sh,*kind) in {**catalogue(),**catalogue_cu(),**catalogue_castle(),**catalogue_events(),**flat}.items():
+    from intro import catalogue_intro
+    flat=catalogue_campaign(); solid={**catalogue(),**catalogue_cu(),**catalogue_castle(),**catalogue_events()}
+    flat.update(catalogue_intro())                               # last: which windows are lit at night follows the order they are drawn in
+    for n,(cs,names,sh,*kind) in {**solid,**flat}.items():
         if n in flat: im=np.concatenate([np.dstack([LUT[c.p],np.where(c.p>0,254,0).astype(np.uint8)]) for c in cs],1); size,piv=(cs[0].w,cs[0].h),(0,0)
         else: im,size,piv=rgba(cs,sh)
         if kind:                                                     # many pieces: rows of twenty, so no phone meets a picture too wide for it

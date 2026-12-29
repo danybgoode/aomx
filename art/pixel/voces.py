@@ -21,6 +21,9 @@ CAST={
  # Match day and the school visit.
  'gol':('pocket-pesero-1.05-168-1.3',.95,.4,'','¡Gol! ¡Gol, gol, gol! ¡Goooool!'),
  'maestra':('pocket-contadora-1.17-204-1.15',.8,.45,'','¡Nadie se suelte de la cuerda! ¡Nadie!'),
+ # Emos against punks.
+ 'etapa':('pocket-foraneo-1.02-152-1.15',.9,.4,'','¡No es una etapa, mamá!'),
+ 'peinate':('pocket-pesero-1.05-168-1.3',.9,.45,'','¡Péinate! ¡Quítate ese fleco!'),
  'quesadilla':('marchanta',.65,.5,'','¿Qué le damos, joven? ¿Con queso, o sin queso?'),
  'quesadilla2':('marchanta2',.65,.5,'','¿Qué le damos, joven? ¿Con queso, o sin queso?')}
 def load(new=True):

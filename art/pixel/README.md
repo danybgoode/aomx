@@ -34,6 +34,14 @@ Run with Python 3.11+, numpy and Pillow: `mkdir -p out && python scene.py out/`.
 
 `fiestas.py`: two faculty teams, a referee, a teacher and four children (the same person with rows taken out, so the head stays big), fans who plug the tunnels, the ball, the school bus and the stadium with every seat taken in four drawings (filling up, sitting, getting up, arms in the air). `python fiestas.py X.png Y` shows them all; the people go out with `hoja.py`, the rest with `juego.py`. Who stands where at each second is `game/ui/map_events.gd`, view only: the rules know the closed tunnels and the truce, not the ball. The rules read `happening` from the map file, written by `estadio_map.py` and `castillo_map.py`. `sonidos.py GOL.wav` makes the whistle and lays the goal call over the crowd.
 
+## Emos against punks
+
+The roundabout's own event, after the real stand-off of March 2008. In `fiestas.py`: two emos, two punks and two singers with a drum and a tambourine (`FLECO` puts the fringe on after the face, `CRESTA` is the mohawk). Nobody hits anybody and no religion is named. `map_events.gd` `roundabout()` moves them: the punks stand where the emos would if the square were folded in half, and everybody takes the Metro home. The tune is `tambores` in `sonidos.py`, our own.
+
+## The opening
+
+`intro.py` draws a street seen from the front, from the Metro to Cibeles, in layers; `python intro.py X.png` puts them together. The people are the ones from the match. `game/ui/intro.gd` plays it: whole the first time, only the ending after that, never with reduced motion or with a room code waiting. `juego.py` draws it last, because which windows are lit at night depends on the order things are drawn in.
+
 ## A map of real streets
 
 `scripts/real_map.py` is the shared part (streets, half tiles, houses, trees, fairness); `scripts/estadio_map.py` and `scripts/castillo_map.py` use it.

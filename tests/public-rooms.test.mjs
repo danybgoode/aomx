@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { PublicRoomHub } from '../src/multiplayer/rooms.mjs';
 import { MemoryMatchStore } from '../src/multiplayer/store.mjs';
-import { SkirmishVersions } from '../src/multiplayer/versions.mjs';
+import { ROOM_MAPS, SkirmishVersions } from '../src/multiplayer/versions.mjs';
 import { serveMatch } from '../src/multiplayer/http.mjs';
 
 test('players create isolated private rooms with a shared code and scoped tokens', async () => {
@@ -54,11 +54,37 @@ test('players create isolated private rooms with a shared code and scoped tokens
     assert.equal(state.match_id, a.data.match_id);
     assert.equal(state.state.side, 0);
     assert.notEqual(state.match_id, b.data.match_id);
+    assert.equal(a.data.map_id, 'la_roma', 'a build that names no map keeps the small one');
+    const other = await post('/v1/match/create', { player_id: 'player0006', map_id: 'narvarte', ...SkirmishVersions.public() });
+    assert.equal(other.data.reason, 'map_invalid');
+    const stale = await post('/v1/match/create', { player_id: 'player0006', map_id: 'estadio', map_hash: 'old', ...SkirmishVersions.public() });
+    assert.equal(stale.data.reason, 'version_mismatch');
     const invalid = await post('/v1/match/create', { player_id: 'player0005', ...SkirmishVersions.public() });
     assert.equal(invalid.status, 429);
     assert.equal(invalid.data.reason, 'rooms_busy');
   } finally {
     hub.close();
     await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('a room plays the map it was opened on and tells whoever joins', async () => {
+  for (const map of ROOM_MAPS) {
+    const asked = [];
+    const hub = new PublicRoomHub({ legacySession: { status: 'waiting', close() {} }, records: new MemoryMatchStore(), tickMs: 60_000,
+      workerFactory: async () => ({ async request(message) {
+        asked.push(message);
+        return message.type === 'init' ? { ok: true, content_hash: map === 'la_roma' ? SkirmishVersions.contentHash : 'laid over the first one',
+          game_version: SkirmishVersions.game, tick: 0, hash: 'init', views: [{ side: 0 }, { side: 1 }] } : { ok: false };
+      }, close() {} }) });
+    try {
+      const opened = await hub.create({ player_id: 'player0001', map_id: map, map_hash: SkirmishVersions.mapHash(map), ...SkirmishVersions.public() });
+      assert.equal(opened.map_id, map);
+      const joined = await hub.join({ invite_code: opened.room_code, player_id: 'player0002', ...SkirmishVersions.public() });
+      assert.equal(joined.ok, true);
+      assert.equal(joined.map_id, map);
+      assert.equal(joined.map_hash, SkirmishVersions.mapHash(map));
+      assert.equal(asked.find(message => message.type === 'init').map_id, map);
+    } finally { hub.close(); }
   }
 });
