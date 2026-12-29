@@ -37,7 +37,9 @@ def vecindad_():
     hang(cv,*fs,H)
     for side in'lr':
         for k in range(2): balcony(cv,side,a if side=='l' else 0,0,5+k*20,14,H-24,4,6,'gold' if k else 'pink',k+3)
-    vines(cv,P(a,0,H)[0]+1,P(a,0,H)[1]+2,10,26,3,'jaca'); return cv
+    vines(cv,P(a,0,H)[0]+1,P(a,0,H)[1]+2,10,26,3,'jaca')
+    for l in range(4): cv.p[cv.p==C('glass',l)]=C('glow',l)      # home: somebody is always in
+    return cv
 def cantina():
     """Swing doors, one neon sign, and every plan this city ever made."""
     H=60; cv,a,b=base(H+24); cv.top(a,b,W,W,H-4,rooft('road',2)); parapet(cv,H,'teal',3)
