@@ -324,3 +324,9 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Deliverables:** early morning, noon at 3:00, golden hour when Cibeles opens (4:45), sunset at 6:00, night by 8:00 and dawn as the 15:00 limit nears (`game/ui/daylight.gd`). Windows light one by one, new street lamps stand on the corners, Cibeles and the taco stand are lit, and "Se fue la luz" turns it all off. The art tags what glows in its alpha (`tag` in `art/pixel/px.py`); marks, bars and labels keep their colour. Pixel art only, no rules touched.
 - **Acceptance:** `daylight_test` (no jumps, every art pixel tagged, a rival you can't see gives no light); the exported Web build played into the night; the owner's look.
 - **Status:** ✅ shipped 2026-12-28 · [PR #259](https://github.com/danybgoode/aomx/pull/259), `7c4a84c`, client only (host stays `1bd4c5d`), Pages `d6169212`, `public-7c4a84c3b30e` Web #2947490, macOS #2947493 ([record](../docs/release/rts-morning-to-night-release-2026-12-28.md)). Owner: the night is right.
+
+## Slice 49 — Street life
+- **Goal:** the city passes by on its own, and you can tell the time by who is shouting. Owner's pick of 2026-12-28.
+- **Deliverables:** the garbage bell at 0:25 (a bell man walks ahead of the truck), the gas truck at 1:40, the scrap truck at 3:10, a torta stand at 3:40, a pesero's horn when Rush hour starts and a quesadilla stand from 8:00 (`game/ui/street_life.gd`). Each one is heard, and says its line in a bubble. Three more yellow dogs walk, scratch and sleep near home. Trucks only take open streets and are drawn only where you can see. Pixel art only; nobody bumps into them and no rule knows they are there.
+- **Acceptance:** `street_life_test` (every map has a way through, nothing shows where you can't see, mute is mute, the match hash never moves); the exported Web build played; the owner's look.
+- **Status:** 🏗️ in review, client only (rules, content, saves and host unchanged).

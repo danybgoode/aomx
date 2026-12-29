@@ -10105,6 +10105,26 @@ msgstr "Your rival"
 msgid "LA ROMA MAP • click to center view"
 msgstr "LA ROMA MAP • click to center view"
 
+#: ui/street_life.gd
+msgid "Gaaas! Cooking gas!"
+msgstr "Gaaas! Cooking gas!"
+
+#: ui/street_life.gd
+msgid "Garbage truck! Bring it out!"
+msgstr "Garbage truck! Bring it out!"
+
+#: ui/street_life.gd
+msgid "Mattresses, washers, old iron: we buy it all!"
+msgstr "Mattresses, washers, old iron: we buy it all!"
+
+#: ui/street_life.gd
+msgid "Tortas! Sandwiches with everything!"
+msgstr "Tortas! Sandwiches with everything!"
+
+#: ui/street_life.gd
+msgid "With cheese, or without cheese?"
+msgstr "With cheese, or without cheese?"
+
 #: ui/switch_button.gd
 msgid "OFF"
 msgstr "OFF"

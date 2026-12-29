@@ -44,6 +44,7 @@ const HIDDEN_SHARE := 0.4
 const HiddenUnitShader = preload("res://ui/hidden_unit.gdshader")
 const FogShader = preload("res://ui/fog.gdshader")
 const Daylight = preload("res://ui/daylight.gd")
+const StreetLife = preload("res://ui/street_life.gd")
 const TERRAIN_MARGIN := 7
 const WONDER_LINE := "Defend it for 90 seconds to win."
 const BARK_SECONDS := 2.4
@@ -256,6 +257,14 @@ var crisp_pixel: ShaderMaterial
 var street_lamps: Array[Vector2i] = []
 var lamps_sim := 0
 var lamps_key := ""
+var street_life: StreetLife
+var street_sim := 0
+var street_second := 0.0
+var street_voice: AudioStreamPlayer
+var street_passing: Array[Dictionary] = []
+var street_spots: Dictionary = {}
+var street_search := -1
+var street_rush := false
 var lamps_turn := ""
 var lamps_texture: ImageTexture
 # Maqueta life (view-only, never in the simulation or its hash): hit flashes, debris, rubble and critters.
@@ -363,6 +372,8 @@ func _ready() -> void:
 		cue_voices.append(voice)
 		cue_voice_priority.append(-1)
 	order_audio = cue_voices[0]
+	street_voice = AudioStreamPlayer.new()
+	add_child(street_voice)
 	_load_audio_settings()
 	instructions = Label.new()
 	instructions.visible = false
@@ -608,6 +619,8 @@ func _audio_changed(persist: bool = true) -> void:
 		voice.volume_db = linear_to_db(maxf(0.001, float(hud_ui.sound_volume.value) / 100.0))
 		if hud_ui.sound_mute.button_pressed or hud_ui.sound_volume.value <= 0:
 			voice.stop()
+	if hud_ui.sound_mute.button_pressed or hud_ui.sound_volume.value <= 0:
+		street_voice.stop()
 	if not persist:
 		return
 	var file := FileAccess.open(audio_settings_path, FileAccess.WRITE)
@@ -1643,6 +1656,7 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 func _process(delta: float) -> void:
 	_step_maqueta_life(delta)
 	_step_pixel_life(delta)
+	_step_street_life()
 	for i in range(cue_effects.size() - 1, -1, -1):
 		cue_effects[i].seconds = float(cue_effects[i].seconds) - delta
 		if cue_effects[i].seconds <= 0.0:
@@ -3778,6 +3792,7 @@ func _spawn_debris(at: Vector2, colors: Array, count: int) -> void:
 func _seed_critters() -> void:
 	critters.clear()
 	if sim.map_id not in CRITTER_MAPS:
+		_seed_dogs()
 		return
 	# Placed from the map, so the same map always starts with the same street life.
 	fx_rng.seed = hash(sim.map_id)
@@ -3785,9 +3800,21 @@ func _seed_critters() -> void:
 		var tile := _critter_tile()
 		if tile.x >= 0:
 			critters.append({"kind": kind, "pos": _tile_to_screen(tile), "target": _tile_to_screen(tile), "wait": fx_rng.randf_range(0.5, 3.0), "facing": 1, "away": 0.0})
+	_seed_dogs()
 
-func _critter_tile() -> Vector2i:
-	var center := _center_tile()
+## Nobody owns them, everybody feeds them. Three more, on the blocks around home.
+func _seed_dogs() -> void:
+	if art_style != "pixel":
+		return
+	var post: int = sim._find(Skirmish.HUMAN, "command_post")
+	if post == -1:
+		return
+	for index in 3:
+		var tile := _critter_tile(sim.entities[post].pos + Vector2i(3, 3))
+		if tile.x >= 0:
+			critters.append({"kind": "firulais", "pos": _tile_to_screen(tile), "target": _tile_to_screen(tile), "wait": 6.0 + index * 5.0, "facing": 1 if index % 2 else -1, "away": 0.0, "rest": "sleep"})
+
+func _critter_tile(center: Vector2i = _center_tile()) -> Vector2i:
 	for attempt in 40:
 		var tile := center + Vector2i(fx_rng.randi_range(-7, 7), fx_rng.randi_range(-7, 7))
 		if tile.x > 0 and tile.y > 0 and tile.x < sim.map_width - 1 and tile.y < sim.map_height - 1 and not sim._wall(tile) and not _terrain_id(tile).contains("asphalt"):
@@ -3948,6 +3975,10 @@ func _step_critters(delta: float) -> void:
 		if step.length() <= speed * delta:
 			critter.pos = critter.target
 			critter.wait = fx_rng.randf_range(1.5, 4.5)
+			if critter.kind == "firulais" and art_style == "pixel":
+				critter.rest = ["sleep", "scratch", "idle"][fx_rng.randi_range(0, 2)]
+				if critter.rest == "sleep":
+					critter.wait = fx_rng.randf_range(9.0, 18.0)
 		else:
 			critter.pos += step.normalized() * speed * delta
 			critter.facing = 1 if step.x >= 0.0 else -1
@@ -3966,6 +3997,8 @@ func _draw_maqueta_ground(visible_board: Rect2) -> void:
 		var id: String = "mq_critter_" + str(critter.kind)
 		var moving: bool = float(critter.away) > 0.0 or critter.pos != critter.target
 		var pose := ("walk_a" if int(now * 6.0) % 2 == 0 else "walk_b") if moving and not reduced_motion else "idle"
+		if not moving and art_style == "pixel" and critter.get("rest", "idle") != "idle":
+			pose = "%s_%d" % [critter.rest, 0 if reduced_motion else int(now * 2.0) % 6 if critter.rest == "sleep" else int(now * 10.0) % 2]
 		var alpha := clampf(float(critter.away) / 2.5, 0.0, 1.0) if float(critter.away) > 0.0 else 1.0
 		var texture: Texture2D = art.frame(id, pose)
 		if int(critter.facing) < 0:
@@ -4260,6 +4293,155 @@ func _draw_sky(visible_board: Rect2) -> void:
 				var drop := from + Vector2(column * 60.0 + posmod(row * 37 + column * 11, 40), (row - 1) * 90.0 + posmod(column * 53, 90) + fall)
 				draw_line(drop, drop + Vector2(-5, 16), Color(0.8, 0.9, 1.0, 0.34), 1.3)
 
+func _spot_to_screen(spot: Vector2) -> Vector2:
+	return ORIGIN + Vector2((spot.x - spot.y) * TILE_W * 0.5, (spot.x + spot.y) * TILE_H * 0.5)
+
+func _step_street_life() -> void:
+	street_voice.stream_paused = paused or hud_ui.restart_scrim.visible
+	if sim == null or art_style != "pixel" or choosing_faction:
+		street_passing.clear()
+		street_voice.stop()
+		return
+	var second := float(sim.tick_number) * TICK_SECONDS + accumulator
+	if street_sim != sim.get_instance_id():
+		street_sim = sim.get_instance_id()
+		street_second = second
+		street_life = null
+		street_spots.clear()
+		street_search = -1
+		street_rush = sim.rush_ticks_left() > 0
+		street_voice.stop()
+	var cry := StreetLife.cry_between(street_second, second)
+	street_second = second
+	street_passing.clear()
+	if sim.result != "":
+		return
+	if street_life == null:
+		var post: int = sim._find(Skirmish.HUMAN, "command_post")
+		if post == -1:
+			return
+		var open: Array = []
+		for y in sim.map_height:
+			for x in sim.map_width:
+				if sim.is_avenue(Vector2i(x, y)) and not sim._wall(Vector2i(x, y)) and not sim._in_district(Vector2i(x, y)):
+					open.append(Vector2i(x, y))
+		street_life = StreetLife.new(Vector2i(sim.map_width, sim.map_height), open, sim.entities[post].pos)
+	var beat := 0 if reduced_motion else int(Time.get_ticks_msec() / 140)
+	var heard_at := _center_tile()
+	# Rush hour has its own voice: whoever is stuck behind a pesero.
+	var rush: bool = sim.rush_ticks_left() > 0
+	if rush and not street_rush:
+		_street_cry("pesero", sim.entities[sim._find(Skirmish.HUMAN, "command_post")].pos if sim._find(Skirmish.HUMAN, "command_post") != -1 else heard_at)
+	street_rush = rush
+	for index in StreetLife.DAY.size():
+		var who: Dictionary = StreetLife.DAY[index]
+		var since: float = second - float(who.at)
+		if since < 0.0:
+			continue
+		var said: String = tr(who.cry) if who.has("cry") and since >= float(who.cry_at) and since < float(who.cry_at) + StreetLife.CRY_SECONDS else ""
+		if who.has("speed"):
+			if not street_life.routes.has(index):
+				# They know the block: no way through what stands in the road, if you can see it too.
+				for tile: Vector2i in sim.building_tiles:
+					if sim.is_visible(Skirmish.HUMAN, tile):
+						street_life.roads.erase(tile)
+			var truck := street_life.drive(index, since)
+			if truck.is_empty():
+				continue
+			heard_at = Vector2i(truck.tile.round())
+			var way: String = ["e", "se", "s", "sw", "w", "nw", "n", "ne"][truck.way]
+			_pass_by("px_prop_truck_%s_%s" % [who.id, way], "", truck.tile, false, "" if truck.has("bell") else said)
+			if truck.has("bell"):
+				var bell: Dictionary = truck.bell
+				var up: bool = bell.way in [5, 6, 7]
+				var pose := "%s_%d" % [("back" if up else "walk") if truck.moving else "act", beat]
+				_pass_by("px_prop_bellman", pose, bell.tile, bell.way in [3, 4, 5], said)
+		elif who.has("stay") and since < float(who.stay):
+			var spot := _stand_spot(who.id)
+			if spot.x >= 0:
+				heard_at = spot
+				_pass_by("px_prop_stand_" + str(who.id), "f%d" % beat, Vector2(spot), false, said)
+				if not street_passing.is_empty() and street_passing[-1].art == "px_prop_stand_" + str(who.id):
+					street_passing[-1].stand = true
+		if index == cry:
+			_street_cry(who.sound, heard_at)
+	street_passing.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.depth < b.depth)
+	if not street_passing.is_empty():
+		queue_redraw()
+
+## Seen only where you have eyes, and it fades at the edge of what you see.
+func _pass_by(art_id: String, pose: String, tile: Vector2, flip: bool, said: String) -> void:
+	if sim.building_tiles.has(Vector2i(tile.round())):
+		return
+	var seen := 0.0
+	for near: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+		if sim.is_visible(Skirmish.HUMAN, Vector2i((tile + near).round())):
+			seen += 0.2
+	if seen < 0.15:
+		return
+	var texture := art.texture(art_id)
+	if pose != "":
+		var drawings: Array = art.records[art_id].frames
+		var action := pose.get_slice("_", 0)
+		var turns: Array = drawings.filter(func(name: String) -> bool: return name.get_slice("_", 0) == action) if "_" in pose else drawings
+		texture = art.frame(art_id, turns[int(pose) % turns.size()] if "_" not in pose else turns[int(pose.get_slice("_", 1)) % turns.size()])
+	street_passing.append({"art": art_id, "texture": texture, "tile": tile, "flip": flip, "said": said, "depth": tile.x + tile.y, "alpha": clampf(seen * 1.6, 0.0, 1.0)})
+
+## A free corner of pavement near home, clear of the counter and of anything you have built.
+func _stand_spot(id: String) -> Vector2i:
+	if street_spots.has(id):
+		return street_spots[id] if sim._walkable(street_spots[id]) else Vector2i(-1, -1)
+	if sim.tick_number / 10 == street_search:
+		return Vector2i(-1, -1)
+	street_search = sim.tick_number / 10
+	var best := Vector2i(-1, -1)
+	var best_cost := 1 << 20
+	var post: Vector2i = street_life.home
+	for y in range(maxi(0, post.y - 9), mini(sim.map_height, post.y + 12)):
+		for x in range(maxi(0, post.x - 9), mini(sim.map_width, post.x + 12)):
+			var tile := Vector2i(x, y)
+			if not _terrain_id(tile).contains("sidewalk") or not sim._walkable(tile) or not sim.is_visible(Skirmish.HUMAN, tile) or maxi(absi(x - post.x), absi(y - post.y)) < 3:
+				continue
+			var crowded := false
+			for near in range(-2, 3):
+				for far in range(-2, 3):
+					var beside := tile + Vector2i(near, far)
+					crowded = crowded or absi(near) < 2 and absi(far) < 2 and not sim._walkable(beside) and Rect2i(0, 0, sim.map_width, sim.map_height).has_point(beside)
+			if crowded:
+				continue
+			# About six tiles from home is best: near, and not at your door. Never on top of the taco stand.
+			var cost: int = absi(maxi(absi(x - post.x), absi(y - post.y)) - 6) * 2
+			for site in _source_sites(Skirmish.HUMAN):
+				if not site.source.is_empty() and sim._distance(site.source.pos, tile) < 4:
+					cost += 6 if sim._distance(site.source.pos, tile) > 2 else 100
+			for lamp in street_lamps:
+				cost += 5 if sim._distance(lamp, tile) < 5 else 0
+			if cost < mini(best_cost, 100):
+				best = tile
+				best_cost = cost
+	if best.x >= 0:
+		street_spots[id] = best
+	return best
+
+func _street_cry(sound: String, from: Vector2i) -> void:
+	if hud_ui.sound_mute.button_pressed or hud_ui.sound_volume.value <= 0:
+		return
+	var view := get_viewport_rect().size
+	var far: float = Vector2(_screen_to_tile(view * 0.5) - from).length()
+	street_voice.stream = load("res://assets/audio/street/%s.mp3" % sound)
+	# Behind the game's own sounds, and quieter from the other side of town.
+	street_voice.volume_db = linear_to_db(maxf(0.001, float(hud_ui.sound_volume.value) / 100.0)) - 7.0 - minf(12.0, maxf(0.0, far - 8.0) * 0.6)
+	street_voice.play()
+
+func _draw_passing(passing: Dictionary) -> void:
+	var foot := _spot_to_screen(passing.tile)
+	foot = (foot * board_zoom).round() / board_zoom
+	if passing.flip:
+		draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset() + Vector2(foot.x * 2.0 * board_zoom, 0), 0.0, Vector2(-board_zoom, board_zoom))
+	draw_texture(passing.texture, foot - art.pivot(passing.art), Color(1, 1, 1, passing.alpha))
+	if passing.flip:
+		draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset(), 0.0, Vector2.ONE * board_zoom)
+
 ## On the far corner of a crossing, where it never stands in front of anyone.
 func _draw_lamp_post(tile: Vector2i) -> void:
 	draw_texture(art.texture("px_prop_lamp"), _tile_to_screen(tile) + Vector2(0, -15) - art.pivot("px_prop_lamp"), _scenery_tint(tile))
@@ -4293,22 +4475,27 @@ func _draw_bark() -> void:
 		bark.tile = speaker.pos
 	elif int(bark.id) != -1:
 		return
+	_draw_bubble(bark.text, _tile_to_screen(bark.tile) + Vector2(0, -44), clampf(float(bark.seconds) * 3.0, 0.0, 1.0))
+
+func _draw_bubble(text: String, over: Vector2, fade: float) -> void:
 	# Drawn in screen pixels, so the line stays readable at any zoom.
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var font := ThemeDB.fallback_font
 	var font_size := roundi(15.0 * ui_scale)
 	var view := get_viewport_rect().size
 	var width := minf(260.0 * ui_scale, view.x - 24.0)
-	var words := font.get_multiline_string_size(bark.text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size)
+	var words := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size)
 	var box := Vector2(words.x + 20.0, words.y + 12.0)
-	var foot := _board_to_screen(_tile_to_screen(bark.tile) + Vector2(0, -44))
+	var foot := _board_to_screen(over)
 	var at := Vector2(clampf(foot.x - box.x * 0.5, 8.0, maxf(8.0, view.x - box.x - 8.0)), foot.y - box.y - 8.0)
-	var fade := clampf(float(bark.seconds) * 3.0, 0.0, 1.0)
+	# Not under the top bar and the goal, as long as the speaker is on screen.
+	if foot.y > 0.0:
+		at.y = maxf(at.y, 78.0 * ui_scale)
 	var paper := Color("fff3dc", 0.96 * fade)
 	draw_style_box(HudSkin.bubble(paper), Rect2(at, box))
 	var tail := clampf(foot.x, at.x + 12.0, at.x + box.x - 12.0)
 	draw_colored_polygon(PackedVector2Array([Vector2(tail - 6, at.y + box.y - 1), Vector2(tail + 6, at.y + box.y - 1), Vector2(tail, at.y + box.y + 8)]), paper)
-	draw_multiline_string(font, at + Vector2(10.0, 6.0 + font.get_ascent(font_size)), bark.text, HORIZONTAL_ALIGNMENT_CENTER, box.x - 20.0, font_size, -1, Color("231a3d", fade))
+	draw_multiline_string(font, at + Vector2(10.0, 6.0 + font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_CENTER, box.x - 20.0, font_size, -1, Color("231a3d", fade))
 
 func _building_covers() -> Array[Dictionary]:
 	var covers: Array[Dictionary] = []
@@ -4324,6 +4511,9 @@ func _building_covers() -> Array[Dictionary]:
 		if lot.building == -1 and sim.is_explored(Skirmish.HUMAN, lot.pos):
 			var lot_corner := _lot_ground(lot) - art.pivot(LOT_ART)
 			covers.append({"art": LOT_ART, "corner": lot_corner, "rect": Rect2(lot_corner, art.texture(LOT_ART).get_size()), "depth": lot.pos.x + lot.pos.y + 1})
+	for passing in street_passing:
+		var foot: Vector2 = _spot_to_screen(passing.tile) - art.pivot(passing.art)
+		covers.append({"art": passing.art, "corner": foot, "rect": Rect2(foot, passing.texture.get_size()), "depth": passing.depth})
 	return covers
 
 func _is_covered(e: Dictionary, art_id: String, rect: Rect2, covers: Array[Dictionary]) -> bool:
@@ -4551,6 +4741,10 @@ func _update_daylight(view_origin: Vector2) -> void:
 		var spots: Array = street_lamps.map(func(tile: Vector2i) -> Vector3: return Vector3(tile.x - 0.4, tile.y - 0.4, 2.6))
 		for station: Vector2i in sim.metro_stations:
 			spots.append(Vector3(station.x, station.y, 1.8))
+		for passing in street_passing:
+			if passing.has("stand"):
+				# The bulb hangs over the counter, so its light falls a little up the street.
+				spots.append(Vector3(passing.tile.x - 0.8, passing.tile.y - 0.8, 3.0))
 		# Cibeles is lit for everyone, and tacos are a night business.
 		spots.append(Vector3(_center_tile().x, _center_tile().y, 3.6))
 		for side in sim._sides():
@@ -4745,6 +4939,7 @@ func _draw() -> void:
 	var vacant: Array = sim.lots.filter(func(lot: Dictionary) -> bool: return lot.building == -1 and sim.is_explored(Skirmish.HUMAN, lot.pos) and visible_board.grow(110).has_point(_lot_ground(lot)))
 	vacant.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.pos.x + a.pos.y < b.pos.x + b.pos.y)
 	var posts: Array = street_lamps.filter(func(tile: Vector2i) -> bool: return visible_board.grow(64).has_point(_tile_to_screen(tile))) if art_style == "pixel" else []
+	var passers := street_passing.duplicate()
 	posts.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x + a.y < b.x + b.y)
 	hidden_units.clear()
 	hidden_layer.queue_redraw()
@@ -4753,6 +4948,8 @@ func _draw() -> void:
 		var e: Dictionary = sim.entities[id]
 		while not posts.is_empty() and posts[0].x + posts[0].y - 1 <= _draw_depth(e):
 			_draw_lamp_post(posts.pop_front())
+		while not passers.is_empty() and float(passers[0].depth) <= _draw_depth(e):
+			_draw_passing(passers.pop_front())
 		while not vacant.is_empty() and vacant[0].pos.x + vacant[0].pos.y + 1 <= _draw_depth(e):
 			_draw_lot(vacant.pop_front())
 		while not stands.is_empty() and stands[0].source.pos.x + stands[0].source.pos.y <= _draw_depth(e):
@@ -4859,6 +5056,8 @@ func _draw() -> void:
 			draw_circle(ground + Vector2(10 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("ffe2a1"))
 		if not is_building and e.carry > 0 and pixel.is_empty():
 			draw_circle(ground + Vector2(-11 * art_scale * unit_facing.get(id, 1), -22 * art_scale + bob), 3.0, Color("f9c45e"))
+	for passing in passers:
+		_draw_passing(passing)
 	for tile in posts:
 		_draw_lamp_post(tile)
 	for lot in vacant:
@@ -4923,6 +5122,9 @@ func _draw() -> void:
 		var boss_name := tr(str(Canon.boss("desarrollador").name))
 		draw_string_outline(ThemeDB.fallback_font, boss_name_at, boss_name, HORIZONTAL_ALIGNMENT_CENTER, 120, 15, 6, Color("1b2430"))
 		draw_string(ThemeDB.fallback_font, boss_name_at, boss_name, HORIZONTAL_ALIGNMENT_CENTER, 120, 15, Color("fff6df"))
+	for passing in street_passing:
+		if passing.said != "":
+			_draw_bubble(passing.said, _spot_to_screen(passing.tile) - Vector2(0, art.pivot(passing.art).y), passing.alpha)
 	_draw_bark()
 	if drag_active and drag_start.distance_to(drag_current) > 12:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

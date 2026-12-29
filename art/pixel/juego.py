@@ -306,7 +306,7 @@ def palomas(k):
     cv=Cv(56,34,28,22)
     for i,(x,y) in enumerate(((-12,-3),(2,-6),(11,3),(-3,5))): cv.blit(pigeon((i+k)%3 if k==0 else [3,4,(i%2)+3][k] if k and i%2 else (i+k)%3),x,y)
     return cv
-def firulais(k): return dog(0 if k==0 else k,k>0)
+def firulais(k): return dog(0 if k==0 else k,k>0) if k<3 else dogsleep(k-3) if k<9 else dogscratch(k-9)
 from extra import dog
 # --- ground: tiles that meet pixel for pixel ------------------------------------------------------
 def tile(fn):
@@ -373,6 +373,23 @@ def cebra(ax): return over(lambda a,b:C('white',3) if 4<(a if ax==0 else b)<20 a
 def block(k):
     f=[lambda:fachada(5,62,58,'blue',3,2),lambda:fachada(12,60,60,'pink',3,2),lambda:deco(2,56,56),lambda:fachada(6,62,58,'gold',2,3),lambda:casona(7,60,60,'stone',4,'white','cafe','jaca'),lambda:obra(3,60,56),lambda:fachada(8,62,58,'leaf',3,3),lambda:fachada(9,62,58,'jaca',3,3),lambda:casona(1,64,60)][k]
     return f()
+# --- who passes by ---------------------------------------------------------------------------------
+def with_seller(stand,who,over=None):
+    """The stand with its person behind it, one drawing per frame of what they do."""
+    import cast
+    o=[]
+    for person,_ in cast.anims(who)['act' if who=='marchanta' else 'idle']:
+        cv=Cv(150,140,75,100); x,y=P(0,-20); cv.blit(person,x,y); cv.blit(stand,0,0)
+        if over: cv.blit(over,0,-41); cv.v_(6,-38,6,INK); cv.rect(4,-32,4,4,C('lamp',0)); cv.rect(5,-31,2,2,C('lamp',1))    # one bare bulb
+        o.append(cv)
+    return o
+def bellman():
+    import cast
+    a=cast.anims('campanero'); o=[]; names=[]
+    for n in('walk','back','act'):
+        for i,(c,_) in enumerate(a[n]): o.append(c); names.append('%s_%d'%(n,i))
+    return o,names
+TRUCK={'se':('a',1),'nw':('a',-1),'sw':('b',1),'ne':('b',-1)}
 # --- the list -------------------------------------------------------------------------------------
 B=dict(roma_command_post=vecindad_,barracks=cantina,depot=bodega,housing=azotea,registry=notaria,talavera=muro,bocina=bocinas)
 def catalogue():
@@ -388,7 +405,14 @@ def catalogue():
     for k in range(9): o['prop_block_%d'%k]=([block(k)],None,0)
     for k in('taxi','pesero','vocho','auto'):
         for ax in'ab': o['car_%s_%s'%(k,ax)]=([car(ax,1,k)],None,0)
-    for n,f in dict(firulais=firulais,tlacuache=tlacuache,palomas=palomas).items(): o['critter_'+n]=([f(k) for k in range(3)],['idle','walk_a','walk_b'],0)
+    for n,f in dict(tlacuache=tlacuache,palomas=palomas).items(): o['critter_'+n]=([f(k) for k in range(3)],['idle','walk_a','walk_b'],0)
+    o['critter_firulais']=([firulais(k) for k in range(11)],['idle','walk_a','walk_b']+['sleep_%d'%k for k in range(6)]+['scratch_0','scratch_1'],0)
+    for k in('gas','fierro','basura'):
+        for way,(ax,d) in TRUCK.items(): o['prop_truck_%s_%s'%(k,way)]=([truck(ax,d,k)],None,0)
+        for way,d in(('e',1),('w',-1)): o['prop_truck_%s_%s'%(k,way)]=([truckside(k,d)],None,0)
+        for way,d in(('s',1),('n',-1)): o['prop_truck_%s_%s'%(k,way)]=([truckfront(k,d)],None,0)
+    for n,c in dict(tortas=with_seller(tortas(),'tortero'),quesas=with_seller(quesas(),'marchanta',tarp('blue','teal',44,26))).items(): o['prop_stand_'+n]=(c,['f%d'%i for i in range(len(c))],26)
+    c,names=bellman(); o['prop_bellman']=(c,names,0)
     for n,f in dict(grass=grass,sidewalk=acera,asphalt=calle,plaza=plaza).items():
         for v in range(4): o['terrain_%s_%d'%(n,v)]=([f(v)],None,0)
     for s in range(4): o['terrain_curb_%d'%s]=([curb(s)],None,0); o['terrain_gutter_%d'%s]=([gutter(s)],None,0)
