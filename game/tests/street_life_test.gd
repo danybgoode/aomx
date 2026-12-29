@@ -99,6 +99,7 @@ func _run() -> void:
 	sim.tick_number = 1021
 	client._step_street_life()
 	check(client.street_voice.stream != null and client.street_voice.stream.resource_path.ends_with("gas.mp3"), "you hear the gas truck")
+	sim.city_busy = true  # Rush hour waits until somebody's city has grown
 	sim.tick_number = int(sim.content.city.payday_tick) - 1
 	client._step_street_life()
 	sim.tick_number += 2
