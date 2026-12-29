@@ -45,6 +45,7 @@ const HIDDEN_SHARE := 0.4
 const HiddenUnitShader = preload("res://ui/hidden_unit.gdshader")
 const FogShader = preload("res://ui/fog.gdshader")
 const Daylight = preload("res://ui/daylight.gd")
+const Intro = preload("res://ui/intro.gd")
 const StreetLife = preload("res://ui/street_life.gd")
 const MapEvents = preload("res://ui/map_events.gd")
 const TERRAIN_MARGIN := 7
@@ -234,6 +235,7 @@ var fog_image: Image
 var fog_texture: ImageTexture
 var fog_key := ""
 var fog_sim := 0
+var intro_seen := false
 var fog_band := 0
 var fog_tick := 0
 var income_floats: Array[Dictionary] = []
@@ -434,6 +436,7 @@ func _ready() -> void:
 	_show_setup()
 	_update_hud()
 	call_deferred("_layout_setup")
+	_play_intro()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_DPI_CHANGE and is_node_ready():
@@ -516,6 +519,8 @@ func _load_ui_settings() -> void:
 		# choice made since pixel art became the default counts.
 		if settings is Dictionary and settings.get("look") in ["maqueta", "pixel"]:
 			art_style = settings.look
+		if settings is Dictionary and settings.get("intro_seen") is bool:
+			intro_seen = settings.intro_seen
 		if settings is Dictionary and settings.get("reduced_effects") is bool:
 			reduced_effects = bool(settings.reduced_effects)
 		else:
@@ -581,7 +586,7 @@ func _set_reduced_effects(value: bool) -> void:
 func _save_ui_settings() -> void:
 	var file := FileAccess.open(ui_settings_path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "look": art_style, "city_events": city_events, "locale": chosen_locale}))
+		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "look": art_style, "city_events": city_events, "locale": chosen_locale, "intro_seen": intro_seen}))
 
 func _apply_saved_locale() -> void:
 	if FileAccess.file_exists(ui_settings_path):
@@ -642,6 +647,21 @@ func _audio_changed(persist: bool = true) -> void:
 	var file := FileAccess.open(audio_settings_path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify({"muted": hud_ui.sound_mute.button_pressed, "volume": hud_ui.sound_volume.value}))
+
+## Only for a person opening the game: a client built inside a test, a replay or another scene goes straight to work.
+func _play_intro() -> void:
+	if get_tree().current_scene != self or DisplayServer.get_name() == "headless" or art_style != "pixel" or reduced_motion or invite_code != "":
+		return
+	var above := CanvasLayer.new()
+	above.layer = 60
+	add_child(above)
+	var intro := Intro.new()
+	above.add_child(intro)
+	intro.begin(art, intro_seen, cue_voices[0].volume_db, hud_ui.sound_mute.button_pressed or hud_ui.sound_volume.value <= 0)
+	intro.tree_exited.connect(above.queue_free)
+	if not intro_seen:
+		intro_seen = true
+		_save_ui_settings()
 
 func _baseline_presentation() -> void:
 	cue_policy.reset()

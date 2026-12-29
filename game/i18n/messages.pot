@@ -10273,6 +10273,10 @@ msgstr ""
 msgid "Your rival"
 msgstr ""
 
+#: ui/intro.gd
+msgid "Tap or press any key to skip"
+msgstr ""
+
 #: ui/minimap_panel.gd
 msgid "LA ROMA MAP • click to center view"
 msgstr ""

@@ -46,6 +46,14 @@ for k in range(32):
     if tune[k] is not None: add(b,at,pluck(N(tune[k]+12),.9,.62)); k>15 and add(b,at,pluck(N(tune[k]+16 if tune[k] in(0,5,7) else tune[k]+15),.9,.3))
     if k>11 and k%2: [add(b,at+j,clap(.34)) for j in(0,.011,.02)]
 out(b,'tambores')
+# The opening: a guitar at dawn while somebody walks up from the Metro, and the whole block when the name lands (5.9 s).
+b=np.zeros(int(8.6*SR)); T=.42
+for k,c in enumerate((0,4,7,12, 9,12,7,4, 5,9,12,14, 7)): add(b,.5+k*T,pluck(N(c),1.2,.34+.02*k)); k%4==0 and add(b,.5+k*T,pluck(N(c-12 if c>4 else c),1.6,.4))
+for k in range(5): add(b,4.2+k*.34,boom(150,.06,.12+.09*k))
+for c in(0,4,7,12,16): add(b,5.9+c*.004,pluck(N(c),2.4,.5))
+add(b,5.9,boom(62,.3,1.1)); add(b,5.9,clap(.6)); add(b,5.9,jingle(.7))
+for k in range(4): add(b,6.32+k*.42,boom(78,.16,.55)); add(b,6.53+k*.42,boom(150,.07,.35)); add(b,6.53+k*.42,jingle(.34))
+add(b,8.0,pluck(N(12),.6,.4)); out(b,'intro')
 if len(sys.argv)>1:
     v=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',sys.argv[1],'-f','s16le','-ar',str(SR),'-ac','1','-'],capture_output=True,check=True).stdout,'<i2')/32768
     b=np.zeros(int((len(v)/SR+.9)*SR)); add(b,0,roar(len(b)/SR,.15)*.42); add(b,.1,v*.95); out(b,'gol')
