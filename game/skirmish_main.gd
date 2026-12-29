@@ -46,6 +46,7 @@ const HiddenUnitShader = preload("res://ui/hidden_unit.gdshader")
 const FogShader = preload("res://ui/fog.gdshader")
 const Daylight = preload("res://ui/daylight.gd")
 const StreetLife = preload("res://ui/street_life.gd")
+const MapEvents = preload("res://ui/map_events.gd")
 const TERRAIN_MARGIN := 7
 const WONDER_LINE := "Defend it for 90 seconds to win."
 const BARK_SECONDS := 2.4
@@ -271,6 +272,7 @@ var street_passing: Array[Dictionary] = []
 var street_spots: Dictionary = {}
 var street_search := -1
 var street_rush := false
+var visit: Dictionary = {}  # the school's way in and out, worked out once a match
 var lamps_turn := ""
 var lamps_texture: ImageTexture
 # Maqueta life (view-only, never in the simulation or its hash): hit flashes, debris, rubble and critters.
@@ -2349,6 +2351,7 @@ func _order_message(kind: String, target: Variant, result: Dictionary) -> String
 			"exchange": return tr("Dollars bought at %d.") % sim.dollar_rate() if str(target) == "bank" else tr("Dollars sold at %d.") % sim.dollar_rate()
 			"trick": return Canon.trick(str(result.reason), _club(Skirmish.HUMAN)).name if Canon.has("tricks", str(result.reason)) else "On it."
 	match str(result.get("reason", "invalid_order")):
+		"tunnels_packed": return "The tunnels are packed until the final whistle."
 		"metro_closed": return "The Metro opens with your Godín age."
 		"avenue_required": return "Pick a free spot on an avenue, outside the center."
 		"neutral_building_required": return "Pick an empty building with its banner up."
@@ -3486,6 +3489,7 @@ func _district_note() -> String:
 		"computer_hold": return tr("Enemy hold %d / %d seconds — contest it") % [int(sim.district_progress / 10), int(sim.content.objectives.district_hold_ticks / 10)]
 		"locked": return tr("Opens in %s. Then a fighter inside for %d seconds wins.") % [_clock(sim.hold_unlock_tick() - sim.tick_number), int(sim.content.objectives.district_hold_ticks / 10)]
 		"contested": return "Contested — the clock is stopped"
+		"match_day": return "Match day — the clock is stopped until the final whistle"
 		"draining": return tr("Your hold is running out: %d seconds") % int(sim.district_progress / 10) if sim.district_side == Skirmish.HUMAN else tr("Enemy hold is running out: %d seconds") % int(sim.district_progress / 10)
 		"terminal": return tr("Complete: %s (%s).") % [GameText.name(sim.result), sim.result_reason.replace("_", " ")]
 	return "Neutral — bring a fighter to center"
@@ -3515,6 +3519,7 @@ func _objective_brief() -> String:
 			return tr("Hold %s: %s to win") % [_center_name(), left]
 		"computer_hold": return tr("Enemy holds %s: %s left") % [_center_name(), left]
 		"contested": return tr("Fight at %s") % _center_name()
+		"match_day": return tr("Match day: %s left") % _countdown(int(sim.city_event().get("left", 0)))
 		"draining": return tr("Losing %s. Get back in!") % _center_name() if sim.district_side == Skirmish.HUMAN else tr("Hold %s with fighters") % _center_name()
 	if sim.tick_number < sim.hold_unlock_tick():
 		return tr("%s opens in %s") % [_center_name(), _clock(sim.hold_unlock_tick() - sim.tick_number)]
@@ -4200,7 +4205,10 @@ func _draw_ground_mark(center: Vector2, half_width: float, color: Color, fill: f
 
 func _draw_traffic() -> void:
 	# A jam on every avenue in sight. Decoration only: people walk through it, slowly.
-	if sim == null or sim.rush_ticks_left() == 0 and sim.march_ticks_left() == 0 and sim.plantones.is_empty() and not sim.event_on("obra_eterna"):
+	if sim == null:
+		return
+	_draw_truce_and_gates()
+	if sim.rush_ticks_left() == 0 and sim.march_ticks_left() == 0 and sim.plantones.is_empty() and not sim.event_on("obra_eterna"):
 		return
 	var works: bool = sim.event_on("obra_eterna")
 	var jam: bool = sim.rush_ticks_left() > 0
@@ -4246,6 +4254,24 @@ func _draw_traffic() -> void:
 			var pick := posmod(tile.x * 7 + tile.y * 13, 9)
 			if pick < 4:
 				_draw_car(ground, not sim.is_avenue(tile + Vector2i.RIGHT) and not sim.is_avenue(tile + Vector2i.LEFT), CAR_COLORS[pick])
+
+## The ground nobody fights on, and in the smooth look the people too: there the tunnels and the monument have no drawings of their own.
+func _draw_truce_and_gates() -> void:
+	if sim.event_on("school_visit"):
+		for y in range(int(sim.content.map.district_min[1]), int(sim.content.map.district_max[1]) + 1):
+			for x in range(int(sim.content.map.district_min[0]), int(sim.content.map.district_max[0]) + 1):
+				var tile := Vector2i(x, y)
+				if sim._wall(tile) or not sim.is_explored(Skirmish.HUMAN, tile):
+					continue
+				traffic_layer.draw_colored_polygon(_diamond(_tile_to_screen(tile)), Color(0.62, 0.86, 0.42, 0.3))
+				if art_style != "pixel" and posmod(tile.x * 3 + tile.y * 5, 4) == 0 and sim._unit_at(tile) == -1:
+					_draw_marchers(_tile_to_screen(tile), 2)
+	elif sim.gates_shut():
+		for tile: Vector2i in _fan_tiles():
+			if sim.is_explored(Skirmish.HUMAN, tile):
+				traffic_layer.draw_colored_polygon(_diamond(_tile_to_screen(tile)), Color(0.91, 0.35, 0.29, 0.34) if sim.gates.has(tile) else Color(0.92, 0.64, 0.17, 0.25))
+				if art_style != "pixel" and sim._unit_at(tile) == -1:
+					_draw_marchers(_tile_to_screen(tile), 2)
 
 func _draw_street_prop(id: String, ground: Vector2) -> void:
 	traffic_layer.draw_texture(art.texture(id), ground - art.pivot(id))
@@ -4345,6 +4371,7 @@ func _step_street_life() -> void:
 		street_spots.clear()
 		street_search = -1
 		street_rush = sim.rush_ticks_left() > 0
+		visit.clear()
 		street_voice.stop()
 	var before := street_second
 	street_second = second
@@ -4408,9 +4435,138 @@ func _step_street_life() -> void:
 					street_passing[-1].stand = true
 		if street_life.is_said(index, before, second):
 			_street_cry(who.sound, heard_at)
+	_step_map_event(second - before)
 	street_passing.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.depth < b.depth)
 	if not street_passing.is_empty():
 		queue_redraw()
+
+## Seconds since this map's own event began, below zero while it is only announced. Far below when there is none about.
+func _map_event_second() -> float:
+	var rule: Dictionary = sim.content.map.get("happening", {})
+	if not sim.events_on or rule.is_empty():
+		return -999.0
+	var turn := maxi(0, floori(float(sim.tick_number - int(rule.first) + int(rule.notice)) / float(rule.every)))
+	return float(sim.tick_number - int(rule.first) - turn * int(rule.every)) * TICK_SECONDS + accumulator
+
+func _step_map_event(passed: float) -> void:
+	var second := _map_event_second()
+	if second < -float(sim.content.map.get("happening", {}).get("notice", 0)) * TICK_SECONDS or second > MapEvents.LASTS + MapEvents.CREDITS:
+		return
+	var just := func(moment: float) -> bool: return passed > 0.0 and passed < 1.5 and second >= moment and second - passed < moment
+	if sim.map_id == "estadio":
+		var corner := Vector2(sim._point(sim.content.map.district_min)) + Vector2(-1.0, 0.0)
+		for person: Dictionary in MapEvents.players(second, corner):
+			if person.who == "":
+				_pass_by("px_prop_balon", "f%d" % person.roll, person.tile, false, "")
+				if not street_passing.is_empty() and street_passing[-1].art == "px_prop_balon":
+					street_passing[-1].foot += Vector2(0, person.up)
+					street_passing[-1].person = true
+			else:
+				var shouts: bool = person.act == "cheer" and person.who == "once" and absf(second - MapEvents.goal_second() - 2.6) < 1.4
+				_walk_by(person, tr("Goooal!") if shouts and not street_passing.any(func(other: Dictionary) -> bool: return other.said != "") else "")
+		_fans(second)
+		if just.call(0.0) or just.call(MapEvents.LASTS):
+			_street_cry("silbato", _center_tile())
+		if just.call(MapEvents.goal_second() + 0.6):
+			_street_cry("gol", _center_tile())
+		return
+	if visit.is_empty():
+		visit = _plan_visit()
+	if visit.bus.is_empty():
+		return
+	var stop := float(visit.bus.stop)
+	var gone := stop * clampf((second + 20.0) / 12.0, 0.0, 1.0) + maxf(0.0, second - MapEvents.LASTS - 1.0) * 2.4
+	if gone < visit.bus.tiles.size() - 1:
+		var bus := StreetLife._place(visit.bus.tiles, gone)
+		_pass_by("px_prop_truck_escuela_" + ["e", "se", "s", "sw", "w", "nw", "n", "ne"][bus.way], "", bus.tile, false, "")
+	if second > -12.0 and second < MapEvents.LASTS:
+		for tile: Vector2i in visit.cones:
+			if sim._unit_at(tile) == -1:
+				_pass_by("px_prop_cone", "", Vector2(tile), false, "")
+	var ahead := {}
+	for person: Dictionary in MapEvents.class_out(second, visit.paths, visit.spots):
+		var calling: bool = person.number == 0 and second > MapEvents.BUS_IN + 1.5 and second < MapEvents.BUS_IN + 1.5 + StreetLife.CRY_SECONDS
+		var shown := street_passing.size()
+		_walk_by(person, tr("Nobody lets go of the rope!") if calling else "")
+		if street_passing.size() > shown and person.line:
+			# The rope: from one hand to the next, as long as they stay in line.
+			if not ahead.is_empty() and person.number == ahead.number + 1 and ahead.tile.distance_to(person.tile) < 1.6:
+				street_passing[-1].rope = ahead.tile
+			ahead = person
+	if just.call(MapEvents.BUS_IN + 1.5):
+		_street_cry("maestra", _center_tile())
+
+func _walk_by(person: Dictionary, said: String) -> void:
+	var way: Vector2 = person.heading
+	var pose := pixel_actor.pose(person.who, "street", person.act, Vector2(way.x - way.y, (way.x + way.y) * 0.5), 0.0 if reduced_motion else float(person.ms))
+	_pass_by(person.who, "", person.tile, pose.flip, said, pose)
+
+## The tunnels fill up while it is announced and are packed until the whistle. Everybody knows, so no fog hides it.
+func _fans(second: float) -> void:
+	if second < -15.0 or second > MapEvents.LASTS + 3.0:
+		return
+	for tile: Vector2i in _fan_tiles():
+		var pick := posmod(tile.x * 7 + tile.y * 3, 4)
+		if second < -12.0 + pick * 3.0 or second > MapEvents.LASTS + pick or sim._unit_at(tile) != -1 or not sim.is_explored(Skirmish.HUMAN, tile):
+			continue
+		var beat := 0 if reduced_motion else int(Time.get_ticks_msec() / 130) + pick
+		var texture: Texture2D = art.frame("px_prop_hinchas_%d" % pick, "f%d" % (beat % 4))
+		street_passing.append({"art": "px_prop_hinchas_%d" % pick, "texture": texture, "tile": Vector2(tile), "flip": false, "said": "", "depth": float(tile.x + tile.y),
+			"alpha": 1.0 if sim.is_visible(Skirmish.HUMAN, tile) else 0.6, "foot": art.pivot("px_prop_hinchas_%d" % pick), "tall": 40.0, "person": true})
+
+## The gates, and the ones who did not fit behind them.
+func _fan_tiles() -> Array:
+	var tiles: Array = sim.gates.keys()
+	for gate: Vector2i in sim.gates:
+		for step: Vector2i in Skirmish.ROUTE_STEPS:
+			var outside: Vector2i = gate + step
+			if not sim.gates.has(outside) and not sim.pitch.has(outside) and sim._walkable(outside) and outside not in tiles:
+				tiles.append(outside)
+	return tiles
+
+## Where the bus stops, where each child goes to look at things, and the way there.
+func _plan_visit() -> Dictionary:
+	var plan := {"bus": {}, "paths": [], "spots": [], "cones": []}
+	var low := sim._point(sim.content.map.district_min)
+	var high := sim._point(sim.content.map.district_max)
+	var middle := Vector2(low + high) * 0.5
+	var hub := Vector2i(-1, -1)
+	for tile: Vector2i in street_life.roads:
+		if tile.y > high.y and (hub.x < 0 or Vector2(tile).distance_squared_to(middle) < Vector2(hub).distance_squared_to(middle)):
+			hub = tile
+	if hub.x < 0:
+		return plan
+	plan.bus = street_life.trip(hub)
+	if not plan.bus.is_empty():
+		# On the straight before the corner, so its side is what one sees.
+		plan.bus.stop -= 1
+		hub = plan.bus.tiles[plan.bus.stop]
+	for corner: Vector2i in [low, Vector2i(high.x, low.y), Vector2i(low.x, high.y), high]:
+		if sim._walkable(corner):
+			plan.cones.append(corner)
+	var free: Array = []
+	for y in range(low.y, high.y + 1):
+		for x in range(low.x, high.x + 1):
+			if sim._walkable(Vector2i(x, y)) and Vector2i(x, y) not in plan.cones:
+				free.append(Vector2i(x, y))
+	for number in MapEvents.CHILDREN + 1:
+		# Spread out: each one goes to the free tile farthest from those already taken.
+		var spot: Vector2i = free[0]
+		var room := -1.0
+		for tile: Vector2i in free:
+			var near := 99.0
+			for other: Vector2 in plan.spots:
+				near = minf(near, other.distance_to(Vector2(tile)))
+			near += MapEvents._chance(tile.x, tile.y) * 0.4
+			if near > room:
+				room = near
+				spot = tile
+		var path: Array = sim._route_until(hub, func(tile: Vector2i) -> bool: return tile == spot)
+		if path.is_empty():
+			continue
+		plan.paths.append([hub] + path.slice(0, -1))
+		plan.spots.append(Vector2(spot) + Vector2(posmod(number * 5, 7) - 3, posmod(number * 3, 7) - 3) * 0.08)
+	return plan
 
 ## Her or him. Walking they look where they go; for the pictures they turn to the light, which is you.
 func _influencer(id: String, place: Dictionary, stopped: float, friend: bool, said: String) -> void:
@@ -4492,6 +4648,10 @@ func _street_cry(sound: String, from: Vector2i) -> void:
 func _draw_passing(passing: Dictionary) -> void:
 	var foot := _spot_to_screen(passing.tile)
 	foot = (foot * board_zoom).round() / board_zoom
+	if passing.has("rope"):
+		var hand := _spot_to_screen(passing.rope) + Vector2(0, -8)
+		var sag := (foot + Vector2(0, -8) + hand) * 0.5 + Vector2(0, 3)
+		draw_polyline(PackedVector2Array([foot + Vector2(0, -8), sag, hand]), Color("deb77a"), 1.0)
 	if passing.flip:
 		draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset() + Vector2(foot.x * 2.0 * board_zoom, 0), 0.0, Vector2(-board_zoom, board_zoom))
 	draw_texture(passing.texture, foot - passing.foot, Color(1, 1, 1, passing.alpha))
@@ -4606,6 +4766,12 @@ func _read_scenery() -> void:
 
 func _draw_scenery(thing: Dictionary) -> void:
 	var seen := Color.WHITE if _fog_lit(thing.tile, sim.is_visible) else Color(0.6, 0.63, 0.7) if _fog_lit(thing.tile, sim.is_explored) else Color(0.2, 0.23, 0.32)
+	if thing.art.begins_with("px_prop_stadium/"):
+		var crowd := MapEvents.stand_state(Vector2(thing.tile) + Vector2(0.5, 0.5) - Vector2(_center_tile()), _map_event_second(), reduced_motion)
+		if crowd >= 0:
+			var full: String = "px_prop_stadium_%d/%s" % [crowd, thing.art.get_slice("/", 1)]
+			draw_texture(art.texture(full), _tile_to_screen(thing.tile) - art.pivot(full), seen)
+			return
 	draw_texture(art.texture(thing.art), thing.corner, seen)
 
 func _is_covered(e: Dictionary, art_id: String, rect: Rect2, covers: Array[Dictionary]) -> bool:
@@ -4702,6 +4868,7 @@ func _district_color() -> Color:
 		"human_hold": return Color("398ac0") if _faction_color(Skirmish.HUMAN) == "blue" else Color("bf5f51")
 		"computer_hold": return Color("398ac0") if _faction_color(Skirmish.COMPUTER) == "blue" else Color("bf5f51")
 		"contested": return Color("b086d0")
+		"match_day": return Color("eba22b")
 		"draining": return Color("9aa7b5")
 	return Color("e2c87e")
 
@@ -4812,7 +4979,7 @@ func _refresh_ground(view_origin: Vector2) -> void:
 		_update_fog(bounds)
 		fog_layer.queue_redraw()
 	# The jam only changes with what you can see: once a second is plenty.
-	var jam := "%d:%d:%s" % [sim.get_instance_id(), sim.tick_number / 10, bounds] if sim.rush_ticks_left() > 0 or sim.march_ticks_left() > 0 or not sim.plantones.is_empty() or sim.event_on("obra_eterna") else ""
+	var jam := "%d:%d:%s" % [sim.get_instance_id(), sim.tick_number / 10, bounds] if sim.rush_ticks_left() > 0 or sim.march_ticks_left() > 0 or not sim.plantones.is_empty() or sim.event_on("obra_eterna") or sim.gates_shut() or sim.event_on("school_visit") else ""
 	if jam != traffic_key:
 		traffic_key = jam
 		traffic_layer.queue_redraw()

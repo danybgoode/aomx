@@ -529,8 +529,9 @@ def write(game):
     from relieve import catalogue_cu
     from castillo import catalogue_castle
     from campana import catalogue_campaign
+    from fiestas import catalogue_events
     flat=catalogue_campaign()
-    for n,(cs,names,sh,*kind) in {**catalogue(),**catalogue_cu(),**catalogue_castle(),**flat}.items():
+    for n,(cs,names,sh,*kind) in {**catalogue(),**catalogue_cu(),**catalogue_castle(),**catalogue_events(),**flat}.items():
         if n in flat: im=np.concatenate([np.dstack([LUT[c.p],np.where(c.p>0,254,0).astype(np.uint8)]) for c in cs],1); size,piv=(cs[0].w,cs[0].h),(0,0)
         else: im,size,piv=rgba(cs,sh)
         if kind:                                                     # many pieces: rows of twenty, so no phone meets a picture too wide for it

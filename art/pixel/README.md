@@ -30,6 +30,10 @@ Run with Python 3.11+, numpy and Pillow: `mkdir -p out && python scene.py out/`.
 
 `relieve.py` draws them from a height for every point of the ground: `relief()` cuts the result into one piece per tile (`pieces` in the pack), so people pass in front, behind and inside. The University Stadium is the first, Chapultepec Castle (`castillo.py`) the second. `python relieve.py X.png` shows the stadium, the library, the rectory and the faculties. `juego.py ../../game` writes them with everything else.
 
+## Match day and the school visit
+
+`fiestas.py`: two faculty teams, a referee, a teacher and four children (the same person with rows taken out, so the head stays big), fans who plug the tunnels, the ball, the school bus and the stadium with every seat taken in four drawings (filling up, sitting, getting up, arms in the air). `python fiestas.py X.png Y` shows them all; the people go out with `hoja.py`, the rest with `juego.py`. Who stands where at each second is `game/ui/map_events.gd`, view only: the rules know the closed tunnels and the truce, not the ball. The rules read `happening` from the map file, written by `estadio_map.py` and `castillo_map.py`. `sonidos.py GOL.wav` makes the whistle and lays the goal call over the crowd.
+
 ## A map of real streets
 
 `scripts/real_map.py` is the shared part (streets, half tiles, houses, trees, fairness); `scripts/estadio_map.py` and `scripts/castillo_map.py` use it.

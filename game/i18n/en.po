@@ -1117,6 +1117,10 @@ msgid "Checks the exchange rate before saying good morning."
 msgstr "Checks the exchange rate before saying good morning."
 
 #: content/canon.v1.json (joke)
+msgid "Engineering against Law. The score from 1987 is still being appealed."
+msgstr "Engineering against Law. The score from 1987 is still being appealed."
+
+#: content/canon.v1.json (joke)
 msgid "Estimated completion: yes."
 msgstr "Estimated completion: yes."
 
@@ -1299,6 +1303,10 @@ msgstr "Three copies, two witnesses and a window that closes at two."
 #: content/canon.v1.json (joke)
 msgid "Today the avenue belongs to the people on foot."
 msgstr "Today the avenue belongs to the people on foot."
+
+#: content/canon.v1.json (joke)
+msgid "Twelve children, one teacher, one rope."
+msgstr "Twelve children, one teacher, one rope."
 
 #: content/canon.v1.json (joke)
 msgid "Two months' deposit, a guarantor and a letter from your mother."
@@ -1731,6 +1739,10 @@ msgstr "Remote workers on mute"
 #: content/canon.v1.json (name)
 msgid "Repartidor"
 msgstr "Repartidor"
+
+#: content/canon.v1.json (name)
+msgid "School visit"
+msgstr "School visit"
 
 #: content/canon.v1.json (name)
 msgid "Security booth"
@@ -2217,12 +2229,20 @@ msgid "New people are ready 30% sooner."
 msgstr "New people are ready 30% sooner."
 
 #: content/canon.v1.json (plain)
+msgid "No hitting at the monument. Each club with someone there gets 1 Comida every 2 seconds."
+msgstr "No hitting at the monument. Each club with someone there gets 1 Comida every 2 seconds."
+
+#: content/canon.v1.json (plain)
 msgid "No rent yet. Only cheap people for hire."
 msgstr "No rent yet. Only cheap people for hire."
 
 #: content/canon.v1.json (plain)
 msgid "Nobody attacks for the first 2 seconds."
 msgstr "Nobody attacks for the first 2 seconds."
+
+#: content/canon.v1.json (plain)
+msgid "Nobody gets in or out and the hold clock stops. Alone on the pitch: 1 Varo every 2 seconds."
+msgstr "Nobody gets in or out and the hold clock stops. Alone on the pitch: 1 Varo every 2 seconds."
 
 #: content/canon.v1.json (plain)
 msgid "Nobody's yet. A Mirrey can buy it with Daddy's card, or build around it until the block is yours. Room for 4 more people."
@@ -8398,6 +8418,10 @@ msgid "Going after their cargo."
 msgstr "Going after their cargo."
 
 #: skirmish_main.gd
+msgid "Goooal!"
+msgstr "Goooal!"
+
+#: skirmish_main.gd
 msgid "Group ready for a command."
 msgstr "Group ready for a command."
 
@@ -8537,6 +8561,15 @@ msgstr "Lost: %s"
 #: skirmish_main.gd
 msgid "March: time left"
 msgstr "March: time left"
+
+#: skirmish_main.gd
+msgid "Match day — the clock is stopped until the final whistle"
+msgstr "Match day — the clock is stopped until the final whistle"
+
+#: skirmish_main.gd
+#, c-format
+msgid "Match day: %s left"
+msgstr "Match day: %s left"
 
 #: skirmish_main.gd
 msgid "Match finished"
@@ -8714,6 +8747,10 @@ msgstr "NO SELECTION"
 #: skirmish_main.gd
 msgid "Nobody is free for that. Recruit a worker first."
 msgstr "Nobody is free for that. Recruit a worker first."
+
+#: skirmish_main.gd
+msgid "Nobody lets go of the rope!"
+msgstr "Nobody lets go of the rope!"
 
 #: skirmish_main.gd
 msgid "none"
@@ -9348,6 +9385,10 @@ msgid "The stadium pays: 1 Varo every 2 seconds while you hold it."
 msgstr "The stadium pays: 1 Varo every 2 seconds while you hold it."
 
 #: skirmish_main.gd
+msgid "The tunnels are packed until the final whistle."
+msgstr "The tunnels are packed until the final whistle."
+
+#: skirmish_main.gd
 msgid "The worker cannot reach this field."
 msgstr "The worker cannot reach this field."
 
@@ -9572,6 +9613,10 @@ msgstr "Route blocked; unit will retry or accept a new order."
 #: skirmish.gd
 msgid "Target lost from sight. Scout before attacking again."
 msgstr "Target lost from sight. Scout before attacking again."
+
+#: skirmish.gd
+msgid "The tunnels are packed. They will go through after the final whistle."
+msgstr "The tunnels are packed. They will go through after the final whistle."
 
 #: skirmish.gd
 msgid "Unknown content ID: "

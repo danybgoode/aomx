@@ -1117,6 +1117,10 @@ msgid "Checks the exchange rate before saying good morning."
 msgstr ""
 
 #: content/canon.v1.json (joke)
+msgid "Engineering against Law. The score from 1987 is still being appealed."
+msgstr ""
+
+#: content/canon.v1.json (joke)
 msgid "Estimated completion: yes."
 msgstr ""
 
@@ -1298,6 +1302,10 @@ msgstr ""
 
 #: content/canon.v1.json (joke)
 msgid "Today the avenue belongs to the people on foot."
+msgstr ""
+
+#: content/canon.v1.json (joke)
+msgid "Twelve children, one teacher, one rope."
 msgstr ""
 
 #: content/canon.v1.json (joke)
@@ -1730,6 +1738,10 @@ msgstr ""
 
 #: content/canon.v1.json (name)
 msgid "Repartidor"
+msgstr ""
+
+#: content/canon.v1.json (name)
+msgid "School visit"
 msgstr ""
 
 #: content/canon.v1.json (name)
@@ -2217,11 +2229,19 @@ msgid "New people are ready 30% sooner."
 msgstr ""
 
 #: content/canon.v1.json (plain)
+msgid "No hitting at the monument. Each club with someone there gets 1 Comida every 2 seconds."
+msgstr ""
+
+#: content/canon.v1.json (plain)
 msgid "No rent yet. Only cheap people for hire."
 msgstr ""
 
 #: content/canon.v1.json (plain)
 msgid "Nobody attacks for the first 2 seconds."
+msgstr ""
+
+#: content/canon.v1.json (plain)
+msgid "Nobody gets in or out and the hold clock stops. Alone on the pitch: 1 Varo every 2 seconds."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -8398,6 +8418,10 @@ msgid "Going after their cargo."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Goooal!"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Group ready for a command."
 msgstr ""
 
@@ -8536,6 +8560,15 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "March: time left"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Match day — the clock is stopped until the final whistle"
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
+msgid "Match day: %s left"
 msgstr ""
 
 #: skirmish_main.gd
@@ -8713,6 +8746,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Nobody is free for that. Recruit a worker first."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "Nobody lets go of the rope!"
 msgstr ""
 
 #: skirmish_main.gd
@@ -9348,6 +9385,10 @@ msgid "The stadium pays: 1 Varo every 2 seconds while you hold it."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "The tunnels are packed until the final whistle."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "The worker cannot reach this field."
 msgstr ""
 
@@ -9571,6 +9612,10 @@ msgstr ""
 
 #: skirmish.gd
 msgid "Target lost from sight. Scout before attacking again."
+msgstr ""
+
+#: skirmish.gd
+msgid "The tunnels are packed. They will go through after the final whistle."
 msgstr ""
 
 #: skirmish.gd

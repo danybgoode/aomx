@@ -72,6 +72,24 @@ func route(index: int) -> Dictionary:
 				return routes[index]
 	return {}
 
+## In from the edge of the map to `hub`, and out by another street: {tiles, stop}. For whoever comes on business.
+func trip(hub: Vector2i) -> Dictionary:
+	var steps := _flood(hub, {})
+	var doors: Array = steps.keys().filter(func(tile: Vector2i) -> bool: return steps[tile].far > 8 and (tile.x == 0 or tile.y == 0 or tile.x == size.x - 1 or tile.y == size.y - 1))
+	doors.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return steps[a].far < steps[b].far or steps[a].far == steps[b].far and (a.x < b.x or a.x == b.x and a.y < b.y))
+	for door: Vector2i in doors:
+		var way_in := _walk_back(steps, door)
+		var used := {}
+		for tile in way_in.slice(0, -1):
+			used[tile] = true
+		var rest := _flood(hub, used)
+		for other: Vector2i in doors:
+			if rest.has(other) and not used.has(other):
+				var way_out := _walk_back(rest, other)
+				way_out.reverse()
+				return {"tiles": way_in + way_out.slice(1), "stop": way_in.size() - 1}
+	return {}
+
 ## Where the two of them have room for a picture: near the corner, away from everything in `busy`.
 func _clear_stretch(tiles: Array, corner: int) -> float:
 	var best := clampf(corner - 3.0, 1.0, tiles.size() - 3.0)

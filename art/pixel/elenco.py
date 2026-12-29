@@ -453,7 +453,7 @@ def a_bici():
 def acts(w):
     if w=='bicitaxista': return a_bici(),0
     d=globals()['a_'+w](); hit=0
-    if w in STREET: return dict(idle=loop_idle(w),walk=loop_walk(w),**d),0
+    if w in STREET: return {'idle':loop_idle(w),'walk':loop_walk(w),**d},0
     if 'chop' in d: hit,d['chop']=d['chop']
     return dict(dict(idle=loop_idle(w),walk=loop_walk(w),salute=hail(w),hurt=ouch(w),defeat=fall(w),party=fiesta(w)),**d),hit
 def frames(w,act,side):
