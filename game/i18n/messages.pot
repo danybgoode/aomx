@@ -9311,6 +9311,10 @@ msgid "The Metro opens with your Godín age."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "the monument"
+msgstr ""
+
+#: skirmish_main.gd
 #, c-format
 msgid "The rent went up: %d Varos per building."
 msgstr ""
@@ -9321,10 +9325,6 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "The roundabout pays: 1 Varo every 2 seconds while you hold it."
-msgstr ""
-
-#: skirmish_main.gd
-msgid "the six columns"
 msgstr ""
 
 #: skirmish_main.gd

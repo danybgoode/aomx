@@ -117,7 +117,7 @@ func _check_drawing() -> void:
 	check("Castle" in client._goal_text(), "the setup names the Castle")
 	client._start_match("regios")
 	await process_frame
-	check(client.sim.map_id == "castillo" and client._center_name() == "the six columns", "the match is about the six columns")
+	check(client.sim.map_id == "castillo" and client._center_name() == "the monument", "the match is about the monument")
 	client._read_scenery()
 	var drawn := {}
 	for thing: Dictionary in client.scenery:

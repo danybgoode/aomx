@@ -15,12 +15,12 @@ A seventh RTS map, from the real streets of Ciudad Universitaria: a stadium you 
 
 - CI on the PR. `site:verify` 81/81 local, 84/84 on preview and production; `public:verify` 14/14 before and 18/18 after upload; `pocket:verify` 4/4 before and 7/7 after upload.
 - The running match host has the same `skirmish.gd` as the clients, byte for byte.
-- The production page in headless Chrome opens at desktop and phone size, about 60 frames a second.
+- The production page in headless Chrome: the stadium card picked and a match started at desktop and phone size, about 60 frames a second.
 - Balance: 96 rival matches on the map, clubs between 40% and 58%, corners 51 to 45.
 
 ## Not verified
 
-- A match on this map in the production build, a physical phone, a whole match played by a person, a live online room after the host moved, the macOS app by eye, and the itch page by hand.
+- A physical phone, a whole match played by a person, a live online room after the host moved, the macOS app by eye, and the itch page by hand.
 
 ## Notes
 
