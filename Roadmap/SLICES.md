@@ -443,4 +443,4 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Inputs:** owner's two screenshots (2026-12-29): with the biggest text on a laptop, the panels left 54% of the window and "Idle workers" was cut.
 - **Deliverables:** the text size no longer switches a laptop to the phone's bar; a lower top bar and order bar; the bar starts in the corner and ends at the last order in use, and a stand or a lot shows no empty places; the goal and the idle button are as wide as their words; the map keeps its size when text grows. Orders keep their places.
 - **Acceptance:** at 1510×917 with a worker selected the city keeps at least 80% with normal text and 75% with the biggest, checked by a test; the idle button never leaves the window.
-- **Status:** 🔨 building · branch `fix/more-street-less-hud`.
+- **Status:** ✅ shipped 2026-12-29 · [PR #283](https://github.com/danybgoode/aomx/pull/283), client only, Pages `6ac4c7fb`, `public-a0ec9f16b866` Web #2966514, macOS #2966515 ([record](../docs/release/rts-more-street-less-panel-release-2026-12-29.md)).
