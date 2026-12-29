@@ -37,7 +37,9 @@ def vecindad_():
     hang(cv,*fs,H)
     for side in'lr':
         for k in range(2): balcony(cv,side,a if side=='l' else 0,0,5+k*20,14,H-24,4,6,'gold' if k else 'pink',k+3)
-    vines(cv,P(a,0,H)[0]+1,P(a,0,H)[1]+2,10,26,3,'jaca'); return cv
+    vines(cv,P(a,0,H)[0]+1,P(a,0,H)[1]+2,10,26,3,'jaca')
+    for l in range(4): cv.p[cv.p==C('glass',l)]=C('glow',l)      # home: somebody is always in
+    return cv
 def cantina():
     """Swing doors, one neon sign, and every plan this city ever made."""
     H=60; cv,a,b=base(H+24); cv.top(a,b,W,W,H-4,rooft('road',2)); parapet(cv,H,'teal',3)
@@ -380,7 +382,7 @@ def catalogue():
         c=f(); o['building_'+n]=([c],None,W); o['building_%s_d1'%n]=([damage(c,1)],None,W); o['building_%s_d2'%n]=([damage(c,2)],None,W)
     for k in range(3): o['building_site_%d'%k]=([obra_(k)],None,W)
     o['building_wonder']=([monumento()],None,W); o['prop_lot']=([lote_()],None,W); o['prop_rubble']=([cascajo()],None,0); o['prop_cibeles']=([cibeles_()],None,0); o['prop_plaza_medallion']=([medallon()],None,0)
-    for n,f in dict(site_comida=tacos,site_materiales=ladrillos,site_varos=cajero,site_terrenos=terreno,food_field=milpa,owned_flowers=flores,barricade=barrera,metro=metro,cone=cono,stand=puesto_).items(): o['prop_'+n]=([f()],None,{'site_comida':16,'site_materiales':17,'site_varos':12,'metro':22,'owned_flowers':9,'stand':20}.get(n,0))
+    for n,f in dict(site_comida=tacos,site_materiales=ladrillos,site_varos=cajero,site_terrenos=terreno,food_field=milpa,owned_flowers=flores,barricade=barrera,metro=metro,cone=cono,stand=puesto_,lamp=lamp).items(): o['prop_'+n]=([f()],None,{'site_comida':16,'site_materiales':17,'site_varos':12,'metro':22,'owned_flowers':9,'stand':20,'lamp':4}.get(n,0))
     o['prop_jacaranda']=(tree('jaca',3,.8,1),None,13); o['prop_tree']=(tree('leaf',5,.75,1),None,13)
     for v in range(4): o['prop_march_%d'%v]=([marcha(v)],None,0); o['prop_table_%d'%v]=([mesa(v)],None,8)
     for k in range(9): o['prop_block_%d'%k]=([block(k)],None,0)
@@ -394,7 +396,7 @@ def catalogue():
     return o
 LUT=np.array(PAL,np.uint8)
 def rgba(cs,sh):
-    """All frames on one canvas around the pivot; the shadow is the only see-through thing in the game's art."""
+    """All frames on one canvas around the pivot; the shadow is the only see-through thing in the game's art. Alpha also says what glows (px.tag)."""
     x0=max(c.ox-np.nonzero(c.p.any(0))[0][0] for c in cs); x1=max(np.nonzero(c.p.any(0))[0][-1]+1-c.ox for c in cs); y0=max(c.oy-np.nonzero(c.p.any(1))[0][0] for c in cs); y1=max(np.nonzero(c.p.any(1))[0][-1]+1-c.oy for c in cs)
     if sh: x0,x1,y1=max(x0,sh+4),max(x1,sh+14),max(y1,6 if sh<W else 5)
     x0,y0,x1,y1=[max(int(v),1) for v in(x0,y0,x1,y1)]; out=[]
@@ -407,7 +409,7 @@ def rgba(cs,sh):
                     if sh==W: hit=abs(X-5)/2+abs(Y+W/2-1)<W/2+3
                     else: hit=((X-3)/(sh+2))**2+((Y+0)/((sh+2)/2))**2<1
                     if hit: im[y,x]=(27,16,40,88)
-        ys,xs=np.nonzero(c.p); im[ys-c.oy+y0,xs-c.ox+x0,:3]=LUT[c.p[ys,xs]]; im[ys-c.oy+y0,xs-c.ox+x0,3]=255; out.append(im)
+        ys,xs=np.nonzero(c.p); im[ys-c.oy+y0,xs-c.ox+x0,:3]=LUT[c.p[ys,xs]]; im[ys-c.oy+y0,xs-c.ox+x0,3]=tag(c.p)[ys,xs]; out.append(im)
     return np.concatenate(out,1),(x0+x1,y0+y1),(x0,y0)
 def write(game):
     from PIL import Image
