@@ -528,8 +528,11 @@ def write(game):
     G=game+'/assets/'; os.makedirs(G+'render/pixel',exist_ok=True); A=[]
     from relieve import catalogue_cu
     from castillo import catalogue_castle
-    for n,(cs,names,sh,*kind) in {**catalogue(),**catalogue_cu(),**catalogue_castle()}.items():
-        im,size,piv=rgba(cs,sh)
+    from campana import catalogue_campaign
+    flat=catalogue_campaign()
+    for n,(cs,names,sh,*kind) in {**catalogue(),**catalogue_cu(),**catalogue_castle(),**flat}.items():
+        if n in flat: im=np.concatenate([np.dstack([LUT[c.p],np.where(c.p>0,254,0).astype(np.uint8)]) for c in cs],1); size,piv=(cs[0].w,cs[0].h),(0,0)
+        else: im,size,piv=rgba(cs,sh)
         if kind:                                                     # many pieces: rows of twenty, so no phone meets a picture too wide for it
             w,h=size; n_=len(cs); im=np.concatenate([np.pad(im[:,r*20*w:(r+1)*20*w],((0,0),(0,max(0,20*w-im[:,r*20*w:(r+1)*20*w].shape[1])),(0,0))) for r in range((n_+19)//20)])
         p='render/pixel/px_%s.png'%n; Image.fromarray(im,'RGBA').save(G+p,optimize=True)

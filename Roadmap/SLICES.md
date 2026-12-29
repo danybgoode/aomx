@@ -347,16 +347,23 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Goal:** the two people every pretty street in the neighbourhood has, taking pictures of themselves in it. Owner's ask of 2026-12-29.
 - **Deliverables:** her (straw hat, linen set) and him (top knot, holiday shirt), drawn from eight sides like the crew, with a phone on a stick and no ring light: four picture poses each with a flash, a look at the results, and a video of the street. They walk in along the avenue twice a match (2:25, and 4:50 in the golden hour), stop for 22 seconds and leave. Two new lines with Mexican voices. View only and pixel art only: no rule, no save and no online match knows they are there.
 - **Acceptance:** `street_life_test` (both seen from home, each line heard once, open streets only, on five maps); the exported Web build played; the owner's look.
-- **Status:** ✅ shipped 2026-12-29 · [PR #266](https://github.com/danybgoode/aomx/pull/266), `47632f3`, client only (host stays `72a63f3`), Pages `060d88ad`, `public-47632f332c7b` Web #2958171, macOS #2958174. Waiting on the owner's look.
+- **Status:** ✅ shipped 2026-12-29 · [PR #266](https://github.com/danybgoode/aomx/pull/266), `47632f3`, client only (host stays `72a63f3`), Pages `060d88ad`, `public-47632f332c7b` Web #2958171, macOS #2958174. approved by the owner 2026-12-29.
 
 ## Slice 53 — The University Stadium, a map you can walk into
 - **Goal:** fight for the pitch of the 1952 stadium in Ciudad Universitaria. Owner's ask of 2026-12-29.
 - **Deliverables:** a seventh map, 64×48 tiles of 20 metres, built from OpenStreetMap by `scripts/estadio_map.py`: Insurgentes Sur slanting between the stadium and the campus, the stadium's ring road, the campus circuits, Avenida Universidad. The stadium is a bowl with seats, a stone picture outside and three tunnels; hold the pitch to win. In front of it the library with its mosaic, the rectory, faculties, the mirror of water, Las Islas and lava rock with agaves. New kinds of ground: field, track, water. The influencers now stop where nothing covers them.
 - **Acceptance:** `estadio_map_test` (each tunnel leads out by itself, equal walks from both homes, every wall is something you can see, save and replay, Maqueta has ground too); 96 rival matches with every club between 30 and 70% (got 40 to 58%, corners 51 to 45); older maps keep their hashes; the production page opened; the owner's look.
-- **Status:** ✅ shipped 2026-12-29 · [PR #267](https://github.com/danybgoode/aomx/pull/267), `044d4bf`, host `044d4bf`, Pages `2289079c`, `public-044d4bfdc617` Web #2958515, macOS #2958518. Waiting on the owner's look.
+- **Status:** ✅ shipped 2026-12-29 · [PR #267](https://github.com/danybgoode/aomx/pull/267), `044d4bf`, host `044d4bf`, Pages `2289079c`, `public-044d4bfdc617` Web #2958515, macOS #2958518. approved by the owner 2026-12-29.
 
 ## Slice 54 — Chapultepec Castle, and the six columns at its foot
 - **Goal:** fight below the only royal castle in North America. Owner's ask of 2026-12-29.
 - **Deliverables:** an eighth map, 64×48 tiles of 20 metres, built from OpenStreetMap by `scripts/castillo_map.py`: Paseo de la Reforma, Circuito Interior, Constituyentes, Avenida Chapultepec and the slanted streets of Condesa. The castle stands on its wooded hill, drawn from heights like the stadium. Hold the six columns of the Altar a la Patria to win. Around it the lions, the lake with its boats, two museums, the Stele of Light, the towers of Reforma, and old ahuehuete trees.
 - **Acceptance:** `castillo_map_test` (you can walk between the columns, nobody climbs the hill, equal walks from both homes, every wall is something you can see, save and replay, Maqueta has a lake too); 192 rival matches with every club between 30 and 70% (got 38 to 62%, corners 109 to 83); older maps keep their hashes; a match on it played in the exported Web build; the owner's look.
-- **Status:** ✅ shipped 2026-12-29 · [PR #268](https://github.com/danybgoode/aomx/pull/268) and [#269](https://github.com/danybgoode/aomx/pull/269), host `5ccc5e5`, Pages `528d67f9`, `public-0caad899d7e4` Web #2959203, macOS #2959205. Waiting on the owner's look.
+- **Status:** ✅ shipped 2026-12-29 · [PR #268](https://github.com/danybgoode/aomx/pull/268) and [#269](https://github.com/danybgoode/aomx/pull/269), host `5ccc5e5`, Pages `528d67f9`, `public-0caad899d7e4` Web #2959203, macOS #2959205. approved by the owner 2026-12-29.
+
+## Slice 55 — The campaign in pixel art
+- **Goal:** the four acts look like the rest of the game, and winning one shows how it ends.
+- **Inputs:** owner's pick after slices 52–54 (2026-12-29); `game/content/campaign.v2.json` (text unchanged).
+- **Deliverables:** eight animated scenes, one place per act as it opens and as it ends, with the same newcomer, speaker and yellow dog in all of them; four rule icons; the campaign page's posters cut from the scenes; a picture on the win and defeat cards; on a phone held sideways, the picture and the act's rule beside the story. Drawn by `art/pixel/campana.py`, played by `game/ui/story_picture.gd`. The other look and Pocket are unchanged.
+- **Acceptance:** Godot and Node tests pass; pictures only show at whole-pixel sizes; reduced motion keeps them still; rules, saves and the match host are untouched.
+- **Status:** 🔎 built 2026-12-29, in review before release.

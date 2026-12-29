@@ -812,39 +812,14 @@ def home():
     for d,_,c,x,y,who in sorted(L,key=lambda t:t[:2]):
         old=cv.p.copy(); cv.blit(c,round(x),round(y)); q=old!=cv.p; people[q]=who
     return np.dstack([np.array(PAL,np.uint8)[cv.p],np.where(people,248,tag(cv.p))]).astype(np.uint8)
-def act(k):
-    """The campaign in four hours of one day: a room on a roof, a pink house, the empty lot, the developer's tower."""
-    from places import casona,deco,obra
-    from vida import lote
-    SKY=[(('gold',4),('gold',3),('brick',4),('pink',3)),(('blue',4),('blue',4),('blue',3),('blue',3)),(('brick',4),('pink',2),('jaca',2),('jaca',1)),(('jaca',2),('jaca',1),('blue',0),('blue',0))][k]
-    cv=Cv(168,130)
-    for y in range(130):
-        t=(1-y/104)*3.2
-        for x in range(168): i=max(0,min(3,int(t+((x+y)%2)*.35))); cv.px(x,y,C(*SKY[i]))
-    r=random.Random(5+k); x=0
-    if k==3: [cv.px(r.randrange(168),r.randrange(34),C('white',4)) for _ in range(26)]
-    sx,sy=((146,22),(22,20),(26,40),(24,22))[k]; cv.ell(sx,sy,10,10,C('white',4) if k==3 else C('gold',4)); 
-    if k==3: cv.ell(sx+4,sy-3,9,9,C('blue',0))
-    while x<168:
-        w=r.randrange(8,17); h=r.randrange(12,46); c=(('brick',3),('blue',2),('jaca',1),('ink',1))[k]; cv.rect(x,100-h,w,h,C(*c))
-        for i in range(x+1,x+w-1,2):
-            for j in range(102-h,96,3):
-                if r.random()<(.5 if k>1 else .15): cv.px(i,j,C('gold',3))
-        x+=w
-    cv.rect(0,96,168,34,C('walk',3 if k<2 else 2 if k==2 else 1)); 
-    for y in range(96,130):
-        for x in range(168):
-            if (x+2*(y-96))%20==0 or (x-2*(y-96))%20==0: cv.px(x,y,C('walk',2 if k<2 else 1 if k==2 else 0))
-    b=[vecindad(4,62,56),casona(7,52,52,'pink',2,'white','cafe','jaca'),lote(),deco(2,46,46)][k].crop()
-    y0=max(0,b.h-122); dst=Cv(168,130); X=84-b.w//2; Y=126-(b.h-y0); dst.p[Y:126,X:X+b.w]=b.p[y0:]
-    cv.blit(dst); return cv
 def write(game):
     """Everything is saved six times bigger, so it stays square at any size a button gives it."""
     from PIL import Image
     import os
     D=game+'/assets/render/menu/'; os.makedirs(D,exist_ok=True); lut=np.array(PAL,np.uint8)
     for n,cv in pictures().items(): Image.fromarray(np.dstack([lut[cv.p],np.where(cv.p>0,255,0).astype(np.uint8)])).resize((cv.w*6,cv.h*6),0).save(D+n+'.png',optimize=True)
-    for k in range(4): c=act(k); Image.fromarray(lut[c.p]).resize((c.w*2,c.h*2),0).save(D+'act_%d.png'%(k+1),optimize=True)
+    from campana import poster
+    for k in range(1,5): c=poster(k); Image.fromarray(lut[c.p]).resize((c.w*4,c.h*4),0).save(D+'act_%d.png'%k,optimize=True)
     Image.fromarray(home(),'RGBA').save(D+'home.png',optimize=True)
 def letters(ttf,out):
     """Jersey 15 drawn bigger in its box, so it takes the place of the old sign lettering at the same sizes."""

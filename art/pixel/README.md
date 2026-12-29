@@ -22,6 +22,10 @@ Run with Python 3.11+, numpy and Pillow: `mkdir -p out && python scene.py out/`.
 
 `ella` and `el` are at the end of `elenco.py` (`STREET`): passers-by with one sheet each and no club colour. `looks()` turns poses into hold, flash, breathe; `AIM` keeps the phone beside the face from every side. `game/ui/street_life.gd` says when they come and what they do while they stop. No ring light: it reads as a sign.
 
+## The campaign's pictures
+
+`campana.py`: one place per act, as it opens (`px_stage_N`) and as it ends (`px_stage_N_end`), six drawings each at 320x120, plus the four rule icons. The same newcomer goes through all of them with their speaker and the yellow dog; act IV looks back at the roof of act I. `python campana.py OUT/ 1 4e` draws only those. `juego.py` writes them with everything else; `menu.py` cuts the four posters of the campaign page from them. `game/ui/story_picture.gd` plays them, always at whole-pixel sizes.
+
 ## Big things you can walk into
 
 `relieve.py` draws them from a height for every point of the ground: `relief()` cuts the result into one piece per tile (`pieces` in the pack), so people pass in front, behind and inside. The University Stadium is the first, Chapultepec Castle (`castillo.py`) the second. `python relieve.py X.png` shows the stadium, the library, the rectory and the faculties. `juego.py ../../game` writes them with everything else.

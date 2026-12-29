@@ -37,7 +37,7 @@ func _run() -> void:
 	for i in HomeScreen.SALSAS.size():
 		whole(HomeScreen.SALSAS[i], 6, "salsa %d" % i)
 	for i in HomeScreen.ACTS.size():
-		whole(HomeScreen.ACTS[i], 2, "act %d" % (i + 1))
+		whole(HomeScreen.ACTS[i], 4, "act %d" % (i + 1))
 	for id: String in HomeScreen.BOARDS:
 		whole(HomeScreen.BOARDS[id], 5, "map " + id)
 	for letter in "ABCÑÁÉÍÓÚÜñáéíóúü¡!¿?«»0123456789·•…–—×":
