@@ -5,7 +5,7 @@
     "url": "https://battle-for-la-roma.pages.dev/en/",
     "ogLocale": "en_US",
     "title": "La Roma — RTS and mobile games for Mexico City",
-    "description": "Play Battle for La Roma in your browser or on macOS, jump into La Roma Pocket's five mobile games, or race toy cars online in Meteoro. All free, all set in a fictional Mexico City.",
+    "description": "Play Battle for La Roma on your phone, in your browser or on macOS, jump into La Roma Pocket's five mobile games, or race toy cars online in Meteoro. All free, all set in a fictional Mexico City.",
     "ogAlt": "Battle for La Roma and La Roma Pocket: strategy and mobile games in a fictional Mexico City",
     "skip": "Skip to content",
     "currentShort": "EN",
@@ -20,7 +20,8 @@
     "pocket": "/play/pocket/",
     "meteoro": "/play/meteoro/",
     "mac": "https://danybgoode.itch.io/battle-for-la-roma-play#download",
-    "itch": "https://danybgoode.itch.io/battle-for-la-roma-play"
+    "itch": "https://danybgoode.itch.io/battle-for-la-roma-play",
+    "android": "https://danybgoode.itch.io/battle-for-la-roma-play#download"
   },
   "universe": {
     "eyebrow": "Three games, one fictional Mexico City",
@@ -31,15 +32,17 @@
     "pocketJoke": "The fight for the neighborhood, before your bus shows up.",
     "pocketPlay": "Play Pocket",
     "install": "Install Pocket",
-    "rtsAlt": "A strategy match set around Roma Norte and the Cibeles roundabout",
-    "rtsTag": "Strategy · Browser and macOS",
-    "rtsBody": "Gather resources, build your base, and fight for La Roma in a real-time strategy game.",
-    "rtsPlay": "Play in browser",
-    "rtsMac": "Download for macOS",
+    "rtsAlt": "A strategy match: two sides meet in front of the Cibeles fountain",
+    "rtsTag": "Strategy · Phone, browser and macOS",
+    "rtsBody": "Gather resources, build your base, and fight for La Roma in real time. On a phone you play with your fingers, and short matches take about five minutes.",
+    "rtsPlay": "Play now",
+    "rtsMac": "For macOS",
     "meteoroAlt": "Four toy cars crossing a wooden bridge on a checkered tablecloth",
     "meteoroTag": "Racing · Online · Phone or computer",
     "meteoroBody": "Toy cars, the neighborhood's tables, three rivals. Find a race online in under 25 seconds, or send friends a room code.",
-    "meteoroPlay": "Race in Meteoro"
+    "meteoroPlay": "Race in Meteoro",
+    "rtsAndroid": "Android app",
+    "rtsIphone": "Put it on your iPhone"
   },
   "install": {
     "eyebrow": "Pocket opens right from your home screen",
@@ -102,9 +105,8 @@
     "lede": "A classic real-time strategy game set in a satirical Mexico City. Gather resources, build your base, raise your crew and climb four ages until La Roma is yours.",
     "cta": "Choose your game",
     "more": "Learn more",
-    "ctaWeb": "Play free in your browser",
-    "ctaMac": "Download for macOS",
-    "facts": "Free · Browser and macOS · Campaign, skirmish and private online rooms",
+    "ctaWeb": "Play free now",
+    "facts": "Free · Android, iPhone, browser and macOS · Campaign, skirmish and private online rooms",
     "artAlt": "Concept art: four factions fight over the Cibeles roundabout in Roma Norte"
   },
   "ticker": {
@@ -140,8 +142,8 @@
         "body": "Train troops, scout the map and win by razing the rival Vecindad or holding the center until the clock runs out. Nobody gets evicted on their own."
       }
     ],
-    "shotAlt": "Gameplay capture: two armies clash next to the center of the La Roma map",
-    "shotCaption": "Real gameplay · La Roma map",
+    "shotAlt": "In-game capture: two sides meet in front of the Cibeles fountain",
+    "shotCaption": "Real capture · The Cibeles roundabout",
     "resourcesTitle": "The four resources",
     "resources": [
       {
@@ -181,7 +183,7 @@
         "quote": "“It's cozy, but it gets lots of natural light.”",
         "who": "The landlord, about a rooftop room in Doctores.",
         "body": "Two suitcases, a speaker with more miles on it than you and the unshakable belief that the metro is “super close.” You came to conquer the capital. First you need a water jug.",
-        "alt": "Gameplay capture in the first age: one command post and a few workers",
+        "alt": "First-age capture: one apartment building, a few workers and an empty lot",
         "numeral": "I · Origins"
       },
       {
@@ -191,7 +193,7 @@
         "quote": "“It's a chill plan, I only brought three liters of jungle juice.”",
         "who": "The guy who never brings anything chill.",
         "body": "You've mastered changing metro lines, you debate the nation's future sitting on volcanic rock and you submit the essay at 11:59. The revolution starts tomorrow. Tonight there's a party.",
-        "alt": "Gameplay capture: the base grows with a depot, housing and a registry",
+        "alt": "In-game capture: the base grows with a sandwich shop, a notary, a warehouse and a barracks",
         "numeral": "II · Awakening"
       },
       {
@@ -201,7 +203,7 @@
         "quote": "“Can we align on a quick call?”",
         "who": "Your boss, from a meeting that could have been an email.",
         "body": "A godín is an office drone, and now that's you. Backpack swapped for a badge, revolution for grocery vouchers. You've mastered Excel, basket tacos and looking busy on Teams.",
-        "alt": "Gameplay capture: troops take the Cibeles roundabout",
+        "alt": "In-game capture at sunset: a crew takes the Cibeles fountain",
         "numeral": "III · The fall"
       },
       {
@@ -211,7 +213,7 @@
         "quote": "“It's a small-batch mezcal with notes of nostalgia.”",
         "who": "You. You said that. Out loud.",
         "body": "You wear linen, ask where the ice comes from and your coffee has a biography. Your lease comes with clauses in English. Congratulations: you're the problem now.",
-        "alt": "Gameplay capture: two large armies clash in the center of La Roma",
+        "alt": "In-game capture at night: two sides meet at the Insurgentes roundabout",
         "numeral": "IV · Final boss"
       }
     ],
@@ -275,7 +277,7 @@
   "modes": {
     "eyebrow": "04 · What you can play today",
     "title": "Five ways<br>to <span>start a fight.</span>",
-    "intro": "All of this ships in the free browser and macOS builds. No invite, no waitlist, no cover charge.",
+    "intro": "All of this ships in the free phone, browser and macOS versions. No invite, no waitlist, no cover charge.",
     "list": [
       {
         "tag": "Skirmish",
@@ -303,8 +305,8 @@
       },
       {
         "tag": "Private room",
-        "title": "Online with a friend",
-        "body": "Create a room, share the code and play whoever you like. Any friendship that survives is the real thing.",
+        "title": "Online with friends",
+        "body": "Create a room, share the code and play one on one or two on two. Any friendship that survives is the real thing.",
         "icon": "prop-phone"
       }
     ]
@@ -326,6 +328,18 @@
       {
         "name": "Copilco",
         "body": "Next door to the main campus. The campaign starts here (so does the insomnia)."
+      },
+      {
+        "name": "Insurgentes",
+        "body": "The metro roundabout, street by street. Going down is easy; coming out where you meant to, less so."
+      },
+      {
+        "name": "University Stadium",
+        "body": "It's match day. Once it kicks off, nobody gets in and nobody gets out."
+      },
+      {
+        "name": "Chapultepec Castle",
+        "body": "A castle on a hill: the high ground every general (and every influencer) wants."
       }
     ],
     "visionTitle": "Coming soon (or so says the render)",
@@ -334,16 +348,6 @@
         "img": "lm-bellas",
         "name": "Historic Center",
         "body": "Marble, domes and four centuries of protest marches. Even the pigeons have a backstory."
-      },
-      {
-        "img": "lm-cu",
-        "name": "Ciudad Universitaria",
-        "body": "The main campus. The research never ends. Neither does the semester."
-      },
-      {
-        "img": "lm-chapultepec",
-        "name": "Chapultepec",
-        "body": "A castle on a hill: the high ground every general (and every influencer) wants."
       },
       {
         "img": "lm-coyoacan",
@@ -361,14 +365,14 @@
         "body": "Corporate reinforcements. Estimated arrival: after rush hour."
       }
     ],
-    "caption": "City and landmark images are concept art. Today you can play La Roma, Narvarte and Copilco.",
+    "caption": "City and landmark images are concept art. Today you can play the six places on the list.",
     "battlefieldAlt": "Concept art: the Roma Norte battlefield around the Cibeles roundabout",
     "battlefieldCaption": "How we picture La Roma: avenues, rooftops, taco stands and Cibeles at the center."
   },
   "poster": {
     "eyebrow": "Urgent notice from the neighborhood assembly",
     "title": "La Roma won't<br><em>conquer itself.</em>",
-    "body": "It's free and it runs in your browser. No more excuses: not even traffic can stop you here.",
+    "body": "It's free and it fits on your phone. No more excuses: not even traffic can stop you here.",
     "top": "Back to top"
   },
   "faq": {
@@ -381,7 +385,7 @@
       },
       {
         "q": "How much does it cost?",
-        "a": "Nothing. It's free in your browser and on macOS. The only fees are the building maintenance dues, and those aren't ours."
+        "a": "Nothing. It's free on your phone, in your browser and on macOS. The only fees are the building maintenance dues, and those aren't ours."
       },
       {
         "q": "Do I need to know Mexico City to get it?",
@@ -389,19 +393,19 @@
       },
       {
         "q": "What language is the game in?",
-        "a": "Spanish and English, both this site and the game. It starts in your browser or computer's language, and you can switch anytime under Settings → Language."
+        "a": "Spanish and English, both this site and the game. It starts in your phone, browser or computer's language, and you can switch anytime under Settings → Language."
       },
       {
         "q": "How do I play online with someone?",
-        "a": "From the menu, create a private room and share the code with whoever you want to challenge. It's one on one, and you don't need anyone's invitation."
+        "a": "From the menu, create a private room and share the code. Play one on one or two on two, each on your own phone or computer."
       },
       {
-        "q": "Does it work on Windows or my phone?",
-        "a": "The browser RTS and macOS download are built for computers. On a phone, play La Roma Pocket, with five games designed for portrait screens and touch controls, or race in Meteoro, which runs on phones and computers alike."
+        "q": "Does it work on my phone? What about Windows?",
+        "a": "Yes. On Android, download the app from itch.io; your phone will ask permission to install it, because it isn't on Google Play yet. On iPhone, play in Safari and add it to your home screen. On Windows, play in the browser. Pocket and Meteoro run on phones and computers too."
       },
       {
         "q": "Is my progress saved?",
-        "a": "Yes, on your device, with no accounts or cloud. Clear your browser data and your progress goes with it; to move a match elsewhere, export it from Settings."
+        "a": "Yes, on your device, with no accounts or cloud. Clear your browser data or delete the app and your progress goes with it; to move a match elsewhere, export it from Settings."
       },
       {
         "q": "Do you collect anything about me?",
@@ -416,10 +420,24 @@
   },
   "footer": {
     "tagline": "Made with love for Mexico City and a reasonable suspicion of cafés that describe their water.",
-    "play": "Play the RTS in your browser",
+    "play": "Play the RTS",
     "mac": "Download for macOS",
     "itch": "Find the mirrored games on itch.io",
     "disclaimer": "An independent work of fiction and satire. The neighborhoods, institutions and cultures shown inspire an imaginary world; the jokes target situations and habits, never anyone's dignity. The cover, factions, unique units, city and landmarks are concept art; the ages and gameplay section show real in-game captures.",
-    "font": "Set in Anton, licensed under the SIL Open Font License."
+    "font": "Set in Anton, licensed under the SIL Open Font License.",
+    "android": "Android app"
+  },
+  "iphone": {
+    "eyebrow": "iPhone and iPad",
+    "title": "La Roma on your home screen",
+    "intro": "It works like an app: full screen, its own icon, and matches against the computer without internet.",
+    "steps": [
+      "Open the game in Safari.",
+      "In the game's menu, tap the last button.",
+      "Follow the card that appears: Share, then Add to Home Screen."
+    ],
+    "note": "The app starts from zero: what you already played in Safari stays in Safari.",
+    "close": "Close",
+    "open": "Open the game"
   }
 }

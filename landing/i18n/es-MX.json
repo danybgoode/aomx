@@ -5,7 +5,7 @@
     "url": "https://battle-for-la-roma.pages.dev/",
     "ogLocale": "es_MX",
     "title": "La Roma — RTS y juegos móviles para la Ciudad de México",
-    "description": "Juega Battle for La Roma en navegador o macOS, entra a los cinco juegos móviles de La Roma Pocket o échate unas carreritas en línea en Meteoro. Todo gratis, en una CDMX de ficción.",
+    "description": "Juega Battle for La Roma en tu celular, en el navegador o en macOS, entra a los cinco juegos móviles de La Roma Pocket o échate unas carreritas en línea en Meteoro. Todo gratis, en una CDMX de ficción.",
     "ogAlt": "Battle for La Roma y La Roma Pocket: estrategia y juegos móviles en una Ciudad de México de ficción",
     "skip": "Saltar al contenido",
     "currentShort": "ES",
@@ -20,7 +20,8 @@
     "pocket": "/play/pocket/",
     "meteoro": "/play/meteoro/",
     "mac": "https://danybgoode.itch.io/battle-for-la-roma-play#download",
-    "itch": "https://danybgoode.itch.io/battle-for-la-roma-play"
+    "itch": "https://danybgoode.itch.io/battle-for-la-roma-play",
+    "android": "https://danybgoode.itch.io/battle-for-la-roma-play#download"
   },
   "universe": {
     "eyebrow": "Tres juegos, una Ciudad de México de ficción",
@@ -31,15 +32,17 @@
     "pocketJoke": "La pelea por la colonia, en lo que llega el micro.",
     "pocketPlay": "Jugar Pocket",
     "install": "Instalar Pocket",
-    "rtsAlt": "Una partida de estrategia sobre Roma Norte y la Glorieta de Cibeles",
-    "rtsTag": "Estrategia · Navegador y macOS",
-    "rtsBody": "Junta recursos, arma tu base y disputa La Roma en el RTS de estrategia en tiempo real.",
-    "rtsPlay": "Jugar en navegador",
-    "rtsMac": "Descargar para macOS",
+    "rtsAlt": "Una partida de estrategia: dos bandos se encuentran frente a la fuente de Cibeles",
+    "rtsTag": "Estrategia · Celular, navegador y macOS",
+    "rtsBody": "Junta recursos, arma tu base y disputa La Roma en tiempo real. En el celular juegas con los dedos, y hay partidas cortas de unos cinco minutos.",
+    "rtsPlay": "Jugar ahora",
+    "rtsMac": "Para macOS",
     "meteoroAlt": "Cuatro carritos de juguete cruzan un puente de madera sobre un mantel de cuadros",
     "meteoroTag": "Carreras · En línea · Celular o compu",
     "meteoroBody": "Carritos de juguete, las mesas de la colonia y tres rivales. Encuentra carrera en línea en menos de 25 segundos o mándale el código de tu sala a tus cuates.",
-    "meteoroPlay": "Correr en Meteoro"
+    "meteoroPlay": "Correr en Meteoro",
+    "rtsAndroid": "App para Android",
+    "rtsIphone": "Ponlo en tu iPhone"
   },
   "install": {
     "eyebrow": "Pocket abre directo desde tu pantalla de inicio",
@@ -102,9 +105,8 @@
     "lede": "Un RTS clásico en una Ciudad de México de ficción. Junta recursos, levanta tu base, recluta a tu banda y avanza cuatro edades hasta quedarte con La Roma.",
     "cta": "Elige tu juego",
     "more": "Conoce más",
-    "ctaWeb": "Jugar gratis en el navegador",
-    "ctaMac": "Descargar para macOS",
-    "facts": "Gratis · Navegador y macOS · Campaña, escaramuzas y salas privadas en línea",
+    "ctaWeb": "Jugar gratis ahora",
+    "facts": "Gratis · Android, iPhone, navegador y macOS · Campaña, escaramuzas y salas privadas en línea",
     "artAlt": "Arte conceptual: los cuatro bandos se pelean la Glorieta de Cibeles en Roma Norte"
   },
   "ticker": {
@@ -140,8 +142,8 @@
         "body": "Entrena tropas, explora el mapa y gana tumbando la vecindad rival o aguantando en el centro hasta que se acabe el reloj. El enemigo no se va a desalojar solo."
       }
     ],
-    "shotAlt": "Captura de partida: dos ejércitos chocan junto al centro del mapa de La Roma",
-    "shotCaption": "Captura real · Mapa de La Roma",
+    "shotAlt": "Captura de partida: dos bandos se encuentran frente a la fuente de Cibeles",
+    "shotCaption": "Captura real · La Glorieta de Cibeles",
     "resourcesTitle": "Los cuatro recursos",
     "resources": [
       {
@@ -181,7 +183,7 @@
         "quote": "«Está chiquito, pero tiene mucha luz natural».",
         "who": "El casero, sobre un cuarto de azotea en la Doctores.",
         "body": "Dos maletas, una bocina con más kilómetros que tú y la firme convicción de que el metro queda «cerquita». Llegaste a conquistar la capital. Primero hay que conseguir garrafón.",
-        "alt": "Captura de partida en la primera edad: un puesto de mando y pocos trabajadores",
+        "alt": "Captura de partida en la primera edad: una vecindad, unos cuantos trabajadores y un lote baldío",
         "numeral": "I · El origen"
       },
       {
@@ -191,7 +193,7 @@
         "quote": "«Es plan tranqui, nomás traje tres litros de aguas locas».",
         "who": "El que nunca trae nada tranqui.",
         "body": "Ya sabes transbordar en Centro Médico, discutes el futuro del país sentado sobre lava volcánica y entregas el ensayo a las 11:59. La revolución empieza mañana. Hoy hay fiesta.",
-        "alt": "Captura de partida: la base crece con depósito, vivienda y registro",
+        "alt": "Captura de partida: la base crece con tortería, notaría, bodega y cuartel",
         "numeral": "II · El despertar"
       },
       {
@@ -201,7 +203,7 @@
         "quote": "«¿Lo alineamos en un quick call?».",
         "who": "Tu jefe, desde una junta que pudo ser correo.",
         "body": "Cambiaste la mochila por un gafete y la revolución por vales de despensa. Dominas Excel, los tacos de canasta y el noble arte de verte ocupado en Teams.",
-        "alt": "Captura de partida: tropas toman la Glorieta de Cibeles",
+        "alt": "Captura de partida al atardecer: una banda toma la fuente de Cibeles",
         "numeral": "III · La caída"
       },
       {
@@ -211,7 +213,7 @@
         "quote": "«Es un mezcal de autor con notas de nostalgia».",
         "who": "Tú. Tú dijiste eso. En voz alta.",
         "body": "Vistes de lino, preguntas de dónde viene el hielo y tu café tiene biografía. Tu contrato de arrendamiento, cláusulas en inglés. Felicidades: ahora el problema eres tú.",
-        "alt": "Captura de partida: dos ejércitos grandes chocan en el centro de La Roma",
+        "alt": "Captura de partida de noche: dos bandos se encuentran en la Glorieta de los Insurgentes",
         "numeral": "IV · El jefe final"
       }
     ],
@@ -275,7 +277,7 @@
   "modes": {
     "eyebrow": "04 · Lo que ya puedes jugar",
     "title": "Cinco formas<br>de <span>armarla.</span>",
-    "intro": "Todo esto ya viene en las versiones gratuitas para navegador y macOS. Sin invitación, sin lista de espera, sin cover.",
+    "intro": "Todo esto ya viene en las versiones gratuitas para celular, navegador y macOS. Sin invitación, sin lista de espera, sin cover.",
     "list": [
       {
         "tag": "Escaramuza",
@@ -303,8 +305,8 @@
       },
       {
         "tag": "Sala privada",
-        "title": "En línea con un amigo",
-        "body": "Crea una sala, comparte el código y juega contra quien tú quieras. La amistad que sobreviva es la de verdad.",
+        "title": "En línea con amigos",
+        "body": "Crea una sala, comparte el código y juega uno contra uno o dos contra dos. La amistad que sobreviva es la de verdad.",
         "icon": "prop-phone"
       }
     ]
@@ -326,6 +328,18 @@
       {
         "name": "Copilco",
         "body": "A un paso de CU. Aquí empieza la campaña (y el insomnio)."
+      },
+      {
+        "name": "Insurgentes",
+        "body": "La glorieta del metro, calle por calle. Bajar es fácil; salir por donde querías, no tanto."
+      },
+      {
+        "name": "Estadio Universitario",
+        "body": "Hay partido. Cuando empieza, nadie entra y nadie sale."
+      },
+      {
+        "name": "Castillo de Chapultepec",
+        "body": "Un castillo en un cerro: la ventaja de altura que todo general (y todo influencer) quiere."
       }
     ],
     "visionTitle": "Próximamente (o eso dice el render)",
@@ -334,16 +348,6 @@
         "img": "lm-bellas",
         "name": "Centro Histórico",
         "body": "Mármol, cúpulas y cuatro siglos de marchas. Aquí hasta las palomas tienen historia."
-      },
-      {
-        "img": "lm-cu",
-        "name": "Ciudad Universitaria",
-        "body": "La investigación nunca termina. El semestre tampoco."
-      },
-      {
-        "img": "lm-chapultepec",
-        "name": "Chapultepec",
-        "body": "Un castillo en un cerro: la ventaja de altura que todo general (y todo influencer) quiere."
       },
       {
         "img": "lm-coyoacan",
@@ -361,14 +365,14 @@
         "body": "Refuerzos corporativos. Hora estimada de llegada: después de la hora pico."
       }
     ],
-    "caption": "Imágenes de la ciudad y los monumentos: arte conceptual. Hoy se juega en La Roma, Narvarte y Copilco.",
+    "caption": "Imágenes de la ciudad y los monumentos: arte conceptual. Hoy se juega en los seis lugares de la lista.",
     "battlefieldAlt": "Arte conceptual: el campo de batalla de Roma Norte alrededor de la Glorieta de Cibeles",
     "battlefieldCaption": "Así planeamos la Roma: avenidas, azoteas, taquerías y Cibeles al centro."
   },
   "poster": {
     "eyebrow": "Comunicado urgente de la asamblea vecinal",
     "title": "La Roma no se<br><em>conquista sola.</em>",
-    "body": "Es gratis y corre en tu navegador. Ya no hay pretexto: aquí ni el tráfico te detiene.",
+    "body": "Es gratis y cabe en tu celular. Ya no hay pretexto: aquí ni el tráfico te detiene.",
     "top": "Volver arriba"
   },
   "faq": {
@@ -381,7 +385,7 @@
       },
       {
         "q": "¿Cuánto cuesta?",
-        "a": "Nada. Es gratis en el navegador y en macOS. Las únicas cuotas son las del mantenimiento del condominio, y esas no son nuestras."
+        "a": "Nada. Es gratis en el celular, en el navegador y en macOS. Las únicas cuotas son las del mantenimiento del condominio, y esas no son nuestras."
       },
       {
         "q": "¿Necesito ser de la CDMX para entenderle?",
@@ -389,19 +393,19 @@
       },
       {
         "q": "¿En qué idioma está?",
-        "a": "En español y en inglés: la página y el juego. El juego arranca en el idioma de tu navegador o computadora, y lo cambias cuando quieras en Ajustes → Idioma."
+        "a": "En español y en inglés: la página y el juego. El juego arranca en el idioma de tu celular, navegador o computadora, y lo cambias cuando quieras en Ajustes → Idioma."
       },
       {
         "q": "¿Cómo juego en línea con alguien?",
-        "a": "En el menú, crea una sala privada y comparte el código con la persona que quieras retar. Es uno contra uno y no necesitas invitación de nadie."
+        "a": "En el menú, crea una sala privada y comparte el código. Pueden jugar uno contra uno o dos contra dos, cada quien en su celular o computadora."
       },
       {
-        "q": "¿Funciona en Windows o en el celular?",
-        "a": "El RTS de navegador y la descarga para macOS están pensados para computadora. En el celular puedes jugar La Roma Pocket, con cinco juegos diseñados para pantalla vertical y controles táctiles, o correr en Meteoro, que funciona igual en celular y en computadora."
+        "q": "¿Funciona en el celular? ¿Y en Windows?",
+        "a": "Sí. En Android puedes bajar la app desde itch.io; tu teléfono te pedirá permiso para instalarla, porque todavía no está en Google Play. En iPhone se juega en Safari y se agrega a la pantalla de inicio. En Windows se juega en el navegador. Pocket y Meteoro también corren en celular y en computadora."
       },
       {
         "q": "¿Se guarda mi progreso?",
-        "a": "Sí, en tu dispositivo, sin cuentas ni nube. Si borras los datos del navegador, se va tu avance; para llevarte una partida a otro lado, expórtala desde Ajustes."
+        "a": "Sí, en tu dispositivo, sin cuentas ni nube. Si borras los datos del navegador o la app, se va tu avance; para llevarte una partida a otro lado, expórtala desde Ajustes."
       },
       {
         "q": "¿Recopilan algo sobre mí?",
@@ -416,10 +420,24 @@
   },
   "footer": {
     "tagline": "Hecho con amor a la CDMX y una sospecha razonable hacia los cafés que describen el agua.",
-    "play": "Jugar al RTS en navegador",
+    "play": "Jugar al RTS",
     "mac": "Descargar para macOS",
     "itch": "Ver los juegos espejo en itch.io",
     "disclaimer": "Proyecto independiente de ficción y sátira. Los barrios, instituciones y culturas que aparecen inspiran un mundo imaginario; las bromas van contra situaciones y costumbres, nunca contra la dignidad de nadie. La portada, los bandos, las unidades únicas, la ciudad y los monumentos son arte conceptual; las edades y la sección de juego muestran capturas reales.",
-    "font": "Tipografía Anton, bajo licencia SIL Open Font License."
+    "font": "Tipografía Anton, bajo licencia SIL Open Font License.",
+    "android": "App para Android"
+  },
+  "iphone": {
+    "eyebrow": "iPhone y iPad",
+    "title": "La Roma en tu pantalla de inicio",
+    "intro": "Queda como una app: pantalla completa, ícono propio y partidas contra la computadora sin internet.",
+    "steps": [
+      "Abre el juego en Safari.",
+      "En el menú del juego, toca el último botón.",
+      "Sigue la tarjeta que aparece: Compartir y «Agregar a inicio»."
+    ],
+    "note": "La app empieza de cero: lo que ya jugaste en Safari se queda en Safari.",
+    "close": "Cerrar",
+    "open": "Abrir el juego"
   }
 }
