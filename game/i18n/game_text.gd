@@ -68,6 +68,13 @@ static func initial_locale(saved: String) -> String:
 static func apply(locale: String) -> void:
 	TranslationServer.set_locale(locale if locale in SUPPORTED else "en")
 
+## 1231 -> 1,231, as both of our languages write it.
+static func number(value: int) -> String:
+	var digits := str(absi(value))
+	for at in range(digits.length() - 3, 0, -3):
+		digits = digits.insert(at, ",")
+	return ("-" if value < 0 else "") + digits
+
 static func current() -> String:
 	var locale := TranslationServer.get_locale().substr(0, 2)
 	return locale if locale in SUPPORTED else "en"

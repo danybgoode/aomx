@@ -29,6 +29,9 @@ func _initialize() -> void:
 				answer = Mudanza.verify(record)
 			elif record is Dictionary and record.get("mode") == "bronca":
 				answer = Bronca.settle(record) if record.get("check") == "settle" else Bronca.verify(record)
+			elif record is Dictionary and record.get("mode") == "rts":
+				# Loaded only when asked for: the RTS is big and Pocket's own checks shouldn't wait for it.
+				answer = load("res://rts_score.gd").verify(record)
 			elif record is Dictionary:
 				answer = {"ok": false, "reason": "mode_unknown"}
 	print(PREFIX + JSON.stringify(answer))

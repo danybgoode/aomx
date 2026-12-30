@@ -7,9 +7,9 @@ const PREFIX = 'AOMX_POCKET:';
 
 /** Re-simulates submitted pocket runs with the pinned headless Godot, one at a time. */
 export class GodotPocketVerifier {
-  constructor({ godotBin, gamePath, timeoutMs = 30000, spawnProcess = spawn } = {}) {
+  constructor({ godotBin, gamePath, timeoutMs = 30000, yielding = false, spawnProcess = spawn } = {}) {
     if (!godotBin || !gamePath) throw new Error('godotBin and gamePath are required');
-    Object.assign(this, { godotBin, gamePath, timeoutMs, spawnProcess });
+    Object.assign(this, { godotBin, gamePath, timeoutMs, yielding, spawnProcess });
     this.queue = Promise.resolve();
   }
 
@@ -24,8 +24,10 @@ export class GodotPocketVerifier {
     const file = join(dir, 'run.json');
     try {
       await writeFile(file, JSON.stringify(recording), { mode: 0o600 });
-      const child = this.spawnProcess(this.godotBin,
-        ['--headless', '--path', this.gamePath, '--script', 'res://pocket/verify_cli.gd', '--', file],
+      // A long match takes a while to play again: it gives way to whoever is playing live.
+      const [command, ...first] = this.yielding ? ['nice', '-n', '19', this.godotBin] : [this.godotBin];
+      const child = this.spawnProcess(command,
+        [...first, '--headless', '--path', this.gamePath, '--script', 'res://pocket/verify_cli.gd', '--', file],
         { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, HOME: process.env.HOME ?? dir } });
       let stdout = '';
       child.stdout.on('data', data => { stdout = (stdout + data).slice(-1 << 20); });

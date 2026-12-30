@@ -83,6 +83,9 @@ func layout(new_mode: String, room: Vector2, top: float, k: float) -> void:
 	set_meta("top", top)
 	_place()
 
+func side_columns(room: float) -> int:
+	return 1 if (room - 2.0) / stations.size() >= 48.0 else 2
+
 func _place() -> void:
 	var top := float(get_meta("top", 0.0))
 	var i := 0
@@ -98,14 +101,15 @@ func _place() -> void:
 				if section == "exit":
 					station.position.y = size.y - 66.0 * k
 			"side":
-				# A short phone still shows every station whole.
-				var side_step := minf(52.0, (size.y - top - 2.0) / stations.size())
-				station.size = Vector2(48, side_step - 6.0)
-				station.position = Vector2((size.x - 48.0) * 0.5, top + i * side_step)
+				# Two by two on a short phone, so every station stays whole and easy to press.
+				var lines := side_columns(size.y - top)
+				var side_step := minf(52.0, (size.y - top - 2.0) / ceilf(float(stations.size()) / lines))
+				station.size = Vector2(48, side_step - 4.0)
+				station.position = Vector2(size.x * 0.5 + (-24.0 if lines == 1 else -50.0 + 52.0 * (i % lines)), top + (i / lines) * side_step)
 			"tall":
 				var step := size.x / stations.size()
-				station.size = Vector2(56, 52)
-				station.position = Vector2(step * (i + 0.5) - 28.0, top)
+				station.size = Vector2(minf(56.0, step - 5.0), 52)
+				station.position = Vector2(step * (i + 0.5) - station.size.x * 0.5, top)
 		station.dress()
 		i += 1
 	queue_redraw()
@@ -115,6 +119,7 @@ func _draw() -> void:
 	var stops: Array = stations.values().filter(func(s: Station) -> bool: return s != stations.get("exit") or mode != "wide")
 	if stops.size() < 2:
 		return
-	var from: Station = stops[0]
-	var to: Station = stops[stops.size() - 1]
-	draw_line(from.position + from.tile().get_center(), to.position + to.tile().get_center(), HudSkin.STATIONS.get(lit, Color.WHITE), 7.0 * from.k)
+	var way := PackedVector2Array()
+	for stop: Station in stops:
+		way.append(stop.position + stop.tile().get_center())
+	draw_polyline(way, HudSkin.STATIONS.get(lit, Color.WHITE), 7.0 * stops[0].k)

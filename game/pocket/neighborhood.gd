@@ -36,6 +36,7 @@ static func pick_colonia(host: Control, hub: Control, done: Callable) -> void:
 		pick.pressed.connect(func() -> void:
 			hub.profile.data.extra.colonia = entry.id
 			hub.profile.save()
+			hub.keep_name()
 			Kit.close_sheet(body)
 			done.call())
 		grid.add_child(pick)

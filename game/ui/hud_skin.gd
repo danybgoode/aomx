@@ -32,7 +32,7 @@ const PAPER_INK := Color("1b1712")
 const PAPER_MUTED := Color("65594a")
 const PAPER_RED := Color("a3200f")
 # Each home section is a Metro station with its own color.
-const STATIONS := {"quick": Color("e4007c"), "campaign": Color("cf3323"), "multiplayer": Color("1f4bb8"),
+const STATIONS := {"quick": Color("e4007c"), "campaign": Color("cf3323"), "multiplayer": Color("1f4bb8"), "tabla": Color("a85f00"),
 	"help": Color("008a57"), "settings": Color("7a45c6"), "full": Color("0a7f9c"), "exit": Color("5b5470")}
 # Pixel letters for names, buttons and numbers. Whole sentences keep the plain font: they are for reading.
 const DISPLAY := preload("res://assets/fonts/jersey-15-roma.woff2")
@@ -44,7 +44,7 @@ const FLAT_INK := Color("2b2344")
 
 const ICONS := {
 	"play": preload("res://assets/render/menu/icon_play.png"), "campaign": preload("res://assets/render/menu/icon_campaign.png"),
-	"online": preload("res://assets/render/menu/icon_online.png"), "howto": preload("res://assets/render/menu/icon_howto.png"),
+	"tabla": preload("res://assets/render/menu/icon_tabla.png"), "online": preload("res://assets/render/menu/icon_online.png"), "howto": preload("res://assets/render/menu/icon_howto.png"),
 	"settings": preload("res://assets/render/menu/icon_settings.png"), "exit": preload("res://assets/render/menu/icon_exit.png"), "full": preload("res://assets/render/menu/icon_full.png"),
 	"move": preload("res://assets/render/menu/icon_move.png"), "attack": preload("res://assets/render/menu/icon_attack.png"),
 	"advance": preload("res://assets/render/menu/icon_advance.png"), "stop": preload("res://assets/render/menu/icon_stop.png"),

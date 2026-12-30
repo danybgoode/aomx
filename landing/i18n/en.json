@@ -409,7 +409,7 @@
       },
       {
         "q": "Do you collect anything about me?",
-        "a": "Only anonymous play stats: a random ID for your device, the matches you start and finish, and in La Roma Pocket which boards you open. No name, no email, no account, nothing you type. We use them to see whether people come back for another match, and we delete them after 30 days."
+        "a": "Only anonymous play stats: a random ID for your device, the matches you start and finish, and which leaderboards you open. The matches you finish against the computer are also sent, so our server can play them again and give you your points; the leaderboard shows an invented name, never yours. No name, no email, no account, nothing you type. We use them to see whether people come back for another match, and we delete it all after 30 days."
       },
       {
         "q": "Is the Cibeles roundabout really in it?",

@@ -409,7 +409,7 @@
       },
       {
         "q": "¿Recopilan algo sobre mí?",
-        "a": "Solo estadísticas anónimas de juego: un ID al azar de tu dispositivo, las partidas que empiezas y terminas y, en La Roma Pocket, qué tablas abres. Nada de nombre, correo, cuenta ni nada que escribas. Nos sirven para saber si la gente regresa a jugar otra partida, y las borramos a los 30 días."
+        "a": "Solo estadísticas anónimas de juego: un ID al azar de tu dispositivo, las partidas que empiezas y terminas y qué tablas abres. También se mandan las partidas que terminas contra la computadora, para que nuestro servidor las repita y te dé tus puntos; en la tabla sales con un nombre inventado, nunca con el tuyo. Nada de nombre, correo, cuenta ni nada que escribas. Nos sirven para saber si la gente regresa a jugar otra partida, y borramos todo a los 30 días."
       },
       {
         "q": "¿La Glorieta de Cibeles sí sale?",

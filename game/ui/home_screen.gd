@@ -8,9 +8,10 @@ const Glass = preload("res://ui/glass.gd")
 const HomeRail = preload("res://ui/home_rail.gd")
 const TableScene = preload("res://ui/table_scene.gd")
 const PictureChoice = preload("res://ui/picture_choice.gd")
+const TablaPage = preload("res://ui/tabla_page.gd")
 const Skirmish = preload("res://skirmish.gd")
 const Canon = preload("res://canon.gd")
-const TITLES := {"quick": "PICK YOUR FIGHT", "campaign": "FROM ROOFTOP ROOM TO ROOFTOP BAR", "multiplayer": "PLAY A FRIEND", "help": "FOUR THINGS AND YOU KNOW IT"}
+const TITLES := {"quick": "PICK YOUR FIGHT", "campaign": "FROM ROOFTOP ROOM TO ROOFTOP BAR", "multiplayer": "PLAY A FRIEND", "tabla": "THE FIGHT OF THE DAY", "help": "FOUR THINGS AND YOU KNOW IT"}
 const CLUB_WORDS := {"regios": "Carry more", "poblanos": "Tougher walls", "oaxaquenos": "Gather faster", "veracruzanos": "Walk faster"}
 const HomeSquare = preload("res://ui/home_square.gd")
 const ACTS := [preload("res://assets/render/menu/act_1.png"), preload("res://assets/render/menu/act_2.png"), preload("res://assets/render/menu/act_3.png"), preload("res://assets/render/menu/act_4.png")]
@@ -33,6 +34,7 @@ var pair: GridContainer
 var duo: GridContainer
 var steps: GridContainer
 var blocks: Dictionary = {}
+var tabla: VBoxContainer
 var club: Container
 var club_rule: Label
 var board: Container
@@ -115,6 +117,8 @@ func _init() -> void:
 	_build_match()
 	_build_online()
 	_build_help()
+	tabla = TablaPage.new()
+	column.add_child(tabla)
 	note = _words(column, "These are fictional strategies, not descriptions of regional people.", 13, HudSkin.PAPER_MUTED)
 	status = _words(root, "", 16, HudSkin.PAPER_RED)
 	goal_words = _words(root, "", 16)
@@ -422,11 +426,14 @@ func refresh(team_match: bool = teams.selected == 2) -> void:
 	friends[0].get_parent().visible = not at_table
 	replay.visible = not at_table
 	blocks.help.visible = section == "help"
+	tabla.visible = section == "tabla"
+	if tabla.visible:
+		tabla.refresh()
 	note.visible = fight
 	twist.text = goal_words.text
 	goal_words.visible = solo and size.y > 500.0
 	# A short page sits in the middle of its sheet.
-	column.alignment = BoxContainer.ALIGNMENT_BEGIN if fight else BoxContainer.ALIGNMENT_CENTER
+	column.alignment = BoxContainer.ALIGNMENT_BEGIN if fight or section == "tabla" else BoxContainer.ALIGNMENT_CENTER
 	start.visible = section != "multiplayer"
 
 ## Three shapes: words beside the line, icons beside it on a low screen, icons on top on a phone.
@@ -443,7 +450,7 @@ func layout(whole: Vector2, ui_scale: float) -> void:
 	match mode:
 		"wide":
 			var rail_width := view.x * (0.235 + (ui_scale - 1.0) * 0.1)
-			var k := minf(factor, minf(rail_width / 262.0, view.y / 580.0))
+			var k := minf(factor, minf(rail_width / 262.0, view.y / 600.0))
 			logo.position = Vector2(12, 12) * k
 			logo.size = Vector2(rail_width - 24.0 * k, 124.0 * k)
 			rail.layout(mode, Vector2(rail_width, view.y), 152.0 * k, k)
@@ -453,9 +460,10 @@ func layout(whole: Vector2, ui_scale: float) -> void:
 			place.position.y = (view.y - place.size.y) * 0.5
 		"side":
 			logo.position = Vector2(4, 6)
-			logo.size = Vector2(76, 46)
-			rail.layout(mode, Vector2(84, view.y), 60.0, 1.0)
-			place = Rect2(94, 10, view.x - 104.0, view.y - 20.0)
+			var rail_wide := 84.0 if rail.side_columns(view.y - 60.0) == 1 else 108.0
+			logo.size = Vector2(rail_wide - 8.0, 46)
+			rail.layout(mode, Vector2(rail_wide, view.y), 60.0, 1.0)
+			place = Rect2(rail_wide + 10.0, 10, view.x - rail_wide - 20.0, view.y - 20.0)
 		"tall":
 			logo.position = Vector2(12, 8)
 			logo.size = Vector2(view.x - 24.0, 86)
@@ -471,6 +479,7 @@ func layout(whole: Vector2, ui_scale: float) -> void:
 	var inner := panel.size.x - 36.0
 	pair.columns = 2 if inner > 720.0 else 1
 	duo.columns = pair.columns
+	tabla.tight = inner <= 560.0
 	steps.columns = 4 if inner > 620.0 else 2
 	for picture in step_pictures:
 		picture.custom_minimum_size.y = 190.0 if panel.size.y > 560.0 and steps.columns == 4 else 120.0

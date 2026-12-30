@@ -10,7 +10,7 @@ const Tips = preload("res://pocket/tips.gd")
 const Game = preload("res://pocket/turnos/game.gd")
 const Board = preload("res://pocket/turnos/board.gd")
 const Ai = preload("res://pocket/turnos/ai.gd")
-const Neighbors = preload("res://pocket/neighbors.gd")
+const Neighbors = preload("res://neighbors.gd")
 const Neighborhood = preload("res://pocket/neighborhood.gd")
 const MODE := "turnos"
 

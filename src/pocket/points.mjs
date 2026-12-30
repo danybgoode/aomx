@@ -10,9 +10,11 @@ import { readFileSync } from 'node:fs';
 // little, and boosters take some away. `parts` is what the result screen shows under the number.
 
 const table = JSON.parse(readFileSync(new URL('../../game/content/pocket_points.v1.json', import.meta.url), 'utf8'));
+const rts = JSON.parse(readFileSync(new URL('../../game/content/rts_points.v1.json', import.meta.url), 'utf8'));
 const hpContent = JSON.parse(readFileSync(new URL('../../game/content/hora_pico.v1.json', import.meta.url), 'utf8'));
 
 export const POINTS_TABLE = table;
+export const RTS_TABLE = rts;
 const round2 = value => Math.round(value * 100) / 100;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
@@ -73,6 +75,12 @@ export function pointsFor(mode, recording, verdict) {
     // Later trucks are worth more: ×1 at the first, ×2 at the last.
     const difficulty = 1 + (level - 1) / Math.max(1, md.par.length - 1);
     return finish(score, md.par[level - 1], difficulty, Math.max(0.5, 1 - md.booster_cost * boosted), { setup: `Truck ${level}` });
+  }
+  if (mode === 'rts') {
+    const level = rts.level_weight[recording.level];
+    if (recording.rules !== rts.rules || !level) return null;
+    // The header was checked against the match itself; `quick` comes from the replay.
+    return finish(score, rts.par, level * (verdict.quick ? 1 : rts.long_weight), 1, { setup: recording.level });
   }
   return null;
 }
