@@ -77,6 +77,7 @@ const RESULT_TIPS := {
 const RESOURCE_IDS := ["comida", "materiales", "varos", "terrenos"]
 const BUILD_CHOICES := ["depot", "housing", "registry", "barracks"]
 const LOT_ART := "mq_prop_lot"
+const FOOT := Vector2(48, 26)
 const UNIT_SHADOW := [Vector2(-9, 0), Vector2(-6, -3), Vector2(0, -4), Vector2(8, -3), Vector2(12, 0), Vector2(8, 3), Vector2(0, 4), Vector2(-6, 3)]
 const RESOURCE_COLORS := {"comida": Color("93d38b"), "materiales": Color("c4c8d2"), "varos": Color("f3c666"), "terrenos": Color("b9a4e8")}
 const AGE_NAMES := {"foranea": "Foránea", "universitaria": "Universitaria", "godin": "Godín", "gentrificacion": "Gentrificación"}
@@ -194,6 +195,13 @@ var touch_group_mode := false
 var touch_held := 0.0
 var touch_circle := PackedVector2Array()
 var touch_aim := Vector2.INF
+var looks: Dictionary = {}  # club -> kind -> (team, tier) -> picture
+var looks_of := ""
+var light_now: Dictionary = {}
+var life_seen: Array = []
+var pixel_life_count := -1
+var cast_of: Dictionary = {}  # picture -> [who, color]
+var hud_due := false
 var loupe: Loupe
 var touch_moved_msec := 0
 var glide := Vector2.ZERO
@@ -359,6 +367,7 @@ func _ready() -> void:
 	_apply_saved_locale()
 	_apply_display_scale(true)
 	art.load_manifest()
+	art.pack(["px_terrain_", "px_prop_block_", "px_prop_barricade"])
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	outbox.game_version = Skirmish.GAME_VERSION
 	outbox.content_version = Skirmish.CONTENT_VERSION
@@ -2058,9 +2067,15 @@ func _process(delta: float) -> void:
 			hud_ui.choice_panel.hide()
 		_observe_events()
 		_update_unit_facing()
-		_update_hud()
+		if hud_ui.hands and selected_id != -1:
+			# On a phone the match step and the panels take turns, so neither makes a frame late.
+			hud_due = true
+		else:
+			_update_hud()
 		_refresh_hover()
 		queue_redraw()
+	elif hud_due:
+		_update_hud()
 
 func _is_empty_field(tile: Vector2i) -> bool:
 	var field: Dictionary = sim._field_at(Skirmish.HUMAN, tile)
@@ -3820,6 +3835,7 @@ func _observe_metro() -> void:
 	last_riders = riders
 
 func _update_hud() -> void:
+	hud_due = false
 	if hud_ui == null:
 		return
 	var ui = hud_ui
@@ -4297,13 +4313,14 @@ func _draw_depth(e: Dictionary) -> int:
 	return e.pos.x + e.pos.y + (1 if e.kind in sim.content.buildings else 0)
 
 func _sorted_entity_ids() -> Array:
-	var ids: Array = sim.entities.keys()
-	ids.sort_custom(func(a: int, b: int) -> bool:
-		var ea: Dictionary = sim.entities[a]
-		var eb: Dictionary = sim.entities[b]
-		var ya := _draw_depth(ea)
-		var yb := _draw_depth(eb)
-		return ya < yb if ya != yb else a < b)
+	# Depth first and then id, packed into one number: a plain sort is many times faster than asking for every pair.
+	var order := PackedInt64Array()
+	for id: int in sim.entities:
+		order.append((_draw_depth(sim.entities[id]) << 32) + id)
+	order.sort()
+	var ids: Array = []
+	for packed in order:
+		ids.append(packed & 0xffffffff)
 	return ids
 
 func _actor_ground(entity: Dictionary) -> Vector2:
@@ -4335,14 +4352,29 @@ func _actor_art_id(entity: Dictionary) -> String:
 		return building_id if art.records.has(building_id) else "mq_building_" + kind if art.records.has("mq_building_" + kind) else "building_cdmx_registry"
 	# The side's age picks the archetype's tier: ages 1-2 street, age 3 upgraded, age 4 final form.
 	var tier: int = [1, 1, 2, 3][clampi(int(sim.age_index.get(entity.side, 0)), 0, 3)]
-	var own := _club_unit_art(kind, _faction_color(entity.side), _club(entity.side), tier)
+	# Asked several times a frame for everybody, and the answer only changes with the club, the team, the age and the art.
+	if looks_of != art.style:
+		looks_of = art.style
+		looks.clear()
+	var club := _club(entity.side)
+	if not looks.has(club):
+		looks[club] = {}
+	if not looks[club].has(kind):
+		looks[club][kind] = {}
+	var look := Vector2i(sim._team(entity.side), tier)
+	if not looks[club][kind].has(look):
+		looks[club][kind][look] = _unit_look(kind, entity.side, tier)
+	return looks[club][kind][look]
+
+func _unit_look(kind: String, side: int, tier: int) -> String:
+	var own := _club_unit_art(kind, _faction_color(side), _club(side), tier)
 	if own != "":
 		return own
 	if art.style == "maqueta":
-		var maqueta_id := "mq_unit_%s_%s_t%d" % [kind, _faction_color(entity.side), tier]
+		var maqueta_id := "mq_unit_%s_%s_t%d" % [kind, _faction_color(side), tier]
 		if art.records.has(maqueta_id):
 			return maqueta_id
-	return _canon_art_id(kind, _faction_color(entity.side))
+	return _canon_art_id(kind, _faction_color(side))
 
 func _step_maqueta_life(delta: float) -> void:
 	if sim == null:
@@ -4464,12 +4496,24 @@ func _step_pixel_life(delta: float) -> void:
 		pixel_glide.clear()
 		pixel_fallen.clear()
 		building_life.clear()
+		if pixel_actor.together == null and not choosing_faction:
+			_gather_cast()
 		for club in sim.factions.values():
 			for kind in ["roma_command_post", "barracks", "depot", "housing", "registry"]:
 				for tail in ["", "_d1", "_d2", "_fall"]:
 					art.ensure("px_building_%s_%s%s" % [kind, club, tail])
 	if not paused:
 		pixel_clock += delta * 1000.0
+	if hud_ui.hands and life_seen == [pixel_sim, sim.tick_number, selected_id, selected_ids.size()] and sim.entities.size() == pixel_life_count:
+		# Nothing changes between two steps of the match: a phone only moves what is already moving.
+		for id in pixel_life:
+			if sim.entities.has(id):
+				queue_redraw()
+				break
+		pixel_fallen = pixel_fallen.filter(func(gone: Dictionary) -> bool: return pixel_clock - gone.start < 4200.0)
+		return
+	life_seen = [pixel_sim, sim.tick_number, selected_id, selected_ids.size()]
+	pixel_life_count = sim.entities.size()
 	building_life.step(sim, pixel_clock, {"art_of": _actor_art_id, "club_of": func(e: Dictionary) -> String: return _club(e.side), "ground_of": _actor_ground, "seen": _is_building_seen}, reduced_effects or reduced_motion)
 	var busy := not pixel_fallen.is_empty() or not pixel_glide.is_empty()
 	for id in sim.entities:
@@ -4581,7 +4625,10 @@ func _pixel_act(e: Dictionary) -> Array:
 
 func _pixel_pose(e: Dictionary, art_id: String) -> Dictionary:
 	var doing := _pixel_act(e)
-	return pixel_actor.pose(art_id.get_slice("_", 2), art_id.get_slice("_", 3), doing[0], unit_heading.get(e.id, Vector2(1, 0.5)), doing[1])
+	if not cast_of.has(art_id):
+		cast_of[art_id] = [art_id.get_slice("_", 2), art_id.get_slice("_", 3)]
+	var cast: Array = cast_of[art_id]
+	return pixel_actor.pose(cast[0], cast[1], doing[0], unit_heading.get(e.id, Vector2(1, 0.5)), doing[1])
 
 func _draw_pixel_fallen(visible_board: Rect2) -> void:
 	var view := BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset()
@@ -4791,7 +4838,8 @@ func _projectile_visible(projectile: Dictionary) -> bool:
 	return sim.is_visible(Skirmish.HUMAN, Vector2i(roundi(world.x), roundi(world.y)))
 
 func _refresh_hover() -> void:
-	if choosing_faction or placing:
+	# A finger points at nothing until it touches, and looking is not free in a big fight.
+	if choosing_faction or placing or hud_ui.hands:
 		if hovered_entity_id != -1 or not hovered_source_id.is_empty() or not hover_hint.text.is_empty():
 			hovered_entity_id = -1
 			hovered_source_id = ""
@@ -4810,6 +4858,43 @@ func _refresh_hover() -> void:
 		hovered_entity_id = next_entity
 		hovered_source_id = next_source
 		queue_redraw()
+
+## What lies under everybody, drawn once at three times its size: the shadow and the team's diamond in one picture.
+func _bake_foot(half_width: float, shadow: float, color: Color, fill: float, line: float) -> Image:
+	const SCALE := 3.0
+	var size := Vector2i(FOOT * SCALE)
+	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var body := Color("4fa8e8") if color.b > color.r else color
+	var rim := PackedVector2Array(UNIT_SHADOW.map(func(point: Vector2) -> Vector2: return point * shadow))
+	for y in size.y:
+		for x in size.x:
+			var at := (Vector2(x, y) + Vector2(0.5, 0.5)) / SCALE - FOOT * 0.5
+			var far := (absf(at.x) + absf(at.y) * 2.0 - half_width) / sqrt(5.0) * 1.0
+			var paint := Color(0.106, 0.063, 0.157, 0.35) if Geometry2D.is_point_in_polygon(at, rim) else Color(0, 0, 0, 0)
+			paint = paint.blend(Color(body, fill * color.a * clampf(0.5 - far * SCALE, 0.0, 1.0)))
+			paint = paint.blend(Color(color, color.a * clampf(0.5 + (line * 0.5 - absf(far)) * SCALE, 0.0, 1.0)))
+			# 248 to 254 mean light in this art: an edge must not say that by accident.
+			paint.a = minf(paint.a, 0.96) if paint.a < 0.997 else 1.0
+			image.set_pixel(x, y, paint)
+	return image
+
+func _gather_cast() -> void:
+	var marks := {"white": Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)}
+	marks.white.fill(Color.WHITE)
+	for shadow: Array in [["", 1.0], ["_cart", 1.7]]:
+		marks["chosen" + shadow[0]] = _bake_foot(21.0, shadow[1], MARK_BLUE, 0.6, 2.0)
+		marks["ours" + shadow[0]] = _bake_foot(13.0, shadow[1], Color(Color("4fa8e8"), 0.6), 0.55, 1.0)
+		marks["theirs" + shadow[0]] = _bake_foot(13.0, shadow[1], Color(Color("e8584a"), 0.6), 0.55, 1.0)
+	pixel_actor.gather(marks)
+	# Its middle, so that the edge of a bar is as white as the rest.
+	pixel_actor.mark.white.region = pixel_actor.mark.white.region.grow(-1.0)
+
+## A plain rectangle that travels with the crowd's sheet, so a health bar doesn't break the row of people being drawn.
+func _draw_block(rect: Rect2, color: Color) -> void:
+	if pixel_actor.together != null and art_style == "pixel":
+		draw_texture_rect(pixel_actor.mark.white, rect, false, color)
+	else:
+		draw_rect(rect, color)
 
 func _draw_ground_mark(center: Vector2, half_width: float, color: Color, fill: float, line: float = 2.0) -> void:
 	# Every mark on the ground is the same diamond; size and strength carry the meaning.
@@ -5697,7 +5782,8 @@ func _refresh_ground(view_origin: Vector2) -> void:
 		terrain_sim = _board_id()
 		terrain_region = bounds.grow(TERRAIN_MARGIN)
 		terrain_layer.queue_redraw()
-	var key := "%d:%d:%s" % [_board_id(), sim.tick_number, bounds]
+	# On a phone the fog follows every second step of the match; moving the camera still updates it at once.
+	var key := "%d:%d:%s" % [_board_id(), sim.tick_number / 2 if hud_ui.hands else sim.tick_number, bounds]
 	if key != fog_key:
 		fog_key = key
 		_update_fog(bounds)
@@ -5752,7 +5838,9 @@ func _update_daylight(view_origin: Vector2) -> void:
 		"view_size": get_viewport_rect().size, "view_origin": view_origin, "zoom": board_zoom, "board_origin": ORIGIN,
 		"lamp_low": Vector2.ONE * -Daylight.MARGIN, "lamp_size": Vector2(sim.map_width, sim.map_height) + Vector2.ONE * Daylight.MARGIN * 2.0}
 	for what: String in light:
-		crisp_pixel.set_shader_parameter(what, light[what])
+		if light_now.get(what) != light[what]:
+			crisp_pixel.set_shader_parameter(what, light[what])
+	light_now = light
 
 func _view_tile_bounds() -> Rect2i:
 	var view := Rect2(Vector2.ZERO, get_viewport_rect().size)
@@ -6020,9 +6108,14 @@ func _draw() -> void:
 			var reach := float(sim.mission_definition.twist.radius)
 			_draw_ground_mark(ground, 24.0 * (reach * 2.0 + 1.0), Color(_team_tint(e.side), 0.4 + 0.5 * boss_pulse), 0.12 + 0.3 * boss_pulse, 2.0)
 		if not is_building:
-			if not pixel.is_empty():
+			if not pixel.is_empty() and not is_boss and pixel_actor.together != null:
+				var foot := ("chosen" if selected else "ours" if sim._team(e.side) == 0 else "theirs") + ("_cart" if e.kind == Skirmish.RAIDER_KIND else "")
+				draw_texture_rect(pixel_actor.mark[foot], Rect2(ground - FOOT * 0.5, FOOT), false)
+			elif not pixel.is_empty():
 				draw_colored_polygon(PackedVector2Array(UNIT_SHADOW.map(func(rim: Vector2) -> Vector2: return ground + rim * (1.7 if e.kind == Skirmish.RAIDER_KIND else art_scale))), Color(0.106, 0.063, 0.157, 0.35))
-			if selected:
+			if not pixel.is_empty() and not is_boss and pixel_actor.together != null:
+				pass
+			elif selected:
 				_draw_ground_mark(ground, 21.0, MARK_BLUE, 0.6)
 			else:
 				_draw_ground_mark(ground, 13.0, Color(_team_tint(e.side), 0.6), 0.55, 1.0)
@@ -6081,9 +6174,9 @@ func _draw() -> void:
 			var bar_y := -art.pivot(art_id).y * art_scale - 4.0
 			var bar_h := 5.0 if hud_ui.hands else 4.0
 			if hud_ui.hands:
-				draw_rect(Rect2(ground + Vector2(-bar_width * 0.5 - 1.0, bar_y - 1.0), Vector2(bar_width + 2.0, bar_h + 2.0)), Color("120d22"))
-			draw_rect(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width, bar_h)), Color("242a2b"))
-			draw_rect(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width * clampf(float(e.hp) / max_hp, 0, 1), bar_h)),
+				_draw_block(Rect2(ground + Vector2(-bar_width * 0.5 - 1.0, bar_y - 1.0), Vector2(bar_width + 2.0, bar_h + 2.0)), Color("120d22"))
+			_draw_block(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width, bar_h)), Color("242a2b"))
+			_draw_block(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width * clampf(float(e.hp) / max_hp, 0, 1), bar_h)),
 				Color("67d69a") if sim._team(e.side) == 0 else Color("e76b62"))
 		if e.job == "trick" and e.progress > 0 and sim.content.tricks.has(e.kind):
 			var share := clampf(float(e.progress) / float(sim.content.tricks[e.kind].ticks), 0.0, 1.0)
