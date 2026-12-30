@@ -13,7 +13,7 @@ Page: <https://danybgoode.itch.io/battle-for-la-roma-play>. butler only uploads 
 ## Principles
 
 1. **Play button first.** Everything above the fold points at *Run game*. Nothing makes them read before playing.
-2. **Real game in the screenshots, concept art in the dressing.** All five screenshots are unedited captures from the current Spanish build; the cover, banner and description art are concept art, and the page says so.
+2. **Real game in the screenshots, concept art in the dressing.** The six screenshots are unedited captures of the current Spanish build, with the crews and buildings placed for the picture; the cover, banner and description art are concept art, and the page says so.
 3. **Lead with fun, end with honesty.** Caveats (local saves, phones, the macOS Gatekeeper prompt, room limits) move from the opening paragraph to a short FAQ at the bottom.
 4. **Ask for specific feedback.** Three easy questions beat "let us know what you think".
 5. **Spanish first, English right below.** The same structure in both, with the English rewritten for English speakers rather than translated, per the [voice guide](../brand/voice.md).
@@ -24,14 +24,14 @@ Page: <https://danybgoode.itch.io/battle-for-la-roma-play>. butler only uploads 
 |---|---|---|
 | Header | Banner (custom header image) | `banner-960.png`: logo plus all four faction banners |
 | Above the fold | Web embed, *Run game* | Viewport 1280×800, fullscreen button on, click to launch |
-| Sidebar | Five screenshots, in order | `screenshot-1-home` … `screenshot-5-large` |
+| Sidebar | Six screenshots, in order | `screenshot-1-battle` … `screenshot-6-phone` |
 | Description | Hook → what's in → how it plays → factions → coming next → **help us test** → FAQ → English | `description.html` with `resources-960`, `factions-960`, `units-960`, `landmarks-960` |
 | Browse grid | Cover image (630×500) | `cover-630x500.png` |
 
 ## Settings
 
 - **Title:** Battle for La Roma
-- **Short description:** Un RTS clásico por la Ciudad de México · Gratis en navegador y macOS · ES / EN
+- **Short description:** Un RTS clásico por la Ciudad de México · Gratis en Android, iPhone, navegador y macOS · ES / EN
 - **Classification:** Game · **Release status:** In development · **Genre:** Strategy
 - **Tags (10):** real-time-strategy, rts, strategy, base-building, isometric, pixel-art, mexico, satire, multiplayer, spanish
 - **Pricing:** No payments (free)
@@ -41,7 +41,7 @@ Page: <https://danybgoode.itch.io/battle-for-la-roma-play>. butler only uploads 
 
 ## Measuring it
 
-itch analytics (views → plays → comments) is the only signal, since public builds send no play events. Compare the week after the change with the week before, and read every comment, tagging it *onboarding*, *bug*, *balance* or *copy*.
+itch analytics (views → plays → comments) is the only signal, next to the anonymous play stats the public builds send since 2026-12-13. Compare the week after the change with the week before, and read every comment, tagging it *onboarding*, *bug*, *balance* or *copy*.
 
 ## Applied 2026-11-06
 
