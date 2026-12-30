@@ -32,6 +32,7 @@ test('each language has its own share card, and crawlers get real files', () => 
     const graph = JSON.parse(html.match(/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
     assert.equal(graph.filter(node => node['@type'].includes('VideoGame')).length, 3);
     assert.equal(graph.find(node => node['@type'] === 'FAQPage').mainEntity.length, html.match(/<details>/g).length);
+    assert.match(html, /google-site-verification/, 'Search Console drops the site without it');
     assert.match(readFileSync(join(out, path, '404.html'), 'utf8'), /noindex/);
   }
   assert.match(readFileSync(join(out, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/battle-for-la-roma\.pages\.dev\/sitemap\.xml/);
