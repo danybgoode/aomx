@@ -508,4 +508,4 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Inputs:** found while testing slice 74: obeying the lessons and nothing more lost 5 of 15 openings, all with the same city surprises. The owner asked for an easier tutorial match on 2026-12-30.
 - **Deliverables:** the city's surprises (march, downpour, roadworks, blackout) stay out of the first match with lessons, also from HOW TO PLAY → PRACTICE NOW. They come back in the next match. No rules change.
 - **Acceptance:** `quick_match_test` plays an opening that used to lose and wins it in the three sizes; the 15 openings go from 10 won to 15. Owed: five new players on real phones finishing their first match.
-- **Status:** in review.
+- **Status:** ✅ shipped 2026-12-30 · [PR #299](https://github.com/danybgoode/aomx/pull/299) · `public-2435b4fa8566`, client only ([release record](../docs/release/easier-first-match-release-2026-12-30.md)).
