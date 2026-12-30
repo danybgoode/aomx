@@ -231,6 +231,13 @@ var story_page: BoxContainer
 var story_side: VBoxContainer
 var story_words: VBoxContainer
 var result_art: StoryPicture
+var result_points: Label
+var result_cause := ""
+var result_row: BoxContainer
+var result_again: Button
+var result_share: Button
+signal fight_again_requested()
+signal share_requested()
 var result_page: BoxContainer
 var story_title: Label
 var story_stamp: Label
@@ -615,6 +622,9 @@ func _build() -> void:
 	result_page.vertical = true
 	result_page.add_theme_constant_override("separation", 12)
 	result_panel.add_child(result_page)
+	result_page.minimum_size_changed.connect(func() -> void:
+		if result_panel.visible and result_points.visible:
+			_layout_dialogs.call_deferred())
 	result_art = StoryPicture.new()
 	result_page.add_child(result_art)
 	result_page.add_child(result_column)
@@ -629,7 +639,24 @@ func _build() -> void:
 	result_next.custom_minimum_size.y = 44
 	result_next.pressed.connect(func() -> void: next_act_requested.emit())
 	result_next.hide()
-	var new_match := _button(result_column, "Choose a new match")
+	result_points = _label(result_column, "", 18, HudSkin.GOLD)
+	result_points.name = "Points"
+	result_points.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	result_points.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	result_points.hide()
+	result_row = BoxContainer.new()
+	result_row.add_theme_constant_override("separation", 8)
+	result_column.add_child(result_row)
+	result_again = _button(result_row, "Try it again")
+	result_again.pressed.connect(func() -> void: fight_again_requested.emit())
+	result_share = _button(result_row, "Challenge a friend")
+	HudSkin.set_kind(result_share, "go")
+	result_share.pressed.connect(func() -> void: share_requested.emit())
+	var new_match := _button(result_row, "Choose a new match")
+	for button: Button in [result_again, result_share, new_match]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	result_again.hide()
+	result_share.hide()
 	new_match.pressed.connect(func() -> void: new_match_requested.emit())
 	result_panel.hide()
 	_build_story()
@@ -957,11 +984,20 @@ func _layout_dialogs() -> void:
 		act_height += result_art.custom_minimum_size.y - 50.0
 	result_panel.size.y = minf(h - 24.0, act_height) if result_is_act else 340.0 if text_scale > 1.3 else 265.0
 	result_panel.position = (size - result_panel.size) * 0.5
+	if not result_is_act:
+		# A phone held upright stacks its buttons; the points get their own line.
+		result_row.vertical = w < 600.0 and result_again.visible
 	if result_over_street:
 		if short and w >= 700.0 and text_scale <= 1.3:
 			result_panel.size.y = 222.0  # a phone on its side: leave room for the people
 		result_panel.position.y = 12.0
 	result_page.position = Vector2(15, 15)
+	if not result_is_act and (result_points.visible or result_again.visible):
+		# With its points the card is as tall as its words.
+		result_page.size.x = result_panel.size.x - 30.0
+		result_panel.size.y = minf(result_page.get_combined_minimum_size().y + 30.0, h - 24.0)
+		if not result_over_street:
+			result_panel.position.y = (h - result_panel.size.y) * 0.5
 	result_page.size = result_panel.size - Vector2(30, 30)
 
 func _layout_bar() -> void:
@@ -1977,9 +2013,24 @@ func show_result(outcome: String, reason: String, tip: String = "") -> void:
 		"last_call_people": "Time is up: you had more people standing." if outcome == "win" else "Time is up: the rival had more people standing.",
 		"time_limit": "The match reached its time limit."
 	}.get(reason, reason.replace("_", " ").capitalize() + ".")
-	result_reason.text = tr("%s Choose a new match when ready.") % tr(cause)
+	result_cause = tr(cause)
+	result_reason.text = tr("%s Choose a new match when ready.") % result_cause
 	result_tip.text = tr("Tip: %s") % tr(tip) if not tip.is_empty() else ""
 	result_tip.visible = not tip.is_empty()
+
+## What La Tabla says about the match under the result. A low screen shows it in place of the tip.
+func show_points(words: String, daily: bool, shareable: bool) -> void:
+	var before := [result_points.text, result_points.visible, result_again.visible, result_share.visible]
+	result_points.text = words
+	result_points.visible = not words.is_empty() and not result_is_act
+	result_again.visible = daily and not result_is_act
+	result_share.visible = shareable and not result_is_act
+	if result_points.visible and size.y < 560.0:
+		result_tip.hide()
+	if result_again.visible:
+		result_reason.text = result_cause
+	if before != [result_points.text, result_points.visible, result_again.visible, result_share.visible]:
+		_layout_dialogs()
 
 func _process(delta: float) -> void:
 	if crew_held in ["one", "two"]:

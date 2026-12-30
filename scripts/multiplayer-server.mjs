@@ -44,7 +44,9 @@ try {
   await pocketStore.health();
   const isEnabled = (mode, installHash) => Boolean(provider?.resolveBooleanEvaluation(
     `pocket.${mode}_enabled`, false, { targetingKey: installHash }).value);
-  pocket = new PocketService({ store: pocketStore, verifier: new GodotPocketVerifier({ godotBin, gamePath }), isEnabled });
+  pocket = new PocketService({ store: pocketStore, verifier: new GodotPocketVerifier({ godotBin, gamePath }),
+    // A whole RTS match takes longer to play again, and Pocket's players shouldn't wait behind it.
+    rtsVerifier: new GodotPocketVerifier({ godotBin, gamePath, timeoutMs: 240000, yielding: true }), isEnabled });
   // Results of live duels get their own checker, so a leaderboard queue never holds up an ending.
   duels = new DuelHub({ store: pocketStore, verifier: new GodotPocketVerifier({ godotBin, gamePath }), isEnabled });
   pocket.duels = duels;

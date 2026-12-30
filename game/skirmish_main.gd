@@ -102,6 +102,12 @@ var sim: Skirmish = Skirmish.new()
 var art = ArtCatalog.new()
 var outbox = FunnelOutbox.new()
 var funnel_sync: Node
+var tabla: Tabla
+var tabla_path := "user://tabla.v1.json"
+var player_name_path := "user://player.v1.json"
+var dared := false
+var daily_fight := {}  # {club, rival, level, seed, day}: the next match is this fight of the day
+const Tabla = preload("res://rts_tabla.gd")
 const FunnelSync = preload("res://funnel_sync.gd")
 var choosing_faction := true
 var home: Control
@@ -480,6 +486,7 @@ func _ready() -> void:
 	hover_hint.add_theme_color_override("font_color", Color("ffe391"))
 	layer.add_child(hover_hint)
 	_build_home(layer)
+	_open_tabla()
 	_refresh_setup_tips()
 	if outbox.state.has("player_id"):
 		campaign_flag = CampaignFlagCache.read(str(outbox.state.player_id), AlphaConfig.CHANNEL, campaign_flag_path)
@@ -975,6 +982,8 @@ func _restart_match() -> void:
 		selected_map = sim.map_id
 	selected_opponent = sim.factions[Skirmish.COMPUTER]
 	team_mode = sim.team_mode
+	if tabla != null and tabla.dailies.has(match_id):
+		daily_fight = {"club": sim.factions[Skirmish.HUMAN], "rival": sim.factions[Skirmish.COMPUTER], "level": sim.ai_difficulty, "seed": sim.initial_seed, "day": tabla.dailies[match_id]}
 	_start_match(sim.factions[Skirmish.HUMAN], sim.ai_difficulty)
 	hud_ui.show_notice("New match started")
 
@@ -1108,10 +1117,12 @@ func _build_home(layer: CanvasLayer) -> void:
 	for i in Skirmish.FACTION_IDS.size():
 		setup_factions[Skirmish.FACTION_IDS[i]] = home.club.cards[i]
 	for entry in [["quick", "PARTIDA RÁPIDA", "play"], ["campaign", "CAMPAÑA", "campaign"], ["multiplayer", "MULTIJUGADOR", "online"],
-		["help", "CÓMO JUGAR", "howto"], ["settings", "AJUSTES", "settings"], ["full", "PANTALLA COMPLETA", "full"], ["exit", "SALIR", "exit"]]:
+		["tabla", "LA TABLA", "tabla"], ["help", "CÓMO JUGAR", "howto"], ["settings", "AJUSTES", "settings"], ["full", "PANTALLA COMPLETA", "full"], ["exit", "SALIR", "exit"]]:
 		if entry[0] == "exit" and (OS.has_feature("web") or OS.has_feature("mobile")):
 			continue
 		if entry[0] == "full" and full_screen_way() == "":
+			continue
+		if entry[0] == "tabla" and not Tabla.available():
 			continue
 		home.rail.add_station(entry[0], entry[1], entry[2])
 	home.rail.go.connect(_setup_navigation_action)
@@ -1164,7 +1175,7 @@ func _build_home(layer: CanvasLayer) -> void:
 
 func _setup_navigation_action(action: String) -> void:
 	match action:
-		"quick", "campaign", "multiplayer", "help":
+		"quick", "campaign", "multiplayer", "tabla", "help":
 			hud_ui.diagnostics.hide()
 			home_section = action
 			home.more_open = false
@@ -1173,6 +1184,8 @@ func _setup_navigation_action(action: String) -> void:
 				_choose_mode(1 if action == "campaign" else 0)
 			home.scroll.scroll_vertical = 0
 			_refresh_home()
+			if action == "tabla":
+				tabla.look(home.tabla.which)
 			if action == "multiplayer" and not DisplayServer.is_touchscreen_available():
 				setup_online_code.grab_focus()
 		"settings":
@@ -1197,7 +1210,48 @@ static func full_screen_way() -> String:
 		return document.fullscreenEnabled ? 'can' : '';
 	})()""", true))
 
+## La Tabla: every solo match you finish counts, and one fight a day is the same for everybody.
+func _open_tabla() -> void:
+	if not Tabla.available():
+		return
+	tabla = Tabla.new()
+	tabla.path = tabla_path
+	tabla.name_path = player_name_path
+	home.tabla.tabla = tabla
+	home.tabla.board_picked.connect(tabla.look)
+	home.tabla.share_pressed.connect(func() -> void: home.tabla.say_shared(tabla.share()))
+	hud_ui.share_requested.connect(func() -> void:
+		var said: String = tabla.share()
+		if not said.is_empty():
+			hud_ui.result_points.text = tr(said))
+	hud_ui.fight_again_requested.connect(_restart_match)
+	tabla.changed.connect(_tabla_changed)
+	add_child(tabla)
+
+func _tabla_changed() -> void:
+	# An answer can come while the game is opening or closing.
+	if not is_node_ready() or not is_inside_tree() or is_queued_for_deletion() or not is_instance_valid(sim):
+		return
+	if choosing_faction:
+		# Whoever comes from a friend's link lands on the fight.
+		if not tabla.challenge.is_empty() and not dared:
+			dared = true
+			_setup_navigation_action("tabla")
+		_refresh_home()
+	else:
+		_update_hud()
+
+func _start_daily() -> void:
+	if not tabla.today.get("setup") is Dictionary:
+		return
+	var setup: Dictionary = tabla.today.setup
+	daily_fight = {"club": str(setup.club), "rival": str(setup.rival), "level": str(setup.level), "seed": int(tabla.today.seed), "day": str(tabla.today.day)}
+	_start_match(daily_fight.club)
+
 func _press_start() -> void:
+	if home_section == "tabla":
+		_start_daily()
+		return
 	if home_section == "help":
 		_practice()
 	else:
@@ -1239,7 +1293,8 @@ func _refresh_home() -> void:
 	hud_ui.home_rect = home.get_meta("place")
 	hud_ui.set_home(at_home, home)
 	home.refresh(team_mode)
-	setup_start.text = "PRACTICE NOW" if home_section == "help" else tr("PLAY ACT %s") % ["I", "II", "III", "IV"][maxi(0, CampaignMissions.MISSION_IDS.find(selected_mission))] if campaign_mode else "¡INICIAR BATALLA!"
+	setup_start.disabled = home_section == "tabla" and (tabla == null or not tabla.today.get("setup") is Dictionary)
+	setup_start.text = "PLAY TODAY'S FIGHT" if home_section == "tabla" else "PRACTICE NOW" if home_section == "help" else tr("PLAY ACT %s") % ["I", "II", "III", "IV"][maxi(0, CampaignMissions.MISSION_IDS.find(selected_mission))] if campaign_mode else "¡INICIAR BATALLA!"
 	home.rail.light("settings" if settings else home_section)
 
 ## Opening the menu stops a solo match; closing it goes on. A shared match can't wait.
@@ -1384,7 +1439,7 @@ func _choose_mode(index: int) -> void:
 	var entering_campaign := index == 1 and not campaign_mode
 	campaign_mode = index == 1 and _campaign_allowed()
 	team_mode = index == 2
-	if home_section != "multiplayer" or index != 0:
+	if home_section not in ["multiplayer", "tabla"] or index != 0:
 		home_section = "campaign" if campaign_mode else "quick"
 	setup_mode.select(1 if campaign_mode else 2 if team_mode else 0)
 	if entering_campaign and campaign_mode:
@@ -2025,7 +2080,9 @@ func _send_game_order(kind: String, actor_id: int, target: Variant) -> Dictionar
 	return queued
 
 func _start_match(faction: String, difficulty: String = "") -> void:
-	var quick := _playing_quick()
+	var daily := daily_fight
+	daily_fight = {}
+	var quick := _playing_quick() or not daily.is_empty()
 	if not campaign_mode and not quick and selected_objective == "wonder" and not _wonder_allowed():
 		setup_save_error.text = "Wonder is currently unavailable. Choose La Roma or Conquest."
 		return
@@ -2038,16 +2095,16 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	replay_frame_index = -1
 	replay_frame_count = 0
 	replay_button.hide()
-	var level := selected_difficulty if difficulty.is_empty() else difficulty
-	if remember_fight and not campaign_mode and not team_mode:
+	var level: String = daily.level if not daily.is_empty() else selected_difficulty if difficulty.is_empty() else difficulty
+	if daily.is_empty() and remember_fight and not campaign_mode and not team_mode:
 		var fight := {"club": faction, "map": selected_map, "spice": level}
 		if fight != last_fight:
 			last_fight = fight
 			_save_ui_settings()
 	# The city leaves a first match alone: a march or a downpour is one lesson too many, and could lose it.
-	var first := quick and not learned
-	var map_seed := next_map_seed if (quick or selected_map in RulesContent.EXPANSION_MAP_IDS) and not campaign_mode else 1
-	sim = Skirmish.new(faction, {}, map_seed, level, RulesContent.QUICK_MAP if quick else selected_map, selected_opponent, selected_mission if campaign_mode else "", "la_roma" if campaign_mode or quick else selected_objective, team_mode, city_events and not campaign_mode and not first)
+	var first := quick and not learned and daily.is_empty()
+	var map_seed: int = daily.seed if not daily.is_empty() else next_map_seed if (quick or selected_map in RulesContent.EXPANSION_MAP_IDS) and not campaign_mode else 1
+	sim = Skirmish.new(faction, {}, map_seed, level, RulesContent.QUICK_MAP if quick else selected_map, daily.get("rival", selected_opponent), selected_mission if campaign_mode else "", "la_roma" if campaign_mode or quick else selected_objective, team_mode, not daily.is_empty() or city_events and not campaign_mode and not first)
 	one_minute_said = false
 	hud_ui.hide_needs()
 	if first:
@@ -2071,6 +2128,8 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	autosave_age = 0.0
 	match_id = "solo_" + Crypto.new().generate_random_bytes(16).hex_encode()
 	completion_queued = false
+	if not daily.is_empty():
+		tabla.started_daily(match_id, daily.day)
 	selected_id = -1
 	selected_ids.clear()
 	selected_source_tile = Vector2i(-1, -1)
@@ -2209,6 +2268,8 @@ func _process(delta: float) -> void:
 			completion_queued = terminal_saved
 			sync_note = "Mission ended. You can retry from the chapter menu." if completion_queued else "Battle result could not be saved; check device storage."
 	if not campaign_mode and sim.result != "" and not completion_queued:
+		if tabla != null:
+			tabla.finished(sim, match_id)
 		var saved: Dictionary = outbox.queue("match_completed", match_id, sim.result, false, "solo", "", sim.objective_id)
 		if funnel_sync != null:
 			funnel_sync.kick()
@@ -4369,6 +4430,8 @@ func _update_hud() -> void:
 			elif sim.result_reason != "wonder":
 				wonder_result = ui.result_reason.text
 			ui.result_reason.text = tr("Wonder • %s") % tr(wonder_result)
+		if tabla != null:
+			ui.show_points(tabla.words(match_id), tabla.dailies.has(match_id), tabla.dailies.has(match_id) and tabla.can_share())
 	else:
 		ui.show_result("", "")
 		if order_flash_seconds > 0 and not order_flash_text.is_empty():
@@ -4376,7 +4439,7 @@ func _update_hud() -> void:
 
 func _sync_brief() -> String:
 	if AlphaConfig.CHANNEL == "public":
-		return "Matches are saved on this device. Anonymous play stats (a random device ID and match results, no name or account) help us improve the game."
+		return "Matches are saved on this device. Anonymous play stats (a random device ID and match results, no name or account) help us improve the game. The matches you finish against the computer are sent to be checked for the leaderboard."
 	if outbox.state.is_empty():
 		return "Local storage unavailable."
 	var pending := 0

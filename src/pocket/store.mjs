@@ -126,7 +126,7 @@ export class PostgresPocketStore {
   }
 
   async getRun(id) {
-    const { rows } = await this.pool.query(`select run_id, install_hash, mode, colonia, alias, status, recording
+    const { rows } = await this.pool.query(`select run_id, install_hash, mode, colonia, alias, status, recording, score, won, to_char(day, 'YYYY-MM-DD') as day
       from alpha_private.pocket_runs where run_id=$1`, [id]);
     return rows[0] ?? null;
   }

@@ -41,6 +41,7 @@
     "public:verify": "node scripts/public-verify.mjs",
     "pocket:export": "node scripts/pocket-export.mjs",
     "pocket:verify": "node scripts/pocket-verify.mjs",
+    "rts-tabla:integration": "node scripts/rts-tabla-integration.mjs",
     "pocket:integration": "node scripts/pocket-integration.mjs",
     "pocket:board-read": "node scripts/pocket-board-read.mjs",
     "pleito:balance": "node scripts/pleito-balance.mjs",

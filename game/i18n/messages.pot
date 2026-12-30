@@ -6044,7 +6044,7 @@ msgstr ""
 msgid "The fight for Cibeles · every mode · ends Sunday at midnight"
 msgstr ""
 
-#: pocket/neighborhood.gd pocket/tabla.gd
+#: pocket/neighborhood.gd pocket/tabla.gd ui/tabla_page.gd
 msgid "This week"
 msgstr ""
 
@@ -6503,7 +6503,7 @@ msgstr ""
 msgid "%s · level %d"
 msgstr ""
 
-#: pocket/pocket_main.gd
+#: pocket/pocket_main.gd rts_tabla.gd
 #, c-format
 msgid "+%d points"
 msgstr ""
@@ -6580,7 +6580,7 @@ msgstr ""
 msgid "Couldn't reach the leaderboard. This match stays on your phone."
 msgstr ""
 
-#: pocket/pocket_main.gd
+#: pocket/pocket_main.gd rts_tabla.gd
 msgid "Counting your points…"
 msgstr ""
 
@@ -6604,6 +6604,11 @@ msgstr ""
 
 #: pocket/pocket_main.gd skirmish_main.gd
 msgid "Done"
+msgstr ""
+
+#: pocket/pocket_main.gd ui/tabla_page.gd
+#, c-format
+msgid "Done. Here you are %s too."
 msgstr ""
 
 #: pocket/pocket_main.gd
@@ -6640,6 +6645,10 @@ msgstr ""
 
 #: pocket/pocket_main.gd
 msgid "Hora Pico: Ilustrado art (preview)"
+msgstr ""
+
+#: pocket/pocket_main.gd ui/tabla_page.gd
+msgid "I have a code from my other device"
 msgstr ""
 
 #: pocket/pocket_main.gd
@@ -6722,6 +6731,11 @@ msgstr ""
 
 #: pocket/pocket_main.gd
 msgid "Nothing yet"
+msgstr ""
+
+#: pocket/pocket_main.gd ui/tabla_page.gd
+#, c-format
+msgid "On your other device open the leaderboard, choose «I have a code» and type %s. It works once, for 10 minutes."
 msgstr ""
 
 #: pocket/pocket_main.gd
@@ -6839,6 +6853,14 @@ msgstr ""
 msgid "Tap to use"
 msgstr ""
 
+#: pocket/pocket_main.gd ui/tabla_page.gd
+msgid "That code doesn't work. Ask for a new one on your other device."
+msgstr ""
+
+#: pocket/pocket_main.gd ui/tabla_page.gd
+msgid "The 8 letters and numbers"
+msgstr ""
+
 #: pocket/pocket_main.gd
 msgid "The fight for the neighborhood, in the time it takes the bus to arrive."
 msgstr ""
@@ -6858,6 +6880,14 @@ msgstr ""
 
 #: pocket/pocket_main.gd
 msgid "The ring under your people on the street."
+msgstr ""
+
+#: pocket/pocket_main.gd ui/tabla_page.gd
+msgid "There is no connection right now. Try again in a moment."
+msgstr ""
+
+#: pocket/pocket_main.gd
+msgid "This device's own points, trophies and rooms stay with its old name."
 msgstr ""
 
 #: pocket/pocket_main.gd
@@ -6880,6 +6910,14 @@ msgstr ""
 #: pocket/pocket_main.gd
 #, c-format
 msgid "Upgrades cost apartment Varos and count %d toward moving up. Rent this week: %d, charged at the first collection of each week."
+msgstr ""
+
+#: pocket/pocket_main.gd ui/tabla_page.gd
+msgid "Use that name here"
+msgstr ""
+
+#: pocket/pocket_main.gd ui/tabla_page.gd
+msgid "Use this name on another device"
 msgstr ""
 
 #: pocket/pocket_main.gd
@@ -6971,6 +7009,10 @@ msgid "All games"
 msgstr ""
 
 #: pocket/tabla.gd
+msgid "Battle for La Roma"
+msgstr ""
+
+#: pocket/tabla.gd
 msgid "Bronca"
 msgstr ""
 
@@ -6987,6 +7029,10 @@ msgid "How points work"
 msgstr ""
 
 #: pocket/tabla.gd
+msgid "In Battle for La Roma, the big game, your matches against the computer count too."
+msgstr ""
+
+#: pocket/tabla.gd ui/tabla_page.gd
 msgid "Loading the leaderboard…"
 msgstr ""
 
@@ -7750,6 +7796,46 @@ msgstr ""
 
 #: pocket/turnos/turnos.gd
 msgid "Your room is ready"
+msgstr ""
+
+#: rts_tabla.gd
+#, c-format
+msgid "#%d this week"
+msgstr ""
+
+#: rts_tabla.gd
+#, c-format
+msgid "%d points. Your two best today are still the ones that count."
+msgstr ""
+
+#: rts_tabla.gd
+msgid "Challenge copied. Paste it in the group chat."
+msgstr ""
+
+#: rts_tabla.gd
+#, c-format
+msgid "I made %s in today's fight in Battle for La Roma. Same clubs, same streets. Beat that:"
+msgstr ""
+
+#: rts_tabla.gd
+msgid "Saved. It counts when you have a connection."
+msgstr ""
+
+#: rts_tabla.gd
+msgid "The leaderboard needs a connection. The matches you finish are kept and count when you have one."
+msgstr ""
+
+#: rts_tabla.gd
+msgid "This match couldn't be checked, so it doesn't count."
+msgstr ""
+
+#: rts_tabla.gd
+msgid "This match was already sent."
+msgstr ""
+
+#: rts_tabla.gd
+#, c-format
+msgid "Today's fight: %s, place %d of %d"
 msgstr ""
 
 #: skirmish_main.gd
@@ -8620,6 +8706,10 @@ msgid "La Romita"
 msgstr ""
 
 #: skirmish_main.gd
+msgid "LA TABLA"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Leave a fighter at home when you attack."
 msgstr ""
 
@@ -8700,7 +8790,7 @@ msgid "Match time"
 msgstr ""
 
 #: skirmish_main.gd
-msgid "Matches are saved on this device. Anonymous play stats (a random device ID and match results, no name or account) help us improve the game."
+msgid "Matches are saved on this device. Anonymous play stats (a random device ID and match results, no name or account) help us improve the game. The matches you finish against the computer are sent to be checked for the leaderboard."
 msgstr ""
 
 #: skirmish_main.gd
@@ -9041,6 +9131,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Play replay"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "PLAY TODAY'S FIGHT"
 msgstr ""
 
 #: skirmish_main.gd
@@ -9851,6 +9945,10 @@ msgstr ""
 msgid "Capture La Roma"
 msgstr ""
 
+#: ui/battle_hud.gd ui/tabla_page.gd
+msgid "Challenge a friend"
+msgstr ""
+
 #: ui/battle_hud.gd
 msgid "CHOOSE"
 msgstr ""
@@ -10170,6 +10268,10 @@ msgstr ""
 #: ui/battle_hud.gd
 #, c-format
 msgid "Tip: %s"
+msgstr ""
+
+#: ui/battle_hud.gd
+msgid "Try it again"
 msgstr ""
 
 #: ui/battle_hud.gd
@@ -10508,6 +10610,10 @@ msgid "The Castle"
 msgstr ""
 
 #: ui/home_screen.gd
+msgid "THE FIGHT OF THE DAY"
+msgstr ""
+
+#: ui/home_screen.gd
 msgid "The other team"
 msgstr ""
 
@@ -10535,7 +10641,7 @@ msgstr ""
 msgid "Verde"
 msgstr ""
 
-#: ui/home_screen.gd
+#: ui/home_screen.gd ui/tabla_page.gd
 msgid "VS"
 msgstr ""
 
@@ -10629,6 +10735,64 @@ msgstr ""
 
 #: ui/switch_button.gd
 msgid "ON"
+msgstr ""
+
+#: ui/tabla_page.gd
+#, c-format
+msgid "%s made %s in today's fight. Your turn."
+msgstr ""
+
+#: ui/tabla_page.gd
+#, c-format
+msgid "%s made %s, but that fight is over. Here is today's."
+msgstr ""
+
+#: ui/tabla_page.gd
+msgid "All our games"
+msgstr ""
+
+#: ui/tabla_page.gd
+msgid "Every match against the computer that you finish earns points. A win at Roja is worth about 200, and Habanero more. Your two best of each day count, and the week starts again on Monday."
+msgstr ""
+
+#: ui/tabla_page.gd
+msgid "Nobody has played it yet. Go first."
+msgstr ""
+
+#: ui/tabla_page.gd
+msgid "Nobody is on it yet. Finish a match to be first."
+msgstr ""
+
+#: ui/tabla_page.gd
+#, c-format
+msgid "Players this week: %d"
+msgstr ""
+
+#: ui/tabla_page.gd
+#, c-format
+msgid "Players today: %d"
+msgstr ""
+
+#: ui/tabla_page.gd
+msgid "This device's own points stay with its old name."
+msgstr ""
+
+#: ui/tabla_page.gd
+msgid "This game"
+msgstr ""
+
+#: ui/tabla_page.gd
+#, c-format
+msgid "Today you play as %s. Everyone gets this same fight, about 5 minutes. Try as often as you like: your best one stays."
+msgstr ""
+
+#: ui/tabla_page.gd
+msgid "Today's fight"
+msgstr ""
+
+#: ui/tabla_page.gd
+#, c-format
+msgid "Your name: %s · %s"
 msgstr ""
 
 #: ui/touch_words.gd

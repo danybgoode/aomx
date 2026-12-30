@@ -5,9 +5,10 @@ extends RefCounted
 
 const Kit = preload("res://pocket/kit.gd")
 const Neighborhood = preload("res://pocket/neighborhood.gd")
-const Neighbors = preload("res://pocket/neighbors.gd")
+const Neighbors = preload("res://neighbors.gd")
 
-const MODES := [["all", "All games"], ["pleito", "Pleito"], ["hora_pico", "Hora Pico"], ["bronca", "Bronca"], ["turnos", "30 Turnos"], ["mudanza", "La Mudanza"]]
+const MODES := [["all", "All games"], ["pleito", "Pleito"], ["hora_pico", "Hora Pico"], ["bronca", "Bronca"], ["turnos", "30 Turnos"], ["mudanza", "La Mudanza"], ["rts", "Battle for La Roma"]]
+const RTS := "https://battle-for-la-roma.pages.dev/play/rts/"
 
 ## Opens the leaderboard on top of `host`. `mode` picks the starting filter ("all" or a mode id).
 static func show(host: Control, hub: Control, mode: String = "all") -> void:
@@ -59,7 +60,9 @@ static func show(host: Control, hub: Control, mode: String = "all") -> void:
 	play.pressed.connect(func() -> void:
 		Kit.close_sheet(body)
 		# From the hub, a game filter opens that game; from inside a game, you're already there.
-		if state.mode != "all" and host == hub:
+		if state.mode == "rts":
+			OS.shell_open(RTS)
+		elif state.mode != "all" and host == hub:
 			hub.open_mode(state.mode))
 	body.add_child(play)
 	var foot := Kit.row(6)
@@ -150,6 +153,7 @@ static func how_points(host: Control) -> void:
 		"Harder settings are worth more, up to twice: Hora Pico's levels and streets, 30 Turnos' computer level and rivals, later Mudanza trucks, Bronca's computer level and ranked matches.",
 		"Playing with fewer people unlocked adds a little; boosters take some away.",
 		"Your week is your 2 best matches per game per day, so a few matches every day beat one long night.",
+		"In Battle for La Roma, the big game, your matches against the computer count too.",
 		"Only matches the server can replay count. The week resets on Monday, Mexico City time."]:
 		body.add_child(Kit.paragraph(line, 15))
 	var ok := Kit.button("Got it", "go", 18)

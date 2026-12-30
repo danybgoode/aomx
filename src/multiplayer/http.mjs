@@ -67,6 +67,7 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
           '/v1/match/pocket/room/create': 'POST', '/v1/match/pocket/room/join': 'POST', '/v1/match/pocket/room/state': 'POST',
           '/v1/match/pocket/room/turn': 'POST', '/v1/match/pocket/room/mine': 'POST',
           '/v1/match/pocket/bronca': 'POST', '/v1/match/pocket/bronca/replay': 'POST',
+          '/v1/match/pocket/challenge': 'POST', '/v1/match/pocket/name/give': 'POST', '/v1/match/pocket/name/take': 'POST',
         };
         const requestedHeaders = (req.headers['access-control-request-headers'] ?? '').toLowerCase()
           .split(',').map(header => header.trim()).filter(Boolean);
@@ -171,7 +172,10 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
         '/v1/match/pocket/room/create': ['roomCreate', 10, MAX_BODY], '/v1/match/pocket/room/join': ['roomJoin', 30, MAX_BODY],
         '/v1/match/pocket/room/state': ['roomState', 120, MAX_BODY], '/v1/match/pocket/room/turn': ['roomTurn', 30, 65536],
         '/v1/match/pocket/room/mine': ['roomMine', 60, MAX_BODY],
-        '/v1/match/pocket/bronca': ['bronca', 60, MAX_BODY], '/v1/match/pocket/bronca/replay': ['broncaReplay', 60, MAX_BODY] };
+        '/v1/match/pocket/bronca': ['bronca', 60, MAX_BODY], '/v1/match/pocket/bronca/replay': ['broncaReplay', 60, MAX_BODY],
+        '/v1/match/pocket/challenge': ['challenge', 60, MAX_BODY], '/v1/match/pocket/name/give': ['nameGive', 10, MAX_BODY],
+        // Guessing a name's code: ten tries a minute for a device, fifty for a whole address.
+        '/v1/match/pocket/name/take': ['nameTake', 10, MAX_BODY] };
       if (pocket && req.method === 'POST' && pocketRoutes[path]) {
         const [method, limit, bodyLimit] = pocketRoutes[path];
         if (limitedSource(limit * 5)) return send(res, 429, { ok: false, reason: 'rate_limited' });

@@ -1,9 +1,10 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { installHash } from './identity.mjs';
 import { renderRunPage, pickLanguage } from './page.mjs';
 import { TurnosRooms } from './rooms.mjs';
-import { pointsFor } from './points.mjs';
+import { pointsFor, RTS_TABLE } from './points.mjs';
 
 export { installHash };
 
@@ -26,7 +27,18 @@ export const POCKET_MODES = {
   mudanza: { rules: mudanza.rules, canon: null, ghostRounds: [], maxBoard: 0, noDaily: true },
   // Matches against the computer. Live duels never come through here: the host already has every play.
   bronca: { rules: bronca.rules, canon: canon.canon_id, ghostRounds: [], maxBoard: 0, noDaily: true, runId: true },
+  // The RTS (2026-12-30): solo matches, packed. Its daily is one short match, the same clubs and streets for everyone.
+  rts: { rules: RTS_TABLE.rules, canon: null, ghostRounds: [], maxBoard: 0, runId: true, setup: rtsSetup },
 };
+const CLUBS = ['regios', 'poblanos', 'oaxaquenos', 'veracruzanos'];
+/** The fight of the day comes from its seed: two different clubs on the short map. */
+export function rtsSetup(seed) {
+  const club = seed % 4;
+  return { ...RTS_TABLE.daily, club: CLUBS[club], rival: CLUBS[(club + 1 + Math.floor(seed / 4) % 3) % 4], team: false, events: true };
+}
+const MAX_WAITING = 8;
+const NAME_MINUTES = 10;
+const NAME_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const COLONIAS = new Map(coloniaList.map(entry => [entry.id, entry]));
 const COSTS = new Map(canon.archetypes.map(who => [who.id, who.cost]));
 const MAX_RECORDING = 65536;
@@ -86,8 +98,10 @@ function pick(pool, chooser) {
 }
 
 export class PocketService {
-  constructor({ store, verifier, isEnabled = () => false, now = () => new Date() }) {
-    Object.assign(this, { store, verifier, isEnabled, now });
+  constructor({ store, verifier, rtsVerifier = verifier, isEnabled = () => false, now = () => new Date() }) {
+    Object.assign(this, { store, verifier, rtsVerifier, isEnabled, now });
+    this.rtsWaiting = 0;
+    this.names = new Map();
     this.dailyCache = new Map();
     this.weekCache = new Map();
     this.rooms = new TurnosRooms({ store, verifier, isEnabled, now });
@@ -155,7 +169,8 @@ export class PocketService {
       if (this.dailyCache.size > 32) this.dailyCache.clear();
       const seed = dailySeed(modeId, day);
       const maps = POCKET_MODES[modeId].maps;
-      this.dailyCache.set(key, this.#ghosts(modeId, { day }).then(ghosts => ({ day, seed, ghosts, ...(maps ? { map: maps[seed % maps.length] } : {}) })));
+      this.dailyCache.set(key, this.#ghosts(modeId, { day }).then(ghosts => ({ day, seed, ghosts,
+        ...(POCKET_MODES[modeId].setup ? { setup: POCKET_MODES[modeId].setup(seed) } : {}), ...(maps ? { map: maps[seed % maps.length] } : {}) })));
     }
     try { return await this.dailyCache.get(key); } catch (error) { this.dailyCache.delete(key); throw error; }
   }
@@ -188,21 +203,33 @@ export class PocketService {
       // Everyone's market is whole on the daily, whatever their apartment has unlocked.
       if (!issued || issued.seed !== recording.seed || canonical(issued.ghosts) !== canonical(recording.ghosts ?? {}) ||
         recording.locked !== undefined || (issued.map !== undefined && recording.map !== issued.map) ||
+        (issued.setup && Object.entries(issued.setup).some(([key, value]) => recording[key] !== value)) ||
         // Hora Pico's daily is always played at Normal, so the board compares like with like.
         (body.mode === 'hora_pico' && recording.level !== undefined && recording.level !== 1)) {
         return { ok: false, reason: 'daily_mismatch', statusCode: 409 };
       }
     }
+    const rts = body.mode === 'rts';
+    let fingerprint = recording;
+    if (rts) {
+      // The same match packed twice is still the same match. A full queue says so before anything is stored.
+      try { fingerprint = JSON.parse(gunzipSync(Buffer.from(String(recording.match), 'base64'), { maxOutputLength: 8 << 20 }).toString()); } catch {
+        return { ok: false, reason: 'recording_invalid', statusCode: 400 };
+      }
+      if (!Number.isInteger(recording.seed)) return { ok: false, reason: 'recording_invalid', statusCode: 400 };
+      if (this.rtsWaiting >= MAX_WAITING) return { ok: false, reason: 'verify_unavailable', statusCode: 503 };
+    }
     const id = randomBytes(12).toString('base64url');
     const run = { id, install_hash: hash, mode: body.mode, rules: mode.rules, day, seed: recording.seed,
-      colonia: body.colonia, alias: aliasFor(hash), record_hash: sha(`${hash}:${canonical(recording)}`), recording,
+      colonia: body.colonia, alias: aliasFor(hash), record_hash: sha(`${hash}:${canonical(fingerprint)}`), recording,
       played_day: pocketDay(this.now()) };
     if (!await this.store.insertRun(run)) return { ok: false, reason: 'duplicate', statusCode: 409 };
     let verdict;
-    try { verdict = await this.verifier.verify(recording); } catch {
+    if (rts) this.rtsWaiting += 1;
+    try { verdict = await (rts ? this.rtsVerifier : this.verifier).verify(recording); } catch {
       await this.store.finishRun(id, { status: 'unverified', reason: 'verifier_unavailable' });
       return { ok: false, reason: 'verify_unavailable', statusCode: 503 };
-    }
+    } finally { if (rts) this.rtsWaiting -= 1; }
     if (!verdict?.ok) {
       await this.store.finishRun(id, { status: 'quarantined', reason: String(verdict?.reason ?? 'unknown').slice(0, 40) });
       return { ok: true, status: 'quarantined', reason: verdict?.reason ?? 'unknown' };
@@ -254,6 +281,37 @@ export class PocketService {
     return { statusCode: 200, html };
   }
 
+  /** A friend's fight of the day, from the link they shared: their name and their score. */
+  async challenge(body) {
+    if (typeof body?.id !== 'string' || !/^[A-Za-z0-9_-]{16}$/.test(body.id)) return { ok: false, reason: 'challenge_unknown', statusCode: 404 };
+    if (!this.isEnabled('rts', validInstall(body.install_id) ? installHash(body.install_id) : 'anonymous')) return { ok: false, reason: 'closed' };
+    const run = await this.store.getRun(body.id);
+    if (!run || run.mode !== 'rts' || run.status !== 'verified' || !run.day) return { ok: false, reason: 'challenge_unknown', statusCode: 404 };
+    return { ok: true, alias: aliasFor(run.install_hash), colonia: run.colonia, score: run.score, won: run.won, day: run.day,
+      today: run.day === pocketDay(this.now()), me: validInstall(body.install_id) && installHash(body.install_id) === run.install_hash };
+  }
+
+  /** One name on every device: this one gives a code, the other takes it within ten minutes, once.
+   * The name is the device's random id, so it waits in memory only and is never stored. */
+  nameGive(body) {
+    if (!validInstall(body?.install_id) || !COLONIAS.has(body.colonia)) return { ok: false, reason: 'install_invalid', statusCode: 400 };
+    const now = this.now().getTime();
+    for (const [code, held] of this.names) if (held.until <= now || held.install_id === body.install_id) this.names.delete(code);
+    if (this.names.size >= 1000) return { ok: false, reason: 'rate_limited', statusCode: 429 };
+    let code;
+    do { code = Array.from({ length: 8 }, () => NAME_LETTERS[randomInt(NAME_LETTERS.length)]).join(''); } while (this.names.has(code));
+    this.names.set(code, { install_id: body.install_id, colonia: body.colonia, until: now + NAME_MINUTES * 60000 });
+    return { ok: true, code, minutes: NAME_MINUTES, alias: aliasFor(installHash(body.install_id)) };
+  }
+
+  nameTake(body) {
+    const code = String(body?.code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const held = this.names.get(code);
+    if (!held || held.until <= this.now().getTime()) return { ok: false, reason: 'code_unknown', statusCode: 404 };
+    this.names.delete(code);
+    return { ok: true, install_id: held.install_id, colonia: held.colonia, alias: aliasFor(installHash(held.install_id)) };
+  }
+
   async board(body) {
     const mode = POCKET_MODES[body?.mode];
     if (!mode) return { ok: false, reason: 'mode_unknown', statusCode: 400 };
@@ -280,7 +338,7 @@ export class PocketService {
       mineColonia = { colonia: own, rank: colonias.findIndex(row => row.colonia === own) + 1 || null,
         counts: best3.some(row => row.install_hash === hash) };
     }
-    return { ok: true, mode: body.mode, day, players: bests.length, top, podium: top.slice(0, 3), around, colonias,
+    return { ok: true, mode: body.mode, day, ...(hash ? { alias: aliasFor(hash) } : {}), ...(mode.setup ? { setup: mode.setup(dailySeed(body.mode, day)), seed: dailySeed(body.mode, day) } : {}), players: bests.length, top, podium: top.slice(0, 3), around, colonias,
       mine, mine_colonia: mineColonia };
   }
 
@@ -338,7 +396,7 @@ export class PocketService {
     const entry = (row, index) => ({ rank: index + 1, alias: aliasFor(row.install_hash), colonia: row.colonia,
       points: row.points, matches: row.matches, me: row.install_hash === hash });
     const index = hash ? ranked.findIndex(row => row.install_hash === hash) : -1;
-    const answer = { ok: true, window, mode: mode ?? 'all', from, today, players: ranked.length,
+    const answer = { ok: true, window, ...(hash ? { alias: aliasFor(hash) } : {}), mode: mode ?? 'all', from, today, players: ranked.length,
       top: ranked.slice(0, 20).map(entry),
       around: index < 0 ? [] : ranked.slice(Math.max(0, index - 2), index + 3).map((row, at) => entry(row, Math.max(0, index - 2) + at)),
       mine: index < 0 ? null : { rank: index + 1, points: ranked[index].points, matches: ranked[index].matches, by_mode: ranked[index].byMode },

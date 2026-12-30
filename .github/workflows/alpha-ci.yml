@@ -110,7 +110,7 @@ jobs:
           for test in simulation_test.gd outbox_test.gd skirmish_test.gd faction_test.gd district_test.gd \
             objective_mode_test.gd objective_full_match_test.gd wonder_mode_test.gd wonder_ai_match_test.gd \
             wonder_cross_platform_hash_test.gd wonder_flag_cache_test.gd wonder_save_client_test.gd \
-            skirmish_client_test.gd in_match_polish_test.gd platform_touch_test.gd touch_hands_test.gd touch_screen_test.gd phone_edges_test.gd feel_test.gd quick_match_test.gd campaign_missions_test.gd \
+            skirmish_client_test.gd in_match_polish_test.gd platform_touch_test.gd touch_hands_test.gd touch_screen_test.gd phone_edges_test.gd feel_test.gd rts_score_test.gd quick_match_test.gd campaign_missions_test.gd \
             campaign_progress_test.gd campaign_acts_test.gd campaign_flag_cache_test.gd campaign_client_test.gd large_map_client_test.gd \
             newcomer_opening_test.gd first_match_client_test.gd large_map_layout_test.gd medium_map_test.gd insurgentes_map_test.gd estadio_map_test.gd castillo_map_test.gd map_events_test.gd map_events_view_test.gd intro_test.gd ending_test.gd building_life_test.gd rain_test.gd team_room_test.gd multiplayer_rejoin_test.gd late_match_test.gd \
             solo_team_skirmish_test.gd solo_team_client_test.gd crowded_worker_income_test.gd \
@@ -141,6 +141,7 @@ jobs:
             echo "::endgroup::"
           done
       - run: npm run pocket:integration
+      - run: npm run rts-tabla:integration
       - run: npm run bronca:integration
       - run: npm run bronca:balance
 

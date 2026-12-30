@@ -10,7 +10,8 @@ const Neighborhood = preload("res://pocket/neighborhood.gd")
 const Outbox = preload("res://funnel_outbox.gd")
 const ArtCatalog = preload("res://art_catalog.gd")
 const AlphaConfig = preload("res://alpha_config.gd")
-const Neighbors = preload("res://pocket/neighbors.gd")
+const Neighbors = preload("res://neighbors.gd")
+const PlayerName = preload("res://player_name.gd")
 const FunnelSync = preload("res://funnel_sync.gd")
 const Tabla = preload("res://pocket/tabla.gd")
 const BASE := Vector2i(390, 760)
@@ -58,10 +59,12 @@ func _ready() -> void:
 	outbox.test_account = AlphaConfig.TEST_ACCOUNT
 	outbox.queue_open_for_launch()
 	# Everyone plays for a colonia from the start, so every match can count; change it in Settings.
+	share_name()
 	if Neighborhood.colonia(self).is_empty():
 		var list: Array = Neighborhood.colonias()
 		profile.data.extra.colonia = str(list[absi(str(profile.data.install_id).hash()) % list.size()].id)
 		profile.save()
+	keep_name()
 	funnel_sync = FunnelSync.new()
 	funnel_sync.name = "FunnelSync"
 	funnel_sync.outbox = outbox
@@ -538,12 +541,81 @@ func show_settings() -> void:
 			playing.text = tr("Your colonia: %s") % Neighborhood.colonia_name(Neighborhood.colonia(self))))
 	colonia_row.add_child(change_colonia)
 	body.add_child(colonia_row)
+	_name_settings(body)
 	body.add_child(Kit.paragraph("No account. Your progress lives on this device.", 13, Kit.MUTED))
 	body.add_child(Kit.paragraph("Anonymous play stats: the game sends a random device ID, the matches you start and finish, and which boards you look at. No name, no account, nothing you type. We use them to see whether people come back.", 12, Kit.MUTED))
 	body.add_child(Kit.label(AlphaConfig.BUILD_ID, 12, Color(Kit.MUTED, 0.6)))
 	var done := Kit.button("Done", "go", 18)
 	done.pressed.connect(func() -> void: Kit.close_sheet(body))
 	body.add_child(done)
+
+## The RTS on this same site already may have a name. A Pocket nobody has played takes it; a name brought
+## with a code goes everywhere; otherwise Pocket's own name is the one both games use.
+func share_name() -> void:
+	if profile.path != Profile.PATH:
+		return
+	var known := PlayerName.kept()
+	if known.is_empty() or known.id == profile.data.install_id:
+		return
+	if known.linked or (profile.data.runs.is_empty() and profile.data.days.is_empty()):
+		profile.data.install_id = known.id
+		profile.data.extra.colonia = known.colonia
+		profile.save()
+
+func keep_name(linked: bool = false) -> void:
+	if profile.path == Profile.PATH:
+		var known := PlayerName.kept()
+		PlayerName.keep(profile.data.install_id, Neighborhood.colonia(self), linked or (known.get("id") == profile.data.install_id and known.linked))
+
+## One name on every device: this one gives a code, or takes the code of another.
+func _name_settings(body: Control) -> void:
+	if not Neighbors.available_here():
+		return
+	var said := Kit.paragraph("", 15, Kit.GOLD)
+	said.name = "NameSaid"
+	said.hide()
+	var give := Kit.button("Use this name on another device", "plain", 15)
+	give.name = "GiveName"
+	give.pressed.connect(func() -> void:
+		var answer: Dictionary = await _ask_name("/v1/match/pocket/name/give", {"colonia": Neighborhood.colonia(self)})
+		if is_instance_valid(said):
+			said.text = tr("On your other device open the leaderboard, choose «I have a code» and type %s. It works once, for 10 minutes.") % str(answer.code).insert(4, " ") if answer.get("ok") == true else tr("There is no connection right now. Try again in a moment.")
+			said.show())
+	body.add_child(give)
+	var take := Kit.button("I have a code from my other device", "plain", 15)
+	take.name = "TakeName"
+	var code := LineEdit.new()
+	code.name = "NameCode"
+	code.max_length = 9
+	code.custom_minimum_size.y = 48
+	code.placeholder_text = "The 8 letters and numbers"
+	code.hide()
+	take.pressed.connect(func() -> void:
+		if not code.visible:
+			code.show()
+			take.text = "Use that name here"
+			said.text = "This device's own points, trophies and rooms stay with its old name."
+			said.show()
+			return
+		var answer: Dictionary = await _ask_name("/v1/match/pocket/name/take", {"code": code.text})
+		if answer.get("ok") == true and PlayerName.valid(answer.get("install_id")):
+			profile.data.install_id = answer.install_id
+			profile.data.extra.colonia = str(answer.colonia)
+			profile.save()
+			keep_name(true)
+		if is_instance_valid(said):
+			said.text = tr("Done. Here you are %s too.") % str(answer.alias) if answer.get("ok") == true else tr("That code doesn't work. Ask for a new one on your other device.") if answer.get("reason") == "code_unknown" else tr("There is no connection right now. Try again in a moment.")
+			said.show())
+	body.add_child(take)
+	body.add_child(code)
+	body.add_child(said)
+
+func _ask_name(path: String, more: Dictionary) -> Dictionary:
+	var probe := Neighbors.new()
+	add_child(probe)
+	var answer: Dictionary = await probe.post(path, {"install_id": profile.data.install_id}.merged(more))
+	probe.queue_free()
+	return answer
 
 func show_import() -> void:
 	var body := Kit.sheet(self, true, true)
@@ -559,6 +631,7 @@ func show_import() -> void:
 	apply.pressed.connect(func() -> void:
 		var reason := profile.import_text(field.text)
 		if reason.is_empty():
+			keep_name(true)
 			Kit.close_sheet(body)
 			show_home()
 		else:
