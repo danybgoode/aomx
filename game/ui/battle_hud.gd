@@ -1264,7 +1264,10 @@ func _message_size(label: Label, widest: float) -> Vector2:
 	var one := font.get_string_size(tr(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, letter).x + 24.0
 	if one <= widest:
 		return Vector2(ceilf(one), 30)
-	return Vector2(widest, ceilf(font.get_multiline_string_size(tr(label.text), HORIZONTAL_ALIGNMENT_LEFT, widest - 24.0, letter).y) + 10.0)
+	# A label drops a whole line that doesn't fit, so count the space between them too.
+	var line := font.get_height(letter)
+	var lines := roundf(font.get_multiline_string_size(tr(label.text), HORIZONTAL_ALIGNMENT_LEFT, widest - 24.0, letter).y / line)
+	return Vector2(widest, ceilf(lines * (line + float(label.get_theme_constant("line_spacing")) + 1.0)) + 10.0)
 
 func _crew_space() -> float:
 	return 52.0 if hands and not at_home else 0.0

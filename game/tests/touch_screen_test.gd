@@ -132,6 +132,9 @@ func _hold_a_crew() -> void:
 	var workers: Array = client.crews[0].duplicate()
 	await process_frame
 	await _press(ui.crew_buttons.one, 0.9)
+	client._step_screen()
+	await process_frame
+	check(ui.notification_label.get_line_count() == ui.notification_label.get_visible_line_count(), "every line of the instruction shows, %d of %d" % [ui.notification_label.get_visible_line_count(), ui.notification_label.get_line_count()])
 	check(client.crews[0] == workers and ui.notification_label.text.contains(tr("To change crew %d: select the people you want, then hold this button.") % 1), "holding a crew with the same people says what to do")
 	await _press(ui.crew_buttons.clear, 0.05)
 	check(client.selected_id == -1, "Clear answers a real touch")

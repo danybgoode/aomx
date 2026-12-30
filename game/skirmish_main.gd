@@ -37,6 +37,7 @@ const BOSS_ART_SCALE := 1.35
 const PICK_RADIUS := 22.0
 const HOLD_TO_AIM := 0.18
 const PHONE_ZOOM := 1.35
+const UPRIGHT_ZOOM := 1.2  # the first bricks still fit beside the Vecindad
 const HOLD_TO_DRAW := 0.25  # seconds a finger rests before it draws a circle
 const TAP_SLOP := 12.0
 const DOUBLE_TAP_MSEC := 350
@@ -2952,7 +2953,7 @@ func _change_zoom(delta: float) -> void:
 func _default_board_zoom(view: Vector2) -> float:
 	# Keep the touch board legible; its minimap handles navigation in narrow layouts.
 	if view.x < 620.0 or view.y < 560.0:
-		return PHONE_ZOOM if hud_ui != null and hud_ui.hands else 1.1
+		return 1.1 if hud_ui == null or not hud_ui.hands else PHONE_ZOOM if view.x > view.y else UPRIGHT_ZOOM
 	return clampf(1.25 * minf(view.x / 1280.0, view.y / 800.0), 1.0, 1.9)
 
 func _apply_resize_zoom(view: Vector2) -> void:

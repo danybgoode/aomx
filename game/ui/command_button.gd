@@ -175,7 +175,8 @@ func _draw() -> void:
 	if not caption.is_empty():
 		_fit_text(Vector2(3, face.y - 5.0 - (float(caption_size) * 1.5 if has_cost else 0.0)), tr(caption).to_upper(), size.x - 6, caption_size, c)
 	if held > 0.0:
-		draw_rect(Rect2(4, face.y - 5.0, (face.x - 8.0) * held, 4.0), Color("3fae5a"))
+		# The whole button fills: a finger covers anything smaller.
+		draw_rect(Rect2(2, 2.0 + (face.y - 4.0) * (1.0 - held), face.x - 4.0, (face.y - 4.0) * held), Color("3fae5a", 0.55))
 	if tally > 0:
 		draw_string(HudSkin.SIGN, Vector2(face.x * 0.5, 15.0), str(tally), HORIZONTAL_ALIGNMENT_RIGHT, face.x * 0.5 - 5.0, 13, c)
 	if has_cost:
