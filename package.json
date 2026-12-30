@@ -12,6 +12,7 @@
     "funnel:evaluations": "node scripts/funnel-evaluations.mjs",
     "skirmish:contract": "node scripts/skirmish-contract-check.mjs",
     "club:balance": "node scripts/club-balance.mjs",
+    "quick:balance": "node scripts/quick-balance.mjs",
     "skirmish:pin-hash": "node scripts/pin-simulation-hash.mjs",
     "multiplayer:integration": "node scripts/multiplayer-integration.mjs",
     "multiplayer:public-room-integration": "node scripts/public-room-integration.mjs",

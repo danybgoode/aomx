@@ -26,7 +26,8 @@ const WORDS := {
 
 ## A phone or tablet, by what the machine says before anybody touches it.
 static func on_phone() -> bool:
-	return DisplayServer.is_touchscreen_available() and not (OS.has_feature("web_windows") or OS.has_feature("web_linuxbsd") or OS.has_feature("windows") or OS.has_feature("linux"))
+	# Android also says it is Linux, so it is asked first.
+	return DisplayServer.is_touchscreen_available() and (OS.has_feature("web_android") or OS.has_feature("web_ios") or not (OS.has_feature("web_windows") or OS.has_feature("web_linuxbsd") or OS.has_feature("windows") or OS.has_feature("linux")))
 
 static func say(words: String, by_finger: bool) -> String:
 	return WORDS.get(words, words) if by_finger else words

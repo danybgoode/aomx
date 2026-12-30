@@ -126,8 +126,7 @@ func _check_practice() -> void:
 	client.setup_nav_buttons.help.pressed.emit()
 	await process_frame
 	client.setup_start.pressed.emit()
-	check(client.sim.mission_id == "act_foranea" and client.sim.ai_difficulty == "learner", "practice is the first act against a slow rival")
-	client.hud_ui.close_story()
+	check(client.sim.is_quick() and client.hud_ui.lesson.teaching() and client.sim.ai_difficulty == "learner", "practice is the short match with its lessons, against a slow rival")
 
 func check(ok: bool, label: String) -> void:
 	if not ok:

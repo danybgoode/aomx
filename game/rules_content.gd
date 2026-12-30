@@ -32,6 +32,9 @@ const VERB_NUMBERS := {"tequio": ["bonus"], "talavera": ["radius", "damage_cut"]
 	"bocina": ["radius", "max_radius", "grow_ticks", "cooldown_cut"], "dollars": ["step_ticks", "lot", "max"]}
 const FACTION_IDS := ["regios", "poblanos", "oaxaquenos", "veracruzanos"]
 const MAP_IDS := ["la_roma", "narvarte", "copilco", "la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo"]
+# The short match. It is played on a board of its own, which brings its clock, its crew and its rival with it.
+const QUICK_MAP := "romita"
+const ALL_MAP_IDS := MAP_IDS + [QUICK_MAP]
 const EXPANSION_MAP_IDS := ["la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo"]
 # Where 2 v 2 is played: four homes, all with their own resources.
 const TEAM_MAP_IDS := ["la_roma_large", "insurgentes", "estadio", "castillo"]
@@ -59,7 +62,7 @@ static func load_default() -> Dictionary:
 	return {"ok": true, "data": parsed, "hash": raw.sha256_text()}
 
 static func load_map(map_id: String) -> Dictionary:
-	if map_id not in MAP_IDS:
+	if map_id not in ALL_MAP_IDS:
 		return _bad("unknown_map_id")
 	if not _maps_read.has(map_id):
 		var loaded := _read_map(map_id)
@@ -93,10 +96,23 @@ static func _read_map(map_id: String) -> Dictionary:
 		data.resources[resource_id].source_positions = overlay.sources[resource_id]
 		if map_id in EXPANSION_MAP_IDS:
 			data.resources[resource_id].expansion_positions = overlay.expansion_sources.get(resource_id)
+	if overlay.has("quick"):
+		if map_id != QUICK_MAP or not overlay.quick is Dictionary or not overlay.quick.get("rules") is Dictionary:
+			return _bad("quick_rules_invalid")
+		_lay_over(data, overlay.quick.rules)
+		data.quick = {"age": overlay.quick.get("age"), "cards": overlay.quick.get("cards"), "fighters": overlay.quick.get("fighters"), "buildings": overlay.quick.get("buildings")}
 	var check := validate(data)
 	if not check.ok:
 		return check
 	return {"ok": true, "data": data, "hash": JSON.stringify(data).sha256_text()}
+
+## Changes only the numbers the short match names. A name the common rules don't have stays out, so validate() sees it missing.
+static func _lay_over(base: Dictionary, changes: Dictionary) -> void:
+	for key in changes:
+		if changes[key] is Dictionary and base.get(key) is Dictionary:
+			_lay_over(base[key], changes[key])
+		elif base.has(key):
+			base[key] = changes[key]
 
 ## The map's own file, as two players' builds compare it before they share a room.
 static func map_file_hash(map_id: String) -> String:
@@ -143,7 +159,7 @@ static func validate(value: Variant) -> Dictionary:
 		return _bad("unsupported_content_schema")
 	if not d.get("content_id") is String or d.content_id.is_empty():
 		return _bad("content_id_missing")
-	if d.get("map_id") not in MAP_IDS:
+	if d.get("map_id") not in ALL_MAP_IDS:
 		return _bad("map_id_invalid")
 	if not _whole(d.get("tick_ms"), 1) or int(d.tick_ms) != 100:
 		return _bad("unsupported_tick_duration")
@@ -236,6 +252,31 @@ static func validate(value: Variant) -> Dictionary:
 				beside = beside or absi(tile.x - valet.x) + absi(tile.y - valet.y) == 1
 		if not beside or not map_check.reachable.has(valet) or source_tiles.has(valet) or occupied_anchors.has(valet):
 			return _bad("map_valet_spots_invalid")
+	if d.has("quick") != (d.map_id == QUICK_MAP):
+		return _bad("quick_rules_invalid")
+	if d.has("quick"):
+		var quick: Dictionary = d.quick
+		if not _whole(quick.get("age"), 0) or int(quick.age) > 3 or not quick.get("fighters") is Array or not quick.fighters.all(func(kind: Variant) -> bool: return kind in ["melee", "ranged"]) or not quick.get("buildings") is Dictionary:
+			return _bad("quick_rules_invalid")
+		# Whoever starts in a later age already picked a card for each one on the way.
+		if not quick.get("cards") is Array or quick.cards.size() != int(quick.age):
+			return _bad("quick_cards_invalid")
+		for index in quick.cards.size():
+			if not d.ages.cards.has(quick.cards[index]) or d.ages.cards[quick.cards[index]].age != d.ages.order[index + 1]:
+				return _bad("quick_cards_invalid")
+		for kind in quick.buildings:
+			if kind not in ["barracks", "depot", "housing"] or not quick.buildings[kind] is Array or quick.buildings[kind].size() != 2:
+				return _bad("quick_buildings_invalid")
+			for point in quick.buildings[kind]:
+				if not _point(point, int(d.map.width), int(d.map.height)):
+					return _bad("quick_buildings_invalid")
+				for dx in 2:
+					for dy in 2:
+						var tile := Vector2i(int(point[0]) + dx, int(point[1]) + dy)
+						# The Cantina stands where its place is already kept.
+						if not map_check.reachable.has(tile) or source_tiles.has(tile) or occupied_anchors.has(tile) and kind != "barracks":
+							return _bad("quick_buildings_invalid")
+						occupied_anchors[tile] = true
 	if not _known_keys(d.units, UNIT_IDS + [SCOUT_ID]):
 		return _bad("unit_ids_invalid")
 	for id in d.units:

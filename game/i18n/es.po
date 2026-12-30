@@ -7517,7 +7517,7 @@ msgstr "Comparte un código y juega tus turnos cuando puedas."
 msgid "Short on one thing? Trade. Every side trades at its own rate; the Veracruzanos get the best deal."
 msgstr "¿Te falta algo? Intercambia. Cada bando tiene su tasa; los Veracruzanos sacan el mejor trato."
 
-#: pocket/turnos/turnos.gd
+#: pocket/turnos/turnos.gd ui/first_match.gd
 msgid "Show me"
 msgstr "Enséñame"
 
@@ -7973,6 +7973,10 @@ msgstr "Un Bicitaxista rival les está robando a tus obreros"
 #: skirmish_main.gd
 msgid "Assisting construction."
 msgstr "Echándole la mano a la obra."
+
+#: skirmish_main.gd
+msgid "At 7 minutes the plaza decides. Have fighters there before the last call."
+msgstr "A los 7 minutos decide la plaza. Ten peleadores ahí antes de la última llamada."
 
 #: skirmish_main.gd
 #, c-format
@@ -8525,8 +8529,18 @@ msgid "Hold %s: %s to win"
 msgstr "Aguanta %s: %s para ganar"
 
 #: skirmish_main.gd
+#, c-format
+msgid "Hold it with fighters: at %d seconds you see around it, at %d it pays 1 Varo every 2 seconds, at %d you win."
+msgstr "Aguántala con peleadores: a los %d segundos ves alrededor, a los %d paga 1 Varo cada 2 segundos y a los %d ganas."
+
+#: skirmish_main.gd
 msgid "Hold it with fighters: at 30 seconds you see around it, at 60 it pays 1 Varo every 2 seconds, at 120 you win."
 msgstr "Aguántala con peleadores: a los 30 segundos ves alrededor, a los 60 paga 1 Varo cada 2 segundos y a los 120 ganas."
+
+#: skirmish_main.gd
+#, c-format
+msgid "Hold the plaza for %d seconds or destroy their Vecindad. At 7 minutes, whoever has the plaza wins."
+msgstr "Aguanta la plaza %d segundos o tira su Vecindad. A los 7 minutos gana quien tenga la plaza."
 
 #: skirmish_main.gd
 msgid "Holding this position."
@@ -8596,6 +8610,10 @@ msgstr "La Roma Mediana"
 #: skirmish_main.gd
 msgid "La Roma Small"
 msgstr "La Roma Chica"
+
+#: skirmish_main.gd
+msgid "La Romita"
+msgstr "La Romita"
 
 #: skirmish_main.gd
 msgid "Leave a fighter at home when you attack."
@@ -8672,6 +8690,10 @@ msgstr "Se guardó el inicio de la partida."
 #: skirmish_main.gd
 msgid "Match state failed validation: "
 msgstr "El estado de la partida no pasó la validación: "
+
+#: skirmish_main.gd ui/battle_hud.gd
+msgid "Match time"
+msgstr "Tiempo de partida"
 
 #: skirmish_main.gd
 msgid "Matches are saved on this device. Anonymous play stats (a random device ID and match results, no name or account) help us improve the game."
@@ -8803,6 +8825,10 @@ msgid "No dollars yet"
 msgstr "Todavía no tienes dólares"
 
 #: skirmish_main.gd
+msgid "No more lessons. They are always in HOW TO PLAY."
+msgstr "Se acabaron las lecciones. Siempre están en CÓMO JUGAR."
+
+#: skirmish_main.gd
 msgid "No reachable drop-off for current cargo."
 msgstr "No hay dónde entregar esta carga."
 
@@ -8825,6 +8851,10 @@ msgstr "Nadie entra ni sale. Solo en la cancha: 1 Varo cada 2 segundos."
 #: skirmish_main.gd
 msgid "Nobody is free for that. Recruit a worker first."
 msgstr "No hay quién lo haga. Primero recluta a un Foráneo."
+
+#: skirmish_main.gd
+msgid "Nobody is free: they are all on it or building. Recruit another worker in your Vecindad."
+msgstr "No hay nadie libre: todos están en eso o construyendo. Recluta a alguien más en tu Vecindad."
 
 #: skirmish_main.gd
 msgid "Nobody lets go of the rope!"
@@ -8854,6 +8884,15 @@ msgstr "Va."
 #: skirmish_main.gd
 msgid "One active Wonder per side"
 msgstr "Solo una Maravilla activa por bando"
+
+#: skirmish_main.gd
+msgid "One minute left. Whoever has the plaza wins."
+msgstr "Queda un minuto. Gana quien tenga la plaza."
+
+#: skirmish_main.gd
+#, c-format
+msgid "One more on %s. That makes %d."
+msgstr "Alguien más a %s. Van %d."
 
 #: skirmish_main.gd
 msgid "One pot at a time"
@@ -9434,6 +9473,10 @@ msgid "the monument"
 msgstr "el monumento"
 
 #: skirmish_main.gd
+msgid "the plaza"
+msgstr "la plaza"
+
+#: skirmish_main.gd
 #, c-format
 msgid "The rent went up: %d Varos per building."
 msgstr "Subió la renta: %d Varos por edificio."
@@ -9480,6 +9523,11 @@ msgid "Their block: %d%% of the way"
 msgstr "Su cuadra: va al %d%%"
 
 #: skirmish_main.gd
+#, c-format
+msgid "There is no %s left for now. It comes back in a while."
+msgstr "Por ahora ya no queda %s. Vuelve en un rato."
+
+#: skirmish_main.gd
 msgid "There is no age after this one. All that's left is winning."
 msgstr "Después de esta ya no hay otra. Solo falta ganar."
 
@@ -9502,6 +9550,10 @@ msgstr "Este punto de recursos se agotó. Revisa cuándo se renueva."
 #: skirmish_main.gd
 msgid "Three in line is the limit. Wait for one to come out, or cancel one."
 msgstr "Tres en la fila es el límite. Espera a que salga uno o cancela uno."
+
+#: skirmish_main.gd
+msgid "Time left. At zero, whoever has the plaza wins"
+msgstr "Tiempo que queda. En cero gana quien tenga la plaza"
 
 #: skirmish_main.gd
 #, c-format
@@ -9934,10 +9986,6 @@ msgid "Maps marked “Real streets” were drawn from: © OpenStreetMap contribu
 msgstr "Los mapas de “Calles reales” salieron de: © OpenStreetMap contributors, openstreetmap.org/copyright"
 
 #: ui/battle_hud.gd
-msgid "Match time"
-msgstr "Tiempo de partida"
-
-#: ui/battle_hud.gd
 msgid "MEET AT"
 msgstr "REUNIÓN"
 
@@ -10096,6 +10144,22 @@ msgid "The match reached its time limit."
 msgstr "La partida llegó a su límite de tiempo."
 
 #: ui/battle_hud.gd
+msgid "Time is up: the center was yours."
+msgstr "Se acabó el tiempo: la plaza era tuya."
+
+#: ui/battle_hud.gd
+msgid "Time is up: the rival had more people standing."
+msgstr "Se acabó el tiempo: al rival le quedó más gente en pie."
+
+#: ui/battle_hud.gd
+msgid "Time is up: the rival had the center."
+msgstr "Se acabó el tiempo: el rival tenía la plaza."
+
+#: ui/battle_hud.gd
+msgid "Time is up: you had more people standing."
+msgstr "Se acabó el tiempo: a ti te quedó más gente en pie."
+
+#: ui/battle_hud.gd
 #, c-format
 msgid "Tip: %s"
 msgstr "Consejo: %s"
@@ -10140,6 +10204,69 @@ msgstr "Tu bando aguantó el centro el tiempo necesario."
 msgid "Tap the street to see the board"
 msgstr "Toca la calle para ver el tablero"
 
+#: ui/first_match.gd
+#, c-format
+msgid "%d of %d"
+msgstr "%d de %d"
+
+#: ui/first_match.gd
+#, c-format
+msgid "%d of %d · Done!"
+msgstr "%d de %d · ¡Eso!"
+
+#: ui/first_match.gd
+msgid "Drag a box around your fighters, then right-click the plaza in the middle."
+msgstr "Encierra a tus peleadores en un cuadro y haz clic derecho en la plaza del centro."
+
+#: ui/first_match.gd
+msgid "I know this"
+msgstr "Ya me la sé"
+
+#: ui/first_match.gd
+msgid "More people for the fight: click your Cantina and choose somebody."
+msgstr "Más gente para la bronca: haz clic en tu Cantina y elige a alguien."
+
+#: ui/first_match.gd
+msgid "More people for the fight: tap your Cantina and choose somebody."
+msgstr "Más gente para la bronca: toca tu Cantina y elige a alguien."
+
+#: ui/first_match.gd
+msgid "Need something else? Click the numbers at the top and choose what you need more of."
+msgstr "¿Te falta otra cosa? Haz clic en los números de arriba y elige de qué necesitas más."
+
+#: ui/first_match.gd
+msgid "Need something else? Tap the numbers at the top and choose what you need more of."
+msgstr "¿Te falta otra cosa? Toca los números de arriba y elige de qué necesitas más."
+
+#: ui/first_match.gd
+msgid "Now right-click the food. They go and bring it home."
+msgstr "Ahora clic derecho en la comida. Van por ella y la traen a casa."
+
+#: ui/first_match.gd
+msgid "Now tap the food. They go and bring it home."
+msgstr "Ahora toca la comida. Van por ella y la traen a casa."
+
+#: ui/first_match.gd
+#, c-format
+msgid "Stay there. When the plaza opens, hold it for %d seconds and you win."
+msgstr "Quédate ahí. Cuando se abra la plaza, aguanta %d segundos y ganas."
+
+#: ui/first_match.gd
+msgid "Tap FIGHTERS below, then tap the plaza in the middle."
+msgstr "Toca PELEADORES abajo y luego toca la plaza del centro."
+
+#: ui/first_match.gd
+msgid "While it opens, recruit three more in the Cantina and send them there too."
+msgstr "Mientras se abre, recluta a tres más en la Cantina y mándalos también."
+
+#: ui/first_match.gd
+msgid "Your workers bring in everything. Click the one under the arrow."
+msgstr "Tus obreros traen todo. Haz clic en quien tiene la flecha."
+
+#: ui/first_match.gd
+msgid "Your workers bring in everything. Tap the one under the arrow."
+msgstr "Tus obreros traen todo. Toca a quien tiene la flecha."
+
 #: ui/home_screen.gd
 msgid "“It isn't spicy”"
 msgstr "«No pica»"
@@ -10171,6 +10298,10 @@ msgstr "4. Toma La Roma"
 #: ui/home_screen.gd
 msgid "A friend"
 msgstr "Alguien más"
+
+#: ui/home_screen.gd
+msgid "About 5 minutes, your crew is ready"
+msgstr "Unos 5 minutos, con tu banda lista"
 
 #: ui/home_screen.gd
 msgid "Build it, hold it 90 s"
@@ -10237,6 +10368,10 @@ msgid "Habanero"
 msgstr "Habanero"
 
 #: ui/home_screen.gd
+msgid "How long have you got?"
+msgstr "¿Cuánto tiempo tienes?"
+
+#: ui/home_screen.gd
 msgid "How spicy?"
 msgstr "¿Qué tan picoso?"
 
@@ -10255,6 +10390,10 @@ msgstr "Grande"
 #: ui/home_screen.gd
 msgid "Leave the room"
 msgstr "Salir de la sala"
+
+#: ui/home_screen.gd
+msgid "Long"
+msgstr "Larga"
 
 #: ui/home_screen.gd
 msgid "Map"
@@ -10317,6 +10456,10 @@ msgid "Send the code to your friends. You can start when one of them is here."
 msgstr "Mándales el código a tus amigos. Puedes empezar en cuanto llegue uno."
 
 #: ui/home_screen.gd
+msgid "Short"
+msgstr "Corta"
+
+#: ui/home_screen.gd
 msgid "Slow rival"
 msgstr "Rival tranquilo"
 
@@ -10365,6 +10508,10 @@ msgid "The Stadium"
 msgstr "El Estadio"
 
 #: ui/home_screen.gd
+msgid "The whole war, up to 15 minutes"
+msgstr "La guerra completa, hasta 15 minutos"
+
+#: ui/home_screen.gd
 msgid "These are fictional strategies, not descriptions of regional people."
 msgstr "Son estrategias de ficción, no descripciones de la gente de cada región."
 
@@ -10395,6 +10542,10 @@ msgstr "Caminan más rápido"
 #: ui/home_screen.gd
 msgid "WITH EVERYTHING? · Map, spice and rival"
 msgstr "¿CON TODO? · Mapa, picante y rival"
+
+#: ui/home_screen.gd
+msgid "WITH EVERYTHING? · Surprises and rival"
+msgstr "¿CON TODO? · Sorpresas y rival"
 
 #: ui/home_screen.gd
 msgid "WITH EVERYTHING? · Teams, how you win and rival"
@@ -10548,3 +10699,17 @@ msgstr "Toca a dónde van."
 #: ui/touch_words.gd
 msgid "Tap where to advance. They fight whoever they see."
 msgstr "Toca hacia dónde avanzan. Pelean con quien vean."
+
+#: ui/worker_call.gd
+#, c-format
+msgid "%s: %d people on it"
+msgstr "%s: %d personas en eso"
+
+#: ui/worker_call.gd
+msgid "Tap what you need more of"
+msgstr "Toca lo que te hace falta"
+
+#: ui/worker_call.gd
+#, c-format
+msgid "Tap what you need more of · %d free"
+msgstr "Toca lo que te hace falta · %d libres"

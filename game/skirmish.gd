@@ -55,6 +55,7 @@ const SMALL_AVENUES := {
 	"la_roma": [[5, 14, 25, 34], [4, 15, 24, 35]],
 	"narvarte": [[5, 12, 19, 20, 27, 34], [4, 11, 19, 20, 28, 35]],
 	"copilco": [[4, 9, 15, 24, 30, 35], [5, 12, 27, 34]],
+	"romita": [[6, 13, 14, 21], [6, 13, 14, 21]],
 }
 const HOLD_TICKS := 1200
 const EVENT_IDS := ["marcha", "lluvia", "obra_eterna", "se_fue_la_luz"]
@@ -270,9 +271,48 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 			_add_entity(side, "bicitaxi", _team_start_point("scouts", side) if content.map.has("scouts") else _free_start_tile(side, first_worker))
 		for resource_id in RESOURCE_IDS:
 			_add_balance(side, resource_id, int(content.start.stockpile[resource_id]))
+	if is_quick():
+		_start_quick()
 	if not mission_id.is_empty():
 		_start_mission()
 	_refresh_visibility()
+
+## The short match, on its own small board.
+func is_quick() -> bool:
+	return content.has("quick")
+
+## Both crews are already on the street, with a Cantina, a Bodega and a Vecindad for four more.
+func _start_quick() -> void:
+	for side in _sides():
+		age_index[side] = int(content.quick.age)
+		age_cards[side] = content.quick.cards.duplicate()
+		for kind in ["barracks", "depot", "housing"]:
+			var id := _add_entity(side, kind, _point(content.quick.buildings[kind][(side ^ seat) % 2]))
+			entities[id].complete = true
+			entities[id].progress = int(content.buildings[kind].build_ticks)
+	for side in _sides():
+		# Fighters wait outside the Cantina, on the side of the plaza, away from the people who gather.
+		var tiles := _spawn_tiles(_point(content.quick.buildings.barracks[(side ^ seat) % 2]))
+		var plaza := _point(content.map.district_min) + _point(content.map.district_max)
+		tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			var da := absi(a.x * 2 - plaza.x) + absi(a.y * 2 - plaza.y)
+			var db := absi(b.x * 2 - plaza.x) + absi(b.y * 2 - plaza.y)
+			return da < db or da == db and (a.x < b.x) == ((side ^ seat) % 2 == 0) and a.x != b.x)
+		for kind in content.quick.fighters:
+			for tile in tiles:
+				if _walkable(tile) and _unit_at(tile) == -1:
+					_add_entity(side, kind, tile)
+					break
+	rebuild_navigation()
+
+## Time is up in the short match. The center decides; if nobody has it, whoever has more people standing.
+func _last_call() -> void:
+	var people := [0, 0]
+	for e in entities.values():
+		if e.hp > 0 and e.kind in content.units:
+			people[_team(e.side)] += 1
+	var ahead := district_side if district_side != -1 and district_progress > 0 else HUMAN if people[0] > people[1] else COMPUTER if people[1] > people[0] else -1
+	_finish("draw" if ahead == -1 else "win" if _team(ahead) == 0 else "loss", "time_limit" if ahead == -1 else "last_call_center" if district_side != -1 and district_progress > 0 else "last_call_people")
 
 func _start_mission() -> void:
 	# Each act picks up where the last one left the story, for both sides alike.
@@ -1000,7 +1040,10 @@ func tick() -> void:
 		elif objective_id == "wonder":
 			_tick_wonder()
 		if result == "" and tick_number >= int(content.objectives.draw_tick):
-			_finish("draw", "time_limit")
+			if is_quick():
+				_last_call()
+			else:
+				_finish("draw", "time_limit")
 	_refresh_visibility()
 	_advance_mission()
 	if tick_number % 50 == 0 or result != "" or mission_result != "":

@@ -36,7 +36,7 @@ static func verify(recording: Dictionary) -> Dictionary:
 		return _bad("unsupported_replay_version", 0)
 	if recording.get("game_version") != Skirmish.GAME_VERSION:
 		return _bad("game_version_mismatch", 0)
-	if recording.get("map_id") not in RulesContent.MAP_IDS:
+	if recording.get("map_id") not in RulesContent.ALL_MAP_IDS:
 		return _bad("replay_map_invalid", 0)
 	if recording.get("objective_id", "la_roma") not in Skirmish.OBJECTIVE_IDS:
 		return _bad("replay_objective_invalid", 0)

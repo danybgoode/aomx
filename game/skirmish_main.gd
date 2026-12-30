@@ -72,6 +72,7 @@ const RESULT_TIPS := {
 	"command_post_loss": "Keep two fighters near your post. Idle fighters defend what they can see.",
 	"command_post_win": "Siege units finish a post much faster.",
 	"time_limit": "Move up an age and attack before minute 10.",
+	"last_call": "At 7 minutes the plaza decides. Have fighters there before the last call.",
 	"simultaneous_posts": "Leave a fighter at home when you attack.",
 	"wonder_loss": "Scout for the rival project and attack it while it counts down.",
 	"wonder_win": "Keep fighters next to the project while it counts."}
@@ -86,10 +87,10 @@ const FACTION_NAMES := {"regios": "Regios", "poblanos": "Poblanos", "oaxaquenos"
 # In Conquest nobody holds anything, so these two say what is left.
 const CONQUEST_WORDS := {"match_day": "Nobody gets in or out. Alone on the pitch: 1 Varo every 2 seconds.",
 	"emos_punks": "Everyone is watching the roundabout. Alone there, you sell them water: 1 Varo every 2 seconds."}
-const MAP_NAMES := {"la_roma": "La Roma Small", "narvarte": "Narvarte Small", "copilco": "Copilco Small", "la_roma_medium": "La Roma Medium", "la_roma_large": "La Roma Large", "insurgentes": "Insurgentes", "estadio": "University Stadium", "castillo": "Chapultepec Castle"}
+const MAP_NAMES := {"la_roma": "La Roma Small", "narvarte": "Narvarte Small", "copilco": "Copilco Small", "la_roma_medium": "La Roma Medium", "la_roma_large": "La Roma Large", "insurgentes": "Insurgentes", "estadio": "University Stadium", "castillo": "Chapultepec Castle", "romita": "La Romita"}
 # The maps a private room can be played on, in the order of the pictures. The host has the same list.
 const ROOM_MAPS := ["la_roma", "insurgentes", "estadio", "castillo"]
-const CENTER_NAMES := {"insurgentes": "Insurgentes", "estadio": "the stadium", "castillo": "the monument"}
+const CENTER_NAMES := {"insurgentes": "Insurgentes", "estadio": "the stadium", "castillo": "the monument", "romita": "the plaza"}
 # Paint on the ground that is bigger than a tile: [drawing, its first tile, its size in tiles].
 const GROUND_PAINT := {"estadio": ["px_terrain_pitch", Vector2i(28, 7), Vector2i(8, 6)]}
 # These stand on two by two tiles, their front corner on the ground.
@@ -114,6 +115,11 @@ var setup_panel: PanelContainer
 var setup_goal: Label
 var setup_difficulty: Container
 var selected_difficulty := "standard"
+var quick_match := false  # the short match; a phone opens with it
+var learned := false      # finished or skipped the first match's lessons
+var one_minute_said := false
+var lesson_called := false
+var lesson_fighters := 0  # how many there were when the lessons began
 var selected_map := "la_roma"
 var next_map_seed := 1
 var selected_objective := "la_roma"
@@ -342,8 +348,10 @@ const STREET_GREEN := {
 		"prop_jacaranda": [Vector2i(8, 3), Vector2i(21, 4), Vector2i(28, 3), Vector2i(14, 10), Vector2i(29, 10), Vector2i(6, 20), Vector2i(34, 6)]},
 	"copilco": {"prop_owned_flowers": [Vector2i(21, 9), Vector2i(5, 25), Vector2i(29, 7), Vector2i(10, 20)],
 		"prop_jacaranda": [Vector2i(19, 9), Vector2i(23, 9), Vector2i(3, 25), Vector2i(7, 25), Vector2i(29, 4), Vector2i(14, 22)]},
+	"romita": {"prop_owned_flowers": [Vector2i(10, 9), Vector2i(17, 5), Vector2i(3, 12)],
+		"prop_jacaranda": [Vector2i(12, 2), Vector2i(18, 7), Vector2i(4, 16)]},
 }
-const CRITTER_MAPS := ["la_roma", "la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo"]
+const CRITTER_MAPS := ["romita", "la_roma", "la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo"]
 const DEBRIS_COLORS := {"command_post": ["ec9a8a", "e9dcc8", "fbf6ee"], "barracks": ["ece6da", "ff3fd0", "9aa3b5"], "depot": ["f0b44c", "9aa3b5", "a8743f"],
 	"housing": ["f0b44c", "b5523b", "ff4fa3"], "registry": ["e3d7c2", "fbf6ee", "5fa38a"],
 	"talavera": ["f4f1e8", "1f56c8", "f2b632"], "bocina": ["3a3444", "ff3fd0", "8d879c"]}
@@ -532,6 +540,10 @@ func _build_match_hud(layer: CanvasLayer) -> void:
 	hud_ui.look_requested.connect(_navigate_minimap)
 	hud_ui.idle_requested.connect(_select_next_idle)
 	hud_ui.crew_requested.connect(_pick_crew)
+	hud_ui.hands_requested.connect(_open_worker_call)
+	hud_ui.worker_call.called.connect(_call_worker)
+	hud_ui.lesson.looked.connect(_navigate_minimap)
+	hud_ui.lesson.skipped.connect(_end_lessons.bind(true))
 	_set_hands(TouchWords.on_phone())
 	loupe = Loupe.new()
 	hud_ui.add_child(loupe)
@@ -575,6 +587,10 @@ func _toggle_diagnostics() -> void:
 	_update_hud()
 
 func _set_last_fight() -> void:
+	home.length.select(0 if quick_match else 1)
+	if last_fight.is_empty() and not learned and quick_match:
+		# Nobody's first rival should be the fair one.
+		_choose_difficulty(0)
 	if not remember_fight or last_fight.is_empty():
 		return
 	if last_fight.get("club") in Skirmish.FACTION_IDS:
@@ -583,6 +599,7 @@ func _set_last_fight() -> void:
 	_choose_difficulty(Skirmish.AI_LEVELS.find(str(last_fight.get("spice", ""))))
 
 func _load_ui_settings() -> void:
+	quick_match = TouchWords.on_phone()
 	var legacy := not FileAccess.file_exists(ui_settings_path) and FileAccess.file_exists(legacy_ui_settings_path)
 	var path := legacy_ui_settings_path if legacy else ui_settings_path
 	if FileAccess.file_exists(path):
@@ -602,6 +619,8 @@ func _load_ui_settings() -> void:
 			intro_seen = settings.intro_seen
 		if settings is Dictionary and settings.get("last_fight") is Dictionary:
 			last_fight = settings.last_fight
+		learned = bool(settings.learned) if settings is Dictionary and settings.get("learned") is bool else not last_fight.is_empty()
+		quick_match = settings.length == "quick" if settings is Dictionary and settings.get("length") is String else TouchWords.on_phone()
 		if settings is Dictionary and settings.get("reduced_effects") is bool:
 			reduced_effects = bool(settings.reduced_effects)
 		else:
@@ -675,7 +694,7 @@ func _set_reduced_effects(value: bool) -> void:
 func _save_ui_settings() -> void:
 	var file := FileAccess.open(ui_settings_path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "look": art_style, "city_events": city_events, "locale": chosen_locale, "intro_seen": intro_seen, "vibration": feel.vibration, "last_fight": last_fight}))
+		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "look": art_style, "city_events": city_events, "locale": chosen_locale, "intro_seen": intro_seen, "vibration": feel.vibration, "last_fight": last_fight, "learned": learned, "length": "quick" if quick_match else "long"}))
 
 func _apply_saved_locale() -> void:
 	if FileAccess.file_exists(ui_settings_path):
@@ -901,7 +920,9 @@ func _restart_match() -> void:
 	if online or offline_replay:
 		_show_setup()
 		return
-	selected_map = sim.map_id
+	quick_match = sim.is_quick() if sim.mission_id.is_empty() else quick_match
+	if not sim.is_quick():
+		selected_map = sim.map_id
 	selected_opponent = sim.factions[Skirmish.COMPUTER]
 	team_mode = sim.team_mode
 	_start_match(sim.factions[Skirmish.HUMAN], sim.ai_difficulty)
@@ -1051,6 +1072,7 @@ func _build_home(layer: CanvasLayer) -> void:
 	setup_difficulty.select(1)
 	home.club.item_selected.connect(func(index: int) -> void: _select_faction(Skirmish.FACTION_IDS[index]))
 	setup_difficulty.item_selected.connect(_choose_difficulty)
+	home.length.item_selected.connect(_choose_length)
 	setup_map.item_selected.connect(_choose_map)
 	setup_mode.item_selected.connect(_choose_mode)
 	setup_objective.item_selected.connect(_choose_objective)
@@ -1134,12 +1156,24 @@ func _press_start() -> void:
 	else:
 		_choose_faction(selected_faction)
 
-## The first act teaches the game, so that is where practice goes.
+## Practice is the short match with its lessons, from the first one.
 func _practice() -> void:
-	_choose_mode(1 if _campaign_allowed() else 0)
-	if campaign_mode:
-		_choose_mission(0)
+	_choose_mode(0)
+	_choose_length(0)
+	learned = false
 	_start_match(selected_faction, "learner")
+
+func _choose_length(index: int) -> void:
+	quick_match = index == 0
+	home.length.select(index)
+	if quick_match and team_mode:
+		_choose_mode(0)
+	if remember_fight:
+		_save_ui_settings()
+	_layout_setup()
+
+func _playing_quick() -> bool:
+	return quick_match and not campaign_mode and not team_mode
 
 ## Which home section is open: its station is lit and only its choices show.
 func _refresh_home() -> void:
@@ -1203,6 +1237,8 @@ func _goal_text() -> String:
 	if campaign_mode:
 		var selected := CampaignMissions.find_mission(selected_mission)
 		return _campaign_description(selected.data) if selected.ok else ""
+	if _playing_quick():
+		return tr("Hold the plaza for %d seconds or destroy their Vecindad. At 7 minutes, whoever has the plaza wins.") % 75
 	if team_mode:
 		return "2 v 2 Conquest: destroy both opposing command posts. Your AI ally has its own economy."
 	if selected_objective == "conquest":
@@ -1590,7 +1626,11 @@ func _resume_match() -> void:
 	selected_objective = sim.objective_id
 	setup_objective.select(Skirmish.OBJECTIVE_IDS.find(selected_objective))
 	selected_mission = sim.mission_id if campaign_mode else "act_foranea"
-	selected_map = sim.map_id
+	if sim.is_quick() or not campaign_mode:
+		quick_match = sim.is_quick()
+		home.length.select(0 if quick_match else 1)
+	if not sim.is_quick():
+		selected_map = sim.map_id
 	selected_opponent = sim.factions[Skirmish.COMPUTER]
 	team_mode = sim.team_mode
 	setup_mode.select(2 if team_mode else 1 if campaign_mode else 0)
@@ -1932,7 +1972,8 @@ func _send_game_order(kind: String, actor_id: int, target: Variant) -> Dictionar
 	return queued
 
 func _start_match(faction: String, difficulty: String = "") -> void:
-	if not campaign_mode and selected_objective == "wonder" and not _wonder_allowed():
+	var quick := _playing_quick()
+	if not campaign_mode and not quick and selected_objective == "wonder" and not _wonder_allowed():
 		setup_save_error.text = "Wonder is currently unavailable. Choose La Roma or Conquest."
 		return
 	if online_client != null:
@@ -1950,8 +1991,16 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 		if fight != last_fight:
 			last_fight = fight
 			_save_ui_settings()
-	var map_seed := next_map_seed if selected_map in RulesContent.EXPANSION_MAP_IDS and not campaign_mode else 1
-	sim = Skirmish.new(faction, {}, map_seed, level, selected_map, selected_opponent, selected_mission if campaign_mode else "", "la_roma" if campaign_mode else selected_objective, team_mode, city_events and not campaign_mode)
+	var map_seed := next_map_seed if (quick or selected_map in RulesContent.EXPANSION_MAP_IDS) and not campaign_mode else 1
+	sim = Skirmish.new(faction, {}, map_seed, level, RulesContent.QUICK_MAP if quick else selected_map, selected_opponent, selected_mission if campaign_mode else "", "la_roma" if campaign_mode or quick else selected_objective, team_mode, city_events and not campaign_mode)
+	one_minute_said = false
+	hud_ui.hide_needs()
+	if quick and not learned:
+		lesson_called = false
+		lesson_fighters = _crew("fighters").size()
+		hud_ui.lesson.begin(hud_ui.hands, int(sim.content.objectives.district_hold_ticks / 10))
+	else:
+		hud_ui.lesson.finish()
 	outbox.content_version = sim.content.content_id
 	paused = false
 	hud_ui.set_play_state(false)
@@ -2044,6 +2093,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	_step_touch(delta)
 	_step_screen()
+	_step_lessons(delta)
 	if choosing_faction or paused or hud_ui.restart_scrim.visible or hud_ui.story_panel.visible:
 		return
 	_pan_at_screen_edge(delta)
@@ -2621,6 +2671,14 @@ func _tap_board(screen: Vector2) -> void:
 	var own := _pick_visual_entity(screen, Skirmish.HUMAN)
 	var foe := _pick_visual_entity(screen, -1)
 	var people := _selected_people()
+	if hud_ui.lesson.now() == "gather":
+		# The lesson is about the food: neither who stands in front nor who was picked gets in the way.
+		var asked := _source_site_at(screen, tile)
+		if not asked.is_empty():
+			own = -1
+			foe = -1
+			if _some_of(people, true).is_empty():
+				people = []
 	if own != -1 and foe != -1:
 		# In a crowd, the closest one. With nobody selected a rival is no use.
 		var at := _screen_to_board(screen) + Vector2(0, 16)
@@ -2909,6 +2967,138 @@ func _idle_workers() -> Array[int]:
 			idle.append(id)
 	idle.sort()
 	return idle
+
+## How many people are on each resource, going, gathering or bringing it home.
+func _hands_on() -> Dictionary:
+	var hands := {"comida": 0, "materiales": 0, "varos": 0, "terrenos": 0}
+	for id in _crew("workers"):
+		var e: Dictionary = sim.entities[id]
+		if e.job in ["gather", "deliver"] and hands.has(e.source_resource):
+			hands[e.source_resource] += 1
+	return hands
+
+func _open_worker_call() -> void:
+	if replay_active or offline_replay or sim.result != "":
+		return
+	hud_ui.worker_call.visible = not hud_ui.worker_call.visible
+	hud_ui.worker_call.place(hud_ui.size, hud_ui.top.size.y)
+	# Over the little map for taps too, not only to the eye.
+	hud_ui.worker_call.move_to_front()
+	_refresh_worker_call()
+
+func _refresh_worker_call() -> void:
+	if not hud_ui.worker_call.visible:
+		return
+	if sim.result != "" or replay_active or offline_replay:
+		hud_ui.worker_call.hide()
+		return
+	var left := {}
+	for id in RESOURCE_IDS:
+		left[id] = 0 if _closest_source(id, sim.entities[_crew("workers")[0]].pos if not _crew("workers").is_empty() else Vector2i.ZERO) == Skirmish.NO_TILE else 1
+	hud_ui.worker_call.fill(_hands_on(), left, _idle_workers().size())
+
+## The closest place that still has some of it.
+func _closest_source(resource: String, from: Vector2i) -> Vector2i:
+	var best := Skirmish.NO_TILE
+	for site in _source_sites(Skirmish.HUMAN):
+		if site.id == resource and not site.source.is_empty() and int(site.source.get("amount", 0)) > 0 and _knows_source(site.source.pos):
+			if best == Skirmish.NO_TILE or sim._distance(site.source.pos, from) < sim._distance(best, from):
+				best = site.source.pos
+	return best
+
+## One more person for a resource: somebody with nothing to do, or else somebody from where there are most.
+## Whoever is building or fixing something is left alone, and the selection stays as it was.
+func _call_worker(resource: String) -> void:
+	if paused:
+		hud_ui.show_notice("Resume to issue orders")
+		return
+	var hands := _hands_on()
+	var name := GameText.name(resource)
+	var sources := {}
+	var best := -1
+	var best_score := -1000000
+	for id in _crew("workers"):
+		var e: Dictionary = sim.entities[id]
+		var idle: bool = e.job == "idle"
+		if not idle and not (e.job in ["gather", "deliver"] and e.source_resource != resource):
+			continue
+		var at := _closest_source(resource, e.pos)
+		if at == Skirmish.NO_TILE:
+			hud_ui.show_notice(tr("There is no %s left for now. It comes back in a while.") % name, true)
+			return
+		var score: int = (100000 if idle else 1000 * int(hands[e.source_resource]) - (500 if e.carry > 0 else 0)) - sim._distance(e.pos, at)
+		if score > best_score:
+			best = id
+			best_score = score
+			sources[id] = at
+	if best == -1:
+		hud_ui.show_notice("Nobody is free: they are all on it or building. Recruit another worker in your Vecindad.", true)
+		return
+	var result := _send_game_order("gather", best, sources[best])
+	if not result.ok:
+		_flash_order(sim.entities[best].pos, _order_message("gather", sources[best], result), false)
+		return
+	lesson_called = true
+	hud_ui.worker_call.pop(resource)
+	hud_ui.show_notice(tr("One more on %s. That makes %d.") % [name, int(hands[resource]) + 1], true)
+	marker = sources[best]
+	marker_seconds = MARKER_SECONDS
+	if hud_ui.hands:
+		feel.buzz(8)
+	_say(best, "order")
+	_update_hud()
+	queue_redraw()
+
+func _end_lessons(skipped: bool = false) -> void:
+	hud_ui.lesson.finish()
+	learned = true
+	_save_ui_settings()
+	if skipped:
+		hud_ui.show_notice("No more lessons. They are always in HOW TO PLAY.", true)
+
+func _step_lessons(delta: float) -> void:
+	var lesson = hud_ui.lesson
+	if not lesson.teaching():
+		return
+	if choosing_faction or online or offline_replay or not sim.is_quick():
+		lesson.finish()
+		return
+	if sim.result != "":
+		_end_lessons()
+		return
+	var done := false
+	var spot := Skirmish.NO_TILE
+	match lesson.now():
+		"pick":
+			done = not _some_of(_selected_people(), true).is_empty()
+			var idle := _idle_workers()
+			if not idle.is_empty():
+				spot = sim.entities[idle[0]].pos
+		"gather":
+			done = _hands_on().values().any(func(n: int) -> bool: return n > 0)
+			spot = _closest_source("comida", _starting_camera_tile())
+		"call":
+			done = lesson_called
+		"recruit":
+			var bar: int = sim._find(Skirmish.HUMAN, "barracks")
+			done = bar == -1 or not sim.entities[bar].queue.is_empty() or _crew("fighters").size() > lesson_fighters
+			if bar != -1:
+				spot = sim.entities[bar].pos
+		"march":
+			spot = _center_tile()
+			done = _crew("fighters").any(func(id: int) -> bool: return sim._distance(sim.entities[id].order_pos, _center_tile()) <= 4 or sim._in_district(sim.entities[id].pos))
+		"more":
+			var cantina: int = sim._find(Skirmish.HUMAN, "barracks")
+			done = cantina == -1 or sim.district_side == Skirmish.HUMAN or _crew("fighters").size() >= lesson_fighters + 4
+			if cantina != -1:
+				spot = sim.entities[cantina].pos
+		"hold":
+			spot = _center_tile()
+	if lesson.advance(done, delta) and hud_ui.hands:
+		feel.buzz(15)
+	lesson.spot = spot
+	hud_ui.pointing_up = lesson.now() == "call" and not hud_ui.worker_call.visible
+	queue_redraw()
 
 func _select_next_idle() -> void:
 	var idle := _idle_workers()
@@ -3810,6 +4000,9 @@ func _event_plain(id: String) -> String:
 
 ## Heard twice: 20 seconds before, so there is time to do something about it, and when it starts.
 func _observe_city_event() -> void:
+	if sim.is_quick() and not one_minute_said and sim.result == "" and int(sim.content.objectives.draw_tick) - sim.tick_number <= 600:
+		one_minute_said = true
+		hud_ui.show_notice("One minute left. Whoever has the plaza wins.", true, _center_tile())
 	var event: Dictionary = sim.city_event()
 	var now := "" if event.is_empty() else "%s:%s" % [event.id, "on" if event.left > 0 else "soon"]
 	if now == last_city_event:
@@ -3903,9 +4096,12 @@ func _update_hud() -> void:
 	if selected_id != -1 and not sim.entities.has(selected_id):
 		selected_id = -1
 		selected_ids.clear()
-	var seconds := floori(float(sim.tick_number) / 10.0)
+	# The short match counts down: what matters is how much is left.
+	var seconds := ceili(float(maxi(0, int(sim.content.objectives.draw_tick) - sim.tick_number)) / 10.0) if sim.is_quick() else floori(float(sim.tick_number) / 10.0)
+	ui.timer_label.get_parent().tooltip_text = "Time left. At zero, whoever has the plaza wins" if sim.is_quick() else "Match time"
 	ui.timer_label.text = "%02d:%02d" % [seconds / 60, seconds % 60]
 	ui.club = sim.factions[Skirmish.HUMAN]
+	_refresh_worker_call()
 	ui.faction_icon.texture = HudSkin.CRESTS[sim.factions[Skirmish.HUMAN]]
 	ui.age_icon.texture = art.texture(["building_command_post_blue", "building_barracks_blue", "building_cdmx_registry", "building_cdmx_roma_command_post"][sim.age_index[Skirmish.HUMAN]])
 	ui.faction_badge.tooltip_text = tr("%s · %s") % [GameText.name(sim.factions[Skirmish.HUMAN]), tr(MAP_NAMES[sim.map_id])]
@@ -3928,7 +4124,7 @@ func _update_hud() -> void:
 			ui.objective_title.text = mission.data.steps[step_index].label
 			ui.objective_title.tooltip_text = tr(mission.data.twist.plain)
 	ui.objective_progress.value = sim.district_progress
-	ui.objective_progress.tooltip_text = _district_note() + ("\n" + tr("Hold it with fighters: at 30 seconds you see around it, at 60 it pays 1 Varo every 2 seconds, at 120 you win.") if sim.map_id in CENTER_NAMES and sim.objective_id == "la_roma" else "\n" + tr(Canon.city("cibeles").plain) if sim.objective_id == "la_roma" and not campaign_mode else "")
+	ui.objective_progress.tooltip_text = _district_note() + ("\n" + tr("Hold it with fighters: at %d seconds you see around it, at %d it pays 1 Varo every 2 seconds, at %d you win.") % [int(sim.content.objectives.district_vision_ticks) / 10, int(sim.content.objectives.district_varos_ticks) / 10, int(sim.content.objectives.district_hold_ticks) / 10] if sim.is_quick() else "\n" + tr("Hold it with fighters: at 30 seconds you see around it, at 60 it pays 1 Varo every 2 seconds, at 120 you win.") if sim.map_id in CENTER_NAMES and sim.objective_id == "la_roma" else "\n" + tr(Canon.city("cibeles").plain) if sim.objective_id == "la_roma" and not campaign_mode else "")
 	ui.objective_progress.max_value = int(sim.content.objectives.district_hold_ticks)
 	ui.objective_alternative.text = "or destroy enemy command post"
 	if not campaign_mode and sim.objective_id == "conquest":
@@ -4082,7 +4278,7 @@ func _update_hud() -> void:
 			ui.show_act_result(tr("DEFEAT"), tr(str(Canon.age(str(sim.mission_definition.age)).joke)), "TRY AGAIN", _story_frames(act), reduced_motion)
 		ui._layout_dialogs()
 	elif sim.result != "":
-		ui.show_result(sim.result, sim.result_reason, str(RESULT_TIPS.get("%s_%s" % [sim.result_reason, sim.result], RESULT_TIPS.get(sim.result_reason, ""))))
+		ui.show_result(sim.result, sim.result_reason, str(RESULT_TIPS.get("%s_%s" % [sim.result_reason, sim.result], RESULT_TIPS.get("last_call" if sim.is_quick() and (sim.result_reason == "time_limit" or sim.result_reason.begins_with("last_call")) else sim.result_reason, ""))))
 		if sim.objective_id == "conquest":
 			ui.result_reason.text = tr("Conquest • %s") % tr(ui.result_reason.text)
 		elif sim.objective_id == "wonder":
@@ -6115,7 +6311,7 @@ func _draw() -> void:
 	if scenery.is_empty() and visible_board.grow(110).has_point(_tile_to_screen(center_tile)):
 		var landmark_tint := Color.WHITE if sim.is_visible(Skirmish.HUMAN, center_tile) else Color(0.5, 0.55, 0.64)
 		draw_texture(art.texture(medallion_id), _tile_to_screen(center_tile) - art.pivot(medallion_id), landmark_tint)
-	if sim.map_id in ["narvarte", "copilco"]:
+	if sim.map_id in ["narvarte", "copilco", "romita"]:
 		draw_string(HudSkin.SIGN, _tile_to_screen(_center_tile()) + Vector2(-120, -46), tr(MAP_NAMES[sim.map_id]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 240, 15, Color.WHITE)
 	var stands: Array = []
 	for side in sim._sides():
@@ -6365,3 +6561,12 @@ func _draw() -> void:
 		else:
 			draw_polyline(touch_circle, MARK_BLUE, 4.0)
 			draw_line(touch_circle[-1], touch_circle[0], Color(MARK_BLUE, 0.4), 2.0)
+	if hud_ui.lesson.visible and hud_ui.lesson.spot.x >= 0 and hud_ui.lesson.done_for == 0.0:
+		# The lesson points at what it talks about.
+		draw_set_transform(view_origin, 0.0, Vector2.ONE * board_zoom)
+		var beat := 0.0 if reduced_motion else absf(sin(Time.get_ticks_msec() * 0.005))
+		var tip := _tile_to_screen(hud_ui.lesson.spot) + Vector2(0, -58.0 - 9.0 * beat)
+		for part: Array in [[4.0, HudSkin.INK], [0.0, Color("ffcf3f")]]:
+			var fat: float = part[0]
+			draw_colored_polygon(PackedVector2Array([tip + Vector2(-7.0 - fat, -26.0 - fat), tip + Vector2(7.0 + fat, -26.0 - fat), tip + Vector2(7.0 + fat, -12.0 - fat), tip + Vector2(16.0 + fat * 1.6, -12.0 - fat),
+				tip + Vector2(0, 4.0 + fat * 1.4), tip + Vector2(-16.0 - fat * 1.6, -12.0 - fat), tip + Vector2(-7.0 - fat, -12.0 - fat)]), part[1])
