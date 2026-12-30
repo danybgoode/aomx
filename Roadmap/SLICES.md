@@ -515,10 +515,10 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Inputs:** owner's go-ahead on 2026-12-30: Android first, and on iPhone the best a web app can be.
 - **Deliverables:** `npm run android:export` makes a signed APK and the AAB for Google Play from the same tree; layered icon; buttons stay off the notch, the round corners and the home bar, upright and on its side; Back closes the last thing that opened and never drops a match; saves go through the phone's own files; the size follows the screen.
 - **Acceptance:** `phone_edges_test` holds on four phones with a notch. On an emulated Pixel 8 with Android 16: opens, plays, turns, comes back after being killed, and opens in airplane mode. Owed: a real phone; Google Play needs the owner's account.
-- **Status:** built, in review.
+- **Status:** ✅ shipped 2026-12-30 · [PR #303](https://github.com/danybgoode/aomx/pull/303), [PR #304](https://github.com/danybgoode/aomx/pull/304) · `public-e91f2d751991`, `android-e91f2d751991`, client only ([release record](../docs/release/rts-app-release-2026-12-30.md)).
 
 ## Slice 77 — On the iPhone's home screen (stage 5)
 - **Goal:** on an iPhone, kept on the home screen, it feels like an app.
 - **Deliverables:** a whole build kept on the phone, so it opens without internet; a newer one comes before the game starts, so friends always meet with the same; a card that explains how to keep it, in both languages, from the last station of the menu and once after the first finished match; an icon that reaches the edges; its own opening picture; buttons off the Dynamic Island and the home bar. The pause menu is no longer covered by a lesson.
 - **Acceptance:** `site:verify` checks the kept build. On a simulated iPhone 16 Pro (iOS 18.5): added from Safari, opened with the server off, played upright and on its side. In Chromium: opens without a server and moves to a newer build. Owed: a real iPhone.
-- **Status:** built, in review.
+- **Status:** ✅ shipped 2026-12-30 · [PR #303](https://github.com/danybgoode/aomx/pull/303), [PR #304](https://github.com/danybgoode/aomx/pull/304) · `public-e91f2d751991`, `android-e91f2d751991`, client only ([release record](../docs/release/rts-app-release-2026-12-30.md)).
