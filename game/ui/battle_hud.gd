@@ -25,6 +25,8 @@ signal crew_requested(which: String, held: bool)
 
 const StoryPicture = preload("res://ui/story_picture.gd")
 const HudSkin = preload("res://ui/hud_skin.gd")
+const EdgeArrow = preload("res://ui/edge_arrow.gd")
+const Loupe = preload("res://ui/loupe.gd")
 const PictureChoice = preload("res://ui/picture_choice.gd")
 const SwitchButton = preload("res://ui/switch_button.gd")
 const CommandButton = preload("res://ui/command_button.gd")
@@ -82,6 +84,15 @@ const SLOT_COUNT := 12
 const PHONE_PLACES := [0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 6, 7]
 const SLOT_KEYS := ["Q", "W", "E", "R", "T", "Y", "A", "S", "D", "F", "G", "Esc"]
 const HOLD_SECONDS := 0.55
+# With fingers the street does these: touch where to go, what to gather, whom to fight, what to fix.
+const TOUCHED := ["move", "attack", "steal", "gather", "repair", "metro", "group_select"]
+const THUMB_ORDER := ["train_worker", "train_melee", "train_ranged", "train_support", "train_bicitaxi", "train_armored", "train_siege",
+	"advance", "research", "build_depot", "build_housing", "build_barracks", "build_registry", "plant", "build_wonder", "build_talavera", "build_bocina",
+	"trick", "mole", "bank", "convert", "attack_move", "hold", "stop", "rally", "auto_renew", "cancel"]
+const LINE := 30.0
+const NOTICE_WAIT := 6.0  # how long a message waits for a free spot
+const CREW_H := 46.0
+const MAP_SIDE := Vector2(92, 86)
 
 var top: Panel
 var bottom: Panel
@@ -170,7 +181,13 @@ var idle_button: Button
 var hands := false
 var crew_row: HBoxContainer
 var crew_buttons: Dictionary = {}
-var crew_down_msec := 0
+var crew_held := ""
+var crew_held_for := 0.0
+var crew_hold_used := false
+var thumbs_dressed := false
+var notice_waited := 0.0
+var edge_arrow: EdgeArrow
+var loupe: Loupe
 var paused := false
 var idle_count := 0
 var last_notification := ""
@@ -250,11 +267,18 @@ func is_compact() -> bool:
 func play_bottom() -> float:
 	# Where the battlefield ends for camera framing. The bar floats and hides, so
 	# this stays put when a selection opens or closes it.
+	if thumbs():
+		return size.y - CREW_H - 12.0 - (50.0 if size.x < size.y else 0.0)
 	return size.y - _bar_height() - 8.0 - _crew_space()
 
 func battlefield_share() -> float:
 	# Part of the window that no match HUD panel covers.
 	var covered := 0.0
+	if thumbs():
+		for control in touch_areas():
+			if control != objective_panel or not top.get_rect().encloses(objective_panel.get_rect()):
+				covered += control.size.x * control.size.y
+		return 1.0 - covered / (size.x * size.y)
 	for panel: Control in [top, bottom, objective_panel, minimap, crew_row]:
 		if panel.is_visible_in_tree():
 			covered += panel.size.x * panel.size.y
@@ -268,9 +292,9 @@ func _refresh_text_scale() -> void:
 	var boost := _desired_scale(get_viewport().get_visible_rect().size) / scale.x
 	_apply_text_scale(self, boost)
 	_apply_text_scale(top, _top_scale() / scale.x)
-	objective_button.caption_scale = minf(boost, 1.4)
+	objective_button.caption_scale = 0.8 if thumbs() else minf(boost, 1.4)
 	objective_button.queue_redraw()
-	_apply_text_scale(selection_panel, minf(boost, _selection_line(size.x < 620.0, boost)))
+	_apply_text_scale(selection_panel, 0.78 if thumbs() else minf(boost, _selection_line(size.x < 620.0, boost)))
 	_fit_goal()
 	_place_idle()
 
@@ -423,10 +447,17 @@ func _build() -> void:
 		b.glyph = entry[1]
 		b.touch = true
 		b.focus_mode = Control.FOCUS_NONE
-		b.button_down.connect(func() -> void: crew_down_msec = Time.get_ticks_msec())
-		b.pressed.connect(func() -> void: crew_requested.emit(entry[0], Time.get_ticks_msec() - crew_down_msec > int(HOLD_SECONDS * 1000.0)))
+		b.button_down.connect(_crew_down.bind(entry[0]))
+		b.button_up.connect(_crew_up)
+		b.pressed.connect(func() -> void:
+			if not crew_hold_used:
+				crew_requested.emit(entry[0], false))
 		crew_row.add_child(b)
 		crew_buttons[entry[0]] = b
+
+	edge_arrow = EdgeArrow.new()
+	edge_arrow.pressed.connect(func() -> void: look_requested.emit(notification_tile))
+	add_child(edge_arrow)
 
 	choice_panel = _panel(self, 12, true)
 	choice_panel.z_index = 25
@@ -597,6 +628,8 @@ func cancel_restart() -> void:
 	restart_scrim.hide()
 
 func _top_scale() -> float:
+	if thumbs():
+		return minf(0.78 * size.x / 390.0, 0.92) if size.x < 620.0 else 0.84
 	# The top bar is one line (two on a phone): it grows until it fills the width.
 	# Bigger text counts half here, because its numbers are large already.
 	return minf(_desired_scale(size) * (1.0 + user_scale) * 0.5 / user_scale, size.x / (390.0 if size.x < 620.0 else 1000.0))
@@ -623,12 +656,16 @@ func _layout() -> void:
 	_layout_field()
 	_layout_bar()
 	_layout_dialogs()
+	_dress_thumbs(thumbs())
 	_refresh_text_scale()
 	_settle_top()
 	_settle_top.call_deferred()
 
 ## A row never shrinks below its words, so it takes its size once they have theirs.
 func _settle_top() -> void:
+	if thumbs():
+		_layout_thumbs()
+		return
 	top_row_node().size = Vector2(size.x - 16.0, _top_row_height() - 4.0)
 	top_low.size = Vector2(size.x - 16.0, 30.0 * _top_scale())
 
@@ -709,11 +746,7 @@ func _layout_field() -> void:
 	else:
 		var notice_w := minf(560.0 * k, w - 2.0 * (maxf(goal_w, map_size.x) + 2.0 * gap))
 		var notice_y := y
-		var beside := w - maxf(objective_panel.size.x, 207.0) - map_size.x - 4.0 * gap
-		if hands and is_compact() and beside >= 230.0:
-			# Between the goal and the little map, off the street people are fighting in.
-			_place_notice(Vector2(2.0 * gap + maxf(objective_panel.size.x, 207.0), y), Vector2(beside, 52.0))
-		elif notice_w < 300.0 * k:
+		if notice_w < 300.0 * k:
 			# No room in the middle: under the goal instead.
 			notice_w = w - map_size.x - 3.0 * gap
 			notice_y = objective_panel.position.y + objective_panel.size.y + gap
@@ -726,6 +759,9 @@ func _layout_field() -> void:
 
 ## Closed, the goal is as wide as its words and no wider.
 func _fit_goal() -> void:
+	if thumbs():
+		_place_goal()
+		return
 	if objective_body.visible:
 		return
 	var button: CommandButton = objective_button
@@ -741,6 +777,8 @@ func _fit_goal() -> void:
 	objective_panel.get_child(0).size.x = objective_panel.size.x
 
 func _place_idle() -> void:
+	if thumbs():
+		return
 	# As wide as its words, and measured from the edge it must not cross.
 	var height := maxf(34.0 * _desired_scale(size), 44.0) if is_compact() else 34.0 * _desired_scale(size)
 	var wanted := idle_button.get_combined_minimum_size()
@@ -752,6 +790,8 @@ func _place_idle() -> void:
 		idle_button.position = Vector2(size.x - 8.0 - idle_button.size.x, minimap.position.y + minimap.size.y + 8.0)
 
 func _place_notice(at: Vector2, area: Vector2) -> void:
+	if thumbs():
+		return
 	notification_panel.position = at
 	notification_panel.size = area
 	notification_look.visible = notification_age > 0.0 and notification_tile.x >= 0
@@ -777,7 +817,7 @@ func set_prompt(text: String) -> void:
 func _refresh_notice() -> void:
 	var news := notification_age > 0.0
 	notification_label.visible = news
-	notification_look.visible = news and notification_tile.x >= 0
+	notification_look.visible = news and notification_tile.x >= 0 and not thumbs()
 	command_help.visible = not news and not command_help.text.is_empty()
 	notification_panel.visible = news or command_help.visible
 
@@ -790,6 +830,8 @@ func set_home(value: bool, host: Node) -> void:
 		diagnostics.reparent(wanted, false)
 	for control in match_only:
 		control.visible = not value
+	if hands and is_inside_tree():
+		_layout()
 	_layout_dialogs()
 
 func _layout_dialogs() -> void:
@@ -989,6 +1031,15 @@ func _place_crews() -> void:
 	crew_row.visible = hands and not at_home
 	if not crew_row.visible:
 		return
+	if thumbs():
+		var wide := size.x > size.y
+		var b_w := 54.0 if wide else floorf((size.x - 12.0 - 20.0) / 6.0)
+		for b: Control in crew_row.get_children():
+			b.custom_minimum_size = Vector2(b_w, CREW_H)
+			b.caption_scale = 0.75
+		crew_row.size = Vector2(b_w * 6.0 + 20.0, CREW_H)
+		crew_row.position = Vector2(6.0, size.y - CREW_H - 4.0)
+		return
 	# Six places, always the same ones, on the bottom edge: a button never moves under a thumb.
 	var side := floorf(minf(68.0, (size.x - 12.0 - 20.0) / 6.0))
 	for b: Control in crew_row.get_children():
@@ -996,6 +1047,227 @@ func _place_crews() -> void:
 		b.caption_scale = 0.8
 	crew_row.size = Vector2(side * 6.0 + 20.0, 48)
 	crew_row.position = Vector2(6.0, size.y - 52.0)
+
+func _crew_down(which: String) -> void:
+	crew_held = which
+	crew_held_for = 0.0
+	crew_hold_used = false
+
+func _crew_up() -> void:
+	crew_held = ""
+	for b: CommandButton in crew_buttons.values():
+		b.held = 0.0
+
+## A phone in two hands: its own screen, so the computer's never moves.
+func thumbs() -> bool:
+	return hands and not at_home and is_compact()
+
+## What stops a finger from reaching the street. The gaps between buttons are street.
+func touch_areas() -> Array[Control]:
+	var areas: Array[Control] = [top, objective_panel, minimap, idle_button, edge_arrow]
+	if bottom.visible:
+		areas.append(selection_panel)
+		for b: Control in command_buttons.values():
+			areas.append(b)
+	for b: Control in crew_buttons.values():
+		areas.append(b)
+	return areas.filter(func(c: Control) -> bool: return c.is_visible_in_tree())
+
+func _dress_thumbs(on: bool) -> void:
+	if on:
+		_layout_thumbs()
+	if thumbs_dressed == on:
+		return
+	thumbs_dressed = on
+	var row := top_row_node()
+	var clock: Control = timer_label.get_parent()
+	faction_icon.visible = not on
+	age_badge.visible = true
+	pause_button.visible = true
+	if not on and city_badge.get_parent() != row:
+		city_badge.reparent(row, false)
+		row.move_child(city_badge, clock.get_index())
+	var clear := StyleBoxEmpty.new()
+	bottom.add_theme_stylebox_override("panel", clear if on else HudSkin.panel(7, true))
+	for panel: Control in [bottom, notification_panel]:
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE if on else Control.MOUSE_FILTER_STOP
+	command_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE if on else Control.MOUSE_FILTER_STOP
+	idle_button.icon = null
+	if on:
+		HudSkin.set_icon(idle_button, "idle", 18)
+	else:
+		edge_arrow.hide()
+	idle_count = -1 if idle_count == 0 else idle_count
+	set_idle(maxi(idle_count, 0))
+	if on:
+		_layout_thumbs()
+
+func _layout_thumbs() -> void:
+	var narrow := size.x < size.y
+	var row := top_row_node()
+	var clock: Control = timer_label.get_parent()
+	# One line: what you have, the goal, the clock, the menu. An upright phone pauses from the menu.
+	if resource_row.get_parent() != row:
+		resource_row.reparent(row, false)
+		people_badge.reparent(row, false)
+		row.move_child(resource_row, 1)
+		row.move_child(people_badge, 2)
+	var city_home: Node = top_low if narrow else row
+	if city_badge.get_parent() != city_home:
+		city_badge.reparent(city_home, false)
+		if not narrow:
+			row.move_child(city_badge, clock.get_index())
+	city_badge.vertical = false
+	city_badge.add_theme_constant_override("separation", 14)
+	age_badge.visible = not narrow
+	pause_button.visible = not narrow
+	row.add_theme_constant_override("separation", 6 if narrow else 9)
+	resource_row.add_theme_constant_override("h_separation", 7 if narrow else 10)
+	var k := _top_scale()
+	for id in resource_labels:
+		_picture_size(resource_labels[id], 22.0 * k)
+	for number: Label in [population_label, timer_label, rent_label, payday_label]:
+		_picture_size(number, 20.0 * k)
+	_picture_size(age_label, 28.0 * k)
+	for b: Button in [pause_button, menu_button]:
+		b.custom_minimum_size = Vector2(44, LINE - 2.0)
+	top_low.visible = narrow and city_badge.visible
+	top_low.position = Vector2(8, LINE - 2.0)
+	top_low.size = Vector2(size.x - 16.0, 20)
+	row.position = Vector2(6, 1)
+	row.size = Vector2(size.x - 10.0, LINE - 2.0)
+	top.position = Vector2.ZERO
+	top.size = Vector2(size.x, LINE + (20.0 if top_low.visible else 0.0))
+	minimap.size = MAP_SIDE
+	minimap.position = Vector2(size.x - MAP_SIDE.x - 6.0, top.size.y + 6.0)
+	idle_button.size = Vector2(60, 44)
+	idle_button.position = Vector2(size.x - 66.0, minimap.position.y + MAP_SIDE.y + 6.0)
+	_place_goal()
+	_place_crews()
+	_flow_orders()
+
+## On its side the goal lives in the top line. Upright, or without room, it hangs under it.
+func _place_goal() -> void:
+	var open := objective_body.visible
+	var button: CommandButton = objective_button
+	button.caption_scale = 0.8
+	if open:
+		objective_panel.position = Vector2(6.0, top.size.y + 6.0)
+		objective_panel.size.x = minf(300.0, size.x - MAP_SIDE.x - 18.0)
+		return
+	var gap: Control = top_row_node().get_children().filter(func(c: Node) -> bool: return c.get_class() == "Control")[0]
+	var room := gap.size.x - 8.0 if size.x > size.y else 0.0
+	var words := HudSkin.SIGN.get_string_size(tr(button.caption).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 46.0
+	var inside := room >= 150.0
+	button.custom_minimum_size = Vector2(0, LINE - 4.0 if inside else 36.0)
+	objective_panel.size = Vector2(minf(words, room if inside else size.x - MAP_SIDE.x - 18.0), button.custom_minimum_size.y)
+	objective_panel.position = Vector2(top_row_node().position.x + gap.position.x + 4.0, 1.0) if inside else Vector2(6.0, top.size.y + 6.0)
+	objective_panel.get_child(0).position = Vector2.ZERO
+	objective_panel.get_child(0).size = objective_panel.size
+	button.queue_redraw()
+
+## Who is selected and only what they can do, packed over the crew buttons, or beside them on a wide phone.
+func _flow_orders() -> void:
+	var wide := size.x > size.y
+	var left := 6.0 + 6.0 * 58.0 if wide else 6.0
+	var room := size.x - 6.0 - left
+	var chip := Vector2(minf(118.0, room - 3.0 * 60.0), CREW_H)
+	for well in slot_wells:
+		well.hide()
+	var rows: Array = [[[selection_panel, chip]]]
+	var used := chip.x
+	for action: String in THUMB_ORDER:
+		var b: CommandButton = command_buttons[action]
+		if not b.visible:
+			continue
+		var width := 82.0 if not b.costs.is_empty() else 56.0
+		if used + 4.0 + width > room:
+			rows.append([])
+			used = -4.0
+		rows[-1].append([b, Vector2(width, CREW_H)])
+		used += 4.0 + width
+	var end := size.y - 4.0 if wide else size.y - CREW_H - 8.0
+	bottom.size = Vector2(room, rows.size() * (CREW_H + 4.0) - 4.0)
+	bottom.position = Vector2(left, end - bottom.size.y)
+	command_panel.show()
+	command_panel.position = Vector2.ZERO
+	command_panel.size = bottom.size
+	for line in rows.size():
+		var total := -4.0
+		for item: Array in rows[line]:
+			total += item[1].x + 4.0
+		var x := room - total if wide else 0.0
+		for item: Array in rows[line]:
+			var control: Control = item[0]
+			control.custom_minimum_size = Vector2.ZERO
+			control.position = Vector2(x, line * (CREW_H + 4.0))
+			control.size = item[1]
+			if control is CommandButton:
+				control.caption_scale = 0.85
+				control.touch = true
+				control.queue_redraw()
+			x += item[1].x + 4.0
+	group_grid.hide()
+	selection_portrait.show()
+	selection_portrait.position = Vector2(4, 4)
+	selection_portrait.size = Vector2(34, CREW_H - 8.0)
+	for label: Control in [selection_hp_label, selection_details, selection_stats]:
+		label.hide()
+	selection_title.show()
+	selection_title.position = Vector2(42, 3)
+	selection_title.size = Vector2(chip.x - 47.0, 22)
+	selection_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	selection_hp.position = Vector2(42, 29)
+	selection_hp.size = Vector2(chip.x - 50.0, 8)
+
+## Where the street ends right now, above the orders that are showing.
+func street_bottom() -> float:
+	return minf(play_bottom(), bottom.position.y) if bottom.visible else play_bottom()
+
+## A message never sits on the people you are leading: it steps aside, and if there is nowhere to go it waits.
+func dodge(people: Array[Rect2]) -> void:
+	if not thumbs():
+		return
+	var news := notification_age > 0.0
+	var label := notification_label if news else command_help
+	if not news and command_help.text.is_empty():
+		notification_panel.hide()
+		return
+	var under := top.size.y + 6.0
+	if objective_panel.position.y > LINE - 2.0:
+		under = objective_panel.position.y + objective_panel.size.y + 5.0
+	var beside_map := size.x - MAP_SIDE.x - 18.0
+	var low := (bottom.position.y if bottom.visible else size.y - CREW_H - 4.0) - 6.0
+	var spots: Array[Rect2] = []
+	for place: Array in [[under, beside_map], [minimap.position.y + MAP_SIDE.y + 6.0, size.x - 84.0], [-1.0, size.x - 12.0]]:
+		var area := _message_size(label, minf(place[1], 420.0))
+		var down: float = place[0] if place[0] >= 0.0 else low - area.y
+		spots.append(Rect2(Vector2(6.0, down), area))
+		spots.append(Rect2(Vector2(6.0 + place[1] - area.x, down), area))
+	var here := notification_panel.get_rect()
+	var clear := func(spot: Rect2) -> bool: return not people.any(func(who: Rect2) -> bool: return who.intersects(spot))
+	var free := spots.filter(clear)
+	notification_panel.visible = not free.is_empty()
+	if free.is_empty():
+		return
+	if here not in free:
+		here = free[0]
+	notification_panel.position = here.position
+	notification_panel.size = here.size
+	label.position = Vector2(8, 3)
+	label.size = here.size - Vector2(16, 6)
+
+func _message_size(label: Label, widest: float) -> Vector2:
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var font := label.get_theme_font("font")
+	var letter := label.get_theme_font_size("font_size")
+	var one := font.get_string_size(tr(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, letter).x + 24.0
+	if one <= widest:
+		return Vector2(ceilf(one), 30)
+	# A label drops a whole line that doesn't fit, so count the space between them too.
+	var line := font.get_height(letter)
+	var lines := roundf(font.get_multiline_string_size(tr(label.text), HORIZONTAL_ALIGNMENT_LEFT, widest - 24.0, letter).y / line)
+	return Vector2(widest, ceilf(lines * (line + float(label.get_theme_constant("line_spacing")) + 1.0)) + 10.0)
 
 func _crew_space() -> float:
 	return 52.0 if hands and not at_home else 0.0
@@ -1007,7 +1279,7 @@ func set_idle(count: int) -> void:
 	_refresh_idle()
 
 func _refresh_idle() -> void:
-	idle_button.text = tr("Idle workers: %d") % idle_count
+	idle_button.text = str(idle_count) if thumbs() else tr("Idle workers: %d") % idle_count
 	_place_idle()
 	# On small screens the open goals list needs the same corner.
 	idle_button.visible = idle_count > 0 and not (is_compact() and objective_body.visible)
@@ -1061,6 +1333,7 @@ func _layout_selection(narrow: bool, k: float) -> void:
 	selection_stats.size = Vector2(maxf(0.0, text_w - (90.0 if group.visible and not narrow else 0.0)), maxf(0.0, s.y - stats_y - 4.0))
 	selection_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	selection_stats.clip_text = true
+	selection_hp_label.show()
 	selection_stats.visible = not narrow and selection_stats.size.y >= 17.0 * line
 
 func _canon_of(action: String) -> Dictionary:
@@ -1102,7 +1375,7 @@ func action_for_key(keycode: Key) -> String:
 
 func set_action(action: String, state: Dictionary, costs: Dictionary, missing: Array, active: bool, icon: Texture2D = null) -> void:
 	var b: Button = command_buttons[action]
-	b.visible = state.visible
+	b.visible = state.visible and not (thumbs() and action in TOUCHED)
 	# Moving up is always worth a press: what is missing opens instead.
 	b.disabled = not state.enabled and not state.get("explains", false)
 	b.set("locked", not state.enabled)
@@ -1153,7 +1426,10 @@ func set_economy(stockpiles: Dictionary, age_name: String, age_step: String, pop
 
 ## The city clock: what rent day takes, then the next payday or the rush hour left.
 func set_city(rent: String, rent_alert: bool, next: String, next_alert: bool, next_icon: String = "payday") -> void:
+	var shown := city_badge.visible
 	city_badge.visible = not (rent + next).is_empty()
+	if thumbs() and shown != city_badge.visible:
+		_layout_thumbs()
 	rent_label.text = rent
 	rent_badge.visible = not rent.is_empty()
 	payday_label.text = next
@@ -1328,6 +1604,9 @@ func _choose_entry(id: String) -> void:
 	command.emit(id)
 
 func reflow_commands() -> void:
+	if thumbs():
+		_flow_orders()
+		return
 	_refresh_wells()
 	_layout_selection(size.x < 620.0, _desired_scale(size))
 
@@ -1374,6 +1653,7 @@ func show_notice(message: String, important: bool = false, look_at: Vector2i = V
 	if notification_tile.x >= 0 and notification_age > 0.0 and not important:
 		return
 	last_notification = message
+	notice_waited = 0.0
 	notification_tile = look_at
 	notification_age = 9.0 if look_at.x >= 0 else 5.0 if important else 3.0
 	_place_notice(notification_panel.position, notification_panel.size)
@@ -1639,6 +1919,17 @@ func show_result(outcome: String, reason: String, tip: String = "") -> void:
 	result_tip.visible = not tip.is_empty()
 
 func _process(delta: float) -> void:
+	if crew_held in ["one", "two"]:
+		crew_held_for += delta
+		var b: CommandButton = crew_buttons[crew_held]
+		b.held = clampf(crew_held_for / HOLD_SECONDS, 0.0, 1.0)
+		if crew_held_for >= HOLD_SECONDS:
+			# It happens under the finger, not when it leaves.
+			var which := crew_held
+			crew_held = ""
+			crew_hold_used = true
+			Input.vibrate_handheld(25)
+			crew_requested.emit(which, true)
 	if need_panel.visible:
 		_place_needs()
 	if short_age > 0.0:
@@ -1651,7 +1942,9 @@ func _process(delta: float) -> void:
 			held_action = ""
 			hold_used = true
 			dequeue.emit(action)
-	if notification_age > 0:
+	if thumbs() and notification_age > 0 and not notification_panel.visible and notice_waited < NOTICE_WAIT:
+		notice_waited += delta
+	elif notification_age > 0:
 		notification_age -= delta
 		if notification_age <= 0:
 			notification_tile = Vector2i(-1, -1)

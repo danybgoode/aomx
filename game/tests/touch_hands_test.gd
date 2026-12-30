@@ -27,6 +27,8 @@ func _open() -> void:
 	client.outbox = Outbox.new("user://touch-hands-%d.json" % Time.get_ticks_usec())
 	client.autosave_path = "user://touch-hands-auto-%d.json" % Time.get_ticks_usec()
 	client.save_path = "user://touch-hands-save-%d.json" % Time.get_ticks_usec()
+	# Its own settings: these tests end in Spanish and the next test must not.
+	client.ui_settings_path = "user://touch-hands-settings-%d.json" % Time.get_ticks_usec()
 	root.add_child(client)
 	client._choose_faction(Skirmish.REGIOS)
 	client.sim.ai_enabled = false
@@ -40,7 +42,7 @@ func _close() -> void:
 func _hold_a_phone(size: Vector2i) -> void:
 	var at := " (%d×%d)" % [size.x, size.y]
 	await _open()
-	client.hud_ui.set_hands(true)
+	client._set_hands(true)
 	var sim = client.sim
 	var home: Vector2i = sim.entities[sim._find(Skirmish.HUMAN, "command_post")].pos
 	client._update_hud()
@@ -132,9 +134,6 @@ func _hold_a_phone(size: Vector2i) -> void:
 	client._step_touch(0.1)
 	check(client.touch_points.is_empty(), "a finger from before a pause is forgotten" + at)
 	client.paused = false
-	if size.x > size.y:
-		client.hud_ui.show_notice("Under attack", true, home)
-		check(not client.hud_ui.notification_panel.get_global_rect().intersects(client.hud_ui.objective_panel.get_global_rect()) and not client.hud_ui.notification_panel.get_global_rect().has_point(client._playfield_screen_rect().get_center()), "a message stays off the middle of the street" + at)
 	client._navigate_minimap(Vector2i(sim.map_width / 2, sim.map_height / 2))
 	var center: Vector2 = client._playfield_screen_rect().get_center()
 	var under: Vector2 = client._screen_to_board(center + Vector2(40, 20))
@@ -153,7 +152,7 @@ func _hold_a_phone(size: Vector2i) -> void:
 	client._pick_crew("all")
 	await process_frame
 	var row: Rect2 = ui.crew_row.get_global_rect()
-	check(ui.crew_row.visible and row.position.x >= 0 and row.end.x <= size.x and row.end.y <= size.y and ui.bottom.get_global_rect().end.y <= row.position.y + 0.5, "crew buttons fit under the bar" + at)
+	check(ui.crew_row.visible and row.position.x >= 0 and row.end.x <= size.x and row.end.y <= size.y and not ui.bottom.get_global_rect().intersects(row.grow(-1.0)), "crew buttons and orders stay apart" + at)
 	client._pick_crew("clear")
 	await process_frame
 	check(ui.crew_row.get_global_rect() == row, "crew buttons stay put when nobody is selected" + at)

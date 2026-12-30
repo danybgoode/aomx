@@ -27,6 +27,12 @@ var caption := "":
 		if caption != value:
 			caption = value
 			queue_redraw()
+## How long a finger has been resting on it, from 0 to 1.
+var held := 0.0:
+	set(value):
+		if held != value:
+			held = value
+			queue_redraw()
 ## How many people answer this button.
 var tally := 0:
 	set(value):
@@ -105,7 +111,7 @@ func _fit_text(at: Vector2, text: String, width: float, wanted: int, color: Colo
 	# Shrink a long word before clipping it; Spanish labels run longer.
 	var font := HudSkin.SIGN
 	var font_size := wanted
-	while font_size > 9 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+	while font_size > (7 if touch else 9) and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
 		font_size -= 1
 	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, color)
 
@@ -168,6 +174,9 @@ func _draw() -> void:
 		draw_texture_rect(_glyph_icon(), Rect2(icon_area.get_center() - Vector2.ONE * side * 0.5, Vector2.ONE * side), false, HudSkin.FADED if disabled else Color.WHITE)
 	if not caption.is_empty():
 		_fit_text(Vector2(3, face.y - 5.0 - (float(caption_size) * 1.5 if has_cost else 0.0)), tr(caption).to_upper(), size.x - 6, caption_size, c)
+	if held > 0.0:
+		# The whole button fills: a finger covers anything smaller.
+		draw_rect(Rect2(2, 2.0 + (face.y - 4.0) * (1.0 - held), face.x - 4.0, (face.y - 4.0) * held), Color("3fae5a", 0.55))
 	if tally > 0:
 		draw_string(HudSkin.SIGN, Vector2(face.x * 0.5, 15.0), str(tally), HORIZONTAL_ALIGNMENT_RIGHT, face.x * 0.5 - 5.0, 13, c)
 	if has_cost:
