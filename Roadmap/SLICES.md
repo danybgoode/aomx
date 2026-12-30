@@ -488,3 +488,10 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Deliverables:** seven lessons on top of the first short match, one at a time, each done by doing it, with an arrow over what it talks about, "Show me" and "I know this". A phone that has never played starts against the slow rival. HOW TO PLAY → PRACTICE NOW opens them again; the campaign's first act stays in the campaign.
 - **Acceptance:** `quick_match_test` obeys the lessons, no more, and wins in the three sizes. Owed: five new players on real phones finishing their first match.
 - **Status:** ✅ shipped 2026-12-29 · [PR #291](https://github.com/danybgoode/aomx/pull/291) · host `6191766` first, `public-61917667363c` ([release record](../docs/release/rts-mobile-match-release-2026-12-29.md)).
+
+## Slice 73 — Friends stay in the match
+- **Goal:** a slow connection makes an online match late, never lost, and the browser keeps up.
+- **Inputs:** the owner's match with a friend on 2026-12-29: the friend was thrown out with "match not playing" without losing their internet, the owner followed when a release restarted the host, and the browser was choppy.
+- **Deliverables:** an order refused for arriving late no longer sends the player into an endless loop of rejoining (fixed on the host, so builds already installed heal too); ten seconds instead of three before an order is too late; the client keeps trying while the host is busy and says in words when a match is over; updates travel packed; a board from the host is rebuilt in a third of the time and the minimap ground is painted once per match; the deploy script stops when a match or a duel is live.
+- **Acceptance:** `multiplayer.test.mjs`, `multiplayer-http.test.mjs` and `multiplayer_rejoin_test` hold. The web build stays in the room after an order that takes 3.5 seconds. Owed: the same two friends finish a match.
+- **Status:** 🟦 in review

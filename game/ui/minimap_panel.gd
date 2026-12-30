@@ -9,6 +9,8 @@ var view_span := Vector2(20, 20)
 var terrain_classifier: Callable
 var terrain_texture: ImageTexture
 var cached_game_id := -1
+## Which match this is, when the board is built again with every message from the host.
+var board_id := 0
 var fog_texture: Texture2D
 var ping_tile := Vector2i(-1, -1)
 var ping_seconds := 0.0
@@ -45,7 +47,7 @@ func _draw() -> void:
 	draw_rect(inner, Color("383b31"))
 	var width: int = sim.map_width if sim != null else Skirmish.WIDTH
 	var height: int = sim.map_height if sim != null else Skirmish.HEIGHT
-	var game_id: int = sim.get_instance_id() if sim != null else 0
+	var game_id: int = 0 if sim == null else board_id if board_id != 0 else sim.get_instance_id()
 	if terrain_texture == null or cached_game_id != game_id:
 		# The ground is fixed for a match; only the shared fog texture changes.
 		var pixels := Image.create_empty(width, height, false, Image.FORMAT_RGBA8)

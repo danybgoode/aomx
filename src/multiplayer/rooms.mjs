@@ -122,6 +122,9 @@ export class PublicRoomHub {
 
   #playing() { return [...this.rooms.values()].filter(entry => entry.session.status === 'playing').length; }
 
+  // Matches a restart would end without a result, for whoever is about to deploy.
+  get matches() { return this.#playing() + (this.legacySession.status === 'playing' ? 1 : 0); }
+
   sit(token, side) { return this.tokens.get(token)?.session.sit(token, side) ?? { ok: false, reason: 'unauthorized', statusCode: 401 }; }
 
   begin(token) {

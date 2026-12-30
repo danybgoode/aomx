@@ -29,6 +29,15 @@ done
 docker pull -q "${REGISTRY}aomx-ingest:$INGEST_TAG" >/dev/null || { echo "✗ no image ${REGISTRY}aomx-ingest:$INGEST_TAG — run the Alpha images workflow for that commit" >&2; exit 1; }
 docker pull -q "${REGISTRY}aomx-match:$MATCH_TAG" >/dev/null || { echo "✗ no image ${REGISTRY}aomx-match:$MATCH_TAG — run the Alpha images workflow for that commit" >&2; exit 1; }
 
+# A restart ends every live match and duel without a result (2026-12-29: it threw two friends out of theirs).
+if [ "${AOMX_END_LIVE_MATCHES:-0}" != 1 ] && [ "$(docker inspect -f '{{.State.Running}}' aomx-match-1 2>/dev/null)" = true ]; then
+  live=$(docker exec aomx-match-1 node -e "fetch('http://127.0.0.1:8790/healthz').then(r=>r.json()).then(h=>{if(!Number.isInteger(h.matches))throw 0;console.log(h.matches+(h.duels??0))}).catch(()=>console.log('unknown'))" || echo unknown)
+  if [ "$live" != 0 ]; then
+    echo "✗ live matches and duels on the host: $live. Nothing was changed. Try again when they end, or set AOMX_END_LIVE_MATCHES=1 to end them." >&2
+    exit 1
+  fi
+fi
+
 [ -f "$ENV_FILE" ] && cp -p "$ENV_FILE" "$ENV_FILE.prev"
 umask 077
 printf 'AOMX_IMAGE_REGISTRY=%s\nAOMX_IMAGE_TAG=%s\nAOMX_MATCH_IMAGE_TAG=%s\n' "$REGISTRY" "$INGEST_TAG" "$MATCH_TAG" > "$ENV_FILE"

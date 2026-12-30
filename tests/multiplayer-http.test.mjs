@@ -58,3 +58,23 @@ test('Web match origins are exact and preflight limits methods and headers', asy
   assert.throws(() => serveMatch(session, { allowedWebOrigins: ['*'] }));
   assert.throws(() => serveMatch(session, { allowedWebOrigins: [allowed[0], allowed[0]] }));
 });
+
+test('the board travels packed when the player can open it, and health counts live matches', async () => {
+  const board = { ok: true, state: { explored: Array.from({ length: 2000 }, (_, at) => [at % 60, at % 40]) } };
+  const session = { status: 'ready', matches: 1, async state() { return board; } };
+  const server = serveMatch(session, { port: 0, allowedWebOrigins: ['https://pilot.example.test'] });
+  await once(server, 'listening');
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const ask = encoding => fetch(base + '/v1/match/state', { headers: { 'accept-encoding': encoding, origin: 'https://pilot.example.test' } });
+    const packed = await ask('gzip, deflate');
+    assert.equal(packed.headers.get('content-encoding'), 'gzip');
+    assert.equal(packed.headers.get('access-control-allow-origin'), 'https://pilot.example.test');
+    assert(Number(packed.headers.get('content-length')) < JSON.stringify(board).length / 3);
+    assert.deepEqual(await packed.json(), board);
+    const plain = await ask('identity');
+    assert.equal(plain.headers.get('content-encoding'), null);
+    assert.deepEqual(await plain.json(), board);
+    assert.equal((await (await fetch(base + '/healthz')).json()).matches, 1);
+  } finally { await new Promise(resolve => server.close(resolve)); }
+});

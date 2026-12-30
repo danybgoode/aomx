@@ -14,6 +14,9 @@ const TEAM_FACTIONS = ['regios', 'oaxaquenos', 'poblanos', 'veracruzanos'];
 const AWAY_MS = 10_000;
 // Not seen for this long while waiting: whoever is still here may have the chair. Sending the code from a phone takes a while.
 const LEFT_MS = 120_000;
+// Ten seconds: over a slow connection an order that arrives late is still wanted.
+const STALE_TICKS = 100;
+const SEQUENCE_GAP = 1000;
 
 export class MatchSession {
   constructor({ store, workerFactory, evaluateAdmission, now = () => Date.now(),
@@ -256,15 +259,17 @@ export class MatchSession {
     if (sequence === access.slot.nextSequence - 1 && access.slot.lastOrder?.payload === payload) {
       return { ...access.slot.lastOrder.response, duplicate: true };
     }
-    if (sequence !== access.slot.nextSequence) return { ok: false, reason: 'sequence_mismatch', statusCode: 409 };
-    if (expectedTick > this.lastState.tick || this.lastState.tick - expectedTick > 30) {
+    // A client counts past an order that was refused before it reached the match, so a gap is fine. Going back is not.
+    const next = access.slot.nextSequence;
+    if (sequence < next || sequence > next + SEQUENCE_GAP) return { ok: false, reason: 'sequence_mismatch', next_sequence: next, statusCode: 409 };
+    if (expectedTick > this.lastState.tick || this.lastState.tick - expectedTick > STALE_TICKS) {
       return { ok: false, reason: 'stale_order', statusCode: 409 };
     }
     const response = await this.worker.request({ type: 'order', side: access.side,
       kind, actor_id: actorId, target });
     const answer = { ok: Boolean(response.ok), reason: response.reason,
       sequence, tick: response.tick, hash: response.hash };
-    access.slot.nextSequence++;
+    access.slot.nextSequence = sequence + 1;
     access.slot.lastOrder = { payload, response: answer };
     access.slot.lastSeen = this.now();
     if (response.ok) this.acceptedCommands.push({ schema_version: SkirmishVersions.commandSchema,
