@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/roma-hero.webp" as="image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Battle for La Roma","url":"{{meta.url}}","description":"{{meta.description}}","image":"https://battle-for-la-roma.pages.dev/assets/og-image.jpg","genre":"Real-time strategy","gamePlatform":["Web browser","macOS"],"inLanguage":["es-MX","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","url":"{{links.web}}"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Battle for La Roma","url":"{{meta.url}}","description":"{{meta.description}}","image":"https://battle-for-la-roma.pages.dev/assets/og-image.jpg","genre":"Real-time strategy","gamePlatform":["Web browser","Android","iOS","macOS"],"inLanguage":["es-MX","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","url":"{{links.web}}"}}</script>
 <script>
 /* Remember an explicit language choice; suggest (never force) the other locale on first visit. */
 (function(){try{var cur='{{meta.lang}}'.slice(0,2),pref=localStorage.getItem('bflr-lang');document.documentElement.dataset.suggest=(!pref&&!(navigator.languages||[navigator.language]).some(function(l){return String(l).slice(0,2)===cur}))?'1':'0'}catch(e){}})();
@@ -137,14 +137,16 @@ p{margin:0 0 1em}
   .game-card.meteoro-card{order:1;grid-template-columns:minmax(135px,.75fr) minmax(0,1.25fr)}
   .game-card.meteoro-card .actions{width:100%}
   .game-card.meteoro-card .btn{flex:1 1 auto;min-width:130px}
-  .game-card.rts-card{order:2}
+  .game-card.rts-card{order:-1}
   .game-card-copy{padding:18px}
 }
 @media(max-width:520px){
   .game-card,.game-card.meteoro-card{grid-template-columns:110px minmax(0,1fr);min-height:220px}
   .game-card-copy{padding:14px}
   .game-card .actions{flex-direction:column}
-  .game-card .btn{width:100%;min-height:44px}
+  .game-card .actions .btn,.game-card.meteoro-card .btn{flex:0 0 auto;width:100%;min-height:44px}
+  .game-card.rts-card{grid-template-columns:1fr}
+  .rts-card .game-card-art{min-height:0;aspect-ratio:16/9}
   .game-card p{font-size:.88rem}
 }
 
@@ -191,7 +193,7 @@ p{margin:0 0 1em}
 .feature h3{margin:10px 0 8px}
 .feature p{margin:0;font-size:.96rem}
 .shot figcaption{padding:10px 14px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line)}
-.shot img{width:100%;aspect-ratio:770/464;object-fit:cover}
+.shot img{width:100%;aspect-ratio:16/10;object-fit:cover}
 
 .resources{margin-top:34px}
 .mini-title{font-size:1.35rem;color:var(--gold);margin:0 0 14px}
@@ -258,7 +260,7 @@ p{margin:0 0 1em}
 .city-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:26px;align-items:start}
 .battlefield img{width:100%;aspect-ratio:861/642;object-fit:cover}
 .battlefield figcaption{padding:10px 14px;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line)}
-.landmarks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.landmarks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .landmark{background:var(--panel);border:1px dashed #8a6fb5;border-radius:var(--r);overflow:hidden}
 .landmark img{width:100%;aspect-ratio:16/9;object-fit:cover}
 .landmark div{padding:12px 16px 16px}
@@ -362,13 +364,15 @@ html[data-suggest="1"] .suggest{display:flex}
         </div>
       </article>
       <article class="game-card rts-card">
-        <div class="game-card-art"><img src="/assets/play-battle.webp" width="770" height="464" alt="{{universe.rtsAlt}}"></div>
+        <div class="game-card-art"><img src="/assets/play-battle.webp" width="1200" height="750" alt="{{universe.rtsAlt}}"></div>
         <div class="game-card-copy">
           <span class="tag">{{universe.rtsTag}}</span>
           <h3>Battle for La Roma</h3>
           <p>{{universe.rtsBody}}</p>
           <div class="actions">
             <a class="btn" href="{{links.web}}">{{universe.rtsPlay}}</a>
+            <a class="btn ghost" href="{{links.android}}" target="_blank" rel="noopener">{{universe.rtsAndroid}}</a>
+            <button class="btn ghost" type="button" data-iphone>{{universe.rtsIphone}}</button>
             <a class="btn ghost" href="{{links.mac}}" target="_blank" rel="noopener">{{universe.rtsMac}}</a>
           </div>
         </div>
@@ -426,7 +430,7 @@ html[data-suggest="1"] .suggest{display:flex}
         {{#each play.features}}<article class="card feature"><span class="tag">{{@tag}}</span><h3>{{@title}}</h3><p>{{@body}}</p></article>{{/each}}
       </div>
       <figure class="card shot" style="margin:0">
-        <img src="/assets/play-battle.webp" width="770" height="464" loading="lazy" alt="{{play.shotAlt}}">
+        <img src="/assets/play-battle.webp" width="1200" height="750" loading="lazy" alt="{{play.shotAlt}}">
         <figcaption>{{play.shotCaption}}</figcaption>
       </figure>
     </div>
@@ -447,7 +451,7 @@ html[data-suggest="1"] .suggest{display:flex}
     <div class="track" aria-hidden="true"><span>{{ages.from}}</span><div class="track-line"><i></i><i></i><i></i><i></i></div><span>{{ages.to}}</span></div>
     <div class="age-grid" role="list" aria-label="{{ages.track}}">
       {{#each ages.cards}}<article class="age" role="listitem">
-        <div class="age-art"><img src="/assets/{{@img}}.webp" width="800" height="500" loading="lazy" alt="{{@alt}}"><span class="stamp">{{@stamp}}</span></div>
+        <div class="age-art"><img src="/assets/{{@img}}.webp" width="1200" height="750" loading="lazy" alt="{{@alt}}"><span class="stamp">{{@stamp}}</span></div>
         <div class="age-body">
           <span class="age-index">{{@numeral}}</span>
           <h3>{{@title}}</h3>
@@ -525,7 +529,9 @@ html[data-suggest="1"] .suggest{display:flex}
     <p>{{poster.body}}</p>
     <div class="actions">
       <a class="btn" href="{{links.web}}">{{hero.ctaWeb}}</a>
-      <a class="btn ghost" href="{{links.mac}}" target="_blank" rel="noopener">{{hero.ctaMac}}</a>
+      <a class="btn ghost" href="{{links.android}}" target="_blank" rel="noopener">{{universe.rtsAndroid}}</a>
+      <button class="btn ghost" type="button" data-iphone>{{universe.rtsIphone}}</button>
+      <a class="btn ghost" href="{{links.mac}}" target="_blank" rel="noopener">{{universe.rtsMac}}</a>
       <a class="btn ghost" href="#inicio">{{poster.top}}</a>
     </div>
   </div>
@@ -556,6 +562,15 @@ html[data-suggest="1"] .suggest{display:flex}
   <div class="actions"><button class="btn ghost" type="button" data-close-install>{{install.close}}</button></div>
 </dialog>
 
+<dialog class="install-dialog" id="iphone-dialog" aria-labelledby="iphone-dialog-title">
+  <span class="eyebrow">{{iphone.eyebrow}}</span>
+  <h2 id="iphone-dialog-title">{{iphone.title}}</h2>
+  <p>{{iphone.intro}}</p>
+  <ol>{{#each iphone.steps}}<li>{{@}}</li>{{/each}}</ol>
+  <p class="save-note">{{iphone.note}}</p>
+  <div class="actions"><button class="btn ghost" type="button" data-close-iphone>{{iphone.close}}</button><a class="btn" href="{{links.web}}">{{iphone.open}}</a></div>
+</dialog>
+
 <footer class="site-footer">
   <div class="wrap foot">
     <div>
@@ -564,6 +579,7 @@ html[data-suggest="1"] .suggest{display:flex}
       <ul>
         <li><a href="{{links.web}}">{{footer.play}}</a></li>
         <li><a href="{{links.pocket}}">La Roma Pocket</a></li>
+        <li><a href="{{links.android}}" target="_blank" rel="noopener">{{footer.android}}</a></li>
         <li><a href="{{links.mac}}" target="_blank" rel="noopener">{{footer.mac}}</a></li>
         <li><a href="{{links.itch}}" target="_blank" rel="noopener">{{footer.itch}}</a></li>
         <li><a href="{{meta.otherUrl}}" hreflang="{{meta.otherLang}}" lang="{{meta.otherLang}}" data-lang-switch="{{meta.otherLang}}">{{meta.otherLabel}}</a></li>
@@ -621,6 +637,13 @@ html[data-suggest="1"] .suggest{display:flex}
   });
   closeInstall.addEventListener('click',function(){installDialog.close();installButton.focus();});
   installDialog.addEventListener('click',function(e){if(e.target===installDialog)installDialog.close();});
+
+  // The RTS on an iPhone: it is added from the game's own page, so this only explains how.
+  var iphoneDialog=document.getElementById('iphone-dialog'),iphoneFrom=null;
+  document.querySelectorAll('[data-iphone]').forEach(function(b){b.addEventListener('click',function(){iphoneFrom=b;if(iphoneDialog.showModal)iphoneDialog.showModal();else location.href='{{links.web}}';});});
+  document.querySelector('[data-close-iphone]').addEventListener('click',function(){iphoneDialog.close()});
+  iphoneDialog.addEventListener('click',function(e){if(e.target===iphoneDialog)iphoneDialog.close();});
+  iphoneDialog.addEventListener('close',function(){if(iphoneFrom)iphoneFrom.focus();});
 
   // Ticker pause control (WCAG 2.2.2).
   var ticker=document.querySelector('.ticker'),tbtn=document.querySelector('.ticker-toggle');
