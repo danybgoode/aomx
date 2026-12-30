@@ -58,6 +58,7 @@ var more: Button
 var more_open := false
 var resume: Button
 var goal_words: Label
+var length: Container
 var status: Label
 var start: Button
 var code: LineEdit
@@ -187,6 +188,9 @@ func _build_match() -> void:
 	acts = _choice(act_block, 150, 130)
 	twist = _words(act_block, "", 16)
 	act_words = _words(act_block, "", 15, HudSkin.PAPER_MUTED)
+	length = _choice(_block("length", column, "How long have you got?"), 120, 48)
+	length.add_item("Short", "About 5 minutes, your crew is ready")
+	length.add_item("Long", "The whole war, up to 15 minutes")
 	var club_block := _block("club", column, "Your club")
 	club = _choice(club_block, 130, 78)
 	for faction in Skirmish.FACTION_IDS:
@@ -364,6 +368,8 @@ func dress(art: RefCounted) -> void:
 	var post: Texture2D = art.texture("building_command_post_blue")
 	teams.set_pictures(0, [blue, red])
 	teams.set_pictures(2, [blue, blue, red, red])
+	length.set_pictures(0, [art.texture("unit_melee_blue"), art.texture("unit_ranged_blue")])
+	length.set_pictures(1, [post])
 	goal.set_pictures(0, [art.texture("mq_prop_cibeles")])
 	goal.set_pictures(1, [post])
 	goal.set_pictures(2, [art.texture("mq_landmark_roma")])
@@ -381,7 +387,7 @@ func dress(art: RefCounted) -> void:
 	friends[1].texture = art.texture("unit_melee_red")
 	# Small pixels stay square when a card blows them up.
 	var filter := CanvasItem.TEXTURE_FILTER_NEAREST if art.style == "pixel" else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for picker in [teams, goal, rival, surprises]:
+	for picker in [length, teams, goal, rival, surprises]:
 		for card in picker.cards:
 			card.texture_filter = filter
 	for picture in step_pictures + friends:
@@ -398,10 +404,13 @@ func refresh(team_match: bool = teams.selected == 2) -> void:
 	blocks.resume.visible = solo and not resume.disabled
 	blocks.acts.visible = section == "campaign"
 	blocks.club.visible = fight
+	var brief: bool = solo and length.selected == 0
+	blocks.length.visible = solo
 	pair.visible = solo or (fight and more_open)
+	blocks.board.visible = not brief
 	blocks.more.visible = fight
-	more.text = "THAT'S ENOUGH" if more_open else "WITH EVERYTHING? · Teams, how you win and rival" if solo else "WITH EVERYTHING? · Map, spice and rival"
-	duo.visible = solo and more_open
+	more.text = "THAT'S ENOUGH" if more_open else "WITH EVERYTHING? · Surprises and rival" if brief else "WITH EVERYTHING? · Teams, how you win and rival" if solo else "WITH EVERYTHING? · Map, spice and rival"
+	duo.visible = solo and more_open and not brief
 	blocks.teams.visible = solo
 	blocks.goal.visible = solo and not team_match
 	blocks.rival.visible = fight and more_open

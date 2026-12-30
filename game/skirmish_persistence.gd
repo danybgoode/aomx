@@ -126,7 +126,7 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 	if payload.get("game_version") != Skirmish.GAME_VERSION:
 		return _bad("unsupported_game_version")
 	var map_id: Variant = payload.get("map_id")
-	if not map_id is String or map_id not in preload("res://rules_content.gd").MAP_IDS:
+	if not map_id is String or map_id not in preload("res://rules_content.gd").ALL_MAP_IDS:
 		return _bad("save_map_invalid")
 	if not payload.get("state") is Dictionary:
 		return _bad("save_state_invalid")

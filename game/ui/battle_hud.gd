@@ -23,9 +23,12 @@ signal story_closed
 signal language_changed(locale: String)
 signal look_requested(tile: Vector2i)
 signal idle_requested
+signal hands_requested
 signal crew_requested(which: String, held: bool)
 
 const StoryPicture = preload("res://ui/story_picture.gd")
+const WorkerCall = preload("res://ui/worker_call.gd")
+const FirstMatch = preload("res://ui/first_match.gd")
 const HudSkin = preload("res://ui/hud_skin.gd")
 const Feel = preload("res://ui/feel.gd")
 const EdgeArrow = preload("res://ui/edge_arrow.gd")
@@ -175,6 +178,9 @@ var held_action := ""
 var held_for := 0.0
 var hold_used := false
 var need_panel: Panel
+var worker_call: WorkerCall
+var pointing_up := false  # a lesson is talking about the numbers on the top line
+var lesson: FirstMatch
 var need_column: VBoxContainer
 var need_shape := ""
 var need_bars: Dictionary = {}
@@ -362,7 +368,7 @@ func _chip(parent: Node, texture: Texture2D, font_size: int) -> HBoxContainer:
 
 func _explains(control: Control) -> void:
 	control.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not control.tooltip_text.is_empty():
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not control.tooltip_text.is_empty() and not (hands and control.get_parent() == resource_row):
 			show_notice(tr(control.tooltip_text)))
 
 func _icon_button(parent: Node, glyph: String, caption: String) -> Button:
@@ -404,6 +410,9 @@ func _build() -> void:
 	top_row.add_child(resource_row)
 	for id: String in RESOURCE_TINTS:
 		resource_labels[id] = _chip(resource_row, HudSkin.GOODS[id], 18).get_child(1)
+		resource_labels[id].get_parent().gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+				hands_requested.emit())
 	gold_label = resource_labels["varos"]
 	people_badge = _chip(top_row, HudSkin.ICONS.people, 18)
 	population_label = people_badge.get_child(1)
@@ -463,6 +472,10 @@ func _build() -> void:
 	edge_arrow.pressed.connect(func() -> void: look_requested.emit(notification_tile))
 	add_child(edge_arrow)
 
+	worker_call = WorkerCall.new()
+	add_child(worker_call)
+	lesson = FirstMatch.new()
+	add_child(lesson)
 	choice_panel = _panel(self, 12, true)
 	choice_panel.z_index = 25
 	choice_title = _label(choice_panel, "CHOOSE", 17, HudSkin.GOLD)
@@ -1075,6 +1088,7 @@ func touch_areas() -> Array[Control]:
 			areas.append(b)
 	for b: Control in crew_buttons.values():
 		areas.append(b)
+	areas.append_array([worker_call, lesson])
 	return areas.filter(func(c: Control) -> bool: return c.is_visible_in_tree())
 
 func _dress_thumbs(on: bool) -> void:
@@ -1240,6 +1254,10 @@ func dodge(people: Array[Rect2]) -> void:
 	var under := top.size.y + 6.0
 	if objective_panel.position.y > LINE - 2.0:
 		under = objective_panel.position.y + objective_panel.size.y + 5.0
+	if lesson.visible:
+		under = lesson.position.y + lesson.size.y + 5.0
+	if worker_call.visible:
+		under = maxf(under, worker_call.position.y + worker_call.size.y + 5.0)
 	var beside_map := size.x - MAP_SIDE.x - 18.0
 	var low := (bottom.position.y if bottom.visible else size.y - CREW_H - 4.0) - 6.0
 	var spots: Array[Rect2] = []
@@ -1484,6 +1502,21 @@ func show_needs(needs: Dictionary) -> void:
 
 func hide_needs() -> void:
 	need_panel.hide()
+	worker_call.hide()
+
+## Under the goal, or under the panel it is talking about.
+func _place_lesson() -> void:
+	var down := top.size.y + 6.0
+	if worker_call.visible:
+		var after := worker_call.position.x + worker_call.size.x + 6.0
+		if thumbs() and size.x - MAP_SIDE.x - 12.0 - after >= 220.0:
+			lesson.place(Vector2(after, worker_call.position.y), minf(size.x - MAP_SIDE.x - 12.0 - after, 360.0))
+			return
+		down = worker_call.position.y + worker_call.size.y + 6.0
+	elif objective_panel.visible and objective_panel.position.y > 20.0:
+		down = objective_panel.position.y + objective_panel.size.y + 6.0
+	var beside := size.x - MAP_SIDE.x - 18.0 if thumbs() else 360.0
+	lesson.place(Vector2(6.0, down), clampf(beside, 220.0, 360.0))
 
 func _fill_needs(needs: Dictionary) -> void:
 	for child in need_column.get_children():
@@ -1920,6 +1953,8 @@ func show_result(outcome: String, reason: String, tip: String = "") -> void:
 		"command_post": "The enemy command post was destroyed." if outcome == "win" else "Your command post was destroyed.",
 		"simultaneous_posts": "Both command posts were destroyed.",
 		"district": "Your side held the center long enough." if outcome == "win" else "The enemy held the center long enough.",
+		"last_call_center": "Time is up: the center was yours." if outcome == "win" else "Time is up: the rival had the center.",
+		"last_call_people": "Time is up: you had more people standing." if outcome == "win" else "Time is up: the rival had more people standing.",
 		"time_limit": "The match reached its time limit."
 	}.get(reason, reason.replace("_", " ").capitalize() + ".")
 	result_reason.text = tr("%s Choose a new match when ready.") % tr(cause)
@@ -1940,6 +1975,11 @@ func _process(delta: float) -> void:
 			crew_requested.emit(which, true)
 	if need_panel.visible:
 		_place_needs()
+	if worker_call.visible:
+		worker_call.place(size, top.size.y)
+	if lesson.visible:
+		_place_lesson()
+	resource_row.modulate = Color(1, 1, 1).lerp(Color(1.7, 1.5, 0.7), 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.007)) if pointing_up and lesson.visible else Color.WHITE
 	if short_age > 0.0:
 		short_age -= delta
 		_tint_resources()
