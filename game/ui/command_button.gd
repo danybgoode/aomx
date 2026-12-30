@@ -27,6 +27,12 @@ var caption := "":
 		if caption != value:
 			caption = value
 			queue_redraw()
+## How many people answer this button.
+var tally := 0:
+	set(value):
+		if tally != value:
+			tally = value
+			queue_redraw()
 var art: Texture2D = null:
 	set(value):
 		if art != value:
@@ -162,6 +168,8 @@ func _draw() -> void:
 		draw_texture_rect(_glyph_icon(), Rect2(icon_area.get_center() - Vector2.ONE * side * 0.5, Vector2.ONE * side), false, HudSkin.FADED if disabled else Color.WHITE)
 	if not caption.is_empty():
 		_fit_text(Vector2(3, face.y - 5.0 - (float(caption_size) * 1.5 if has_cost else 0.0)), tr(caption).to_upper(), size.x - 6, caption_size, c)
+	if tally > 0:
+		draw_string(HudSkin.SIGN, Vector2(face.x * 0.5, 15.0), str(tally), HORIZONTAL_ALIGNMENT_RIGHT, face.x * 0.5 - 5.0, 13, c)
 	if has_cost:
 		_draw_costs(face.y - 3.0 - float(caption_size) * 0.6, caption_size)
 

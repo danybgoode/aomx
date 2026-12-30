@@ -3,6 +3,7 @@ extends Control
 # Home: the street behind, the Metro line on the side and one sheet of paper per section.
 # It only builds and places things. What each choice means stays in skirmish_main.gd.
 const HudSkin = preload("res://ui/hud_skin.gd")
+const TouchWords = preload("res://ui/touch_words.gd")
 const HomeRail = preload("res://ui/home_rail.gd")
 const TableScene = preload("res://ui/table_scene.gd")
 const PictureChoice = preload("res://ui/picture_choice.gd")
@@ -353,8 +354,8 @@ func _build_help() -> void:
 		picture.custom_minimum_size = Vector2(60, 130)
 		step.add_child(picture)
 		step_pictures.append(picture)
-		_words(step, words, 17).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_words(block, "On a phone, tap where it says click. To look around, drag the board, push the edge of the screen or click the little map.", 15, HudSkin.PAPER_MUTED)
+		_words(step, TouchWords.say(words, TouchWords.on_phone()), 17).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_words(block, TouchWords.say("On a phone, tap where it says click. To look around, drag the board, push the edge of the screen or click the little map.", TouchWords.on_phone()), 15, HudSkin.PAPER_MUTED)
 
 ## Pictures of people and buildings follow the art style in use.
 func dress(art: RefCounted) -> void:

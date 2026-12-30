@@ -444,3 +444,14 @@ Slices 42–44 come from the owner's RTS feedback of 2026-12-21 (fog, lost worke
 - **Deliverables:** the text size no longer switches a laptop to the phone's bar; a lower top bar and order bar; the bar starts in the corner and ends at the last order in use, and a stand or a lot shows no empty places; the goal and the idle button are as wide as their words; the map keeps its size when text grows. Orders keep their places.
 - **Acceptance:** at 1510×917 with a worker selected the city keeps at least 80% with normal text and 75% with the biggest, checked by a test; the idle button never leaves the window.
 - **Status:** ✅ shipped 2026-12-29 · [PR #283](https://github.com/danybgoode/aomx/pull/283), client only, Pages `6ac4c7fb`, `public-a0ec9f16b866` Web #2966514, macOS #2966515 ([record](../docs/release/rts-more-street-less-panel-release-2026-12-29.md)).
+
+# RTS on the phone (six stages, owner approved 2026-12-29)
+
+Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobile-evaluation`. Order: 1 Hands, 2 Screen, 3 Feel, 4 A match for the phone, 5 A real app, 6 Reasons to come back. The computer keeps its controls. Stage 5 needs the owner's Apple and Google accounts and a final yes.
+
+## Slice 67 — Hands (stage 1)
+- **Goal:** one finger does what two mouse buttons do.
+- **Inputs:** evaluation of 2026-12-29: 6 touches to send three workers, a swipe could leave the city, nothing saved itself.
+- **Deliverables:** a tap gives the useful order to whoever is selected; with nobody selected, a resource calls the closest free worker; hold and draw a circle to select, double tap for everyone of a kind; Workers, Fighters, All and two saved crews on the bottom edge; a camera that stays in the city, glides, and zooms from the fingers; the little map follows; solo matches save every 10 seconds and when the game goes to the background; touch wording in English and Spanish. Client only: no rules, saves or rooms change.
+- **Acceptance:** `touch_hands_test` holds, at 844×390 and 390×844: every worker gathering after two touches, every fighter attacking after two, no swipe leaves the city. Played by touch on the exported Web build. Owed: five new players giving their first order without help, on real phones.
+- **Status:** 🔨 building · branch `feat/rts-mobile-hands`

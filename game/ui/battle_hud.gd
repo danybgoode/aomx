@@ -21,6 +21,7 @@ signal story_closed
 signal language_changed(locale: String)
 signal look_requested(tile: Vector2i)
 signal idle_requested
+signal crew_requested(which: String, held: bool)
 
 const StoryPicture = preload("res://ui/story_picture.gd")
 const HudSkin = preload("res://ui/hud_skin.gd")
@@ -165,6 +166,11 @@ var need_shape := ""
 var need_bars: Dictionary = {}
 var minimap: Control
 var idle_button: Button
+## Played with fingers: crew buttons, no keyboard letters.
+var hands := false
+var crew_row: HBoxContainer
+var crew_buttons: Dictionary = {}
+var crew_down_msec := 0
 var paused := false
 var idle_count := 0
 var last_notification := ""
@@ -244,12 +250,12 @@ func is_compact() -> bool:
 func play_bottom() -> float:
 	# Where the battlefield ends for camera framing. The bar floats and hides, so
 	# this stays put when a selection opens or closes it.
-	return size.y - _bar_height() - 8.0
+	return size.y - _bar_height() - 8.0 - _crew_space()
 
 func battlefield_share() -> float:
 	# Part of the window that no match HUD panel covers.
 	var covered := 0.0
-	for panel: Control in [top, bottom, objective_panel, minimap]:
+	for panel: Control in [top, bottom, objective_panel, minimap, crew_row]:
 		if panel.is_visible_in_tree():
 			covered += panel.size.x * panel.size.y
 	return 1.0 - covered / (size.x * size.y)
@@ -406,6 +412,21 @@ func _build() -> void:
 	idle_button.focus_mode = Control.FOCUS_NONE
 	idle_button.pressed.connect(func() -> void: idle_requested.emit())
 	idle_button.hide()
+
+	crew_row = HBoxContainer.new()
+	crew_row.add_theme_constant_override("separation", 4)
+	crew_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	crew_row.hide()
+	add_child(crew_row)
+	for entry in [["workers", "gather"], ["fighters", "attack"], ["all", "people"], ["one", "meet"], ["two", "meet"], ["clear", "cancel"]]:
+		var b := CommandButton.new()
+		b.glyph = entry[1]
+		b.touch = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.button_down.connect(func() -> void: crew_down_msec = Time.get_ticks_msec())
+		b.pressed.connect(func() -> void: crew_requested.emit(entry[0], Time.get_ticks_msec() - crew_down_msec > int(HOLD_SECONDS * 1000.0)))
+		crew_row.add_child(b)
+		crew_buttons[entry[0]] = b
 
 	choice_panel = _panel(self, 12, true)
 	choice_panel.z_index = 25
@@ -688,7 +709,11 @@ func _layout_field() -> void:
 	else:
 		var notice_w := minf(560.0 * k, w - 2.0 * (maxf(goal_w, map_size.x) + 2.0 * gap))
 		var notice_y := y
-		if notice_w < 300.0 * k:
+		var beside := w - maxf(objective_panel.size.x, 207.0) - map_size.x - 4.0 * gap
+		if hands and is_compact() and beside >= 230.0:
+			# Between the goal and the little map, off the street people are fighting in.
+			_place_notice(Vector2(2.0 * gap + maxf(objective_panel.size.x, 207.0), y), Vector2(beside, 52.0))
+		elif notice_w < 300.0 * k:
 			# No room in the middle: under the goal instead.
 			notice_w = w - map_size.x - 3.0 * gap
 			notice_y = objective_panel.position.y + objective_panel.size.y + gap
@@ -878,7 +903,7 @@ func _layout_bar() -> void:
 	# The bar is the same size for everyone, so no order ever moves.
 	bottom.size = Vector2(w - 12.0 if narrow else pad * 3.0 + select.x + grid.x, bar_h)
 	# From the corner: what a selection doesn't use on the right stays city.
-	bottom.position = Vector2(6.0, size.y - bar_h - 6.0)
+	bottom.position = Vector2(6.0, size.y - bar_h - 6.0 - _crew_space())
 	selection_panel.position = Vector2(pad, pad)
 	selection_panel.size = select
 	command_panel.position = Vector2(pad, pad * 2.0 + select.y) if narrow else Vector2(pad * 2.0 + select.x, pad)
@@ -893,7 +918,7 @@ func _layout_bar() -> void:
 		button.position = slot_wells[SLOTS[action]].position
 		button.size = item
 		button.caption_scale = clampf(minf(item.x / 100.0, item_h / 62.0) * (1.0 + (user_scale - 1.0) * 0.4), 0.85, 1.6)
-		button.touch = narrow
+		button.touch = narrow or hands
 		button.queue_redraw()
 	_font(selection_title, 18)
 	_font(selection_hp_label, 13)
@@ -930,7 +955,50 @@ func _trim_bar() -> void:
 			if well.position.x >= used:
 				well.hide()
 	bottom.size.y = height
-	bottom.position.y = size.y - height - 6.0
+	bottom.position.y = size.y - height - 6.0 - _crew_space()
+	_place_crews()
+
+func set_hands(value: bool) -> void:
+	if hands == value:
+		return
+	hands = value
+	_layout()
+
+## Everybody one tap away. Counts say who is left; crews show once there is somebody to save.
+func set_crews(counts: Dictionary, picked: int, something: bool) -> void:
+	for which: String in crew_buttons:
+		var b: CommandButton = crew_buttons[which]
+		var many := int(counts.get(which, 0))
+		match which:
+			"workers": b.caption = "Workers"
+			"fighters": b.caption = "Fighters"
+			"all": b.caption = "All"
+			"clear": b.caption = "Clear"
+			"one": b.caption = "Crew 1" if many > 0 else "Save +"
+			"two": b.caption = "Crew 2" if many > 0 else "Save +"
+		b.tally = many
+		b.visible = something if which == "clear" else many > 0 or picked > 1 if which in ["one", "two"] else true
+		if which == "two" and int(counts.get("one", 0)) == 0:
+			b.hide()
+		b.disabled = which in ["workers", "fighters", "all"] and many == 0
+		b.set("locked", b.disabled)
+		b.queue_redraw()
+	_place_crews()
+
+func _place_crews() -> void:
+	crew_row.visible = hands and not at_home
+	if not crew_row.visible:
+		return
+	# Six places, always the same ones, on the bottom edge: a button never moves under a thumb.
+	var side := floorf(minf(68.0, (size.x - 12.0 - 20.0) / 6.0))
+	for b: Control in crew_row.get_children():
+		b.custom_minimum_size = Vector2(side, 48)
+		b.caption_scale = 0.8
+	crew_row.size = Vector2(side * 6.0 + 20.0, 48)
+	crew_row.position = Vector2(6.0, size.y - 52.0)
+
+func _crew_space() -> float:
+	return 52.0 if hands and not at_home else 0.0
 
 func set_idle(count: int) -> void:
 	if idle_count == count:
@@ -946,6 +1014,7 @@ func _refresh_idle() -> void:
 
 func set_bar_visible(value: bool) -> void:
 	bottom.visible = value
+	_place_crews()
 
 ## How far the selection's words can grow before they run out of the panel.
 func _selection_line(narrow: bool, k: float) -> float:
@@ -1197,7 +1266,7 @@ func _place_needs() -> void:
 	var panel_w := need_panel.size.x
 	need_column.size = Vector2(panel_w - 28.0, need_column.get_combined_minimum_size().y)
 	need_panel.size = Vector2(panel_w, need_column.size.y + 26.0)
-	need_panel.position = Vector2((size.x - panel_w) * 0.5, maxf(8.0, minf((size.y - need_panel.size.y) * 0.5, size.y - _bar_height() - 14.0 - need_panel.size.y)))
+	need_panel.position = Vector2((size.x - panel_w) * 0.5, maxf(8.0, minf((size.y - need_panel.size.y) * 0.5, size.y - _bar_height() - 14.0 - _crew_space() - need_panel.size.y)))
 
 func _need_row(texture: Texture2D, side: float) -> HBoxContainer:
 	var row := HBoxContainer.new()
