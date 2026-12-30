@@ -4,8 +4,9 @@
 //   node scripts/alpha-daily-publish.mjs [--dry-run]
 //
 // Coverage here means the public ingest was the only path for that UTC day's events; offline devices
-// can still upload late, so a published value that later changes stops the push for a reviewed
-// backfill (alpha-publish.mjs refuses conflicts). Readings stay pending until their window closes.
+// can still upload late. alpha-publish.mjs never replaces a published value: it lists the days a late upload
+// changed and sends the rest, and fails after sending if a published count went down, which needs a reviewed
+// backfill. Readings stay pending until their window closes.
 import { execFileSync } from 'node:child_process';
 
 const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);

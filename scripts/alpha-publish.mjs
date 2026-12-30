@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createGrowthEngineClient } from '@golden-frijoles/sdk';
 import { PostgresFunnel } from '../src/funnel/postgres.mjs';
-import { publishPlan, pushFailure } from '../src/funnel/publisher.mjs';
+import { onlyAdds, publishPlan, pushFailure } from '../src/funnel/publisher.mjs';
 
 if (!process.env.AOMX_DATABASE_URL) throw new Error('AOMX_DATABASE_URL is required');
 const send = process.argv.includes('--send');
@@ -36,9 +36,12 @@ try {
   }
   process.stdout.write(`${JSON.stringify({ project: 'aomx', dry_run: !send, report_hash: reportHash,
     pending, conflicts, observed_days: report.observed_days }, null, 2)}\n`);
-  if (conflicts.length) throw new Error('Published values changed; stop and review a backfill');
-  if (!send) process.exitCode = 0;
-  else {
+  // A published value is never replaced. A change to one day does not hold back the others.
+  const late = conflicts.filter(onlyAdds);
+  const unexplained = conflicts.filter(item => !onlyAdds(item));
+  const names = items => items.map(item => `${item.key}:${item.occurredOn}`).join(', ');
+  if (late.length) console.warn(`Late uploads changed days already published; the published values stay: ${names(late)}`);
+  if (send) {
     const key = process.env.AOMX_GROWTH_ENGINE_API_KEY;
     const expected = process.env.AOMX_VERIFIED_KEY_SHA256;
     if (!key || !expected || createHash('sha256').update(key).digest('hex') !== expected ||
@@ -65,6 +68,7 @@ try {
     await funnel.pool.query(`insert into alpha_private.report_history(report,report_hash) values ($1,$2)
       on conflict do nothing`, [report, reportHash]);
   }
+  if (unexplained.length) throw new Error(`Published values changed and late uploads do not explain it; review a backfill: ${names(unexplained)}`);
 } finally {
   await lock.query('select pg_advisory_unlock(601103, 1)').catch(() => {});
   lock.release();

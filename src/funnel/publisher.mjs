@@ -15,6 +15,15 @@ export function publishPlan(report, { requireCoverage = false } = {}) {
     .map(r => ({ occurredOn: r.day, value: r.value })) }));
 }
 
+// A published day that changed afterwards. Somebody who played offline and connected weeks later only ever adds:
+// that is normal, and the published value stays. A count that went down has no such explanation.
+export function onlyAdds(item) {
+  const { published } = item;
+  return Number.isInteger(published.numerator) && Number.isInteger(published.denominator) &&
+    item.numerator >= published.numerator && item.denominator >= published.denominator &&
+    item.numerator + item.denominator > published.numerator + published.denominator;
+}
+
 // Says why a push failed, or returns null. Only a different value already on file is a conflict.
 export function pushFailure(result, { key, occurredOn }) {
   if (!result.ok) return `Publish failed for ${key}:${occurredOn}: ${result.code ?? 'unknown'} ${result.error ?? ''}`.trim();
