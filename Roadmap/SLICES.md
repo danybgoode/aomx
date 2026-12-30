@@ -502,3 +502,10 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Deliverables:** between two steps of the match nobody is looked at again (the match steps ten times a second, the screen up to sixty); the pointer only checks who is near it; panels take turns with the match step and fog follows every second step, as on phones; a street cry is no longer started over in every frame; a computer that falls behind plays a little slower instead of rushing to make up the lost time; saving works out the match's fingerprint once instead of three times.
 - **Acceptance:** `late_match_test` holds. Exported Web build in Chrome with the processor slowed four times: 60 people 26 → 40 frames a second, 90 people 15 → 24. Rules unchanged: 15 seeds end the same before and after. Owed: the friend plays a long match on their own computer; Opera.
 - **Status:** ✅ shipped 2026-12-30 · [PR #297](https://github.com/danybgoode/aomx/pull/297) · `public-63aa0596f1cf`, client only ([release record](../docs/release/crowded-match-release-2026-12-30.md)).
+
+## Slice 75 — A first match you can win
+- **Goal:** whoever does what the first match's lessons ask wins it.
+- **Inputs:** found while testing slice 74: obeying the lessons and nothing more lost 5 of 15 openings, all with the same city surprises. The owner asked for an easier tutorial match on 2026-12-30.
+- **Deliverables:** the city's surprises (march, downpour, roadworks, blackout) stay out of the first match with lessons, also from HOW TO PLAY → PRACTICE NOW. They come back in the next match. No rules change.
+- **Acceptance:** `quick_match_test` plays an opening that used to lose and wins it in the three sizes; the 15 openings go from 10 won to 15. Owed: five new players on real phones finishing their first match.
+- **Status:** in review.
