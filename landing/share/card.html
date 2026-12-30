@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- The picture people see when a link is shared. `npm run landing:cards` fills in the data and photographs it at 1200×630. -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:Anton;src:url(../assets/fonts/anton-latin.woff2)}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:Anton,sans-serif;color:#fff6df;background:#171029}
+img{position:absolute}
+.px{image-rendering:pixelated}
+.scene{width:1920px;left:-370px;top:-52px}
+.dusk{position:absolute;inset:0;background:radial-gradient(ellipse 460px 230px at 50% 18%,#0d0819d0 0,#0d081980 55%,#0d081900 100%),linear-gradient(#17102966,#17102900 45%,#17102900 60%,#0d0819f0 88%)}
+.logo{width:510px;left:345px;top:12px;filter:drop-shadow(0 8px 0 #0d081999)}
+.unit{filter:drop-shadow(0 7px 0 #0d081980)}
+.hook{position:absolute;left:0;right:0;bottom:78px;text-align:center;font-size:74px;line-height:1;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;-webkit-text-stroke:14px #0d0819;paint-order:stroke fill}
+.hook b{color:#ffcf4a;font-weight:400}
+.pill{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#ffcf4a;color:#171029;border:4px solid #0d0819;padding:5px 20px 6px;font-size:28px;line-height:1.15;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+/* Pocket */
+.pocket{background:#e6007e}
+.pocket .deck{height:760px;right:0;top:-65px;border-left:12px solid #171029}
+.pocket .logo{left:50px;top:36px;width:560px}
+.pocket .hook,.pocket .pill,.meteoro .hook,.meteoro .pill{left:60px;right:auto;transform:none;text-align:left}
+.pocket .hook{font-size:138px;bottom:96px}
+.pocket .pill,.meteoro .pill{bottom:34px}
+/* Meteoro */
+.meteoro{background:#171029}
+.meteoro .race{width:760px;right:0;top:-70px}
+.meteoro .shade{position:absolute;inset:0;background:linear-gradient(90deg,#171029 37%,#171029e0 43%,#17102980 53%,#17102900 68%)}
+.meteoro .logo{left:50px;top:40px;width:400px}
+.meteoro .hook{font-size:150px;bottom:170px}
+.meteoro .sub{position:absolute;left:62px;bottom:108px;font-size:40px;color:#ffcf4a}
+</style></head><body><script>
+const d=%DATA%;
+const P='../../game/assets/render/',add=(h)=>document.body.insertAdjacentHTML('beforeend',h);
+document.body.className=d.kind;
+const logo='<img class="logo" src="../../game/assets/brand/logo.svg">';
+if(d.kind==='rts'){
+  add(`<img class="px scene" src="${P}menu/home.png"><div class="dusk"></div>`);
+  // [who, x, feet, scale]: blue on the left, red mirrored on the right.
+  const crew=[['barista',210,455,5],['foraneo',-22,470,5],['bicitaxista',62,545,5],['asambleista',250,560,6],['godin',-40,600,6],['mirrey',128,622,6]];
+  for(const side of ['blue','red'])for(const [who,x,feet,k] of crew){
+    const w=(who==='bicitaxista'?58:48)*k,h=(who==='bicitaxista'?56:41)*k;
+    add(`<img class="px unit" src="${P}pixel/${who}_${side}_still.png" style="width:${w}px;top:${feet-h}px;${side==='blue'?`left:${x}px`:`right:${x}px;transform:scaleX(-1)`}">`);
+  }
+  add(logo);
+}else if(d.kind==='pocket')add(`<img class="deck" src="../assets/pocket-cast.webp">${logo}`);
+else add(`<img class="race" src="../assets/play-meteoro.webp"><div class="shade"></div>${logo}<div class="sub">${d.sub}</div>`);
+if(d.hook)add(`<div class="hook">${d.hook}</div>`);
+add(`<div class="pill">${d.pill}</div>`);
+</script></body></html>

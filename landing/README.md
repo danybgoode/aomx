@@ -8,8 +8,9 @@ The promotional page for Battle for La Roma ships in Spanish (`/`, es-MX) and En
 |---|---|
 | `src/index.html` | Markup, styles and scripts, with `{{key}}` placeholders. There is no copy here. |
 | `i18n/es-MX.json`, `i18n/en.json` | Every visible string, plus meta tags and alt text. Both files must carry the same keys. |
-| `assets/` | WebP images, the OG share image, the favicon and the self-hosted Anton font (SIL OFL, `assets/fonts/OFL.txt`) |
-| `static/` | Files copied to the site root as-is (Cloudflare `_headers`) |
+| `assets/` | WebP images, the share pictures (`share-*.jpg`), the favicon and the self-hosted Anton font (SIL OFL, `assets/fonts/OFL.txt`) |
+| `static/` | Files copied to the site root as-is (Cloudflare `_headers` and `_redirects`, `robots.txt`) |
+| `share/card.html` | The drawing behind the share pictures |
 | `../scripts/build-landing.mjs` | Zero-dependency build that writes `dist/landing/` |
 
 Template tags: `{{path.to.key}}`, `{{#each list}}…{{@field}}…{{/each}}` (`{{@}}` for string lists, `{{@index}}` for the position), and `{{json:path}}` for data the page script reads.
@@ -21,6 +22,12 @@ Template tags: `{{path.to.key}}`, `{{#each list}}…{{@field}}…{{/each}}` (`{{
 3. Run `npm run landing:build`, then preview with `python3 -m http.server 8790 --directory dist/landing` and open `http://127.0.0.1:8790/` and `/en/`.
 
 `tests/landing.test.mjs` runs inside `npm test`. It renders both pages and enforces the guide's Spanish spelling rules (*solo*, *coctel*, « » quotes).
+
+## Sharing and search
+
+- **Links to share:** `/` in Spanish, `/en` in English. Each has its own title, text and picture (`meta.og*` and `shareCard` in the locale files). The three game pages have one address for both languages, so their pictures and texts say it in both; the RTS tags live in `game/web_shell.html`, and the assembler writes Pocket's and Meteoro's.
+- `npm run landing:cards` redraws the pictures after a change to the art or the hooks. They stay under 300 KB, because WhatsApp drops heavy ones. Chats keep an old picture for days: to replace one for good, give the file a new name.
+- The build writes `sitemap.xml`, `llms.txt` (from the English copy), the structured data (from the same copy) and a `404.html` per language. Without that last file, Pages answers every wrong address with the home page.
 
 ## Language behavior
 

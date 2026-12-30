@@ -66,6 +66,12 @@ if (mode === 'local') {
     webAssembly.headers.get('content-encoding') === 'br', `${webAssembly.headers.get('content-type') ?? 'missing'} · ${webAssembly.headers.get('content-encoding') ?? 'uncompressed'}`);
   else record('Pocket WebAssembly route', false, String(webAssembly?.status ?? 'no response'));
 
+  // An address that doesn't exist must say so, and robots.txt must not be the home page.
+  const lost = await fetch(`${origin}/no-such-street/`).catch(() => null);
+  record('a wrong address answers 404', lost?.status === 404, String(lost?.status ?? 'no response'));
+  const robots = await fetch(`${origin}/robots.txt`).catch(() => null);
+  record('robots.txt is plain text', /text\/plain/.test(robots?.headers.get('content-type') ?? ''), robots?.headers.get('content-type') ?? '');
+
   // Meteoro's online play needs its match server (Oracle VM tenant `meteoro`) up behind the socket URL it was built with.
   const meteoroHealthUrl = release.meteoro_ws_url?.replace(/^wss:/, 'https:').replace(/\/ws$/, '/api/health');
   const meteoroHealth = meteoroHealthUrl
@@ -96,6 +102,12 @@ record('RTS keeps its own whole build for playing without internet', rtsWorker.i
     const served = release.files.find(entry => entry.path === `play/rts/${name === './' ? 'index.html' : name}`);
     return served && (served.decoded_sha256 ?? served.sha256) === print;
   }));
+for (const page of ['', 'en/', 'play/rts/', 'play/pocket/', 'play/meteoro/']) {
+  const html = fs.readFileSync(path.join(site, page, 'index.html'), 'utf8');
+  const image = html.match(/property="og:image" content="https:\/\/battle-for-la-roma\.pages\.dev\/([^"]+)"/g) ?? [];
+  const file = image[0]?.match(/pages\.dev\/([^"]+)"/)[1];
+  record(`/${page} has one share picture`, image.length === 1 && release.files.some(entry => entry.path === file && entry.bytes < 300 * 1024), file ?? 'none');
+}
 const failed = checks.filter(check => !check.ok);
 console.log(`${failed.length ? `${failed.length} failed` : `all ${checks.length} checks passed`} · ${mode} first-party site check`);
 for (const check of failed) console.error(`FAIL ${check.name}${check.detail ? ` — ${check.detail}` : ''}`);

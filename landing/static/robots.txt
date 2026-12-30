@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://battle-for-la-roma.pages.dev/sitemap.xml

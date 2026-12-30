@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="{{meta.lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1820">
+<title>404 · Battle for La Roma</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Anton;src:url(/assets/fonts/anton-latin.woff2) format("woff2");font-display:swap}
+body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center;background:#0d1820;color:#e8e0cc;font:18px/1.5 system-ui,sans-serif}
+h1{margin:0;font:400 clamp(2.4rem,9vw,4.5rem)/1.05 Anton,sans-serif;text-transform:uppercase;color:#ffcf4a}
+p{margin:0;max-width:34em}
+nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+a{padding:12px 20px;font-weight:800;text-decoration:none;color:#14232b;background:#ffcf4a}
+a+a{color:#fff6df;background:none;outline:2px solid #fff6df;outline-offset:-2px}
+</style>
+</head>
+<body>
+<h1>{{notFound.title}}</h1>
+<p>{{notFound.body}}</p>
+<nav><a href="{{links.web}}">{{notFound.play}}</a><a href="{{meta.url}}">{{notFound.home}}</a></nav>
+</body>
+</html>

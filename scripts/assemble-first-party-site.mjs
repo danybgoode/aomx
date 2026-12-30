@@ -67,6 +67,26 @@ function extractWebPackage(zip, destination) {
   run('unzip', ['-q', zip, '-d', destination]);
 }
 
+// What a chat shows when someone shares a game's own link. The RTS carries its tags in game/web_shell.html.
+function shareTags(game, title, description) {
+  const origin = 'https://battle-for-la-roma.pages.dev';
+  return [
+    `<meta name="description" content="${description}">`,
+    `<link rel="canonical" href="${origin}/play/${game}/">`,
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="Battle for La Roma">',
+    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:description" content="${description}">`,
+    `<meta property="og:url" content="${origin}/play/${game}/">`,
+    `<meta property="og:image" content="${origin}/assets/share-${game}.jpg">`,
+    '<meta property="og:image:type" content="image/jpeg">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    `<meta property="og:image:alt" content="${title}">`,
+    '<meta name="twitter:card" content="summary_large_image">',
+  ];
+}
+
 const publicBuild = process.argv.includes('--public-build') ? process.argv[process.argv.indexOf('--public-build') + 1] : null;
 const pocketBuild = process.argv.includes('--pocket-build') ? process.argv[process.argv.indexOf('--pocket-build') + 1] : null;
 const meteoroDistArg = process.argv.includes('--meteoro-dist') ? process.argv[process.argv.indexOf('--meteoro-dist') + 1] : null;
@@ -110,6 +130,11 @@ fs.rmSync(playRoot, { recursive: true, force: true });
   extractWebPackage(rtsZip, rtsOut);
   extractWebPackage(pocketZip, pocketOut);
   fs.cpSync(meteoroDist, path.join(site, 'play/meteoro'), { recursive: true });
+  const meteoroHtmlPath = path.join(site, 'play/meteoro/index.html');
+  const meteoroHtml = fs.readFileSync(meteoroHtmlPath, 'utf8')
+    .replace(/\s*<meta\s[^>]*?(?:name="(?:description|twitter:card)"|property="og:[^"]*")[^>]*>/g, '');
+  fs.writeFileSync(meteoroHtmlPath, meteoroHtml.replace('</head>', `${shareTags('meteoro', 'Meteoro: Carreritas de La Roma',
+    'Carritos de juguete sobre las mesas de la colonia. Corre gratis contra tus cuates. · Toy cars on the neighborhood\u2019s tables. Race your friends free.').join('\n')}\n</head>`));
   const compressedPayloads = new Map([
     ...compressGodotPayloads(rtsOut),
     ...compressGodotPayloads(pocketOut),
@@ -126,6 +151,7 @@ fs.rmSync(playRoot, { recursive: true, force: true });
   pocketHtml = pocketHtml.replace(/<meta\b(?=[^>]*name=["']viewport["'])[^>]*>/i, tag =>
     tag.replace(/content=["']([^"']*)["']/i, (_, content) => `content="${content.includes('viewport-fit=') ? content : `${content},viewport-fit=cover`}"`));
   const pocketHead = [
+    ...shareTags('pocket', 'La Roma Pocket', 'Cinco juegos cortos para una mano, gratis y sin instalar nada. · Five short one-thumb games, free, nothing to install.'),
     '<link rel="manifest" href="/manifest.webmanifest">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     '<meta name="apple-mobile-web-app-capable" content="yes">',
@@ -151,7 +177,7 @@ fs.rmSync(playRoot, { recursive: true, force: true });
     throw new Error('Pocket Web export did not include its PWA service worker');
   }
 
-  const files = walk(site).filter(file => path.relative(site, file) !== '_headers').sort().map(file => {
+  const files = walk(site).filter(file => !['_headers', '_redirects'].includes(path.relative(site, file))).sort().map(file => {
     const bytes = fs.statSync(file).size;
     if (bytes > maxFileBytes) throw new Error(`${path.relative(site, file)} is ${(bytes / 1048576).toFixed(1)} MiB; Pages Direct Upload allows at most 25 MiB per file`);
     return { path: path.relative(site, file).split(path.sep).join('/'), bytes, sha256: sha256(file), ...(compressedPayloads.get(file) ?? {}) };

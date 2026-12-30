@@ -33,6 +33,7 @@
     "android:export": "node scripts/android-export.mjs",
     "public:export": "node scripts/public-export.mjs",
     "landing:build": "node scripts/build-landing.mjs",
+    "landing:cards": "node scripts/landing-cards.mjs",
     "landing:check": "node scripts/build-landing.mjs --check",
     "site:assemble": "node scripts/assemble-first-party-site.mjs",
     "site:verify": "node scripts/verify-first-party-site.mjs",

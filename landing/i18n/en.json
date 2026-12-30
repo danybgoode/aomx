@@ -4,9 +4,13 @@
     "path": "en",
     "url": "https://battle-for-la-roma.pages.dev/en/",
     "ogLocale": "en_US",
-    "title": "La Roma — RTS and mobile games for Mexico City",
-    "description": "Play Battle for La Roma on your phone, in your browser or on macOS, jump into La Roma Pocket's five mobile games, or race toy cars online in Meteoro. All free, all set in a fictional Mexico City.",
-    "ogAlt": "Battle for La Roma and La Roma Pocket: strategy and mobile games in a fictional Mexico City",
+    "otherOgLocale": "es_MX",
+    "card": "share-en.jpg",
+    "title": "Battle for La Roma: free strategy game set in Mexico City",
+    "description": "Free real-time strategy game set in a fictional Mexico City. Build your base, raise your crew and take La Roma on your phone, in your browser or on macOS.",
+    "ogTitle": "La Roma won't conquer itself",
+    "ogDescription": "Stack cash, build your base and take the Cibeles roundabout before the rent goes up. Battle for La Roma: real-time strategy, free on your phone or in your browser.",
+    "ogAlt": "Two crews face off at the Cibeles roundabout in pixel art, with the Battle for La Roma logo",
     "skip": "Skip to content",
     "currentShort": "EN",
     "otherShort": "ES",
@@ -14,6 +18,10 @@
     "otherLabel": "Español",
     "otherUrl": "/",
     "switchAria": "Ver esta página en español"
+  },
+  "shareCard": {
+    "hook": "It won't <b>conquer itself</b>",
+    "pill": "Play free on your phone or in your browser"
   },
   "links": {
     "web": "/play/rts/",
@@ -100,7 +108,7 @@
     "close": "Close menu"
   },
   "hero": {
-    "kicker": "Neighborhood alert · Roma Norte",
+    "game": "Battle for La Roma · strategy game",
     "title": "From rooftop room <span>to rooftop bar,</span> reservations only.",
     "lede": "A classic real-time strategy game set in a satirical Mexico City. Gather resources, build your base, raise your crew and climb four ages until La Roma is yours.",
     "cta": "Choose your game",
@@ -271,8 +279,7 @@
       }
     ],
     "note": "Fictional factions with game strategies, not portraits of real people. No Regio was harmed in the making of this page (okay, maybe one, but he already asked for a refund).",
-    "unitLabel": "Unique unit · in development",
-    "unitAltPrefix": "Concept art of the unique unit"
+    "unitLabel": "Unique unit · in development"
   },
   "modes": {
     "eyebrow": "04 · What you can play today",
@@ -380,12 +387,24 @@
     "title": "Before it kicks off.",
     "items": [
       {
+        "q": "What is Battle for La Roma?",
+        "a": "A free real-time strategy (RTS) game set in a fictional Mexico City. You gather resources, build a base, train a crew and fight for the neighborhood against the computer or online. It runs on Android, iPhone, web browsers and macOS, in English and Spanish."
+      },
+      {
         "q": "Is it a real strategy game?",
         "a": "Yes. Economy, construction, four ages, combat and territory control, all in real time. If you love classic RTS games, you'll feel right at home (no co-signer required)."
       },
       {
         "q": "How much does it cost?",
         "a": "Nothing. It's free on your phone, in your browser and on macOS. The only fees are the building maintenance dues, and those aren't ours."
+      },
+      {
+        "q": "How long is a match?",
+        "a": "Short ones take about five minutes, roughly one wait for the bus. Full ones, with all four ages, run longer. On a phone you start with the short ones."
+      },
+      {
+        "q": "Is there a leaderboard?",
+        "a": "Yes. Every match you finish against the computer earns points on La Tabla, and each day there's one fight that is the same for everybody. If it goes well, send the challenge link to whoever brags the most."
       },
       {
         "q": "Do I need to know Mexico City to get it?",
@@ -439,5 +458,11 @@
     "note": "The app starts from zero: what you already played in Safari stays in Safari.",
     "close": "Close",
     "open": "Open the game"
+  },
+  "notFound": {
+    "title": "This street is gone",
+    "body": "Either they renamed it or it's a render now. La Roma is right where it always was.",
+    "home": "Go to the home page",
+    "play": "Play free"
   }
 }
