@@ -7,6 +7,7 @@ func _run() -> void:
 		await _look(size)
 	root.size = Vector2i(390, 844)
 	await _hold_a_crew()
+	await _taps_do_it_all()
 	await _aim()
 	await _next_fight()
 	if not failed:
@@ -192,3 +193,42 @@ func _next_fight() -> void:
 	root.add_child(client)
 	check(client.selected_faction == Skirmish.OAXAQUENOS and client.selected_map == wanted and client.selected_difficulty == Skirmish.AI_LEVELS[0], "the last club, map and difficulty are ready")
 	await _close()
+
+## The phone hides these buttons because a tap already gives the order. Each one has to be true.
+func _taps_do_it_all() -> void:
+	await _open()
+	client._set_hands(true)
+	var sim = client.sim
+	var home: int = sim._find(Skirmish.HUMAN, "command_post")
+	var spots := _free_spots(sim.entities[home].pos + Vector2i(5, 5), 9)
+	var rider: int = sim._add_entity(Skirmish.HUMAN, "bicitaxi", spots[0])
+	var fighter: int = sim._add_entity(Skirmish.HUMAN, "melee", spots[2])
+	var thief_target: int = sim._add_entity(1, "worker", spots[5])
+	var worker: int = sim._find(Skirmish.HUMAN, "worker")
+	sim._refresh_visibility()
+	for hidden in client.hud_ui.TOUCHED:
+		check(not client.hud_ui.command_buttons.has(hidden) or not client.hud_ui.command_buttons[hidden].is_visible_in_tree(), "no %s button on a phone" % hidden)
+	await _tap_as([rider], thief_target)
+	check(sim.entities[rider].job == "steal", "a tap on a rival worker steals, not %s" % sim.entities[rider].job)
+	await _tap_as([fighter], thief_target)
+	check(sim.entities[fighter].job == "attack", "a tap on a rival attacks, not %s" % sim.entities[fighter].job)
+	sim.entities[home].hp -= 20
+	await _tap_as([worker], home)
+	check(sim.entities[worker].job == "repair", "a tap on a damaged building repairs, not %s" % sim.entities[worker].job)
+	sim.age_index[Skirmish.HUMAN] = int(sim.content.city.metro_age)
+	var station: Vector2i = sim.metro_stations[0]
+	var crew: Array[int] = [fighter, rider]
+	client._set_selection(crew)
+	client._update_hud()
+	_look_at(station)
+	await process_frame
+	_tap(client._board_to_screen(client._tile_to_screen(station)))
+	check(sim.entities[fighter].job == "metro" and sim.entities[rider].job == "metro", "a tap on the station takes the Metro")
+	await _close()
+
+func _tap_as(who: Array[int], target: int) -> void:
+	client._set_selection(who)
+	client._update_hud()
+	_look_at(client.sim.entities[target].pos)
+	await process_frame
+	_tap(_actor_point(target))
