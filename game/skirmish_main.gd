@@ -60,6 +60,7 @@ const Intro = preload("res://ui/intro.gd")
 const Ending = preload("res://ui/ending.gd")
 const TouchWords = preload("res://ui/touch_words.gd")
 const Loupe = preload("res://ui/loupe.gd")
+const Feel = preload("res://ui/feel.gd")
 const StreetLife = preload("res://ui/street_life.gd")
 const MapEvents = preload("res://ui/map_events.gd")
 const TERRAIN_MARGIN := 7
@@ -202,6 +203,9 @@ var life_seen: Array = []
 var pixel_life_count := -1
 var cast_of: Dictionary = {}  # picture -> [who, color]
 var hud_due := false
+var feel: Feel
+var order_sound := "order-confirm"
+var order_dust: Array[Dictionary] = []
 var loupe: Loupe
 var touch_moved_msec := 0
 var glide := Vector2.ZERO
@@ -431,6 +435,10 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_build_match_hud(layer)
+	feel = Feel.new()
+	add_child(feel)
+	hud_ui.vibration_changed.connect(_set_vibration)
+	hud_ui.held_done.connect(func() -> void: feel.buzz(25))
 	_load_ui_settings()
 	for kind in PresentationCues.RULES.keys():
 		cue_streams[kind] = load("res://assets/audio/%s.wav" % kind)
@@ -492,6 +500,7 @@ func _ready() -> void:
 	_update_hud()
 	call_deferred("_layout_setup")
 	_play_intro()
+	_lift_the_curtain()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_DPI_CHANGE and is_node_ready():
@@ -597,11 +606,14 @@ func _load_ui_settings() -> void:
 			reduced_effects = bool(settings.reduced_effects)
 		else:
 			reduced_effects = reduced_motion
+		if settings is Dictionary and settings.get("vibration") is bool:
+			feel.vibration = settings.vibration
 	_set_ui_scale(ui_scale, false)
 	if home != null:
 		home.surprises.select(0 if city_events else 1)
 	hud_ui.reduced_motion_choice.set_quietly(reduced_motion)
 	hud_ui.reduced_effects_choice.set_quietly(reduced_effects)
+	hud_ui.vibration_choice.set_quietly(feel.vibration)
 	hud_ui.art_style_choice.set_quietly(art_style == "pixel")
 	_apply_art_style()
 	if legacy:
@@ -647,6 +659,11 @@ func _set_reduced_motion(value: bool) -> void:
 	_save_ui_settings()
 	queue_redraw()
 
+func _set_vibration(value: bool) -> void:
+	feel.vibration = value
+	feel.buzz(25)  # so that switching it on is felt
+	_save_ui_settings()
+
 func _set_reduced_effects(value: bool) -> void:
 	reduced_effects = value
 	if value:
@@ -658,7 +675,7 @@ func _set_reduced_effects(value: bool) -> void:
 func _save_ui_settings() -> void:
 	var file := FileAccess.open(ui_settings_path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "look": art_style, "city_events": city_events, "locale": chosen_locale, "intro_seen": intro_seen, "last_fight": last_fight}))
+		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "look": art_style, "city_events": city_events, "locale": chosen_locale, "intro_seen": intro_seen, "vibration": feel.vibration, "last_fight": last_fight}))
 
 func _apply_saved_locale() -> void:
 	if FileAccess.file_exists(ui_settings_path):
@@ -712,13 +729,22 @@ func _audio_changed(persist: bool = true) -> void:
 		voice.volume_db = linear_to_db(maxf(0.001, float(hud_ui.sound_volume.value) / 100.0))
 		if hud_ui.sound_mute.button_pressed or hud_ui.sound_volume.value <= 0:
 			voice.stop()
-	if hud_ui.sound_mute.button_pressed or hud_ui.sound_volume.value <= 0:
+	feel.muted = hud_ui.sound_mute.button_pressed or hud_ui.sound_volume.value <= 0
+	feel.loudness = linear_to_db(maxf(0.001, float(hud_ui.sound_volume.value) / 100.0))
+	if feel.muted:
 		street_voice.stop()
 	if not persist:
 		return
 	var file := FileAccess.open(audio_settings_path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify({"muted": hud_ui.sound_mute.button_pressed, "volume": hud_ui.sound_volume.value}))
+
+## The Web page keeps its own picture up until ours is really on the screen.
+func _lift_the_curtain() -> void:
+	if OS.has_feature("web"):
+		for frame in 3:
+			await get_tree().process_frame
+		JavaScriptBridge.eval("window.laRomaReady && window.laRomaReady()", true)
 
 ## Only for a person opening the game: a client built inside a test, a replay or another scene goes straight to work.
 func _play_intro() -> void:
@@ -847,7 +873,8 @@ func _emit_cue(kind: String, key: String, tile: Vector2i = Vector2i(-1, -1)) -> 
 				chosen = i
 	if chosen >= 0:
 		cue_voices[chosen].stop()
-		cue_voices[chosen].stream = cue_streams[kind]
+		cue_voices[chosen].stream = feel.streams["order-attack"] if kind == "order-confirm" and order_sound == "order-attack" else cue_streams[kind]
+		order_sound = "order-confirm"
 		cue_voice_priority[chosen] = cue_policy.priority(kind)
 		cue_voices[chosen].play()
 	return true
@@ -1010,8 +1037,10 @@ func _build_home(layer: CanvasLayer) -> void:
 	for i in Skirmish.FACTION_IDS.size():
 		setup_factions[Skirmish.FACTION_IDS[i]] = home.club.cards[i]
 	for entry in [["quick", "PARTIDA RÁPIDA", "play"], ["campaign", "CAMPAÑA", "campaign"], ["multiplayer", "MULTIJUGADOR", "online"],
-		["help", "CÓMO JUGAR", "howto"], ["settings", "AJUSTES", "settings"], ["exit", "SALIR", "exit"]]:
+		["help", "CÓMO JUGAR", "howto"], ["settings", "AJUSTES", "settings"], ["full", "PANTALLA COMPLETA", "full"], ["exit", "SALIR", "exit"]]:
 		if entry[0] == "exit" and OS.has_feature("web"):
+			continue
+		if entry[0] == "full" and full_screen_way() == "":
 			continue
 		home.rail.add_station(entry[0], entry[1], entry[2])
 	home.rail.go.connect(_setup_navigation_action)
@@ -1077,8 +1106,27 @@ func _setup_navigation_action(action: String) -> void:
 		"settings":
 			_update_hud()
 			hud_ui.diagnostics.show()
+		"full":
+			if full_screen_way() == "share":
+				# An iPhone's browser only gives a page the whole screen from its home screen.
+				hud_ui.diagnostics.hide()
+				_refresh_home()
+				setup_save_error.text = "Full screen on iPhone: tap Share, then Add to Home Screen."
+			else:
+				get_window().mode = Window.MODE_WINDOWED if get_window().mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 		"exit":
 			get_tree().quit()
+
+## How this browser gives a game the whole screen: "can", "share" (an iPhone, from its home screen) or "" when the
+## game already has it, or it is a computer, or the page around it doesn't allow it.
+static func full_screen_way() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	return str(JavaScriptBridge.eval("""(function () {
+		if (!navigator.maxTouchPoints || !matchMedia('(pointer: coarse)').matches || navigator.standalone === true || !document.fullscreenElement && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) return '';
+		if (document.fullscreenEnabled) return 'can';
+		return window.top === window.self && /iPhone|iPod/.test(navigator.userAgent) ? 'share' : '';
+	})()""", true))
 
 func _press_start() -> void:
 	if home_section == "help":
@@ -1973,6 +2021,7 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 func _process(delta: float) -> void:
 	_step_maqueta_life(delta)
 	_step_pixel_life(delta)
+	_step_feel()
 	_step_rain(delta)
 	_step_street_life()
 	for i in range(cue_effects.size() - 1, -1, -1):
@@ -2498,7 +2547,7 @@ func _step_touch(delta: float) -> void:
 		touch_held += delta
 		if touch_held >= HOLD_TO_DRAW:
 			touch_circle.append(touch_start)
-			Input.vibrate_handheld(15)
+			feel.buzz(15)
 			queue_redraw()
 	if touch_points.is_empty() and glide.length() > 12.0 and not reduced_motion:
 		board_pan += glide * delta
@@ -2634,7 +2683,6 @@ func _order_some(ids: Array[int], screen: Vector2, tile: Vector2i) -> void:
 	selected_id = ids[0]
 	_context_order(screen, tile)
 	selected_ids = everyone
-	Input.vibrate_handheld(10)
 
 func _closest_idle(tile: Vector2i) -> int:
 	var best := -1
@@ -2820,7 +2868,15 @@ func _issue_order(kind: String, target: Variant, tile: Vector2i) -> Dictionary:
 		order_flash_seconds = 0.0
 		if sim.entities.has(selected_id) and kind != "rally":
 			_say(selected_id, "order")
+	if result.ok:
+		if hud_ui.hands:
+			feel.buzz(12 if kind in ["attack", "attack_move", "steal"] else 8)
+		if not reduced_effects and not reduced_motion and kind in GROUND_ORDERS:
+			# They push off from where they stand: the answer is also under their feet.
+			for id in _selected_people().slice(0, 12):
+				order_dust.append({"at": _actor_ground(sim.entities[id]), "start": pixel_clock})
 	if result.ok and not online:
+		order_sound = "order-attack" if kind in ["attack", "attack_move", "steal"] else "order-confirm"
 		cue_serial += 1
 		_emit_cue("order-confirm", "%s:order:%d" % [match_id, cue_serial], tile)
 	return result
@@ -2957,6 +3013,8 @@ func _flash_order(tile: Vector2i, message: String, ok: bool, pending: bool = fal
 	order_flash_seconds = 1.6
 	sim.feedback = message
 	if not ok and not pending:
+		if hud_ui.hands:
+			feel.buzz(35)
 		cue_serial += 1
 		_emit_cue("order-reject", "%s:rejected:%d" % [match_id, cue_serial], tile)
 
@@ -4553,6 +4611,27 @@ func _step_pixel_life(delta: float) -> void:
 	pixel_fallen = pixel_fallen.filter(func(gone: Dictionary) -> bool: return pixel_clock - gone.start < 4200.0)
 	if busy:
 		queue_redraw()
+
+func _step_feel() -> void:
+	if sim == null or choosing_faction or replay_active or offline_replay:
+		return
+	var screen := get_viewport_rect()
+	var seen := Rect2(_screen_to_board(Vector2.ZERO), screen.size / board_zoom)
+	feel.step(sim, _board_id(), pixel_clock, seen, _actor_ground, hud_ui.hands, reduced_effects or reduced_motion)
+	position = feel.jolt()
+	order_dust = order_dust.filter(func(puff: Dictionary) -> bool: return pixel_clock - float(puff.start) < BuildingLife.PUFF * 5)
+	if not feel.blows.is_empty() or not order_dust.is_empty():
+		queue_redraw()
+
+## Four chips of light that jump out of whoever took the blow.
+func _draw_blows() -> void:
+	for blow in feel.blows:
+		var share := clampf((pixel_clock - float(blow.start)) / Feel.BLOW_MS, 0.0, 1.0)
+		var out := 5.0 + 11.0 * sqrt(share)
+		var size := 6.0 if share < 0.35 else 4.0 if share < 0.7 else 3.0
+		for ray: Vector2 in ([Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)] if blow.turn == 0 else [Vector2(0.75, 0.75), Vector2(-0.75, 0.75), Vector2(0.75, -0.75), Vector2(-0.75, -0.75)]):
+			var at: Vector2 = (blow.at + Vector2(0, -20) + ray * out).round()
+			_draw_block(Rect2(at - Vector2.ONE * size * 0.5, Vector2.ONE * size), Color("fff6df") if share < 0.45 else Color("ffcf4a"))
 
 func _is_building_seen(e: Dictionary) -> bool:
 	return not sim._is_enemy(Skirmish.HUMAN, e.side) or sim.is_entity_visible(Skirmish.HUMAN, e)
@@ -6209,8 +6288,11 @@ func _draw() -> void:
 	for fall in falling:
 		_draw_fall(fall)
 	if art_style == "pixel":
+		for puff in order_dust:
+			_draw_fx("puff", puff.at, clampi(int((pixel_clock - float(puff.start)) / BuildingLife.PUFF), 0, 4))
 		for puff in building_life.puffs:
 			_draw_fx("puff", puff.at, mini(4, int((pixel_clock - puff.start) / BuildingLife.PUFF)))
+	_draw_blows()
 	for chip in fx_debris:
 		var at: Vector2 = chip.pos - Vector2(0, chip.z)
 		draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(chip.color, clampf(float(chip.life), 0.0, 1.0)))

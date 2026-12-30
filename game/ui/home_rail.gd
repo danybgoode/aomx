@@ -98,8 +98,10 @@ func _place() -> void:
 				if section == "exit":
 					station.position.y = size.y - 66.0 * k
 			"side":
-				station.size = Vector2(48, 46)
-				station.position = Vector2((size.x - 48.0) * 0.5, top + i * 52.0)
+				# A short phone still shows every station whole.
+				var side_step := minf(52.0, (size.y - top - 2.0) / stations.size())
+				station.size = Vector2(48, side_step - 6.0)
+				station.position = Vector2((size.x - 48.0) * 0.5, top + i * side_step)
 			"tall":
 				var step := size.x / stations.size()
 				station.size = Vector2(56, 52)

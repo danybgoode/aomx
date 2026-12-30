@@ -83,6 +83,11 @@ const pocketHtmlPath = path.join(site, 'play/pocket/index.html');
 const pocketHtml = fs.readFileSync(pocketHtmlPath, 'utf8');
 record('Pocket embeds offline-safe controls and iOS viewport settings', /bflr-pocket-tools/.test(pocketHtml) &&
   /viewport-fit=cover/.test(pocketHtml) && !/pocket-controls\.(?:css|js)/.test(pocketHtml));
+const rtsHtml = fs.readFileSync(path.join(site, 'play/rts/index.html'), 'utf8');
+const rtsManifest = JSON.parse(fs.readFileSync(path.join(site, 'play/rts/manifest.webmanifest'), 'utf8'));
+record('RTS has its own loading page and opens full screen from a phone', /laRomaReady/.test(rtsHtml) && !/\$GODOT/.test(rtsHtml) &&
+  rtsManifest.display === 'fullscreen' && rtsManifest.icons.every(icon => fs.existsSync(path.join(site, 'play/rts', icon.src))) &&
+  ['loading.png', 'logo.png', 'letters.woff2', 'icon-180.png'].every(name => fs.existsSync(path.join(site, 'play/rts', name))));
 const failed = checks.filter(check => !check.ok);
 console.log(`${failed.length ? `${failed.length} failed` : `all ${checks.length} checks passed`} · ${mode} first-party site check`);
 for (const check of failed) console.error(`FAIL ${check.name}${check.detail ? ` — ${check.detail}` : ''}`);

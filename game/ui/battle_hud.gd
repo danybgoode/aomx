@@ -14,6 +14,8 @@ signal import_save_requested
 signal ui_scale_changed(value: float)
 signal reduced_motion_changed(value: bool)
 signal art_style_changed(maqueta: bool)
+signal vibration_changed(value: bool)
+signal held_done
 signal reduced_effects_changed(value: bool)
 signal new_match_requested
 signal next_act_requested
@@ -25,6 +27,7 @@ signal crew_requested(which: String, held: bool)
 
 const StoryPicture = preload("res://ui/story_picture.gd")
 const HudSkin = preload("res://ui/hud_skin.gd")
+const Feel = preload("res://ui/feel.gd")
 const EdgeArrow = preload("res://ui/edge_arrow.gd")
 const Loupe = preload("res://ui/loupe.gd")
 const PictureChoice = preload("res://ui/picture_choice.gd")
@@ -207,6 +210,7 @@ var art_style_choice: Button
 ## The player's club, so its own people keep their names on the buttons.
 var club := ""
 var reduced_effects_choice: Button
+var vibration_choice: Button
 var user_scale := 1.0
 var result_panel: Panel
 var result_over_street := false
@@ -1742,6 +1746,10 @@ func _build_settings() -> void:
 	for part in [["slider", HudSkin.STATIONS.settings.lightened(0.6)], ["grabber_area", HudSkin.STATIONS.settings], ["grabber_area_highlight", HudSkin.STATIONS.settings]]:
 		sound_volume.add_theme_stylebox_override(part[0], HudSkin.bar(part[1], 5, 5))
 	_setting(column, "Volume", sound_volume)
+	vibration_choice = _switch(column, "Vibration")
+	vibration_choice.toggled.connect(func(value: bool) -> void: vibration_changed.emit(value))
+	# An iPhone's browser cannot vibrate, and a switch that does nothing is worse than none.
+	vibration_choice.get_parent().visible = Feel.can_vibrate()
 	reduced_motion_choice = _switch(column, "Less movement")
 	reduced_motion_choice.toggled.connect(func(value: bool) -> void: reduced_motion_changed.emit(value))
 	reduced_effects_choice = _switch(column, "Fewer effects")
@@ -1928,7 +1936,7 @@ func _process(delta: float) -> void:
 			var which := crew_held
 			crew_held = ""
 			crew_hold_used = true
-			Input.vibrate_handheld(25)
+			held_done.emit()
 			crew_requested.emit(which, true)
 	if need_panel.visible:
 		_place_needs()
