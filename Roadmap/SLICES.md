@@ -543,4 +543,4 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Inputs:** owner's request on 2026-12-30: polish search, metadata and the share preview, and an English address to share.
 - **Deliverables:** a share picture per language and one per game, drawn from the game's own art; `/en` shares in English; titles and descriptions that say what the game is; the game's name in the page's main heading; three new answers; all four clubs in the page's HTML; structured data, `sitemap.xml`, `robots.txt`, `llms.txt`; wrong addresses answer 404.
 - **Acceptance:** `tests/landing.test.mjs` and `site:verify` hold: one picture per page, under 300 KB.
-- **Status:** 🚧 in review.
+- **Status:** ✅ shipped 2026-12-30 · [PR #309](https://github.com/danybgoode/aomx/pull/309) · website only, `public-d604abfac35b`, `pocket-d604abfac35b` ([release record](../docs/release/share-links-release-2026-12-30.md)).
