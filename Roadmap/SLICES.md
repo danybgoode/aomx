@@ -522,3 +522,18 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Deliverables:** a whole build kept on the phone, so it opens without internet; a newer one comes before the game starts, so friends always meet with the same; a card that explains how to keep it, in both languages, from the last station of the menu and once after the first finished match; an icon that reaches the edges; its own opening picture; buttons off the Dynamic Island and the home bar. The pause menu is no longer covered by a lesson.
 - **Acceptance:** `site:verify` checks the kept build. On a simulated iPhone 16 Pro (iOS 18.5): added from Safari, opened with the server off, played upright and on its side. In Chromium: opens without a server and moves to a newer build. Owed: a real iPhone.
 - **Status:** ✅ shipped 2026-12-30 · [PR #303](https://github.com/danybgoode/aomx/pull/303), [PR #304](https://github.com/danybgoode/aomx/pull/304) · `public-e91f2d751991`, `android-e91f2d751991`, client only ([release record](../docs/release/rts-app-release-2026-12-30.md)).
+
+## Slice 78 — The website shows the game as it is now
+- **Goal:** whoever arrives at the website can take the game the way their device allows.
+- **Inputs:** the owner asked on 2026-12-30 whether the site had the APK. It didn't, and it still called two playable maps "coming soon".
+- **Deliverables:** Android, iPhone and macOS buttons on the RTS card and the poster; a dialog with the iPhone steps; the RTS first on phones; pictures taken from the game; the six playable places, 2 v 2 online and answers about phones; what the leaderboard sends, in the privacy answer.
+- **Acceptance:** `landing:check` holds in both languages; no sideways scrolling on a computer or a phone.
+- **Status:** ✅ shipped 2026-12-30 · [PR #306](https://github.com/danybgoode/aomx/pull/306) · published with slice 79 ([release record](../docs/release/rts-tabla-release-2026-12-30.md)).
+
+## Slice 79 — The RTS on La Tabla and the fight of the day
+- **Goal:** a solo match is worth coming back for: it earns points, and once a day everybody has the same fight.
+- **Inputs:** owner's go-ahead on 2026-12-30 for steps 1 and 2 of the leaderboard answer (artifacts hub `laroma/2026-12-30-rts-app-and-tabla`).
+- **Deliverables:** a finished solo match is sent (5 to 10 KB) and the host plays it again before giving points; the fight of the day (club, rival and streets from the day's seed); a trophy station in the menu with today's board and the week's, for this game or all; points, another go and a challenge link on the result card; one name for the RTS and Pocket on our site, and a code to take it to another device; matches finished offline wait on the device. Long replays run at the lowest CPU priority. No rules or database change; flag `pocket.rts_enabled`.
+- **Acceptance:** `rts-tabla:integration` holds: the real client plays the fight of the day against a real host, a tampered match is refused, a resumed one counts. Owed: a challenge between two people on real phones.
+- **Not doing:** a private table for a group of friends (owner's decision, 2026-12-30). The world ranking keeps its place further down until about 30 people play each week, and Meteoro waits until its server decides its races.
+- **Status:** ✅ shipped 2026-12-30 · [PR #307](https://github.com/danybgoode/aomx/pull/307) · host `7d3a95c`, `public-7d3a95c36dd8`, `android-7d3a95c36dd8`, `pocket-7d3a95c36dd8` ([release record](../docs/release/rts-tabla-release-2026-12-30.md)).
