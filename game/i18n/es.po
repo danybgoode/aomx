@@ -8276,8 +8276,13 @@ msgstr "Creando sala…"
 
 #: skirmish_main.gd
 #, c-format
-msgid "Crew saved: %d people. Tap it to call them, hold it to change it."
-msgstr "Banda guardada: %d personas. Toca para llamarla, deja el dedo para cambiarla."
+msgid "Crew %d is now these %d people."
+msgstr "La banda %d ahora son estas %d personas."
+
+#: skirmish_main.gd
+#, c-format
+msgid "Crew %d saved: %d people. To change it, select others and hold its button."
+msgstr "Banda %d guardada: %d personas. Para cambiarla, escoge a otros y deja el dedo en su botón."
 
 #: skirmish_main.gd
 msgid "Daddy's card: click an empty building. Esc cancels."
@@ -9492,6 +9497,11 @@ msgstr "Tres en la fila es el límite. Espera a que salga uno o cancela uno."
 
 #: skirmish_main.gd
 #, c-format
+msgid "To change crew %d: select the people you want, then hold this button."
+msgstr "Para cambiar la banda %d: escoge a quienes quieras y deja el dedo en este botón."
+
+#: skirmish_main.gd
+#, c-format
 msgid "TO REACH THE %s AGE"
 msgstr "PARA LLEGAR A LA EDAD %s"
 
@@ -9935,7 +9945,7 @@ msgstr "MOVER"
 msgid "Move and engage visible enemies in range."
 msgstr "Muévete y ataca a los enemigos a la vista y a tu alcance."
 
-#: ui/battle_hud.gd
+#: ui/battle_hud.gd ui/edge_arrow.gd
 msgid "Move the camera there"
 msgstr "Lleva la cámara ahí"
 

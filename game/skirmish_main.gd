@@ -35,6 +35,8 @@ const EDGE_PAN_SPEED := 480.0
 const UNIT_ART_SCALE := 0.75
 const BOSS_ART_SCALE := 1.35
 const PICK_RADIUS := 22.0
+const HOLD_TO_AIM := 0.18
+const PHONE_ZOOM := 1.35
 const HOLD_TO_DRAW := 0.25  # seconds a finger rests before it draws a circle
 const TAP_SLOP := 12.0
 const DOUBLE_TAP_MSEC := 350
@@ -56,6 +58,7 @@ const Daylight = preload("res://ui/daylight.gd")
 const Intro = preload("res://ui/intro.gd")
 const Ending = preload("res://ui/ending.gd")
 const TouchWords = preload("res://ui/touch_words.gd")
+const Loupe = preload("res://ui/loupe.gd")
 const StreetLife = preload("res://ui/street_life.gd")
 const MapEvents = preload("res://ui/map_events.gd")
 const TERRAIN_MARGIN := 7
@@ -189,6 +192,8 @@ var touch_pinch_distance := 0.0
 var touch_group_mode := false
 var touch_held := 0.0
 var touch_circle := PackedVector2Array()
+var touch_aim := Vector2.INF
+var loupe: Loupe
 var touch_moved_msec := 0
 var glide := Vector2.ZERO
 var last_tap_id := -1
@@ -261,6 +266,9 @@ var fog_texture: ImageTexture
 var fog_key := ""
 var fog_sim := 0
 var intro_seen := false
+## Club, map and difficulty of the last quick match, ready for the next one.
+var last_fight := {}
+var remember_fight := DisplayServer.get_name() != "headless"
 var ending: Ending
 var ending_board := 0  # the match somebody is watching live: only that one gets an ending
 var fog_band := 0
@@ -505,7 +513,9 @@ func _build_match_hud(layer: CanvasLayer) -> void:
 	hud_ui.look_requested.connect(_navigate_minimap)
 	hud_ui.idle_requested.connect(_select_next_idle)
 	hud_ui.crew_requested.connect(_pick_crew)
-	hud_ui.set_hands(TouchWords.on_phone())
+	_set_hands(TouchWords.on_phone())
+	loupe = Loupe.new()
+	hud_ui.add_child(loupe)
 	hud_ui.minimap.terrain_classifier = Callable(self, "_terrain_id")
 	hud_ui.menu_requested.connect(_toggle_diagnostics)
 	hud_ui.pause_requested.connect(_toggle_pause)
@@ -545,6 +555,14 @@ func _toggle_diagnostics() -> void:
 	hud_ui.diagnostics.visible = not hud_ui.diagnostics.visible
 	_update_hud()
 
+func _set_last_fight() -> void:
+	if not remember_fight or last_fight.is_empty():
+		return
+	if last_fight.get("club") in Skirmish.FACTION_IDS:
+		_select_faction(last_fight.club)
+	_choose_map(Skirmish.MAP_IDS.find(str(last_fight.get("map", ""))))
+	_choose_difficulty(Skirmish.AI_LEVELS.find(str(last_fight.get("spice", ""))))
+
 func _load_ui_settings() -> void:
 	var legacy := not FileAccess.file_exists(ui_settings_path) and FileAccess.file_exists(legacy_ui_settings_path)
 	var path := legacy_ui_settings_path if legacy else ui_settings_path
@@ -563,6 +581,8 @@ func _load_ui_settings() -> void:
 			art_style = settings.look
 		if settings is Dictionary and settings.get("intro_seen") is bool:
 			intro_seen = settings.intro_seen
+		if settings is Dictionary and settings.get("last_fight") is Dictionary:
+			last_fight = settings.last_fight
 		if settings is Dictionary and settings.get("reduced_effects") is bool:
 			reduced_effects = bool(settings.reduced_effects)
 		else:
@@ -628,7 +648,7 @@ func _set_reduced_effects(value: bool) -> void:
 func _save_ui_settings() -> void:
 	var file := FileAccess.open(ui_settings_path, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "look": art_style, "city_events": city_events, "locale": chosen_locale, "intro_seen": intro_seen}))
+		file.store_string(JSON.stringify({"version": 2, "scale": ui_scale, "reduced_motion": reduced_motion, "reduced_effects": reduced_effects, "look": art_style, "city_events": city_events, "locale": chosen_locale, "intro_seen": intro_seen, "last_fight": last_fight}))
 
 func _apply_saved_locale() -> void:
 	if FileAccess.file_exists(ui_settings_path):
@@ -692,7 +712,7 @@ func _audio_changed(persist: bool = true) -> void:
 
 ## Only for a person opening the game: a client built inside a test, a replay or another scene goes straight to work.
 func _play_intro() -> void:
-	if get_tree().current_scene != self or DisplayServer.get_name() == "headless" or art_style != "pixel" or reduced_motion or invite_code != "":
+	if get_tree().current_scene != self or DisplayServer.get_name() == "headless" or art_style != "pixel" or reduced_motion or invite_code != "" or intro_seen and TouchWords.on_phone():
 		return
 	var above := CanvasLayer.new()
 	above.layer = 60
@@ -862,11 +882,21 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		pointer_is_touch = true
 		if hud_ui != null:
-			hud_ui.set_hands(true)
+			_set_hands(true)
 	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
 		pointer_is_touch = false
 		if hud_ui != null:
-			hud_ui.set_hands(TouchWords.on_phone())
+			_set_hands(TouchWords.on_phone())
+
+func _set_hands(value: bool) -> void:
+	if hud_ui.hands == value:
+		return
+	hud_ui.set_hands(value)
+	# People are bigger under a finger.
+	_apply_resize_zoom(get_viewport().get_visible_rect().size)
+	if not choosing_faction:
+		_navigate_minimap(hud_ui.minimap.camera_tile)
+		_update_hud()
 
 func _pan_at_screen_edge(delta: float) -> void:
 	if pointer_is_touch or not touch_points.is_empty() or drag_active or hud_ui.diagnostics.visible or hud_ui.choice_panel.visible or hud_ui.result_panel.visible or hud_ui.story_panel.visible:
@@ -1018,6 +1048,7 @@ func _build_home(layer: CanvasLayer) -> void:
 	home.dress(art)
 	_select_faction(selected_faction)
 	_choose_map(0)
+	_set_last_fight()
 	_refresh_campaign_setup()
 
 func _setup_navigation_action(action: String) -> void:
@@ -1856,6 +1887,11 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	replay_frame_count = 0
 	replay_button.hide()
 	var level := selected_difficulty if difficulty.is_empty() else difficulty
+	if remember_fight and not campaign_mode and not team_mode:
+		var fight := {"club": faction, "map": selected_map, "spice": level}
+		if fight != last_fight:
+			last_fight = fight
+			_save_ui_settings()
 	var map_seed := next_map_seed if selected_map in RulesContent.EXPANSION_MAP_IDS and not campaign_mode else 1
 	sim = Skirmish.new(faction, {}, map_seed, level, selected_map, selected_opponent, selected_mission if campaign_mode else "", "la_roma" if campaign_mode else selected_objective, team_mode, city_events and not campaign_mode)
 	outbox.content_version = sim.content.content_id
@@ -1948,6 +1984,7 @@ func _process(delta: float) -> void:
 			income_floats.remove_at(i)
 		queue_redraw()
 	_step_touch(delta)
+	_step_screen()
 	if choosing_faction or paused or hud_ui.restart_scrim.visible or hud_ui.story_panel.visible:
 		return
 	_pan_at_screen_edge(delta)
@@ -2363,13 +2400,19 @@ func _handle_board_touch(event: InputEvent) -> void:
 			elif touch_points.size() == 2:
 				touch_multifinger = true
 				touch_circle.clear()
+				touch_aim = Vector2.INF
 				touch_pinch_distance = _touch_distance()
 			return
 		if not touch_points.has(touch.index):
 			return
 		var alone := touch_points.size() == 1 and not touch_multifinger and not touch.canceled
+		var aimed := touch_aim
+		touch_aim = Vector2.INF
 		touch_points.erase(touch.index)
-		if alone and touch_circle.size() > 2:
+		if aimed != Vector2.INF:
+			if alone and not _touch_hits_ui(touch.position):
+				_click_board(touch.position)
+		elif alone and touch_circle.size() > 2:
 			_select_circle(touch_circle)
 		elif alone and not touch_moved and touch_start.distance_to(touch.position) < TAP_SLOP:
 			_tap_board(touch.position)
@@ -2386,6 +2429,10 @@ func _handle_board_touch(event: InputEvent) -> void:
 	var previous: Vector2 = touch_points[drag.index]
 	if touch_points.size() == 1:
 		touch_points[drag.index] = drag.position
+		if touch_aim != Vector2.INF:
+			touch_aim = drag.position
+			queue_redraw()
+			return
 		if not touch_circle.is_empty():
 			touch_circle.append(drag.position)
 			queue_redraw()
@@ -2422,9 +2469,16 @@ func _step_touch(delta: float) -> void:
 		# The board hears nothing while it waits, not even a finger going up.
 		touch_points.clear()
 		touch_circle.clear()
+		touch_aim = Vector2.INF
 		glide = Vector2.ZERO
 		return
-	if touch_points.size() == 1 and not touch_moved and not touch_multifinger and touch_circle.is_empty() and target_mode.is_empty():
+	if touch_points.size() == 1 and not touch_moved and not touch_multifinger and touch_aim == Vector2.INF and (target_mode != "" or placing):
+		# Something needs an exact place: rest, look through the glass, let go.
+		touch_held += delta
+		if touch_held >= HOLD_TO_AIM:
+			touch_aim = touch_start
+			queue_redraw()
+	if touch_points.size() == 1 and not touch_moved and not touch_multifinger and touch_circle.is_empty() and target_mode.is_empty() and not placing:
 		touch_held += delta
 		if touch_held >= HOLD_TO_DRAW:
 			touch_circle.append(touch_start)
@@ -2435,6 +2489,31 @@ func _step_touch(delta: float) -> void:
 		glide *= pow(0.02, delta)
 		_keep_in_city()
 
+## The phone's screen follows the street: messages step off your people, an arrow points at trouble, the glass follows the finger.
+func _step_screen() -> void:
+	if not hud_ui.thumbs() or choosing_faction:
+		loupe.hide()
+		return
+	if touch_aim != Vector2.INF:
+		loupe.look_at_finger(touch_aim, get_viewport().get_visible_rect().size)
+	else:
+		loupe.hide()
+	hud_ui.dodge(_selected_rects())
+	if hud_ui.notification_age > 0.0 and hud_ui.notification_tile.x >= 0:
+		var busy: Array[Rect2] = [hud_ui.minimap.get_rect(), hud_ui.idle_button.get_rect(), hud_ui.objective_panel.get_rect()]
+		var street := _playfield_screen_rect()
+		street.size.y = hud_ui.street_bottom() - street.position.y
+		hud_ui.edge_arrow.point_to(_board_to_screen(_tile_to_screen(hud_ui.notification_tile)), street, busy)
+	else:
+		hud_ui.edge_arrow.hide()
+
+func _selected_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for id in _selected_people():
+		var feet := _board_to_screen(_actor_ground(sim.entities[id]))
+		rects.append(Rect2(feet - Vector2(13, 38) * board_zoom, Vector2(26, 44) * board_zoom))
+	return rects
+
 func _click_board(screen: Vector2) -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
@@ -2444,6 +2523,13 @@ func _click_board(screen: Vector2) -> void:
 	_unhandled_input(click)
 	click.pressed = false
 	_unhandled_input(click)
+
+func _crew_health() -> Array[int]:
+	var sums: Array[int] = [0, 0]
+	for id in _selected_people():
+		sums[0] += int(sim.entities[id].hp)
+		sums[1] += int(sim.max_health(sim.entities[id]))
+	return sums
 
 func _selected_people() -> Array[int]:
 	var people: Array[int] = []
@@ -2584,10 +2670,14 @@ func _pick_crew(which: String, held: bool = false) -> void:
 		var ids := _crew(which)
 		var people := _selected_people()
 		if which in ["one", "two"] and (ids.is_empty() or held):
-			if people.is_empty():
+			var number := 1 if which == "one" else 2
+			var same := people.size() == ids.size() and people.all(func(id: int) -> bool: return id in ids)
+			if people.is_empty() or same:
+				if not ids.is_empty():
+					hud_ui.show_notice(tr("To change crew %d: select the people you want, then hold this button.") % number, true)
 				return
-			crews[0 if which == "one" else 1] = people
-			hud_ui.show_notice(tr("Crew saved: %d people. Tap it to call them, hold it to change it.") % people.size())
+			crews[number - 1] = people
+			hud_ui.show_notice((tr("Crew %d is now these %d people.") if held else tr("Crew %d saved: %d people. To change it, select others and hold its button.")) % [number, people.size()], true)
 		elif ids.is_empty():
 			return
 		else:
@@ -2614,7 +2704,11 @@ func _touch_distance() -> float:
 func _touch_hits_ui(point: Vector2) -> bool:
 	if hud_ui == null:
 		return false
-	for control: Control in [hud_ui.top, hud_ui.bottom, hud_ui.objective_panel,
+	if hud_ui.thumbs():
+		for control: Control in hud_ui.touch_areas():
+			if control.get_global_rect().has_point(point):
+				return true
+	for control: Control in [hud_ui.diagnostics, hud_ui.choice_panel, hud_ui.need_panel, hud_ui.result_panel, hud_ui.story_panel, hud_ui.restart_scrim] if hud_ui.thumbs() else [hud_ui.top, hud_ui.bottom, hud_ui.objective_panel,
 		hud_ui.minimap, hud_ui.idle_button, hud_ui.crew_row, hud_ui.diagnostics, hud_ui.choice_panel, hud_ui.need_panel, hud_ui.notification_panel,
 		hud_ui.result_panel, hud_ui.story_panel, hud_ui.restart_scrim]:
 		if control.is_visible_in_tree() and control.get_global_rect().has_point(point):
@@ -2858,7 +2952,7 @@ func _change_zoom(delta: float) -> void:
 func _default_board_zoom(view: Vector2) -> float:
 	# Keep the touch board legible; its minimap handles navigation in narrow layouts.
 	if view.x < 620.0 or view.y < 560.0:
-		return 1.1
+		return PHONE_ZOOM if hud_ui != null and hud_ui.hands else 1.1
 	return clampf(1.25 * minf(view.x / 1280.0, view.y / 800.0), 1.0, 1.9)
 
 func _apply_resize_zoom(view: Vector2) -> void:
@@ -3864,8 +3958,8 @@ func _update_hud() -> void:
 			if not actor.queue.is_empty():
 				var first: Dictionary = actor.queue[0]
 				stats = tr("Queue %d: %s %ds") % [actor.queue.size(), GameText.name(str(first.role), _club(Skirmish.HUMAN)), ceili(float(first.remaining) / 10.0)]
-		ui.set_selection(_actor_texture(actor), tr("%d UNITS") % selected_ids.size() if selected_ids.size() > 1 else GameText.name(str(actor.kind), _club(actor.side)),
-			actor.hp if selected_ids.size() <= 1 else 0, max_hp if selected_ids.size() <= 1 else 0,
+		ui.set_selection(_actor_texture(actor), ("× %d" if ui.thumbs() else tr("%d UNITS")) % selected_ids.size() if selected_ids.size() > 1 else GameText.name(str(actor.kind), _club(actor.side)),
+			actor.hp if selected_ids.size() <= 1 else _crew_health()[0] if ui.thumbs() else 0, max_hp if selected_ids.size() <= 1 else _crew_health()[1] if ui.thumbs() else 0,
 			"Group selected" if selected_ids.size() > 1 else activity, tr("%d selected • tap a portrait for one") % selected_ids.size() if selected_ids.size() > 1 else stats)
 		var about: Dictionary = Canon.rts(str(actor.kind), _club(actor.side))
 		var about_text := "%s\n%s" % [tr(about.plain), tr(about.joke)] if not about.is_empty() and selected_ids.size() <= 1 else ""
@@ -5984,8 +6078,11 @@ func _draw() -> void:
 		if selected or id == hovered_entity_id or e.hp < max_hp or e.job == "attack":
 			var bar_width := 64.0 if is_boss else 42.0 if is_building else 24.0
 			var bar_y := -art.pivot(art_id).y * art_scale - 4.0
-			draw_rect(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width, 4)), Color("242a2b"))
-			draw_rect(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width * clampf(float(e.hp) / max_hp, 0, 1), 4)),
+			var bar_h := 5.0 if hud_ui.hands else 4.0
+			if hud_ui.hands:
+				draw_rect(Rect2(ground + Vector2(-bar_width * 0.5 - 1.0, bar_y - 1.0), Vector2(bar_width + 2.0, bar_h + 2.0)), Color("120d22"))
+			draw_rect(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width, bar_h)), Color("242a2b"))
+			draw_rect(Rect2(ground + Vector2(-bar_width * 0.5, bar_y), Vector2(bar_width * clampf(float(e.hp) / max_hp, 0, 1), bar_h)),
 				Color("67d69a") if sim._team(e.side) == 0 else Color("e76b62"))
 		if e.job == "trick" and e.progress > 0 and sim.content.tricks.has(e.kind):
 			var share := clampf(float(e.progress) / float(sim.content.tricks[e.kind].ticks), 0.0, 1.0)
@@ -6060,8 +6157,8 @@ func _draw() -> void:
 		draw_rect(Rect2(center + Vector2(-9, -40), Vector2(18, 18)), Color(0.06, 0.09, 0.12, tint.a * 0.8))
 		draw_string(ThemeDB.fallback_font, center + Vector2(-7, -26), "!" if critical else "+",
 			HORIZONTAL_ALIGNMENT_CENTER, 14, 17, tint)
-	if placing:
-		var preview_tile := _screen_to_tile(get_global_mouse_position())
+	if placing and (not hud_ui.hands or touch_aim != Vector2.INF):
+		var preview_tile := _screen_to_tile(touch_aim if touch_aim != Vector2.INF else get_global_mouse_position())
 		var valid: bool = sim._clear_footprint(preview_tile, Skirmish.HUMAN) and _building_reason(build_kind).is_empty()
 		for oy in range(2):
 			for ox in range(2):

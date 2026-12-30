@@ -8276,8 +8276,13 @@ msgstr "Creating room…"
 
 #: skirmish_main.gd
 #, c-format
-msgid "Crew saved: %d people. Tap it to call them, hold it to change it."
-msgstr "Crew saved: %d people. Tap it to call them, hold it to change it."
+msgid "Crew %d is now these %d people."
+msgstr "Crew %d is now these %d people."
+
+#: skirmish_main.gd
+#, c-format
+msgid "Crew %d saved: %d people. To change it, select others and hold its button."
+msgstr "Crew %d saved: %d people. To change it, select others and hold its button."
 
 #: skirmish_main.gd
 msgid "Daddy's card: click an empty building. Esc cancels."
@@ -9492,6 +9497,11 @@ msgstr "Three in line is the limit. Wait for one to come out, or cancel one."
 
 #: skirmish_main.gd
 #, c-format
+msgid "To change crew %d: select the people you want, then hold this button."
+msgstr "To change crew %d: select the people you want, then hold this button."
+
+#: skirmish_main.gd
+#, c-format
 msgid "TO REACH THE %s AGE"
 msgstr "TO REACH THE %s AGE"
 
@@ -9935,7 +9945,7 @@ msgstr "MOVE"
 msgid "Move and engage visible enemies in range."
 msgstr "Move and engage visible enemies in range."
 
-#: ui/battle_hud.gd
+#: ui/battle_hud.gd ui/edge_arrow.gd
 msgid "Move the camera there"
 msgstr "Move the camera there"
 
