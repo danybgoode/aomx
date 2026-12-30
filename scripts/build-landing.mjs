@@ -35,18 +35,20 @@ function lookup(data, path) {
   return path.split('.').reduce((v, k) => (v == null ? undefined : v[k]), data);
 }
 
-// Counts the characters a reader sees, skipping inline markup such as <strong>.
-// Used only to compare copy lengths; nothing it returns is written to the page.
-function visibleLength(text) {
-  let count = 0;
-  let inTag = false;
+// The text a reader sees, without inline markup such as <strong>. A <br> becomes a space.
+function visibleText(text) {
+  let out = '';
+  let tag = null;
   for (const ch of text) {
-    if (ch === '<') inTag = true;
-    else if (ch === '>') inTag = false;
-    else if (!inTag) count += 1;
+    if (ch === '<') tag = '';
+    else if (tag === null) out += ch;
+    else if (ch === '>') { if (tag.startsWith('br')) out += ' '; tag = null; }
+    else tag += ch;
   }
-  return count;
+  return out;
 }
+
+const visibleLength = (text) => [...visibleText(text)].length;
 
 // 1. Every locale must carry exactly the same keys (arrays must have the same length).
 const flat = locales.map((l) => ({ ...l, flat: flatten(l.data) }));
@@ -103,7 +105,7 @@ function render(tpl, data, used) {
   });
 }
 
-const plain = (html) => html.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const plain = (html) => visibleText(html).replace(/\s+/g, ' ').trim();
 
 // What search engines and assistants read: only facts that are also written on the page.
 function structuredData(d) {
