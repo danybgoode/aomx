@@ -93,7 +93,9 @@ func verify() -> void:
   const html = fs.readFileSync(page, 'utf8');
   if (!html.includes('LA_ROMA_BUILD')) throw new Error('The page has no place for its build');
   fs.writeFileSync(page, html.replace('LA_ROMA_BUILD', buildId));
-  const kept = ['./', ...fs.readdirSync(web).filter(name => name !== 'index.html' && name !== 'letters-license.txt').sort()];
+  const print = name => createHash('sha256').update(fs.readFileSync(path.join(web, name))).digest('hex');
+  const kept = { './': print('index.html') };
+  for (const name of fs.readdirSync(web).sort()) if (name !== 'index.html' && name !== 'letters-license.txt') kept[name] = print(name);
   fs.writeFileSync(path.join(web, 'service-worker.js'), fs.readFileSync(path.join(root, 'web/rts/service-worker.js'), 'utf8')
     .replace('"$BUILD"', JSON.stringify(buildId)).replace('$FILES', JSON.stringify(kept)));
   const webZip = path.join(output, `battle-for-la-roma-${buildId}-web.zip`);
