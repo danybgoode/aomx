@@ -1,23 +1,25 @@
 // Keeps one whole build on the phone, so the game opens without internet and never mixes files of two builds.
-// scripts/public-export.mjs writes the build and its list of files here.
+// scripts/public-export.mjs writes the build and the SHA-256 of each of its files here.
 const BUILD = "$BUILD";
 const FILES = $FILES;
 const MINE = "la-roma-rts-";
+const names = Object.keys(FILES);
+const print = async answer => [...new Uint8Array(await crypto.subtle.digest("SHA-256", await answer.arrayBuffer()))].map(b => b.toString(16).padStart(2, "0")).join("");
 
 self.addEventListener("install", event => event.waitUntil((async () => {
 	const box = await caches.open(MINE + BUILD);
 	let kept = 0;
 	try {
 		// One after another: a phone that already has them from opening the page only asks if they changed.
-		for (const file of FILES) {
+		for (const file of names) {
 			const answer = await fetch(new Request(file, { cache: "no-cache" }));
 			if (!answer.ok || answer.redirected) throw new Error(file + " " + answer.status);
+			// For some minutes after a release the site can still hand out an old file.
+			if (FILES[file] !== await print(answer.clone())) throw new Error(file + " is from another build");
 			await box.put(file, answer);
 			kept++;
-			for (const page of await self.clients.matchAll({ includeUncontrolled: true })) page.postMessage({ kept, of: FILES.length });
+			for (const page of await self.clients.matchAll({ includeUncontrolled: true })) page.postMessage({ kept, of: names.length });
 		}
-		// The page and the build must be the same one, or a release in between left half of each.
-		if (!(await (await box.match("./")).text()).includes(BUILD)) throw new Error("another build");
 	} catch (error) {
 		await caches.delete(MINE + BUILD);
 		throw error;
@@ -36,6 +38,6 @@ self.addEventListener("fetch", event => {
 	const here = new URL("./", self.location);
 	if (event.request.method !== "GET" || asked.origin !== here.origin || !asked.pathname.startsWith(here.pathname)) return;
 	const name = event.request.mode === "navigate" ? "./" : asked.pathname.slice(here.pathname.length) || "./";
-	if (!FILES.includes(name)) return;
+	if (!names.includes(name)) return;
 	event.respondWith(caches.open(MINE + BUILD).then(box => box.match(name)).then(kept => kept || fetch(event.request)));
 });
