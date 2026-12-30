@@ -279,8 +279,10 @@ request may remain in a backup until that copy expires.
 Use `npm run alpha:observe-day -- --complete YYYY-MM-DD` only after reviewing
 full ingest coverage and set `AOMX_COVERAGE_NOTE` to the evidence. Run
 `npm run alpha:report -- --record` daily to append an auditable report snapshot
-and show corrections. A changed published day needs a reviewed backfill; the
-publisher refuses to silently replace it. Run
+and show corrections. The publisher never replaces a published value. A day
+that only grew (somebody played offline and connected later) is listed in its
+log and the published value stays; a count that went down fails the run, after
+the other days are sent, and needs a reviewed backfill. Run
 `npm run alpha:publish` to inspect pending mature readings and conflicts.
 `--send` also requires an independently verified aomx key fingerprint.
 
@@ -347,7 +349,7 @@ Invited alpha builds keep their invite and every invite rule.
   recorded only after `verifiedCampaignGrowthKey` confirms that key belongs to the aomx project.
 - `aomx-publish.timer` (04:30 UTC, after the 04:00 report) runs `scripts/alpha-daily-publish.mjs`:
   it attests yesterday's coverage and pushes every final, not-yet-published reading to Golden Frijoles.
-  A changed published value stops the push for a reviewed backfill. Install it like the other units:
+  A changed day does not hold back the others; one that lost people or matches fails the run for a reviewed backfill. Install it like the other units:
   `sudo cp deploy/alpha/aomx-publish.{service,timer} /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now aomx-publish.timer`.
 - To remove a QA device's data after a live check: `node scripts/alpha-retention.mjs --apply --delete-player <player_id>`
   with the retention role (it also blocks that ID from being accepted again).

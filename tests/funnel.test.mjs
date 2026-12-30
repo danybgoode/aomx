@@ -7,7 +7,7 @@ import { AuditStore } from '../src/funnel/store.mjs';
 import { Ingest } from '../src/funnel/ingest.mjs';
 import { makeReport, corrections } from '../src/funnel/report.mjs';
 import { Outbox } from '../src/funnel/outbox.mjs';
-import { publish, publishPlan, pushFailure } from '../src/funnel/publisher.mjs';
+import { onlyAdds, publish, publishPlan, pushFailure } from '../src/funnel/publisher.mjs';
 
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'la-roma-funnel-'));
 const at = day => `2026-10-${String(day).padStart(2, '0')}T12:00:00.000Z`;
@@ -215,6 +215,24 @@ test('a failed push names its real reason, and only a different stored value is 
   assert.match(pushFailure({ ok: false, code: 'MISSING_BASE_URL', error: 'baseUrl is empty' }, item),
     /^Publish failed for new_players:2026-12-13: MISSING_BASE_URL baseUrl is empty$/);
   assert.match(pushFailure({ ok: true, mismatchedDuplicates: ['2026-12-13'] }, item), /^Publish conflict/);
+});
+
+test('a late upload only adds to a published day; anything else needs a review', () => {
+  const was = (numerator, denominator) => ({ numerator, denominator });
+  const day = (numerator, denominator, published) => onlyAdds({ numerator, denominator, published });
+  // 2026-12-14 in production: a second player of that day connected two weeks later.
+  assert.equal(day(2, 2, was(1, 1)), true);
+  assert.equal(day(1, 2, was(1, 1)), true);
+  assert.equal(day(0, 1, was(1, 1)), false, 'a finish that disappeared');
+  assert.equal(day(2, 1, was(1, 2)), false, 'a player who disappeared');
+  assert.equal(day(1, 1, was(1, 1)), false, 'same counts, another value');
+  assert.equal(day(1, 1, was(null, null)), false, 'published without counts');
+});
+
+test('the alpha publisher sends the other days before it reports a changed one', () => {
+  const source = fs.readFileSync(new URL('../scripts/alpha-publish.mjs', import.meta.url), 'utf8');
+  assert.ok(source.indexOf('client.pushInputValues(') < source.indexOf('if (unexplained.length) throw'));
+  assert.doesNotMatch(source, /if \(conflicts\.length\) throw/);
 });
 
 test('the alpha publisher omits baseUrl when GOLDEN_FRIJOLES_URL is unset', () => {
