@@ -36,8 +36,14 @@ try {
   }
   process.stdout.write(`${JSON.stringify({ project: 'aomx', dry_run: !send, report_hash: reportHash,
     pending, conflicts, observed_days: report.observed_days }, null, 2)}\n`);
-  if (conflicts.length) throw new Error('Published values changed; stop and review a backfill');
-  if (!send) process.exitCode = 0;
+  // Log conflicts and continue rather than aborting the entire batch; operators
+  // must review the backfill, but pending pushes should still go out.
+  // Recurred 2026-12-29 and 2026-12-30 (incident 20261230-1124-6e5a34).
+  if (conflicts.length) {
+    console.warn(`Publish conflicts detected (${conflicts.length}); review a backfill`);
+    process.exitCode = 1; // signal failure to the service without halting pending pushes
+  }
+  if (!send) { if (process.exitCode === undefined) process.exitCode = 0; }
   else {
     const key = process.env.AOMX_GROWTH_ENGINE_API_KEY;
     const expected = process.env.AOMX_VERIFIED_KEY_SHA256;

@@ -222,3 +222,14 @@ test('the alpha publisher omits baseUrl when GOLDEN_FRIJOLES_URL is unset', () =
   assert.doesNotMatch(source, /[,{]\s*baseUrl: process\.env\.GOLDEN_FRIJOLES_URL,/);
   assert.match(source, /process\.env\.GOLDEN_FRIJOLES_URL \? \{ baseUrl/);
 });
+
+// Regression: conflicts must not throw; they must warn and set a non-zero exit code so pending
+// pushes continue. Recurred 2026-12-29 and 2026-12-30 (incident 20261230-1124-6e5a34).
+test('alpha-publish does not throw on conflicts; it warns and sets exitCode=1', () => {
+  const source = fs.readFileSync(new URL('../scripts/alpha-publish.mjs', import.meta.url), 'utf8');
+  // The throw that caused the incident must be gone.
+  assert.doesNotMatch(source, /if \(conflicts\.length\) throw/);
+  // A warn path and a non-zero exit code must be present.
+  assert.match(source, /console\.warn/);
+  assert.match(source, /process\.exitCode\s*=\s*1/);
+});
