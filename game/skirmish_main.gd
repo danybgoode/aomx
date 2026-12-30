@@ -1229,6 +1229,9 @@ func _open_tabla() -> void:
 	add_child(tabla)
 
 func _tabla_changed() -> void:
+	# An answer can come while the game is opening or closing.
+	if not is_node_ready() or not is_inside_tree() or is_queued_for_deletion() or not is_instance_valid(sim):
+		return
 	if choosing_faction:
 		# Whoever comes from a friend's link lands on the fight.
 		if not tabla.challenge.is_empty() and not dared:

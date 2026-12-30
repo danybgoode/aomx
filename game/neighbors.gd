@@ -20,7 +20,7 @@ static func available_here() -> bool:
 
 ## Returns the answer, or {"ok": false, "reason": "offline"} when the host can't be reached.
 func post(path: String, body: Dictionary) -> Dictionary:
-	if not available():
+	if not available() or not is_inside_tree():
 		return {"ok": false, "reason": "offline"}
 	var request := HTTPRequest.new()
 	request.timeout = wait
