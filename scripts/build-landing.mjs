@@ -14,6 +14,8 @@ const outIndex = args.indexOf('--out');
 const outDir = resolve(root, outIndex >= 0 ? args[outIndex + 1] : 'dist/landing');
 
 const template = readFileSync(join(landing, 'src', 'index.html'), 'utf8');
+const notFound = readFileSync(join(landing, 'src', '404.html'), 'utf8');
+const origin = 'https://battle-for-la-roma.pages.dev';
 const locales = readdirSync(join(landing, 'i18n'))
   .filter((f) => f.endsWith('.json'))
   .map((f) => ({ file: f, data: JSON.parse(readFileSync(join(landing, 'i18n', f), 'utf8')) }));
@@ -33,18 +35,20 @@ function lookup(data, path) {
   return path.split('.').reduce((v, k) => (v == null ? undefined : v[k]), data);
 }
 
-// Counts the characters a reader sees, skipping inline markup such as <strong>.
-// Used only to compare copy lengths; nothing it returns is written to the page.
-function visibleLength(text) {
-  let count = 0;
-  let inTag = false;
+// The text a reader sees, without inline markup such as <strong>. A <br> becomes a space.
+function visibleText(text) {
+  let out = '';
+  let tag = null;
   for (const ch of text) {
-    if (ch === '<') inTag = true;
-    else if (ch === '>') inTag = false;
-    else if (!inTag) count += 1;
+    if (ch === '<') tag = '';
+    else if (tag === null) out += ch;
+    else if (ch === '>') { if (tag.startsWith('br')) out += ' '; tag = null; }
+    else tag += ch;
   }
-  return count;
+  return out;
 }
+
+const visibleLength = (text) => [...visibleText(text)].length;
 
 // 1. Every locale must carry exactly the same keys (arrays must have the same length).
 const flat = locales.map((l) => ({ ...l, flat: flatten(l.data) }));
@@ -101,14 +105,87 @@ function render(tpl, data, used) {
   });
 }
 
+const plain = (html) => visibleText(html).replace(/\s+/g, ' ').trim();
+
+// What search engines and assistants read: only facts that are also written on the page.
+function structuredData(d) {
+  const free = { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' };
+  const maker = { '@id': `${origin}/#maker` };
+  const game = (id, extra) => ({ '@type': ['VideoGame', 'WebApplication'], '@id': `${origin}/#${id}`, applicationCategory: 'GameApplication',
+    inLanguage: ['es-MX', 'en'], isAccessibleForFree: true, publisher: maker, ...extra, offers: { ...free, url: extra.url } });
+  return { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Organization', '@id': maker['@id'], name: 'Battle for La Roma', url: `${origin}/`, logo: `${origin}/pwa-512.png`, sameAs: [d.links.itch] },
+    { '@type': 'WebSite', '@id': `${origin}/#site`, name: 'Battle for La Roma', url: `${origin}/`, inLanguage: ['es-MX', 'en'], publisher: maker },
+    { '@type': 'WebPage', '@id': `${d.meta.url}#page`, url: d.meta.url, name: d.meta.title, description: d.meta.description, inLanguage: d.meta.lang,
+      isPartOf: { '@id': `${origin}/#site` }, mainEntity: { '@id': `${origin}/#rts` }, primaryImageOfPage: `${origin}/assets/${d.meta.card}` },
+    game('rts', { name: 'Battle for La Roma', url: origin + d.links.web, description: d.meta.description, image: `${origin}/assets/${d.meta.card}`,
+      screenshot: `${origin}/assets/play-battle.webp`, genre: ['Real-time strategy', 'Strategy'], gamePlatform: ['Android', 'iOS', 'Web browser', 'macOS'],
+      operatingSystem: 'Android, iOS, Windows, macOS', playMode: ['SinglePlayer', 'MultiPlayer', 'CoOp'], numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 4 },
+      gameLocation: { '@type': 'Place', name: 'Roma Norte, Ciudad de México' }, downloadUrl: d.links.android, sameAs: [d.links.itch] }),
+    game('pocket', { name: 'Battle for La Roma Pocket', url: origin + d.links.pocket, description: `${d.universe.pocketBody} ${d.universe.pocketJoke}`,
+      image: `${origin}/assets/share-pocket.jpg`, genre: 'Casual', gamePlatform: ['Android', 'iOS', 'Web browser'], operatingSystem: 'Android, iOS, Windows, macOS' }),
+    game('meteoro', { name: 'Meteoro', url: origin + d.links.meteoro, description: d.universe.meteoroBody, image: `${origin}/assets/share-meteoro.jpg`,
+      genre: 'Racing', gamePlatform: ['Android', 'iOS', 'Web browser'], operatingSystem: 'Android, iOS, Windows, macOS', playMode: ['SinglePlayer', 'MultiPlayer'] }),
+    { '@type': 'FAQPage', '@id': `${d.meta.url}#faq`, inLanguage: d.meta.lang, isPartOf: { '@id': `${d.meta.url}#page` },
+      mainEntity: d.faq.items.map(({ q, a }) => ({ '@type': 'Question', name: plain(q), acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
+  ] };
+}
+
+function sitemap() {
+  const alternates = locales.map((l) => `<xhtml:link rel="alternate" hreflang="${l.data.meta.lang}" href="${l.data.meta.url}"/>`).join('');
+  const { links } = locales[0].data;
+  const urls = [...locales.map((l) => `<url><loc>${l.data.meta.url}</loc>${alternates}</url>`),
+    ...[links.web, links.pocket, links.meteoro].map((path) => `<url><loc>${origin}${path}</loc></url>`)];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
+}
+
+// A plain-text summary for AI assistants (llmstxt.org), written from the English copy so the facts can't drift.
+function llms(d) {
+  const list = (items) => items.map(([name, body]) => `- ${plain(name)}: ${plain(body)}`).join('\n');
+  return `# Battle for La Roma
+
+> ${d.meta.description}
+
+## Play
+
+- [Battle for La Roma](${origin}${d.links.web}): ${d.universe.rtsBody}
+- [Battle for La Roma Pocket](${origin}${d.links.pocket}): ${d.universe.pocketBody}
+- [Meteoro](${origin}${d.links.meteoro}): ${d.universe.meteoroBody}
+- [Android and macOS downloads](${d.links.itch}): free, on itch.io
+
+## Pages
+
+- [English](${origin}/en/)
+- [Español](${origin}/)
+
+## Modes
+
+${list(d.modes.list.map((m) => [`${m.tag} (${m.title})`, m.body]))}
+
+## Factions
+
+${list(d.factions.list.map((f) => [f.name, f.detail]))}
+
+## Maps
+
+${list(d.city.playable.map((m) => [m.name, m.body]))}
+
+## Questions
+
+${d.faq.items.map(({ q, a }) => `### ${plain(q)}\n\n${plain(a)}`).join('\n\n')}
+`;
+}
+
 const pages = flat.map((l) => {
   const used = new Set();
-  const html = render(template, l.data, used);
+  const html = render(template, l.data, used)
+    .replace('{{structured-data}}', () => JSON.stringify(structuredData(l.data)).replace(/</g, '\\u003c'));
+  const missing = render(notFound, l.data, used);
   if (html.includes('{{')) errors.push(`${l.file}: unrendered template tag remains`);
   for (const key of Object.keys(l.flat)) {
-    if (key !== "meta.path" && !used.has(key) && ![...used].some((u) => key.startsWith(`${u}.`))) warnings.push(`${l.file}: unused key "${key}"`);
+    if (key !== "meta.path" && !key.startsWith('shareCard.') && !used.has(key) && ![...used].some((u) => key.startsWith(`${u}.`))) warnings.push(`${l.file}: unused key "${key}"`);
   }
-  return { path: l.data.meta.path, html };
+  return { path: l.data.meta.path, html, missing };
 });
 
 for (const w of [...new Set(warnings)]) console.warn(`warn  ${w}`);
@@ -123,7 +200,10 @@ for (const page of pages) {
   const dir = join(outDir, page.path);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), page.html);
+  writeFileSync(join(dir, '404.html'), page.missing);
 }
 cpSync(join(landing, 'assets'), join(outDir, 'assets'), { recursive: true });
 cpSync(join(landing, 'static'), outDir, { recursive: true });
+writeFileSync(join(outDir, 'sitemap.xml'), sitemap());
+writeFileSync(join(outDir, 'llms.txt'), llms(locales.find((l) => l.data.meta.lang === 'en').data));
 console.log(`built ${pages.map((p) => "/" + (p.path ? p.path + "/" : "")).join(", ")} → ${outDir}`);

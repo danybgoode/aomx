@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0d1820">
 <title>{{meta.title}}</title>
 <meta name="description" content="{{meta.description}}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <link rel="canonical" href="{{meta.url}}">
 <link rel="alternate" hreflang="es-MX" href="https://battle-for-la-roma.pages.dev/">
 <link rel="alternate" hreflang="en" href="https://battle-for-la-roma.pages.dev/en/">
@@ -18,18 +19,24 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Battle for La Roma">
-<meta property="og:title" content="{{meta.title}}">
-<meta property="og:description" content="{{meta.description}}">
+<meta property="og:title" content="{{meta.ogTitle}}">
+<meta property="og:description" content="{{meta.ogDescription}}">
 <meta property="og:url" content="{{meta.url}}">
 <meta property="og:locale" content="{{meta.ogLocale}}">
-<meta property="og:image" content="https://battle-for-la-roma.pages.dev/assets/og-image.jpg">
+<meta property="og:locale:alternate" content="{{meta.otherOgLocale}}">
+<meta property="og:image" content="https://battle-for-la-roma.pages.dev/assets/{{meta.card}}">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{{meta.ogAlt}}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{meta.ogTitle}}">
+<meta name="twitter:description" content="{{meta.ogDescription}}">
+<meta name="twitter:image" content="https://battle-for-la-roma.pages.dev/assets/{{meta.card}}">
+<meta name="twitter:image:alt" content="{{meta.ogAlt}}">
 <link rel="preload" href="/assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/roma-hero.webp" as="image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Battle for La Roma","url":"{{meta.url}}","description":"{{meta.description}}","image":"https://battle-for-la-roma.pages.dev/assets/og-image.jpg","genre":"Real-time strategy","gamePlatform":["Web browser","Android","iOS","macOS"],"inLanguage":["es-MX","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","url":"{{links.web}}"}}</script>
+<script type="application/ld+json">{{structured-data}}</script>
 <script>
 /* Remember an explicit language choice; suggest (never force) the other locale on first visit. */
 (function(){try{var cur='{{meta.lang}}'.slice(0,2),pref=localStorage.getItem('bflr-lang');document.documentElement.dataset.suggest=(!pref&&!(navigator.languages||[navigator.language]).some(function(l){return String(l).slice(0,2)===cur}))?'1':'0'}catch(e){}})();
@@ -157,6 +164,7 @@ p{margin:0 0 1em}
 .hero-copy{width:min(52%,640px);padding:30px 32px;background:linear-gradient(90deg,#09141dc4,#09141deb);border-left:3px solid var(--gold);border-radius:0 var(--r) var(--r) 0;backdrop-filter:blur(4px);box-shadow:0 14px 50px #0710198c}
 .kicker{display:inline-block;margin-bottom:18px;padding:6px 12px;background:var(--gold);color:#14232b;font-weight:900;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;transform:rotate(-2deg);box-shadow:4px 4px 0 #0b1319}
 .hero h1 span{display:block}
+.hero h1 .kicker{display:table;font-family:var(--body);line-height:1.5}
 .hero .lede{margin-top:18px;font-size:clamp(1.04rem,1.4vw,1.2rem);color:var(--text)}
 .hero .lede strong{color:var(--cream)}
 .hero .facts{margin:16px 0 0;font-size:.85rem;color:var(--muted)}
@@ -246,6 +254,7 @@ p{margin:0 0 1em}
 .fd-unit .tag{font-size:.64rem;letter-spacing:.08em}
 .fd-unit b{display:block;margin:6px 0 2px;color:var(--cream);font-size:.95rem}
 .fd-unit span.body{display:block;font-size:.82rem;line-height:1.45;color:var(--text)}
+.faction-detail[hidden]{display:none}
 .faction-detail h3{color:var(--gold);margin-bottom:8px}
 .faction-detail p{margin:0;max-width:75ch}
 
@@ -396,8 +405,7 @@ html[data-suggest="1"] .suggest{display:flex}
   <div class="hero-art" role="img" aria-label="{{hero.artAlt}}"></div>
   <div class="wrap">
     <div class="hero-copy">
-      <span class="kicker">{{hero.kicker}}</span>
-      <h1>{{hero.title}}</h1>
+      <h1><b class="kicker">{{hero.game}}</b> {{hero.title}}</h1>
       <p class="lede">{{hero.lede}}</p>
       <div class="actions">
         <a class="btn" href="#universo">{{hero.cta}}</a>
@@ -481,9 +489,11 @@ html[data-suggest="1"] .suggest{display:flex}
         <span class="body"><span class="name">{{@name}}</span><span class="short">{{@short}}</span></span>
       </button>{{/each}}
     </div>
-    <div class="faction-detail" id="faction-detail" aria-live="polite">
-      <div class="fd-text"><h3></h3><p></p></div>
-      <figure class="fd-unit"><img src="/assets/unit-regios.webp" width="302" height="204" alt=""><figcaption><span class="tag">{{factions.unitLabel}}</span><b></b><span class="body"></span></figcaption></figure>
+    <div id="faction-detail" aria-live="polite">
+      {{#each factions.list}}<div class="faction-detail">
+        <div class="fd-text"><h3>{{@name}} · {{@quote}}</h3><p>{{@detail}}</p></div>
+        <figure class="fd-unit"><img src="/assets/unit-{{@id}}.webp" width="302" height="204" loading="lazy" alt=""><figcaption><span class="tag">{{factions.unitLabel}}</span><b>{{@unitName}}</b><span class="body">{{@unitBody}}</span></figcaption></figure>
+      </div>{{/each}}
     </div>
     <p class="fine" style="margin-top:14px">{{factions.note}}</p>
   </div>
@@ -600,8 +610,7 @@ html[data-suggest="1"] .suggest{display:flex}
 
 <script>
 (function(){
-  var factions={{json:factions.list}};
-  var cur='{{meta.lang}}',unitAlt='{{factions.unitAltPrefix}}';
+  var cur='{{meta.lang}}';
   function store(lang){try{localStorage.setItem('bflr-lang',lang.slice(0,2))}catch(e){}}
 
   // Language switch keeps the reader on the same section and remembers the choice.
@@ -650,8 +659,8 @@ html[data-suggest="1"] .suggest{display:flex}
   tbtn.addEventListener('click',function(){var p=ticker.classList.toggle('paused');tbtn.setAttribute('aria-pressed',String(p));tbtn.setAttribute('aria-label',p?tbtn.dataset.play:tbtn.dataset.pause);});
 
   // Faction picker.
-  var cards=document.querySelectorAll('.faction'),detail=document.getElementById('faction-detail');
-  function pick(i){cards.forEach(function(c,j){c.setAttribute('aria-pressed',String(i===j))});var f=factions[i];detail.querySelector('h3').textContent=f.name+' · '+f.quote;detail.querySelector('.fd-text p').textContent=f.detail;var img=detail.querySelector('.fd-unit img');img.src='/assets/unit-'+f.id+'.webp';img.alt=unitAlt+': '+f.unitName;detail.querySelector('.fd-unit b').textContent=f.unitName;detail.querySelector('.fd-unit .body').textContent=f.unitBody;}
+  var cards=document.querySelectorAll('.faction'),details=document.querySelectorAll('.faction-detail');
+  function pick(i){cards.forEach(function(c,j){c.setAttribute('aria-pressed',String(i===j))});details.forEach(function(d,j){d.hidden=i!==j});}
   cards.forEach(function(c,i){c.addEventListener('click',function(){pick(i)})});
   pick(0);
 })();

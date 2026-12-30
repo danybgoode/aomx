@@ -19,6 +19,26 @@ test('landing locales share keys and the template renders both languages', () =>
   }
 });
 
+test('each language has its own share card, and crawlers get real files', () => {
+  const out = mkdtempSync(join(tmpdir(), 'landing-'));
+  execFileSync(process.execPath, ['scripts/build-landing.mjs', '--out', out], { stdio: 'pipe' });
+  for (const [path, card, url] of [['', 'share-es.jpg', '/'], ['en', 'share-en.jpg', '/en/']]) {
+    const html = readFileSync(join(out, path, 'index.html'), 'utf8');
+    assert.ok(html.includes(`property="og:image" content="https://battle-for-la-roma.pages.dev/assets/${card}"`));
+    assert.ok(html.includes(`property="og:url" content="https://battle-for-la-roma.pages.dev${url}"`));
+    assert.ok(readFileSync(join(out, 'assets', card)).length < 300 * 1024, 'WhatsApp drops heavy pictures');
+    assert.ok(html.match(/<title>([^<]*)/)[1].length <= 60);
+    assert.ok(html.match(/name="description" content="([^"]*)/)[1].length <= 160);
+    const graph = JSON.parse(html.match(/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
+    assert.equal(graph.filter(node => node['@type'].includes('VideoGame')).length, 3);
+    assert.equal(graph.find(node => node['@type'] === 'FAQPage').mainEntity.length, html.match(/<details>/g).length);
+    assert.match(readFileSync(join(out, path, '404.html'), 'utf8'), /noindex/);
+  }
+  assert.match(readFileSync(join(out, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/battle-for-la-roma\.pages\.dev\/sitemap\.xml/);
+  assert.match(readFileSync(join(out, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/battle-for-la-roma\.pages\.dev\/en\/<\/loc>/);
+  assert.doesNotMatch(readFileSync(join(out, 'llms.txt'), 'utf8'), /undefined|<[a-z]/);
+});
+
 test('Spanish copy follows the voice guide spelling rules', () => {
   const es = readFileSync('landing/i18n/es-MX.json', 'utf8');
   assert.doesNotMatch(es, /sólo/i, 'use "solo" without an accent');

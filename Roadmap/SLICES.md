@@ -537,3 +537,10 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Acceptance:** `rts-tabla:integration` holds: the real client plays the fight of the day against a real host, a tampered match is refused, a resumed one counts. Owed: a challenge between two people on real phones.
 - **Not doing:** a private table for a group of friends (owner's decision, 2026-12-30). The world ranking keeps its place further down until about 30 people play each week, and Meteoro waits until its server decides its races.
 - **Status:** ✅ shipped 2026-12-30 · [PR #307](https://github.com/danybgoode/aomx/pull/307) · host `7d3a95c`, `public-7d3a95c36dd8`, `android-7d3a95c36dd8`, `pocket-7d3a95c36dd8` ([release record](../docs/release/rts-tabla-release-2026-12-30.md)).
+
+## Slice 80 — A link worth tapping
+- **Goal:** sharing any of our links in a chat or a network makes people want to open it, and search engines and assistants understand what the game is.
+- **Inputs:** owner's request on 2026-12-30: polish search, metadata and the share preview, and an English address to share.
+- **Deliverables:** a share picture per language and one per game, drawn from the game's own art; `/en` shares in English; titles and descriptions that say what the game is; the game's name in the page's main heading; three new answers; all four clubs in the page's HTML; structured data, `sitemap.xml`, `robots.txt`, `llms.txt`; wrong addresses answer 404.
+- **Acceptance:** `tests/landing.test.mjs` and `site:verify` hold: one picture per page, under 300 KB.
+- **Status:** 🚧 in review.

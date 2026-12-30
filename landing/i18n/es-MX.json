@@ -4,9 +4,13 @@
     "path": "",
     "url": "https://battle-for-la-roma.pages.dev/",
     "ogLocale": "es_MX",
-    "title": "La Roma — RTS y juegos móviles para la Ciudad de México",
-    "description": "Juega Battle for La Roma en tu celular, en el navegador o en macOS, entra a los cinco juegos móviles de La Roma Pocket o échate unas carreritas en línea en Meteoro. Todo gratis, en una CDMX de ficción.",
-    "ogAlt": "Battle for La Roma y La Roma Pocket: estrategia y juegos móviles en una Ciudad de México de ficción",
+    "otherOgLocale": "en_US",
+    "card": "share-es.jpg",
+    "title": "Battle for La Roma: juego de estrategia gratis en la CDMX",
+    "description": "Juego de estrategia en tiempo real en una CDMX de ficción. Levanta tu base, arma tu banda y toma La Roma. Gratis en celular, navegador y macOS.",
+    "ogTitle": "La Roma no se va a conquistar sola",
+    "ogDescription": "Junta varos, levanta tu base y toma la glorieta de Cibeles antes de que suba la renta. Battle for La Roma: estrategia en tiempo real, gratis en tu celular o navegador.",
+    "ogAlt": "Dos bandas frente a frente en la glorieta de Cibeles, en pixel art, con el logo de Battle for La Roma",
     "skip": "Saltar al contenido",
     "currentShort": "ES",
     "otherShort": "EN",
@@ -14,6 +18,10 @@
     "otherLabel": "English",
     "otherUrl": "/en/",
     "switchAria": "Read this page in English"
+  },
+  "shareCard": {
+    "hook": "No se va a <b>conquistar sola</b>",
+    "pill": "Juega gratis en tu celular o navegador"
   },
   "links": {
     "web": "/play/rts/",
@@ -100,7 +108,7 @@
     "close": "Cerrar menú"
   },
   "hero": {
-    "kicker": "Alerta vecinal · Roma Norte",
+    "game": "Battle for La Roma · juego de estrategia",
     "title": "Del cuarto de azotea <span>al rooftop</span> con reservación.",
     "lede": "Un RTS clásico en una Ciudad de México de ficción. Junta recursos, levanta tu base, recluta a tu banda y avanza cuatro edades hasta quedarte con La Roma.",
     "cta": "Elige tu juego",
@@ -271,8 +279,7 @@
       }
     ],
     "note": "Bandos ficticios con estrategias de juego, no retratos de nadie. Ningún regio salió lastimado en la elaboración de esta página (bueno, quizá uno, pero ya pidió el reembolso).",
-    "unitLabel": "Unidad única · en desarrollo",
-    "unitAltPrefix": "Arte conceptual de la unidad única"
+    "unitLabel": "Unidad única · en desarrollo"
   },
   "modes": {
     "eyebrow": "04 · Lo que ya puedes jugar",
@@ -380,12 +387,24 @@
     "title": "Antes de que se arme.",
     "items": [
       {
+        "q": "¿Qué es Battle for La Roma?",
+        "a": "Un juego gratis de estrategia en tiempo real (RTS) en una Ciudad de México de ficción. Juntas recursos, levantas tu base, entrenas a tu banda y peleas por la colonia contra la computadora o en línea. Se juega en Android, iPhone, navegador y macOS, en español y en inglés."
+      },
+      {
         "q": "¿Es un juego de estrategia de verdad?",
         "a": "Sí. Economía, construcción, cuatro edades, combate y control de territorio, todo en tiempo real. Si te gustan los RTS clásicos, aquí estás en tu casa (y sin aval)."
       },
       {
         "q": "¿Cuánto cuesta?",
         "a": "Nada. Es gratis en el celular, en el navegador y en macOS. Las únicas cuotas son las del mantenimiento del condominio, y esas no son nuestras."
+      },
+      {
+        "q": "¿Cuánto dura una partida?",
+        "a": "Las cortas, unos cinco minutos: lo que tarda en llegar el micro. Las completas, con sus cuatro edades, duran más. En el celular empiezas con las cortas."
+      },
+      {
+        "q": "¿Hay tabla de puntos?",
+        "a": "Sí. Cada partida que terminas contra la computadora te da puntos en La Tabla, y cada día hay una pelea igual para todo el mundo. Si te fue bien, mándale el reto por enlace a quien más te presuma."
       },
       {
         "q": "¿Necesito ser de la CDMX para entenderle?",
@@ -439,5 +458,11 @@
     "note": "La app empieza de cero: lo que ya jugaste en Safari se queda en Safari.",
     "close": "Cerrar",
     "open": "Abrir el juego"
+  },
+  "notFound": {
+    "title": "Esta calle ya no existe",
+    "body": "O le cambiaron el nombre, o ya es un render. La Roma sigue donde siempre.",
+    "home": "Ir al inicio",
+    "play": "Jugar gratis"
   }
 }
