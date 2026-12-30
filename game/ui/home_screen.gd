@@ -4,6 +4,7 @@ extends Control
 # It only builds and places things. What each choice means stays in skirmish_main.gd.
 const HudSkin = preload("res://ui/hud_skin.gd")
 const TouchWords = preload("res://ui/touch_words.gd")
+const Glass = preload("res://ui/glass.gd")
 const HomeRail = preload("res://ui/home_rail.gd")
 const TableScene = preload("res://ui/table_scene.gd")
 const PictureChoice = preload("res://ui/picture_choice.gd")
@@ -429,9 +430,13 @@ func refresh(team_match: bool = teams.selected == 2) -> void:
 	start.visible = section != "multiplayer"
 
 ## Three shapes: words beside the line, icons beside it on a low screen, icons on top on a phone.
-func layout(view: Vector2, ui_scale: float) -> void:
+func layout(whole: Vector2, ui_scale: float) -> void:
+	var inside := Glass.inside(whole)
+	var view := inside.size
+	position = inside.position
 	size = view
-	background.size = view
+	background.position = -position
+	background.size = whole
 	var factor := clampf(view.x / 1280.0, 0.92, 1.2) * ui_scale
 	var mode := "wide" if view.x >= 1000.0 and view.y >= 600.0 else "side" if view.x > view.y else "tall"
 	var place := Rect2()
@@ -456,6 +461,9 @@ func layout(view: Vector2, ui_scale: float) -> void:
 			logo.size = Vector2(view.x - 24.0, 86)
 			rail.layout(mode, Vector2(view.x, 164), 102.0, 1.0)
 			place = Rect2(10, 174, view.x - 20.0, view.y - 184.0)
+	# The picture reaches the edge of the glass, and carries the rail and the name with it.
+	rail.position = position
+	logo.position += position
 	panel.scale = Vector2.ONE * factor
 	panel.position = place.position
 	panel.size = place.size / factor

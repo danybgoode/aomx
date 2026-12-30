@@ -32,6 +32,7 @@ const FirstMatch = preload("res://ui/first_match.gd")
 const HudSkin = preload("res://ui/hud_skin.gd")
 const Feel = preload("res://ui/feel.gd")
 const EdgeArrow = preload("res://ui/edge_arrow.gd")
+const Glass = preload("res://ui/glass.gd")
 const Loupe = preload("res://ui/loupe.gd")
 const PictureChoice = preload("res://ui/picture_choice.gd")
 const SwitchButton = preload("res://ui/switch_button.gd")
@@ -138,6 +139,7 @@ var support_toggle: Button
 var support_box: VBoxContainer
 var match_only: Array[Control] = []
 var home_rect := Rect2()
+var glass := Vector2.ZERO
 var at_home := false
 var gold_label: Label
 var resource_row: GridContainer
@@ -256,8 +258,25 @@ func _resize_for_viewport() -> void:
 	# Lay out in physical pixels. Scaling the whole Control shrank the available
 	# layout rectangle while enlarged labels continued to use fixed coordinates.
 	scale = Vector2.ONE
-	size = view
+	glass = view
+	var inside := Glass.inside(view)
+	position = inside.position
+	size = inside.size
 	_layout()
+	queue_redraw()
+
+## Behind the notch the top line goes on, so its numbers don't float over a strip of city.
+func _draw() -> void:
+	if position != Vector2.ZERO and top != null and top.is_visible_in_tree():
+		draw_rect(Rect2(-position, Vector2(glass.x, position.y + top.size.y)), Color(HudSkin.INK, 0.94))
+
+## Everything the glass shows, in this HUD's own places.
+func whole_glass() -> Rect2:
+	# Kept from the last resize: a HUD on its way out still lays itself out once.
+	return Rect2(-position, glass)
+
+func play_bottom_on_glass() -> float:
+	return position.y + play_bottom()
 
 func _desired_scale(view: Vector2) -> float:
 	# Fit type to both viewport dimensions so short desktop windows retain the
@@ -877,10 +896,10 @@ func _layout_dialogs() -> void:
 	diag_scroll.position = Vector2(18, 22)
 	diag_scroll.size = diagnostics.size - Vector2(30, 34)
 	match_grid.columns = 4 if diagnostics.size.x > 520.0 * maxf(1.0, text_scale) else 2
-	restart_scrim.position = Vector2.ZERO
-	restart_scrim.size = size
+	restart_scrim.position = whole_glass().position
+	restart_scrim.size = whole_glass().size
 	restart_dialog.size = Vector2(minf(560.0, w - 24.0), 210.0 if text_scale > 1.3 else 148.0)
-	restart_dialog.position = (size - restart_dialog.size) * 0.5
+	restart_dialog.position = position + (size - restart_dialog.size) * 0.5
 	var reset_title: Label = restart_dialog.get_child(0)
 	var reset_warning: Label = restart_dialog.get_child(1)
 	var reset_cancel: Button = restart_dialog.get_child(2)
@@ -923,7 +942,8 @@ func _layout_dialogs() -> void:
 	story_art.visible = not story_art.frames.is_empty() and (beside or not short)
 	story_art.custom_minimum_size = story_art.fit(320.0 if beside else story_scroll.size.x, h * 0.36)
 	story_art.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	story_scrim.size = size
+	story_scrim.position = whole_glass().position
+	story_scrim.size = whole_glass().size
 	story_button.position = Vector2(16, story_panel.size.y - 62)
 	story_button.size = Vector2(story_panel.size.x - 32, 48)
 	var act_height := 430.0 if w < 600.0 or text_scale > 1.3 else 310.0

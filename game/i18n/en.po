@@ -8467,10 +8467,6 @@ msgid "Full"
 msgstr "Full"
 
 #: skirmish_main.gd
-msgid "Full screen on iPhone: tap Share, then Add to Home Screen."
-msgstr "Full screen on iPhone: tap Share, then Add to Home Screen."
-
-#: skirmish_main.gd
 msgid "Gather: click a Comida, Materiales, Varos or Terrenos source. Esc cancels."
 msgstr "Gather: click a Food, Materials, Varos or Land source. Esc cancels."
 

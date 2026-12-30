@@ -88,6 +88,11 @@ const rtsManifest = JSON.parse(fs.readFileSync(path.join(site, 'play/rts/manifes
 record('RTS has its own loading page and opens full screen from a phone', /laRomaReady/.test(rtsHtml) && !/\$GODOT/.test(rtsHtml) &&
   rtsManifest.display === 'fullscreen' && rtsManifest.icons.every(icon => fs.existsSync(path.join(site, 'play/rts', icon.src))) &&
   ['loading.png', 'logo.png', 'letters.woff2', 'icon-180.png'].every(name => fs.existsSync(path.join(site, 'play/rts', name))));
+const rtsWorker = fs.readFileSync(path.join(site, 'play/rts/service-worker.js'), 'utf8');
+const rtsKept = JSON.parse(rtsWorker.match(/const FILES = (\[.*\]);/)?.[1] ?? '[]');
+record('RTS keeps its own whole build for playing without internet', rtsWorker.includes(JSON.stringify(release.rts_build_id)) &&
+  rtsHtml.includes(`content="${release.rts_build_id}"`) && ['./', 'index.js', 'index.wasm', 'index.pck', 'loading.png'].every(name => rtsKept.includes(name)) &&
+  rtsKept.every(name => name === './' || fs.existsSync(path.join(site, 'play/rts', name))));
 const failed = checks.filter(check => !check.ok);
 console.log(`${failed.length ? `${failed.length} failed` : `all ${checks.length} checks passed`} · ${mode} first-party site check`);
 for (const check of failed) console.error(`FAIL ${check.name}${check.detail ? ` — ${check.detail}` : ''}`);

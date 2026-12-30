@@ -61,6 +61,7 @@ const Intro = preload("res://ui/intro.gd")
 const Ending = preload("res://ui/ending.gd")
 const TouchWords = preload("res://ui/touch_words.gd")
 const Loupe = preload("res://ui/loupe.gd")
+const Glass = preload("res://ui/glass.gd")
 const Feel = preload("res://ui/feel.gd")
 const StreetLife = preload("res://ui/street_life.gd")
 const MapEvents = preload("res://ui/map_events.gd")
@@ -500,6 +501,9 @@ func _ready() -> void:
 	save_export_dialog.access = FileDialog.ACCESS_FILESYSTEM
 	save_export_dialog.add_filter("*.json", "Battle for La Roma save")
 	save_export_dialog.file_selected.connect(_export_save_file)
+	# A phone's files are only reached through the phone's own window.
+	for dialog: FileDialog in [replay_file_dialog, save_import_dialog, save_export_dialog]:
+		dialog.use_native_dialog = OS.has_feature("mobile")
 	add_child(save_export_dialog)
 	replay_button = Button.new()
 	replay_button.text = "Watch replay"
@@ -516,19 +520,59 @@ func _ready() -> void:
 	_play_intro()
 	_lift_the_curtain()
 
+var last_back := -1
+var edges_known := Vector4.ZERO
+var edges_checked := 0.0
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_DPI_CHANGE and is_node_ready():
 		_apply_display_scale(false)
 	elif what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST] and is_node_ready():
 		# A call, another app, a closed tab: the match waits where it was.
 		_autosave()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		# Android says it twice for one press.
+		if last_back == Engine.get_process_frames():
+			return
+		last_back = Engine.get_process_frames()
+		if not go_back():
+			get_tree().quit()
 
-## Web and macOS report window pixels, so a Retina screen needs its scale or everything draws at half size.
+## Android's Back closes the last thing that opened. In a match it ends at the menu, never outside the game;
+## at home it goes to the first section, and only from there out. False when there is nothing left to close.
+func go_back() -> bool:
+	if hud_ui.restart_scrim.visible:
+		hud_ui.cancel_restart()
+	elif hud_ui.diagnostics.visible:
+		_toggle_diagnostics()
+	elif choosing_faction:
+		if home.at_table:
+			_leave_table()
+		elif home_section == "quick":
+			return false
+		_setup_navigation_action("quick")
+	elif hud_ui.story_panel.visible:
+		hud_ui.close_story()
+	elif hud_ui.result_panel.visible:
+		_show_setup()
+	elif hud_ui.choice_panel.visible or hud_ui.need_panel.visible or hud_ui.worker_call.visible or placing or target_mode != "":
+		placing = false
+		target_mode = ""
+		hud_ui.choice_panel.hide()
+		hud_ui.hide_needs()
+		_update_hud()
+	else:
+		_toggle_diagnostics()
+	return true
+
+## Web, macOS and phones report window pixels, so a Retina screen needs its scale or everything draws at half size.
 func _apply_display_scale(opening: bool) -> void:
-	if DisplayServer.get_name() == "headless" or not (OS.has_feature("web") or OS.has_feature("macos")):
+	if DisplayServer.get_name() == "headless" or not (OS.has_feature("web") or OS.has_feature("macos") or OS.has_feature("mobile")):
 		return
 	var window := get_tree().root
-	var factor := clampf(DisplayServer.screen_get_scale(window.current_screen), 1.0, 4.0)
+	# Android counts 160 dots to the inch as one, and only says the dots.
+	var dots := DisplayServer.screen_get_dpi(window.current_screen) / 160.0 if OS.has_feature("android") else DisplayServer.screen_get_scale(window.current_screen)
+	var factor := clampf(dots, 1.0, 4.0)
 	window.content_scale_factor = factor
 	# The project's window size is in points: give it the same room on a Retina screen.
 	if opening and factor > 1.0 and OS.has_feature("macos") and window.mode == Window.MODE_WINDOWED:
@@ -972,7 +1016,7 @@ func _pan_at_screen_edge(delta: float) -> void:
 	if mouse.x < 0.0 or mouse.y < 0.0 or mouse.x >= view.x or mouse.y >= view.y or _touch_hits_ui(mouse):
 		return
 	var play_top: float = hud_ui.top.get_global_rect().end.y
-	var play_bottom: float = hud_ui.play_bottom() if hud_ui.is_compact() else view.y
+	var play_bottom: float = hud_ui.play_bottom_on_glass() if hud_ui.is_compact() else view.y
 	var direction := _edge_pan_direction(mouse, view, play_top, play_bottom)
 	if direction == Vector2.ZERO:
 		return
@@ -1065,7 +1109,7 @@ func _build_home(layer: CanvasLayer) -> void:
 		setup_factions[Skirmish.FACTION_IDS[i]] = home.club.cards[i]
 	for entry in [["quick", "PARTIDA RÁPIDA", "play"], ["campaign", "CAMPAÑA", "campaign"], ["multiplayer", "MULTIJUGADOR", "online"],
 		["help", "CÓMO JUGAR", "howto"], ["settings", "AJUSTES", "settings"], ["full", "PANTALLA COMPLETA", "full"], ["exit", "SALIR", "exit"]]:
-		if entry[0] == "exit" and OS.has_feature("web"):
+		if entry[0] == "exit" and (OS.has_feature("web") or OS.has_feature("mobile")):
 			continue
 		if entry[0] == "full" and full_screen_way() == "":
 			continue
@@ -1135,25 +1179,22 @@ func _setup_navigation_action(action: String) -> void:
 			_update_hud()
 			hud_ui.diagnostics.show()
 		"full":
-			if full_screen_way() == "share":
-				# An iPhone's browser only gives a page the whole screen from its home screen.
-				hud_ui.diagnostics.hide()
-				_refresh_home()
-				setup_save_error.text = "Full screen on iPhone: tap Share, then Add to Home Screen."
+			if full_screen_way() == "keep":
+				JavaScriptBridge.eval("window.laRomaKeep(%s)" % JSON.stringify(GameText.current()), true)
 			else:
 				get_window().mode = Window.MODE_WINDOWED if get_window().mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 		"exit":
 			get_tree().quit()
 
-## How this browser gives a game the whole screen: "can", "share" (an iPhone, from its home screen) or "" when the
+## How this browser gives a game the whole screen: "can", "keep" (from its home screen) or "" when the
 ## game already has it, or it is a computer, or the page around it doesn't allow it.
 static func full_screen_way() -> String:
 	if not OS.has_feature("web"):
 		return ""
 	return str(JavaScriptBridge.eval("""(function () {
 		if (!navigator.maxTouchPoints || !matchMedia('(pointer: coarse)').matches || navigator.standalone === true || !document.fullscreenElement && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) return '';
-		if (document.fullscreenEnabled) return 'can';
-		return window.top === window.self && /iPhone|iPod/.test(navigator.userAgent) ? 'share' : '';
+		if (window.laRomaKeepWay && window.laRomaKeepWay()) return 'keep';
+		return document.fullscreenEnabled ? 'can' : '';
 	})()""", true))
 
 func _press_start() -> void:
@@ -1204,6 +1245,9 @@ func _refresh_home() -> void:
 ## Opening the menu stops a solo match; closing it goes on. A shared match can't wait.
 func _menu_changed() -> void:
 	var open: bool = hud_ui.diagnostics.visible
+	if open:
+		# Over a lesson or a panel that opened before.
+		hud_ui.diagnostics.move_to_front()
 	if open and not choosing_faction and not online and not offline_replay and not paused:
 		menu_paused = true
 		paused = true
@@ -1234,7 +1278,7 @@ func _layout_setup() -> void:
 		if replay_x + replay_button.get_combined_minimum_size().x > hud_ui.minimap.position.x - 8.0:
 			replay_x = objectives.position.x
 			replay_y = objectives.position.y + 112.0
-		replay_button.position = Vector2(replay_x, replay_y)
+		replay_button.position = hud_ui.position + Vector2(replay_x, replay_y)
 	_apply_resize_zoom(view)
 	queue_redraw()
 
@@ -1266,6 +1310,9 @@ func _goal_text() -> String:
 
 func _show_setup() -> void:
 	_autosave()
+	if OS.has_feature("web") and not choosing_faction and sim.result != "":
+		# Whoever finished a match may want it at hand. It asks once in a browser's life.
+		JavaScriptBridge.eval("window.laRomaKeepOnce && window.laRomaKeepOnce(%s)" % JSON.stringify(GameText.current()), true)
 	choosing_faction = true
 	touch_circle.clear()
 	glide = Vector2.ZERO
@@ -2104,6 +2151,7 @@ func _process(delta: float) -> void:
 			income_floats.remove_at(i)
 		queue_redraw()
 	_step_touch(delta)
+	_watch_edges(delta)
 	_step_screen()
 	_step_lessons(delta)
 	if choosing_faction or paused or hud_ui.restart_scrim.visible or hud_ui.story_panel.visible:
@@ -2620,28 +2668,41 @@ func _step_touch(delta: float) -> void:
 		glide *= pow(0.02, delta)
 		_keep_in_city()
 
+## A phone says late, or changes its mind about, what its notch and bar cover: an iPhone only a moment after opening.
+func _watch_edges(delta: float) -> void:
+	edges_checked += delta
+	if edges_checked < 0.4:
+		return
+	edges_checked = 0.0
+	var now := Glass.edges(get_viewport().get_visible_rect().size)
+	if not now.is_equal_approx(edges_known):
+		edges_known = now
+		hud_ui._resize_for_viewport()
+		_layout_setup()
+
 ## The phone's screen follows the street: messages step off your people, an arrow points at trouble, the glass follows the finger.
 func _step_screen() -> void:
 	if not hud_ui.thumbs() or choosing_faction:
 		loupe.hide()
 		return
 	if touch_aim != Vector2.INF:
-		loupe.look_at_finger(touch_aim, get_viewport().get_visible_rect().size)
+		loupe.look_at_finger(touch_aim, get_viewport().get_visible_rect().size, hud_ui.position)
 	else:
 		loupe.hide()
 	hud_ui.dodge(_selected_rects())
 	if hud_ui.notification_age > 0.0 and hud_ui.notification_tile.x >= 0:
 		var busy: Array[Rect2] = [hud_ui.minimap.get_rect(), hud_ui.idle_button.get_rect(), hud_ui.objective_panel.get_rect()]
 		var street := _playfield_screen_rect()
-		street.size.y = hud_ui.street_bottom() - street.position.y
-		hud_ui.edge_arrow.point_to(_board_to_screen(_tile_to_screen(hud_ui.notification_tile)), street, busy)
+		street.position.y -= hud_ui.position.y
+		street.size = Vector2(hud_ui.size.x, hud_ui.street_bottom() - street.position.y)
+		hud_ui.edge_arrow.point_to(_board_to_screen(_tile_to_screen(hud_ui.notification_tile)) - hud_ui.position, street, busy)
 	else:
 		hud_ui.edge_arrow.hide()
 
 func _selected_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	for id in _selected_people():
-		var feet := _board_to_screen(_actor_ground(sim.entities[id]))
+		var feet := _board_to_screen(_actor_ground(sim.entities[id])) - hud_ui.position
 		rects.append(Rect2(feet - Vector2(13, 38) * board_zoom, Vector2(26, 44) * board_zoom))
 	return rects
 
@@ -4562,7 +4623,7 @@ func _board_view_offset() -> Vector2:
 	if view.x >= 1000.0 and view.y >= 700.0:
 		return (view - Vector2(1280, 800)) * 0.5
 	var playable_top: float = (hud_ui.get_global_transform() * (hud_ui.top.position + Vector2(0, hud_ui.top.size.y))).y if hud_ui != null else 0.0
-	var playable_bottom: float = hud_ui.play_bottom() if hud_ui != null else view.y - 180.0
+	var playable_bottom: float = hud_ui.play_bottom_on_glass() if hud_ui != null else view.y - 180.0
 	return Vector2(view.x * 0.5 - BOARD_CENTER.x, (playable_top + playable_bottom) * 0.5 - BOARD_CENTER.y)
 
 func _screen_to_board(screen: Vector2) -> Vector2:
@@ -4576,7 +4637,7 @@ func _playfield_screen_rect() -> Rect2:
 	if hud_ui == null:
 		return Rect2(Vector2.ZERO, view)
 	var top_edge: float = (hud_ui.get_global_transform() * (hud_ui.top.position + Vector2(0, hud_ui.top.size.y))).y
-	var bottom_edge: float = hud_ui.play_bottom()
+	var bottom_edge: float = hud_ui.play_bottom_on_glass()
 	return Rect2(Vector2(0, top_edge), Vector2(view.x, maxf(0.0, bottom_edge - top_edge)))
 
 func _draw_depth(e: Dictionary) -> int:

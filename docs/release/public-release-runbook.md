@@ -28,7 +28,7 @@ npm run public:export
 npm run pocket:export
 ```
 
-These write `public-<sha>.json` and `pocket-<sha>.json` plus the public Web/macOS and Pocket Web ZIPs. Both exports must be clean and from the same checked-out commit. The RTS export fails unless:
+These write `public-<sha>.json` and `pocket-<sha>.json` plus the public Web/macOS and Pocket Web ZIPs. Both exports must be clean and from the same checked-out commit. `npm run android:export` adds the RTS APK and AAB in `dist/android/` ([tools and key](../../native/android/README.md)). The RTS export fails unless:
 - the setup smoke passes (campaign, Wonder, eight maps, 2 v 2, public rooms),
 - Spanish and English translations load, and
 - both packages contain the translation catalogs.
@@ -43,7 +43,7 @@ npm run public:verify -- --before-upload
 npm run pocket:verify -- --before-upload
 ```
 
-The assembler checks both clean exports are from the current same commit, adds the Pocket home/full-screen controls and root install manifest, compresses Godot's WebAssembly/PCK payloads with Brotli, and enforces Cloudflare's Direct Upload limit of 25 MiB per file. Meteoro's static build is copied to `/play/meteoro/` only if it is a clean `build:site` from a commit on Meteoro's `origin/main`. Its online matches use the Meteoro match server on the Oracle VM (tenant `meteoro`, deployed from the Meteoro repo with `./deploy/release.sh`); the remote site check fails if that server does not answer. The root PWA manifest starts at `/play/pocket/` in standalone portrait mode. The Pocket export retains Godot's offline service worker. On iOS, install from Safari's Share → Add to Home Screen; Android Chrome can offer its native install prompt. The local site check verifies every assembled file against its release manifest. RTS and Pocket pre-upload checks confirm their packages; the RTS check also verifies the host allows the itch and Pages origins (204) and rejects foreign origins (403).
+The assembler checks both clean exports are from the current same commit, adds the Pocket home/full-screen controls and root install manifest, compresses Godot's WebAssembly/PCK payloads with Brotli, and enforces Cloudflare's Direct Upload limit of 25 MiB per file. Meteoro's static build is copied to `/play/meteoro/` only if it is a clean `build:site` from a commit on Meteoro's `origin/main`. Its online matches use the Meteoro match server on the Oracle VM (tenant `meteoro`, deployed from the Meteoro repo with `./deploy/release.sh`); the remote site check fails if that server does not answer. The root PWA manifest starts at `/play/pocket/` in standalone portrait mode. The Pocket export retains Godot's offline service worker. The RTS has its own manifest and `service-worker.js` (`web/rts/`): it keeps one whole build for playing without internet and brings the next one before the game starts. On iOS, install from Safari's Share → Add to Home Screen; Android Chrome can offer its native install prompt. The local site check verifies every assembled file against its release manifest. RTS and Pocket pre-upload checks confirm their packages; the RTS check also verifies the host allows the itch and Pages origins (204) and rejects foreign origins (403).
 
 By hand: unzip and serve the Web package (`python3 -m http.server`), open it in a browser, start a quick match, and switch the language under Settings.
 
@@ -69,6 +69,7 @@ The remote check downloads every listed file and checks SHA-256, install setting
 V=public-<sha>
 butler push dist/public/battle-for-la-roma-$V-web.zip   danybgoode/battle-for-la-roma-play:html5-public --userversion $V
 butler push dist/public/battle-for-la-roma-$V-macos.zip danybgoode/battle-for-la-roma-play:mac-public  --userversion $V
+butler push dist/android/battle-for-la-roma-android-<sha>.apk danybgoode/battle-for-la-roma-play:android --userversion android-<sha>
 butler status danybgoode/battle-for-la-roma-play
 P=pocket-<sha>
 butler push dist/pocket/la-roma-$P-web.zip danybgoode/la-roma-pocket:html5-pocket --userversion $P
