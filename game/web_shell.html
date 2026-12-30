@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
+<meta name="la-roma-build" content="LA_ROMA_BUILD">
 <meta name="theme-color" content="#171029">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -31,6 +32,12 @@ body { color: #fff6df; background: #171029; overflow: hidden; overscroll-behavio
 #wrong { position: absolute; inset: 0; margin: auto; width: min(84vw, 460px); height: fit-content; background: #fff6df; color: #2b2344; border: 4px solid #0d0819; padding: 18px; box-sizing: border-box; text-align: center; font: 17px/1.4 system-ui, sans-serif; }
 #wrong button { font: 24px Letrero, system-ui, sans-serif; margin-top: 12px; min-height: 48px; padding: 4px 26px; color: #fff; background: #e4007c; border: 3px solid #0d0819; }
 #wrong small { display: block; margin-top: 10px; opacity: .7; overflow-wrap: anywhere; }
+#keep { position: fixed; inset: 0; background: #0d0819b8; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 16px; touch-action: auto; }
+#keep div { background: #fff6df; color: #2b2344; border: 4px solid #0d0819; box-sizing: border-box; width: min(100%, 420px); max-height: 100%; overflow: auto; padding: 16px 18px; font: 17px/1.4 system-ui, sans-serif; }
+#keep h2 { font: 28px/1.05 Letrero, system-ui, sans-serif; color: #e4007c; margin: 0 0 6px; }
+#keep ol { margin: 8px 0; padding-left: 1.4em; } #keep li { margin: 7px 0; } #keep p { margin: 8px 0; } #keep small { display: block; opacity: .75; }
+#keep svg { width: 20px; height: 20px; vertical-align: -4px; }
+#keep button { font: 24px Letrero, system-ui, sans-serif; width: 100%; min-height: 48px; margin-top: 10px; color: #fff; background: #e4007c; border: 3px solid #0d0819; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: no-preference) { #bar.opening #fill { animation: tarp .8s steps(8) infinite; } @keyframes tarp { to { background-position: 32px 0; } } }
 @media (max-height: 460px) { #logo { width: min(40vw, 52vh); top: 4%; } #tip { min-height: 1.4em; font-size: 16px; } #below { gap: 7px; } }
@@ -58,19 +65,29 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 (function () {
 	const spanish = (navigator.language || "es").toLowerCase().startsWith("es");
 	const fingers = matchMedia("(pointer: coarse)").matches;
-	const say = spanish ? {
+	const castellano = {
 		loading: "Cargando", opening: "Abriendo la calle…", again: "Otra vez",
+		fresh: "Actualizando el juego",
+		keep: { title: "Ponlo en tu inicio", why: "Se abre a pantalla completa, sin barras y también sin internet.",
+			steps: ["Toca Compartir %s. Si no lo ves, toca primero ••• .", "Elige <b>Agregar a inicio</b>.", "Deja prendido <b>Abrir como app web</b> y toca <b>Agregar</b>."],
+			elsewhere: "Este navegador no deja. Abre esta página en Safari y vuelve a intentarlo:", note: "Ahí empiezas de cero: lo que llevas aquí se queda en este navegador.", close: "Va" },
 		wrong: "La calle no abrió. Revisa tu conexión y vuelve a intentar.",
 		old: "Este navegador no puede con el juego. Prueba con uno más nuevo.",
 		tips: fingers ? ["Toca a alguien y luego toca a dónde va.", "Arrastra un dedo para recorrer la ciudad. Junta o separa dos para acercarte.", "Mantén un dedo y dibuja un círculo para elegir a varios.", "Mantén oprimido un botón de banda para guardar a los que elegiste."]
 			: ["Clic para elegir a alguien, clic derecho para mandarlo.", "Arrastra para elegir a varios.", "Con + y − te acercas o te alejas."]
-	} : {
+	};
+	const english = {
 		loading: "Loading", opening: "Opening the street…", again: "Try again",
+		fresh: "Updating the game",
+		keep: { title: "Put it on your Home Screen", why: "It opens full screen, without bars, and without internet too.",
+			steps: ["Tap Share %s. If you don't see it, tap ••• first.", "Choose <b>Add to Home Screen</b>.", "Leave <b>Open as Web App</b> on and tap <b>Add</b>."],
+			elsewhere: "This browser won't do it. Open this page in Safari and try again:", note: "You start fresh there: what you have here stays in this browser.", close: "Got it" },
 		wrong: "The street didn't open. Check your connection and try again.",
 		old: "This browser can't run the game. Try a newer one.",
 		tips: fingers ? ["Tap someone, then tap where they should go.", "Drag one finger to see the city. Pinch to get closer.", "Hold and draw a circle to choose several people.", "Hold a crew button to save the people you chose."]
 			: ["Click to choose someone, right-click to send them.", "Drag to choose several people.", "Use + and − to zoom."]
 	};
+	const say = spanish ? castellano : english;
 	document.documentElement.lang = spanish ? "es" : "en";
 	const at = id => document.getElementById(id);
 	let turn = Math.floor(Math.random() * say.tips.length);
@@ -85,7 +102,101 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		gone = true;
 		clearInterval(tips);
 		at("status").remove();
+		keepCopy();
 	};
+
+	// ---- On the phone's home screen, like any other app ----
+	const iPhone = /iPhone|iPod/.test(navigator.userAgent) || /iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+	const installed = navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches && !document.fullscreenElement;
+	const alone = window.top === window.self;
+	let offer = null;
+	addEventListener("beforeinstallprompt", event => { event.preventDefault(); offer = event; });
+	addEventListener("appinstalled", () => { offer = null; });
+	// "ask": the browser asks by itself; "steps": we explain how; "" when it is installed or can't be.
+	window.laRomaKeepWay = () => installed || !alone ? "" : offer ? "ask" : iPhone ? "steps" : "";
+	window.laRomaKeep = function (locale) {
+		if (offer) { offer.prompt(); offer = null; return; }
+		const words = (locale === "en" ? english : locale === "es" ? castellano : say).keep;
+		// Only Safari and the big browsers can; an app's own little browser can't.
+		const can = /Safari\//.test(navigator.userAgent) && !/FBA[NV]|Instagram|WhatsApp|TikTok|musical_ly|Line\//.test(navigator.userAgent);
+		const share = '<svg viewBox="0 0 24 24" fill="none" stroke="#0a7aff" stroke-width="2" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+		const card = document.createElement("div");
+		card.id = "keep";
+		card.innerHTML = '<div role="dialog" aria-modal="true"><h2>' + words.title + '</h2><p>' + words.why + '</p>' + (can ? '<ol>' + words.steps.map(step => '<li>' + step.replace("%s", share) + '</li>').join("") + '</ol>' : '<p>' + words.elsewhere + ' <b>' + location.host + location.pathname + '</b></p>') + '<small>' + words.note + '</small><button type="button">' + words.close + '</button></div>';
+		card.querySelector("button").onclick = () => card.remove();
+		document.body.appendChild(card);
+	};
+	window.laRomaKeepOnce = function (locale) {
+		try {
+			if (!window.laRomaKeepWay() || !matchMedia("(pointer: coarse)").matches || localStorage.getItem("la-roma-keep")) return;
+			localStorage.setItem("la-roma-keep", "1");
+		} catch (e) { return; }
+		window.laRomaKeep(locale);
+	};
+	// What the notch and the home bar cover: left, top, right, bottom, and the page they are measured on.
+	const ruler = document.createElement("div");
+	ruler.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
+	document.body.appendChild(ruler);
+	window.laRomaEdges = function () {
+		const p = getComputedStyle(ruler);
+		return [p.paddingLeft, p.paddingTop, p.paddingRight, p.paddingBottom].map(parseFloat).concat(innerWidth, innerHeight).join(",");
+	};
+	// The picture an iPhone shows while it opens: it only takes one of exactly its own size, so it is drawn here.
+	if (iPhone && !installed && alone) addEventListener("load", function () {
+		const city = new Image(), name = new Image();
+		Promise.all([city, name].map((image, i) => { image.src = ["loading.png", "logo.png"][i]; return image.decode(); })).then(function () {
+			for (const upright of [true, false]) {
+				const short = Math.min(screen.width, screen.height), long = Math.max(screen.width, screen.height);
+				const wide = upright ? short : long, high = upright ? long : short, dots = devicePixelRatio;
+				const sheet = document.createElement("canvas");
+				sheet.width = wide * dots; sheet.height = high * dots;
+				const pen = sheet.getContext("2d");
+				pen.scale(dots, dots);
+				pen.imageSmoothingEnabled = false;
+				const cover = Math.max(wide / city.width, high / city.height);
+				pen.drawImage(city, (wide - city.width * cover) / 2, (high - city.height * cover) * .45, city.width * cover, city.height * cover);
+				const dusk = pen.createLinearGradient(0, 0, 0, high);
+				dusk.addColorStop(.45, "#17102900"); dusk.addColorStop(.78, "#171029e6");
+				pen.fillStyle = dusk; pen.fillRect(0, 0, wide, high);
+				const across = Math.min(wide * .62, high * .58, 420);
+				pen.drawImage(name, (wide - across) / 2, high * .05 + (upright ? 47 : 0), across, across * name.height / name.width);
+				const link = document.createElement("link");
+				link.rel = "apple-touch-startup-image";
+				link.media = "(device-width: " + short + "px) and (device-height: " + long + "px) and (-webkit-device-pixel-ratio: " + dots + ") and (orientation: " + (upright ? "portrait" : "landscape") + ")";
+				link.href = sheet.toDataURL("image/jpeg", .85);
+				document.head.appendChild(link);
+			}
+		}).catch(() => {});
+	});
+
+	// ---- Without internet, and always one whole build ----
+	const worker = alone && "serviceWorker" in navigator && !/itch|localhost:0/.test(location.host) ? navigator.serviceWorker : null;
+	function keepCopy() {
+		if (!worker) return;
+		worker.register("service-worker.js", { updateViaCache: "none" }).catch(why => console.warn("offline copy", why));
+		if (installed && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+	}
+	const wait = ms => new Promise(done => setTimeout(done, ms));
+	// Before the game starts: a newer build is brought and opened, so nobody meets a friend with an old one.
+	// Without internet, or if it takes too long, the one on the phone opens and the new one waits for next time.
+	async function newest() {
+		if (!worker || !worker.controller) return false;
+		const mine = await worker.getRegistration();
+		if (!mine) return false;
+		await Promise.race([mine.update().catch(() => {}), wait(2500)]);
+		const coming = mine.installing;
+		if (coming) {
+			at("words").textContent = say.fresh;
+			worker.addEventListener("message", event => {
+				if (!event.data || !event.data.of || gone) return;
+				at("fill").style.width = Math.floor(100 * event.data.kept / event.data.of) + "%";
+			});
+			await Promise.race([new Promise(done => coming.addEventListener("statechange", done, { once: true })), wait(45000)]);
+		}
+		if (!mine.waiting) return false;
+		await new Promise(done => { worker.addEventListener("controllerchange", done, { once: true }); mine.waiting.postMessage("now"); setTimeout(done, 3000); });
+		return true;
+	}
 	function wrong(words, why) {
 		console.error(why);
 		clearInterval(tips);
@@ -112,7 +223,12 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		if (missing.length) return wrong(say.old, missing.join(", "));
 		new Engine(GODOT_CONFIG).startGame({ onProgress: progress }).then(() => setTimeout(window.laRomaReady, 8000), why => wrong(say.wrong, why));
 	};
-	document.body.appendChild(script);
+	newest().catch(() => false).then(changed => {
+		if (changed) return location.reload();
+		at("words").textContent = say.loading;
+		at("fill").style.width = "0";
+		document.body.appendChild(script);
+	});
 }());
 </script>
 </body>

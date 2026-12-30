@@ -87,7 +87,15 @@ func verify() -> void:
   fs.mkdirSync(web);
   run(godot, ['--headless', '--path', game, '--export-release', 'Web', path.join(web, 'index.html')]);
   // The loading picture, the lettering, the icons and the manifest that keeps it on a phone.
-  for (const name of ['loading.png', 'logo.png', 'letters.woff2', 'letters-license.txt', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest']) fs.copyFileSync(path.join(root, 'web/rts', name), path.join(web, name));
+  for (const name of ['loading.png', 'logo.png', 'letters.woff2', 'letters-license.txt', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'manifest.webmanifest']) fs.copyFileSync(path.join(root, 'web/rts', name), path.join(web, name));
+  // The copy a phone keeps for playing without internet: this build's files, by name.
+  const page = path.join(web, 'index.html');
+  const html = fs.readFileSync(page, 'utf8');
+  if (!html.includes('LA_ROMA_BUILD')) throw new Error('The page has no place for its build');
+  fs.writeFileSync(page, html.replace('LA_ROMA_BUILD', buildId));
+  const kept = ['./', ...fs.readdirSync(web).filter(name => name !== 'index.html' && name !== 'letters-license.txt').sort()];
+  fs.writeFileSync(path.join(web, 'service-worker.js'), fs.readFileSync(path.join(root, 'web/rts/service-worker.js'), 'utf8')
+    .replace('"$BUILD"', JSON.stringify(buildId)).replace('$FILES', JSON.stringify(kept)));
   const webZip = path.join(output, `battle-for-la-roma-${buildId}-web.zip`);
   run('zip', ['-X', '-q', '-r', webZip, '.'], { cwd: web });
   // Both packages must carry the translation catalogs, not just the source checkout.
