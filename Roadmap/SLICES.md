@@ -475,16 +475,16 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Inputs:** owner's go-ahead after stage 3 (2026-12-29); the long match lasts up to 15 minutes and most of its first five are building.
 - **Deliverables:** La Romita, a 28×28 board with both homes close to a plaza; each side starts in the second age with a Cantina, a Bodega, housing, five workers and three fighters; the plaza opens at 2:30 and 75 seconds there win; at 7:00 whoever has the plaza wins, or whoever has more people standing. "Short or long?" at the top of the home, short on a phone, long on a computer. The rules lie over the common ones (`scripts/romita_map.py` → `game/content/maps/romita.json`); maps, rules and saves of the long match do not change. An Android phone is now recognized before the first touch (it says it is Linux too).
 - **Acceptance:** `npm run quick:balance` holds: at least 80% of computer matches end by themselves inside 7 minutes and every club wins 30% to 70%. `quick_match_test` holds. The long match plays the same as before, hash by hash.
-- **Status:** built, in review.
+- **Status:** ✅ shipped 2026-12-29 · [PR #291](https://github.com/danybgoode/aomx/pull/291) · host `6191766` first, `public-61917667363c` ([release record](../docs/release/rts-mobile-match-release-2026-12-29.md)).
 
 ## Slice 71 — What do we need? (stage 4)
 - **Goal:** one place to say what you need more of, without looking for people one by one.
 - **Deliverables:** a tap on the numbers of the top line opens the four resources with how many people are on each; one tap sends one more: somebody free first, else from where there are most, never who is building. It says what it did and leaves your selection alone. Works in every mode, also online; ordinary orders, no rules change.
 - **Acceptance:** `quick_match_test` holds at 390×844, 844×390 and 360×640 with presses through the interface.
-- **Status:** built, in review.
+- **Status:** ✅ shipped 2026-12-29 · [PR #291](https://github.com/danybgoode/aomx/pull/291) · host `6191766` first, `public-61917667363c` ([release record](../docs/release/rts-mobile-match-release-2026-12-29.md)).
 
 ## Slice 72 — The first match teaches (stage 4)
 - **Goal:** a new player learns by playing and finishes their first match.
 - **Deliverables:** seven lessons on top of the first short match, one at a time, each done by doing it, with an arrow over what it talks about, "Show me" and "I know this". A phone that has never played starts against the slow rival. HOW TO PLAY → PRACTICE NOW opens them again; the campaign's first act stays in the campaign.
 - **Acceptance:** `quick_match_test` obeys the lessons, no more, and wins in the three sizes. Owed: five new players on real phones finishing their first match.
-- **Status:** built, in review.
+- **Status:** ✅ shipped 2026-12-29 · [PR #291](https://github.com/danybgoode/aomx/pull/291) · host `6191766` first, `public-61917667363c` ([release record](../docs/release/rts-mobile-match-release-2026-12-29.md)).
