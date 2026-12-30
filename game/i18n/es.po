@@ -8275,6 +8275,11 @@ msgid "Creating room…"
 msgstr "Creando sala…"
 
 #: skirmish_main.gd
+#, c-format
+msgid "Crew saved: %d people. Tap it to call them, hold it to change it."
+msgstr "Banda guardada: %d personas. Toca para llamarla, deja el dedo para cambiarla."
+
+#: skirmish_main.gd
 msgid "Daddy's card: click an empty building. Esc cancels."
 msgstr "Tarjetazo: haz clic en un edificio vacío. Esc cancela."
 
@@ -9741,6 +9746,10 @@ msgid "AGE UP"
 msgstr "SUBIR EDAD"
 
 #: ui/battle_hud.gd
+msgid "All"
+msgstr "Todos"
+
+#: ui/battle_hud.gd
 msgid "ATTACK"
 msgstr "ATACAR"
 
@@ -9801,6 +9810,10 @@ msgid "Choose where new people go. On a resource, new workers start gathering it
 msgstr "Elige a dónde va la gente nueva. En un recurso, los obreros nuevos empiezan a juntarlo."
 
 #: ui/battle_hud.gd
+msgid "Clear"
+msgstr "Soltar"
+
+#: ui/battle_hud.gd
 msgid "Close"
 msgstr "Cerrar"
 
@@ -9811,6 +9824,14 @@ msgstr "Seguir"
 #: ui/battle_hud.gd
 msgid "Copy support ID"
 msgstr "Copiar ID de soporte"
+
+#: ui/battle_hud.gd
+msgid "Crew 1"
+msgstr "Banda 1"
+
+#: ui/battle_hud.gd
+msgid "Crew 2"
+msgstr "Banda 2"
 
 #: ui/battle_hud.gd
 #, c-format
@@ -9840,6 +9861,10 @@ msgstr "Exportar partida"
 #: ui/battle_hud.gd
 msgid "Fewer effects"
 msgstr "Menos efectos"
+
+#: ui/battle_hud.gd
+msgid "Fighters"
+msgstr "Peleadores"
 
 #: ui/battle_hud.gd
 msgid "Gameplay cue volume"
@@ -9980,6 +10005,10 @@ msgid "Save"
 msgstr "Guardar"
 
 #: ui/battle_hud.gd
+msgid "Save +"
+msgstr "Guardar +"
+
+#: ui/battle_hud.gd
 msgid "Save current match"
 msgstr "Guardar esta partida"
 
@@ -10072,6 +10101,10 @@ msgstr "Cuando una milpa se acaba, su obrero paga 4 Materiales y 2 Varos para vo
 #: ui/battle_hud.gd
 msgid "WONDER"
 msgstr "MARAVILLA"
+
+#: ui/battle_hud.gd
+msgid "Workers"
+msgstr "Obreros"
 
 #: ui/battle_hud.gd
 msgid "Your command post was destroyed."
@@ -10416,3 +10449,80 @@ msgstr "NO"
 #: ui/switch_button.gd
 msgid "ON"
 msgstr "SÍ"
+
+#: ui/touch_words.gd
+msgid "1. Tap a person"
+msgstr "1. Toca a una persona"
+
+#: ui/touch_words.gd
+msgid "2. Tap the food"
+msgstr "2. Toca la comida"
+
+#: ui/touch_words.gd
+msgid "Hold and draw a circle to pick several people. Drag to look around, pinch to get closer."
+msgstr "Deja el dedo y dibuja un círculo para escoger a varios. Arrastra para mirar la colonia y pellizca para acercarte."
+
+#: ui/touch_words.gd
+msgid "Tap a building to fix it or help finish it."
+msgstr "Toca un edificio para arreglarlo o ayudar a terminarlo."
+
+#: ui/touch_words.gd
+#, c-format
+msgid "Tap a clear spot for the %s."
+msgstr "Toca un lugar libre para construir: %s."
+
+#: ui/touch_words.gd
+msgid "Tap a resource."
+msgstr "Toca un recurso."
+
+#: ui/touch_words.gd
+msgid "Tap a rival building."
+msgstr "Toca un edificio rival."
+
+#: ui/touch_words.gd
+msgid "Tap a rival or their building."
+msgstr "Toca a un rival o su edificio."
+
+#: ui/touch_words.gd
+msgid "Tap a rival worker."
+msgstr "Toca a un obrero rival."
+
+#: ui/touch_words.gd
+msgid "Tap a spot on an avenue for the sit-in."
+msgstr "Toca un punto de una avenida para el plantón."
+
+#: ui/touch_words.gd
+msgid "Tap a spot on an avenue for the stand."
+msgstr "Toca un punto de una avenida para el puesto."
+
+#: ui/touch_words.gd
+msgid "Tap an empty building."
+msgstr "Toca un edificio vacío."
+
+#: ui/touch_words.gd
+msgid "Tap clear ground or an empty field. It costs 4 Materials and 2 Varos."
+msgstr "Toca terreno libre o una milpa vacía. Cuesta 4 Materiales y 2 Varos."
+
+#: ui/touch_words.gd
+msgid "Tap Food, Materials, Varos or Land."
+msgstr "Toca Comida, Materiales, Varos o Terrenos."
+
+#: ui/touch_words.gd
+msgid "Tap one of your buildings."
+msgstr "Toca uno de tus edificios."
+
+#: ui/touch_words.gd
+msgid "Tap the ground or a resource. Tap the building itself to clear it."
+msgstr "Toca el suelo o un recurso. Toca el mismo edificio para quitarlo."
+
+#: ui/touch_words.gd
+msgid "Tap where the people are."
+msgstr "Toca donde está la gente."
+
+#: ui/touch_words.gd
+msgid "Tap where they should go."
+msgstr "Toca a dónde van."
+
+#: ui/touch_words.gd
+msgid "Tap where to advance. They fight whoever they see."
+msgstr "Toca hacia dónde avanzan. Pelean con quien vean."

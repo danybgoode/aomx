@@ -35,6 +35,12 @@ const EDGE_PAN_SPEED := 480.0
 const UNIT_ART_SCALE := 0.75
 const BOSS_ART_SCALE := 1.35
 const PICK_RADIUS := 22.0
+const HOLD_TO_DRAW := 0.25  # seconds a finger rests before it draws a circle
+const TAP_SLOP := 12.0
+const DOUBLE_TAP_MSEC := 350
+const GLIDE_MAX := 2200.0  # pixels a second
+const AUTOSAVE_PATH := "user://solo-autosave.v1.json"
+const AUTOSAVE_SECONDS := 10.0
 const EDGE_TILES := 16
 const CITY_BLOCKS := ["centro", "condesa", "coyoacan", "delvalle", "offices", "polanco", "romanorte", "santafe", "tepito"]
 const FOG_UNSEEN := Color(0.07, 0.06, 0.16, 0.9)
@@ -49,6 +55,7 @@ const FogShader = preload("res://ui/fog.gdshader")
 const Daylight = preload("res://ui/daylight.gd")
 const Intro = preload("res://ui/intro.gd")
 const Ending = preload("res://ui/ending.gd")
+const TouchWords = preload("res://ui/touch_words.gd")
 const StreetLife = preload("res://ui/street_life.gd")
 const MapEvents = preload("res://ui/map_events.gd")
 const TERRAIN_MARGIN := 7
@@ -180,6 +187,17 @@ var touch_moved := false
 var touch_multifinger := false
 var touch_pinch_distance := 0.0
 var touch_group_mode := false
+var touch_held := 0.0
+var touch_circle := PackedVector2Array()
+var touch_moved_msec := 0
+var glide := Vector2.ZERO
+var last_tap_id := -1
+var last_tap_msec := 0
+var crews: Array = [[], []]
+var autosave_path := AUTOSAVE_PATH
+var autosave_on := DisplayServer.get_name() != "headless"
+var autosave_age := 0.0
+var autosaved_id := ""
 var hud_ui: Control
 var paused := false
 # The menu stopped the match, so closing it starts it again.
@@ -460,6 +478,9 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_DPI_CHANGE and is_node_ready():
 		_apply_display_scale(false)
+	elif what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST] and is_node_ready():
+		# A call, another app, a closed tab: the match waits where it was.
+		_autosave()
 
 ## Web and macOS report window pixels, so a Retina screen needs its scale or everything draws at half size.
 func _apply_display_scale(opening: bool) -> void:
@@ -483,6 +504,8 @@ func _build_match_hud(layer: CanvasLayer) -> void:
 	hud_ui.navigate.connect(_navigate_minimap)
 	hud_ui.look_requested.connect(_navigate_minimap)
 	hud_ui.idle_requested.connect(_select_next_idle)
+	hud_ui.crew_requested.connect(_pick_crew)
+	hud_ui.set_hands(TouchWords.on_phone())
 	hud_ui.minimap.terrain_classifier = Callable(self, "_terrain_id")
 	hud_ui.menu_requested.connect(_toggle_diagnostics)
 	hud_ui.pause_requested.connect(_toggle_pause)
@@ -838,8 +861,12 @@ func _navigate_minimap(tile: Vector2i) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		pointer_is_touch = true
+		if hud_ui != null:
+			hud_ui.set_hands(true)
 	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
 		pointer_is_touch = false
+		if hud_ui != null:
+			hud_ui.set_hands(TouchWords.on_phone())
 
 func _pan_at_screen_edge(delta: float) -> void:
 	if pointer_is_touch or not touch_points.is_empty() or drag_active or hud_ui.diagnostics.visible or hud_ui.choice_panel.visible or hud_ui.result_panel.visible or hud_ui.story_panel.visible:
@@ -862,6 +889,19 @@ func _pan_at_screen_edge(delta: float) -> void:
 		board_pan = old_pan
 		return
 	hud_ui.minimap.camera_tile = center
+	hud_ui.minimap.queue_redraw()
+	queue_redraw()
+
+## A finger can't leave the city: the middle of the view stays on the map, and the little map follows.
+func _keep_in_city() -> void:
+	var middle := _playfield_screen_rect().get_center()
+	var at := (_screen_to_board(middle) - ORIGIN) / Vector2(TILE_W, TILE_H) * 2.0
+	var tile := Vector2(at.x + at.y, at.y - at.x) * 0.5
+	var kept := tile.clamp(Vector2.ZERO, Vector2(sim.map_width - 1, sim.map_height - 1))
+	if not kept.is_equal_approx(tile):
+		var board := ORIGIN + Vector2((kept.x - kept.y) * TILE_W, (kept.x + kept.y) * TILE_H) * 0.5
+		board_pan += middle - _board_to_screen(board)
+	hud_ui.minimap.camera_tile = Vector2i(kept.round())
 	hud_ui.minimap.queue_redraw()
 	queue_redraw()
 
@@ -1094,7 +1134,10 @@ func _goal_text() -> String:
 	return tr("Win by destroying the opposing command post or holding the center for %d seconds.") % hold_seconds
 
 func _show_setup() -> void:
+	_autosave()
 	choosing_faction = true
+	touch_circle.clear()
+	glide = Vector2.ZERO
 	ending_board = 0
 	_close_ending()
 	next_map_seed = randi_range(1, 2147483647)
@@ -1138,7 +1181,7 @@ func _show_setup() -> void:
 	replay_frame_count = 0
 	if replay_button != null:
 		replay_button.hide()
-	setup_resume.disabled = not FileAccess.file_exists(save_path)
+	setup_resume.disabled = _resume_paths().is_empty()
 	setup_save_error.text = ""
 	_refresh_campaign_setup()
 	_check_campaign_flag()
@@ -1319,6 +1362,32 @@ func _save_match() -> void:
 	else:
 		hud_ui.show_notice(tr("Save failed: %s. Current match is still playable.") % saved.reason.replace("_", " "), true)
 
+## Solo matches keep themselves: every few seconds, and when the game goes to the background.
+func _autosave() -> void:
+	autosave_age = 0.0
+	if not autosave_on or choosing_faction or online or offline_replay or replay_active or sim.result != "" or sim.mission_result != "" or sim.tick_number == 0:
+		return
+	if MatchSave.write(sim, match_id, completion_queued, autosave_path).ok:
+		autosaved_id = match_id
+
+func _step_autosave(delta: float) -> void:
+	if (sim.result != "" or sim.mission_result != "") and autosaved_id == match_id and not match_id.is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(autosave_path))
+		autosaved_id = ""
+	autosave_age += delta
+	if autosave_age >= AUTOSAVE_SECONDS and touch_points.is_empty():
+		_autosave()
+
+## Whichever match was left last: the one that kept itself, or the one saved by hand.
+func _resume_paths() -> Array[String]:
+	var found: Array[String] = []
+	for path: String in [save_path, autosave_path]:
+		if FileAccess.file_exists(path) and path not in found:
+			found.append(path)
+	if found.size() == 2 and FileAccess.get_modified_time(found[1]) >= FileAccess.get_modified_time(found[0]):
+		found.reverse()
+	return found
+
 func _export_save() -> void:
 	if online or offline_replay:
 		hud_ui.show_notice("Only solo matches can be exported.", true)
@@ -1400,7 +1469,16 @@ func _report_import_error(reason: String) -> void:
 		hud_ui.show_notice(message, true)
 
 func _resume_match() -> void:
-	var restored: Dictionary = MatchSave.read(save_path)
+	var restored: Dictionary = {}
+	# In a match, "Load" is the one saved by hand. From the menu, the last one left.
+	var paths: Array[String] = _resume_paths() if choosing_faction else []
+	if paths.is_empty():
+		paths.append(save_path)
+	for path in paths:
+		restored = MatchSave.read(path)
+		if restored.ok:
+			autosaved_id = str(restored.match_id) if path == autosave_path else autosaved_id
+			break
 	if not restored.ok:
 		var message := tr("Saved match could not load: %s. File kept.") % restored.reason.replace("_", " ")
 		if choosing_faction:
@@ -1435,6 +1513,7 @@ func _resume_match() -> void:
 	selected_difficulty = sim.ai_difficulty
 	setup_difficulty.select(Skirmish.AI_LEVELS.find(selected_difficulty))
 	_choose_difficulty(Skirmish.AI_LEVELS.find(selected_difficulty))
+	crews = [[], []]
 	match_id = restored.match_id
 	completion_queued = restored.completion_queued or (sim.result != "" and not campaign_mode)
 	outbox.faction = sim.factions[Skirmish.HUMAN]
@@ -1790,6 +1869,8 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 		hud_ui.objective_body.show()
 		hud_ui._layout()
 	instructions.text = "Click to select · Right-click to order · B choose building · HQ age up · Registry research · 1/2/3 recruit · Esc cancel · +/- zoom · G fullscreen · R factions · F sync"
+	crews = [[], []]
+	autosave_age = 0.0
 	match_id = "solo_" + Crypto.new().generate_random_bytes(16).hex_encode()
 	completion_queued = false
 	selected_id = -1
@@ -1866,9 +1947,11 @@ func _process(delta: float) -> void:
 		if income_floats[i].seconds <= 0.0:
 			income_floats.remove_at(i)
 		queue_redraw()
+	_step_touch(delta)
 	if choosing_faction or paused or hud_ui.restart_scrim.visible or hud_ui.story_panel.visible:
 		return
 	_pan_at_screen_edge(delta)
+	_step_autosave(delta)
 	_refresh_hover()
 	if order_flash_seconds > 0.0:
 		order_flash_seconds = maxf(0.0, order_flash_seconds - delta)
@@ -2226,44 +2309,49 @@ func _unhandled_input(event: InputEvent) -> void:
 				if selected_id == -1:
 					sim.feedback = "Select your unit or building."
 		elif event.button_index == MOUSE_BUTTON_RIGHT and selected_id != -1 and sim.entities.has(selected_id):
-			var selected: Dictionary = sim.entities[selected_id]
-			var target_id: int = _pick_visual_entity(event.position, -1)
-			if target_id == -1:
-				target_id = sim.entity_at(tile)
-			var source_site := _source_site_at(event.position, tile)
-			var station := _station_at(event.position, tile) if target_id == -1 else Skirmish.NO_TILE
-			var lot := _lot_at(event.position, tile) if target_id == -1 else {}
-			if not lot.is_empty() and _command_state("trick").enabled and selected.kind == "armored":
-				_issue_trick(lot.pos)
-			elif station != Skirmish.NO_TILE and selected.kind in sim.content.units:
-				_issue_order("metro", station, station)
-			elif _command_state("gather").visible and not source_site.is_empty():
-				_issue_source_order(source_site)
-			elif selected.kind in sim.content.buildings and _command_state("rally").visible and not source_site.is_empty():
-				_issue_order("rally", source_site.source.pos, source_site.source.pos)
-			elif selected.kind == "worker" and target_id != -1 and sim.entities[target_id].side == Skirmish.HUMAN and sim.entities[target_id].kind in sim.content.buildings:
-				_issue_order("assist" if not sim.entities[target_id].complete else "repair", target_id, sim.entities[target_id].pos)
-			elif selected.kind in sim.content.buildings and _command_state("rally").visible:
-				_issue_order("rally", tile, tile)
-			elif _command_state("steal").visible and target_id != -1 and sim.entities[target_id].kind == "worker" and sim._is_enemy(Skirmish.HUMAN, sim.entities[target_id].side) and sim.is_entity_visible(Skirmish.HUMAN, sim.entities[target_id]):
-				_issue_order("steal", target_id, sim.entities[target_id].pos)
-			elif _command_state("attack").visible and target_id != -1 and sim._is_enemy(Skirmish.HUMAN, sim.entities[target_id].side) and sim.is_entity_visible(Skirmish.HUMAN, sim.entities[target_id]):
-				_issue_order("attack", target_id, sim.entities[target_id].pos)
-			elif _command_state("move").visible:
-				_issue_order("move", tile, tile)
-			else:
-				_flash_order(selected.pos, "Select a unit to give an order.", false)
-			target_mode = ""
-			placing = false
+			_context_order(event.position, tile)
 	_update_hud()
 	_refresh_hover()
 	queue_redraw()
+
+## The useful order for whatever is under the pointer: a right click, or a tap with somebody selected.
+func _context_order(screen: Vector2, tile: Vector2i) -> void:
+	var selected: Dictionary = sim.entities[selected_id]
+	var target_id: int = _pick_visual_entity(screen, -1)
+	if target_id == -1:
+		target_id = sim.entity_at(tile)
+	var source_site := _source_site_at(screen, tile)
+	var station := _station_at(screen, tile) if target_id == -1 else Skirmish.NO_TILE
+	var lot := _lot_at(screen, tile) if target_id == -1 else {}
+	if not lot.is_empty() and _command_state("trick").enabled and selected.kind == "armored":
+		_issue_trick(lot.pos)
+	elif station != Skirmish.NO_TILE and selected.kind in sim.content.units:
+		_issue_order("metro", station, station)
+	elif _command_state("gather").visible and not source_site.is_empty():
+		_issue_source_order(source_site)
+	elif selected.kind in sim.content.buildings and _command_state("rally").visible and not source_site.is_empty():
+		_issue_order("rally", source_site.source.pos, source_site.source.pos)
+	elif selected.kind == "worker" and target_id != -1 and sim.entities[target_id].side == Skirmish.HUMAN and sim.entities[target_id].kind in sim.content.buildings:
+		_issue_order("assist" if not sim.entities[target_id].complete else "repair", target_id, sim.entities[target_id].pos)
+	elif selected.kind in sim.content.buildings and _command_state("rally").visible:
+		_issue_order("rally", tile, tile)
+	elif _command_state("steal").visible and target_id != -1 and sim.entities[target_id].kind == "worker" and sim._is_enemy(Skirmish.HUMAN, sim.entities[target_id].side) and sim.is_entity_visible(Skirmish.HUMAN, sim.entities[target_id]):
+		_issue_order("steal", target_id, sim.entities[target_id].pos)
+	elif _command_state("attack").visible and target_id != -1 and sim._is_enemy(Skirmish.HUMAN, sim.entities[target_id].side) and sim.is_entity_visible(Skirmish.HUMAN, sim.entities[target_id]):
+		_issue_order("attack", target_id, sim.entities[target_id].pos)
+	elif _command_state("move").visible:
+		_issue_order("move", tile, tile)
+	else:
+		_flash_order(selected.pos, "Select a unit to give an order.", false)
+	target_mode = ""
+	placing = false
 
 func _handle_board_touch(event: InputEvent) -> void:
 	# GUI controls consume their own touches. Only unhandled battlefield touches arrive here.
 	if event is InputEventScreenTouch:
 		var touch: InputEventScreenTouch = event
 		if touch.pressed:
+			glide = Vector2.ZERO
 			if _touch_hits_ui(touch.position):
 				return
 			touch_points[touch.index] = touch.position
@@ -2271,44 +2359,253 @@ func _handle_board_touch(event: InputEvent) -> void:
 				touch_start = touch.position
 				touch_moved = false
 				touch_multifinger = false
+				touch_held = 0.0
 			elif touch_points.size() == 2:
 				touch_multifinger = true
+				touch_circle.clear()
 				touch_pinch_distance = _touch_distance()
-		else:
-			var tap := touch_points.has(touch.index) and touch_points.size() == 1 and not touch_moved and not touch_multifinger and touch_start.distance_to(touch.position) < 12.0
-			touch_points.erase(touch.index)
-			if tap:
-				var click := InputEventMouseButton.new()
-				click.button_index = MOUSE_BUTTON_LEFT
-				click.position = touch.position
-				click.shift_pressed = touch_group_mode
-				click.pressed = true
-				_unhandled_input(click)
-				click.pressed = false
-				_unhandled_input(click)
-			elif touch_points.is_empty():
-				touch_multifinger = false
+			return
+		if not touch_points.has(touch.index):
+			return
+		var alone := touch_points.size() == 1 and not touch_multifinger and not touch.canceled
+		touch_points.erase(touch.index)
+		if alone and touch_circle.size() > 2:
+			_select_circle(touch_circle)
+		elif alone and not touch_moved and touch_start.distance_to(touch.position) < TAP_SLOP:
+			_tap_board(touch.position)
+		elif not alone or Time.get_ticks_msec() - touch_moved_msec > 80:
+			glide = Vector2.ZERO
+		touch_circle.clear()
+		if touch_points.is_empty():
+			touch_multifinger = false
+		queue_redraw()
 		return
 	var drag: InputEventScreenDrag = event
 	if not touch_points.has(drag.index):
 		return
 	var previous: Vector2 = touch_points[drag.index]
-	touch_points[drag.index] = drag.position
 	if touch_points.size() == 1:
-		if touch_start.distance_to(drag.position) >= 12.0:
+		touch_points[drag.index] = drag.position
+		if not touch_circle.is_empty():
+			touch_circle.append(drag.position)
+			queue_redraw()
+			return
+		if touch_start.distance_to(drag.position) >= TAP_SLOP:
 			touch_moved = true
 		if touch_moved:
 			board_pan += drag.position - previous
-			queue_redraw()
+			var now := Time.get_ticks_msec()
+			var speed := (drag.position - previous) * 1000.0 / clampf(now - touch_moved_msec, 8.0, 100.0)
+			glide = (glide.lerp(speed, 0.5) if now - touch_moved_msec < 100 else speed).limit_length(GLIDE_MAX)
+			touch_moved_msec = now
+			_keep_in_city()
 	elif touch_points.size() == 2:
+		# The street under the fingers stays under the fingers.
 		touch_multifinger = true
-		board_pan += (drag.position - previous) * 0.5
+		var held := _screen_to_board(_touch_middle())
+		touch_points[drag.index] = drag.position
 		var distance := _touch_distance()
 		if touch_pinch_distance > 1.0:
 			board_zoom = clampf(board_zoom * distance / touch_pinch_distance, ZOOM_MIN, ZOOM_MAX)
 			zoom_adjustment = board_zoom - _default_board_zoom(get_viewport().get_visible_rect().size)
 		touch_pinch_distance = distance
-		queue_redraw()
+		board_pan += _touch_middle() - _board_to_screen(held)
+		_keep_in_city()
+
+func _touch_middle() -> Vector2:
+	var points := touch_points.values()
+	return ((points[0] as Vector2) + (points[1] as Vector2)) * 0.5
+
+## What a finger does with time: rest and it draws, let go in a hurry and the street keeps sliding.
+func _step_touch(delta: float) -> void:
+	if choosing_faction or paused or menu_paused or hud_ui.restart_scrim.visible or hud_ui.story_panel.visible:
+		# The board hears nothing while it waits, not even a finger going up.
+		touch_points.clear()
+		touch_circle.clear()
+		glide = Vector2.ZERO
+		return
+	if touch_points.size() == 1 and not touch_moved and not touch_multifinger and touch_circle.is_empty() and target_mode.is_empty():
+		touch_held += delta
+		if touch_held >= HOLD_TO_DRAW:
+			touch_circle.append(touch_start)
+			Input.vibrate_handheld(15)
+			queue_redraw()
+	if touch_points.is_empty() and glide.length() > 12.0 and not reduced_motion:
+		board_pan += glide * delta
+		glide *= pow(0.02, delta)
+		_keep_in_city()
+
+func _click_board(screen: Vector2) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = screen
+	click.shift_pressed = touch_group_mode
+	click.pressed = true
+	_unhandled_input(click)
+	click.pressed = false
+	_unhandled_input(click)
+
+func _selected_people() -> Array[int]:
+	var people: Array[int] = []
+	for id in selected_ids:
+		if sim.entities.has(id) and sim.entities[id].kind in sim.content.units:
+			people.append(id)
+	return people
+
+func _set_selection(ids: Array[int]) -> void:
+	selected_ids = ids
+	selected_id = ids[0] if not ids.is_empty() else -1
+	selected_source_tile = Vector2i(-1, -1)
+	target_mode = ""
+	placing = false
+	if selected_id != -1:
+		_say(selected_id, "select")
+
+## One finger does what two mouse buttons do. Your own people get selected; anything else is an order for them.
+func _tap_board(screen: Vector2) -> void:
+	if target_mode != "" or placing or touch_group_mode or replay_active or offline_replay or sim.result != "":
+		_click_board(screen)
+		return
+	var tile := _screen_to_tile(screen)
+	var own := _pick_visual_entity(screen, Skirmish.HUMAN)
+	var foe := _pick_visual_entity(screen, -1)
+	var people := _selected_people()
+	if own != -1 and foe != -1:
+		# In a crowd, the closest one. With nobody selected a rival is no use.
+		var at := _screen_to_board(screen) + Vector2(0, 16)
+		var mine_closer := at.distance_to(_actor_ground(sim.entities[own])) <= at.distance_to(_actor_ground(sim.entities[foe]))
+		if people.is_empty() or mine_closer:
+			foe = -1
+		else:
+			own = -1
+	if own != -1 and foe == -1 and not people.is_empty() and sim.entities[own].kind in sim.content.units:
+		# People crowd around what they gather: the closest thing to the finger wins.
+		var busy := _source_site_at(screen, tile)
+		if not busy.is_empty():
+			var spot := _screen_to_board(screen)
+			if spot.distance_to(_tile_to_screen(busy.source.pos) + Vector2(0, -14)) < spot.distance_to(_actor_ground(sim.entities[own]) + Vector2(0, -16)):
+				own = -1
+	if own != -1:
+		var actor: Dictionary = sim.entities[own]
+		if actor.kind in sim.content.units:
+			var twice := own == last_tap_id and Time.get_ticks_msec() - last_tap_msec < DOUBLE_TAP_MSEC
+			last_tap_id = own
+			last_tap_msec = Time.get_ticks_msec()
+			var picked: Array[int] = [own]
+			_set_selection(_same_kind_on_screen(own) if twice else picked)
+		elif _some_of(people, true).size() > 0 and (not actor.complete or actor.hp < sim.max_health(actor)):
+			_order_some(_some_of(people, true), screen, tile)
+		else:
+			_click_board(screen)
+			return
+	elif foe != -1 and not people.is_empty():
+		var fighters := _some_of(people, false)
+		_order_some(fighters if not fighters.is_empty() else people, screen, tile)
+	else:
+		var site := _source_site_at(screen, tile)
+		if not people.is_empty():
+			if tile.x < 0 or tile.y < 0 or tile.x >= sim.map_width or tile.y >= sim.map_height:
+				return
+			var workers := _some_of(people, true)
+			_order_some(workers if not site.is_empty() and not workers.is_empty() else people, screen, tile)
+		elif not site.is_empty() and _selected_kind() in sim.content.buildings and _command_state("rally").visible:
+			_context_order(screen, tile)
+		else:
+			var free := _closest_idle(site.source.pos) if not site.is_empty() and int(site.source.get("amount", 0)) > 0 else -1
+			if free == -1:
+				_click_board(screen)
+				return
+			# Nobody selected: whoever is free and closest goes.
+			var picked: Array[int] = [free]
+			_set_selection(picked)
+			_context_order(screen, tile)
+	_update_hud()
+	_refresh_hover()
+	queue_redraw()
+
+func _some_of(people: Array[int], workers: bool) -> Array[int]:
+	return people.filter(func(id: int) -> bool: return (sim.entities[id].kind == "worker") == workers)
+
+func _order_some(ids: Array[int], screen: Vector2, tile: Vector2i) -> void:
+	var everyone := selected_ids.duplicate()
+	selected_ids = ids.duplicate()
+	selected_id = ids[0]
+	_context_order(screen, tile)
+	selected_ids = everyone
+	Input.vibrate_handheld(10)
+
+func _closest_idle(tile: Vector2i) -> int:
+	var best := -1
+	for id in _idle_workers():
+		if best == -1 or sim._distance(sim.entities[id].pos, tile) < sim._distance(sim.entities[best].pos, tile):
+			best = id
+	return best
+
+func _select_circle(circle: PackedVector2Array) -> void:
+	var inside: Array[int] = []
+	for id in sim.entities:
+		var e: Dictionary = sim.entities[id]
+		if e.side == Skirmish.HUMAN and e.hp > 0 and e.kind in sim.content.units and Geometry2D.is_point_in_polygon(_board_to_screen(_actor_ground(e) + Vector2(0, -12)), circle):
+			inside.append(id)
+	# A circle around a fight means the fighters.
+	var fighters := _some_of(inside, false)
+	if not fighters.is_empty():
+		inside = fighters
+	if inside.is_empty():
+		return
+	_set_selection(inside)
+	_update_hud()
+
+## Who answers each crew button. Saved crews forget whoever is gone.
+func _crew(which: String) -> Array[int]:
+	var ids: Array[int] = []
+	if which in ["one", "two"]:
+		for id in crews[0 if which == "one" else 1]:
+			if sim.entities.has(id) and sim.entities[id].side == Skirmish.HUMAN:
+				ids.append(id)
+		return ids
+	for id in sim.entities:
+		var e: Dictionary = sim.entities[id]
+		if e.side != Skirmish.HUMAN or e.hp <= 0 or e.kind not in sim.content.units:
+			continue
+		if which == "all" or (e.kind == "worker") == (which == "workers"):
+			ids.append(id)
+	ids.sort()
+	return ids
+
+func _pick_crew(which: String, held: bool = false) -> void:
+	if which == "clear":
+		touch_group_mode = false
+		hud_ui.choice_panel.hide()
+		hud_ui.hide_needs()
+		var nobody: Array[int] = []
+		_set_selection(nobody)
+	else:
+		var ids := _crew(which)
+		var people := _selected_people()
+		if which in ["one", "two"] and (ids.is_empty() or held):
+			if people.is_empty():
+				return
+			crews[0 if which == "one" else 1] = people
+			hud_ui.show_notice(tr("Crew saved: %d people. Tap it to call them, hold it to change it.") % people.size())
+		elif ids.is_empty():
+			return
+		else:
+			var now := people.duplicate()
+			now.sort()
+			ids.sort()
+			if now == ids:
+				# Already selected: take me to them.
+				_navigate_minimap(sim.entities[ids[0]].pos)
+			_set_selection(ids)
+	_update_hud()
+	queue_redraw()
+
+func _refresh_crews() -> void:
+	var counts := {}
+	for which in ["workers", "fighters", "all", "one", "two"]:
+		counts[which] = _crew(which).size()
+	hud_ui.set_crews(counts, _selected_people().size(), selected_id != -1 or selected_source_tile.x >= 0 or target_mode != "")
 
 func _touch_distance() -> float:
 	var points := touch_points.values()
@@ -2318,7 +2615,7 @@ func _touch_hits_ui(point: Vector2) -> bool:
 	if hud_ui == null:
 		return false
 	for control: Control in [hud_ui.top, hud_ui.bottom, hud_ui.objective_panel,
-		hud_ui.minimap, hud_ui.idle_button, hud_ui.diagnostics, hud_ui.choice_panel, hud_ui.need_panel, hud_ui.notification_panel,
+		hud_ui.minimap, hud_ui.idle_button, hud_ui.crew_row, hud_ui.diagnostics, hud_ui.choice_panel, hud_ui.need_panel, hud_ui.notification_panel,
 		hud_ui.result_panel, hud_ui.story_panel, hud_ui.restart_scrim]:
 		if control.is_visible_in_tree() and control.get_global_rect().has_point(point):
 			return true
@@ -2745,7 +3042,7 @@ func _command_state(action: String) -> Dictionary:
 	var reason := ""
 	match action:
 		"group_select":
-			visible = mobile_group and (hud_ui.is_compact() or touch_group_mode)
+			visible = mobile_group and (hud_ui.is_compact() and not hud_ui.hands or touch_group_mode)
 			label = "Finish group" if touch_group_mode else "Add to group"
 		"move", "stop": visible = mobile_group
 		"hold": visible = mobile_group and not worker_group
@@ -2922,7 +3219,7 @@ func _activate_command(action: String) -> void:
 			return
 		target_mode = "build"
 		placing = true
-		sim.feedback = _target_prompt()
+		sim.feedback = TouchWords.say(_target_prompt(), hud_ui.hands)
 		_update_hud()
 		return
 	if action.begins_with("research_"):
@@ -3020,7 +3317,7 @@ func _activate_command(action: String) -> void:
 		else:
 			target_mode = action
 			placing = false
-			sim.feedback = _target_prompt()
+			sim.feedback = TouchWords.say(_target_prompt(), hud_ui.hands)
 	_update_hud()
 	queue_redraw()
 
@@ -3219,7 +3516,7 @@ func _target_prompt() -> String:
 		"attack_move": return "Advance: click clear ground; fighters engage visible enemies."
 		"gather": return "Gather: click a Comida, Materiales, Varos or Terrenos source. Esc cancels."
 		"plant": return "Plant field: click clear ground or a depleted field. Costs 4 Materiales and 2 Varos."
-		"build": return tr("Build %s: click a clear 2×2 site. Esc cancels.") % GameText.name(build_kind).to_lower()
+		"build": return tr(TouchWords.say("Build %s: click a clear 2×2 site. Esc cancels.", hud_ui.hands)) % GameText.name(build_kind).to_lower()
 		"repair": return "Repair: click a damaged building to fix it, or an unfinished one to help. Esc cancels."
 		"attack": return "Attack: click an enemy unit or post. Esc cancels."
 		"steal": return "Steal: click an enemy worker. Esc cancels."
@@ -3248,7 +3545,7 @@ func _complete_target_order(screen: Vector2, tile: Vector2i) -> void:
 			if not source_site.is_empty():
 				result = _issue_source_order(source_site)
 			else:
-				_flash_order(tile, "Click a labeled resource source.", false)
+				_flash_order(tile, TouchWords.say("Click a labeled resource source.", hud_ui.hands), false)
 		"rally":
 			var meet_site := _source_site_at(screen, tile)
 			var meet_at: Vector2i = meet_site.source.pos if not meet_site.is_empty() else tile
@@ -3262,7 +3559,7 @@ func _complete_target_order(screen: Vector2, tile: Vector2i) -> void:
 				var job := "repair" if sim.entities[building_id].complete else "assist"
 				result = _issue_order(job, building_id, sim.entities[building_id].pos)
 			else:
-				_flash_order(tile, "Click a friendly building.", false)
+				_flash_order(tile, TouchWords.say("Click a friendly building.", hud_ui.hands), false)
 		"trick":
 			var spot := tile
 			if _selected_kind() == "armored":
@@ -3280,7 +3577,7 @@ func _complete_target_order(screen: Vector2, tile: Vector2i) -> void:
 			if enemy_id != -1 and sim._is_enemy(Skirmish.HUMAN, sim.entities[enemy_id].side) and sim.is_entity_visible(Skirmish.HUMAN, sim.entities[enemy_id]):
 				result = _issue_order(target_mode, enemy_id, sim.entities[enemy_id].pos)
 			else:
-				_flash_order(tile, "Click an enemy unit or post." if target_mode == "attack" else "Click an enemy worker.", false)
+				_flash_order(tile, TouchWords.say("Click an enemy unit or post." if target_mode == "attack" else "Click an enemy worker.", hud_ui.hands), false)
 	if result.ok:
 		target_mode = ""
 		placing = false
@@ -3579,9 +3876,10 @@ func _update_hud() -> void:
 		var state := _command_state(action)
 		var costs := _action_costs(action)
 		ui.set_action(action, state, costs, _short_of(costs), target_mode == action or (placing and action == "build_" + build_kind), _card_art(action.get_slice("_", 1)) if action.begins_with("train_") or action.begins_with("build_") else null)
-	ui.set_prompt(tr(_target_prompt()) if target_mode != "" else "")
+	ui.set_prompt(tr(TouchWords.say(_target_prompt(), ui.hands)) if target_mode != "" else "")
 	ui.set_bar_visible(selected_id != -1 or selected_source_tile.x >= 0)
 	ui.reflow_commands()
+	_refresh_crews()
 	ui.set_idle(_idle_workers().size() if sim.result == "" and not replay_active and not offline_replay else 0)
 	ui.set_queued(_queued_by_action())
 	if ui.need_panel.visible:
@@ -5787,3 +6085,10 @@ func _draw() -> void:
 	if drag_active and drag_start.distance_to(drag_current) > 12:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		draw_rect(Rect2(drag_start, drag_current - drag_start).abs(), Color("7eeaff"), false, 2.0)
+	if not touch_circle.is_empty():
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if touch_circle.size() < 3:
+			draw_arc(touch_circle[0], 34.0, 0, TAU, 32, MARK_BLUE, 3.0)
+		else:
+			draw_polyline(touch_circle, MARK_BLUE, 4.0)
+			draw_line(touch_circle[-1], touch_circle[0], Color(MARK_BLUE, 0.4), 2.0)

@@ -8275,6 +8275,11 @@ msgid "Creating room…"
 msgstr "Creating room…"
 
 #: skirmish_main.gd
+#, c-format
+msgid "Crew saved: %d people. Tap it to call them, hold it to change it."
+msgstr "Crew saved: %d people. Tap it to call them, hold it to change it."
+
+#: skirmish_main.gd
 msgid "Daddy's card: click an empty building. Esc cancels."
 msgstr "Daddy's card: click an empty building. Esc cancels."
 
@@ -9741,6 +9746,10 @@ msgid "AGE UP"
 msgstr "AGE UP"
 
 #: ui/battle_hud.gd
+msgid "All"
+msgstr "All"
+
+#: ui/battle_hud.gd
 msgid "ATTACK"
 msgstr "ATTACK"
 
@@ -9801,6 +9810,10 @@ msgid "Choose where new people go. On a resource, new workers start gathering it
 msgstr "Choose where new people go. On a resource, new workers start gathering it."
 
 #: ui/battle_hud.gd
+msgid "Clear"
+msgstr "Clear"
+
+#: ui/battle_hud.gd
 msgid "Close"
 msgstr "Close"
 
@@ -9811,6 +9824,14 @@ msgstr "Continue"
 #: ui/battle_hud.gd
 msgid "Copy support ID"
 msgstr "Copy support ID"
+
+#: ui/battle_hud.gd
+msgid "Crew 1"
+msgstr "Crew 1"
+
+#: ui/battle_hud.gd
+msgid "Crew 2"
+msgstr "Crew 2"
 
 #: ui/battle_hud.gd
 #, c-format
@@ -9840,6 +9861,10 @@ msgstr "Export save"
 #: ui/battle_hud.gd
 msgid "Fewer effects"
 msgstr "Fewer effects"
+
+#: ui/battle_hud.gd
+msgid "Fighters"
+msgstr "Fighters"
 
 #: ui/battle_hud.gd
 msgid "Gameplay cue volume"
@@ -9980,6 +10005,10 @@ msgid "Save"
 msgstr "Save"
 
 #: ui/battle_hud.gd
+msgid "Save +"
+msgstr "Save +"
+
+#: ui/battle_hud.gd
 msgid "Save current match"
 msgstr "Save current match"
 
@@ -10072,6 +10101,10 @@ msgstr "When a field runs out, its worker pays 4 Materials and 2 Varos to plant 
 #: ui/battle_hud.gd
 msgid "WONDER"
 msgstr "WONDER"
+
+#: ui/battle_hud.gd
+msgid "Workers"
+msgstr "Workers"
 
 #: ui/battle_hud.gd
 msgid "Your command post was destroyed."
@@ -10416,3 +10449,80 @@ msgstr "OFF"
 #: ui/switch_button.gd
 msgid "ON"
 msgstr "ON"
+
+#: ui/touch_words.gd
+msgid "1. Tap a person"
+msgstr "1. Tap a person"
+
+#: ui/touch_words.gd
+msgid "2. Tap the food"
+msgstr "2. Tap the food"
+
+#: ui/touch_words.gd
+msgid "Hold and draw a circle to pick several people. Drag to look around, pinch to get closer."
+msgstr "Hold and draw a circle to pick several people. Drag to look around, pinch to get closer."
+
+#: ui/touch_words.gd
+msgid "Tap a building to fix it or help finish it."
+msgstr "Tap a building to fix it or help finish it."
+
+#: ui/touch_words.gd
+#, c-format
+msgid "Tap a clear spot for the %s."
+msgstr "Tap a clear spot for the %s."
+
+#: ui/touch_words.gd
+msgid "Tap a resource."
+msgstr "Tap a resource."
+
+#: ui/touch_words.gd
+msgid "Tap a rival building."
+msgstr "Tap a rival building."
+
+#: ui/touch_words.gd
+msgid "Tap a rival or their building."
+msgstr "Tap a rival or their building."
+
+#: ui/touch_words.gd
+msgid "Tap a rival worker."
+msgstr "Tap a rival worker."
+
+#: ui/touch_words.gd
+msgid "Tap a spot on an avenue for the sit-in."
+msgstr "Tap a spot on an avenue for the sit-in."
+
+#: ui/touch_words.gd
+msgid "Tap a spot on an avenue for the stand."
+msgstr "Tap a spot on an avenue for the stand."
+
+#: ui/touch_words.gd
+msgid "Tap an empty building."
+msgstr "Tap an empty building."
+
+#: ui/touch_words.gd
+msgid "Tap clear ground or an empty field. It costs 4 Materials and 2 Varos."
+msgstr "Tap clear ground or an empty field. It costs 4 Materials and 2 Varos."
+
+#: ui/touch_words.gd
+msgid "Tap Food, Materials, Varos or Land."
+msgstr "Tap Food, Materials, Varos or Land."
+
+#: ui/touch_words.gd
+msgid "Tap one of your buildings."
+msgstr "Tap one of your buildings."
+
+#: ui/touch_words.gd
+msgid "Tap the ground or a resource. Tap the building itself to clear it."
+msgstr "Tap the ground or a resource. Tap the building itself to clear it."
+
+#: ui/touch_words.gd
+msgid "Tap where the people are."
+msgstr "Tap where the people are."
+
+#: ui/touch_words.gd
+msgid "Tap where they should go."
+msgstr "Tap where they should go."
+
+#: ui/touch_words.gd
+msgid "Tap where to advance. They fight whoever they see."
+msgstr "Tap where to advance. They fight whoever they see."

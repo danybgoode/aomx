@@ -8275,6 +8275,11 @@ msgid "Creating room…"
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "Crew saved: %d people. Tap it to call them, hold it to change it."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Daddy's card: click an empty building. Esc cancels."
 msgstr ""
 
@@ -9741,6 +9746,10 @@ msgid "AGE UP"
 msgstr ""
 
 #: ui/battle_hud.gd
+msgid "All"
+msgstr ""
+
+#: ui/battle_hud.gd
 msgid "ATTACK"
 msgstr ""
 
@@ -9801,6 +9810,10 @@ msgid "Choose where new people go. On a resource, new workers start gathering it
 msgstr ""
 
 #: ui/battle_hud.gd
+msgid "Clear"
+msgstr ""
+
+#: ui/battle_hud.gd
 msgid "Close"
 msgstr ""
 
@@ -9810,6 +9823,14 @@ msgstr ""
 
 #: ui/battle_hud.gd
 msgid "Copy support ID"
+msgstr ""
+
+#: ui/battle_hud.gd
+msgid "Crew 1"
+msgstr ""
+
+#: ui/battle_hud.gd
+msgid "Crew 2"
 msgstr ""
 
 #: ui/battle_hud.gd
@@ -9839,6 +9860,10 @@ msgstr ""
 
 #: ui/battle_hud.gd
 msgid "Fewer effects"
+msgstr ""
+
+#: ui/battle_hud.gd
+msgid "Fighters"
 msgstr ""
 
 #: ui/battle_hud.gd
@@ -9980,6 +10005,10 @@ msgid "Save"
 msgstr ""
 
 #: ui/battle_hud.gd
+msgid "Save +"
+msgstr ""
+
+#: ui/battle_hud.gd
 msgid "Save current match"
 msgstr ""
 
@@ -10071,6 +10100,10 @@ msgstr ""
 
 #: ui/battle_hud.gd
 msgid "WONDER"
+msgstr ""
+
+#: ui/battle_hud.gd
+msgid "Workers"
 msgstr ""
 
 #: ui/battle_hud.gd
@@ -10415,4 +10448,81 @@ msgstr ""
 
 #: ui/switch_button.gd
 msgid "ON"
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "1. Tap a person"
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "2. Tap the food"
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Hold and draw a circle to pick several people. Drag to look around, pinch to get closer."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap a building to fix it or help finish it."
+msgstr ""
+
+#: ui/touch_words.gd
+#, c-format
+msgid "Tap a clear spot for the %s."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap a resource."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap a rival building."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap a rival or their building."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap a rival worker."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap a spot on an avenue for the sit-in."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap a spot on an avenue for the stand."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap an empty building."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap clear ground or an empty field. It costs 4 Materials and 2 Varos."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap Food, Materials, Varos or Land."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap one of your buildings."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap the ground or a resource. Tap the building itself to clear it."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap where the people are."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap where they should go."
+msgstr ""
+
+#: ui/touch_words.gd
+msgid "Tap where to advance. They fight whoever they see."
 msgstr ""
