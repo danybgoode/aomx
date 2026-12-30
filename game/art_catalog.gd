@@ -54,6 +54,44 @@ func ensure(id: String) -> bool:
 		_load(id, records[id])
 	return textures.has(id)
 
+## Puts the pictures whose id starts with one of `starts` on one sheet, so the renderer can draw a whole street in one
+## go instead of tile by tile. Every picture keeps its size and its pixels; only where it is stored changes.
+func pack(starts: Array) -> void:
+	var ids: Array = textures.keys().filter(func(id: String) -> bool: return textures[id] is Texture2D and not textures[id] is AtlasTexture and starts.any(func(start: String) -> bool: return id.begins_with(start)))
+	ids.sort_custom(func(a: String, b: String) -> bool: return textures[a].get_height() > textures[b].get_height() if textures[a].get_height() != textures[b].get_height() else a < b)
+	var wide := 1024
+	var spots: Dictionary = {}
+	var at := Vector2i.ONE
+	var row := 0
+	for id: String in ids:
+		var size := Vector2i(textures[id].get_size())
+		if at.x + size.x + 1 > wide:
+			at = Vector2i(1, at.y + row + 2)
+			row = 0
+		spots[id] = at
+		at.x += size.x + 2
+		row = maxi(row, size.y)
+	if ids.is_empty() or at.y + row + 1 > 2048:
+		return
+	var sheet := Image.create_empty(wide, at.y + row + 1, false, Image.FORMAT_RGBA8)
+	for id: String in ids:
+		var image: Image = (hit_images[id] if hit_images.has(id) else textures[id].get_image()).duplicate()
+		if image.is_compressed():
+			image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		var size := image.get_size()
+		var spot: Vector2i = spots[id]
+		# The edge is repeated once all around: the shader looks half a pixel past it.
+		for side: Array in [[Rect2i(0, 0, size.x, 1), Vector2i(0, -1)], [Rect2i(0, size.y - 1, size.x, 1), Vector2i(0, size.y)], [Rect2i(0, 0, 1, size.y), Vector2i(-1, 0)], [Rect2i(size.x - 1, 0, 1, size.y), Vector2i(size.x, 0)]]:
+			sheet.blit_rect(image, side[0], spot + side[1])
+		sheet.blit_rect(image, Rect2i(Vector2i.ZERO, size), spot)
+	var whole := ImageTexture.create_from_image(sheet)
+	for id: String in ids:
+		var part := AtlasTexture.new()
+		part.atlas = whole
+		part.region = Rect2(spots[id], textures[id].get_size())
+		textures[id] = part
+
 func _load(id: String, record: Dictionary) -> void:
 	var texture: Resource = ResourceLoader.load(record.path)
 	assert(texture is Texture2D, "Missing art texture: " + record.path)

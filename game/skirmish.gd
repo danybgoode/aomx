@@ -962,7 +962,7 @@ func tick() -> void:
 					if entity.path.is_empty():
 						entity.job = "idle"
 			"trick": _tick_trick(entity)
-			"hold": _tick_auto_attack(entity, damages)
+			"hold": pass  # Somebody in reach was already answered above.
 			"attack_move":
 				# Nobody to fight here (checked above), so the march is over.
 				if entity.pos == entity.order_pos:
@@ -2050,14 +2050,14 @@ func _tick_steal(e: Dictionary) -> void:
 func _most_hurt_ally(e: Dictionary, within: int) -> int:
 	var best := -1
 	var best_missing := 0
-	var ids: Array = entities.keys()
-	ids.sort()
-	for id in ids:
+	var from: Vector2i = e.pos
+	for id in entities:
 		var other: Dictionary = entities[id]
-		if id == e.id or other.hp <= 0 or other.kind not in content.units or _is_enemy(e.side, other.side) or _distance(e.pos, other.pos) > within:
+		if absi(other.pos.x - from.x) + absi(other.pos.y - from.y) > within or id == e.id or other.hp <= 0 or other.kind not in content.units or _is_enemy(e.side, other.side):
 			continue
 		var missing: int = max_health(other) - int(other.hp)
-		if missing > best_missing:
+		# Between two just as hurt, the lowest id.
+		if missing > best_missing or missing == best_missing and missing > 0 and id < best:
 			best = id
 			best_missing = missing
 	return best
@@ -2223,16 +2223,22 @@ func _tick_auto_attack(e: Dictionary, damages: Dictionary) -> bool:
 	if e.kind not in COMBAT_KINDS or in_truce(e.pos):
 		return false
 	var target_id := -1
-	var ids: Array = entities.keys()
-	ids.sort()
-	for id in ids:
-		var target: Dictionary = entities[id]
-		# Idle fighters answer units only; tearing down a building takes an order.
-		if e.job == "idle" and target.kind in content.buildings:
+	# The lowest id within reach. Far away is the cheapest no, so it is asked first: this runs for everybody, every tick.
+	var reach := unit_range(e.kind)
+	var from: Vector2i = e.pos
+	var units_only: bool = e.job == "idle"
+	for id in entities:
+		if target_id != -1 and id > target_id:
 			continue
-		if _is_enemy(e.side, target.side) and target.hp > 0 and is_entity_visible(e.side, target) and _distance_to_entity(e.pos, target) <= unit_range(e.kind) and not in_truce(target.pos):
+		var target: Dictionary = entities[id]
+		# A building covers one more tile each way than its corner.
+		if absi(target.pos.x - from.x) + absi(target.pos.y - from.y) > reach + 2 or target.hp <= 0 or not _is_enemy(e.side, target.side):
+			continue
+		# Idle fighters answer units only; tearing down a building takes an order.
+		if units_only and target.kind in content.buildings:
+			continue
+		if _distance_to_entity(from, target) <= reach and is_entity_visible(e.side, target) and not in_truce(target.pos):
 			target_id = id
-			break
 	if target_id == -1:
 		return false
 	var old_job: String = e.job
@@ -2261,14 +2267,12 @@ func _guard_nearby(e: Dictionary) -> void:
 func _nearest_enemy_unit(e: Dictionary, within: int) -> int:
 	var best := -1
 	var best_distance := within + 1
-	var ids: Array = entities.keys()
-	ids.sort()
-	for id in ids:
+	for id in entities:
 		var other: Dictionary = entities[id]
-		if other.hp <= 0 or other.kind not in content.units or not _is_enemy(e.side, other.side) or in_truce(other.pos):
-			continue
 		var distance := _distance(e.pos, other.pos)
-		if distance < best_distance and is_entity_visible(e.side, other):
+		if distance > best_distance or distance == best_distance and (best == -1 or id > best):
+			continue
+		if other.hp > 0 and other.kind in content.units and _is_enemy(e.side, other.side) and not in_truce(other.pos) and is_entity_visible(e.side, other):
 			best = id
 			best_distance = distance
 	return best

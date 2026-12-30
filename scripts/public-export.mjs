@@ -86,6 +86,8 @@ func verify() -> void:
   const web = path.join(work, 'web');
   fs.mkdirSync(web);
   run(godot, ['--headless', '--path', game, '--export-release', 'Web', path.join(web, 'index.html')]);
+  // The loading picture, the lettering, the icons and the manifest that keeps it on a phone.
+  for (const name of ['loading.png', 'logo.png', 'letters.woff2', 'letters-license.txt', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest']) fs.copyFileSync(path.join(root, 'web/rts', name), path.join(web, name));
   const webZip = path.join(output, `battle-for-la-roma-${buildId}-web.zip`);
   run('zip', ['-X', '-q', '-r', webZip, '.'], { cwd: web });
   // Both packages must carry the translation catalogs, not just the source checkout.

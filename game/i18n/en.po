@@ -8459,6 +8459,10 @@ msgid "Full"
 msgstr "Full"
 
 #: skirmish_main.gd
+msgid "Full screen on iPhone: tap Share, then Add to Home Screen."
+msgstr "Full screen on iPhone: tap Share, then Add to Home Screen."
+
+#: skirmish_main.gd
 msgid "Gather: click a Comida, Materiales, Varos or Terrenos source. Esc cancels."
 msgstr "Gather: click a Food, Materials, Varos or Land source. Esc cancels."
 
@@ -8932,6 +8936,10 @@ msgstr "Out of sight. Workers can still go there."
 #: skirmish_main.gd
 msgid "Paid order canceled; refund returned."
 msgstr "Paid order canceled; refund returned."
+
+#: skirmish_main.gd
+msgid "PANTALLA COMPLETA"
+msgstr "FULL SCREEN"
 
 #: skirmish_main.gd
 msgid "PARTIDA RÁPIDA"
@@ -10091,6 +10099,10 @@ msgstr "The match reached its time limit."
 #, c-format
 msgid "Tip: %s"
 msgstr "Tip: %s"
+
+#: ui/battle_hud.gd
+msgid "Vibration"
+msgstr "Vibration"
 
 #: ui/battle_hud.gd
 msgid "VICTORY"

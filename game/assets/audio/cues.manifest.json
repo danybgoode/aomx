@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generator_sha256": "a60127388d1a4bde46f95fc0cf715b9ff0f552593ea407be2e444ebce509b27c",
+  "generator_sha256": "dba9f82f1d0549ead5bcaa3ee81ad6f784e1873eb73f340cd1334fba9c818fbc",
   "assets": [
     {
       "id": "order-confirm",
@@ -91,6 +91,78 @@
       "rights": "Project-original procedural synthesis; no external samples or recordings.",
       "sample_rate": 22050,
       "duration_ms": 420
+    },
+    {
+      "id": "order-attack",
+      "path": "res://assets/audio/order-attack.wav",
+      "sha256": "2e3f0dc3f87940cc23d180e95513b10aca8dace4fd68b33a1885c2c473141582",
+      "source": "scripts/generate-game-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples or recordings.",
+      "sample_rate": 22050,
+      "duration_ms": 240
+    },
+    {
+      "id": "golpe-a",
+      "path": "res://assets/audio/golpe-a.wav",
+      "sha256": "f576de1be2c62cd12ac4030e7d20b826961d8be5e56afb4c086b7f9942c30afc",
+      "source": "scripts/generate-game-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples or recordings.",
+      "sample_rate": 22050,
+      "duration_ms": 200
+    },
+    {
+      "id": "golpe-b",
+      "path": "res://assets/audio/golpe-b.wav",
+      "sha256": "05a17c416147a82e84a6267383ff2c16512d1aed3eb83f322d68cc612dd1a4e9",
+      "source": "scripts/generate-game-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples or recordings.",
+      "sample_rate": 22050,
+      "duration_ms": 200
+    },
+    {
+      "id": "golpe-c",
+      "path": "res://assets/audio/golpe-c.wav",
+      "sha256": "13fb2f1716c93fc9a75d1e8e67ff5388c10b13c687fedd36ff909b91ae2697ad",
+      "source": "scripts/generate-game-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples or recordings.",
+      "sample_rate": 22050,
+      "duration_ms": 180
+    },
+    {
+      "id": "papel",
+      "path": "res://assets/audio/papel.wav",
+      "sha256": "45def2839d8833126d040beb443f7e35b676a334e3fc629e809a34e3325b5c22",
+      "source": "scripts/generate-game-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples or recordings.",
+      "sample_rate": 22050,
+      "duration_ms": 160
+    },
+    {
+      "id": "sello",
+      "path": "res://assets/audio/sello.wav",
+      "sha256": "f8215a8741e4fe5e2c53f091d08803065911d0efab7becffc013d0d73eaa80b0",
+      "source": "scripts/generate-game-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples or recordings.",
+      "sample_rate": 22050,
+      "duration_ms": 240
+    },
+    {
+      "id": "muro",
+      "path": "res://assets/audio/muro.wav",
+      "sha256": "053b48e5d144b7f6e29e13157d09f89e8c4e94ef564b97090d74c6f669f78d45",
+      "source": "scripts/generate-game-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples or recordings.",
+      "sample_rate": 22050,
+      "duration_ms": 340
+    },
+    {
+      "id": "cae",
+      "path": "res://assets/audio/cae.wav",
+      "sha256": "de18954a57838e3d64a78925a8a2e72e516fff8215313dc22b6567f1d3e6439f",
+      "source": "scripts/generate-game-audio.mjs",
+      "rights": "Project-original procedural synthesis; no external samples or recordings.",
+      "sample_rate": 22050,
+      "duration_ms": 360
     }
   ]
 }

@@ -4,26 +4,83 @@ extends RefCounted
 ## a heading and a moment. View only: nothing here reaches the simulation.
 
 const PACK := "res://assets/pixel-pack.json"
+const CAST := ["foraneo", "asambleista", "godin", "mirrey", "broker", "barista", "bicitaxista", "taquero", "avion", "aviso"]
 const LOOPS := ["idle", "walk", "work", "carry", "party", "serve"]
 # Clockwise from east. The left-facing three are mirrors of the right-facing ones.
 const SIDES := ["E", "SE", "S", "SE", "E", "NE", "N", "NE"]
 
 var actors: Dictionary = {}
 var sheets: Dictionary = {}
-var cells: Dictionary = {}
+var cells: Dictionary = {}  # who -> color -> act -> side -> index -> picture
+var lengths: Dictionary = {}
+var together: Texture2D
+var spots: Dictionary = {}
+var mark: Dictionary = {}
 
 func _init() -> void:
 	actors = JSON.parse_string(FileAccess.get_file_as_string(PACK)).actors
+
+## Everybody who fights, their shadows, their marks and a white dot for the bars, all on one sheet: a crowd that shares
+## its picture is drawn in a few goes instead of several per person. `marks` is name -> Image.
+func gather(marks: Dictionary) -> void:
+	var images: Dictionary = {}
+	for who: String in CAST:
+		for color: String in ["blue", "red"]:
+			var path := "res://assets/render/pixel/%s_%s.png" % [who, color]
+			if ResourceLoader.exists(path):
+				images[path] = (load(path) as Texture2D).get_image()
+	for name: String in marks:
+		images[name] = marks[name]
+	var order: Array = images.keys()
+	order.sort_custom(func(a: String, b: String) -> bool: return images[a].get_height() > images[b].get_height() if images[a].get_height() != images[b].get_height() else a < b)
+	# Two columns of 1024, always the shorter one next.
+	var tall := [1, 1]
+	var across := [0, 0]
+	var row := [0, 0]
+	spots.clear()
+	for name: String in order:
+		var size: Vector2i = images[name].get_size()
+		var column := 0 if tall[0] + row[0] <= tall[1] + row[1] else 1
+		if across[column] + size.x + 2 > 1026:
+			tall[column] += row[column] + 2
+			across[column] = 0
+			row[column] = 0
+		spots[name] = Vector2i(1 + column * 1026 + across[column], tall[column])
+		across[column] += size.x + 2
+		row[column] = maxi(row[column], size.y)
+	var sheet := Image.create_empty(2052, maxi(tall[0] + row[0], tall[1] + row[1]) + 1, false, Image.FORMAT_RGBA8)
+	for name: String in order:
+		var image: Image = images[name]
+		if image.is_compressed():
+			image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		sheet.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), spots[name])
+	together = ImageTexture.create_from_image(sheet)
+	cells.clear()
+	sheets.clear()
+	for name: String in marks:
+		mark[name] = _cut(together, Rect2(Vector2(spots[name]), images[name].get_size()))
+
+func _cut(from: Texture2D, region: Rect2) -> AtlasTexture:
+	var piece := AtlasTexture.new()
+	piece.atlas = from
+	piece.region = region
+	return piece
 
 static func turn(heading: Vector2) -> int:
 	# The ground is drawn half as tall as it is wide, so stretch it back before measuring.
 	return posmod(roundi(Vector2(heading.x, heading.y * 2.0).angle() / (PI / 4.0)), 8)
 
 func length(who: String, act: String) -> float:
-	var total := 0.0
-	for cell in actors[who].acts[act].S:
-		total += float(cell[6])
-	return total
+	var acts: Dictionary = actors[who].acts
+	if not lengths.has(who):
+		lengths[who] = {}
+	if not lengths[who].has(act):
+		var total := 0.0
+		for cell in acts[act].S:
+			total += float(cell[6])
+		lengths[who][act] = total
+	return lengths[who][act]
 
 ## {texture, origin, flip} for `who` in `color` doing `act` for `ms` milliseconds.
 func pose(who: String, color: String, act: String, heading: Vector2, ms: float) -> Dictionary:
@@ -35,14 +92,19 @@ func pose(who: String, color: String, act: String, heading: Vector2, ms: float) 
 	while index < strip.size() - 1 and left >= float(strip[index][6]):
 		left -= float(strip[index][6])
 		index += 1
-	var key := "%s/%s/%s/%s/%d" % [who, color, act, side, index]
 	var cell: Array = strip[index]
-	if not cells.has(key):
+	# This runs for everybody in every frame, so a picture that is known is found without building any text.
+	var drawn: Dictionary = cells
+	for step: String in [who, color, act, side]:
+		if not drawn.has(step):
+			drawn[step] = {}
+		drawn = drawn[step]
+	if not drawn.has(index):
 		var sheet := "res://assets/render/pixel/%s_%s.png" % [who, color]
-		if not sheets.has(sheet):
-			sheets[sheet] = load(sheet)
-		var piece := AtlasTexture.new()
-		piece.atlas = sheets[sheet]
-		piece.region = Rect2(cell[0], cell[1], cell[2], cell[3])
-		cells[key] = piece
-	return {"texture": cells[key], "origin": Vector2(cell[4], cell[5]), "flip": way in [3, 4, 5]}
+		if spots.has(sheet):
+			drawn[index] = _cut(together, Rect2(spots[sheet].x + cell[0], spots[sheet].y + cell[1], cell[2], cell[3]))
+		else:
+			if not sheets.has(sheet):
+				sheets[sheet] = load(sheet)
+			drawn[index] = _cut(sheets[sheet], Rect2(cell[0], cell[1], cell[2], cell[3]))
+	return {"texture": drawn[index], "origin": Vector2(cell[4], cell[5]), "flip": way in [3, 4, 5]}
