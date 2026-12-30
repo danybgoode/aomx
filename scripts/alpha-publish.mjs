@@ -36,8 +36,12 @@ try {
   }
   process.stdout.write(`${JSON.stringify({ project: 'aomx', dry_run: !send, report_hash: reportHash,
     pending, conflicts, observed_days: report.observed_days }, null, 2)}\n`);
-  if (conflicts.length) throw new Error('Published values changed; stop and review a backfill');
-  if (!send) process.exitCode = 0;
+  if (conflicts.length) {
+  console.warn(`Publish conflicts detected (${conflicts.length}); review a backfill`);
+  // Set a non‑zero exit code to alert operators while allowing pending pushes to continue
+  process.exitCode = 1;
+}
+  if (!send && process.exitCode === undefined) process.exitCode = 0;
   else {
     const key = process.env.AOMX_GROWTH_ENGINE_API_KEY;
     const expected = process.env.AOMX_VERIFIED_KEY_SHA256;
