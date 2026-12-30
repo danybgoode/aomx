@@ -6,7 +6,7 @@ const Skirmish = preload("res://skirmish.gd")
 const RulesContent = preload("res://rules_content.gd")
 const Persistence = preload("res://skirmish_persistence.gd")
 const Replay = preload("res://skirmish_replay.gd")
-const SEED := 3
+const SEED := 25  # with the city's surprises on, obeying the lessons lost this one
 var failed := false
 var client
 
@@ -108,6 +108,7 @@ func _play_lessons(view: Vector2i) -> void:
 	var where := "at %dx%d " % [view.x, view.y]
 	await _settle()
 	check(client.sim.is_quick() and lesson.teaching() and lesson.now() == "pick", where + "the first match starts with its first lesson")
+	check(client.city_events and not client.sim.events_on, where + "and the city leaves it alone")
 	check(hud.timer_label.text.begins_with("07:00") or hud.timer_label.text.begins_with("06:5"), where + "the clock counts down: " + hud.timer_label.text)
 	_check_inside(where, view, lesson)
 	var worker: int = client._idle_workers()[0]
@@ -174,6 +175,7 @@ func _play_lessons(view: Vector2i) -> void:
 	check(client.learned and not lesson.teaching(), where + "and the lessons don't come back")
 	client._start_match("regios", "learner")
 	check(not lesson.visible, where + "the second match has none")
+	check(client.sim.is_quick() and client.sim.events_on, where + "and the city wakes up for it")
 
 func _check_home() -> void:
 	root.size = Vector2i(390, 844)

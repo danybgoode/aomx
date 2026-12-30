@@ -1997,11 +1997,13 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 		if fight != last_fight:
 			last_fight = fight
 			_save_ui_settings()
+	# The city leaves a first match alone: a march or a downpour is one lesson too many, and could lose it.
+	var first := quick and not learned
 	var map_seed := next_map_seed if (quick or selected_map in RulesContent.EXPANSION_MAP_IDS) and not campaign_mode else 1
-	sim = Skirmish.new(faction, {}, map_seed, level, RulesContent.QUICK_MAP if quick else selected_map, selected_opponent, selected_mission if campaign_mode else "", "la_roma" if campaign_mode or quick else selected_objective, team_mode, city_events and not campaign_mode)
+	sim = Skirmish.new(faction, {}, map_seed, level, RulesContent.QUICK_MAP if quick else selected_map, selected_opponent, selected_mission if campaign_mode else "", "la_roma" if campaign_mode or quick else selected_objective, team_mode, city_events and not campaign_mode and not first)
 	one_minute_said = false
 	hud_ui.hide_needs()
-	if quick and not learned:
+	if first:
 		lesson_called = false
 		lesson_fighters = _crew("fighters").size()
 		hud_ui.lesson.begin(hud_ui.hands, int(sim.content.objectives.district_hold_ticks / 10))
