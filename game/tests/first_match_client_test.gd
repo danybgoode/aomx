@@ -55,6 +55,7 @@ func _run() -> void:
 	client._process(0.1)
 	check(client.hud_ui.notification_label.text.contains("holding Cibeles") and client.hud_ui.notification_look.visible, "an enemy hold raises an alert with a camera jump")
 	check(client.hud_ui.minimap.ping_seconds > 0.0 and client.hud_ui.minimap.ping_tile == client._center_tile(), "an enemy hold pings the minimap")
+	client._process(0.001)  # the panels follow one frame behind the match
 	check(client.hud_ui.objective_brief.contains("left"), "the goal line counts the enemy hold down")
 	client._navigate_minimap(Vector2i(25, 25))
 	client.hud_ui.notification_look.pressed.emit()

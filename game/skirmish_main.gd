@@ -44,6 +44,7 @@ const DOUBLE_TAP_MSEC := 350
 const GLIDE_MAX := 2200.0  # pixels a second
 const AUTOSAVE_PATH := "user://solo-autosave.v1.json"
 const AUTOSAVE_SECONDS := 10.0
+const MAX_CATCH_UP := 3.0  # steps of the match in one frame
 const EDGE_TILES := 16
 const CITY_BLOCKS := ["centro", "condesa", "coyoacan", "delvalle", "offices", "polanco", "romanorte", "santafe", "tepito"]
 const FOG_UNSEEN := Color(0.07, 0.06, 0.16, 0.9)
@@ -209,6 +210,11 @@ var life_seen: Array = []
 var pixel_life_count := -1
 var cast_of: Dictionary = {}  # picture -> [who, color]
 var hud_due := false
+var last_looked: Array = []  # the step of the match and the selection the last frame saw
+var last_pointed: Array = []
+var hover_fights := false
+var covered_now: Dictionary = {}  # id -> whether a building hides them, for this step of the match
+var covered_at: Array = []
 var feel: Feel
 var order_sound := "order-confirm"
 var order_dust: Array[Dictionary] = []
@@ -2068,8 +2074,12 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
-	_step_maqueta_life(delta)
-	_step_pixel_life(delta)
+	# The match moves ten times a second and the screen up to sixty: in between, nobody has to be looked at again.
+	var now := [_board_id(), sim.tick_number, sim.entities.size(), selected_id, selected_ids.size()] if sim != null else []
+	var settled: bool = now == last_looked
+	last_looked = now
+	_step_maqueta_life(delta, settled)
+	_step_pixel_life(delta, settled)
 	_step_feel()
 	_step_rain(delta)
 	_step_street_life()
@@ -2098,7 +2108,10 @@ func _process(delta: float) -> void:
 		return
 	_pan_at_screen_edge(delta)
 	_step_autosave(delta)
-	_refresh_hover()
+	var pointing := [get_viewport().get_mouse_position(), board_pan, board_zoom]
+	if not settled or pointing != last_pointed:
+		last_pointed = pointing
+		_refresh_hover(settled)
 	if order_flash_seconds > 0.0:
 		order_flash_seconds = maxf(0.0, order_flash_seconds - delta)
 		queue_redraw()
@@ -2124,7 +2137,8 @@ func _process(delta: float) -> void:
 	if hud_ui.choice_panel.visible and sim.entities.has(selected_id) and sim.entities[selected_id].hp > 0:
 		# Solo play waits while a menu of cards is open.
 		return
-	accumulator += delta
+	# A computer that falls behind plays a little slower. Making up all the lost time at once only leaves it further behind.
+	accumulator = minf(accumulator + delta, TICK_SECONDS * MAX_CATCH_UP)
 	var advanced := false
 	while accumulator >= TICK_SECONDS:
 		sim.tick()
@@ -2166,12 +2180,12 @@ func _process(delta: float) -> void:
 			hud_ui.choice_panel.hide()
 		_observe_events()
 		_update_unit_facing()
-		if hud_ui.hands and selected_id != -1:
-			# On a phone the match step and the panels take turns, so neither makes a frame late.
+		if selected_id != -1 and not hud_due and sim.result == "" and sim.mission_result == "":
+			# The match step and the panels take turns, so neither makes a frame late.
+			# If every frame brings a step, the panels wait for one frame and no more. The end of a match never waits.
 			hud_due = true
 		else:
 			_update_hud()
-		_refresh_hover()
 		queue_redraw()
 	elif hud_due:
 		_update_hud()
@@ -4632,7 +4646,7 @@ func _unit_look(kind: String, side: int, tier: int) -> String:
 			return maqueta_id
 	return _canon_art_id(kind, _faction_color(side))
 
-func _step_maqueta_life(delta: float) -> void:
+func _step_maqueta_life(delta: float, settled := false) -> void:
 	if sim == null:
 		return
 	if fx_sim != _board_id():
@@ -4643,7 +4657,7 @@ func _step_maqueta_life(delta: float) -> void:
 		fx_rubble.clear()
 		_seed_critters()
 	var busy := not fx_debris.is_empty() or not fx_rubble.is_empty() or not critters.is_empty()
-	for id in sim.entities:
+	for id in sim.entities if not settled else {}:
 		var e: Dictionary = sim.entities[id]
 		var hp := int(e.hp)
 		var seen: bool = e.side == Skirmish.HUMAN or sim.is_entity_visible(Skirmish.HUMAN, e)
@@ -4655,14 +4669,14 @@ func _step_maqueta_life(delta: float) -> void:
 		fx_hp[id] = hp
 		if e.kind in sim.content.buildings and e.get("complete", true) and seen:
 			fx_known[id] = _actor_ground(e)
-	for id in fx_known.keys():
+	for id in fx_known.keys() if not settled else []:
 		if not sim.entities.has(id):
 			# A fallen building leaves a fenced lot for sale for 20 seconds.
 			fx_rubble.append({"ground": fx_known[id], "seconds": 20.0})
 			if not reduced_effects:
 				_spawn_debris(fx_known[id] + Vector2(0, -20), ["d8cbb5", "b5523b", "fbf6ee"], 16)
 			fx_known.erase(id)
-	for id in fx_hp.keys():
+	for id in fx_hp.keys() if not settled else []:
 		if not sim.entities.has(id):
 			fx_hp.erase(id)
 			fx_hit.erase(id)
@@ -4743,7 +4757,7 @@ func _start_glide(e: Dictionary, from: Vector2i) -> void:
 		return
 	pixel_glide[e.id] = {"from": here, "start": pixel_clock, "ms": clampf(pixel_clock - last, 200.0, 600.0) if pixel_clock - last < 900.0 else 300.0}
 
-func _step_pixel_life(delta: float) -> void:
+func _step_pixel_life(delta: float, settled := false) -> void:
 	if art_style != "pixel" or sim == null:
 		return
 	if pixel_sim != _board_id():
@@ -4760,8 +4774,8 @@ func _step_pixel_life(delta: float) -> void:
 					art.ensure("px_building_%s_%s%s" % [kind, club, tail])
 	if not paused:
 		pixel_clock += delta * 1000.0
-	if hud_ui.hands and life_seen == [pixel_sim, sim.tick_number, selected_id, selected_ids.size()] and sim.entities.size() == pixel_life_count:
-		# Nothing changes between two steps of the match: a phone only moves what is already moving.
+	if (settled or hud_ui.hands) and life_seen == [pixel_sim, sim.tick_number, selected_id, selected_ids.size()] and sim.entities.size() == pixel_life_count:
+		# Nothing changes between two steps of the match: only what is already moving moves.
 		for id in pixel_life:
 			if sim.entities.has(id):
 				queue_redraw()
@@ -5024,6 +5038,9 @@ func _pick_visual_entity(screen: Vector2, side: int) -> int:
 			var art_id := _actor_art_id(entity)
 			var scale := 1.0 if is_building or art_id.begins_with("px_") else UNIT_ART_SCALE
 			var delta := (board - _actor_ground(entity)) / scale
+			# Looking at the drawing itself is the slow part: only for whoever is near enough to be under the pointer.
+			if art.records.has(art_id) and maxf(absf(delta.x), absf(delta.y)) > art.texture(art_id).get_size()[art.texture(art_id).get_size().max_axis_index()] + 4.0:
+				continue
 			if not is_building and unit_facing.get(id, 1) < 0:
 				delta.x = -delta.x
 			if (art.records.has(art_id) and art.hit_test(art_id, art.pivot(art_id) + delta)) or (is_building and not art.records.has(art_id) and Rect2(Vector2(-38, -58), Vector2(76, 72)).has_point(delta)):
@@ -5114,7 +5131,7 @@ func _projectile_visible(projectile: Dictionary) -> bool:
 	var world: Vector2 = Vector2(projectile.origin).lerp(Vector2(projectile.tile), flight)
 	return sim.is_visible(Skirmish.HUMAN, Vector2i(roundi(world.x), roundi(world.y)))
 
-func _refresh_hover() -> void:
+func _refresh_hover(settled := false) -> void:
 	# A finger points at nothing until it touches, and looking is not free in a big fight.
 	if choosing_faction or placing or hud_ui.hands:
 		if hovered_entity_id != -1 or not hovered_source_id.is_empty() or not hover_hint.text.is_empty():
@@ -5129,7 +5146,9 @@ func _refresh_hover() -> void:
 	if next_entity == -1:
 		next_site = _pick_visual_site(screen)
 	var next_source: String = str(next_site.get("id", ""))
-	if next_entity == -1 and next_site.is_empty() and (_command_state("attack").visible or _command_state("steal").visible):
+	if not settled:
+		hover_fights = _command_state("attack").visible or _command_state("steal").visible
+	if next_entity == -1 and next_site.is_empty() and hover_fights:
 		next_entity = _pick_visual_entity(screen, -1)
 	if next_entity != hovered_entity_id or next_source != hovered_source_id:
 		hovered_entity_id = next_entity
@@ -5421,7 +5440,10 @@ func _draw_umbrella(foot: Vector2, who: int, color: String, alpha := 1.0) -> voi
 		draw_texture(art.frame(id, "f%d" % beat), (foot + Vector2(5, -17) - art.pivot(id)).round(), Color(1, 1, 1, alpha))
 
 func _step_street_life() -> void:
-	street_voice.stream_paused = paused or hud_ui.restart_scrim.visible
+	# Only when it changes: in a browser, saying "go on" to a sound starts it again.
+	var hushed: bool = paused or hud_ui.restart_scrim.visible
+	if street_voice.stream_paused != hushed:
+		street_voice.stream_paused = hushed
 	if sim == null or art_style != "pixel" or choosing_faction:
 		street_passing.clear()
 		street_voice.stop()
@@ -5858,8 +5880,11 @@ func _draw_scenery(thing: Dictionary) -> void:
 
 func _is_covered(e: Dictionary, art_id: String, rect: Rect2, covers: Array[Dictionary]) -> bool:
 	# Sample the sprite: is enough of it behind buildings drawn in front of it?
-	var in_front := covers.filter(func(cover: Dictionary) -> bool:
-		return cover.depth > _draw_depth(e) and cover.rect.intersects(rect))
+	var depth := _draw_depth(e)
+	var in_front: Array[Dictionary] = []
+	for cover in covers:
+		if cover.depth > depth and cover.rect.intersects(rect):
+			in_front.append(cover)
 	if in_front.is_empty():
 		return false
 	var flip: bool = unit_facing.get(int(e.id), 1) < 0
@@ -6059,8 +6084,8 @@ func _refresh_ground(view_origin: Vector2) -> void:
 		terrain_sim = _board_id()
 		terrain_region = bounds.grow(TERRAIN_MARGIN)
 		terrain_layer.queue_redraw()
-	# On a phone the fog follows every second step of the match; moving the camera still updates it at once.
-	var key := "%d:%d:%s" % [_board_id(), sim.tick_number / 2 if hud_ui.hands else sim.tick_number, bounds]
+	# The fog follows every second step of the match; moving the camera still updates it at once.
+	var key := "%d:%d:%s" % [_board_id(), sim.tick_number / 2, bounds]
 	if key != fog_key:
 		fog_key = key
 		_update_fog(bounds)
@@ -6346,6 +6371,13 @@ func _draw() -> void:
 	hidden_units.clear()
 	hidden_layer.queue_redraw()
 	var covers := _building_covers()
+	var looked_at := [_board_id(), sim.tick_number, sim.entities.size(), board_zoom, art_style]
+	if looked_at != covered_at:
+		covered_at = looked_at
+		covered_now.clear()
+	var chosen := {selected_id: true}
+	for id in selected_ids:
+		chosen[id] = true
 	for id in ids:
 		var e: Dictionary = sim.entities[id]
 		while not posts.is_empty() and posts[0].x + posts[0].y - 1 <= _draw_depth(e):
@@ -6370,7 +6402,7 @@ func _draw() -> void:
 		var is_boss: bool = id == sim.mission_boss
 		var pixel: Dictionary = _pixel_pose(e, art_id) if not is_building and art_id.begins_with("px_") else {}
 		var art_scale := 1.0 if is_building else (1.5 if is_boss else 1.0) if not pixel.is_empty() else BOSS_ART_SCALE if is_boss else UNIT_ART_SCALE
-		var selected: bool = id == selected_id or id in selected_ids
+		var selected: bool = chosen.has(id)
 		var bob := 0.0
 		if not is_building and not reduced_motion and pixel.is_empty():
 			bob = -3.0 if e.job in ["move", "attack", "gather", "deliver", "build"] and sim.tick_number % 4 < 2 else -1.0 if sim.tick_number % 12 < 6 else 0.0
@@ -6396,7 +6428,9 @@ func _draw() -> void:
 				_draw_ground_mark(ground, 21.0, MARK_BLUE, 0.6)
 			else:
 				_draw_ground_mark(ground, 13.0, Color(_team_tint(e.side), 0.6), 0.55, 1.0)
-			if _is_covered(e, art_id, sprite_rect if pixel.is_empty() else Rect2(ground - art.pivot(art_id), art.texture(art_id).get_size()), covers):
+			if not covered_now.has(id) or covered_now[id][0] != e.pos:
+				covered_now[id] = [e.pos, _is_covered(e, art_id, sprite_rect if pixel.is_empty() else Rect2(ground - art.pivot(art_id), art.texture(art_id).get_size()), covers)]
+			if covered_now[id][1]:
 				hidden_units.append({"texture": _pose_texture(e, art_id, false) if pixel.is_empty() else pixel.texture, "rect": sprite_rect, "x": ground.x,
 					"flip": flip, "tint": MARK_BLUE if sim._team(e.side) == 0 else _team_tint(e.side)})
 		elif selected:
