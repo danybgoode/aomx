@@ -232,15 +232,26 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 		game.projectiles.append({"target_id": int(p.target_id), "tile": Vector2i(int(p.tile[0]), int(p.tile[1])), "origin": Vector2i(int(p.origin[0]), int(p.origin[1])), "damage": int(p.damage), "launch": int(p.launch), "arrival": int(p.arrival)})
 	for side in game._sides():
 		game.explored_tiles[side].clear()
-		for p in state.explored[side]:
-			game.explored_tiles[side][Vector2i(int(p[0]), int(p[1]))] = true
+		var kept: Dictionary = {} if validate_history or validate_hash else _streets.get(map_id, {}).get(side, {})
+		if not kept.is_empty() and kept.written == state.explored[side]:
+			game.explored_tiles[side] = kept.tiles.duplicate()
+		else:
+			for p in state.explored[side]:
+				game.explored_tiles[side][Vector2i(int(p[0]), int(p[1]))] = true
+			if not validate_history and not validate_hash:
+				if not _streets.has(map_id):
+					_streets = {map_id: {}}
+				_streets[map_id][side] = {"written": state.explored[side].duplicate(true), "tiles": game.explored_tiles[side].duplicate()}
 		game.last_seen[side].clear()
 		for memory in state.last_seen[side]:
 			game.last_seen[side][int(memory.id)] = {"pos": Vector2i(int(memory.pos[0]), int(memory.pos[1])),
 				"kind": memory.kind, "tick": int(memory.tick)}
 	game._find_plantones()
-	game._refresh_visibility()
-	game.rebuild_navigation()
+	if validate_history or validate_hash:
+		game._refresh_visibility()
+		game.rebuild_navigation()
+	else:
+		_see_again(game)
 	game.command_log.clear()
 	if validate_history:
 		for command in payload.command_log:
@@ -253,6 +264,33 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 		return _bad("save_hash_mismatch")
 	return {"ok": true, "game": game, "match_id": payload.match_id,
 		"completion_queued": payload.completion_queued, "state_hash": payload.state_hash}
+
+## What can be seen from a tile only depends on the map, and online the board is built again five times a second.
+static var _streets := {}
+static var _sight_map := ""
+static var _sight := {}
+
+## Skirmish.rebuild_navigation for a board that came from the host, without working out again what each tile sees.
+static func _see_again(game: RefCounted) -> void:
+	var map := "%s %s" % [game.map_id, game.content_hash]
+	if map != _sight_map:
+		_sight_map = map
+		_sight = {}
+	game.move_route_cache.clear()
+	game.observer_sight.clear()
+	for side in game._sides():
+		game.visibility_counts[side] = {}
+		game.visible_tiles[side] = {}
+	game.building_tiles.clear()
+	for lot in game.lots:
+		game._occupy_building(lot.pos)
+	for e in game.entities.values():
+		if e.kind in game.content.buildings and e.hp > 0:
+			game._occupy_building(e.pos)
+	game.sight_cache = _sight
+	game._refresh_visibility()
+	# The board keeps its own list, so clearing it later does not empty this one.
+	game.sight_cache = _sight.duplicate()
 
 static func _entity(e: Dictionary) -> Dictionary:
 	var path: Array[Vector2i] = []
@@ -278,7 +316,7 @@ static func restore_network(state: Dictionary, match_id: String, seat: int = 0) 
 		"game_version": Skirmish.GAME_VERSION, "content_version": state.get("content_version"),
 		"content_hash": state.content_hash, "map_id": state.get("map_id"),
 		"match_id": match_id, "completion_queued": false, "state": state,
-		"state_hash": JSON.stringify(state).sha256_text()}
+		"state_hash": ""}
 	return restore(payload, false, false, seat)
 
 static func _validate_state(s: Dictionary, content: Dictionary, hash: String, seat: int = 0, from_host: bool = false) -> Dictionary:
@@ -469,7 +507,9 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String, se
 	if not s.get("projectiles") is Array or s.projectiles.size() > 10000 or not s.get("explored") is Array or s.explored.size() != side_count or not s.get("last_seen") is Array or s.last_seen.size() != side_count:
 		return _bad("state_visibility_invalid")
 	for side in range(side_count):
-		for p in s.explored[side]:
+		# Streets once seen stay seen, so most messages from the host repeat the last list exactly.
+		var known: bool = from_host and s.explored[side] is Array and not s.explored[side].is_empty() and _streets.has(content.map_id) and s.explored[side] == _streets[content.map_id].get(side, {}).get("written")
+		for p in [] if known else s.explored[side]:
 			if not _point(p, int(content.map.width), int(content.map.height)):
 				return _bad("state_visibility_invalid")
 		for memory in s.last_seen[side]:

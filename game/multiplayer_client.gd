@@ -151,8 +151,14 @@ func _on_join(result: int, response_code: int, _headers: PackedStringArray, body
 	var response := _decode(body)
 	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200 or not response.get("ok", false):
 		var reason := str(response.get("reason", "connection_failed"))
-		if reconnecting and reason == "connection_failed":
+		# The seat is still there while the host is busy, restarting or asking us to slow down.
+		if reconnecting and (reason in ["connection_failed", "rate_limited", "rooms_busy"] or response_code >= 500):
 			_schedule_reconnect()
+			return
+		if reconnecting and reason == "room_not_found":
+			status = "error"
+			reconnecting = false
+			problem.emit("This match is no longer on the server. No result was recorded.")
 			return
 		status = "error"
 		reconnecting = false
@@ -274,6 +280,14 @@ func _on_order(result: int, response_code: int, _headers: PackedStringArray, bod
 	if result != HTTPRequest.RESULT_SUCCESS or response_code >= 500:
 		_reconnect()
 		return
+	if response.get("reason") == "sequence_mismatch" and response.has("next_sequence"):
+		# The host says which number comes next: count from there and send it again.
+		next_sequence = int(response.next_sequence)
+		for index in pending_orders.size():
+			pending_orders[index].sequence = next_sequence + index
+		return
+	if response_code == 429:
+		return  # It goes out again with the next message from the host.
 	if response.get("reason") == "sequence_mismatch" or response.get("reason") == "unauthorized":
 		problem.emit(tr("Orders need a fresh session: ") + str(response.reason).replace("_", " "))
 		_reconnect()

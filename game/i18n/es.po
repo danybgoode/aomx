@@ -4211,6 +4211,10 @@ msgstr "Se acabó el tiempo para reconectar. No se registró resultado."
 msgid "This build needs an updated match host. Solo play is available."
 msgstr "Esta versión necesita un servidor de partidas actualizado. Puedes jugar en solitario."
 
+#: multiplayer_client.gd
+msgid "This match is no longer on the server. No result was recorded."
+msgstr "Esta partida ya no está en el servidor. No se guardó ningún resultado."
+
 #: pocket/bronca/bronca.gd
 #, c-format
 msgid "%d of 8 cards · average cost %.1f"
@@ -5035,7 +5039,7 @@ msgstr "¡ZAS!"
 msgid "%d sent home · %d got through · +$%d"
 msgstr "%d mandados a su casa · %d se colaron · +$%d"
 
-#: pocket/hora_pico/hora_pico.gd
+#: pocket/hora_pico/hora_pico.gd skirmish_persistence.gd
 #, c-format
 msgid "%s %s"
 msgstr "%s %s"
@@ -8480,6 +8484,10 @@ msgid "Get someone to see it first."
 msgstr "Primero manda a alguien que lo vea."
 
 #: skirmish_main.gd
+msgid "Getting you back in. Give that order again in a moment."
+msgstr "Te estamos regresando a la partida. Repite la orden en un momento."
+
+#: skirmish_main.gd
 msgid "Go in here, come out at the other station."
 msgstr "Entra aquí y sale en la otra estación."
 
@@ -9542,6 +9550,10 @@ msgstr "Este terreno de 2×2 está ocupado."
 #: skirmish_main.gd
 msgid "This field is still growing or has food."
 msgstr "Esta milpa todavía está creciendo o tiene comida."
+
+#: skirmish_main.gd
+msgid "This online match is over. Go back to the menu to start another."
+msgstr "Esta partida en línea ya terminó. Vuelve al menú para empezar otra."
 
 #: skirmish_main.gd
 msgid "This resource site is depleted. Check its refresh status."

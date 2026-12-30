@@ -1,15 +1,23 @@
 import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
+import { gzip } from 'node:zlib';
 
 const MAX_BODY = 16384;
 
 function send(res, status, body) {
   const bytes = Buffer.from(JSON.stringify(body));
-  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8',
-    'content-length': bytes.length, 'cache-control': 'no-store',
-    'x-content-type-options': 'nosniff' });
-  res.end(bytes);
+  const write = (data, headers = {}) => {
+    if (res.destroyed) return;
+    res.writeHead(status, { 'content-type': 'application/json; charset=utf-8',
+      'content-length': data.length, 'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff', ...headers });
+    res.end(data);
+  };
+  // The board goes out five times a second to every player, and packed it is about a fifth of the size.
+  if (bytes.length < 2048 || !/\bgzip\b/.test(res.req?.headers['accept-encoding'] ?? '')) return write(bytes);
+  gzip(bytes, { level: 1 }, (error, packed) => error ? write(bytes)
+    : write(packed, { 'content-encoding': 'gzip', vary: 'Origin, Accept-Encoding' }));
 }
 
 async function readJson(req, limit = MAX_BODY) {
@@ -96,7 +104,7 @@ export function serveMatch(session, { host = '127.0.0.1', port = 8790,
     if (hits.size > 10000) for (const [key, value] of hits) if (value.minute < minute) hits.delete(key);
     try {
       if (req.method === 'GET' && path === '/healthz') {
-        return send(res, 200, { ok: true, service: 'aomx-match', status: session.status, ...(duels ? { duels: duels.size } : {}) });
+        return send(res, 200, { ok: true, service: 'aomx-match', status: session.status, matches: session.matches ?? (session.status === 'playing' ? 1 : 0), ...(duels ? { duels: duels.size } : {}) });
       }
       if (req.method === 'POST' && path === '/v1/match/create' && typeof session.create === 'function') {
         if (limitedSource(5)) return send(res, 429, { ok: false, reason: 'rate_limited' });

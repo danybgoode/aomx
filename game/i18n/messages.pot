@@ -4211,6 +4211,10 @@ msgstr ""
 msgid "This build needs an updated match host. Solo play is available."
 msgstr ""
 
+#: multiplayer_client.gd
+msgid "This match is no longer on the server. No result was recorded."
+msgstr ""
+
 #: pocket/bronca/bronca.gd
 #, c-format
 msgid "%d of 8 cards · average cost %.1f"
@@ -5035,7 +5039,7 @@ msgstr ""
 msgid "%d sent home · %d got through · +$%d"
 msgstr ""
 
-#: pocket/hora_pico/hora_pico.gd
+#: pocket/hora_pico/hora_pico.gd skirmish_persistence.gd
 #, c-format
 msgid "%s %s"
 msgstr ""
@@ -8480,6 +8484,10 @@ msgid "Get someone to see it first."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Getting you back in. Give that order again in a moment."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Go in here, come out at the other station."
 msgstr ""
 
@@ -9541,6 +9549,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "This field is still growing or has food."
+msgstr ""
+
+#: skirmish_main.gd
+msgid "This online match is over. Go back to the menu to start another."
 msgstr ""
 
 #: skirmish_main.gd

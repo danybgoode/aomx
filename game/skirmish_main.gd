@@ -3193,6 +3193,7 @@ func _order_message(kind: String, target: Variant, result: Dictionary) -> String
 		"building_incomplete": return "Wait for construction to finish."
 		"queue_full": return "Production queue is full."
 		"match_finished": return "Match finished. Start a new one from the menu."
+		"match_not_playing": return "Getting you back in. Give that order again in a moment." if online_client != null and online_client.status in ["reconnecting", "joining"] else "This online match is over. Go back to the menu to start another."
 	return str(result.get("reason", "Order failed.")).replace("_", " ").capitalize() + "."
 
 func _flash_order(tile: Vector2i, message: String, ok: bool, pending: bool = false) -> void:
@@ -4145,6 +4146,7 @@ func _update_hud() -> void:
 				ui.objective_progress.max_value = sim.max_health(sim.entities[sim.mission_boss])
 				ui.objective_progress.value = sim.entities[sim.mission_boss].hp
 	ui.minimap.sim = sim
+	ui.minimap.board_id = _board_id()
 	var visible_view := get_viewport().get_visible_rect().size
 	var hud_bottom: float = ui.play_bottom()
 	ui.minimap.view_span = Vector2(20, 20) if visible_view.x >= 1000 else Vector2(clampf(visible_view.x / 48.0, 5, 20), clampf((hud_bottom - 60.0) / 24.0, 5, 20))

@@ -245,7 +245,7 @@ test('stale tick and wrong match are rejected before mutation', async () => {
   const order = { match_id: a.match_id, side: 0, expected_tick: 0,
     sequence: 1, kind: 'stop', actor_id: 2, target: '' };
   assert.equal((await session.order(a.token, { ...order, match_id: 'other' })).reason, 'wrong_match_or_slot');
-  session.lastState.tick = 31;
+  session.lastState.tick = 101;
   assert.equal((await session.order(a.token, order)).reason, 'stale_order');
   assert.equal(worker.orders.length, 0);
   session.close();
@@ -269,5 +269,25 @@ test('failed worker init closes the process and gives both participants no resul
   assert.equal(second.terminal.reason, 'host_version_mismatch');
   assert.equal(worker.closed, true);
   assert.equal((await session.state(first.token)).status, 'no_result');
+  session.close();
+});
+
+test('an order that arrives too late does not lock the player out', async () => {
+  const { join, session, worker } = setup();
+  const a = await join(CODE_A, PLAYER_A);
+  await join(CODE_B, PLAYER_B);
+  const order = { match_id: a.match_id, side: 0, expected_tick: 0,
+    sequence: 1, kind: 'stop', actor_id: 2, target: '' };
+  session.lastState.tick = 101;
+  assert.equal((await session.order(a.token, order)).reason, 'stale_order');
+  // The client has counted that one, so its next order skips a number.
+  const next = { ...order, sequence: 2, expected_tick: 101 };
+  assert.equal((await session.order(a.token, next)).ok, true);
+  assert.equal((await session.order(a.token, next)).duplicate, true);
+  // The late one cannot sneak in afterwards.
+  const again = await session.order(a.token, { ...order, expected_tick: 101 });
+  assert.equal(again.reason, 'sequence_mismatch');
+  assert.equal(again.next_sequence, 3);
+  assert.equal(worker.orders.length, 1);
   session.close();
 });
