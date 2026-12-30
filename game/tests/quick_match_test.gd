@@ -6,6 +6,7 @@ const Skirmish = preload("res://skirmish.gd")
 const RulesContent = preload("res://rules_content.gd")
 const Persistence = preload("res://skirmish_persistence.gd")
 const Replay = preload("res://skirmish_replay.gd")
+const SEED := 3
 var failed := false
 var client
 
@@ -97,7 +98,11 @@ func _play_lessons(view: Vector2i) -> void:
 	client._show_setup()
 	client.learned = false
 	client._choose_length(0)
+	client.next_map_seed = SEED
 	client._start_match("regios", "learner")
+	# A battle this close turns on the seed and on which step each order lands on: always the same seed,
+	# and the match only moves when the test moves it, however fast this computer is.
+	client.accumulator = -1.0e9
 	var hud = client.hud_ui
 	var lesson = hud.lesson
 	var where := "at %dx%d " % [view.x, view.y]
@@ -163,6 +168,7 @@ func _play_lessons(view: Vector2i) -> void:
 	while client.sim.result == "" and ticks < 4300:
 		client.sim.tick()
 		ticks += 1
+	client.accumulator = 0.0
 	client._process(0.1)
 	check(client.sim.result == "win", where + "obeying the lessons wins against the slow rival: %s %s at %d" % [client.sim.result, client.sim.result_reason, client.sim.tick_number])
 	check(client.learned and not lesson.teaching(), where + "and the lessons don't come back")

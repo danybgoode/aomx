@@ -12,17 +12,19 @@ const QUEUE_KINDS := ["unit", "tech", "age"]
 const RESULTS := ["", "win", "loss", "draw"]
 
 static func capture(game: RefCounted, match_id: String, completion_queued: bool = false) -> Dictionary:
+	var board: Dictionary = game.snapshot()
 	return {"format": "battle-for-la-roma-save", "save_schema_version": SAVE_SCHEMA_VERSION,
 		"game_version": Skirmish.GAME_VERSION, "content_version": game.content.content_id,
 		"content_hash": game.content_hash, "map_id": game.map_id, "match_id": match_id,
-		"completion_queued": completion_queued, "state": game.snapshot(),
-		"state_hash": game.state_hash(), "command_log": game.command_log.duplicate(true),
+		"completion_queued": completion_queued, "state": board,
+		"state_hash": JSON.stringify(board).sha256_text(), "command_log": game.command_log.duplicate(true),
 		"hash_checkpoints": game.hash_checkpoints.duplicate(true)}
 
 static func write(game: RefCounted, match_id: String, completion_queued: bool = false, path: String = SAVE_PATH) -> Dictionary:
 	if not _match_id(match_id):
 		return _bad("invalid_match_id")
-	var payload := JSON.stringify(capture(game, match_id, completion_queued))
+	var kept := capture(game, match_id, completion_queued)
+	var payload := JSON.stringify(kept)
 	if payload.to_utf8_buffer().size() > MAX_SAVE_BYTES:
 		return _bad("save_too_large")
 	var temporary := path + ".tmp"
@@ -37,7 +39,7 @@ static func write(game: RefCounted, match_id: String, completion_queued: bool = 
 	var rename_error := DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary), ProjectSettings.globalize_path(path))
 	if rename_error != OK:
 		return _bad("save_replace_failed")
-	return {"ok": true, "path": path, "state_hash": game.state_hash()}
+	return {"ok": true, "path": path, "state_hash": kept.state_hash}
 
 static func read(path: String = SAVE_PATH) -> Dictionary:
 	if not FileAccess.file_exists(path):
