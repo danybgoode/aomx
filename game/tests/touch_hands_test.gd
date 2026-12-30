@@ -27,6 +27,8 @@ func _open() -> void:
 	client.outbox = Outbox.new("user://touch-hands-%d.json" % Time.get_ticks_usec())
 	client.autosave_path = "user://touch-hands-auto-%d.json" % Time.get_ticks_usec()
 	client.save_path = "user://touch-hands-save-%d.json" % Time.get_ticks_usec()
+	# Its own settings: these tests end in Spanish and the next test must not.
+	client.ui_settings_path = "user://touch-hands-settings-%d.json" % Time.get_ticks_usec()
 	root.add_child(client)
 	client._choose_faction(Skirmish.REGIOS)
 	client.sim.ai_enabled = false
