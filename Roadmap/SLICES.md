@@ -551,4 +551,4 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Deliverables:** the page rebuilt in both languages around a live pixel street; the campaign pictures, characters with their moves, club buildings, street sounds and six films from the game; the real logo, El Ángel as the icon everywhere and a new share picture for Battle for La Roma Pocket; all the November art retired; what is advertised and not built is labelled so, redrawn in pixel and kept in the roadmap as five ideas; the voice guide turned up.
 - **Acceptance:** `tests/landing.test.mjs` and `site:verify` hold; no sideways scroll at 360 px; install steps, language switch, search data and measurement still work.
 - **Not doing:** changes to the games.
-- **Status:** 🔨 building
+- **Status:** ✅ shipped 2026-12-31 · [PR #325](https://github.com/danybgoode/aomx/pull/325) · website only, `public-32859d9c10fa`, `pocket-32859d9c10fa` ([release record](../docs/release/landing-la-calle-release-2026-12-31.md)).
