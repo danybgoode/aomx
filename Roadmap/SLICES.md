@@ -559,11 +559,11 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Deliverables:** both drawn from every side in pixel art and in Maqueta, each with a name, a card, their own lines in both languages and their own moves; the alebrije's tail throws a molcajete and its Render is a community mural; the website shows them among the fighters and no longer as coming soon.
 - **Acceptance:** `pixel_art_test`, `ending_test`, `maqueta_art_test` and `validate-art-manifest` hold; the simulation hash doesn't change; the campaign's Developer keeps looking like himself.
 - **Not doing:** new numbers, more Food from the cook, recorded voices for their lines.
-- **Status:** 🚧 building.
+- **Status:** ✅ shipped 2026-12-31 · [PR #327](https://github.com/danybgoode/aomx/pull/327) · client only, `public-8a02a998295f`, `android-8a02a998295f` ([release record](../docs/release/club-units-release-2026-12-31.md)).
 
 ## Slice 83 — Battle for La Roma Pocket opens on your block
 - **Goal:** Pocket's menu looks like Pocket, not like the first drafts.
 - **Inputs:** owner's yes on 2026-12-31.
 - **Deliverables:** the old painting is gone; the menu opens with the player's own building, which grows from the rooftop room to the rooftop bar as their place does, traffic going by and the real logo.
 - **Acceptance:** `pocket_client_test` and `pocket_layout_test` hold; "Less motion" keeps the street still.
-- **Status:** 🚧 building.
+- **Status:** ✅ shipped 2026-12-31 · [PR #327](https://github.com/danybgoode/aomx/pull/327) · `pocket-8a02a998295f` ([release record](../docs/release/club-units-release-2026-12-31.md)).

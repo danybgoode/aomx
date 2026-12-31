@@ -1,7 +1,7 @@
 ---
 title: "Club signature units: Alebrije Catapult and Battle Cook"
 slug: club-signature-units
-status: raw
+status: shipped
 area: "02"
 type: feature
 appetite: null
