@@ -15,7 +15,7 @@ Slices 84, 85 and 86. [PR #329](https://github.com/danybgoode/aomx/pull/329) and
 
 ## Worth knowing
 - The voices come from Microsoft Edge, which publishes no licence for reusing its audio. The owner knows and decided to use them. Two free Mexican voices with clear licences exist (Piper `es_MX-claude-high` and `es_MX-ald-medium`); changing the engine is one function in `scripts/voice-mexico.py`.
-- Rooms saved or recorded with the earlier rules don't open with these.
+- A room needs the exact current version: whoever has the earlier game open must reload or update before joining one. Reopening older recordings was not checked.
 - `public-room-integration` opens every map's rooms at once and needed more than the server's eight; only the check lifts that limit.
 
 ## Not done
