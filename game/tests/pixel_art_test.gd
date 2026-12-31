@@ -139,7 +139,7 @@ func _club_people(client: Node) -> void:
 	check(client._actor_art_id({"kind": "siege", "side": Skirmish.HUMAN, "id": 1}) == "px_unit_broker_blue", "and nobody else's")
 	check(client._card_art("support") == client.art.texture("px_unit_cocinera_blue"), "her card shows her")
 	check(client._is_wide(beast, "px_unit_alebrije_red") and not client._is_wide(cook, "px_unit_cocinera_blue"), "the beast needs a cart's worth of pavement")
-	for pair in [["support", "poblanos", "Cocinera de Batalla"], ["siege", "oaxaquenos", "Catapulta de Alebrije"]]:
+	for pair in [["support", "poblanos", "Cocinera de Batalla"], ["siege", "oaxaquenos", "Catapulta de Alebrije"], ["siege", "veracruzanos", "Trajinera de Asalto"]]:
 		var words := Canon.rts(pair[0], pair[1])
 		check(GameText.name(pair[0], pair[1]) == pair[2], "%s has a name" % pair[2])
 		var said: Array = [words.name, words.plain, words.joke]
@@ -168,6 +168,14 @@ func _club_people(client: Node) -> void:
 	beast.pos = Vector2i(13, 9)
 	check(client._slow_shot(shot) == "molcajete", "which stays one in the air")
 	check(client._slow_shot({"origin": Vector2i(2, 2), "launch": 9}) == "aviso", "a Broker still sends notices")
+	sim.factions[Skirmish.COMPUTER] = Skirmish.VERACRUZANOS
+	client.looks.clear()
+	client.shot_looks.clear()
+	check(client._actor_art_id(beast) == "px_unit_trajinera_red" and client._is_wide(beast, "px_unit_trajinera_red"), "the Veracruzanos bring the boat")
+	check(client._slow_shot({"origin": beast.pos, "launch": 30}) == "nota", "and it throws the chorus")
+	check(client._pixel_pose(beast, "px_unit_trajinera_red") != {}, "it rolls on the street")
+	sim.factions[Skirmish.COMPUTER] = Skirmish.OAXAQUENOS
+	client.looks.clear()
 	sim.mission_boss = int(beast.id)
 	check(client._actor_art_id(beast) == "px_unit_broker_red", "the Developer is nobody's folk art")
 	sim.mission_boss = -1

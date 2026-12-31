@@ -87,6 +87,8 @@ var wonder_built_this_tick: Dictionary = {}
 var map_width := WIDTH
 var map_height := HEIGHT
 var blocked_tiles: Dictionary = {}
+# Water a trajinera floats on and nobody else crosses. Every one of these is a blocked tile too.
+var canal_tiles: Dictionary = {}
 var cliff_tiles: Dictionary = {}
 var elevated_tiles: Dictionary = {}
 var ground: Array = []  # rows of letters, on maps drawn street by street (RulesContent.GROUND)
@@ -208,6 +210,8 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 	ground = content.map.get("ground", [])
 	for point in content.map.blocked_tiles:
 		blocked_tiles[Vector2i(int(point[0]), int(point[1]))] = true
+	for point in content.map.get("canal_tiles", []):
+		canal_tiles[Vector2i(int(point[0]), int(point[1]))] = true
 	for point in content.map.cliff_tiles:
 		cliff_tiles[Vector2i(int(point[0]), int(point[1]))] = true
 	for point in content.map.elevated_tiles:
@@ -464,7 +468,7 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 				actor.target_id = -1
 				rejected = {"ok": true, "reason": "holding" if kind == "hold" else "stopped"}
 		"attack_move":
-			if actor.kind not in COMBAT_KINDS + [SUPPORT_KIND] or not target is Vector2i or not _walkable(target):
+			if actor.kind not in COMBAT_KINDS + [SUPPORT_KIND] or not target is Vector2i or not can_stand(actor, target):
 				rejected.reason = "combat_unit_and_tile_required"
 			elif shut_out(actor.pos, target):
 				rejected.reason = "tunnels_packed"
@@ -478,7 +482,7 @@ func issue(side: int, kind: String, actor_id: int, target: Variant = null) -> Di
 					actor.order_pos = target
 					rejected = {"ok": true, "reason": "advancing"}
 		"move":
-			if actor.kind in content.buildings or not target is Vector2i or not _walkable(target):
+			if actor.kind in content.buildings or not target is Vector2i or not can_stand(actor, target):
 				rejected.reason = "blocked_or_invalid_tile"
 			elif shut_out(actor.pos, target):
 				rejected.reason = "tunnels_packed"
@@ -948,7 +952,7 @@ func tick() -> void:
 					entities[occupied_by].blocked_ticks = 0
 					moved_ids[id] = true
 					moved_ids[occupied_by] = true
-				elif _walkable(entity.path[0]) and occupied_by == -1:
+				elif can_stand(entity, entity.path[0]) and occupied_by == -1:
 					var old_pos: Vector2i = entity.pos
 					entity.pos = entity.path.pop_front()
 					if stacked_tiles.has(old_pos):
@@ -961,7 +965,7 @@ func tick() -> void:
 						occupied.erase(old_pos)
 					occupied[entity.pos] = id
 					entity.blocked_ticks = 0
-				elif _walkable(entity.path[0]):
+				elif can_stand(entity, entity.path[0]):
 					entity.blocked_ticks += 3
 					if entity.path.size() == 1 and entity.blocked_ticks < 90 and (entity.blocked_ticks <= 9 or entity.blocked_ticks % 9 == 0):
 						_take_free_spot(entity, entities[occupied_by])
@@ -1094,7 +1098,7 @@ func _reroute_occupied(entity: Dictionary) -> void:
 	match entity.job:
 		"move", "attack_move":
 			var goal: Vector2i = entity.order_pos
-			if _unit_at(goal) == -1 and _walkable(goal):
+			if _unit_at(goal) == -1 and can_stand(entity, goal):
 				route = _route_until(entity.pos, func(tile: Vector2i) -> bool: return tile == goal, true)
 			else:
 				# Somebody took that tile meanwhile: anywhere close will do.
@@ -1176,7 +1180,7 @@ func _direct_route(entity: Dictionary) -> Array[Vector2i]:
 	var none: Array[Vector2i] = []
 	match entity.job:
 		"move", "attack_move":
-			return _route_until(entity.pos, func(tile: Vector2i) -> bool: return tile == entity.order_pos) if _walkable(entity.order_pos) and _unit_at(entity.order_pos) == -1 else none
+			return _route_until(entity.pos, func(tile: Vector2i) -> bool: return tile == entity.order_pos) if can_stand(entity, entity.order_pos) and _unit_at(entity.order_pos) == -1 else none
 		"metro":
 			return _route_until(entity.pos, func(tile: Vector2i) -> bool: return _distance(tile, entity.order_pos) == 1)
 		"trick":
@@ -1194,6 +1198,9 @@ func _direct_route(entity: Dictionary) -> Array[Vector2i]:
 	return none
 
 func _can_trade_places(mover: Dictionary, other: Dictionary) -> bool:
+	# Nobody steps into the water to let a trajinera land.
+	if canal_tiles.has(mover.pos) and not _floats(other):
+		return false
 	if not other.path.is_empty():
 		if other.path[0] == mover.pos:
 			return true
@@ -1222,7 +1229,7 @@ func _free_move_destination(actor: Dictionary, requested: Vector2i) -> Vector2i:
 		for x in range(requested.x - radius, requested.x + radius + 1):
 			for y in range(requested.y - radius, requested.y + radius + 1):
 				var tile := Vector2i(x, y)
-				if _distance(tile, requested) == radius and _walkable(tile) and (_unit_at(tile) == -1 or tile == actor.pos):
+				if _distance(tile, requested) == radius and can_stand(actor, tile) and (_unit_at(tile) == -1 or tile == actor.pos):
 					candidates.append(tile)
 		candidates.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 			var da := _distance(a, actor.pos)
@@ -2225,7 +2232,7 @@ func _follow_rally(e: Dictionary, at: Vector2i) -> void:
 				return
 		elif _renew_field(e):
 			return
-	var destination := _free_move_destination(e, at) if _walkable(at) else NO_TILE
+	var destination := _free_move_destination(e, at) if can_stand(e, at) else NO_TILE
 	var route: Array[Vector2i] = _route_until(e.pos, func(tile: Vector2i) -> bool: return tile == destination, true, e.side) if destination != NO_TILE \
 		else _route_until(e.pos, func(tile: Vector2i) -> bool: return _distance(tile, at) <= 2, true, e.side)
 	if not route.is_empty():
@@ -3027,7 +3034,8 @@ func _ai_scout_expansion(side: int = COMPUTER) -> void:
 	var waypoints: Array = {"la_roma_medium": [Vector2i(38, 30), Vector2i(35, 18), Vector2i(27, 27)],
 		"insurgentes": [Vector2i(56, 17), Vector2i(40, 18), Vector2i(38, 38)],
 		"estadio": [Vector2i(56, 16), Vector2i(41, 19), Vector2i(41, 38)],
-		"castillo": [Vector2i(54, 27), Vector2i(39, 21), Vector2i(41, 38)]}.get(map_id, [Vector2i(62, 68), Vector2i(69, 55), Vector2i(47, 47)])
+		"castillo": [Vector2i(54, 27), Vector2i(39, 21), Vector2i(41, 38)],
+		"xochimilco": [Vector2i(56, 11), Vector2i(42, 18), Vector2i(41, 37)]}.get(map_id, [Vector2i(62, 68), Vector2i(69, 55), Vector2i(47, 47)])
 	for waypoint in waypoints:
 		if not is_explored(side, waypoint):
 			for offset in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN]:
@@ -3564,7 +3572,7 @@ func _line_visible(from: Vector2i, to: Vector2i) -> bool:
 	for index in range(1, steps):
 		var fraction := float(index) / float(steps)
 		var tile := Vector2i(roundi(lerpf(from.x, to.x, fraction)), roundi(lerpf(from.y, to.y, fraction)))
-		if _wall(tile) or (elevated_tiles.has(tile) and not elevated_tiles.has(from)):
+		if _wall(tile) and not canal_tiles.has(tile) or (elevated_tiles.has(tile) and not elevated_tiles.has(from)):
 			return false
 	return true
 
@@ -3605,6 +3613,25 @@ func _walkable(tile: Vector2i) -> bool:
 	if building_tiles.has(tile):
 		return false
 	return not (gates.has(tile) and event_on("match_day"))
+
+## A trajinera takes the canals, on the maps that have them. The Developer runs the same errands on foot.
+func _floats(unit: Dictionary) -> bool:
+	return not canal_tiles.is_empty() and unit.kind == "siege" and factions[unit.side] == VERACRUZANOS and int(unit.get("id", -1)) != mission_boss
+
+func can_stand(unit: Dictionary, tile: Vector2i) -> bool:
+	return _walkable(tile) or canal_tiles.has(tile) and _floats(unit)
+
+## Whether the way from here may go by water: only when everybody standing here floats.
+func _sails_from(from: Vector2i) -> bool:
+	if canal_tiles.is_empty():
+		return false
+	var sails := false
+	for unit in entities.values():
+		if unit.pos == from and unit.hp > 0 and unit.kind in content.units:
+			if not _floats(unit):
+				return false
+			sails = true
+	return sails
 
 ## Free ground for a building. Given a side, its own idle people do not count:
 ## they step off the site when the building starts.
@@ -3688,7 +3715,7 @@ func _perimeter(at: Vector2i) -> Array[Vector2i]:
 		at + Vector2i(0, 2), at + Vector2i(1, 2)]
 
 func _route_to(from: Vector2i, target: Vector2i) -> Array[Vector2i]:
-	var key := Vector4i(from.x, from.y, target.x, target.y)
+	var key := Vector4i(from.x, from.y, target.x, target.y + (map_height if _sails_from(from) else 0))
 	if move_route_cache.has(key):
 		return move_route_cache[key].duplicate()
 	var route := _route_until(from, func(tile: Vector2i) -> bool: return tile == target)
@@ -3701,6 +3728,7 @@ func _route_until(from: Vector2i, condition: Callable, avoid_occupied: bool = fa
 	var empty: Array[Vector2i] = []
 	if condition.call(from):
 		return empty
+	var sails := _sails_from(from)
 	var occupied_tiles: Dictionary = {}
 	if avoid_occupied:
 		for unit in entities.values():
@@ -3714,7 +3742,7 @@ func _route_until(from: Vector2i, condition: Callable, avoid_occupied: bool = fa
 		index += 1
 		for step in ROUTE_STEPS:
 			var next: Vector2i = tile + step
-			if not parent.has(next) and _walkable(next) and (not avoid_occupied or not occupied_tiles.has(next)) and (detour_side == -1 or not _crowded(detour_side, next)):
+			if not parent.has(next) and (_walkable(next) or sails and canal_tiles.has(next)) and (not avoid_occupied or not occupied_tiles.has(next)) and (detour_side == -1 or not _crowded(detour_side, next)):
 				parent[next] = tile
 				if condition.call(next):
 					var route: Array[Vector2i] = []

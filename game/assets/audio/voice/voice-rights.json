@@ -327,6 +327,166 @@
       "source": "scripts/voice-mexico.py",
       "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
       "sha256": "514b258003e9fa7b975e0b9d210a5da6bc617747a3ff7feb24ae02ab30b79722"
+    },
+    {
+      "path": "res://assets/audio/voice/ae2aa00d0f9d.mp3",
+      "speaker": "trajinera",
+      "line": "La hora son quinientos. La canción, aparte.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "92759449334f94a6f9faea03c9fe0486519a5ae1ec9b312c869ef0a64a41e70a"
+    },
+    {
+      "path": "res://assets/audio/voice/f46975f71ebd.mp3",
+      "speaker": "trajinera",
+      "line": "¿Cuál le tocamos, joven?",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "d650989694eb6fc06cbcb3914fe806b29b5ef28c19771465ea96cb205c214fc5"
+    },
+    {
+      "path": "res://assets/audio/voice/3291b6194056.mp3",
+      "speaker": "trajinera",
+      "line": "Las chelas están en la hielera.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "10ebc6477ab85d0614377d1d8d4807139a37f22a4b340e46d0918b96a31423f3"
+    },
+    {
+      "path": "res://assets/audio/voice/f7a8fda50735.mp3",
+      "speaker": "trajinera",
+      "line": "Nos sabemos tres. Todas recio.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "eb9fef759a7eb8b508a5c0deb0f0bb9afbb02468f2fc0e8bbc1f8b1c5e4df07b"
+    },
+    {
+      "path": "res://assets/audio/voice/0bbf19abefe1.mp3",
+      "speaker": "trajinera",
+      "line": "No se recarguen, que se ladea.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "ef4adf5247736886c0ffde55417585fc5dfda6eac0633b2b8e3a0964e97ebb7b"
+    },
+    {
+      "path": "res://assets/audio/voice/9142f80ea21c.mp3",
+      "speaker": "trajinera",
+      "line": "Sí, trae llantas. No pregunte.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "a99cfff1f9d6215637c30ccbf26d68bc8f4df5671e4a41005175e57bb24a4027"
+    },
+    {
+      "path": "res://assets/audio/voice/d65eb96ff9b3.mp3",
+      "speaker": "trajinera",
+      "line": "¿Permiso? Las flores son el permiso.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "8a310c20ec51cc4ee236a958b11bb688fb5c320c0c88a768001be23d3f844fa6"
+    },
+    {
+      "path": "res://assets/audio/voice/cd5b176fe42f.mp3",
+      "speaker": "trajinera",
+      "line": "Las sillas son de una boda.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "89d147f56312fe1469a78be43c0f059d05cd3c8434bd2f971e9d336f511c6e46"
+    },
+    {
+      "path": "res://assets/audio/voice/ecd74b07724c.mp3",
+      "speaker": "trajinera",
+      "line": "¡Empújele, jefe!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "205a7b6293ae9c9109f8a8b230eea945be9265351f0bf797b501b6f3528928f3"
+    },
+    {
+      "path": "res://assets/audio/voice/eafc6ae9eae7.mp3",
+      "speaker": "trajinera",
+      "line": "Despacito, que traemos mole.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "452747f57562553825f894cef57c822dbd1a1048c8667cb8c98a3a7c52612fca"
+    },
+    {
+      "path": "res://assets/audio/voice/b0cbac7da7e4.mp3",
+      "speaker": "trajinera",
+      "line": "¡Agáchense, puente!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "000a2d8bafac9719fcfc4dd77637df1b3eee77b7001bf5518344ed6e5cef8d39"
+    },
+    {
+      "path": "res://assets/audio/voice/f42a8da6dcc1.mp3",
+      "speaker": "trajinera",
+      "line": "Próxima parada: su vecino.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "1830940a8add7dc9779832b2a66047eee3daea8842ea417192b9b33e70358e65"
+    },
+    {
+      "path": "res://assets/audio/voice/32520326b691.mp3",
+      "speaker": "trajinera",
+      "line": "¡Ésta va para toda la cuadra!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "5aa1a17e80f9b5c7b7819d12176972943da06fd99c4cf7b6516e41812b9ad77e"
+    },
+    {
+      "path": "res://assets/audio/voice/d982b26392bb.mp3",
+      "speaker": "trajinera",
+      "line": "¡Uno, dos, tres… ajúa!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "fbd4e4c37620e55dbe93741ab4a094ccf97cfc8651ee55f6893c04dba11147ea"
+    },
+    {
+      "path": "res://assets/audio/voice/63c88794fd5d.mp3",
+      "speaker": "trajinera",
+      "line": "¡Más recio, que todavía piensan!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "700284968b710710954df1923037b59559dbcfeacf085cd1ba3d7dec47779d0e"
+    },
+    {
+      "path": "res://assets/audio/voice/1019dcb80974.mp3",
+      "speaker": "trajinera",
+      "line": "¡Y ahora, la misma otra vez!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "28d308ecc9568f8d5d011dd2605560638fd3c9f18fe3aedbf2334ba7ada2c04d"
+    },
+    {
+      "path": "res://assets/audio/voice/a13c647133f6.mp3",
+      "speaker": "trajinera",
+      "line": "¡Salven las bocinas!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "f289cce92755fccfce4603ce1a096ef24f78757b8f1269194242cbedd75e106e"
+    },
+    {
+      "path": "res://assets/audio/voice/e12ce3e725aa.mp3",
+      "speaker": "trajinera",
+      "line": "¡Cada quien su guitarra!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "3d14bf6327912da6eab6eb37c0543429463b0470bfd9a20d7c84553923f0c340"
+    },
+    {
+      "path": "res://assets/audio/voice/cb6eae98b675.mp3",
+      "speaker": "trajinera",
+      "line": "¡Todavía no tocábamos «El Rey»!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "e8bef39e2f83173c59d775103854b99e3819928e859408f28e582daf115e8fbd"
+    },
+    {
+      "path": "res://assets/audio/voice/abe5c439ed22.mp3",
+      "speaker": "trajinera",
+      "line": "Ahí se fue el depósito.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "c160ca3da35db73b9cc0a894a9fd2fdb5bb76ddbafa5039c4bda0b3de079ca79"
     }
   ]
 }

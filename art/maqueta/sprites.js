@@ -279,8 +279,8 @@ A.casero = { n: 'El Casero', f: 'regios', draw(R, tr, cx, cy, team, t) { R.shado
   const k = R.box(p.HR[0] - 0.02, cy - 0.12, p.HR[2] - 0.08, 0.04, 0.24, 0.3, 'paper'); R.face(k, 'x', 0.15, 0.6, 0.85, 0.68, 'dark'); R.face(k, 'x', 0.15, 0.4, 0.85, 0.48, 'dark'); R.face(k, 'x', 0.5, 0.12, 0.85, 0.25, '#c0392b');
   R.box(p.HL[0] - 0.03, p.HL[1], p.HL[2] - 0.1, 0.07, 0.03, 0.1, 'gold'); } };
 A.desarrollador = { n: 'El Desarrollador', f: 'regios', draw(R, tr, cx, cy, team, t) { A.broker.draw(R, 3, cx, cy, '#2f4f66', t); } };
-// Two clubs field their own people in the RTS (Canon.CLUB_UNITS): the Poblanos' cook and the Oaxaqueños' catapult.
-const CLUB_ARCHS = ['cocinera', 'alebrije'];
+// Two clubs field their own people in the RTS (Canon.CLUB_UNITS): the Poblanos' cook, the Oaxaqueños' catapult and the Veracruzanos' boat.
+const CLUB_ARCHS = ['cocinera', 'alebrije', 'trajinera'];
 A.cocinera = { n: 'Cocinera de Batalla', f: 'poblanos', draw(R, tr, cx, cy, team, t) { R.shadow(cx, cy, 0.45);
   if (tr === 3) { const st = R.box(cx - 0.42, cy + 0.2, 0, 0.5, 0.26, 0.34, 'brick' in BASE ? 'brick' : '#b0563a'); R.face(st, 'y', 0.3, 0.1, 0.7, 0.55, 'dark'); R.box(cx - 0.34, cy + 0.22, 0.34, 0.32, 0.22, 0.16, '#a8482c'); R.box(cx - 0.32, cy + 0.24, 0.5, 0.28, 0.18, 0.02, '#4a1d12'); steam(R, cx - 0.18, cy + 0.33, 0.55, t, 3); }
   const p = person(R, cx, cy, 0, 'white', { hair: 'bun', hairc: '#2a1712', skin: 'skin2', apron: team, pants: '#7049b4', armR: MQ.attack ? 'fwd' : 'down', armL: 'fwd', phase: 2.2, trim: tr === 3 ? 'gold' : tr === 2 ? '#e23c93' : null, blush: true }, t);
@@ -305,6 +305,17 @@ A.alebrije = { n: 'Catapulta de Alebrije', f: 'oaxaquenos', draw(R, tr, cx, cy, 
   const [ex, ez] = T[T.length - 1]; R.box(cx + ex - 0.05, cy - 0.1, ez + 0.12 + bob, 0.2, 0.2, 0.06, 'wood');
   if (!MQ.attack) { R.box(cx + ex - 0.03, cy - 0.08, ez + 0.18 + bob, 0.16, 0.16, 0.11, '#4a4a5c'); R.box(cx + ex - 0.01, cy - 0.06, ez + 0.29 + bob, 0.12, 0.12, 0.02, 'plant'); }
   if (tr === 3) { R.box(cx - 0.18, cy - 0.2, 0.62 + bob, 0.38, 0.4, 0.03, 'gold'); } } };
+A.trajinera = { n: 'Trajinera de Asalto', f: 'veracruzanos', draw(R, tr, cx, cy, team, t) { R.shadow(cx, cy, 0.66);
+  const z = MQ.walk ? 0 : Math.sin(t * 6) * 0.012, flower = ['#e23c93', '#ffd04f', '#d8322f', '#ffffff'];
+  for (const x of [-0.36, 0.26]) for (const y of [-0.24, 0.16]) { const w = R.box(cx + x, cy + y, 0, 0.16, 0.08, 0.16, '#2a2140'); R.face(w, 'y', 0.3, 0.3, 0.7, 0.7, 'gold'); }
+  const hull = R.box(cx - 0.52, cy - 0.22, 0.12 + z, 1.04, 0.44, 0.15, '#c22a3a'); for (let i = 0; i < 5; i++) R.face(hull, 'y', 0.08 + i * 0.18, 0.3, 0.17 + i * 0.18, 0.75, flower[i % 4]);
+  R.box(cx - 0.54, cy - 0.24, 0.27 + z, 1.08, 0.48, 0.04, 'gold'); R.box(cx - 0.48, cy - 0.18, 0.31 + z, 0.96, 0.36, 0.01, 'wood');
+  for (const [x, y] of [[-0.3, -0.1], [-0.14, 0.05], [0.04, -0.1]]) { R.box(cx + x, cy + y, 0.31 + z, 0.12, 0.12, 0.22, x < -0.2 ? team : '#2a2140'); R.box(cx + x + 0.015, cy + y + 0.015, 0.53 + z, 0.09, 0.09, 0.1, 'skin2'); R.box(cx + x - 0.03, cy + y - 0.03, 0.62 + z, 0.18, 0.18, 0.03, 'gold'); }
+  const push = MQ.attack ? 0.05 : 0; for (const [y, h] of [[-0.19, 0], [0.01, 0], [-0.09, 0.19]]) { const s = R.box(cx + 0.28 + push, cy + y, 0.31 + h + z, 0.17, 0.18, 0.19, '#2a2140'); R.face(s, 'x', 0.18, 0.18, 0.82, 0.82, MQ.attack ? 'white' : '#8a8aa6'); R.face(s, 'x', 0.36, 0.36, 0.64, 0.64, 'gold'); }
+  for (const x of [-0.42, 0.18]) for (const y of [-0.2, 0.16]) R.box(cx + x, cy + y, 0.31 + z, 0.035, 0.035, 0.5, 'gold');
+  for (let i = 0; i < 6; i++) R.box(cx - 0.46 + i * 0.115, cy - 0.23, 0.8 + z, 0.115, 0.46, 0.07, i % 2 ? 'white' : team);
+  [[-0.22, 0.86], [-0.17, 0.95], [-0.08, 1.01], [0.02, 1.01], [0.11, 0.95], [0.16, 0.86]].forEach(([y, h], i) => R.box(cx + 0.2, cy + y, h + z, 0.1, 0.1, 0.1, flower[i % 4]));
+  R.box(cx + 0.21, cy - 0.12, 0.87 + z, 0.05, 0.25, 0.1, '#7049b4'); if (tr > 1) R.box(cx - 0.5, cy - 0.05, 0.87 + z, 0.06, 0.1, tr === 3 ? 0.2 : 0.12, tr === 3 ? 'gold' : '#e23c93'); } };
 // Fixed frames for Pocket: the art keeps the canon's canvas and pivot so every layout stays put.
 function fitted(make, s0, maxW, maxH) {
   const probe = make(s0); const b = bbox(probe.canvas); const g = probe.ground;

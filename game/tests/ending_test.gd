@@ -56,8 +56,8 @@ func _run() -> void:
 		client._choose_faction(club)
 		for side in [Skirmish.HUMAN, Skirmish.COMPUTER]:
 			for who in client._ending_cast(side):
-				check(client.art.textures.has("px_unit_%s_blue" % who) and (who in ["taquero", "alebrije"] or client.art.textures.has("px_intro_sit_%s_red" % who)), "%s can dance and sit" % who)
-			check(client._ending_cast(side).find("alebrije") in [-1, 5], "the alebrije dances; nobody offers it a chair")
+				check(client.art.textures.has("px_unit_%s_blue" % who) and (who in ["taquero", "alebrije", "trajinera"] or client.art.textures.has("px_intro_sit_%s_red" % who)), "%s can dance and sit" % who)
+			check(client._ending_cast(side).find("alebrije") in [-1, 5] and client._ending_cast(side).find("trajinera") in [-1, 5], "the alebrije and the boat dance; nobody offers them a chair")
 	client._update_hud()
 	client.sim._finish("win", "command_post")
 	client._update_hud()

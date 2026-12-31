@@ -4,8 +4,8 @@ extends RefCounted
 ## a heading and a moment. View only: nothing here reaches the simulation.
 
 const PACK := "res://assets/pixel-pack.json"
-const CAST := ["foraneo", "asambleista", "godin", "mirrey", "broker", "barista", "bicitaxista", "taquero", "cocinera", "alebrije", "avion", "aviso", "molcajete"]
-const LOOPS := ["idle", "walk", "work", "carry", "party", "serve"]
+const CAST := ["foraneo", "asambleista", "godin", "mirrey", "broker", "barista", "bicitaxista", "taquero", "cocinera", "alebrije", "trajinera", "avion", "aviso", "molcajete", "nota"]
+const LOOPS := ["idle", "walk", "work", "carry", "party", "serve", "sail"]
 # Clockwise from east. The left-facing three are mirrors of the right-facing ones.
 const SIDES := ["E", "SE", "S", "SE", "E", "NE", "N", "NE"]
 
@@ -33,14 +33,17 @@ func gather(marks: Dictionary) -> void:
 		images[name] = marks[name]
 	var order: Array = images.keys()
 	order.sort_custom(func(a: String, b: String) -> bool: return images[a].get_height() > images[b].get_height() if images[a].get_height() != images[b].get_height() else a < b)
-	# Two columns of 1024, always the shorter one next.
-	var tall := [1, 1]
-	var across := [0, 0]
-	var row := [0, 0]
+	# Three columns of 1024, always the shortest one next: no phone takes a picture past 4096 either way.
+	var tall := [1, 1, 1]
+	var across := [0, 0, 0]
+	var row := [0, 0, 0]
 	spots.clear()
 	for name: String in order:
 		var size: Vector2i = images[name].get_size()
-		var column := 0 if tall[0] + row[0] <= tall[1] + row[1] else 1
+		var column := 0
+		for other in [1, 2]:
+			if tall[other] + row[other] < tall[column] + row[column]:
+				column = other
 		if across[column] + size.x + 2 > 1026:
 			tall[column] += row[column] + 2
 			across[column] = 0
@@ -48,7 +51,7 @@ func gather(marks: Dictionary) -> void:
 		spots[name] = Vector2i(1 + column * 1026 + across[column], tall[column])
 		across[column] += size.x + 2
 		row[column] = maxi(row[column], size.y)
-	var sheet := Image.create_empty(2052, maxi(tall[0] + row[0], tall[1] + row[1]) + 1, false, Image.FORMAT_RGBA8)
+	var sheet := Image.create_empty(3078, maxi(maxi(tall[0] + row[0], tall[1] + row[1]), tall[2] + row[2]) + 1, false, Image.FORMAT_RGBA8)
 	for name: String in order:
 		var image: Image = images[name]
 		if image.is_compressed():

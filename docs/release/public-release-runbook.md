@@ -29,7 +29,7 @@ npm run pocket:export
 ```
 
 These write `public-<sha>.json` and `pocket-<sha>.json` plus the public Web/macOS and Pocket Web ZIPs. Both exports must be clean and from the same checked-out commit. `npm run android:export` adds the RTS APK and AAB in `dist/android/` ([tools and key](../../native/android/README.md)). The RTS export fails unless:
-- the setup smoke passes (campaign, Wonder, eight maps, 2 v 2, public rooms),
+- the setup smoke passes (campaign, Wonder, nine maps, 2 v 2, public rooms),
 - Spanish and English translations load, and
 - both packages contain the translation catalogs.
 

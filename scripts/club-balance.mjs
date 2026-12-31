@@ -1,7 +1,7 @@
 // Club balance report: the four clubs against each other from both corners, on three maps and
 // two rival levels. Fails when a club wins too much or too little over the whole run, when a
 // match never ends, or when a rival gives an order the rules refuse.
-//   GODOT_BIN=/path/to/Godot npm run club:balance [-- --seeds 1,2]
+//   GODOT_BIN=/path/to/Godot npm run club:balance [-- --seeds 1,2 --maps xochimilco]
 import { execFile } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 
@@ -10,8 +10,9 @@ const godot = process.env.GODOT_BIN ?? process.env.AOMX_GODOT_BIN;
 if (!godot) throw new Error('GODOT_BIN is required');
 const args = process.argv.slice(2);
 const seeds = (args.includes('--seeds') ? args[args.indexOf('--seeds') + 1] : '1,2').split(',');
+const maps = (args.includes('--maps') ? args[args.indexOf('--maps') + 1] : 'la_roma,narvarte,copilco').split(',');
 const parts = [];
-for (const level of ['challenger', 'standard']) for (const seed of seeds) for (const map of ['la_roma', 'narvarte', 'copilco'])
+for (const level of ['challenger', 'standard']) for (const seed of seeds) for (const map of maps)
   for (const home of ['regios', 'poblanos', 'oaxaquenos', 'veracruzanos']) parts.push({ map, level, seed, home });
 
 const wins = {}, played = {}, used = {}, problems = [];

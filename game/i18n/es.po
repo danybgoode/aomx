@@ -5,12 +5,40 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: canon.gd
+msgid "A live trio, three speakers and a painted awning. It won't leave until somebody asks for \"El Rey\"."
+msgstr "Trío en vivo, tres bocinas y toldo de colores. No se va hasta que alguien pide «El Rey»."
+
+#: canon.gd
+msgid "A permit? The flowers are the permit."
+msgstr "¿Permiso? Las flores son el permiso."
+
+#: canon.gd
 msgid "Alebrije Catapult"
 msgstr "Catapulta de Alebrije"
 
 #: canon.gd
+msgid "And now, the same one again!"
+msgstr "¡Y ahora, la misma otra vez!"
+
+#: canon.gd
+msgid "Any requests?"
+msgstr "¿Cuál le tocamos, joven?"
+
+#: canon.gd
+msgid "Assault Trajinera"
+msgstr "Trajinera de Asalto"
+
+#: canon.gd
 msgid "Battle Cook"
 msgstr "Cocinera de Batalla"
+
+#: canon.gd
+msgid "Beer's in the cooler."
+msgstr "Las chelas están en la hielera."
+
+#: canon.gd
+msgid "Block party"
+msgstr "Bailongo"
 
 #: canon.gd
 msgid "Broken rib? More mole."
@@ -41,12 +69,28 @@ msgid "Don't call it chocolate sauce."
 msgstr "No le digas salsa de chocolate."
 
 #: canon.gd
+msgid "Don't lean, it tips."
+msgstr "No se recarguen, que se ladea."
+
+#: canon.gd
 msgid "Don't let it burn…"
 msgstr "Que no se queme…"
 
 #: canon.gd
 msgid "Don't touch, the paint's fresh."
 msgstr "No toque, está fresca la pintura."
+
+#: canon.gd
+msgid "Duck, bridge!"
+msgstr "¡Agáchense, puente!"
+
+#: canon.gd
+msgid "Every man for his guitar!"
+msgstr "¡Cada quien su guitarra!"
+
+#: canon.gd
+msgid "Five hundred an hour. Songs are extra."
+msgstr "La hora son quinientos. La canción, aparte."
 
 #: canon.gd
 msgid "Grandma painted me. Show some respect."
@@ -73,6 +117,10 @@ msgid "I'm not a piñata. Ask the last guy."
 msgstr "No soy piñata. Pregúntale al último."
 
 #: canon.gd
+msgid "In 12 seconds an enemy building becomes yours, for 14 Varos for the band. Never their Vecindad. Hit the Assault Trajinera and the party's over. Ready again in 90 seconds."
+msgstr "En 12 segundos un edificio enemigo pasa a ser tuyo, por 14 Varos para la banda. Su Vecindad nunca. Si le pegan a la Trajinera de Asalto, se acaba la fiesta. Listo otra vez en 90 segundos."
+
+#: canon.gd
 msgid "In 12 seconds an enemy building becomes yours, for 14 Varos of paint. Never their Vecindad. Hit the Alebrije Catapult and the paint never dries. Ready again in 90 seconds."
 msgstr "En 12 segundos un edificio enemigo pasa a ser tuyo, por 14 Varos de pintura. Su Vecindad nunca. Si le pegan a la Catapulta de Alebrije, la pintura no seca. Listo otra vez en 90 segundos."
 
@@ -93,6 +141,10 @@ msgid "Loading the molcajete."
 msgstr "Cargando el molcajete."
 
 #: canon.gd
+msgid "Louder, they can still think!"
+msgstr "¡Más recio, que todavía piensan!"
+
+#: canon.gd
 msgid "Lovely terrace you had."
 msgstr "Bonita terraza tenías."
 
@@ -105,8 +157,16 @@ msgid "My mother-in-law's is better. Says her."
 msgstr "A mi suegra le queda mejor. Según ella."
 
 #: canon.gd
+msgid "Next stop: your neighbor."
+msgstr "Próxima parada: su vecino."
+
+#: canon.gd
 msgid "Nobody leaves without seconds."
 msgstr "De aquí nadie se va sin repetir."
+
+#: canon.gd
+msgid "Nobody shuts down a party with a live band. They ask for one more song."
+msgstr "Una fiesta con banda en vivo nadie la clausura. Piden otra."
 
 #: canon.gd
 msgid "Nobody touches my pot."
@@ -115,6 +175,10 @@ msgstr "Mi cazuela no la toca nadie."
 #: canon.gd
 msgid "One spoonful and back to work."
 msgstr "Una cucharada y a darle."
+
+#: canon.gd
+msgid "One, two, three… ajúa!"
+msgstr "¡Uno, dos, tres… ajúa!"
 
 #: canon.gd content/canon.v1.json (joke)
 msgid "Open when you leave the party. That's a public service."
@@ -125,12 +189,20 @@ msgid "Open wide."
 msgstr "Abre la boca."
 
 #: canon.gd
+msgid "Push off!"
+msgstr "¡Empújele, jefe!"
+
+#: canon.gd
 msgid "Put me in the museum shop."
 msgstr "Ya mándenme a la tienda del museo."
 
 #: canon.gd
 msgid "Salsa's here!"
 msgstr "¡Va la salsa!"
+
+#: canon.gd
+msgid "Save the speakers!"
+msgstr "¡Salven las bocinas!"
 
 #: canon.gd
 msgid "Set up the stand"
@@ -143,6 +215,10 @@ msgstr "A ver, ¿cuál loft?"
 #: canon.gd
 msgid "Sit down, I'm serving you."
 msgstr "Siéntate, te sirvo."
+
+#: canon.gd
+msgid "Slowly, there's food on board."
+msgstr "Despacito, que traemos mole."
 
 #: canon.gd
 msgid "Slowly. With style."
@@ -165,6 +241,10 @@ msgid "That's not spicy."
 msgstr "Eso no pica."
 
 #: canon.gd
+msgid "The chairs are from a wedding."
+msgstr "Las sillas son de una boda."
+
+#: canon.gd
 msgid "The Oaxaqueños' own: as strong as a Broker, and every rule treats it like one. Long range and slow. Knocks down buildings from half a block away. Needs protection."
 msgstr "La de los Oaxaqueños: igual de fuerte que un Broker y con sus mismas reglas. Largo alcance y lenta. Tumba edificios desde media cuadra. Necesita que la cuiden."
 
@@ -181,12 +261,24 @@ msgid "The recipe? Over my dead body."
 msgstr "¿La receta? Primero muerta."
 
 #: canon.gd
+msgid "The Veracruzanos' own: as strong as a Broker, and every rule treats it like one. The only one that takes the canals of Xochimilco; on the street it goes on wheels. Long range and slow. Needs protection."
+msgstr "La de los Veracruzanos: pega como un Broker y toda regla la trata igual. Es la única que se mete a los canales de Xochimilco; en la calle va sobre ruedas. Alcance largo y lenta. Necesita protección."
+
+#: canon.gd
 msgid "There go three months of work."
 msgstr "Ahí van tres meses de trabajo."
 
 #: canon.gd
+msgid "There goes the deposit."
+msgstr "Ahí se fue el depósito."
+
+#: canon.gd
 msgid "There, there. Eat."
 msgstr "Ya, ya. Come."
+
+#: canon.gd
+msgid "This one goes out to the whole block!"
+msgstr "¡Ésta va para toda la cuadra!"
 
 #: canon.gd
 msgid "Three generations and one hangover."
@@ -217,12 +309,24 @@ msgid "Watch the horns."
 msgstr "Aguas con los cuernos."
 
 #: canon.gd
+msgid "We hadn't even played \"El Rey\"!"
+msgstr "¡Todavía no tocábamos «El Rey»!"
+
+#: canon.gd
+msgid "We know three songs. All of them loud."
+msgstr "Nos sabemos tres. Todas recio."
+
+#: canon.gd
 msgid "Who touched my pot?"
 msgstr "¿Quién le movió a mi cazuela?"
 
 #: canon.gd
 msgid "Who's hungry?"
 msgstr "¿Quién tiene hambre?"
+
+#: canon.gd
+msgid "Yes, it has wheels. Don't ask."
+msgstr "Sí, trae llantas. No pregunte."
 
 #: canon.gd
 msgid "You can't evict a mural. People have tried."
@@ -4142,6 +4246,10 @@ msgstr "Contundente"
 #: i18n/game_text.gd
 msgid "Building"
 msgstr "Construyendo"
+
+#: i18n/game_text.gd
+msgid "Buildings"
+msgstr "Edificios"
 
 #: i18n/game_text.gd
 msgid "Carry capacity"
@@ -8315,6 +8423,10 @@ msgid "Being researched"
 msgstr "En estudio"
 
 #: skirmish_main.gd
+msgid "Block party: click an enemy building. Esc cancels."
+msgstr "Bailongo: haz clic en un edificio enemigo. Esc cancela."
+
+#: skirmish_main.gd
 msgid "Board zoom fit to window."
 msgstr "Zoom ajustado a la ventana."
 
@@ -8602,6 +8714,11 @@ msgstr "Agotado"
 #: skirmish_main.gd
 msgid "Destroy the enemy post"
 msgstr "Tumba la vecindad rival"
+
+#: skirmish_main.gd
+#, c-format
+msgid "Destroy the enemy Vecindad or hold the dock for %d seconds. Cross by the bridges."
+msgstr "Destruye la Vecindad enemiga o quédate con el embarcadero %d segundos. Se cruza por los puentes."
 
 #: skirmish_main.gd
 #, c-format
@@ -9159,6 +9276,11 @@ msgid "Nobody lets go of the rope!"
 msgstr "¡Nadie se suelte de la cuerda!"
 
 #: skirmish_main.gd
+#, c-format
+msgid "Nobody wants to go home: their %s is yours now."
+msgstr "Nadie se quiere ir: su edificio (%s) ya es tuyo."
+
+#: skirmish_main.gd
 msgid "none"
 msgstr "nada"
 
@@ -9702,6 +9824,14 @@ msgid "The block is yours, and so is its building. Room for 4 more."
 msgstr "La cuadra es tuya, y su edificio también. Caben 4 más."
 
 #: skirmish_main.gd
+msgid "The boatmen are talking to the enemy. They can see everything around the dock."
+msgstr "Los remeros ya le cuentan todo al enemigo: ve lo que pasa alrededor del embarcadero."
+
+#: skirmish_main.gd
+msgid "The boatmen tell you everything: from the dock you can see who is coming."
+msgstr "Los remeros te cuentan todo: desde el embarcadero ves quién viene."
+
+#: skirmish_main.gd
 msgid "the center"
 msgstr "el centro"
 
@@ -9730,6 +9860,18 @@ msgstr "Llegó El Desarrollador, y trae permisos."
 #, c-format
 msgid "The Developer: %d of %d health"
 msgstr "El Desarrollador: %d de %d de vida"
+
+#: skirmish_main.gd
+msgid "the dock"
+msgstr "el embarcadero"
+
+#: skirmish_main.gd
+msgid "The dock is paying the enemy. Send fighters."
+msgstr "El embarcadero le está pagando al enemigo. Manda gente."
+
+#: skirmish_main.gd
+msgid "The dock pays: 1 Varo every 2 seconds while you hold it."
+msgstr "El embarcadero paga: 1 Varo cada 2 segundos mientras lo tengas."
 
 #: skirmish_main.gd
 msgid "The enemy can see everything around Cibeles."
@@ -9824,6 +9966,11 @@ msgstr "El estadio paga: 1 Varo cada 2 segundos mientras lo tengas."
 #: skirmish_main.gd
 msgid "The tunnels are packed until the final whistle."
 msgstr "Los túneles están llenos hasta el silbatazo final."
+
+#: skirmish_main.gd
+#, c-format
+msgid "The Veracruzanos threw a party in your %s. It's theirs now."
+msgstr "Los Veracruzanos armaron el bailongo en tu edificio (%s). Ya es suyo."
 
 #: skirmish_main.gd
 msgid "The worker cannot reach this field."
@@ -9935,6 +10082,10 @@ msgstr "La Maravilla necesita acceso activado en esta versión."
 #: skirmish_main.gd
 msgid "Wonder: build at Godín, defend for 90 seconds, or destroy the enemy post."
 msgstr "Maravilla: constrúyela en la Edad Godín y defiéndela 90 segundos, o tumba la vecindad rival."
+
+#: skirmish_main.gd ui/home_screen.gd
+msgid "Xochimilco"
+msgstr "Xochimilco"
 
 #: skirmish_main.gd
 #, c-format
@@ -10634,6 +10785,10 @@ msgstr "Hazla y aguántala 90 s"
 #: ui/home_screen.gd
 msgid "Campaign"
 msgstr "Campaña"
+
+#: ui/home_screen.gd
+msgid "Canals"
+msgstr "Canales"
 
 #: ui/home_screen.gd
 msgid "Carry more"

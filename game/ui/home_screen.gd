@@ -20,7 +20,7 @@ const BOARDS := {"la_roma": preload("res://assets/ui/board-la_roma.png"), "narva
 	"copilco": preload("res://assets/ui/board-copilco.png"), "la_roma_medium": preload("res://assets/ui/board-la_roma_medium.png"),
 	"la_roma_large": preload("res://assets/ui/board-la_roma_large.png"),
 	"insurgentes": preload("res://assets/ui/board-insurgentes.png"), "estadio": preload("res://assets/ui/board-estadio.png"),
-	"castillo": preload("res://assets/ui/board-castillo.png")}
+	"castillo": preload("res://assets/ui/board-castillo.png"), "xochimilco": preload("res://assets/ui/board-xochimilco.png")}
 
 var background: TextureRect
 var short := false  # a page with little on it leaves the square in view
@@ -206,7 +206,7 @@ func _build_match() -> void:
 	var board_block := _block("board", pair, "Map")
 	board_block.size_flags_stretch_ratio = 1.65
 	board = _choice(board_block, 80, 52)
-	for entry in [["La Roma", "Small"], ["Narvarte", "Small"], ["Copilco", "Small"], ["La Roma", "Medium"], ["La Roma", "Large"], ["Insurgentes", "Real streets"], ["The Stadium", "Real streets"], ["The Castle", "Real streets"]]:
+	for entry in [["La Roma", "Small"], ["Narvarte", "Small"], ["Copilco", "Small"], ["La Roma", "Medium"], ["La Roma", "Large"], ["Insurgentes", "Real streets"], ["The Stadium", "Real streets"], ["The Castle", "Real streets"], ["Xochimilco", "Canals"]]:
 		board.add_item(entry[0], entry[1], [BOARDS[Skirmish.MAP_IDS[board.get_item_count()]]])
 	var spice_block := _block("spice", pair, "How spicy?")
 	spice = _choice(spice_block, 92, 52)
@@ -263,7 +263,7 @@ func _build_online() -> void:
 	room_size.add_item("2 v 2", "Up to four friends")
 	room_size.item_selected.connect(_size_room)
 	room_board = _choice(host, 80, 52)
-	for entry in [["La Roma", "Small", "la_roma"], ["Insurgentes", "Real streets", "insurgentes"], ["The Stadium", "Real streets", "estadio"], ["The Castle", "Real streets", "castillo"]]:
+	for entry in [["La Roma", "Small", "la_roma"], ["Insurgentes", "Real streets", "insurgentes"], ["The Stadium", "Real streets", "estadio"], ["The Castle", "Real streets", "castillo"], ["Xochimilco", "Canals", "xochimilco"]]:
 		room_board.add_item(entry[0], entry[1], [BOARDS[entry[2]]])
 	create = _button(host, "Create private room")
 	HudSkin.set_kind(create, "go")
@@ -492,6 +492,8 @@ func layout(whole: Vector2, ui_scale: float) -> void:
 	# Two rows of maps you can tell apart, rather than one row of stamps.
 	board.card_width = 120.0 if roomy else 80.0
 	board.queue_sort()
+	room_board.card_width = 120.0 if pair.columns == 2 else 80.0
+	room_board.queue_sort()
 	blocks.host.get_parent().columns = 2 if inner > 560.0 else 1
 	table_scene.custom_minimum_size.y = 184.0 if panel.size.y > 440.0 else 92.0
 	blocks.friends.get_parent().columns = blocks.host.get_parent().columns

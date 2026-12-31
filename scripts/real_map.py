@@ -6,7 +6,7 @@ from collections import deque
 HERE=os.path.dirname(os.path.abspath(__file__)); D=((1,0),(0,1),(-1,0),(0,-1))
 square=lambda p:[(p[0]+a,p[1]+b) for a in(0,1) for b in(0,1)]
 class Board:
-    """g: grass, s: sidewalk, a: avenue, r: side street, p: plaza, m: middle of a boulevard, k: garden, v: playing field, t: running track, w: water."""
+    """g: grass, s: sidewalk, a: avenue, r: side street, p: plaza, m: middle of a boulevard, k: garden, v: playing field, t: running track, w: water, b: bridge, c: flower beds."""
     def __init__(s,w,h,x,y):
         s.W,s.H,s.X,s.Y=w,h,x,y; s.g=[['g']*w for _ in range(h)]; s.blocked=set(); s.scenery=[]; s.halves=[]
     def put(s,x,y,c,over='gs'):
@@ -60,7 +60,7 @@ class Board:
         """The game on top, the same distance from both homes; then the checks; then the file."""
         W,H,g=s.W,s.H,s.g; mir=lambda p:[W-1-p[0],p[1]]; mir2=lambda p:[W-2-p[0],p[1]]; two=lambda p:[list(p),mir(p)]; two2=lambda p:[list(p),mir2(p)]
         m=dict(width=W,height=H,ground=[''.join(r) for r in g],halves=s.halves,scenery=s.scenery,blocked_tiles=sorted(map(list,s.blocked)),elevated_tiles=[],cliff_tiles=[],
-            metro_stations=two(metro),lots=[q for p in lots for q in two2(p)],valet_spots=[q for p in valets for q in two(p)],district_min=list(district[:2]),district_max=list(district[2:]),**({'happening':s.happening} if getattr(s,'happening',None) else {}),
+            metro_stations=two(metro),lots=[q for p in lots for q in two2(p)],valet_spots=[q for p in valets for q in two(p)],district_min=list(district[:2]),district_max=list(district[2:]),**({'happening':s.happening} if getattr(s,'happening',None) else {}),**({'canal_tiles':s.canals} if getattr(s,'canals',None) else {}),
             resource_positions=two(start['varos']),resource_amount=80,command_posts=two2(post),workers=two(workers),scouts=two(scouts),barracks_positions=two2(barracks),ai_district_target=list(target),
             discovery_sources={k:two(p) for k,p in discovery.items()})
         units=json.load(open(HERE+'/../game/content/maps/la_roma_medium.json'))['units']

@@ -19,7 +19,8 @@ RIGHTS = "Microsoft Edge read-aloud voice %s; no published licence for redistrib
 DALIA, JORGE = "es-MX-DaliaNeural", "es-MX-JorgeNeural"
 WOOD = "aecho=0.8:0.6:28|47:0.28|0.16,bass=g=4:f=160"
 # voice, pace, pitch, effect
-CLUB = {"cocinera": (DALIA, "+14%", "+4Hz", ""), "alebrije": (JORGE, "-12%", "-22Hz", WOOD)}
+CLUB = {"cocinera": (DALIA, "+14%", "+4Hz", ""), "alebrije": (JORGE, "-12%", "-22Hz", WOOD),
+        "trajinera": (JORGE, "+10%", "+16Hz", "")}
 POCKET = {"godin": (JORGE, "-4%", "+0Hz", ""), "contadora": (DALIA, "+4%", "-8Hz", ""),
           "mirrey": (JORGE, "+4%", "+12Hz", ""), "influencer": (DALIA, "+14%", "+22Hz", "")}
 

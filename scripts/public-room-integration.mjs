@@ -65,6 +65,8 @@ try {
   };
   const rooms = await Promise.all(ROOM_MAPS.map(play));
   // Two against two: four people, then three and the computer.
+  // All at once, on top of the rooms above: more than the real limits allow.
+  hub.maxRooms = 20;
   hub.maxPlaying = 10;
   hub.maxTeamsPlaying = 10;
   const four = async (map, people) => {

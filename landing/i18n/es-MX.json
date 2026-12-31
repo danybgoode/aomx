@@ -258,6 +258,22 @@
         ]
       },
       {
+        "id": "trajinera",
+        "name": "Trajinera de Asalto",
+        "joke": "Trío en vivo, tres bocinas y toldo de colores. No se va hasta que alguien pide «El rey». Sí, trae llantas. No preguntes.",
+        "move": "<b>Bailongo:</b> arma la fiesta y el edificio rival se cambia de bando. Es la única que se mete a los canales de Xochimilco. Solo pelea del lado de los Veracruzanos.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Subirle al volumen"
+          },
+          {
+            "act": "flourish",
+            "label": "Lucirse"
+          }
+        ]
+      },
+      {
         "id": "asambleista",
         "name": "Asambleísta",
         "joke": "La asamblea empezó en marzo. Todavía no hay quórum.",
@@ -480,6 +496,11 @@
     "title": "La ciudad también se mete",
     "films": [
       {
+        "id": "xochimilco",
+        "name": "Embarcadero de Xochimilco",
+        "body": "Los Asambleístas cruzan por el puente. El trío llega por el agua y sin bajarle."
+      },
+      {
         "id": "emos",
         "name": "Emos contra punks, Glorieta de Insurgentes",
         "body": "Marzo de 2008, versión jugable. Nadie se pega. Todos se gritan. Al final, cada quien a su Metro."
@@ -505,7 +526,7 @@
         "body": "Godínez a distancia, taqueros al frente, baristas curando con un shot extra."
       }
     ],
-    "mapsTitle": "Ocho mapas",
+    "mapsTitle": "Nueve mapas",
     "playable": [
       {
         "name": "La Roma, en tres tamaños",
@@ -530,6 +551,10 @@
       {
         "name": "Castillo de Chapultepec",
         "body": "Un castillo en un cerro. Lo quieren todos los generales y todos los influencers."
+      },
+      {
+        "name": "Xochimilco",
+        "body": "El embarcadero, canales y nueve puentes. Todos cruzan formados; la trajinera, no."
       }
     ]
   },
@@ -570,12 +595,6 @@
     "flag": "Todavía no se juega.",
     "concept": "arte conceptual",
     "list": [
-      {
-        "id": "trajinera",
-        "name": "Trajinera de Asalto",
-        "kind": "Unidad anfibia, Veracruzanos. Estrena mapa: Xochimilco.",
-        "body": "Trío en vivo, tres bocinas y toldo de colores. Llega por el agua, cobra por canción y no se va hasta que alguien pide «El rey»."
-      },
       {
         "id": "centro",
         "name": "Centro Histórico",

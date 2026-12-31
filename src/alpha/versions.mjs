@@ -8,9 +8,9 @@ export const previousVersions = [
   { game: 'godot-4.7.2-skirmish-15', content: 'la-roma-world-9' },
   { game: 'godot-4.7.2-skirmish-16', content: 'la-roma-world-10' }
 ];
-export const wonderContentVersions = ['la-roma-wonder-1', 'narvarte-wonder-1', 'copilco-wonder-1', 'la-roma-medium-wonder-1', 'la-roma-large-wonder-1', 'insurgentes-wonder-1', 'estadio-wonder-1', 'castillo-wonder-1'];
+export const wonderContentVersions = ['la-roma-wonder-1', 'narvarte-wonder-1', 'copilco-wonder-1', 'la-roma-medium-wonder-1', 'la-roma-large-wonder-1', 'insurgentes-wonder-1', 'estadio-wonder-1', 'castillo-wonder-1', 'xochimilco-wonder-1'];
 // Maps that arrived after the first Wonder release never report events from it.
-export const legacyWonderContentVersions = wonderContentVersions.filter(content => !['la-roma-medium-wonder-1', 'insurgentes-wonder-1', 'estadio-wonder-1', 'castillo-wonder-1'].includes(content));
+export const legacyWonderContentVersions = wonderContentVersions.filter(content => !['la-roma-medium-wonder-1', 'insurgentes-wonder-1', 'estadio-wonder-1', 'castillo-wonder-1', 'xochimilco-wonder-1'].includes(content));
 export const legacyGameVersion = 'godot-4.7.2-skirmish-7';
 export const legacyContentVersion = 'la-roma-world-5';
 export const pilotGameVersion = gameVersion;

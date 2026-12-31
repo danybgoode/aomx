@@ -8,7 +8,7 @@ var failed := false
 
 func _initialize() -> void:
 	for map_id in Skirmish.RulesContent.TEAM_MAP_IDS:
-		if map_id in ["insurgentes", "estadio", "castillo"]:
+		if map_id in ["insurgentes", "estadio", "castillo", "xochimilco"]:
 			_seats(map_id)
 	_match()
 	if not failed:

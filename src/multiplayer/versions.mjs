@@ -8,13 +8,13 @@ const simulationHash = createHash('sha256')
 const contentHash = createHash('sha256')
   .update(readFileSync(gameFile('content/skirmish.v1.json'))).digest('hex');
 
-// The maps a room can be played on: small La Roma and the three made from real streets.
-export const ROOM_MAPS = ['la_roma', 'insurgentes', 'estadio', 'castillo'];
+// The maps a room can be played on: small La Roma and the ones made from real places.
+export const ROOM_MAPS = ['la_roma', 'insurgentes', 'estadio', 'castillo', 'xochimilco'];
 const mapHashes = Object.fromEntries(ROOM_MAPS.map(id => [id, id === 'la_roma' ? contentHash
   : createHash('sha256').update(readFileSync(gameFile(`content/maps/${id}.json`))).digest('hex')]));
 
 // Two against two: only the maps with a second pair of homes, which both ends compare along with the map.
-export const TEAM_ROOM_MAPS = ['insurgentes', 'estadio', 'castillo'];
+export const TEAM_ROOM_MAPS = ['insurgentes', 'estadio', 'castillo', 'xochimilco'];
 const homesHash = createHash('sha256').update(readFileSync(gameFile('content/maps/team_homes.json'))).digest('hex');
 const teamHashes = Object.fromEntries(TEAM_ROOM_MAPS.map(id => [id, createHash('sha256').update(mapHashes[id] + homesHash).digest('hex')]));
 

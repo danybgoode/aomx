@@ -258,6 +258,22 @@
         ]
       },
       {
+        "id": "trajinera",
+        "name": "Assault Trajinera",
+        "joke": "A flower boat from the canals, with a live trio, three speakers and a painted awning. It won’t leave until somebody requests “El Rey.” Yes, it has wheels. Don’t ask.",
+        "move": "<b>Block party:</b> it starts one and the enemy building switches sides. The only unit that takes the canals of Xochimilco. Fights only for the Veracruzanos.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Turn it up"
+          },
+          {
+            "act": "flourish",
+            "label": "Show off"
+          }
+        ]
+      },
+      {
         "id": "asambleista",
         "name": "Asambleísta",
         "joke": "The student assembly started in March. Still no quorum.",
@@ -480,6 +496,11 @@
     "title": "The city picks fights too",
     "films": [
       {
+        "id": "xochimilco",
+        "name": "The docks of Xochimilco",
+        "body": "The protesters take the bridge. The trio arrives by water and won’t turn it down."
+      },
+      {
         "id": "emos",
         "name": "Emos vs. punks, Insurgentes roundabout",
         "body": "March 2008, now playable. Nobody throws a punch. Everybody yells. Then they all take the metro home."
@@ -505,7 +526,7 @@
         "body": "Office drones at the back, taco cooks up front, baristas healing with an extra shot."
       }
     ],
-    "mapsTitle": "Eight maps",
+    "mapsTitle": "Nine maps",
     "playable": [
       {
         "name": "La Roma, in three sizes",
@@ -530,6 +551,10 @@
       {
         "name": "Chapultepec Castle",
         "body": "A castle on a hill. Every general wants it, and so does every influencer."
+      },
+      {
+        "name": "Xochimilco",
+        "body": "A dock, canals and nine bridges. Everybody crosses in line, except the boat."
       }
     ]
   },
@@ -570,12 +595,6 @@
     "flag": "Not playable yet.",
     "concept": "concept art",
     "list": [
-      {
-        "id": "trajinera",
-        "name": "Assault Trajinera",
-        "kind": "Amphibious unit, Veracruzanos. Comes with a new map: Xochimilco.",
-        "body": "A flower boat from the canals, with a live trio, three speakers and a painted awning. Arrives by water, charges by the song and won’t leave until somebody requests “El Rey.”"
-      },
       {
         "id": "centro",
         "name": "Historic Center",
