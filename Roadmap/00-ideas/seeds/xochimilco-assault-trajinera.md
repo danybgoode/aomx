@@ -1,7 +1,7 @@
 ---
 title: "Xochimilco and the Assault Trajinera"
 slug: xochimilco-assault-trajinera
-status: raw
+status: shipped
 area: "02"
 type: feature
 appetite: null
