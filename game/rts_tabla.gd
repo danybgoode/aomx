@@ -6,7 +6,8 @@ signal changed()
 const Neighbors = preload("res://neighbors.gd")
 const Score = preload("res://rts_score.gd")
 const PlayerName = preload("res://player_name.gd")
-const SITE := "https://battle-for-la-roma.pages.dev/play/rts/?reto="
+## Each language has its own link, so the chat shows the challenge in the language of whoever sends it.
+const SITE := "https://battle-for-la-roma.pages.dev/%splay/rts/?reto="
 const KEEP := 6
 const TRIES := 4
 
@@ -163,9 +164,12 @@ func words(id: String) -> String:
 func can_share() -> bool:
 	return str(best.get("run_id", "")).length() == 16 and best.get("day") == today.get("day")
 
+func challenge_link() -> String:
+	return SITE % ("" if TranslationServer.get_locale().begins_with("es") else "en/") + str(best.run_id)
+
 ## Hands the challenge to WhatsApp or whatever the phone offers. Says what happened, if the player has to know.
 func share() -> String:
-	var link := SITE + str(best.run_id)
+	var link := challenge_link()
 	var text := tr("I made %s in today's fight in Battle for La Roma. Same clubs, same streets. Beat that:") % GameText.number(int(best.score))
 	if OS.has_feature("web") and JavaScriptBridge.eval("!!navigator.share && navigator.maxTouchPoints > 0", true) == true:
 		JavaScriptBridge.eval("navigator.share({text:%s,url:%s}).catch(function(){})" % [JSON.stringify(text), JSON.stringify(link)], true)

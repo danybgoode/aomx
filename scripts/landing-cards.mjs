@@ -12,11 +12,12 @@ const chrome = process.env.CHROME_BIN ?? '/Applications/Google Chrome.app/Conten
 const template = readFileSync(join(root, 'landing/share/card.html'), 'utf8');
 const locale = name => JSON.parse(readFileSync(join(root, `landing/i18n/${name}.json`), 'utf8')).shareCard;
 const [es, en] = [locale('es-MX'), locale('en')];
-// The game pages have one address for both languages, so their cards say little and say it in both.
+// The RTS has a link per language. Pocket and Meteoro have one for both, so their cards say little and say it in both.
 const cards = {
   'share-azotea-es': { kind: 'rts', hook: es.hook, pill: es.pill },
   'share-azotea-en': { kind: 'rts', hook: en.hook, pill: en.pill },
-  'share-rts': { kind: 'rts', hook: '¿Tú y cuántos más?', pill: 'Juega gratis · Play free' },
+  'share-rts-es': { kind: 'rts', hook: '¿Tú y cuántos más?', pill: es.pill },
+  'share-rts-en': { kind: 'rts', hook: 'You and what army?', pill: en.pill },
   'share-pocket': { kind: 'pocket', hook: 'Pocket', pill: 'Juega gratis · Play free' },
   'share-meteoro': { kind: 'meteoro', hook: 'Meteoro', sub: 'Carreritas de La Roma', pill: 'Juega gratis · Play free' },
 };

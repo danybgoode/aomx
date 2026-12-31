@@ -69,3 +69,20 @@ test('the games always go by their full names, and the old tagline stays gone', 
     assert.doesNotMatch(readFileSync(`landing/i18n/${locale}.json`, 'utf8'), /(?<!Battle for La Roma )\bPocket\b/, locale);
   }
 });
+
+test('the strategy game has a link per language, and both open the same game', () => {
+  const out = mkdtempSync(join(tmpdir(), 'landing-'));
+  execFileSync(process.execPath, ['scripts/build-landing.mjs', '--out', out], { stdio: 'pipe' });
+  const es = readFileSync('game/web_shell.html', 'utf8').split('<style>')[0];
+  const en = readFileSync(join(out, 'en/play/rts/index.html'), 'utf8');
+  for (const [html, path, card] of [[es, '/play/rts/', 'share-rts-es.jpg'], [en, '/en/play/rts/', 'share-rts-en.jpg']]) {
+    assert.ok(html.includes(`property="og:url" content="https://battle-for-la-roma.pages.dev${path}"`));
+    assert.ok(html.includes(`property="og:image" content="https://battle-for-la-roma.pages.dev/assets/${card}"`));
+    assert.ok(readFileSync(join(out, 'assets', card)).length < 300 * 1024, 'WhatsApp drops heavy pictures');
+  }
+  assert.doesNotMatch(es, /Build your|Play free|nothing to install/, 'the Spanish link is only in Spanish');
+  assert.doesNotMatch(en, /Levanta|Juega|gratis/i, 'the English link is only in English');
+  assert.match(en, /location\.replace\('\/play\/rts\/' \+ location\.search/, 'a challenge survives the trip');
+  assert.ok(readFileSync(join(out, 'en/index.html'), 'utf8').includes('href="/en/play/rts/"'));
+  assert.ok(readFileSync(join(out, 'index.html'), 'utf8').includes('href="/play/rts/"'));
+});

@@ -16,6 +16,8 @@ const outDir = resolve(root, outIndex >= 0 ? args[outIndex + 1] : 'dist/landing'
 const template = readFileSync(join(landing, 'src', 'index.html'), 'utf8');
 const notFound = readFileSync(join(landing, 'src', '404.html'), 'utf8');
 const origin = 'https://battle-for-la-roma.pages.dev';
+// The game itself lives here in both languages; /en/play/rts/ is only its link in English.
+const rtsPath = '/play/rts/';
 const locales = readdirSync(join(landing, 'i18n'))
   .filter((f) => f.endsWith('.json'))
   .map((f) => ({ file: f, data: JSON.parse(readFileSync(join(landing, 'i18n', f), 'utf8')) }));
@@ -118,7 +120,7 @@ function structuredData(d) {
     { '@type': 'WebSite', '@id': `${origin}/#site`, name: 'Battle for La Roma', url: `${origin}/`, inLanguage: ['es-MX', 'en'], publisher: maker },
     { '@type': 'WebPage', '@id': `${d.meta.url}#page`, url: d.meta.url, name: d.meta.title, description: d.meta.description, inLanguage: d.meta.lang,
       isPartOf: { '@id': `${origin}/#site` }, mainEntity: { '@id': `${origin}/#rts` }, primaryImageOfPage: `${origin}/assets/${d.meta.card}` },
-    game('rts', { name: 'Battle for La Roma', url: origin + d.links.web, description: d.meta.description, image: `${origin}/assets/${d.meta.card}`,
+    game('rts', { name: 'Battle for La Roma', url: origin + rtsPath, description: d.meta.description, image: `${origin}/assets/${d.meta.card}`,
       screenshot: `${origin}/assets/play-battle.webp`, genre: ['Real-time strategy', 'Strategy'], gamePlatform: ['Android', 'iOS', 'Web browser', 'macOS'],
       operatingSystem: 'Android, iOS, Windows, macOS', playMode: ['SinglePlayer', 'MultiPlayer', 'CoOp'], numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 4 },
       gameLocation: { '@type': 'Place', name: 'Roma Norte, Ciudad de México' }, downloadUrl: d.links.android, sameAs: [d.links.itch] }),
@@ -135,7 +137,7 @@ function sitemap() {
   const alternates = locales.map((l) => `<xhtml:link rel="alternate" hreflang="${l.data.meta.lang}" href="${l.data.meta.url}"/>`).join('');
   const { links } = locales[0].data;
   const urls = [...locales.map((l) => `<url><loc>${l.data.meta.url}</loc>${alternates}</url>`),
-    ...[links.web, links.pocket, links.meteoro].map((path) => `<url><loc>${origin}${path}</loc></url>`)];
+    ...[rtsPath, links.pocket, links.meteoro].map((path) => `<url><loc>${origin}${path}</loc></url>`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
@@ -148,7 +150,7 @@ function llms(d) {
 
 ## Play
 
-- [Battle for La Roma](${origin}${d.links.web}): ${d.universe.rtsBody}
+- [Battle for La Roma](${origin}${rtsPath}): ${d.universe.rtsBody}
 - [Battle for La Roma Pocket](${origin}${d.links.pocket}): ${d.universe.pocketBody}
 - [Meteoro](${origin}${d.links.meteoro}): ${d.universe.meteoroBody}
 - [Android and macOS downloads](${d.links.itch}): free, on itch.io
@@ -204,6 +206,8 @@ for (const page of pages) {
 }
 cpSync(join(landing, 'assets'), join(outDir, 'assets'), { recursive: true });
 cpSync(join(landing, 'static'), outDir, { recursive: true });
+mkdirSync(join(outDir, 'en/play/rts'), { recursive: true });
+cpSync(join(landing, 'src', 'play-rts-en.html'), join(outDir, 'en/play/rts/index.html'));
 writeFileSync(join(outDir, 'sitemap.xml'), sitemap());
 writeFileSync(join(outDir, 'llms.txt'), llms(locales.find((l) => l.data.meta.lang === 'en').data));
 console.log(`built ${pages.map((p) => "/" + (p.path ? p.path + "/" : "")).join(", ")} → ${outDir}`);
