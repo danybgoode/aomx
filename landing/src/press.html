@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- What a journalist needs in one place: facts, pictures to download and an address. Copy lives in "press" in the locale files. -->
+<html lang="{{meta.lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b1028">
+<title>{{press.title}}</title>
+<meta name="description" content="{{press.description}}">
+<link rel="canonical" href="{{press.url}}">
+<link rel="alternate" hreflang="es-MX" href="https://battleforlaroma.com/prensa/">
+<link rel="alternate" hreflang="en" href="https://battleforlaroma.com/en/press/">
+<link rel="alternate" hreflang="x-default" href="https://battleforlaroma.com/prensa/">
+<link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Battle for La Roma">
+<meta property="og:locale" content="{{meta.ogLocale}}">
+<meta property="og:title" content="{{press.title}}">
+<meta property="og:description" content="{{press.description}}">
+<meta property="og:url" content="{{press.url}}">
+<meta property="og:image" content="https://battleforlaroma.com/assets/{{meta.card}}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{meta.ogAlt}}">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Bungee;src:url(/assets/fonts/bungee-latin.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Jersey;src:url(/assets/fonts/jersey-15-latin.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#1b1028;color:#fffdf4;font:23px/1.3 Jersey,system-ui,sans-serif;overflow-wrap:break-word}
+a{color:#ffd04f}p{margin:0;max-width:34em;text-wrap:pretty}img,video{display:block;width:100%;height:auto}
+h1,h2{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}h1{font-size:clamp(44px,8vw,96px)}h2{font-size:clamp(28px,4.4vw,52px);margin-bottom:22px}
+.wrap{width:min(1120px,100% - 36px);margin-inline:auto}:focus-visible{outline:4px solid #ffd04f;outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 0}header img{width:auto;height:54px}
+section{padding:clamp(38px,6vw,76px) 0}.top{background:#4c2f86}.top p{margin-top:18px;font-size:27px}.top .joke{color:#ffd04f}
+.btn{display:inline-block;margin:26px 0 0;font-family:Bungee;font-size:20px;line-height:1.1;text-decoration:none;color:#1b1028;background:#ffd04f;padding:17px 22px 15px;box-shadow:0 0 0 4px #1b1028,0 6px 0 4px #7d3f22}.btn:hover{background:#fff0a3}
+.top .note{font-size:21px}.mail{display:inline-block;margin-top:12px;font-size:clamp(17px,5.6vw,40px);overflow-wrap:anywhere}.contact{background:#15616f}
+dl{margin:0;display:grid;grid-template-columns:minmax(150px,.32fr) 1fr;gap:14px 30px}dt{color:#ffd04f}dd{margin:0;max-width:34em}
+.tone{background:#7d2638}.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:30px 24px;margin-top:34px}figure{margin:0}figure a:first-child{display:block}.shots img{aspect-ratio:16/9;object-fit:cover;background:#2f1e3f}figcaption{margin-top:10px}
+.files{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:20px}.film{margin-top:34px;max-width:820px}
+@media(max-width:640px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:16px}.shots{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap"><header><a href="{{meta.url}}"><img src="/assets/calle/logo.svg" alt="{{press.logoAlt}}" width="106" height="54"></a><a href="{{press.otherUrl}}" hreflang="{{meta.otherLang}}" lang="{{meta.otherLang}}">{{meta.otherLabel}}</a></header></div>
+<main>
+<section class="top"><div class="wrap"><h1>{{press.heading}}</h1><p>{{press.lead}}</p><p class="joke">{{press.joke}}</p><a class="btn" href="{{links.web}}">{{press.play}}</a><p class="note">{{press.playNote}}</p></div></section>
+<section class="contact"><div class="wrap"><h2>{{press.contactTitle}}</h2><p>{{press.contactBody}}</p><a class="mail" href="mailto:{{links.mail}}">{{links.mail}}</a></div></section>
+<section><div class="wrap"><h2>{{press.factsTitle}}</h2><dl>{{#each press.facts}}<dt>{{@k}}</dt><dd>{{@v}}</dd>{{/each}}</dl></div></section>
+<section class="tone"><div class="wrap"><h2>{{press.toneTitle}}</h2><p>{{press.tone}}</p></div></section>
+<section><div class="wrap"><h2>{{press.mediaTitle}}</h2><p>{{press.mediaBody}}</p><a class="btn" href="/assets/prensa/battle-for-la-roma-prensa.zip" download>{{press.zip}}</a>
+<div class="shots">{{#each press.shots}}<figure><a href="/assets/prensa/battle-for-la-roma-{{@file}}.jpg"><img src="/assets/prensa/battle-for-la-roma-{{@file}}.jpg" alt="{{@alt}}" width="{{@w}}" height="{{@h}}" loading="lazy"></a><figcaption>{{@caption}}</figcaption></figure>{{/each}}</div>
+<div class="film"><video controls muted playsinline preload="none" width="1280" height="720" poster="/assets/calle/v-calle.webp" src="/assets/prensa/battle-for-la-roma-video.mp4" aria-label="{{press.videoLabel}}"></video><p>{{press.videoLabel}}</p></div>
+<div class="files"><a href="/assets/prensa/battle-for-la-roma-video.mp4" download>{{press.video}}</a><a href="/assets/prensa/battle-for-la-roma.gif" download>{{press.gif}}</a><a href="/assets/prensa/battle-for-la-roma-logo.svg" download>{{press.logoSvg}}</a><a href="/assets/prensa/battle-for-la-roma-logo.png" download>{{press.logoPng}}</a></div></div></section>
+<section class="top"><div class="wrap"><h2>{{press.othersTitle}}</h2><p>{{press.others}}</p><p><a href="{{meta.url}}">{{press.home}}</a></p></div></section>
+</main>
+</body>
+</html>

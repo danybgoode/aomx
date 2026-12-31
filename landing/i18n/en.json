@@ -26,7 +26,9 @@
     "meteoro": "/en/play/meteoro/",
     "mac": "https://danybgoode.itch.io/battle-for-la-roma-play#download",
     "itch": "https://danybgoode.itch.io/battle-for-la-roma-play",
-    "android": "https://danybgoode.itch.io/battle-for-la-roma-play#download"
+    "android": "https://danybgoode.itch.io/battle-for-la-roma-play#download",
+    "mail": "prensa@battleforlaroma.com",
+    "press": "/en/press/"
   },
   "nav": {
     "label": "Main",
@@ -732,5 +734,117 @@
     "itch": "The games on itch.io",
     "disclaimer": "An independent work of fiction and satire. The factions are game strategies, not portraits of anyone. No Regio was harmed; one asked for a refund. The characters, buildings, videos and sounds come from the game. The “Coming soon” section is concept art.",
     "font": "Map data © OpenStreetMap contributors. Set in Bungee and Jersey 15, licensed under the SIL Open Font License."
+  },
+  "press": {
+    "path": "en/press",
+    "url": "https://battleforlaroma.com/en/press/",
+    "otherUrl": "/prensa/",
+    "link": "Press",
+    "title": "Press · Battle for La Roma",
+    "description": "Facts, images, video and contact for Battle for La Roma, the free strategy game about the fight over a Mexico City neighborhood.",
+    "heading": "Press",
+    "lead": "Battle for La Roma is a free real-time strategy game about the fight over La Roma, a trendy neighborhood in a fictional Mexico City.",
+    "joke": "You start in a rooftop room and finish at a rooftop bar, reservations only. In between: taco cooks, office drones, rich kids and the rent.",
+    "play": "Play free",
+    "playNote": "Opens in your browser, no sign-up and no download. A short match takes about five minutes.",
+    "contactTitle": "Contact",
+    "contactBody": "Interviews, questions, more images, or a match against whoever made the game:",
+    "factsTitle": "The facts",
+    "facts": [
+      {
+        "k": "What it is",
+        "v": "A real-time strategy (RTS) game in pixel art. You gather resources, build a base, raise a crew and fight for the neighborhood."
+      },
+      {
+        "k": "Price",
+        "v": "Free."
+      },
+      {
+        "k": "Where to play",
+        "v": "Web browser, Android (from itch.io), iPhone (from Safari) and macOS."
+      },
+      {
+        "k": "Languages",
+        "v": "Mexican Spanish and English."
+      },
+      {
+        "k": "Modes",
+        "v": "Against the computer, a four-act campaign, and private online rooms, one on one or two on two."
+      },
+      {
+        "k": "Maps",
+        "v": "Nine, including La Roma, Insurgentes, Chapultepec Castle and Xochimilco. Four were laid out from real streets and canals, using OpenStreetMap data."
+      },
+      {
+        "k": "Factions",
+        "v": "Regios, Poblanos, Oaxaqueños and Veracruzanos, named after Monterrey, Puebla, Oaxaca and Veracruz."
+      },
+      {
+        "k": "Latest",
+        "v": "Xochimilco and its armed party boat, since December 31, 2026."
+      },
+      {
+        "k": "How it was made",
+        "v": "An independent project. The code, art and voices were made with help from AI."
+      }
+    ],
+    "toneTitle": "What the joke is on",
+    "tone": "Rent, landlords, traffic and coffee with a biography. Never the people losing their homes. It is satire, the characters are invented, and every faction gets teased equally.",
+    "mediaTitle": "Images and video",
+    "mediaBody": "Everything comes from the game. Media may publish it when covering the game, credited to “Battle for La Roma”.",
+    "zip": "Download everything (ZIP)",
+    "videoLabel": "20-second video, no sound",
+    "gif": "GIF",
+    "logoSvg": "SVG logo",
+    "logoPng": "PNG logo",
+    "video": "MP4 video",
+    "logoAlt": "Battle for La Roma logo",
+    "shots": [
+      {
+        "file": "cibeles",
+        "w": "1280",
+        "h": "720",
+        "alt": "The characters at the Cibeles fountain, with the game's logo",
+        "caption": "The Cibeles roundabout, where the fight is."
+      },
+      {
+        "file": "xochimilco",
+        "w": "1920",
+        "h": "1064",
+        "alt": "Painted boats on the canals of Xochimilco in pixel art",
+        "caption": "Xochimilco, where you can attack by party boat."
+      },
+      {
+        "file": "bronca",
+        "w": "1688",
+        "h": "780",
+        "alt": "Two armies fighting beside a fountain on a phone screen",
+        "caption": "A brawl on a phone."
+      },
+      {
+        "file": "emos-punks",
+        "w": "1600",
+        "h": "1000",
+        "alt": "Emos and punks face to face at the Insurgentes roundabout",
+        "caption": "Emos against punks at the Insurgentes roundabout: March 2008, now playable."
+      },
+      {
+        "file": "estadio",
+        "w": "1280",
+        "h": "720",
+        "alt": "A base among buildings next to the university stadium",
+        "caption": "The university stadium. On match day, nobody gets in."
+      },
+      {
+        "file": "insurgentes",
+        "w": "1920",
+        "h": "1041",
+        "alt": "The whole Insurgentes map seen from above",
+        "caption": "Insurgentes, laid out from the real streets."
+      }
+    ],
+    "othersTitle": "The other two games",
+    "others": "Battle for La Roma Pocket is a set of short one-handed games. Meteoro is online toy-car racing. Both are free too.",
+    "home": "Go to the game's page"
   }
 }
