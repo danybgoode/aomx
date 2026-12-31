@@ -7,7 +7,7 @@ const Neighbors = preload("res://neighbors.gd")
 const Score = preload("res://rts_score.gd")
 const PlayerName = preload("res://player_name.gd")
 ## Each language has its own link, so the chat shows the challenge in the language of whoever sends it.
-const SITE := "https://battle-for-la-roma.pages.dev/%splay/rts/?reto="
+const SITE := "https://battleforlaroma.com/%splay/rts/?reto="
 const KEEP := 6
 const TRIES := 4
 

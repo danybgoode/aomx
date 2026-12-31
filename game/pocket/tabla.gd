@@ -8,7 +8,7 @@ const Neighborhood = preload("res://pocket/neighborhood.gd")
 const Neighbors = preload("res://neighbors.gd")
 
 const MODES := [["all", "All games"], ["pleito", "Pleito"], ["hora_pico", "Hora Pico"], ["bronca", "Bronca"], ["turnos", "30 Turnos"], ["mudanza", "La Mudanza"], ["rts", "Battle for La Roma"]]
-const RTS := "https://battle-for-la-roma.pages.dev/play/rts/"
+const RTS := "https://battleforlaroma.com/play/rts/"
 
 ## Opens the leaderboard on top of `host`. `mode` picks the starting filter ("all" or a mode id).
 static func show(host: Control, hub: Control, mode: String = "all") -> void:

@@ -24,7 +24,7 @@ test('public events: exact browser origins get CORS, other origins are refused, 
   const seen = [];
   const ingest = { async accept(event, { inviteToken } = {}) { seen.push(inviteToken); return { status: 'accepted', receipt_id: 'receipt-test' }; } };
   const server = serve(ingest, { port: 0, publicMode: true, requestsPerMinute: 1, globalRequestsPerMinute: 10,
-    allowedOrigins: ['https://battle-for-la-roma.pages.dev', 'https://html-classic.itch.zone'], clientIpHeader: 'X-Aomx-Client-IP' });
+    allowedOrigins: ['https://battleforlaroma.com', 'https://battle-for-la-roma.pages.dev', 'https://html-classic.itch.zone'], clientIpHeader: 'X-Aomx-Client-IP' });
   await new Promise(resolve => server.on('listening', resolve));
   try {
     const base = `http://127.0.0.1:${server.address().port}/v1/events`;

@@ -199,7 +199,7 @@ does not interrupt an already connected match.
 
 For browser clients, set `AOMX_MATCH_WEB_ORIGINS` in the server-only
 `match.env` to comma-separated exact HTTPS origins, without paths, for example
-`https://html-classic.itch.zone,https://battle-for-la-roma.pages.dev`. The
+`https://html-classic.itch.zone,https://battle-for-la-roma.pages.dev,https://battleforlaroma.com`. The
 server returns the matching origin for CORS and rejects all other browser
 origins. Restart `match` and verify OPTIONS returns 204 for every allowed
 origin and 403 `origin_denied` for a different origin. Native clients send no
@@ -340,7 +340,7 @@ Invited alpha builds keep their invite and every invite rule.
 
 - `/opt/aomx/ingest.env`: `GOLDEN_FRIJOLES_ENVIRONMENT=production` (preview excluded every event),
   a **production** `GOLDEN_FRIJOLES_FLAG_READ_KEY` (`frijoles keys create --type flag_read --env production`),
-  `AOMX_PUBLIC_EVENTS=1`, `AOMX_ALLOWED_ORIGINS=https://battle-for-la-roma.pages.dev,https://html-classic.itch.zone`
+  `AOMX_PUBLIC_EVENTS=1`, `AOMX_ALLOWED_ORIGINS=https://battleforlaroma.com,https://battle-for-la-roma.pages.dev,https://html-classic.itch.zone`
   and `AOMX_CLIENT_IP_HEADER=X-Aomx-Client-IP` (rate limits per player address, not per edge),
   `AOMX_GLOBAL_EVENTS_PER_MINUTE=1200`.
 - Edge (oracle-edge `sites/aomx.caddy`): `/v1/events` is public and passes

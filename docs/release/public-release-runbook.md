@@ -8,9 +8,9 @@ This is how a merged change reaches players on the [public itch.io page](https:/
 | macOS | `danybgoode/battle-for-la-roma-play:mac-public` | `battle-for-la-roma-public-<sha>-macos.zip` (ad-hoc signed) |
 | La Roma Pocket Web | `danybgoode/la-roma-pocket:html5-pocket` | `la-roma-pocket-<sha>-web.zip` |
 
-**First-party site:** `https://battle-for-la-roma.pages.dev/` (`battle-for-la-roma` Pages project, production branch `master`). RTS Web is `/play/rts/`, Pocket is `/play/pocket/`; installing the root PWA starts at `/play/pocket/`. The site puts Pocket first on phones and RTS first on wider screens.
+**First-party site:** `https://battleforlaroma.com/` (also at its first address, `https://battle-for-la-roma.pages.dev/`; `battle-for-la-roma` Pages project, production branch `master`). RTS Web is `/play/rts/`, Pocket is `/play/pocket/`; installing the root PWA starts at `/play/pocket/`. The site puts Pocket first on phones and RTS first on wider screens.
 
-**Public match origin:** `https://alpha-api.159.54.158.4.sslip.io`, which is the value of `AOMX_PUBLIC_MATCH_URL`. The host allows only the exact Web origins `https://html-classic.itch.zone` (itch mirror) and `https://battle-for-la-roma.pages.dev` (first-party site). On Apple Silicon, install butler from the `darwin-arm64` channel (`https://broth.itch.zone/butler/darwin-arm64/LATEST/archive/default`); the `darwin-amd64` build needs Rosetta.
+**Public match origin:** `https://alpha-api.159.54.158.4.sslip.io`, which is the value of `AOMX_PUBLIC_MATCH_URL`. The host allows only the exact Web origins `https://html-classic.itch.zone` (itch mirror) `https://battleforlaroma.com` and `https://battle-for-la-roma.pages.dev` (first-party site). On Apple Silicon, install butler from the `darwin-arm64` channel (`https://broth.itch.zone/butler/darwin-arm64/LATEST/archive/default`); the `darwin-amd64` build needs Rosetta.
 
 ## 1 · Before exporting
 

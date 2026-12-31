@@ -16,7 +16,7 @@ const Hand = preload("res://pocket/bronca/hand.gd")
 const Net = preload("res://pocket/bronca/net.gd")
 const MODE := "bronca"
 ## Each language has its own link, so the chat shows it in the language of whoever sends it.
-const SITE := "https://battle-for-la-roma.pages.dev/%splay/pocket/?duelo="
+const SITE := "https://battleforlaroma.com/%splay/pocket/?duelo="
 const TICKS_PER_SECOND := 10.0
 const CLIP := 250 # a shared clip opens on the last 25 seconds
 const GRACE := 20.0

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const site = path.join(root, 'dist/landing');
 const mode = process.argv.includes('--remote') ? 'remote' : 'local';
-const origin = process.env.AOMX_FIRST_PARTY_SITE_ORIGIN ?? 'https://battle-for-la-roma.pages.dev';
+const origin = process.env.AOMX_FIRST_PARTY_SITE_ORIGIN ?? 'https://battleforlaroma.com';
 const releasePath = path.join(site, 'site-release.json');
 if (!fs.existsSync(releasePath)) throw new Error('dist/landing/site-release.json is missing; assemble the site first');
 const release = JSON.parse(fs.readFileSync(releasePath, 'utf8'));
@@ -104,8 +104,8 @@ record('RTS keeps its own whole build for playing without internet', rtsWorker.i
   }));
 for (const page of ['', 'en/', 'play/rts/', 'en/play/rts/', 'play/pocket/', 'en/play/pocket/', 'play/meteoro/', 'en/play/meteoro/']) {
   const html = fs.readFileSync(path.join(site, page, 'index.html'), 'utf8');
-  const image = html.match(/property="og:image" content="https:\/\/battle-for-la-roma\.pages\.dev\/([^"]+)"/g) ?? [];
-  const file = image[0]?.match(/pages\.dev\/([^"]+)"/)[1];
+  const image = html.match(/property="og:image" content="https:\/\/battleforlaroma\.com\/([^"]+)"/g) ?? [];
+  const file = image[0]?.match(/battleforlaroma\.com\/([^"]+)"/)[1];
   record(`/${page} has one share picture`, image.length === 1 && release.files.some(entry => entry.path === file && entry.bytes < 300 * 1024), file ?? 'none');
 }
 const failed = checks.filter(check => !check.ok);
