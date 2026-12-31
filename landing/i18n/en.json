@@ -5,11 +5,11 @@
     "url": "https://battle-for-la-roma.pages.dev/en/",
     "ogLocale": "en_US",
     "otherOgLocale": "es_MX",
-    "card": "share-en.jpg",
+    "card": "share-azotea-en.jpg",
     "title": "Battle for La Roma: free strategy game set in Mexico City",
     "description": "Free real-time strategy game set in a fictional Mexico City. Build your base, raise your crew and take La Roma on your phone, in your browser or on macOS.",
-    "ogTitle": "La Roma won't conquer itself",
-    "ogDescription": "Stack cash, build your base and take the Cibeles roundabout before the rent goes up. Battle for La Roma: real-time strategy, free on your phone or in your browser.",
+    "ogTitle": "Battle for La Roma: from rooftop room to rooftop bar, reservations only",
+    "ogDescription": "Stack cash, build your base and take the Cibeles roundabout before the rent goes up. Real-time strategy, free on your phone or in your browser.",
     "ogAlt": "Two crews face off at the Cibeles roundabout in pixel art, with the Battle for La Roma logo",
     "skip": "Skip to content",
     "currentShort": "EN",
@@ -20,7 +20,7 @@
     "switchAria": "Ver esta página en español"
   },
   "shareCard": {
-    "hook": "It won't <b>conquer itself</b>",
+    "hook": "From rooftop room to rooftop bar,<br><b>reservations only</b>",
     "pill": "Play free on your phone or in your browser"
   },
   "links": {
@@ -34,12 +34,12 @@
   "universe": {
     "eyebrow": "Three games, one fictional Mexico City",
     "title": "Choose how to play.",
-    "pocketAlt": "Three La Roma Pocket character cards, with the taco cook in front",
+    "pocketAlt": "Three Battle for La Roma Pocket character cards, with the taco cook in front",
     "pocketTag": "Mobile · One thumb",
     "pocketBody": "Five short games for one hand.",
     "pocketJoke": "The fight for the neighborhood, before your bus shows up.",
-    "pocketPlay": "Play Pocket",
-    "install": "Install Pocket",
+    "pocketPlay": "Play free",
+    "install": "Install",
     "rtsAlt": "A strategy match: two sides meet in front of the Cibeles fountain",
     "rtsTag": "Strategy · Phone, browser and macOS",
     "rtsBody": "Gather resources, build your base, and fight for La Roma in real time. On a phone you play with your fingers, and short matches take about five minutes.",
@@ -53,18 +53,18 @@
     "rtsIphone": "Put it on your iPhone"
   },
   "install": {
-    "eyebrow": "Pocket opens right from your home screen",
-    "title": "Install La Roma Pocket",
-    "intro": "Pocket installs as a web app and opens straight into its game hub. No app store is needed.",
+    "eyebrow": "Opens right from your home screen",
+    "title": "Install Battle for La Roma Pocket",
+    "intro": "It installs as a web app and opens straight into its game hub. No app store is needed.",
     "iosTitle": "iPhone or iPad",
     "iosStep1": "Open this page in Safari and tap Share.",
     "iosStep2": "Tap Add to Home Screen and confirm.",
     "androidTitle": "Android",
     "androidStep1": "In Chrome, tap Install app when prompted, or open the ⋮ menu and choose Install app or Add to Home screen.",
-    "saveNote": "Progress stays on this device. Use Settings → Import/Export inside Pocket to move a match or keep a backup.",
+    "saveNote": "Progress stays on this device. Use Settings → Import/Export inside the game to move a match or keep a backup.",
     "close": "Got it",
-    "installed": "Pocket was installed.",
-    "cancelled": "Pocket was not installed. You can try again."
+    "installed": "Battle for La Roma Pocket was installed.",
+    "cancelled": "It was not installed. You can try again."
   },
   "suggest": {
     "text": "Esta página también está en español.",
@@ -378,7 +378,7 @@
   },
   "poster": {
     "eyebrow": "Urgent notice from the neighborhood assembly",
-    "title": "La Roma won't<br><em>conquer itself.</em>",
+    "title": "From rooftop room to rooftop bar,<br><em>reservations only.</em>",
     "body": "It's free and it fits on your phone. No more excuses: not even traffic can stop you here.",
     "top": "Back to top"
   },
@@ -420,7 +420,7 @@
       },
       {
         "q": "Does it work on my phone? What about Windows?",
-        "a": "Yes. On Android, download the app from itch.io; your phone will ask permission to install it, because it isn't on Google Play yet. On iPhone, play in Safari and add it to your home screen. On Windows, play in the browser. Pocket and Meteoro run on phones and computers too."
+        "a": "Yes. On Android, download the app from itch.io; your phone will ask permission to install it, because it isn't on Google Play yet. On iPhone, play in Safari and add it to your home screen. On Windows, play in the browser. Battle for La Roma Pocket and Meteoro run on phones and computers too."
       },
       {
         "q": "Is my progress saved?",
@@ -448,7 +448,7 @@
   },
   "iphone": {
     "eyebrow": "iPhone and iPad",
-    "title": "La Roma on your home screen",
+    "title": "Battle for La Roma on your home screen",
     "intro": "It works like an app: full screen, its own icon, and matches against the computer without internet.",
     "steps": [
       "Open the game in Safari.",

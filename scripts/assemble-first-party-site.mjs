@@ -151,11 +151,11 @@ fs.rmSync(playRoot, { recursive: true, force: true });
   pocketHtml = pocketHtml.replace(/<meta\b(?=[^>]*name=["']viewport["'])[^>]*>/i, tag =>
     tag.replace(/content=["']([^"']*)["']/i, (_, content) => `content="${content.includes('viewport-fit=') ? content : `${content},viewport-fit=cover`}"`));
   const pocketHead = [
-    ...shareTags('pocket', 'La Roma Pocket', 'Cinco juegos cortos para una mano, gratis y sin instalar nada. · Five short one-thumb games, free, nothing to install.'),
+    ...shareTags('pocket', 'Battle for La Roma Pocket', 'Cinco juegos cortos para una mano, gratis y sin instalar nada. · Five short one-thumb games, free, nothing to install.'),
     '<link rel="manifest" href="/manifest.webmanifest">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     '<meta name="apple-mobile-web-app-capable" content="yes">',
-    '<meta name="apple-mobile-web-app-title" content="La Roma Pocket">',
+    '<meta name="apple-mobile-web-app-title" content="Battle for La Roma Pocket">',
     '<meta name="apple-mobile-web-app-status-bar-style" content="black">',
     `<style>${controlsCss}</style>`,
     `<script>${controlsJs}</script>`,

@@ -1,7 +1,7 @@
 {
   "id": "/play/pocket/",
-  "name": "La Roma Pocket",
-  "short_name": "La Roma",
+  "name": "Battle for La Roma Pocket",
+  "short_name": "Battle for La Roma Pocket",
   "description": "Five free mobile games in the Battle for La Roma universe.",
   "start_url": "/play/pocket/",
   "scope": "/",

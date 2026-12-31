@@ -33,7 +33,7 @@ try {
   fs.mkdirSync(local);
   sh('unzip', ['-q', zip, '-d', local]);
   const html = fs.readFileSync(path.join(local, 'index.html'), 'utf8');
-  record('page is set up for touch', /viewport/.test(html) && /touch-action:none/.test(html) && /La Roma Pocket/.test(html));
+  record('page is set up for touch', /viewport/.test(html) && /touch-action:none/.test(html) && /Battle for La Roma Pocket/.test(html));
   if (!args.includes('--before-upload')) {
     const butler = [process.env.BUTLER_BIN, path.join(os.homedir(), '.local/share/butler/butler'), 'butler'].find(bin => bin && sh(bin, ['-V']).ok);
     if (!butler) throw new Error('butler not found: see the runbook');

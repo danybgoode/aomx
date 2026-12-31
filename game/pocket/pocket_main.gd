@@ -349,7 +349,7 @@ func show_home() -> void:
 	title.offset_right = -18
 	title.offset_top = -58
 	hero.add_child(title)
-	var name_label := Kit.label("LA ROMA POCKET", 38, Kit.CREAM, true)
+	var name_label := Kit.label("BATTLE FOR LA ROMA POCKET", 32, Kit.CREAM, true)
 	name_label.add_theme_constant_override("outline_size", 10)
 	name_label.add_theme_color_override("font_outline_color", Kit.NIGHT)
 	title.add_child(name_label)

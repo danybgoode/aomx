@@ -5,11 +5,11 @@
     "url": "https://battle-for-la-roma.pages.dev/",
     "ogLocale": "es_MX",
     "otherOgLocale": "en_US",
-    "card": "share-es.jpg",
+    "card": "share-azotea-es.jpg",
     "title": "Battle for La Roma: juego de estrategia gratis en la CDMX",
     "description": "Juego de estrategia en tiempo real en una CDMX de ficción. Levanta tu base, arma tu banda y toma La Roma. Gratis en celular, navegador y macOS.",
-    "ogTitle": "La Roma no se va a conquistar sola",
-    "ogDescription": "Junta varos, levanta tu base y toma la glorieta de Cibeles antes de que suba la renta. Battle for La Roma: estrategia en tiempo real, gratis en tu celular o navegador.",
+    "ogTitle": "Battle for La Roma: del cuarto de azotea al rooftop con reservación",
+    "ogDescription": "Junta varos, levanta tu base y toma la glorieta de Cibeles antes de que suba la renta. Estrategia en tiempo real, gratis en tu celular o navegador.",
     "ogAlt": "Dos bandas frente a frente en la glorieta de Cibeles, en pixel art, con el logo de Battle for La Roma",
     "skip": "Saltar al contenido",
     "currentShort": "ES",
@@ -20,7 +20,7 @@
     "switchAria": "Read this page in English"
   },
   "shareCard": {
-    "hook": "No se va a <b>conquistar sola</b>",
+    "hook": "Del cuarto de azotea<br><b>al rooftop con reservación</b>",
     "pill": "Juega gratis en tu celular o navegador"
   },
   "links": {
@@ -34,12 +34,12 @@
   "universe": {
     "eyebrow": "Tres juegos, una Ciudad de México de ficción",
     "title": "Elige cómo jugar.",
-    "pocketAlt": "Tres cartas de personajes de La Roma Pocket, con el taquero al frente",
+    "pocketAlt": "Tres cartas de personajes de Battle for La Roma Pocket, con el taquero al frente",
     "pocketTag": "Móvil · Una mano",
     "pocketBody": "Cinco juegos cortos para una mano.",
     "pocketJoke": "La pelea por la colonia, en lo que llega el micro.",
-    "pocketPlay": "Jugar Pocket",
-    "install": "Instalar Pocket",
+    "pocketPlay": "Jugar gratis",
+    "install": "Instalar",
     "rtsAlt": "Una partida de estrategia: dos bandos se encuentran frente a la fuente de Cibeles",
     "rtsTag": "Estrategia · Celular, navegador y macOS",
     "rtsBody": "Junta recursos, arma tu base y disputa La Roma en tiempo real. En el celular juegas con los dedos, y hay partidas cortas de unos cinco minutos.",
@@ -53,17 +53,17 @@
     "rtsIphone": "Ponlo en tu iPhone"
   },
   "install": {
-    "eyebrow": "Pocket abre directo desde tu pantalla de inicio",
-    "title": "Instalar La Roma Pocket",
-    "intro": "Pocket se instala como una app web y abre directamente su hub. No necesitas pasar por una tienda.",
+    "eyebrow": "Abre directo desde tu pantalla de inicio",
+    "title": "Instalar Battle for La Roma Pocket",
+    "intro": "Se instala como una app web y abre directamente su hub. No necesitas pasar por una tienda.",
     "iosTitle": "iPhone o iPad",
     "iosStep1": "Abre esta página en Safari y toca Compartir.",
     "iosStep2": "Toca «Añadir a pantalla de inicio» y confirma.",
     "androidTitle": "Android",
     "androidStep1": "En Chrome, toca «Instalar aplicación» cuando aparezca, o abre el menú ⋮ y elige Instalar aplicación o Añadir a pantalla de inicio.",
-    "saveNote": "El progreso se queda en este dispositivo. Usa Ajustes → Importar/Exportar dentro de Pocket para mover una partida o guardar una copia.",
+    "saveNote": "El progreso se queda en este dispositivo. Usa Ajustes → Importar/Exportar dentro del juego para mover una partida o guardar una copia.",
     "close": "Entendido",
-    "installed": "Pocket se instaló.",
+    "installed": "Battle for La Roma Pocket se instaló.",
     "cancelled": "No se instaló. Puedes intentarlo otra vez."
   },
   "suggest": {
@@ -378,7 +378,7 @@
   },
   "poster": {
     "eyebrow": "Comunicado urgente de la asamblea vecinal",
-    "title": "La Roma no se<br><em>conquista sola.</em>",
+    "title": "Del cuarto de azotea<br><em>al rooftop con reservación.</em>",
     "body": "Es gratis y cabe en tu celular. Ya no hay pretexto: aquí ni el tráfico te detiene.",
     "top": "Volver arriba"
   },
@@ -420,7 +420,7 @@
       },
       {
         "q": "¿Funciona en el celular? ¿Y en Windows?",
-        "a": "Sí. En Android puedes bajar la app desde itch.io; tu teléfono te pedirá permiso para instalarla, porque todavía no está en Google Play. En iPhone se juega en Safari y se agrega a la pantalla de inicio. En Windows se juega en el navegador. Pocket y Meteoro también corren en celular y en computadora."
+        "a": "Sí. En Android puedes bajar la app desde itch.io; tu teléfono te pedirá permiso para instalarla, porque todavía no está en Google Play. En iPhone se juega en Safari y se agrega a la pantalla de inicio. En Windows se juega en el navegador. Battle for La Roma Pocket y Meteoro también corren en celular y en computadora."
       },
       {
         "q": "¿Se guarda mi progreso?",
@@ -448,7 +448,7 @@
   },
   "iphone": {
     "eyebrow": "iPhone y iPad",
-    "title": "La Roma en tu pantalla de inicio",
+    "title": "Battle for La Roma en tu pantalla de inicio",
     "intro": "Queda como una app: pantalla completa, ícono propio y partidas contra la computadora sin internet.",
     "steps": [
       "Abre el juego en Safari.",

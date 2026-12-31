@@ -6534,6 +6534,10 @@ msgid "Anonymous play stats: the game sends a random device ID, the matches you 
 msgstr "Anonymous play stats: the game sends a random device ID, the matches you start and finish, and which boards you look at. No name, no account, nothing you type. We use them to see whether people come back."
 
 #: pocket/pocket_main.gd
+msgid "BATTLE FOR LA ROMA POCKET"
+msgstr "BATTLE FOR LA ROMA POCKET"
+
+#: pocket/pocket_main.gd
 msgid "Bichos"
 msgstr "Bichos"
 
@@ -6670,10 +6674,6 @@ msgstr "IV"
 #: pocket/pocket_main.gd
 msgid "La Roma en 30 Turnos"
 msgstr "La Roma en 30 Turnos"
-
-#: pocket/pocket_main.gd
-msgid "LA ROMA POCKET"
-msgstr "LA ROMA POCKET"
 
 #: pocket/pocket_main.gd ui/battle_hud.gd
 msgid "Language"
@@ -6975,8 +6975,8 @@ msgid "Progress could not be saved. Check this device's storage."
 msgstr "Progress could not be saved. Check this device's storage."
 
 #: pocket/profile.gd
-msgid "This is not a La Roma Pocket save."
-msgstr "This is not a La Roma Pocket save."
+msgid "This is not a Battle for La Roma Pocket save."
+msgstr "This is not a Battle for La Roma Pocket save."
 
 #: pocket/profile.gd
 msgid "This save is damaged."

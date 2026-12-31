@@ -22,7 +22,7 @@ test('landing locales share keys and the template renders both languages', () =>
 test('each language has its own share card, and crawlers get real files', () => {
   const out = mkdtempSync(join(tmpdir(), 'landing-'));
   execFileSync(process.execPath, ['scripts/build-landing.mjs', '--out', out], { stdio: 'pipe' });
-  for (const [path, card, url] of [['', 'share-es.jpg', '/'], ['en', 'share-en.jpg', '/en/']]) {
+  for (const [path, card, url] of [['', 'share-azotea-es.jpg', '/'], ['en', 'share-azotea-en.jpg', '/en/']]) {
     const html = readFileSync(join(out, path, 'index.html'), 'utf8');
     assert.ok(html.includes(`property="og:image" content="https://battle-for-la-roma.pages.dev/assets/${card}"`));
     assert.ok(html.includes(`property="og:url" content="https://battle-for-la-roma.pages.dev${url}"`));
@@ -53,4 +53,19 @@ test('the site buttons leave the top left corner to Pocket\'s own back button', 
   const game = readFileSync('game/pocket/pocket_main.gd', 'utf8');
   assert.match(game, /func _open\(next: Control\) -> void:\n(?:\t.*\n)*?\t_set_pocket_playing\(true\)\n/, 'every screen hides them');
   assert.match(game, /func show_home\(\) -> void:\n(?:\t.*\n)*?\t_open\(home\)\n\t_set_pocket_playing\(false\)\n/, 'the hub brings them back');
+});
+
+test('the games always go by their full names, and the old tagline stays gone', () => {
+  const files = ['landing/i18n/es-MX.json', 'landing/i18n/en.json', 'landing/src/index.html', 'landing/static/manifest.webmanifest', 'landing/static/pocket-controls.js',
+    'web/rts/manifest.webmanifest', 'game/web_shell.html', 'scripts/assemble-first-party-site.mjs', 'src/pocket/page.mjs'];
+  for (const file of files) {
+    // The offline cache of older builds keeps the name it was saved under.
+    const text = readFileSync(file, 'utf8').replaceAll("'La Roma Pocket-sw-cache-'", '');
+    assert.doesNotMatch(text, /(?<!Battle for )La Roma Pocket/, file);
+    assert.doesNotMatch(text, /(?:short_name": |app-title" content=)"(?:La Roma|Pocket)"/, file);
+    assert.doesNotMatch(text, /conquist(?:a|ar) sola|conquer itself/i, file);
+  }
+  for (const locale of ['es-MX', 'en']) {
+    assert.doesNotMatch(readFileSync(`landing/i18n/${locale}.json`, 'utf8'), /(?<!Battle for La Roma )\bPocket\b/, locale);
+  }
 });

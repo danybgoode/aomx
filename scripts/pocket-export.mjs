@@ -40,7 +40,7 @@ try {
     if (!text.includes(from)) throw new Error(`project.godot no longer contains ${from}`);
     fs.writeFileSync(project, text.replace(from, to));
   };
-  replace('config/name="Battle for La Roma — RTS Prototype"', 'config/name="La Roma Pocket"');
+  replace('config/name="Battle for La Roma — RTS Prototype"', 'config/name="Battle for La Roma Pocket"');
   replace('run/main_scene="res://skirmish_main.tscn"', 'run/main_scene="res://pocket/pocket.tscn"');
   // The Ángel is the RTS icon; Pocket keeps its own.
   replace('config/icon="res://assets/brand/app-icon.svg"\n', '');
@@ -90,7 +90,7 @@ func verify() -> void:
   fs.rmSync(webZip, { force: true });
   run('zip', ['-X', '-q', '-r', webZip, '.'], { cwd: web });
   const canon = JSON.parse(fs.readFileSync(path.join(root, 'game/content/canon.v1.json'), 'utf8'));
-  const manifest = { build_id: buildId, commit: sha, product: 'La Roma Pocket', canon: canon.canon_id, locales: ['es', 'en'], source_clean: !dirty, match_endpoint: endpoint,
+  const manifest = { build_id: buildId, commit: sha, product: 'Battle for La Roma Pocket', canon: canon.canon_id, locales: ['es', 'en'], source_clean: !dirty, match_endpoint: endpoint,
     web: { file: path.basename(webZip), bytes: fs.statSync(webZip).size, sha256: createHash('sha256').update(fs.readFileSync(webZip)).digest('hex') } };
   fs.writeFileSync(path.join(output, `${buildId}.json`), JSON.stringify(manifest, null, 2) + '\n');
   console.log(JSON.stringify(manifest, null, 2));
