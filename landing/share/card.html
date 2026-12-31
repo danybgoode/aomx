@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- The picture people see when a link is shared. `npm run landing:cards` fills in the data and photographs it at 1200×630. -->
 <html><head><meta charset="utf-8"><style>
-@font-face{font-family:Anton;src:url(../assets/fonts/anton-latin.woff2)}
+@font-face{font-family:Anton;src:url(../../game/assets/fonts/anton-latin.woff2)}
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:Anton,sans-serif;color:#fff6df;background:#171029}
 img{position:absolute}
@@ -16,8 +16,8 @@ img{position:absolute}
 .pill{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#ffcf4a;color:#171029;border:4px solid #0d0819;padding:5px 20px 6px;font-size:28px;line-height:1.15;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
 /* Pocket */
 .pocket{background:#e6007e}
-.pocket .deck{height:760px;right:0;top:-65px;border-left:12px solid #171029}
-.pocket .logo{left:50px;top:36px;width:560px}
+.pocket .card{width:350px;border:10px solid #171029;box-shadow:0 12px 0 #17102966}
+.pocket .logo{left:50px;top:36px;width:500px}
 .pocket .hook,.pocket .pill,.meteoro .hook,.meteoro .pill{left:60px;right:auto;transform:none;text-align:left}
 .pocket .hook{font-size:138px;bottom:96px}
 .pocket .pill,.meteoro .pill{bottom:34px}
@@ -45,8 +45,12 @@ if(d.kind==='rts'){
     add(`<img class="px unit" src="${P}pixel/${who}_${side}_still.png" style="width:${w}px;top:${feet-h-lift}px;${side==='blue'?`left:${x}px`:`right:${x}px;transform:scaleX(-1)`}">`);
   }
   add(logo);
-}else if(d.kind==='pocket')add(`<img class="deck" src="../assets/pocket-cast.webp">${logo}`);
-else add(`<img class="race" src="../assets/play-meteoro.webp"><div class="shade"></div>${logo}<div class="sub">${d.sub}</div>`);
+}else if(d.kind==='pocket'){
+  // The cards players hold, in the look the game opens with: [who, right, top, tilt].
+  for(const [who,right,top,tilt] of [['mirrey',318,86,-9],['asambleista',-26,86,9],['taquero',146,60,0]])add(`<img class="card" src="${P}maqueta/mq_card_${who}.png" style="right:${right}px;top:${top}px;transform:rotate(${tilt}deg)">`);
+  add(logo);
+}
+else add(`<img class="race" src="play-meteoro.webp"><div class="shade"></div>${logo}<div class="sub">${d.sub}</div>`);
 if(d.hook)add(`<div class="hook${d.hook.includes('<br>')?' two':''}">${d.hook}</div>`);
 add(`<div class="pill">${d.pill}</div>`);
 </script></body></html>

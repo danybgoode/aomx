@@ -7,13 +7,24 @@ The promotional page for Battle for La Roma ships in Spanish (`/`, es-MX) and En
 | Path | What it holds |
 |---|---|
 | `src/index.html` | Markup, styles and scripts, with `{{key}}` placeholders. There is no copy here. |
+| `src/actors.json` | Where each character's drawings sit in their sheet, cut from the game's own data |
 | `i18n/es-MX.json`, `i18n/en.json` | Every visible string, plus meta tags and alt text. Both files must carry the same keys. |
-| `assets/` | WebP images, the share pictures (`share-*.jpg`), the favicon and the self-hosted Anton font (SIL OFL, `assets/fonts/OFL.txt`) |
+| `assets/calle/` | The street: the game's pixel sheets as lossless WebP, films recorded from real matches, street sounds, club crests and the logo |
+| `assets/` | The share pictures (`share-*.jpg`), the favicon (El Ángel, the game's `app-icon.svg`) and the Bungee and Jersey 15 fonts (SIL OFL) |
 | `static/` | Files copied to the site root as-is (Cloudflare `_headers` and `_redirects`, `robots.txt`) |
 | `share/card.html` | The drawing behind the share pictures |
 | `../scripts/build-landing.mjs` | Zero-dependency build that writes `dist/landing/` |
 
 Template tags: `{{path.to.key}}`, `{{#each list}}…{{@field}}…{{/each}}` (`{{@}}` for string lists, `{{@index}}` for the position), and `{{json:path}}` for data the page script reads.
+
+## How the page works
+
+The first screen is the game's own street on a canvas: trucks and characters answer to a tap, and the sun turns day into night. Its one button opens the RTS. Then come the lore, the four ages, the crew and their moves, the clubs, the street sounds, films of real matches, what is coming, the three games and the questions.
+
+- Every word is in the HTML, so it reads without scripts and search engines see it.
+- Pictures and films load when they are about to be seen. A picture that fails is asked for again.
+- With reduced motion or data saving on, films wait for a tap. The button on the news strip stops all motion.
+- Icons are cached for a year: after changing one, raise its `?v=` in the page, the manifest and the assembler.
 
 ## Editing copy
 
@@ -50,4 +61,4 @@ npm run site:verify -- --remote
 
 Use `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from the operator environment. Locally, ignored `.env.local` stores them as `ACCOUNT_ID` and `API_TOKEN`; map those names in the shell without printing their values. The site assembler Brotli-compresses Godot's large `.wasm` and `.pck` files in place; `_headers` sets their content encodings and the wasm MIME type. For a review deployment, use Wrangler's `--branch` option and set `AOMX_FIRST_PARTY_SITE_ORIGIN` to the returned preview URL for the remote check. Do not publish `.env.local` or the root prototype HTML files.
 
-The unified [itch.io RTS page](https://danybgoode.itch.io/battle-for-la-roma-play) and [Pocket page](https://danybgoode.itch.io/la-roma-pocket) stay as independent mirrors/fallbacks. macOS downloads remain on itch. The age cards and gameplay figure use real Godot captures; the hero, faction portraits, city map and closing poster are concept art, as the footer says.
+The unified [itch.io RTS page](https://danybgoode.itch.io/battle-for-la-roma-play) and [Pocket page](https://danybgoode.itch.io/la-roma-pocket) stay as independent mirrors/fallbacks. macOS downloads remain on itch. Everything on the page comes from the game except the "Coming soon" scenes, which are concept art, say so, and are drawn by `art/pixel/landing.py`. Each of those is an idea in the roadmap; take one off the page if it is dropped.

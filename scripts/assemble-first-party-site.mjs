@@ -69,7 +69,7 @@ function extractWebPackage(zip, destination) {
 
 // What a chat shows when someone shares a game's own link, in Spanish: the English links are in scripts/build-landing.mjs.
 // The RTS carries its tags in game/web_shell.html.
-function shareTags(game, title, description, alt) {
+function shareTags(game, title, description, alt, card = game) {
   const origin = 'https://battleforlaroma.com';
   return [
     `<meta name="description" content="${description}">`,
@@ -79,7 +79,7 @@ function shareTags(game, title, description, alt) {
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${description}">`,
     `<meta property="og:url" content="${origin}/play/${game}/">`,
-    `<meta property="og:image" content="${origin}/assets/share-${game}-es.jpg">`,
+    `<meta property="og:image" content="${origin}/assets/share-${card}-es.jpg">`,
     '<meta property="og:locale" content="es_MX">',
     '<meta property="og:image:type" content="image/jpeg">',
     '<meta property="og:image:width" content="1200">',
@@ -160,9 +160,9 @@ fs.rmSync(playRoot, { recursive: true, force: true });
   const pocketHead = [
     ...shareTags('pocket', 'Battle for La Roma Pocket: cinco juegos cortos para una mano',
       'La pelea por la colonia, en lo que llega el micro. Gratis en tu celular o navegador, sin instalar nada.',
-      'Tres cartas de personajes con el taquero al frente, y el logo de Battle for La Roma'),
+      'Tres cartas de personajes con el taquero al frente, y el logo de Battle for La Roma', 'pocket-cards'),
     '<link rel="manifest" href="/manifest.webmanifest">',
-    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">',
     '<meta name="apple-mobile-web-app-capable" content="yes">',
     '<meta name="apple-mobile-web-app-title" content="Battle for La Roma Pocket">',
     '<meta name="apple-mobile-web-app-status-bar-style" content="black">',
@@ -175,7 +175,7 @@ fs.rmSync(playRoot, { recursive: true, force: true });
 
   fs.rmSync(path.join(site, 'pocket-controls.css'), { force: true });
   fs.rmSync(path.join(site, 'pocket-controls.js'), { force: true });
-  for (const name of ['manifest.webmanifest', 'apple-touch-icon.png', 'pwa-192.png', 'pwa-512.png']) {
+  for (const name of ['manifest.webmanifest', 'apple-touch-icon.png', 'pwa-192.png', 'pwa-512.png', 'pwa-maskable-512.png']) {
     if (!fs.existsSync(path.join(site, name))) throw new Error(`landing/static is missing ${name}`);
   }
   const pwaManifest = readJson(path.join(site, 'manifest.webmanifest'));
