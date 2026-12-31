@@ -25,7 +25,7 @@ Template tags: `{{path.to.key}}`, `{{#each list}}…{{@field}}…{{/each}}` (`{{
 
 ## Sharing and search
 
-- **Links to share:** `/` in Spanish, `/en` in English. Each has its own title, text and picture (`meta.og*` and `shareCard` in the locale files). The RTS has a link per language too: `/play/rts/` (tags in `game/web_shell.html`) and `/en/play/rts/` (`landing/src/play-rts-en.html`), which opens the same game. Pocket and Meteoro have one address for both languages, so the assembler writes their texts in both.
+- **Links to share:** `/` in Spanish, `/en` in English. Each has its own title, text and picture (`meta.og*` and `shareCard` in the locale files). Each game has a link per language too: `/play/<game>/` in Spanish and `/en/play/<game>/` in English, which opens the same game. The Spanish tags live in `game/web_shell.html` (RTS) and the assembler (Pocket, Meteoro); the English ones in `scripts/build-landing.mjs`.
 - `npm run landing:cards` redraws the pictures after a change to the art or the hooks. They stay under 300 KB, because WhatsApp drops heavy ones. Chats keep an old picture for days: to replace one for good, give the file a new name.
 - The build writes `sitemap.xml`, `llms.txt` (from the English copy), the structured data (from the same copy) and a `404.html` per language. Without that last file, Pages answers every wrong address with the home page.
 
