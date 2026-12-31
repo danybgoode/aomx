@@ -15,7 +15,7 @@ const outDir = resolve(root, outIndex >= 0 ? args[outIndex + 1] : 'dist/landing'
 
 const template = readFileSync(join(landing, 'src', 'index.html'), 'utf8');
 const notFound = readFileSync(join(landing, 'src', '404.html'), 'utf8');
-const origin = 'https://battle-for-la-roma.pages.dev';
+const origin = 'https://battleforlaroma.com';
 // Each game lives at /play/<game>/ in both languages; /en/play/<game>/ is only its link in English.
 const gamePath = (game) => `/play/${game}/`;
 const englishLinks = {

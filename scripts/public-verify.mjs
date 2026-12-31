@@ -18,17 +18,19 @@ import { pathToFileURL } from 'node:url';
 const root = path.resolve(import.meta.dirname, '..');
 const GAME = 'danybgoode/battle-for-la-roma-play';
 const CHANNELS = { web: 'html5-public', macos: 'mac-public' };
-const WEB_ORIGINS = ['https://html-classic.itch.zone', 'https://battle-for-la-roma.pages.dev'];
+const WEB_ORIGINS = ['https://html-classic.itch.zone', 'https://battleforlaroma.com', 'https://battle-for-la-roma.pages.dev'];
 const PAGES = [
   'https://danybgoode.itch.io/battle-for-la-roma-play',
   'https://danybgoode.itch.io/la-roma-pocket',
-  'https://battle-for-la-roma.pages.dev/',
-  'https://battle-for-la-roma.pages.dev/en/',
+  // The first address keeps working: browsers keep saved games per address.
   'https://battle-for-la-roma.pages.dev/play/rts/',
-  'https://battle-for-la-roma.pages.dev/en/play/rts/',
-  'https://battle-for-la-roma.pages.dev/play/pocket/',
-  'https://battle-for-la-roma.pages.dev/en/play/pocket/',
-  'https://battle-for-la-roma.pages.dev/en/play/meteoro/',
+  'https://battleforlaroma.com/',
+  'https://battleforlaroma.com/en/',
+  'https://battleforlaroma.com/play/rts/',
+  'https://battleforlaroma.com/en/play/rts/',
+  'https://battleforlaroma.com/play/pocket/',
+  'https://battleforlaroma.com/en/play/pocket/',
+  'https://battleforlaroma.com/en/play/meteoro/',
 ];
 
 /** SHA-256 of every file under dir, keyed by relative path. itch's own bookkeeping files are ignored. */

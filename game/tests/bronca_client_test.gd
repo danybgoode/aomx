@@ -156,9 +156,9 @@ func _live(view: Control) -> void:
 	check(not view.find_child("Share", true, false).disabled, "a live match can be shared at once")
 	var spoken := TranslationServer.get_locale()
 	TranslationServer.set_locale("es")
-	check(view.share_link().begins_with("https://battle-for-la-roma.pages.dev/play/pocket/?duelo="), "in Spanish it is the Spanish link")
+	check(view.share_link().begins_with("https://battleforlaroma.com/play/pocket/?duelo="), "in Spanish it is the Spanish link")
 	TranslationServer.set_locale("en")
-	check(view.share_link().begins_with("https://battle-for-la-roma.pages.dev/en/play/pocket/?duelo="), "in English it is the English link")
+	check(view.share_link().begins_with("https://battleforlaroma.com/en/play/pocket/?duelo="), "in English it is the English link")
 	TranslationServer.set_locale(spoken)
 
 func _mouse(on: Control, at: Vector2, down: bool) -> void:

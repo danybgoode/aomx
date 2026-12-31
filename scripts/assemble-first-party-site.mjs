@@ -70,7 +70,7 @@ function extractWebPackage(zip, destination) {
 // What a chat shows when someone shares a game's own link, in Spanish: the English links are in scripts/build-landing.mjs.
 // The RTS carries its tags in game/web_shell.html.
 function shareTags(game, title, description, alt) {
-  const origin = 'https://battle-for-la-roma.pages.dev';
+  const origin = 'https://battleforlaroma.com';
   return [
     `<meta name="description" content="${description}">`,
     `<link rel="canonical" href="${origin}/play/${game}/">`,

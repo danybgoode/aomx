@@ -14,7 +14,7 @@ test('landing locales share keys and the template renders both languages', () =>
   assert.match(en, /<html lang="en">/);
   for (const html of [es, en]) {
     assert.doesNotMatch(html, /\{\{/);
-    assert.match(html, /hreflang="en" href="https:\/\/battle-for-la-roma\.pages\.dev\/en\/"/);
+    assert.match(html, /hreflang="en" href="https:\/\/battleforlaroma\.com\/en\/"/);
     assert.match(html, /danybgoode\.itch\.io\/battle-for-la-roma-play/);
   }
 });
@@ -24,8 +24,8 @@ test('each language has its own share card, and crawlers get real files', () => 
   execFileSync(process.execPath, ['scripts/build-landing.mjs', '--out', out], { stdio: 'pipe' });
   for (const [path, card, url] of [['', 'share-azotea-es.jpg', '/'], ['en', 'share-azotea-en.jpg', '/en/']]) {
     const html = readFileSync(join(out, path, 'index.html'), 'utf8');
-    assert.ok(html.includes(`property="og:image" content="https://battle-for-la-roma.pages.dev/assets/${card}"`));
-    assert.ok(html.includes(`property="og:url" content="https://battle-for-la-roma.pages.dev${url}"`));
+    assert.ok(html.includes(`property="og:image" content="https://battleforlaroma.com/assets/${card}"`));
+    assert.ok(html.includes(`property="og:url" content="https://battleforlaroma.com${url}"`));
     assert.ok(readFileSync(join(out, 'assets', card)).length < 300 * 1024, 'WhatsApp drops heavy pictures');
     assert.ok(html.match(/<title>([^<]*)/)[1].length <= 60);
     assert.ok(html.match(/name="description" content="([^"]*)/)[1].length <= 160);
@@ -35,8 +35,8 @@ test('each language has its own share card, and crawlers get real files', () => 
     assert.match(html, /google-site-verification/, 'Search Console drops the site without it');
     assert.match(readFileSync(join(out, path, '404.html'), 'utf8'), /noindex/);
   }
-  assert.match(readFileSync(join(out, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/battle-for-la-roma\.pages\.dev\/sitemap\.xml/);
-  assert.match(readFileSync(join(out, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/battle-for-la-roma\.pages\.dev\/en\/<\/loc>/);
+  assert.match(readFileSync(join(out, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/battleforlaroma\.com\/sitemap\.xml/);
+  assert.match(readFileSync(join(out, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/battleforlaroma\.com\/en\/<\/loc>/);
   assert.doesNotMatch(readFileSync(join(out, 'llms.txt'), 'utf8'), /undefined|<[a-z]/);
 });
 
@@ -76,8 +76,8 @@ test('every game has a link per language, and both open the same game', () => {
   const [home, homeEn] = ['index.html', 'en/index.html'].map(file => readFileSync(join(out, file), 'utf8'));
   for (const game of ['rts', 'pocket', 'meteoro']) {
     const en = readFileSync(join(out, 'en/play', game, 'index.html'), 'utf8');
-    assert.ok(en.includes(`property="og:url" content="https://battle-for-la-roma.pages.dev/en/play/${game}/"`));
-    assert.ok(en.includes(`property="og:image" content="https://battle-for-la-roma.pages.dev/assets/share-${game}-en.jpg"`));
+    assert.ok(en.includes(`property="og:url" content="https://battleforlaroma.com/en/play/${game}/"`));
+    assert.ok(en.includes(`property="og:image" content="https://battleforlaroma.com/assets/share-${game}-en.jpg"`));
     assert.doesNotMatch(en, /Levanta|Juega|gratis|Carreritas|%[A-Z]+%|undefined/, 'the English link is only in English');
     assert.ok(en.includes(`location.replace('/play/${game}/' + location.search + location.hash)`), 'a challenge, a duel or a room survives the trip');
     for (const lang of ['es', 'en']) assert.ok(readFileSync(join(out, `assets/share-${game}-${lang}.jpg`)).length < 300 * 1024, 'WhatsApp drops heavy pictures');

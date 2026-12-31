@@ -122,9 +122,9 @@ func _run() -> void:
 	check(tabla.share().begins_with("Challenge copied") and tabla.challenge_link().ends_with("?reto=" + str(tabla.best.run_id)), "the challenge can be sent")
 	var spoken := TranslationServer.get_locale()
 	TranslationServer.set_locale("es")
-	check(tabla.challenge_link().begins_with("https://battle-for-la-roma.pages.dev/play/rts/?reto="), "in Spanish it is the Spanish link")
+	check(tabla.challenge_link().begins_with("https://battleforlaroma.com/play/rts/?reto="), "in Spanish it is the Spanish link")
 	TranslationServer.set_locale("en")
-	check(tabla.challenge_link().begins_with("https://battle-for-la-roma.pages.dev/en/play/rts/?reto="), "in English it is the English link")
+	check(tabla.challenge_link().begins_with("https://battleforlaroma.com/en/play/rts/?reto="), "in English it is the English link")
 	TranslationServer.set_locale(spoken)
 	# A friend opens it.
 	var answer: Dictionary = await tabla.talk.post("/v1/match/pocket/challenge", {"id": tabla.best.run_id, "install_id": "f".repeat(32)})
