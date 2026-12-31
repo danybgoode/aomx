@@ -998,9 +998,9 @@
       "path": "res://assets/audio/pocket/voice/es/dffc60b12980.mp3",
       "speaker": "godin",
       "line": "Tengo un compromiso a las seis.",
-      "sha256": "af60c4102bfa1d31bb61ab59e41fd6ea8b76a9f8aa0a34f28dc891f92877d369",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "7c48f7095e923e1f7877588a02b6f4d62907582086bb9bd9331f0d0d7acbda6d",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-130d6bfae922",
@@ -1018,9 +1018,9 @@
       "path": "res://assets/audio/pocket/voice/es/10be1adb3d0d.mp3",
       "speaker": "godin",
       "line": "Como te comentaba en mi correo…",
-      "sha256": "f41a9192496bc1bd92af1addff6b5801655826612cfd6ee53ce3be0b463dfd17",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "1884260dff02aef2f6ccc4125a53458991667fbddc5403fb949124a8faf90761",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-b1cc6b64990c",
@@ -1038,9 +1038,9 @@
       "path": "res://assets/audio/pocket/voice/es/45ea962fcc40.mp3",
       "speaker": "godin",
       "line": "Va adjunto.",
-      "sha256": "2e3f70ff0fccd1dc9134f9c04b3ad2e05d74ed23b33bc2288909be79d481f1a8",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "0312fef8a67462a4ccf5da4b2f02b33f8301209fa87322c0bb6f4803c0153d3e",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-613a05ffada9",
@@ -1058,9 +1058,9 @@
       "path": "res://assets/audio/pocket/voice/es/5e0538a73727.mp3",
       "speaker": "godin",
       "line": "Les comparto pantalla.",
-      "sha256": "2dd90a91d72c3336d1395e45f48702fdc52bbca927d77568f10e7586ade326e2",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "7d5a52ec874e1c9b349f1217c367f5fafc11bfdd544147aa8d6ab1430fd126b9",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-5835a14ed39a",
@@ -1078,9 +1078,9 @@
       "path": "res://assets/audio/pocket/voice/es/f2f7c2884e9d.mp3",
       "speaker": "godin",
       "line": "¡Responder a todos!",
-      "sha256": "14f17c3edbc73740ead77d34cb2458c7eab53c51af89d8d42019ef050edebc5c",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "6b350406374399d73395a5fcff833c732dc1695c30f30c6be53acb22a3f37272",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-d0342e0e4681",
@@ -1098,9 +1098,9 @@
       "path": "res://assets/audio/pocket/voice/es/18f2f9720eb0.mp3",
       "speaker": "godin",
       "line": "Me ascendieron. Mismo escritorio.",
-      "sha256": "df5efb00858a59707b4ba32b1c3707fcd1c612ca741e42c905eca31a4ef06cdc",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "8d6deaa014bae9a194f763291fff6486c75f6e726214b27468bfd5b20c379125",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-290ef3a90cd9",
@@ -1118,9 +1118,9 @@
       "path": "res://assets/audio/pocket/voice/es/4c8e688206f0.mp3",
       "speaker": "godin",
       "line": "Ya tengo asistente.",
-      "sha256": "3aeb767f8493d987ccec9ee1cdeab24db2a7256c90f4867f22d12b55d03e344e",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "1d2078a8f77570a39abebfa6f3843f6fac78b03e17596bd18e53741c8aab2980",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-42dd2f9942c2",
@@ -1138,9 +1138,9 @@
       "path": "res://assets/audio/pocket/voice/es/3237d7c2a699.mp3",
       "speaker": "godin",
       "line": "Me negaron el home office.",
-      "sha256": "2393c5bfe766377565894069fd72e95db8e346b25fd91dd7b454bfaffc3df16c",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "c37f5bddf374370776066d1b52e7f4073bb63ae8693a22b72fb1efbd804bc6a4",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-ecc138db8458",
@@ -1158,9 +1158,9 @@
       "path": "res://assets/audio/pocket/voice/es/6b6f94d3456f.mp3",
       "speaker": "godin",
       "line": "Me quedaban vacaciones.",
-      "sha256": "479f9493773b60bb89c8aa1f0de935ffec29799223f529baedafa080747f8ed6",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "c0a54530a533eab028621596873b6b56737f60e9ff74fa8d71b19f9e196a05b3",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-460d3f8c7bfd",
@@ -1778,9 +1778,9 @@
       "path": "res://assets/audio/pocket/voice/es/68129fa05eb5.mp3",
       "speaker": "contadora",
       "line": "¿Tienes la factura?",
-      "sha256": "66f4e219302b39b05d43d9df106e9a3e9eddfeea9c29e57c27174ef8d140a93e",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "7901f9caf7e6bac14e3185920a44cadf7f2d5efedd0f36b4dc4d0d88688f9c66",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-6daab723787c",
@@ -1798,9 +1798,9 @@
       "path": "res://assets/audio/pocket/voice/es/4688b46388c4.mp3",
       "speaker": "contadora",
       "line": "Ya toca la anual.",
-      "sha256": "35fa2d47a007bfd01fee782402e3f73c532afc64af5b06934b592c6d959c8c6f",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "b8b99cfb4a9e9d7b25c29be0fd92b3c5a7f7e0537bd1ef2b37b0d9e0e62e137d",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-b5a0de73cd2d",
@@ -1818,9 +1818,9 @@
       "path": "res://assets/audio/pocket/voice/es/ab8e6d87e217.mp3",
       "speaker": "contadora",
       "line": "¿Tienes tus facturas?",
-      "sha256": "f35249aebbabb297c3d89cfd5cdf51c3ff97db0476f043abb72dcfa0f18adba4",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "e33666fcfcc96dd1dc926119e8a20cb125533efd012828019c3c0abcdbf8caf5",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-93b6e7b776f5",
@@ -1838,9 +1838,9 @@
       "path": "res://assets/audio/pocket/voice/es/2d11b63b02f6.mp3",
       "speaker": "contadora",
       "line": "Esto es deducible.",
-      "sha256": "81cf7475a0e398751298f8ead48c376ea06d5c46f9cf78458c4f9865cdc35663",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "fcd394d319f1422aa35b08387ebed7dd5a70b25e3d1b5d5ad37201aa3b0488a5",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-b1adec438c8e",
@@ -1858,9 +1858,9 @@
       "path": "res://assets/audio/pocket/voice/es/d0da620d6e04.mp3",
       "speaker": "contadora",
       "line": "Cayó la quincena.",
-      "sha256": "91f92ba3be22f083805e6814d3a31f762c315554a93e2602f3f51d31483e46cb",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "3575000ffb88474eade751b1c1d04d264ccb4360a7b4e3191748b2bb43cc34fc",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-18c3ede8da64",
@@ -1878,9 +1878,9 @@
       "path": "res://assets/audio/pocket/voice/es/064b946237f0.mp3",
       "speaker": "contadora",
       "line": "¡Auditoría!",
-      "sha256": "e00d005bc3ff640ff3f0ecb59d51789763d426a03b06bf31dcbe64ecca1781d8",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "825473a682a1e647185296ddb6bba0eb0e8835fe7c68ac15f4da7fbf65d28ec2",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-bf376d1b3fc5",
@@ -1898,9 +1898,9 @@
       "path": "res://assets/audio/pocket/voice/es/35124c49c967.mp3",
       "speaker": "contadora",
       "line": "Ahora es despacho.",
-      "sha256": "4057482f0383105be3b22bd00322d27ba42787d8deda13bf84a88ce33a4ddbbe",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "cedbd22884fa504c6f1ddf020edfe512f3b431347071c0d2957f42f0188b7e92",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-ac19f6912989",
@@ -1918,9 +1918,9 @@
       "path": "res://assets/audio/pocket/voice/es/5dfd16bdc2c5.mp3",
       "speaker": "contadora",
       "line": "Tres libros, cuadrados.",
-      "sha256": "b50e8fba936fa2a7872e86e9a696e47c92d5920e7f9d041bb6de8dc78da50a81",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "90dc6f42f81b9d78b0b71445e9087bb59f699355d2d9e183f5cc16e9608ae1dc",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-cd8475b0106a",
@@ -1938,9 +1938,9 @@
       "path": "res://assets/audio/pocket/voice/es/4dceb1e6e6cb.mp3",
       "speaker": "contadora",
       "line": "Guarden los recibos cinco años.",
-      "sha256": "46cbb661462de58b9237ca4a047acef9e71617a88d12f06b63f2c24fb6af5235",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "36d63ab41894525d25a358b362aea091927e2da28bdcfd1ffd673a81a1d4832b",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-60354d0d1296",
@@ -1958,9 +1958,9 @@
       "path": "res://assets/audio/pocket/voice/es/b00c77a80546.mp3",
       "speaker": "contadora",
       "line": "No me cuadró.",
-      "sha256": "bf78ab3077e786f0e01c2dd618f9b649e01eaf3d1f9d513b81885a8f502b71f1",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "edd8cceb485b57d1b79fdf09ad08572bc09b5641668b8268980c58162afdf035",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-0fff65848e7d",
@@ -1978,9 +1978,9 @@
       "path": "res://assets/audio/pocket/voice/es/7b30485e7515.mp3",
       "speaker": "mirrey",
       "line": "¿Sabes quién es mi papá?",
-      "sha256": "6d0e196c042ad358e435edad42e319017ad55cb6af71c3ad0c2ea624712a12db",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "2602dd9fe5658c3c584d91135c5a811a0c982acf52b0b0d2768e4ceb76fa2ce0",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-bd514d620bed",
@@ -1998,9 +1998,9 @@
       "path": "res://assets/audio/pocket/voice/es/7c024f4c253e.mp3",
       "speaker": "mirrey",
       "line": "A la tarjeta.",
-      "sha256": "097221b83d4b0cd3e6ca7d0b30d978d9391042e0b949c0f68ec6b9a3bea40902",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "6152e34b9156abe35e4fdbf34803c4edb045fabcedcb9557afc2478b3882c22f",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-7f4e983d5bf6",
@@ -2018,9 +2018,9 @@
       "path": "res://assets/audio/pocket/voice/es/49896d0fadef.mp3",
       "speaker": "mirrey",
       "line": "¿Doble fila? Equis.",
-      "sha256": "8d7a40014ca3d5451d3ce285a822f875a09bf4f2aab1629e0ac10a4385996008",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "e7c41d7be2475d5402dccce9da854ab03b98219a80815bcc402774a4dce253f6",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-ebeef94ce7ac",
@@ -2038,9 +2038,9 @@
       "path": "res://assets/audio/pocket/voice/es/b65faf255d5d.mp3",
       "speaker": "mirrey",
       "line": "¡Botella!",
-      "sha256": "6f48493b8ab3e27bc3bea2ffe0284cf77f425f946f1cda0740db74fcac6ce16e",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "1105ee11d3d6ab1ce4837fd6e92dd440d874b55e42a302e75e022c8ff4f40b96",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-424584967e98",
@@ -2058,9 +2058,9 @@
       "path": "res://assets/audio/pocket/voice/es/4f0c129343d8.mp3",
       "speaker": "mirrey",
       "line": "Esta chamarra no se toca.",
-      "sha256": "e76fb60379cd279c340bf830580849decdcd975dfc7e037571594fa7b04a5741",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "760265d6e0369ed7f0e613252685eac81db3d9c294b6a1dbfe188a7a544cdd90",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-be713baec3c7",
@@ -2078,9 +2078,9 @@
       "path": "res://assets/audio/pocket/voice/es/c191999ed27e.mp3",
       "speaker": "mirrey",
       "line": "Ahora con tres coches.",
-      "sha256": "b57eaf7fc2a867a23889c052834c42b85a5bc38e53a041375e6d629b1187ae4d",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "909c4c26f84ab881b87dfd6b4935bb49b111f0b3f6c68299e5929a4887b60641",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-1ed18ac50f16",
@@ -2098,9 +2098,9 @@
       "path": "res://assets/audio/pocket/voice/es/5883527f014e.mp3",
       "speaker": "mirrey",
       "line": "Toda la mesa es VIP.",
-      "sha256": "7a1c48cb4ead61c103b4a89d87fe47ec86a8403e2b0cb10facbde6e6842ae732",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "b19953465cb891288287f7d0b11f7404068736705da803c8b27169f5d68a2f13",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-5fd2bdbae2cc",
@@ -2118,9 +2118,9 @@
       "path": "res://assets/audio/pocket/voice/es/5631fbe362e6.mp3",
       "speaker": "mirrey",
       "line": "Le voy a hablar a mi abogado.",
-      "sha256": "86b04ff5cefcd54be6467a6c462f6a1cd0356d2dfa603c8162c303b6f5726115",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "29ba2b1c9a37e3d0c9b7db213d858b1d41d6db180b3a8bd6787b0d4e03b9ec82",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-b44bded6abb6",
@@ -2138,9 +2138,9 @@
       "path": "res://assets/audio/pocket/voice/es/c94bc8353f36.mp3",
       "speaker": "mirrey",
       "line": "Me rebotó la tarjeta.",
-      "sha256": "8780bf1303aaf5336fd0ee77409312f1bea9b0a3e3270f728eedf03ff7a6cf62",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "3126da6dcc4342138bf68f2c66b02c98179417af640cb417dbb904bfa2575490",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-a4edf32b8920",
@@ -2158,9 +2158,9 @@
       "path": "res://assets/audio/pocket/voice/es/bb382de72a30.mp3",
       "speaker": "influencer",
       "line": "Espérate, estoy en vivo.",
-      "sha256": "b158a22212348d2366fd6762b61813562e59b6f15c4a39a2abc974bbee057691",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "96c05382c14a309894d0307fc1a60fb76f44f625c71982a646904156a18a70f2",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-89dcdbddce7d",
@@ -2178,9 +2178,9 @@
       "path": "res://assets/audio/pocket/voice/es/21ef5e7b882f.mp3",
       "speaker": "influencer",
       "line": "¿Aquí hay buena luz?",
-      "sha256": "74f3956600b8913d6d8e853e3c641b42af1658b27c38b4758d30c6beaa2d919b",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "8941651da3d020f43b7ba0f852595ef735f9bbaca1aa43512ba74cc88baf2654",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-2c4cc9aed623",
@@ -2198,9 +2198,9 @@
       "path": "res://assets/audio/pocket/voice/es/d7da7e7addfc.mp3",
       "speaker": "influencer",
       "line": "Link en la bio.",
-      "sha256": "ddd78782c2c60298f9d20a06c663e99c4e6d272f92af06c0850d608a7975e84c",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "5458927ea9db9423423d5130deaefed351ece952dfca56db215c9c42aa35534a",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-c1e9dd3545a6",
@@ -2218,9 +2218,9 @@
       "path": "res://assets/audio/pocket/voice/es/b67057e40f76.mp3",
       "speaker": "influencer",
       "line": "¡Saluden al live!",
-      "sha256": "ca9684dfb8ef1b5ad0e9dcb7842549502039aba89cd9b5fff81ed52de72c0e1d",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "0b93874e5b5d67c03778190803c557e00d395354f6ba05c8eb3e1494acff598e",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-062eaddb1fce",
@@ -2238,9 +2238,9 @@
       "path": "res://assets/audio/pocket/voice/es/bbe6d35e1198.mp3",
       "speaker": "influencer",
       "line": "Esta cuadra es súper auténtica.",
-      "sha256": "737ea701b21cc6d9558c6366944a59afa50730ee44bbe7ededd69b1a7f77ebf2",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "ee8ca8e124b1d4f2779358b10ed1751c01c50bb4306f48a6c0f1a04eb613ce0c",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-da6d1ce219c7",
@@ -2258,9 +2258,9 @@
       "path": "res://assets/audio/pocket/voice/es/68952e6b2226.mp3",
       "speaker": "influencer",
       "line": "¡Like y comparte!",
-      "sha256": "09e6c192c51e5ecfe102c2ab025e91330f0a24b443a878109afaebd26983131e",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "4852983d5e531e0da5f6e5b3bc36f19d41afa35cf69ca4486d3b125e709645c0",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-706bb08695e5",
@@ -2278,9 +2278,9 @@
       "path": "res://assets/audio/pocket/voice/es/90e9c6f5e897.mp3",
       "speaker": "influencer",
       "line": "¡Verificada!",
-      "sha256": "cdab78a0ecdc43d3abb433d7f48f53508e22ad504961c1babe9381d3f0ee6bb4",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "d0fe2b96d51c800f0709a0ab38ad71ce8be2af3b6a39961507ceefd7ba286f05",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-66438e15251b",
@@ -2298,9 +2298,9 @@
       "path": "res://assets/audio/pocket/voice/es/13154a336e67.mp3",
       "speaker": "influencer",
       "line": "Firmé con una marca.",
-      "sha256": "8aeb8cdccf9727585529134f7e8f498e2cf5b8ab75ea30506c46c01ce991ad9b",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "79ebbdf64d26ddd33f788f422154f4b7bc46c8a3c3e7f5c90f66686c1eb507c6",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-cff479488740",
@@ -2318,9 +2318,9 @@
       "path": "res://assets/audio/pocket/voice/es/60dd832984b2.mp3",
       "speaker": "influencer",
       "line": "Voy a subir un video de disculpa.",
-      "sha256": "6e5011062eeaae465b7652b18d668060c90eeec6ffcbf8fc12fc044b3bd3dcfd",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "a0dd4956df084a5f619ac1194225c2138c67255bb6ec9aa396a5e4dd7a2e172a",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-78cd5005e01f",
@@ -2338,9 +2338,9 @@
       "path": "res://assets/audio/pocket/voice/es/b5a6f873901e.mp3",
       "speaker": "influencer",
       "line": "Se me fue la señal.",
-      "sha256": "55d573653388099e594760e6d7a29e73eabea240a4fc7a5e074ef5ab1a17da4f",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "532eca2cbf1da98420b9771bf5c76405e24f22a1889b1731da0c865c5c55f942",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-c0a84636c3d3",
@@ -2838,9 +2838,9 @@
       "path": "res://assets/audio/pocket/voice/es/5039bfbef35a.mp3",
       "speaker": "influencer",
       "line": "Check-in autónomo, autónomo todo.",
-      "sha256": "d5b2ff1315fc64db323459feb7319afebf9c39c1cde4f992974ed8583416ca39",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "119e04ca45e012f225c0d7761dcb52d53a1edd2efd30f15ffc298efa12cca8ff",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-ccc0c9095ebb",
@@ -2858,9 +2858,9 @@
       "path": "res://assets/audio/pocket/voice/es/942126106aa5.mp3",
       "speaker": "influencer",
       "line": "¿Alguien sabe el wifi?",
-      "sha256": "ea2f626958d415877d06a3071b3c13845db55cb0d2383675b7c9b9191791d373",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "d34a0dd202fceab58e0b7dbd1a6c7299e6aee81d98608dda9a0035151fdc1014",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-962d516e27ec",
@@ -2878,9 +2878,9 @@
       "path": "res://assets/audio/pocket/voice/es/e1b4aecef0b2.mp3",
       "speaker": "influencer",
       "line": "Calle de cinco estrellas.",
-      "sha256": "c7a6fcf17fe2e4d36adc11dbaefc5235466c324095e0243f4e9c7fdcaedb65bc",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "668fbdf7a2503a01adcd62611e39ea35f69240e8379fd4e47b62b2dab9e78a1b",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-e6268d6968fe",
@@ -2898,9 +2898,9 @@
       "path": "res://assets/audio/pocket/voice/es/3715874739a8.mp3",
       "speaker": "influencer",
       "line": "¡Check-in hecho!",
-      "sha256": "4b4e368439dcb28e5c2365c7fa197e7f183c765f9d0bec1e5d63d6df07a5184b",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "d766c5959d439a21a9c4125c0198917c49795f2aa856f2670ceca515e4efadb6",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-db570bab7e76",
@@ -2918,9 +2918,9 @@
       "path": "res://assets/audio/pocket/voice/es/ebad727b359c.mp3",
       "speaker": "influencer",
       "line": "¡Cinco estrellas para mí!",
-      "sha256": "871148635f2380296d72e8917e8f4baa993b84a8c7f5f15393551c39aa4c3610",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "c0225bdd0f80711c746af651362593fc4d42993f94283a2c9835c7d57d4244e0",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-b95de7c1ae38",
@@ -3038,9 +3038,9 @@
       "path": "res://assets/audio/pocket/voice/es/0d55d4fd7877.mp3",
       "speaker": "mirrey",
       "line": "Quítate, voy tarde al brunch.",
-      "sha256": "784c48a4acf2e3dc1edb88946d568d9c094dc6cc545d9f0cb94f7b824aec23cc",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "a7c902075f37f67b142179a6942ccaa04bab0a692ec2e1b02fc2ddb90596380d",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-7747e6f2365a",
@@ -3058,9 +3058,9 @@
       "path": "res://assets/audio/pocket/voice/es/8c3410c50b75.mp3",
       "speaker": "mirrey",
       "line": "¿Hay fila VIP?",
-      "sha256": "4fe06bc58cd308181e273fca0bd7d88ad6e0b60757065eb56922be9883af4372",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "b01eae5d0c870069a6b40ff5dfcaf95eaa597d00e076f3c2603e7a0822800aaf",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-37b37245d96b",
@@ -3078,9 +3078,9 @@
       "path": "res://assets/audio/pocket/voice/es/16a99440437e.mp3",
       "speaker": "mirrey",
       "line": "Wey, esta calle no tiene valet.",
-      "sha256": "b9fb0d3af406a51196ef224ce9a4e3c9a4abda0e25a19aabcdf18644a3247ee3",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "624020018ecdd6227eddbc947e8c963ff1dddaf2e2d9a52b2ab2392189a3ddd8",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-211fbe65c9f7",
@@ -3098,9 +3098,9 @@
       "path": "res://assets/audio/pocket/voice/es/c88b0f799543.mp3",
       "speaker": "mirrey",
       "line": "Compré el edificio, wey.",
-      "sha256": "37451aff1a2dd037ea240089939f2923c636f32d2c6ec8c88ad67ff7cd1d3bab",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "9f68987d9dc2b5e167be5409c433c39f6b5f485ab8f8839fd4691283739758de",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-114d278ce20e",
@@ -3118,9 +3118,9 @@
       "path": "res://assets/audio/pocket/voice/es/28eff36eff44.mp3",
       "speaker": "mirrey",
       "line": "¡Fiesta en tu azotea!",
-      "sha256": "a9f751457f12fee13a56170bc4a602aa4a5306b4f21d5cebe5bf77fd563376ac",
-      "source": "scripts/mexican_voice.py",
-      "rights": "Chatterbox Multilingual es-MX/LatAm (Resemble AI), MIT license; invented speaker derived from the Ald Mexican Spanish speech dataset (Unlicense)"
+      "sha256": "e2f53eba331c4edefe5fb53db70adb32b0f7991aaee371dd9818219ef32f946a",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31"
     },
     {
       "id": "voice-en-a31f632d5e4b",

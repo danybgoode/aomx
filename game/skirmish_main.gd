@@ -343,6 +343,7 @@ var street_life: StreetLife
 var street_sim := 0
 var street_second := 0.0
 var street_voice: AudioStreamPlayer
+var unit_voice: AudioStreamPlayer
 var rain := Rain.new()
 var rain_ground: Array = []
 var rain_board := -1
@@ -473,6 +474,8 @@ func _ready() -> void:
 	order_audio = cue_voices[0]
 	street_voice = AudioStreamPlayer.new()
 	add_child(street_voice)
+	unit_voice = AudioStreamPlayer.new()
+	add_child(unit_voice)
 	rain_voice = AudioStreamPlayer.new()
 	rain_voice.stream = load("res://assets/audio/street/lluvia.ogg")
 	(rain_voice.stream as AudioStreamOggVorbis).loop = true
@@ -2333,7 +2336,20 @@ func _say(id: int, moment: String, speaker: Dictionary = {}) -> void:
 		return
 	bark = {"id": id if moment != "defeat" else -1, "tile": who.pos, "text": Canon.fresh(words if words.has("barks") else Canon.archetype(archetype), moment), "seconds": BARK_SECONDS}
 	bark_ready_msec = now + (6000 if moment in ["ability", "defeat"] else 2500)
+	_speak(str(bark.text))
 	queue_redraw()
+
+static func voice_path(line: String) -> String:
+	return "res://assets/audio/voice/%s.mp3" % ("es|" + line).sha1_text().left(12)
+
+## Says a line out loud when it was recorded. Spanish only: in English the bubble does the talking.
+func _speak(line: String) -> void:
+	unit_voice.stop()
+	if not TranslationServer.get_locale().begins_with("es") or hud_ui.sound_mute.button_pressed or hud_ui.sound_volume.value <= 0 or not ResourceLoader.exists(voice_path(line)):
+		return
+	unit_voice.stream = load(voice_path(line))
+	unit_voice.volume_db = linear_to_db(float(hud_ui.sound_volume.value) / 100.0) - 3.0
+	unit_voice.play()
 
 ## A building that changed hands: one line for whoever lost it, one for whoever got it.
 func _observe_new_owner(building: Dictionary, before: Dictionary) -> void:

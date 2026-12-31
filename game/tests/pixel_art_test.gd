@@ -146,6 +146,8 @@ func _club_people(client: Node) -> void:
 		for moment in Canon.BARKS:
 			check(words.barks[moment].size() >= 4, "%s has something to say: %s" % [pair[2], moment])
 			said.append_array(words.barks[moment])
+			for line in words.barks[moment]:
+				check(load(client.voice_path(tr(line))) is AudioStreamMP3, "recorded: " + line)
 		for text in said:
 			check(tr(text) != text, "Spanish has: " + text)
 	check(Canon.trick("render", "oaxaquenos").name == "Community mural" and Canon.trick("render", "regios").name == "Mixed-use render", "the beast paints what the Broker rezones")
