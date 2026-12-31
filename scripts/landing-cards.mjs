@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Photographs landing/share/card.html into the pictures shown when a link is shared (1200×630, under 300 KB for WhatsApp).
-// Usage: npm run landing:cards   (needs Google Chrome and ImageMagick; run it only when the art or the hooks change)
+// Usage: npm run landing:cards [-- share-pocket-cards-es …]   (needs Google Chrome and ImageMagick; run it only when the art or the hooks change)
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,14 +18,14 @@ const cards = {
   'share-azotea-en': { kind: 'rts', hook: en.hook, pill: en.pill },
   'share-rts-es': { kind: 'rts', hook: '¿Tú y cuántos más?', pill: es.pill },
   'share-rts-en': { kind: 'rts', hook: 'You and what army?', pill: en.pill },
-  'share-pocket-es': { kind: 'pocket', hook: 'Pocket', pill: 'Juega gratis en tu celular' },
-  'share-pocket-en': { kind: 'pocket', hook: 'Pocket', pill: 'Play free on your phone' },
+  'share-pocket-cards-es': { kind: 'pocket', hook: 'Pocket', pill: 'Juega gratis en tu celular' },
+  'share-pocket-cards-en': { kind: 'pocket', hook: 'Pocket', pill: 'Play free on your phone' },
   'share-meteoro-es': { kind: 'meteoro', hook: 'Meteoro', sub: 'Carreritas de La Roma', pill: 'Corre gratis en línea' },
   'share-meteoro-en': { kind: 'meteoro', hook: 'Meteoro', sub: 'Toy-car races in La Roma', pill: 'Race free online' },
 };
 const work = mkdtempSync(join(tmpdir(), 'cards-'));
 try {
-  for (const [name, data] of Object.entries(cards)) {
+  for (const [name, data] of Object.entries(cards).filter(([name]) => process.argv.length < 3 || process.argv.includes(name))) {
     const page = join(root, 'landing/share', `.${name}.html`);
     const shot = join(work, `${name}.png`);
     const out = join(root, 'landing/assets', `${name}.jpg`);
@@ -37,6 +37,7 @@ try {
     } finally { rmSync(page, { force: true }); }
     execFileSync('magick', [shot, '-crop', '1200x630+0+0', '+repage', '-strip', '-sampling-factor', '4:4:4',
       '-define', 'jpeg:extent=290KB', out]);
+    if (statSync(out).size < 60 * 1024) throw new Error(`${name}.jpg came out nearly empty: open landing/share/card.html and check its script`);
     console.log(`${name}.jpg ${(statSync(out).size / 1024).toFixed(0)} KB`);
   }
 } finally { rmSync(work, { recursive: true, force: true, maxRetries: 5 }); }

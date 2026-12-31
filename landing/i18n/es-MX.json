@@ -12,12 +12,9 @@
     "ogDescription": "Junta varos, levanta tu base y toma la glorieta de Cibeles antes de que suba la renta. Estrategia en tiempo real, gratis en tu celular o navegador.",
     "ogAlt": "Dos bandas frente a frente en la glorieta de Cibeles, en pixel art, con el logo de Battle for La Roma",
     "skip": "Saltar al contenido",
-    "currentShort": "ES",
-    "otherShort": "EN",
     "otherLang": "en",
     "otherLabel": "English",
-    "otherUrl": "/en/",
-    "switchAria": "Read this page in English"
+    "otherUrl": "/en/"
   },
   "shareCard": {
     "hook": "Del cuarto de azotea<br><b>al rooftop con reservación</b>",
@@ -31,29 +28,628 @@
     "itch": "https://danybgoode.itch.io/battle-for-la-roma-play",
     "android": "https://danybgoode.itch.io/battle-for-la-roma-play#download"
   },
-  "universe": {
-    "eyebrow": "Tres juegos, una Ciudad de México de ficción",
-    "title": "Elige cómo jugar.",
-    "pocketAlt": "Tres cartas de personajes de Battle for La Roma Pocket, con el taquero al frente",
-    "pocketTag": "Móvil · Una mano",
+  "nav": {
+    "label": "Principal",
+    "home": "Battle for La Roma, inicio",
+    "cta": "Jugar gratis",
+    "items": [
+      {
+        "href": "#chisme",
+        "label": "El chisme"
+      },
+      {
+        "href": "#banda",
+        "label": "La banda"
+      },
+      {
+        "href": "#bandos",
+        "label": "Bandos"
+      },
+      {
+        "href": "#mapas",
+        "label": "Mapas"
+      },
+      {
+        "href": "#preventa",
+        "label": "Preventa"
+      },
+      {
+        "href": "#juegos",
+        "label": "Los tres juegos"
+      }
+    ]
+  },
+  "hero": {
+    "title": "Del cuarto de azotea al rooftop con reservación",
+    "cta": "Jugar gratis",
+    "also": "También en",
+    "android": "Android",
+    "iphone": "iPhone",
+    "mac": "Mac",
+    "more": "Ver los otros dos juegos",
+    "aria": "La Glorieta de Cibeles en pixel art: dos bandas frente a frente mientras pasan el pesero, el camión del gas y el del fierro viejo",
+    "crew": {
+      "taquero": "¿Pastor o suadero?",
+      "asambleista": "¡Falta quórum!",
+      "barista": "Shot extra para ti",
+      "foraneo": "¿El metro queda cerquita?",
+      "godin": "¿Un quick call?",
+      "broker": "Imagínate un loft",
+      "mirrey": "¿Dónde está el valet?",
+      "ella": "Espérate, no salí bien"
+    },
+    "cars": {
+      "gas": "¡El gaaas!",
+      "pesero": "¡Súbale, hay lugar!",
+      "fierro": "¡Fierro viejo que vendan!",
+      "taxi": "No voy para allá",
+      "basura": "¡La basura!",
+      "vocho": "Aguanta todo"
+    }
+  },
+  "ticker": {
+    "aria": "Noticias de la colonia",
+    "pause": "Pausar movimiento",
+    "play": "Reanudar movimiento",
+    "items": [
+      "Última hora: mirrey pide valet para su tanque",
+      "La asamblea de CU entra a su día 47",
+      "Café de especialidad ya cobra por olerlo",
+      "Godín pide home office en plena batalla",
+      "Insurgentes reporta tráfico normal (o sea, horrible)",
+      "Se renta cuarto: 9 m², baño compartido, mucha luz, 3 depósitos"
+    ]
+  },
+  "gossip": {
+    "title": "Llegaste por seis meses. Ya es guerra.",
+    "body": "Cuatro bandos quieren la misma colonia. Ninguno trae aval. En medio está la Glorieta de Cibeles, y el que la aguante se queda con La Roma, con sus jacarandas y con el derecho a quejarse de los que llegaron después.",
+    "plain": "<b>Es un juego de estrategia en tiempo real.</b> Juntas Comida, Materiales, Varos y Terrenos, levantas tu base, reclutas a tu banda y tumbas la vecindad del rival. Como los clásicos con los que creciste, pero con baches.",
+    "group": "Vecinos Roma Nte (SIN VENTAS)",
+    "members": "Doña Lupe, El Casero, Mirrey y 214 más",
+    "chat": [
+      {
+        "kind": "lupe",
+        "who": "Doña Lupe",
+        "text": "Buenos días, vecinos. ¿De quién es la camioneta blindada que está en el lugar de las quesadillas?"
+      },
+      {
+        "kind": "mirrey",
+        "who": "Mirrey",
+        "text": "mía jaja ahorita la muevo"
+      },
+      {
+        "kind": "lupe",
+        "who": "Doña Lupe",
+        "text": "Eso dijo el martes."
+      },
+      {
+        "kind": "casero",
+        "who": "El Casero",
+        "text": "Les informo que sube la renta por plusvalía. La plusvalía es que ya cambié el foco."
+      },
+      {
+        "kind": "asamblea",
+        "who": "Asambleísta",
+        "text": "Compañeros, propongo asamblea permanente."
+      },
+      {
+        "kind": "godin",
+        "who": "Godín",
+        "text": "¿Lo vemos en un quick call?"
+      },
+      {
+        "kind": "taquero",
+        "who": "Taquero",
+        "text": "Yo pongo los tacos. ¿Con todo o con miedo?"
+      },
+      {
+        "kind": "sys",
+        "who": "",
+        "text": "El Desarrollador se unió con el enlace del grupo"
+      },
+      {
+        "kind": "dev",
+        "who": "El Desarrollador",
+        "text": "¡Hola, vecinos! Vamos a respetar la esencia del barrio."
+      },
+      {
+        "kind": "sys",
+        "who": "",
+        "text": "Doña Lupe cambió el nombre del grupo a «GUERRA»"
+      },
+      {
+        "kind": "me",
+        "who": "",
+        "text": "¿Dónde me formo?"
+      }
+    ]
+  },
+  "ages": {
+    "title": "Cuatro edades. Un solo código postal que no te alcanza.",
+    "intro": "Avanzas de edad y se abren edificios, mejoras y tropas. El personaje es el mismo. La colonia, no.",
+    "how": "¿Y cómo acaba?",
+    "back": "Regresar al principio",
+    "scene": "escena de la campaña",
+    "list": [
+      {
+        "n": "1",
+        "title": "Edad Foránea",
+        "price": "$1,800 al mes. No incluye agua, luz, gas ni dignidad.",
+        "quote": "«Está chiquito, pero tiene mucha luz natural».",
+        "body": "El casero dice «luz natural» porque falta un pedazo de techo. Tú traes dos maletas, una bocina con más kilómetros que tú y la firme convicción de que el metro queda cerquita."
+      },
+      {
+        "n": "2",
+        "title": "Edad Universitaria",
+        "price": "CU, 3:47 a. m.",
+        "quote": "«Es plan tranqui, nomás traje tres litros de aguas locas».",
+        "body": "Discutes el futuro del país sentado sobre lava volcánica y entregas el ensayo a las 11:59. La revolución empieza mañana. Hoy hay asamblea, y la asamblea trae bocina."
+      },
+      {
+        "n": "3",
+        "title": "Edad Godín",
+        "price": "Junta de 8:00. Pudo ser un correo.",
+        "quote": "«¿Lo alineamos en un quick call?».",
+        "body": "Cambiaste la mochila por un gafete y la revolución por vales de despensa. Dominas Excel, los tacos de canasta y el noble arte de parecer en llamada en Teams."
+      },
+      {
+        "n": "4",
+        "title": "Edad de la Gentrificación",
+        "price": "$38,000 al mes. Es el mismo cuarto.",
+        "quote": "«Es un mezcal de autor con notas de nostalgia».",
+        "body": "Vistes de lino, preguntas de dónde viene el hielo y tu café tiene biografía. Lo dijiste tú. En voz alta. Felicidades: ahora el problema eres tú."
+      }
+    ]
+  },
+  "cast": {
+    "title": "Escoge a tu gallo",
+    "aria": "El personaje elegido, en movimiento",
+    "list": [
+      {
+        "id": "taquero",
+        "name": "Taquero",
+        "joke": "Abre cuando sales de la fiesta. Eso es servicio público.",
+        "move": "<b>Pone el puesto:</b> tres bancos, un trompo y cero permisos. Cierra la avenida 20 segundos y el rival da la vuelta o se forma.",
+        "acts": [
+          {
+            "act": "salsa",
+            "label": "Aventar salsa"
+          },
+          {
+            "act": "chop",
+            "label": "Tasajear"
+          },
+          {
+            "act": "serve",
+            "label": "Despachar"
+          }
+        ]
+      },
+      {
+        "id": "asambleista",
+        "name": "Asambleísta",
+        "joke": "La asamblea empezó en marzo. Todavía no hay quórum.",
+        "move": "<b>Plantón:</b> se sienta en la avenida y nadie pasa por 20 segundos. Se van cuando les cumplan, o a la hora de la comida.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Megafonazo"
+          },
+          {
+            "act": "serve",
+            "label": "Plantón"
+          },
+          {
+            "act": "flourish",
+            "label": "Lucirse"
+          }
+        ]
+      },
+      {
+        "id": "godin",
+        "name": "Godín",
+        "joke": "final_v7_FINAL_ok.pptx es un arma. Pregúntale a quien quieras.",
+        "move": "<b>Junta:</b> atrapa a todos los rivales de la zona en una reunión de 3 segundos. Pudo ser un correo.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Atacar"
+          },
+          {
+            "act": "serve",
+            "label": "Convocar junta"
+          },
+          {
+            "act": "flourish",
+            "label": "Lucirse"
+          }
+        ]
+      },
+      {
+        "id": "mirrey",
+        "name": "Mirrey",
+        "joke": "Pidió valet. Para su tanque.",
+        "move": "<b>Tarjetazo:</b> compra un edificio vacío con la tarjeta de su papá. Preguntó el precio enfrente de todos.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Atacar"
+          },
+          {
+            "act": "serve",
+            "label": "Tarjetazo"
+          },
+          {
+            "act": "flourish",
+            "label": "Lucirse"
+          }
+        ]
+      },
+      {
+        "id": "broker",
+        "name": "Broker",
+        "joke": "Ya tiene un render de usos mixtos de tu cocina.",
+        "move": "<b>Render:</b> en 12 segundos el edificio del rival es tuyo. En el dibujo hay árboles. Y globos.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Atacar"
+          },
+          {
+            "act": "serve",
+            "label": "Sacar el render"
+          },
+          {
+            "act": "flourish",
+            "label": "Lucirse"
+          }
+        ]
+      },
+      {
+        "id": "barista",
+        "name": "Barista",
+        "joke": "El grano tiene biografía. Quien lo sirve tiene tres trabajos.",
+        "move": "<b>Shot extra:</b> no pelea. Cura al más golpeado y pone a los vecinos a chambear 25% más rápido.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Servir"
+          },
+          {
+            "act": "flourish",
+            "label": "Arte latte"
+          },
+          {
+            "act": "party",
+            "label": "Festejar"
+          }
+        ]
+      },
+      {
+        "id": "bicitaxista",
+        "name": "Bicitaxista",
+        "joke": "Conoce una calle que no sale en ninguna app.",
+        "move": "<b>Se lleva el mandado:</b> le roba la carga a los obreros del rival y se la trae a tu casa. No pregunten.",
+        "acts": [
+          {
+            "act": "steal",
+            "label": "Robar carga"
+          },
+          {
+            "act": "carry",
+            "label": "Huir con todo"
+          },
+          {
+            "act": "flourish",
+            "label": "Lucirse"
+          }
+        ]
+      },
+      {
+        "id": "foraneo",
+        "name": "Foráneo",
+        "joke": "Llegó con una maleta y veinte departamentos guardados que ya estaban rentados.",
+        "move": "<b>Tu obrero:</b> junta, construye, repara y planta. No pelea. Bastante tiene con el casero.",
+        "acts": [
+          {
+            "act": "work",
+            "label": "Chambear"
+          },
+          {
+            "act": "carry",
+            "label": "Cargar"
+          },
+          {
+            "act": "flourish",
+            "label": "Lucirse"
+          }
+        ]
+      }
+    ]
+  },
+  "factions": {
+    "title": "Cuatro bandos. Cero acuerdos de condominio.",
+    "aria": "Elige un bando",
+    "list": [
+      {
+        "id": "regios",
+        "name": "Regios",
+        "quote": "«¿Cómo que aquí no aceptan dólares?»",
+        "joke": "Llegaron con hielera, asador y la noticia de que en Monterrey todo está mejor. No son codos: son eficientes. Te lo explican mientras dividen la cuenta con calculadora.",
+        "detail": "Sus obreros cargan más por viaje. Desde la segunda edad compran dólares baratos y los venden caros."
+      },
+      {
+        "id": "poblanos",
+        "name": "Poblanos",
+        "quote": "«El mole no se negocia»",
+        "joke": "Educadísimos. Te piden permiso, te tumban la vecindad y todavía te mandan con itacate. Es como discutir con tu suegra: ya perdiste, pero cenaste.",
+        "detail": "Edificios 20% más resistentes, bardas de talavera y un mole que se cocina 60 segundos y levanta a toda la banda. El Taquero solo pelea con ellos."
+      },
+      {
+        "id": "oaxaquenos",
+        "name": "Oaxaqueños",
+        "quote": "«Tranquilos, esto ya está organizado. Desde hace tres generaciones»",
+        "joke": "Mientras tú haces un grupo para decidir quién hace el grupo, ellos ya levantaron el cuartel, la cocina y la fiesta del cuartel. El mezcal no es vicio: es logística.",
+        "detail": "Juntan recursos un tercio más rápido. Con tequio, dos construyen como tres y tres como seis. Sus edificios aguantan 10% menos."
+      },
+      {
+        "id": "veracruzanos",
+        "name": "Veracruzanos",
+        "quote": "«¡Súbele, que no se oye hasta Cibeles!»",
+        "joke": "Llegan primero, hablan más fuerte y ya te alburearon antes de decirte su nombre. La bocina no es decoración: es artillería. Los vecinos se quejaron. Le subieron.",
+        "detail": "Todos caminan 50% más rápido y sus bocinas hacen que la banda pegue más seguido. A cambio, sus edificios son ligeros y sus peleadores cuestan más."
+      }
+    ]
+  },
+  "street": {
+    "title": "Súbale, súbale, hay lugar",
+    "intro": "El camión del gas no es adorno: pasa por tu calle a media batalla. Pícale. Tus vecinos ya están despiertos de todos modos.",
+    "film": "Partida real: pasan el gas, el fierro viejo y la hora pico",
+    "sounds": [
+      {
+        "id": "big_gas",
+        "sound": "gas",
+        "name": "El gas",
+        "body": "Siete de la mañana. Domingo."
+      },
+      {
+        "id": "big_pesero",
+        "sound": "pesero",
+        "name": "El pesero",
+        "body": "Hay lugar. No hay lugar."
+      },
+      {
+        "id": "big_fierro",
+        "sound": "fierro",
+        "name": "El fierro viejo",
+        "body": "Se lleva tu colchón y tu dignidad."
+      },
+      {
+        "id": "big_basura",
+        "sound": "campana",
+        "name": "La campana",
+        "body": "Tienes cuarenta segundos y estás en pijama."
+      },
+      {
+        "id": "st_tortas",
+        "sound": "tortas",
+        "name": "Las tortas",
+        "body": "Una cubana pesa más que tu depósito."
+      },
+      {
+        "id": "st_quesas",
+        "sound": "quesadilla",
+        "name": "Las quesadillas",
+        "body": "¿Con queso? Aquí sí se pregunta."
+      }
+    ]
+  },
+  "city": {
+    "title": "La ciudad también se mete",
+    "films": [
+      {
+        "id": "emos",
+        "name": "Emos contra punks, Glorieta de Insurgentes",
+        "body": "Marzo de 2008, versión jugable. Nadie se pega. Todos se gritan. Al final, cada quien a su Metro."
+      },
+      {
+        "id": "partido",
+        "name": "Estadio Universitario",
+        "body": "Hay partido. Nadie entra, nadie sale y tu ejército se queda viendo el juego."
+      },
+      {
+        "id": "escuela",
+        "name": "Castillo de Chapultepec",
+        "body": "Llegó la excursión de la primaria. La guerra hace tregua. Nadie se suelte de la cuerda."
+      },
+      {
+        "id": "lluvia",
+        "name": "La lluvia de las cinco",
+        "body": "Puntual, a diferencia de todos los que empapa."
+      },
+      {
+        "id": "pelea",
+        "name": "La bronca",
+        "body": "Godínez a distancia, taqueros al frente, baristas curando con un shot extra."
+      }
+    ],
+    "mapsTitle": "Ocho mapas",
+    "playable": [
+      {
+        "name": "La Roma, en tres tamaños",
+        "body": "La Glorieta de Cibeles, en disputa desde antes del primer café de especialidad."
+      },
+      {
+        "name": "Narvarte",
+        "body": "Cuadras parejitas y nadie que sepa dónde estacionarse."
+      },
+      {
+        "name": "Copilco",
+        "body": "A un paso de CU. Aquí empieza la campaña (y el insomnio)."
+      },
+      {
+        "name": "Insurgentes",
+        "body": "La glorieta del metro, calle por calle. Bajar es fácil; salir por donde querías, no tanto."
+      },
+      {
+        "name": "Estadio Universitario",
+        "body": "Cuando empieza el partido, nadie entra y nadie sale."
+      },
+      {
+        "name": "Castillo de Chapultepec",
+        "body": "Un castillo en un cerro. Lo quieren todos los generales y todos los influencers."
+      }
+    ]
+  },
+  "modes": {
+    "title": "Cinco formas de armarla",
+    "list": [
+      {
+        "tag": "Escaramuza",
+        "title": "Tú contra la compu",
+        "body": "Tres niveles: de la que apenas va aprendiendo a la que te lee la jugada."
+      },
+      {
+        "tag": "Campaña",
+        "title": "Cuatro actos",
+        "body": "De Copilco a La Roma, donde te espera El Desarrollador en persona."
+      },
+      {
+        "tag": "Maravilla",
+        "title": "Obra monumental",
+        "body": "Constrúyela y defiéndela 90 segundos sin que te la clausuren."
+      },
+      {
+        "tag": "2 contra 2",
+        "title": "Con la compu de aliada",
+        "body": "Como trabajo en equipo, pero aquí tu compa sí hace su parte."
+      },
+      {
+        "tag": "Sala privada",
+        "title": "En línea con amigos",
+        "body": "Uno contra uno o dos contra dos, con ese cuate que dice que era buenísimo en los noventa."
+      }
+    ]
+  },
+  "soon": {
+    "title": "Próximamente (o eso dice el render)",
+    "devAlt": "El Desarrollador, sonriendo, con una grúa detrás",
+    "dev": "«Hola, soy El Desarrollador. Nada de esto se puede jugar todavía. Los árboles tampoco existen. Entrega estimada: sí».",
+    "flag": "Todavía no se juega.",
+    "concept": "arte conceptual",
+    "list": [
+      {
+        "id": "alebrije",
+        "name": "Catapulta de Alebrije",
+        "kind": "Unidad de asedio, Oaxaqueños.",
+        "body": "Cuerpo de jaguar, cuernos de venado y una cola que avienta molcajetes. Tallada por tres generaciones y pintada a mano, puntito por puntito. Tumba lofts desde media cuadra."
+      },
+      {
+        "id": "trajinera",
+        "name": "Trajinera de Asalto",
+        "kind": "Unidad anfibia, Veracruzanos. Estrena mapa: Xochimilco.",
+        "body": "Trío en vivo, tres bocinas y toldo de colores. Llega por el agua, cobra por canción y no se va hasta que alguien pide «El rey»."
+      },
+      {
+        "id": "cocinera",
+        "name": "Cocinera de Batalla",
+        "kind": "Unidad de apoyo, Poblanos.",
+        "body": "Nadie se muere con el estómago lleno. Cura a los suyos a cucharadas y no acepta un «ya comí» como respuesta."
+      },
+      {
+        "id": "centro",
+        "name": "Centro Histórico",
+        "kind": "Mapa.",
+        "body": "Mármol, cúpulas y cuatro siglos de marchas. Hoy hay tres. La que ibas a esquivar y otras dos."
+      },
+      {
+        "id": "coyoacan",
+        "name": "Coyoacán",
+        "kind": "Mapa.",
+        "body": "La revolución será artesanal. Dos por cien. Se aceptan trueques y opiniones no solicitadas."
+      },
+      {
+        "id": "santafe",
+        "name": "Santa Fe",
+        "kind": "Mapa.",
+        "body": "Está a doce kilómetros. Sal ayer. El mirrey llega en helicóptero porque nunca entendió la rampa."
+      }
+    ]
+  },
+  "games": {
+    "title": "Tres juegos. La misma bronca.",
+    "rtsAlt": "Pelea por la fuente de Cibeles en Battle for La Roma",
+    "rtsBody": "La guerra completa: juntas recursos, armas tu base y disputas La Roma en tiempo real. Hay partidas de cinco minutos para cuando «ya vas en camino».",
+    "rtsPlay": "Entrarle",
+    "pocketAlt": "Partida real de Hora Pico: los vecinos defienden un depa de la avenida",
     "pocketBody": "Cinco juegos cortos para una mano.",
-    "pocketJoke": "La pelea por la colonia, en lo que llega el micro.",
-    "pocketPlay": "Jugar gratis",
+    "pocketJoke": "La otra va agarrada del tubo.",
+    "pocketPlay": "Súbale",
     "install": "Instalar",
-    "rtsAlt": "Una partida de estrategia: dos bandos se encuentran frente a la fuente de Cibeles",
-    "rtsTag": "Estrategia · Celular, navegador y macOS",
-    "rtsBody": "Junta recursos, arma tu base y disputa La Roma en tiempo real. En el celular juegas con los dedos, y hay partidas cortas de unos cinco minutos.",
-    "rtsPlay": "Jugar ahora",
-    "rtsMac": "Para macOS",
-    "meteoroAlt": "Cuatro carritos de juguete cruzan un puente de madera sobre un mantel de cuadros",
-    "meteoroTag": "Carreras · En línea · Celular o compu",
-    "meteoroBody": "Carritos de juguete, las mesas de la colonia y tres rivales. Encuentra carrera en línea en menos de 25 segundos o mándale el código de tu sala a tus cuates.",
-    "meteoroPlay": "Correr en Meteoro",
-    "rtsAndroid": "App para Android",
-    "rtsIphone": "Ponlo en tu iPhone"
+    "meteoroAlt": "Carritos de juguete cruzan una mesa en Meteoro",
+    "meteoroBody": "Los pleitos de la colonia, resueltos con carritos sobre la mesa del comedor. En línea, contra tus cuates o contra quien caiga.",
+    "meteoroPlay": "Arrancar"
+  },
+  "faq": {
+    "title": "Lo que va a preguntar tu tía",
+    "items": [
+      {
+        "q": "¿Y qué es eso, mijo?",
+        "a": "Un juego gratis de estrategia en tiempo real (RTS) en una Ciudad de México de ficción. Juntas recursos, levantas tu base, entrenas a tu banda y peleas por la colonia contra la computadora o en línea. Se juega en Android, iPhone, navegador y macOS, en español y en inglés."
+      },
+      {
+        "q": "¿Cuánto cuesta?",
+        "a": "Nada, tía. Es gratis en el celular, en el navegador y en la Mac. Lo caro es vivir en La Roma."
+      },
+      {
+        "q": "¿Se puede en el celular? ¿Y en Windows?",
+        "a": "Sí. En Android puedes bajar la app desde itch.io; tu teléfono te pedirá permiso para instalarla, porque todavía no está en Google Play. En iPhone se juega en Safari y se agrega a la pantalla de inicio. En Windows se juega en el navegador. Battle for La Roma Pocket y Meteoro también corren en celular y en computadora."
+      },
+      {
+        "q": "¿Es de estrategia de verdad o nomás de picarle?",
+        "a": "Sí. Economía, construcción, cuatro edades, combate y control de territorio, todo en tiempo real. Si te gustan los RTS clásicos, aquí estás en tu casa (y sin aval)."
+      },
+      {
+        "q": "¿Cuánto dura una partida?",
+        "a": "Las cortas, unos cinco minutos. Las completas, con sus cuatro edades, duran más. Como las visitas. En el celular empiezas con las cortas."
+      },
+      {
+        "q": "¿Tengo que ser chilango para entenderle?",
+        "a": "No. Las reglas y los objetivos se entienden solos; los chistes son el pilón. Si no agarras uno, igual puedes ganar la partida."
+      },
+      {
+        "q": "¿En qué idioma está?",
+        "a": "En español y en inglés: la página y el juego. El juego arranca en el idioma de tu celular, navegador o computadora, y lo cambias cuando quieras en Ajustes → Idioma."
+      },
+      {
+        "q": "¿Se puede jugar con amigos?",
+        "a": "Sí. En el menú creas una sala privada, mandas el código y juegan uno contra uno o dos contra dos, cada quien en su celular o computadora."
+      },
+      {
+        "q": "¿Hay tabla de puntos para presumir?",
+        "a": "Sí. Cada partida que terminas contra la computadora te da puntos en La Tabla, y cada día hay una pelea igual para todo el mundo. Si te fue bien, mándale el reto por enlace a quien más te presuma."
+      },
+      {
+        "q": "¿Se guarda mi progreso?",
+        "a": "Sí, en tu dispositivo, sin cuentas ni nube. Si borras los datos del navegador o la app, se va tu avance; para llevarte una partida a otro lado, expórtala desde Ajustes."
+      },
+      {
+        "q": "¿Y no me van a robar mis datos?",
+        "a": "Solo estadísticas anónimas de juego: un ID al azar de tu dispositivo, las partidas que empiezas y terminas y qué tablas abres. También se mandan las partidas que terminas contra la computadora, para que nuestro servidor las repita y te dé tus puntos; en la tabla sales con un nombre inventado, nunca con el tuyo. Nada de nombre, correo, cuenta ni nada que escribas. Nos sirven para saber si la gente regresa a jugar otra partida, y borramos todo a los 30 días."
+      },
+      {
+        "q": "¿Sí sale la Glorieta de Cibeles?",
+        "a": "Sí: es el corazón del mapa de La Roma y el punto que todos quieren controlar. ¿Dónde más iba a ser la bronca?"
+      }
+    ]
+  },
+  "final": {
+    "title": "¿Tú y <span>cuántos más?</span>",
+    "body": "La Roma no se va a esperar a que acabes tu café.",
+    "cta": "Jugar gratis",
+    "aria": "De noche, las dos bandas cenan tacos juntas frente a Cibeles"
   },
   "install": {
-    "eyebrow": "Abre directo desde tu pantalla de inicio",
     "title": "Instalar Battle for La Roma Pocket",
     "intro": "Se instala como una app web y abre directamente su hub. No necesitas pasar por una tienda.",
     "iosTitle": "iPhone o iPad",
@@ -66,388 +662,7 @@
     "installed": "Battle for La Roma Pocket se instaló.",
     "cancelled": "No se instaló. Puedes intentarlo otra vez."
   },
-  "suggest": {
-    "text": "This page is also available in English.",
-    "action": "Read in English",
-    "dismiss": "Seguir en español"
-  },
-  "nav": {
-    "label": "Principal",
-    "items": [
-      {
-        "href": "#universo",
-        "label": "Juegos"
-      },
-      {
-        "href": "#jugar",
-        "label": "Cómo se juega"
-      },
-      {
-        "href": "#edades",
-        "label": "Edades"
-      },
-      {
-        "href": "#bandos",
-        "label": "Bandos"
-      },
-      {
-        "href": "#modos",
-        "label": "Modos"
-      },
-      {
-        "href": "#ciudad",
-        "label": "La ciudad"
-      },
-      {
-        "href": "#preguntas",
-        "label": "Preguntas"
-      }
-    ],
-    "cta": "Ver juegos",
-    "menu": "Menú",
-    "close": "Cerrar menú"
-  },
-  "hero": {
-    "game": "Battle for La Roma · juego de estrategia",
-    "title": "Del cuarto de azotea <span>al rooftop</span> con reservación.",
-    "lede": "Un RTS clásico en una Ciudad de México de ficción. Junta recursos, levanta tu base, recluta a tu banda y avanza cuatro edades hasta quedarte con La Roma.",
-    "cta": "Elige tu juego",
-    "more": "Conoce más",
-    "ctaWeb": "Jugar gratis ahora",
-    "facts": "Gratis · Android, iPhone, navegador y macOS · Campaña, escaramuzas y salas privadas en línea",
-    "artAlt": "Arte conceptual: los cuatro bandos se pelean la Glorieta de Cibeles en Roma Norte"
-  },
-  "ticker": {
-    "aria": "Noticias de la colonia",
-    "pause": "Pausar noticias",
-    "play": "Reanudar noticias",
-    "items": [
-      "Última hora: mirrey pide valet para su tanque",
-      "La asamblea de CU entra a su día 47",
-      "Café de especialidad ya cobra por olerlo",
-      "Godín pide home office en plena batalla",
-      "Insurgentes reporta tráfico normal (o sea, horrible)"
-    ]
-  },
-  "play": {
-    "eyebrow": "01 · Manual de supervivencia",
-    "title": "Esto no es un <span>brunch.</span><br>Es un RTS.",
-    "intro": "Construye, junta recursos, recluta y conquista en tiempo real, como en los clásicos con los que creciste. Nomás que aquí el mapa tiene baches y una glorieta vale más que tu depa.",
-    "features": [
-      {
-        "tag": "Construye",
-        "title": "De lote baldío a imperio",
-        "body": "Levanta tu puesto de mando, vivienda y cuarteles. Expándete antes de que llegue alguien con un render de usos mixtos y una lona de «Próximamente»."
-      },
-      {
-        "tag": "Recolecta",
-        "title": "El dinero no crece en jacarandas",
-        "body": "Comida, Materiales, Varos y Terrenos. Pon a chambear a tu gente y cuida los viajes: cada vuelta cuenta, como en el Metrobús a la hora pico."
-      },
-      {
-        "tag": "Conquista",
-        "title": "El que controla el centro, manda",
-        "body": "Entrena tropas, explora el mapa y gana tumbando la vecindad rival o aguantando en el centro hasta que se acabe el reloj. El enemigo no se va a desalojar solo."
-      }
-    ],
-    "shotAlt": "Captura de partida: dos bandos se encuentran frente a la fuente de Cibeles",
-    "shotCaption": "Captura real · La Glorieta de Cibeles",
-    "resourcesTitle": "Los cuatro recursos",
-    "resources": [
-      {
-        "img": "res-comida",
-        "name": "Comida",
-        "body": "Tacos, mercados y huertos urbanos. Nadie conquista nada con hambre."
-      },
-      {
-        "img": "res-materiales",
-        "name": "Materiales",
-        "body": "Ladrillo, varilla y lo que sobró de la obra de enfrente."
-      },
-      {
-        "img": "res-varos",
-        "name": "Varos",
-        "body": "La lana. Sin varos no hay tropas, y sin tropas no hay colonia."
-      },
-      {
-        "img": "res-terrenos",
-        "name": "Terrenos",
-        "body": "El recurso más disputado de la ciudad. Pregúntale a cualquier casero."
-      }
-    ]
-  },
-  "ages": {
-    "eyebrow": "02 · Ascenso social no solicitado",
-    "title": "Cuatro edades.<br><span>Un solo código postal</span><br>que no te alcanza.",
-    "intro": "Aquí no se avanza de la Edad de Piedra a la de Bronce: se avanza de foráneo con maletas a gente que dice «terroir» sin ironía. Cada edad desbloquea edificios, tecnologías y tropas nuevas. <strong>El personaje no cambió. Su colonia sí.</strong>",
-    "from": "Dos maletas",
-    "to": "Menú degustación",
-    "track": "Las cuatro edades del juego",
-    "cards": [
-      {
-        "img": "age-foranea",
-        "title": "Edad<br>Foránea",
-        "stamp": "$1,800/mes*",
-        "quote": "«Está chiquito, pero tiene mucha luz natural».",
-        "who": "El casero, sobre un cuarto de azotea en la Doctores.",
-        "body": "Dos maletas, una bocina con más kilómetros que tú y la firme convicción de que el metro queda «cerquita». Llegaste a conquistar la capital. Primero hay que conseguir garrafón.",
-        "alt": "Captura de partida en la primera edad: una vecindad, unos cuantos trabajadores y un lote baldío",
-        "numeral": "I · El origen"
-      },
-      {
-        "img": "age-universitaria",
-        "title": "Edad<br>Universitaria",
-        "stamp": "CU · 3:47 a. m.",
-        "quote": "«Es plan tranqui, nomás traje tres litros de aguas locas».",
-        "who": "El que nunca trae nada tranqui.",
-        "body": "Ya sabes transbordar en Centro Médico, discutes el futuro del país sentado sobre lava volcánica y entregas el ensayo a las 11:59. La revolución empieza mañana. Hoy hay fiesta.",
-        "alt": "Captura de partida: la base crece con tortería, notaría, bodega y cuartel",
-        "numeral": "II · El despertar"
-      },
-      {
-        "img": "age-godin",
-        "title": "Edad<br>Godín",
-        "stamp": "Junta 8:00 a. m.",
-        "quote": "«¿Lo alineamos en un quick call?».",
-        "who": "Tu jefe, desde una junta que pudo ser correo.",
-        "body": "Cambiaste la mochila por un gafete y la revolución por vales de despensa. Dominas Excel, los tacos de canasta y el noble arte de verte ocupado en Teams.",
-        "alt": "Captura de partida al atardecer: una banda toma la fuente de Cibeles",
-        "numeral": "III · La caída"
-      },
-      {
-        "img": "age-gentrificacion",
-        "title": "Edad de la<br>Gentrificación",
-        "stamp": "Menú degustación",
-        "quote": "«Es un mezcal de autor con notas de nostalgia».",
-        "who": "Tú. Tú dijiste eso. En voz alta.",
-        "body": "Vistes de lino, preguntas de dónde viene el hielo y tu café tiene biografía. Tu contrato de arrendamiento, cláusulas en inglés. Felicidades: ahora el problema eres tú.",
-        "alt": "Captura de partida de noche: dos bandos se encuentran en la Glorieta de los Insurgentes",
-        "numeral": "IV · El jefe final"
-      }
-    ],
-    "footnote": "*No incluye agua, luz, gas ni dignidad.",
-    "epilogueTitle": "De aguas locas en CU a cocteles de autor en Polanco.",
-    "epilogueBody": "Cuatro edades de progreso. Ninguna incluye recuperar el depósito del cuarto de azotea.",
-    "epilogueCta": "Empieza tu ascenso",
-    "caption": "Las imágenes de las edades son capturas reales del juego."
-  },
-  "factions": {
-    "eyebrow": "03 · Elige con quién te vas a pelear",
-    "title": "Cuatro bandos.<br><span>Cero acuerdos</span><br>de condominio.",
-    "intro": "Todos llegaron con un plan. Ninguno contempló el tráfico de Insurgentes. Cada bando juega distinto: elige uno para ver su estrategia.",
-    "groupLabel": "Elige un bando",
-    "list": [
-      {
-        "id": "regios",
-        "name": "Regios",
-        "short": "Inversión agresiva: cargan más, pagan más.",
-        "quote": "«¿Cómo que aquí no aceptan dólares?»",
-        "detail": "Sus trabajadores cargan más en cada viaje, así que la economía despega rápido. A cambio, cada combatiente cuesta un Varo extra. Aquí el presupuesto manda… y se nota.",
-        "alt": "Retrato conceptual del bando Regios",
-        "unitName": "Mirrey (Tarjetazo)",
-        "unitBody": "Llega en camioneta blindada y resuelve todo con tarjeta corporativa. Élite carísima: su tarjetazo deja al enemigo sin saber qué pasó."
-      },
-      {
-        "id": "poblanos",
-        "name": "Poblanos",
-        "short": "Defensa terca: edificios que no se caen.",
-        "quote": "«El mole no se negocia»",
-        "detail": "Sus edificios aguantan 20 % más. Sus trabajadores cargan menos, así que conviene planear bien los viajes. Lentos, pero de aquí no los mueve nadie.",
-        "alt": "Retrato conceptual del bando Poblanos",
-        "unitName": "Cocinera de Batalla",
-        "unitBody": "Cura a los suyos y sube la producción de Comida. Ningún ejército pelea bien sin desayunar."
-      },
-      {
-        "id": "oaxaquenos",
-        "name": "Oaxaqueños",
-        "short": "Economía veloz: juntan y construyen más rápido.",
-        "quote": "«Tranquilos, esto ya está organizado. Desde hace tres generaciones»",
-        "detail": "Recolectan más rápido y le echan la mano a la construcción. Sus edificios son más ligeros: una economía veloz necesita a alguien que la cuide.",
-        "alt": "Retrato conceptual del bando Oaxaqueños",
-        "unitName": "Catapulta de Alebrije",
-        "unitBody": "Asedio de largo alcance con forma de criatura fantástica. Artesanía pesada, en el sentido más literal."
-      },
-      {
-        "id": "veracruzanos",
-        "name": "Veracruzanos",
-        "short": "Velocidad y comercio: siempre llegan primero.",
-        "quote": "«¡Súbele, que no se oye hasta Cibeles!»",
-        "detail": "Se mueven más rápido y le sacan más al comercio, ideales para abrir rutas. Sus edificios son ligeros, así que no descuides la base mientras andas conquistando calles.",
-        "alt": "Retrato conceptual del bando Veracruzanos",
-        "unitName": "Trajinera de Asalto",
-        "unitBody": "Unidad anfibia para mapas con canales. Llega por el agua, con todo y toldo de colores."
-      }
-    ],
-    "note": "Bandos ficticios con estrategias de juego, no retratos de nadie. Ningún regio salió lastimado en la elaboración de esta página (bueno, quizá uno, pero ya pidió el reembolso).",
-    "unitLabel": "Unidad única · en desarrollo"
-  },
-  "modes": {
-    "eyebrow": "04 · Lo que ya puedes jugar",
-    "title": "Cinco formas<br>de <span>armarla.</span>",
-    "intro": "Todo esto ya viene en las versiones gratuitas para celular, navegador y macOS. Sin invitación, sin lista de espera, sin cover.",
-    "list": [
-      {
-        "tag": "Escaramuza",
-        "title": "Tú contra la IA",
-        "body": "Ocho mapas, tres de ellos sacados de calles reales: la Roma Norte, el estadio universitario y el Castillo de Chapultepec, y tres niveles de dificultad: desde la IA que apenas va aprendiendo hasta la que te lee la jugada.",
-        "icon": "prop-barrier"
-      },
-      {
-        "tag": "Campaña",
-        "title": "Cuatro actos",
-        "body": "De Copilco a Narvarte y de ahí a La Roma, donde te espera El Desarrollador en persona. Tu avance se guarda en tu equipo.",
-        "icon": "prop-metro"
-      },
-      {
-        "tag": "Maravilla",
-        "title": "Obra monumental",
-        "body": "Constrúyela en la Edad Godín y defiéndela 90 segundos. Como toda obra en la CDMX, lo difícil es que no te la clausuren.",
-        "icon": "prop-kiosk"
-      },
-      {
-        "tag": "2 contra 2",
-        "title": "Con IA aliada",
-        "body": "Tú y una IA con economía propia contra otras dos. Como un trabajo en equipo, pero aquí tu compa sí hace su parte.",
-        "icon": "prop-couple"
-      },
-      {
-        "tag": "Sala privada",
-        "title": "En línea con amigos",
-        "body": "Crea una sala, comparte el código y juega uno contra uno o dos contra dos. La amistad que sobreviva es la de verdad.",
-        "icon": "prop-phone"
-      }
-    ]
-  },
-  "city": {
-    "eyebrow": "05 · Te damos la bienvenida a la ciudad donde todo queda a 40 minutos",
-    "title": "La CDMX es el<br><span>campo de batalla.</span>",
-    "intro": "Calles, colonias y glorietas que reconoces, o que por lo menos te suenan de algún reel.",
-    "playableTitle": "Jugable hoy",
-    "playable": [
-      {
-        "name": "La Roma · tres tamaños",
-        "body": "La Glorieta de Cibeles, en disputa desde antes de que abriera el primer café de especialidad."
-      },
-      {
-        "name": "Narvarte",
-        "body": "Cuadras parejitas, ejes viales y nadie que sepa dónde estacionarse."
-      },
-      {
-        "name": "Copilco",
-        "body": "A un paso de CU. Aquí empieza la campaña (y el insomnio)."
-      },
-      {
-        "name": "Insurgentes",
-        "body": "La glorieta del metro, calle por calle. Bajar es fácil; salir por donde querías, no tanto."
-      },
-      {
-        "name": "Estadio Universitario",
-        "body": "Hay partido. Cuando empieza, nadie entra y nadie sale."
-      },
-      {
-        "name": "Castillo de Chapultepec",
-        "body": "Un castillo en un cerro: la ventaja de altura que todo general (y todo influencer) quiere."
-      }
-    ],
-    "visionTitle": "Próximamente (o eso dice el render)",
-    "vision": [
-      {
-        "img": "lm-bellas",
-        "name": "Centro Histórico",
-        "body": "Mármol, cúpulas y cuatro siglos de marchas. Aquí hasta las palomas tienen historia."
-      },
-      {
-        "img": "lm-coyoacan",
-        "name": "Coyoacán",
-        "body": "La revolución será artesanal. Se aceptan trueques y opiniones no solicitadas."
-      },
-      {
-        "img": "lm-xochimilco",
-        "name": "Xochimilco",
-        "body": "Batallas en trajinera. Los mariachis cuentan como refuerzos."
-      },
-      {
-        "img": "lm-santafe",
-        "name": "Santa Fe",
-        "body": "Refuerzos corporativos. Hora estimada de llegada: después de la hora pico."
-      }
-    ],
-    "caption": "Imágenes de la ciudad y los monumentos: arte conceptual. Hoy se juega en los seis lugares de la lista.",
-    "battlefieldAlt": "Arte conceptual: el campo de batalla de Roma Norte alrededor de la Glorieta de Cibeles",
-    "battlefieldCaption": "Así planeamos la Roma: avenidas, azoteas, taquerías y Cibeles al centro."
-  },
-  "poster": {
-    "eyebrow": "Comunicado urgente de la asamblea vecinal",
-    "title": "Del cuarto de azotea<br><em>al rooftop con reservación.</em>",
-    "body": "Es gratis y cabe en tu celular. Ya no hay pretexto: aquí ni el tráfico te detiene.",
-    "top": "Volver arriba"
-  },
-  "faq": {
-    "eyebrow": "06 · Preguntas que haría tu tía en el grupo de la familia",
-    "title": "Antes de que se arme.",
-    "items": [
-      {
-        "q": "¿Qué es Battle for La Roma?",
-        "a": "Un juego gratis de estrategia en tiempo real (RTS) en una Ciudad de México de ficción. Juntas recursos, levantas tu base, entrenas a tu banda y peleas por la colonia contra la computadora o en línea. Se juega en Android, iPhone, navegador y macOS, en español y en inglés."
-      },
-      {
-        "q": "¿Es un juego de estrategia de verdad?",
-        "a": "Sí. Economía, construcción, cuatro edades, combate y control de territorio, todo en tiempo real. Si te gustan los RTS clásicos, aquí estás en tu casa (y sin aval)."
-      },
-      {
-        "q": "¿Cuánto cuesta?",
-        "a": "Nada. Es gratis en el celular, en el navegador y en macOS. Las únicas cuotas son las del mantenimiento del condominio, y esas no son nuestras."
-      },
-      {
-        "q": "¿Cuánto dura una partida?",
-        "a": "Las cortas, unos cinco minutos: lo que tarda en llegar el micro. Las completas, con sus cuatro edades, duran más. En el celular empiezas con las cortas."
-      },
-      {
-        "q": "¿Hay tabla de puntos?",
-        "a": "Sí. Cada partida que terminas contra la computadora te da puntos en La Tabla, y cada día hay una pelea igual para todo el mundo. Si te fue bien, mándale el reto por enlace a quien más te presuma."
-      },
-      {
-        "q": "¿Necesito ser de la CDMX para entenderle?",
-        "a": "No. Las reglas y los objetivos se entienden solos; las referencias son el pilón. Si no agarras un chiste, igual puedes ganar la partida."
-      },
-      {
-        "q": "¿En qué idioma está?",
-        "a": "En español y en inglés: la página y el juego. El juego arranca en el idioma de tu celular, navegador o computadora, y lo cambias cuando quieras en Ajustes → Idioma."
-      },
-      {
-        "q": "¿Cómo juego en línea con alguien?",
-        "a": "En el menú, crea una sala privada y comparte el código. Pueden jugar uno contra uno o dos contra dos, cada quien en su celular o computadora."
-      },
-      {
-        "q": "¿Funciona en el celular? ¿Y en Windows?",
-        "a": "Sí. En Android puedes bajar la app desde itch.io; tu teléfono te pedirá permiso para instalarla, porque todavía no está en Google Play. En iPhone se juega en Safari y se agrega a la pantalla de inicio. En Windows se juega en el navegador. Battle for La Roma Pocket y Meteoro también corren en celular y en computadora."
-      },
-      {
-        "q": "¿Se guarda mi progreso?",
-        "a": "Sí, en tu dispositivo, sin cuentas ni nube. Si borras los datos del navegador o la app, se va tu avance; para llevarte una partida a otro lado, expórtala desde Ajustes."
-      },
-      {
-        "q": "¿Recopilan algo sobre mí?",
-        "a": "Solo estadísticas anónimas de juego: un ID al azar de tu dispositivo, las partidas que empiezas y terminas y qué tablas abres. También se mandan las partidas que terminas contra la computadora, para que nuestro servidor las repita y te dé tus puntos; en la tabla sales con un nombre inventado, nunca con el tuyo. Nada de nombre, correo, cuenta ni nada que escribas. Nos sirven para saber si la gente regresa a jugar otra partida, y borramos todo a los 30 días."
-      },
-      {
-        "q": "¿La Glorieta de Cibeles sí sale?",
-        "a": "Sí: es el corazón del mapa de La Roma y el punto que todos quieren controlar. Ya sabías que la bronca iba a ser ahí."
-      }
-    ],
-    "tiaAlt": "Una vecina con su bolsa del mandado, lista para preguntar"
-  },
-  "footer": {
-    "tagline": "Hecho con amor a la CDMX y una sospecha razonable hacia los cafés que describen el agua.",
-    "play": "Jugar al RTS",
-    "mac": "Descargar para macOS",
-    "itch": "Ver los juegos espejo en itch.io",
-    "disclaimer": "Proyecto independiente de ficción y sátira. Los barrios, instituciones y culturas que aparecen inspiran un mundo imaginario; las bromas van contra situaciones y costumbres, nunca contra la dignidad de nadie. La portada, los bandos, las unidades únicas, la ciudad y los monumentos son arte conceptual; las edades y la sección de juego muestran capturas reales.",
-    "font": "Tipografía Anton, bajo licencia SIL Open Font License.",
-    "android": "App para Android"
-  },
   "iphone": {
-    "eyebrow": "iPhone y iPad",
     "title": "Battle for La Roma en tu pantalla de inicio",
     "intro": "Queda como una app: pantalla completa, ícono propio y partidas contra la computadora sin internet.",
     "steps": [
@@ -459,10 +674,24 @@
     "close": "Cerrar",
     "open": "Abrir el juego"
   },
+  "suggest": {
+    "text": "This page is also available in English.",
+    "action": "Read in English",
+    "dismiss": "Seguir en español"
+  },
   "notFound": {
     "title": "Esta calle ya no existe",
     "body": "O le cambiaron el nombre, o ya es un render. La Roma sigue donde siempre.",
     "home": "Ir al inicio",
     "play": "Jugar gratis"
+  },
+  "footer": {
+    "tagline": "Hecho con amor a la CDMX y una sospecha razonable hacia los cafés que describen el agua.",
+    "play": "Battle for La Roma",
+    "android": "App para Android",
+    "mac": "Descargar para macOS",
+    "itch": "Los juegos en itch.io",
+    "disclaimer": "Proyecto independiente de ficción y sátira. Los bandos son estrategias de juego, no retratos de nadie. Ningún regio salió lastimado; uno pidió el reembolso. Los personajes, edificios, videos y sonidos son del juego. La sección «Próximamente» es arte conceptual.",
+    "font": "Datos del mapa © OpenStreetMap contributors. Tipografías Bungee y Jersey 15, licencia SIL Open Font License."
   }
 }

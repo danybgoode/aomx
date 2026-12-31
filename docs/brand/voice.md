@@ -6,7 +6,9 @@ Status: **approved by the owner** (2026-11-05), with the note: don't shy away fr
 
 **The neighborhood chronicler (*el cronista de la colonia*).** A chilango who has lived through every rent increase, narrates the war for La Roma like the neighborhood WhatsApp group crossed with a football commentator, and includes themselves in the joke.
 
-It is affectionate with a bite: ironic, warm, specific, and never cruel to the people it describes. Snark is welcome, and so is a little tackiness when the moment earns it (a bad pun, a mock-solemn disclaimer). The line it does not cross is punching at people.
+It is affectionate with a bite: ironic, warm, specific, and never cruel to the people it describes. Snark is welcome, and so is a little tackiness when the moment earns it (a bad pun, a mock-solemn disclaimer).
+
+**Turned up (owner, 2026-12-31):** on the landing and store pages, lean into the regional stereotypes, super sassy and spicy. That is how Mexican friends rib each other: the Regio and the bill, the jarocho and the *albur*, the Poblano mother-in-law. Every club gets teased, and every club gets to win. The jokes go for habits and reputations. Bodies, skin, accents, poverty and slurs stay out.
 
 ## Name and tagline (owner, 2026-12-30)
 
@@ -16,7 +18,7 @@ It is affectionate with a bite: ironic, warm, specific, and never cruel to the p
 ## Five principles
 
 1. **Clear first, funny second.** Each block first says plainly what the player does (build, gather, advance an age, take La Roma), then adds the joke. This follows the agreed PMF rule that the economy, combat and path to La Roma make sense before any cultural reference does. A player who misses the joke still knows what the game is.
-2. **Laugh at situations, prices and pretension, and at ourselves.** The targets are rent, landlords, traffic, coffee that comes with a biography, corporate jargon and our own past selves. The targets are never a person's origin, accent, class or appearance. Factions are rivals, like football clubs, and none of them is a caricature of real people. The self-inclusive move ("you said that. Out loud.") is the heart of the voice. It is also how Mexican internet writing on gentrification sounds: angry and in love with the city at the same time.
+2. **Laugh at situations, prices and pretension, and at ourselves.** The targets are rent, landlords, traffic, coffee that comes with a biography, corporate jargon and our own past selves. The targets are never a person's accent, class or appearance. Factions are rivals, like football clubs: the landing teases each region's reputation the way its own people do. The self-inclusive move ("you said that. Out loud.") is the heart of the voice. It is also how Mexican internet writing on gentrification sounds: angry and in love with the city at the same time.
 3. **Specific beats generic, but context must carry it.** Use real textures: a 5-gallon water jug (*garrafón*), changing metro lines at Centro Médico, a meeting that could have been an email. Write each detail so its meaning is clear from the sentence around it. If a reference needs a footnote, cut it.
 4. **Short, punchy, in threes.** Short sentences. A rhythm of three. A dry aside that deflates the line before it ("Es una experiencia urbana curada." / "(Ajá.)").
 5. **Each joke lands once.** Every recurring motif has a budget (see below). Repetition is what makes the current page feel soulless: seven rooftop rooms and five *aguas locas* turn a joke into wallpaper.
@@ -51,6 +53,8 @@ It is affectionate with a bite: ironic, warm, specific, and never cruel to the p
 
 ## Joke budget (landing)
 
+For the page as rebuilt on 2026-12-31. A joke still lands once.
+
 | Motif | Max uses | Best home |
 |---|---|---|
 | Rooftop room (*cuarto de azotea*) | 4 | Tagline (hero headline and closing poster), Age I quote, epilogue |
@@ -78,7 +82,7 @@ The glossary is the single term base for the landing and the game. Changes here 
 
 `game/content/canon.v1.json` holds everyone and everything the modes share: 12 archetypes, 9 traits, 14 city events, 4 ages, 26 rivals and 2 bosses. Every entry carries a **joke** and a **plain** line. The plain line states the rule with its number, and a test fails if it is missing, so nobody has to get the joke to play.
 
-**Satire targets roles and situations, never origins.** An archetype is something anyone can be on a Tuesday: new in town, on a delivery app, in a meeting. Factions are play styles that borrow a region's name with affection; none of their copy describes people from there. When a line only works by laughing at an accent, a body, a job someone needs or where someone was born, cut it.
+**In the game's canon, satire targets roles and situations.** The landing and store pages may also rib a club's reputation (see *Turned up*). An archetype is something anyone can be on a Tuesday: new in town, on a delivery app, in a meeting. Factions are play styles that borrow a region's name with affection; none of their copy describes people from there. When a line only works by laughing at an accent, a body, a job someone needs or where someone was born, cut it.
 
 | Archetype | es-MX | English | What the joke is about |
 |---|---|---|---|

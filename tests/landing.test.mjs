@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, mkdtempSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -74,13 +74,13 @@ test('every game has a link per language, and both open the same game', () => {
   const out = mkdtempSync(join(tmpdir(), 'landing-'));
   execFileSync(process.execPath, ['scripts/build-landing.mjs', '--out', out], { stdio: 'pipe' });
   const [home, homeEn] = ['index.html', 'en/index.html'].map(file => readFileSync(join(out, file), 'utf8'));
-  for (const game of ['rts', 'pocket', 'meteoro']) {
+  for (const [game, card] of [['rts', 'rts'], ['pocket', 'pocket-cards'], ['meteoro', 'meteoro']]) {
     const en = readFileSync(join(out, 'en/play', game, 'index.html'), 'utf8');
     assert.ok(en.includes(`property="og:url" content="https://battleforlaroma.com/en/play/${game}/"`));
-    assert.ok(en.includes(`property="og:image" content="https://battleforlaroma.com/assets/share-${game}-en.jpg"`));
+    assert.ok(en.includes(`property="og:image" content="https://battleforlaroma.com/assets/share-${card}-en.jpg"`));
     assert.doesNotMatch(en, /Levanta|Juega|gratis|Carreritas|%[A-Z]+%|undefined/, 'the English link is only in English');
     assert.ok(en.includes(`location.replace('/play/${game}/' + location.search + location.hash)`), 'a challenge, a duel or a room survives the trip');
-    for (const lang of ['es', 'en']) assert.ok(readFileSync(join(out, `assets/share-${game}-${lang}.jpg`)).length < 300 * 1024, 'WhatsApp drops heavy pictures');
+    for (const lang of ['es', 'en']) assert.ok(readFileSync(join(out, `assets/share-${card}-${lang}.jpg`)).length < 300 * 1024, 'WhatsApp drops heavy pictures');
     assert.ok(home.includes(`href="/play/${game}/"`) && homeEn.includes(`href="/en/play/${game}/"`));
   }
   const spanish = [readFileSync('game/web_shell.html', 'utf8').split('<style>')[0], readFileSync('scripts/assemble-first-party-site.mjs', 'utf8')];
@@ -99,4 +99,33 @@ test('the first address sends pages to the new one and nothing else changes', as
   assert.equal(await (await ask('https://abc123.battle-for-la-roma.pages.dev/')).text(), 'page', 'previews stay where they are');
   const { include } = JSON.parse(readFileSync('landing/static/_routes.json', 'utf8'));
   assert.ok(!include.some(path => /^\/(play\/)?\*|worker/.test(path)), 'service workers must stay reachable at the first address');
+});
+
+test('the page starts with the game: real logo and icon, one button straight into a match, every picture in place', () => {
+  const out = mkdtempSync(join(tmpdir(), 'landing-'));
+  execFileSync(process.execPath, ['scripts/build-landing.mjs', '--out', out], { stdio: 'pipe' });
+  for (const [path, play] of [['', '/play/rts/'], ['en', '/en/play/rts/']]) {
+    const html = readFileSync(join(out, path, 'index.html'), 'utf8');
+    const hero = html.slice(html.indexOf('id="inicio"'), html.indexOf('class="tick"'));
+    assert.ok(hero.includes(`<a class="btn big" href="${play}">`), 'the first button plays');
+    assert.ok(html.indexOf('id="inicio"') < html.indexOf('id="juegos"'), 'the hero comes first');
+    for (const club of ['Regios', 'Poblanos', 'Oaxaqueños', 'Veracruzanos', 'Taquero', 'Foráneo']) assert.ok(html.includes(`>${club}<`), `${club} is written on the page`);
+    const files = new Set([...html.matchAll(/(?:src|href|data-poster)="(\/assets\/[^"?]+)/g)].map(m => m[1]));
+    for (const [, name] of html.matchAll(/data-strip="([^"]+)"/g)) files.add(`/assets/calle/${name}.webp`);
+    for (const [, name] of html.matchAll(/data-sound="([^"]+)"/g)) files.add(`/assets/calle/${name}.mp3`);
+    assert.ok(files.size > 40);
+    for (const file of files) assert.ok(existsSync(join(out, file)), file);
+    const coming = html.slice(html.indexOf('id="preventa"'), html.indexOf('id="juegos"'));
+    assert.equal(coming.match(/<article>/g).length, coming.match(/<em>[^<]*(?:Todavía no se juega|Not playable yet)\./g).length, 'nothing unbuilt looks playable');
+  }
+  assert.equal(readFileSync(join(out, 'assets/calle/logo.svg'), 'utf8'), readFileSync('game/assets/brand/logo.svg', 'utf8'));
+  assert.equal(readFileSync(join(out, 'assets/favicon.svg'), 'utf8'), readFileSync('game/assets/brand/app-icon.svg', 'utf8'));
+  // What the page's script asks for by name.
+  const js = readFileSync('landing/src/index.html', 'utf8');
+  const actors = Object.keys(JSON.parse(readFileSync('landing/src/actors.json', 'utf8')));
+  for (const who of actors) assert.ok(existsSync(join(out, `assets/calle/${who}_${who === 'ella' ? 'street' : 'blue'}.webp`)), who);
+  for (const [, name] of js.matchAll(/D\('(px_\w+)'/g)) assert.ok(existsSync(join(out, `assets/calle/${name}.webp`)), name);
+  for (const club of ['regios', 'poblanos', 'oaxaquenos', 'veracruzanos']) for (const building of ['depot', 'barracks', 'roma_command_post', 'housing', 'registry']) {
+    assert.ok(existsSync(join(out, `assets/calle/px_building_${building}_${club}.webp`)), `${building} ${club}`);
+  }
 });

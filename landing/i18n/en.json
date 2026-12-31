@@ -12,12 +12,9 @@
     "ogDescription": "Stack cash, build your base and take the Cibeles roundabout before the rent goes up. Real-time strategy, free on your phone or in your browser.",
     "ogAlt": "Two crews face off at the Cibeles roundabout in pixel art, with the Battle for La Roma logo",
     "skip": "Skip to content",
-    "currentShort": "EN",
-    "otherShort": "ES",
     "otherLang": "es-MX",
     "otherLabel": "Español",
-    "otherUrl": "/",
-    "switchAria": "Ver esta página en español"
+    "otherUrl": "/"
   },
   "shareCard": {
     "hook": "From rooftop room to rooftop bar,<br><b>reservations only</b>",
@@ -31,29 +28,628 @@
     "itch": "https://danybgoode.itch.io/battle-for-la-roma-play",
     "android": "https://danybgoode.itch.io/battle-for-la-roma-play#download"
   },
-  "universe": {
-    "eyebrow": "Three games, one fictional Mexico City",
-    "title": "Choose how to play.",
-    "pocketAlt": "Three Battle for La Roma Pocket character cards, with the taco cook in front",
-    "pocketTag": "Mobile · One thumb",
+  "nav": {
+    "label": "Main",
+    "home": "Battle for La Roma, home",
+    "cta": "Play free",
+    "items": [
+      {
+        "href": "#chisme",
+        "label": "The gossip"
+      },
+      {
+        "href": "#banda",
+        "label": "The crew"
+      },
+      {
+        "href": "#bandos",
+        "label": "Factions"
+      },
+      {
+        "href": "#mapas",
+        "label": "Maps"
+      },
+      {
+        "href": "#preventa",
+        "label": "Presale"
+      },
+      {
+        "href": "#juegos",
+        "label": "All three games"
+      }
+    ]
+  },
+  "hero": {
+    "title": "From rooftop room to rooftop bar, reservations only",
+    "cta": "Play free",
+    "also": "Also on",
+    "android": "Android",
+    "iphone": "iPhone",
+    "mac": "Mac",
+    "more": "See the other two games",
+    "aria": "The Cibeles roundabout in pixel art: two crews face off while the minibus, the gas truck and the scrap-metal pickup drive by",
+    "crew": {
+      "taquero": "Everything on it?",
+      "asambleista": "We lack a quorum!",
+      "barista": "Extra shot, on me",
+      "foraneo": "Is the metro close?",
+      "godin": "Quick call?",
+      "broker": "Picture a loft here",
+      "mirrey": "Where's the valet?",
+      "ella": "Wait, I blinked"
+    },
+    "cars": {
+      "gas": "Gaaaas!",
+      "pesero": "Hop on, plenty of room!",
+      "fierro": "We buy your scrap metal!",
+      "taxi": "I don't go that way",
+      "basura": "Trash day!",
+      "vocho": "Still runs"
+    }
+  },
+  "ticker": {
+    "aria": "Neighborhood news",
+    "pause": "Pause motion",
+    "play": "Resume motion",
+    "items": [
+      "Breaking: rich kid asks for valet parking for his tank",
+      "University assembly enters day 47",
+      "Specialty café now charges you to smell the coffee",
+      "Office drone requests to work from home mid-battle",
+      "Insurgentes traffic reported normal (meaning awful)",
+      "Room for rent: 97 sq ft, shared bath, lots of light, 3 deposits"
+    ]
+  },
+  "gossip": {
+    "title": "You came for six months. Now it’s war.",
+    "body": "Four factions want the same neighborhood, and not one of them has a co-signer. In the middle sits the Cibeles roundabout. Whoever holds it keeps La Roma, its jacarandas and the right to complain about everyone who moved in later.",
+    "plain": "<b>It’s a real-time strategy game.</b> Gather Food, Materials, Varos (cash) and Land, build your base, raise your crew and flatten your rival’s apartment block. Just like the classics you grew up on, except with potholes.",
+    "group": "Roma Nte neighbors (NO SELLING)",
+    "members": "Doña Lupe, The Landlord, Mirrey and 214 others",
+    "chat": [
+      {
+        "kind": "lupe",
+        "who": "Doña Lupe",
+        "text": "Good morning, neighbors. Whose armored SUV is parked where the quesadilla stand goes?"
+      },
+      {
+        "kind": "mirrey",
+        "who": "Mirrey",
+        "text": "mine haha moving it in a sec"
+      },
+      {
+        "kind": "lupe",
+        "who": "Doña Lupe",
+        "text": "You said that on Tuesday."
+      },
+      {
+        "kind": "casero",
+        "who": "The Landlord",
+        "text": "Rent is going up due to added value. The added value is that I changed the light bulb."
+      },
+      {
+        "kind": "asamblea",
+        "who": "Asambleísta",
+        "text": "Comrades, I move for a permanent assembly."
+      },
+      {
+        "kind": "godin",
+        "who": "Godín",
+        "text": "Can we take this to a quick call?"
+      },
+      {
+        "kind": "taquero",
+        "who": "Taquero",
+        "text": "Tacos are on me. All the salsas, or are we scared?"
+      },
+      {
+        "kind": "sys",
+        "who": "",
+        "text": "The Developer joined using the group link"
+      },
+      {
+        "kind": "dev",
+        "who": "The Developer",
+        "text": "Hi neighbors! We’re going to respect the soul of the barrio."
+      },
+      {
+        "kind": "sys",
+        "who": "",
+        "text": "Doña Lupe changed the group name to “WAR”"
+      },
+      {
+        "kind": "me",
+        "who": "",
+        "text": "Where do I line up?"
+      }
+    ]
+  },
+  "ages": {
+    "title": "Four ages. One zip code you can’t afford.",
+    "intro": "Each age unlocks new buildings, upgrades and troops. The character stays the same. The neighborhood doesn’t.",
+    "how": "So how does it end?",
+    "back": "Back to the start",
+    "scene": "campaign scene",
+    "list": [
+      {
+        "n": "1",
+        "title": "Out-of-Towner Age",
+        "price": "$1,800 pesos a month. Water, power, gas and dignity not included.",
+        "quote": "“It’s cozy, but it gets lots of natural light.”",
+        "body": "The landlord says “natural light” because part of the roof is missing. You have two suitcases, a speaker with more miles on it than you and total faith that the metro is super close."
+      },
+      {
+        "n": "2",
+        "title": "University Age",
+        "price": "Campus, 3:47 a.m.",
+        "quote": "“It’s a chill plan, I only brought three liters of jungle juice.”",
+        "body": "You debate the nation’s future sitting on volcanic rock and submit the essay at 11:59. The revolution starts tomorrow. Tonight there’s an assembly, and the assembly brought a speaker."
+      },
+      {
+        "n": "3",
+        "title": "Godín Age",
+        "price": "8:00 meeting. Could have been an email.",
+        "quote": "“Can we align on a quick call?”",
+        "body": "A godín is an office drone, and now that’s you. Backpack swapped for a badge, revolution for grocery vouchers. You’ve mastered Excel, basket tacos and the noble art of looking busy on Teams."
+      },
+      {
+        "n": "4",
+        "title": "Gentrification Age",
+        "price": "$38,000 pesos a month. It’s the same room.",
+        "quote": "“It’s a small-batch mezcal with notes of nostalgia.”",
+        "body": "You wear linen, ask where the ice comes from and your coffee has a biography. You said that. Out loud. Congratulations: you’re the problem now."
+      }
+    ]
+  },
+  "cast": {
+    "title": "Pick your fighter",
+    "aria": "The chosen character, in motion",
+    "list": [
+      {
+        "id": "taquero",
+        "name": "Taquero",
+        "joke": "The taco cook opens when your party ends. That’s a public service.",
+        "move": "<b>Sets up the stand:</b> three stools, one spit of pork and zero permits. It closes the avenue for 20 seconds, so your rival goes around or gets in line.",
+        "acts": [
+          {
+            "act": "salsa",
+            "label": "Throw salsa"
+          },
+          {
+            "act": "chop",
+            "label": "Chop"
+          },
+          {
+            "act": "serve",
+            "label": "Serve"
+          }
+        ]
+      },
+      {
+        "id": "asambleista",
+        "name": "Asambleísta",
+        "joke": "The student assembly started in March. Still no quorum.",
+        "move": "<b>Sit-in:</b> plants itself on the avenue and nobody gets by for 20 seconds. They leave when their demands are met, or at lunchtime.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Megaphone"
+          },
+          {
+            "act": "serve",
+            "label": "Sit-in"
+          },
+          {
+            "act": "flourish",
+            "label": "Show off"
+          }
+        ]
+      },
+      {
+        "id": "godin",
+        "name": "Godín",
+        "joke": "Office drone. final_v7_FINAL_ok.pptx is a weapon. Ask anyone.",
+        "move": "<b>Meeting:</b> traps every rival nearby in a 3-second meeting. It could have been an email.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Attack"
+          },
+          {
+            "act": "serve",
+            "label": "Call a meeting"
+          },
+          {
+            "act": "flourish",
+            "label": "Show off"
+          }
+        ]
+      },
+      {
+        "id": "mirrey",
+        "name": "Mirrey",
+        "joke": "Flashy rich kid. Asked for valet. For his tank.",
+        "move": "<b>Card Swipe:</b> buys an empty building on his dad’s card. He asked the price in front of everyone.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Attack"
+          },
+          {
+            "act": "serve",
+            "label": "Swipe the card"
+          },
+          {
+            "act": "flourish",
+            "label": "Show off"
+          }
+        ]
+      },
+      {
+        "id": "broker",
+        "name": "Broker",
+        "joke": "Already has a mixed-use render of your kitchen.",
+        "move": "<b>Render:</b> in 12 seconds your rival’s building is yours. The drawing has trees. And balloons.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Attack"
+          },
+          {
+            "act": "serve",
+            "label": "Unveil the render"
+          },
+          {
+            "act": "flourish",
+            "label": "Show off"
+          }
+        ]
+      },
+      {
+        "id": "barista",
+        "name": "Barista",
+        "joke": "The beans have a biography. The person pouring them has three jobs.",
+        "move": "<b>Extra shot:</b> doesn’t fight. Heals whoever is hurt most and gets the neighbors working 25% faster.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Pour"
+          },
+          {
+            "act": "flourish",
+            "label": "Latte art"
+          },
+          {
+            "act": "party",
+            "label": "Celebrate"
+          }
+        ]
+      },
+      {
+        "id": "bicitaxista",
+        "name": "Bicitaxista",
+        "joke": "The pedicab driver knows a street that isn’t on any app.",
+        "move": "<b>Grabs the groceries:</b> steals what your rival’s workers are carrying and brings it home to you. Don’t ask.",
+        "acts": [
+          {
+            "act": "steal",
+            "label": "Steal cargo"
+          },
+          {
+            "act": "carry",
+            "label": "Get away"
+          },
+          {
+            "act": "flourish",
+            "label": "Show off"
+          }
+        ]
+      },
+      {
+        "id": "foraneo",
+        "name": "Foráneo",
+        "joke": "The new kid in town. One suitcase and twenty saved listings, all already rented.",
+        "move": "<b>Your worker:</b> gathers, builds, repairs and plants. Doesn’t fight. The landlord is enough.",
+        "acts": [
+          {
+            "act": "work",
+            "label": "Work"
+          },
+          {
+            "act": "carry",
+            "label": "Carry"
+          },
+          {
+            "act": "flourish",
+            "label": "Show off"
+          }
+        ]
+      }
+    ]
+  },
+  "factions": {
+    "title": "Four factions. Zero HOA agreements.",
+    "aria": "Choose a faction",
+    "list": [
+      {
+        "id": "regios",
+        "name": "Regios",
+        "quote": "“What do you mean you don’t take dollars?”",
+        "joke": "From Monterrey, up north. They arrived with a cooler, a grill and the news that everything is better back home. They’re not cheap, they’re efficient. They’ll explain it while splitting the bill with a calculator.",
+        "detail": "Their workers carry more per trip. From the second age on they buy dollars low and sell them high."
+      },
+      {
+        "id": "poblanos",
+        "name": "Poblanos",
+        "quote": "“The mole is not up for negotiation”",
+        "joke": "From Puebla. Impeccable manners: they ask permission, flatten your building and send you home with leftovers. It’s like arguing with your mother-in-law. You lost, but you had dinner.",
+        "detail": "Buildings that take 20% more punishment, talavera-tile walls and a mole that cooks for 60 seconds and gets the whole crew back on its feet. The Taquero only fights for them."
+      },
+      {
+        "id": "oaxaquenos",
+        "name": "Oaxaqueños",
+        "quote": "“Relax, this is already organized. For three generations now”",
+        "joke": "From Oaxaca. While you start a group chat to decide who starts the group chat, they’ve built the barracks, the kitchen and the barracks’ party. Mezcal isn’t a vice, it’s logistics.",
+        "detail": "They gather a third faster. With tequio, their tradition of shared work, two build like three and three build like six. Their buildings take 10% less."
+      },
+      {
+        "id": "veracruzanos",
+        "name": "Veracruzanos",
+        "quote": "“Turn it up, they can’t hear it all the way to Cibeles!”",
+        "joke": "From the Gulf coast. First to arrive, loudest to speak, and they’ve made you the punchline before telling you their name. The speaker isn’t decoration, it’s artillery. The neighbors complained. They turned it up.",
+        "detail": "Everyone walks 50% faster and their speakers make the crew hit more often. In exchange, their buildings are light and their fighters cost more."
+      }
+    ]
+  },
+  "street": {
+    "title": "Hop on, hop on, plenty of room",
+    "intro": "The gas truck isn’t scenery: it drives down your street mid-battle, yelling. Tap one to hear the real Mexico City. Your neighbors are already awake anyway.",
+    "film": "Real match: the gas truck, the scrap-metal pickup and rush hour go by",
+    "sounds": [
+      {
+        "id": "big_gas",
+        "sound": "gas",
+        "name": "The gas truck",
+        "body": "Seven in the morning. Sunday."
+      },
+      {
+        "id": "big_pesero",
+        "sound": "pesero",
+        "name": "The minibus",
+        "body": "There’s room. There is no room."
+      },
+      {
+        "id": "big_fierro",
+        "sound": "fierro",
+        "name": "The scrap pickup",
+        "body": "Takes your mattress and your dignity."
+      },
+      {
+        "id": "big_basura",
+        "sound": "campana",
+        "name": "The trash bell",
+        "body": "You have forty seconds and you’re in pajamas."
+      },
+      {
+        "id": "st_tortas",
+        "sound": "tortas",
+        "name": "The torta stand",
+        "body": "One sandwich, heavier than your deposit."
+      },
+      {
+        "id": "st_quesas",
+        "sound": "quesadilla",
+        "name": "The quesadillas",
+        "body": "With cheese? Here, you have to ask."
+      }
+    ]
+  },
+  "city": {
+    "title": "The city picks fights too",
+    "films": [
+      {
+        "id": "emos",
+        "name": "Emos vs. punks, Insurgentes roundabout",
+        "body": "March 2008, now playable. Nobody throws a punch. Everybody yells. Then they all take the metro home."
+      },
+      {
+        "id": "partido",
+        "name": "University Stadium",
+        "body": "It’s match day. Nobody gets in, nobody gets out and your army stays to watch the game."
+      },
+      {
+        "id": "escuela",
+        "name": "Chapultepec Castle",
+        "body": "The school trip is here. The war calls a truce. Nobody let go of the rope."
+      },
+      {
+        "id": "lluvia",
+        "name": "The five o’clock rain",
+        "body": "Punctual, unlike everyone it soaks."
+      },
+      {
+        "id": "pelea",
+        "name": "The brawl",
+        "body": "Office drones at the back, taco cooks up front, baristas healing with an extra shot."
+      }
+    ],
+    "mapsTitle": "Eight maps",
+    "playable": [
+      {
+        "name": "La Roma, in three sizes",
+        "body": "The Cibeles roundabout, contested since before the first specialty café."
+      },
+      {
+        "name": "Narvarte",
+        "body": "Neat grid blocks and nobody who knows where to park."
+      },
+      {
+        "name": "Copilco",
+        "body": "Next door to the main campus. The campaign starts here (so does the insomnia)."
+      },
+      {
+        "name": "Insurgentes",
+        "body": "The metro roundabout, street by street. Going down is easy; coming out where you meant to, less so."
+      },
+      {
+        "name": "University Stadium",
+        "body": "Once the match kicks off, nobody gets in and nobody gets out."
+      },
+      {
+        "name": "Chapultepec Castle",
+        "body": "A castle on a hill. Every general wants it, and so does every influencer."
+      }
+    ]
+  },
+  "modes": {
+    "title": "Five ways to start a fight",
+    "list": [
+      {
+        "tag": "Skirmish",
+        "title": "You vs. the computer",
+        "body": "Three levels, from one that’s still learning to one that reads your every move."
+      },
+      {
+        "tag": "Campaign",
+        "title": "Four acts",
+        "body": "From Copilco to La Roma, where the Developer is waiting in person."
+      },
+      {
+        "tag": "Wonder",
+        "title": "A monumental build",
+        "body": "Build it, then defend it for 90 seconds without getting shut down."
+      },
+      {
+        "tag": "2 v 2",
+        "title": "With a computer ally",
+        "body": "Like a group project, except your partner pulls their weight."
+      },
+      {
+        "tag": "Private room",
+        "title": "Online with friends",
+        "body": "One on one or two on two, against that friend who was unbeatable in the nineties."
+      }
+    ]
+  },
+  "soon": {
+    "title": "Coming soon (or so says the render)",
+    "devAlt": "The Developer, smiling, with a crane behind him",
+    "dev": "“Hi, I’m the Developer. You can’t play any of this yet. The trees don’t exist either. Estimated delivery: yes.”",
+    "flag": "Not playable yet.",
+    "concept": "concept art",
+    "list": [
+      {
+        "id": "alebrije",
+        "name": "Alebrije Catapult",
+        "kind": "Siege unit, Oaxaqueños.",
+        "body": "Based on alebrijes, the painted dream creatures of Mexican folk art: jaguar body, stag antlers and a tail that hurls stone mortars. Carved by three generations, painted dot by dot. Drops lofts from half a block away."
+      },
+      {
+        "id": "trajinera",
+        "name": "Assault Trajinera",
+        "kind": "Amphibious unit, Veracruzanos. Comes with a new map: Xochimilco.",
+        "body": "A flower boat from the canals, with a live trio, three speakers and a painted awning. Arrives by water, charges by the song and won’t leave until somebody requests “El Rey.”"
+      },
+      {
+        "id": "cocinera",
+        "name": "Battle Cook",
+        "kind": "Support unit, Poblanos.",
+        "body": "Nobody dies on a full stomach. She heals her own by the spoonful and does not accept “I already ate.”"
+      },
+      {
+        "id": "centro",
+        "name": "Historic Center",
+        "kind": "Map.",
+        "body": "Marble, domes and four centuries of protest marches. There are three today. The one you meant to dodge and two more."
+      },
+      {
+        "id": "coyoacan",
+        "name": "Coyoacán",
+        "kind": "Map.",
+        "body": "The revolution will be artisanal. Two for a hundred pesos. Barter and unsolicited opinions accepted."
+      },
+      {
+        "id": "santafe",
+        "name": "Santa Fe",
+        "kind": "Map.",
+        "body": "It’s seven miles away. Leave yesterday. The rich kid comes by helicopter because he never figured out the ramp."
+      }
+    ]
+  },
+  "games": {
+    "title": "Three games. Same fight.",
+    "rtsAlt": "A fight over the Cibeles fountain in Battle for La Roma",
+    "rtsBody": "The whole war: gather resources, build your base and fight for La Roma in real time. There are five-minute matches for when you’re “already on your way.”",
+    "rtsPlay": "Get in there",
+    "pocketAlt": "A real match of Hora Pico: neighbors defend an apartment on the avenue",
     "pocketBody": "Five short games for one hand.",
-    "pocketJoke": "The fight for the neighborhood, before your bus shows up.",
-    "pocketPlay": "Play free",
+    "pocketJoke": "The other one is holding on to the bus rail.",
+    "pocketPlay": "Hop on",
     "install": "Install",
-    "rtsAlt": "A strategy match: two sides meet in front of the Cibeles fountain",
-    "rtsTag": "Strategy · Phone, browser and macOS",
-    "rtsBody": "Gather resources, build your base, and fight for La Roma in real time. On a phone you play with your fingers, and short matches take about five minutes.",
-    "rtsPlay": "Play now",
-    "rtsMac": "For macOS",
-    "meteoroAlt": "Four toy cars crossing a wooden bridge on a checkered tablecloth",
-    "meteoroTag": "Racing · Online · Phone or computer",
-    "meteoroBody": "Toy cars, the neighborhood's tables, three rivals. Find a race online in under 25 seconds, or send friends a room code.",
-    "meteoroPlay": "Race in Meteoro",
-    "rtsAndroid": "Android app",
-    "rtsIphone": "Put it on your iPhone"
+    "meteoroAlt": "Toy cars cross a table in Meteoro",
+    "meteoroBody": "Neighborhood disputes, settled with toy cars on the dining table. Online, against your friends or whoever shows up.",
+    "meteoroPlay": "Start your engines"
+  },
+  "faq": {
+    "title": "What your aunt is going to ask",
+    "items": [
+      {
+        "q": "And what is that, sweetie?",
+        "a": "A free real-time strategy (RTS) game set in a fictional Mexico City. You gather resources, build a base, train a crew and fight for the neighborhood against the computer or online. It runs on Android, iPhone, web browsers and macOS, in English and Spanish."
+      },
+      {
+        "q": "How much does it cost?",
+        "a": "Nothing, auntie. It’s free on your phone, in your browser and on your Mac. The expensive part is living in La Roma."
+      },
+      {
+        "q": "Does it work on my phone? What about Windows?",
+        "a": "Yes. On Android, download the app from itch.io; your phone will ask permission to install it, because it isn't on Google Play yet. On iPhone, play in Safari and add it to your home screen. On Windows, play in the browser. Battle for La Roma Pocket and Meteoro run on phones and computers too."
+      },
+      {
+        "q": "Is it real strategy or do you just tap things?",
+        "a": "Yes. Economy, construction, four ages, combat and territory control, all in real time. If you love classic RTS games, you'll feel right at home (no co-signer required)."
+      },
+      {
+        "q": "How long is a match?",
+        "a": "Short ones take about five minutes. Full ones, with all four ages, run longer. Like relatives. On a phone you start with the short ones."
+      },
+      {
+        "q": "Do I have to be from Mexico City to get it?",
+        "a": "No. The rules and objectives explain themselves; the jokes are a bonus. Miss one and you can still win the match."
+      },
+      {
+        "q": "What language is it in?",
+        "a": "Spanish and English, both this site and the game. It starts in your phone, browser or computer's language, and you can switch anytime under Settings → Language."
+      },
+      {
+        "q": "Can I play with friends?",
+        "a": "Yes. Create a private room from the menu, share the code and play one on one or two on two, each on your own phone or computer."
+      },
+      {
+        "q": "Is there a leaderboard to brag about?",
+        "a": "Yes. Every match you finish against the computer earns points on La Tabla, and each day there's one fight that is the same for everybody. If it goes well, send the challenge link to whoever brags the most."
+      },
+      {
+        "q": "Is my progress saved?",
+        "a": "Yes, on your device, with no accounts or cloud. Clear your browser data or delete the app and your progress goes with it; to move a match elsewhere, export it from Settings."
+      },
+      {
+        "q": "They’re not going to steal my data, are they?",
+        "a": "Only anonymous play stats: a random ID for your device, the matches you start and finish, and which leaderboards you open. The matches you finish against the computer are also sent, so our server can play them again and give you your points; the leaderboard shows an invented name, never yours. No name, no email, no account, nothing you type. We use them to see whether people come back for another match, and we delete it all after 30 days."
+      },
+      {
+        "q": "Is the Cibeles roundabout really in it?",
+        "a": "Yes: it’s the heart of the La Roma map and the spot everyone wants to control. Where else would the fight be?"
+      }
+    ]
+  },
+  "final": {
+    "title": "You and <span>what army?</span>",
+    "body": "La Roma is not going to wait for you to finish your coffee.",
+    "cta": "Play free",
+    "aria": "At night, both crews eat tacos together in front of Cibeles"
   },
   "install": {
-    "eyebrow": "Opens right from your home screen",
     "title": "Install Battle for La Roma Pocket",
     "intro": "It installs as a web app and opens straight into its game hub. No app store is needed.",
     "iosTitle": "iPhone or iPad",
@@ -66,388 +662,7 @@
     "installed": "Battle for La Roma Pocket was installed.",
     "cancelled": "It was not installed. You can try again."
   },
-  "suggest": {
-    "text": "Esta página también está en español.",
-    "action": "Ver en español",
-    "dismiss": "Stay in English"
-  },
-  "nav": {
-    "label": "Main",
-    "items": [
-      {
-        "href": "#universo",
-        "label": "Games"
-      },
-      {
-        "href": "#jugar",
-        "label": "How it plays"
-      },
-      {
-        "href": "#edades",
-        "label": "Ages"
-      },
-      {
-        "href": "#bandos",
-        "label": "Factions"
-      },
-      {
-        "href": "#modos",
-        "label": "Modes"
-      },
-      {
-        "href": "#ciudad",
-        "label": "The city"
-      },
-      {
-        "href": "#preguntas",
-        "label": "FAQ"
-      }
-    ],
-    "cta": "Browse games",
-    "menu": "Menu",
-    "close": "Close menu"
-  },
-  "hero": {
-    "game": "Battle for La Roma · strategy game",
-    "title": "From rooftop room <span>to rooftop bar,</span> reservations only.",
-    "lede": "A classic real-time strategy game set in a satirical Mexico City. Gather resources, build your base, raise your crew and climb four ages until La Roma is yours.",
-    "cta": "Choose your game",
-    "more": "Learn more",
-    "ctaWeb": "Play free now",
-    "facts": "Free · Android, iPhone, browser and macOS · Campaign, skirmish and private online rooms",
-    "artAlt": "Concept art: four factions fight over the Cibeles roundabout in Roma Norte"
-  },
-  "ticker": {
-    "aria": "Neighborhood news",
-    "pause": "Pause news",
-    "play": "Resume news",
-    "items": [
-      "Breaking: rich kid asks for valet parking for his tank",
-      "University assembly enters day 47",
-      "Specialty café now charges you to smell the coffee",
-      "Office drone requests to work from home mid-battle",
-      "Insurgentes traffic reported normal (meaning awful)"
-    ]
-  },
-  "play": {
-    "eyebrow": "01 · Survival manual",
-    "title": "This is not a <span>brunch.</span><br>It's an RTS.",
-    "intro": "Build, gather, recruit and conquer in real time, just like the classics you grew up on. Except here the map has potholes and a single roundabout is worth more than your apartment.",
-    "features": [
-      {
-        "tag": "Build",
-        "title": "From empty lot to empire",
-        "body": "Put up a command post, housing and barracks. Expand before somebody shows up with a mixed-use render and a “Coming soon” banner."
-      },
-      {
-        "tag": "Gather",
-        "title": "Money doesn't grow on jacarandas",
-        "body": "Food, Materials, Varos (cash) and Land. Put your people to work and plan every trip: each run counts, like the bus at rush hour."
-      },
-      {
-        "tag": "Conquer",
-        "title": "Whoever holds the center, rules",
-        "body": "Train troops, scout the map and win by razing the rival Vecindad or holding the center until the clock runs out. Nobody gets evicted on their own."
-      }
-    ],
-    "shotAlt": "In-game capture: two sides meet in front of the Cibeles fountain",
-    "shotCaption": "Real capture · The Cibeles roundabout",
-    "resourcesTitle": "The four resources",
-    "resources": [
-      {
-        "img": "res-comida",
-        "name": "Food",
-        "body": "Tacos, markets and urban gardens. Nobody conquers anything hungry."
-      },
-      {
-        "img": "res-materiales",
-        "name": "Materials",
-        "body": "Bricks, rebar and whatever was left over from the build across the street."
-      },
-      {
-        "img": "res-varos",
-        "name": "Varos",
-        "body": "Slang for cash. No varos, no troops; no troops, no neighborhood."
-      },
-      {
-        "img": "res-terrenos",
-        "name": "Land",
-        "body": "The most contested resource in the city. Just ask any landlord."
-      }
-    ]
-  },
-  "ages": {
-    "eyebrow": "02 · Unrequested upward mobility",
-    "title": "Four ages.<br><span>One zip code</span><br>you can't afford.",
-    "intro": "You don't advance from Stone Age to Bronze Age here. You advance from out-of-towner with two suitcases to someone who says “terroir” without irony. Each age unlocks new buildings, technologies and troops. <strong>The character never changed. The neighborhood did.</strong>",
-    "from": "Two suitcases",
-    "to": "Tasting menu",
-    "track": "The game's four ages",
-    "cards": [
-      {
-        "img": "age-foranea",
-        "title": "Out-of-Towner<br>Age",
-        "stamp": "$1,800 pesos/mo*",
-        "quote": "“It's cozy, but it gets lots of natural light.”",
-        "who": "The landlord, about a rooftop room in Doctores.",
-        "body": "Two suitcases, a speaker with more miles on it than you and the unshakable belief that the metro is “super close.” You came to conquer the capital. First you need a water jug.",
-        "alt": "First-age capture: one apartment building, a few workers and an empty lot",
-        "numeral": "I · Origins"
-      },
-      {
-        "img": "age-universitaria",
-        "title": "University<br>Age",
-        "stamp": "Campus · 3:47 a.m.",
-        "quote": "“It's a chill plan, I only brought three liters of jungle juice.”",
-        "who": "The guy who never brings anything chill.",
-        "body": "You've mastered changing metro lines, you debate the nation's future sitting on volcanic rock and you submit the essay at 11:59. The revolution starts tomorrow. Tonight there's a party.",
-        "alt": "In-game capture: the base grows with a sandwich shop, a notary, a warehouse and a barracks",
-        "numeral": "II · Awakening"
-      },
-      {
-        "img": "age-godin",
-        "title": "Godín<br>Age",
-        "stamp": "Meeting 8:00 a.m.",
-        "quote": "“Can we align on a quick call?”",
-        "who": "Your boss, from a meeting that could have been an email.",
-        "body": "A godín is an office drone, and now that's you. Backpack swapped for a badge, revolution for grocery vouchers. You've mastered Excel, basket tacos and looking busy on Teams.",
-        "alt": "In-game capture at sunset: a crew takes the Cibeles fountain",
-        "numeral": "III · The fall"
-      },
-      {
-        "img": "age-gentrificacion",
-        "title": "Gentrification<br>Age",
-        "stamp": "Tasting menu",
-        "quote": "“It's a small-batch mezcal with notes of nostalgia.”",
-        "who": "You. You said that. Out loud.",
-        "body": "You wear linen, ask where the ice comes from and your coffee has a biography. Your lease comes with clauses in English. Congratulations: you're the problem now.",
-        "alt": "In-game capture at night: two sides meet at the Insurgentes roundabout",
-        "numeral": "IV · Final boss"
-      }
-    ],
-    "footnote": "*Water, power, gas and dignity not included.",
-    "epilogueTitle": "From campus jungle juice to signature cocktails in Polanco.",
-    "epilogueBody": "Four ages of progress. None of them gets your rooftop-room deposit back.",
-    "epilogueCta": "Start climbing",
-    "caption": "The age images are real in-game captures."
-  },
-  "factions": {
-    "eyebrow": "03 · Pick who you're fighting with",
-    "title": "Four factions.<br><span>Zero HOA</span><br>agreements.",
-    "intro": "They all arrived with a plan. None of them planned for traffic on Insurgentes. Each faction plays differently: pick one to see its strategy.",
-    "groupLabel": "Choose a faction",
-    "list": [
-      {
-        "id": "regios",
-        "name": "Regios",
-        "short": "Aggressive investors: carry more, pay more.",
-        "quote": "“What do you mean you don't take dollars?”",
-        "detail": "From Monterrey, the industrial north. Their workers carry more per trip, so the economy takes off fast. In exchange, every fighter costs one extra Varo. The budget is in charge… and it shows.",
-        "alt": "Concept portrait of the Regios faction",
-        "unitName": "Mirrey (The Card Swipe)",
-        "unitBody": "A mirrey is a flashy rich kid. He arrives in an armored SUV and settles everything with the company card. Very expensive elite: his card swipe leaves enemies wondering what just happened."
-      },
-      {
-        "id": "poblanos",
-        "name": "Poblanos",
-        "short": "Stubborn defense: buildings that won't fall.",
-        "quote": "“The mole is not up for negotiation.”",
-        "detail": "From Puebla. Their buildings take 20% more punishment. Their workers carry less, so plan your trips. Slow, but nobody moves them off their block.",
-        "alt": "Concept portrait of the Poblanos faction",
-        "unitName": "Battle Cook",
-        "unitBody": "Heals nearby allies and boosts Food production. No army fights well before breakfast."
-      },
-      {
-        "id": "oaxaquenos",
-        "name": "Oaxaqueños",
-        "short": "Fast economy: gather and build quicker.",
-        "quote": "“Relax, this is already organized. For three generations now.”",
-        "detail": "From Oaxaca. They gather faster and lend a hand with construction. Their buildings are lighter: a fast economy needs someone watching its back.",
-        "alt": "Concept portrait of the Oaxaqueños faction",
-        "unitName": "Alebrije Catapult",
-        "unitBody": "Long-range siege shaped like an alebrije, a brightly painted folk-art creature. Heavy craftsmanship, quite literally."
-      },
-      {
-        "id": "veracruzanos",
-        "name": "Veracruzanos",
-        "short": "Speed and trade: always first to arrive.",
-        "quote": "“Turn it up, they can't hear it all the way to Cibeles!”",
-        "detail": "From the Gulf coast. They move faster and squeeze more out of trade, ideal for opening routes. Their buildings are light, so don't leave the base alone while you're out claiming streets.",
-        "alt": "Concept portrait of the Veracruzanos faction",
-        "unitName": "Assault Trajinera",
-        "unitBody": "An amphibious unit for canal maps, built from Xochimilco's flower boats. It arrives by water, colorful awning and all."
-      }
-    ],
-    "note": "Fictional factions with game strategies, not portraits of real people. No Regio was harmed in the making of this page (okay, maybe one, but he already asked for a refund).",
-    "unitLabel": "Unique unit · in development"
-  },
-  "modes": {
-    "eyebrow": "04 · What you can play today",
-    "title": "Five ways<br>to <span>start a fight.</span>",
-    "intro": "All of this ships in the free phone, browser and macOS versions. No invite, no waitlist, no cover charge.",
-    "list": [
-      {
-        "tag": "Skirmish",
-        "title": "You vs. the AI",
-        "body": "Eight maps, three of them drawn from real streets: Roma Norte, the university stadium and Chapultepec Castle, and three difficulty levels, from an AI that's still learning to one that reads your every move.",
-        "icon": "prop-barrier"
-      },
-      {
-        "tag": "Campaign",
-        "title": "Four acts",
-        "body": "From Copilco to Narvarte, then on to La Roma, where the Developer is waiting in person. Your progress saves on your device.",
-        "icon": "prop-metro"
-      },
-      {
-        "tag": "Wonder",
-        "title": "A monumental build",
-        "body": "Build it in the Godín Age and defend it for 90 seconds. Like any construction project in Mexico City, the hard part is not getting shut down.",
-        "icon": "prop-kiosk"
-      },
-      {
-        "tag": "2 v 2",
-        "title": "With an AI ally",
-        "body": "You and an AI with its own economy against two more. Like a group project, except your partner actually pulls their weight.",
-        "icon": "prop-couple"
-      },
-      {
-        "tag": "Private room",
-        "title": "Online with friends",
-        "body": "Create a room, share the code and play one on one or two on two. Any friendship that survives is the real thing.",
-        "icon": "prop-phone"
-      }
-    ]
-  },
-  "city": {
-    "eyebrow": "05 · Welcome to the city where everything is 40 minutes away",
-    "title": "Mexico City is the<br><span>battlefield.</span>",
-    "intro": "Streets, neighborhoods and roundabouts you'll recognize, or at least remember from somebody's travel reel.",
-    "playableTitle": "Playable today",
-    "playable": [
-      {
-        "name": "La Roma · three sizes",
-        "body": "The Cibeles roundabout, contested since before the first specialty café opened."
-      },
-      {
-        "name": "Narvarte",
-        "body": "Neat grid blocks, wide avenues and nobody who knows where to park."
-      },
-      {
-        "name": "Copilco",
-        "body": "Next door to the main campus. The campaign starts here (so does the insomnia)."
-      },
-      {
-        "name": "Insurgentes",
-        "body": "The metro roundabout, street by street. Going down is easy; coming out where you meant to, less so."
-      },
-      {
-        "name": "University Stadium",
-        "body": "It's match day. Once it kicks off, nobody gets in and nobody gets out."
-      },
-      {
-        "name": "Chapultepec Castle",
-        "body": "A castle on a hill: the high ground every general (and every influencer) wants."
-      }
-    ],
-    "visionTitle": "Coming soon (or so says the render)",
-    "vision": [
-      {
-        "img": "lm-bellas",
-        "name": "Historic Center",
-        "body": "Marble, domes and four centuries of protest marches. Even the pigeons have a backstory."
-      },
-      {
-        "img": "lm-coyoacan",
-        "name": "Coyoacán",
-        "body": "The revolution will be artisanal. Barter and unsolicited opinions accepted."
-      },
-      {
-        "img": "lm-xochimilco",
-        "name": "Xochimilco",
-        "body": "Battles on flower boats. Mariachis count as reinforcements."
-      },
-      {
-        "img": "lm-santafe",
-        "name": "Santa Fe",
-        "body": "Corporate reinforcements. Estimated arrival: after rush hour."
-      }
-    ],
-    "caption": "City and landmark images are concept art. Today you can play the six places on the list.",
-    "battlefieldAlt": "Concept art: the Roma Norte battlefield around the Cibeles roundabout",
-    "battlefieldCaption": "How we picture La Roma: avenues, rooftops, taco stands and Cibeles at the center."
-  },
-  "poster": {
-    "eyebrow": "Urgent notice from the neighborhood assembly",
-    "title": "From rooftop room to rooftop bar,<br><em>reservations only.</em>",
-    "body": "It's free and it fits on your phone. No more excuses: not even traffic can stop you here.",
-    "top": "Back to top"
-  },
-  "faq": {
-    "eyebrow": "06 · Questions your aunt would ask in the family group chat",
-    "title": "Before it kicks off.",
-    "items": [
-      {
-        "q": "What is Battle for La Roma?",
-        "a": "A free real-time strategy (RTS) game set in a fictional Mexico City. You gather resources, build a base, train a crew and fight for the neighborhood against the computer or online. It runs on Android, iPhone, web browsers and macOS, in English and Spanish."
-      },
-      {
-        "q": "Is it a real strategy game?",
-        "a": "Yes. Economy, construction, four ages, combat and territory control, all in real time. If you love classic RTS games, you'll feel right at home (no co-signer required)."
-      },
-      {
-        "q": "How much does it cost?",
-        "a": "Nothing. It's free on your phone, in your browser and on macOS. The only fees are the building maintenance dues, and those aren't ours."
-      },
-      {
-        "q": "How long is a match?",
-        "a": "Short ones take about five minutes, roughly one wait for the bus. Full ones, with all four ages, run longer. On a phone you start with the short ones."
-      },
-      {
-        "q": "Is there a leaderboard?",
-        "a": "Yes. Every match you finish against the computer earns points on La Tabla, and each day there's one fight that is the same for everybody. If it goes well, send the challenge link to whoever brags the most."
-      },
-      {
-        "q": "Do I need to know Mexico City to get it?",
-        "a": "No. The rules and objectives explain themselves; the references are a bonus. Miss a joke and you can still win the match."
-      },
-      {
-        "q": "What language is the game in?",
-        "a": "Spanish and English, both this site and the game. It starts in your phone, browser or computer's language, and you can switch anytime under Settings → Language."
-      },
-      {
-        "q": "How do I play online with someone?",
-        "a": "From the menu, create a private room and share the code. Play one on one or two on two, each on your own phone or computer."
-      },
-      {
-        "q": "Does it work on my phone? What about Windows?",
-        "a": "Yes. On Android, download the app from itch.io; your phone will ask permission to install it, because it isn't on Google Play yet. On iPhone, play in Safari and add it to your home screen. On Windows, play in the browser. Battle for La Roma Pocket and Meteoro run on phones and computers too."
-      },
-      {
-        "q": "Is my progress saved?",
-        "a": "Yes, on your device, with no accounts or cloud. Clear your browser data or delete the app and your progress goes with it; to move a match elsewhere, export it from Settings."
-      },
-      {
-        "q": "Do you collect anything about me?",
-        "a": "Only anonymous play stats: a random ID for your device, the matches you start and finish, and which leaderboards you open. The matches you finish against the computer are also sent, so our server can play them again and give you your points; the leaderboard shows an invented name, never yours. No name, no email, no account, nothing you type. We use them to see whether people come back for another match, and we delete it all after 30 days."
-      },
-      {
-        "q": "Is the Cibeles roundabout really in it?",
-        "a": "Yes: it's the heart of the La Roma map and the spot everyone wants to control. Of course the fight happens there."
-      }
-    ],
-    "tiaAlt": "A neighborhood auntie with her shopping bag, ready with questions"
-  },
-  "footer": {
-    "tagline": "Made with love for Mexico City and a reasonable suspicion of cafés that describe their water.",
-    "play": "Play the RTS",
-    "mac": "Download for macOS",
-    "itch": "Find the mirrored games on itch.io",
-    "disclaimer": "An independent work of fiction and satire. The neighborhoods, institutions and cultures shown inspire an imaginary world; the jokes target situations and habits, never anyone's dignity. The cover, factions, unique units, city and landmarks are concept art; the ages and gameplay section show real in-game captures.",
-    "font": "Set in Anton, licensed under the SIL Open Font License.",
-    "android": "Android app"
-  },
   "iphone": {
-    "eyebrow": "iPhone and iPad",
     "title": "Battle for La Roma on your home screen",
     "intro": "It works like an app: full screen, its own icon, and matches against the computer without internet.",
     "steps": [
@@ -459,10 +674,24 @@
     "close": "Close",
     "open": "Open the game"
   },
+  "suggest": {
+    "text": "Esta página también está en español.",
+    "action": "Ver en español",
+    "dismiss": "Stay in English"
+  },
   "notFound": {
     "title": "This street is gone",
     "body": "Either they renamed it or it's a render now. La Roma is right where it always was.",
     "home": "Go to the home page",
     "play": "Play free"
+  },
+  "footer": {
+    "tagline": "Made with love for Mexico City and a reasonable suspicion of cafés that describe their water.",
+    "play": "Battle for La Roma",
+    "android": "Android app",
+    "mac": "Download for macOS",
+    "itch": "The games on itch.io",
+    "disclaimer": "An independent work of fiction and satire. The factions are game strategies, not portraits of anyone. No Regio was harmed; one asked for a refund. The characters, buildings, videos and sounds come from the game. The “Coming soon” section is concept art.",
+    "font": "Map data © OpenStreetMap contributors. Set in Bungee and Jersey 15, licensed under the SIL Open Font License."
   }
 }

@@ -14,6 +14,8 @@ const outIndex = args.indexOf('--out');
 const outDir = resolve(root, outIndex >= 0 ? args[outIndex + 1] : 'dist/landing');
 
 const template = readFileSync(join(landing, 'src', 'index.html'), 'utf8');
+// Frames of each character's drawings, cut from the game's own sheets: [x, y, width, height, foot x, foot y, milliseconds].
+const actors = readFileSync(join(landing, 'src', 'actors.json'), 'utf8').trim();
 const notFound = readFileSync(join(landing, 'src', '404.html'), 'utf8');
 const origin = 'https://battleforlaroma.com';
 // Each game lives at /play/<game>/ in both languages; /en/play/<game>/ is only its link in English.
@@ -24,7 +26,7 @@ const englishLinks = {
     ALT: 'Two crews face off at the Cibeles roundabout in pixel art, with the Battle for La Roma logo' },
   pocket: { NAME: 'Battle for La Roma Pocket', TITLE: 'Battle for La Roma Pocket: five short one-thumb games',
     DESCRIPTION: 'The fight for the neighborhood, before your bus shows up. Free on your phone or in your browser, nothing to install.',
-    ALT: 'Three character cards with the taco cook in front, and the Battle for La Roma logo' },
+    CARD: 'pocket-cards', ALT: 'Three character cards with the taco cook in front, and the Battle for La Roma logo' },
   meteoro: { NAME: 'Meteoro', TITLE: 'Meteoro: toy-car races in La Roma',
     DESCRIPTION: 'Toy cars on the neighborhood’s tables and three rivals. Race your friends online, free, nothing to install.',
     ALT: 'Four toy cars crossing a wooden bridge on a checkered tablecloth, with the Battle for La Roma logo' },
@@ -132,12 +134,12 @@ function structuredData(d) {
     { '@type': 'WebPage', '@id': `${d.meta.url}#page`, url: d.meta.url, name: d.meta.title, description: d.meta.description, inLanguage: d.meta.lang,
       isPartOf: { '@id': `${origin}/#site` }, mainEntity: { '@id': `${origin}/#rts` }, primaryImageOfPage: `${origin}/assets/${d.meta.card}` },
     game('rts', { name: 'Battle for La Roma', url: origin + gamePath('rts'), description: d.meta.description, image: `${origin}/assets/${d.meta.card}`,
-      screenshot: `${origin}/assets/play-battle.webp`, genre: ['Real-time strategy', 'Strategy'], gamePlatform: ['Android', 'iOS', 'Web browser', 'macOS'],
+      screenshot: `${origin}/assets/calle/rts.webp`, genre: ['Real-time strategy', 'Strategy'], gamePlatform: ['Android', 'iOS', 'Web browser', 'macOS'],
       operatingSystem: 'Android, iOS, Windows, macOS', playMode: ['SinglePlayer', 'MultiPlayer', 'CoOp'], numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 4 },
       gameLocation: { '@type': 'Place', name: 'Roma Norte, Ciudad de México' }, downloadUrl: d.links.android, sameAs: [d.links.itch] }),
-    game('pocket', { name: 'Battle for La Roma Pocket', url: origin + gamePath('pocket'), description: `${d.universe.pocketBody} ${d.universe.pocketJoke}`,
-      image: `${origin}/assets/share-pocket-${d.meta.lang.slice(0, 2)}.jpg`, genre: 'Casual', gamePlatform: ['Android', 'iOS', 'Web browser'], operatingSystem: 'Android, iOS, Windows, macOS' }),
-    game('meteoro', { name: 'Meteoro', url: origin + gamePath('meteoro'), description: d.universe.meteoroBody, image: `${origin}/assets/share-meteoro-${d.meta.lang.slice(0, 2)}.jpg`,
+    game('pocket', { name: 'Battle for La Roma Pocket', url: origin + gamePath('pocket'), description: `${d.games.pocketBody} ${d.games.pocketJoke}`,
+      image: `${origin}/assets/share-pocket-cards-${d.meta.lang.slice(0, 2)}.jpg`, genre: 'Casual', gamePlatform: ['Android', 'iOS', 'Web browser'], operatingSystem: 'Android, iOS, Windows, macOS' }),
+    game('meteoro', { name: 'Meteoro', url: origin + gamePath('meteoro'), description: d.games.meteoroBody, image: `${origin}/assets/share-meteoro-${d.meta.lang.slice(0, 2)}.jpg`,
       genre: 'Racing', gamePlatform: ['Android', 'iOS', 'Web browser'], operatingSystem: 'Android, iOS, Windows, macOS', playMode: ['SinglePlayer', 'MultiPlayer'] }),
     { '@type': 'FAQPage', '@id': `${d.meta.url}#faq`, inLanguage: d.meta.lang, isPartOf: { '@id': `${d.meta.url}#page` },
       mainEntity: d.faq.items.map(({ q, a }) => ({ '@type': 'Question', name: plain(q), acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
@@ -160,9 +162,9 @@ function llms(d) {
 
 ## Play
 
-- [Battle for La Roma](${origin}${gamePath('rts')}): ${d.universe.rtsBody}
-- [Battle for La Roma Pocket](${origin}${gamePath('pocket')}): ${d.universe.pocketBody}
-- [Meteoro](${origin}${gamePath('meteoro')}): ${d.universe.meteoroBody}
+- [Battle for La Roma](${origin}${gamePath('rts')}): ${d.games.rtsBody}
+- [Battle for La Roma Pocket](${origin}${gamePath('pocket')}): ${d.games.pocketBody}
+- [Meteoro](${origin}${gamePath('meteoro')}): ${d.games.meteoroBody}
 - [Android and macOS downloads](${d.links.itch}): free, on itch.io
 
 ## Pages
@@ -191,6 +193,7 @@ ${d.faq.items.map(({ q, a }) => `### ${plain(q)}\n\n${plain(a)}`).join('\n\n')}
 const pages = flat.map((l) => {
   const used = new Set();
   const html = render(template, l.data, used)
+    .replace('{{actor-frames}}', () => actors)
     .replace('{{structured-data}}', () => JSON.stringify(structuredData(l.data)).replace(/</g, '\\u003c'));
   const missing = render(notFound, l.data, used);
   if (html.includes('{{')) errors.push(`${l.file}: unrendered template tag remains`);
@@ -220,7 +223,7 @@ const door = readFileSync(join(landing, 'src', 'play-en.html'), 'utf8');
 for (const [game, words] of Object.entries(englishLinks)) {
   const dir = join(outDir, 'en', gamePath(game));
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'index.html'), door.replace(/%([A-Z]+)%/g, (_, key) => key === 'GAME' ? game : words[key]));
+  writeFileSync(join(dir, 'index.html'), door.replace(/%([A-Z]+)%/g, (_, key) => key === 'GAME' ? game : words[key] ?? (key === 'CARD' ? game : undefined)));
 }
 writeFileSync(join(outDir, 'sitemap.xml'), sitemap());
 writeFileSync(join(outDir, 'llms.txt'), llms(locales.find((l) => l.data.meta.lang === 'en').data));

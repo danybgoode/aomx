@@ -544,3 +544,11 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Deliverables:** a share picture per language and one per game, drawn from the game's own art; `/en` shares in English; titles and descriptions that say what the game is; the game's name in the page's main heading; three new answers; all four clubs in the page's HTML; structured data, `sitemap.xml`, `robots.txt`, `llms.txt`; wrong addresses answer 404.
 - **Acceptance:** `tests/landing.test.mjs` and `site:verify` hold: one picture per page, under 300 KB.
 - **Status:** ✅ shipped 2026-12-30 · [PR #309](https://github.com/danybgoode/aomx/pull/309) · website only, `public-d604abfac35b`, `pocket-d604abfac35b` ([release record](../docs/release/share-links-release-2026-12-30.md)).
+
+## Slice 81 — The website is the street
+- **Goal:** the first thing a visitor sees is the game, with its humor and its noise, and one button that plays it.
+- **Inputs:** owner's request on 2026-12-31 for a full redesign, and their yes to the prototype the same day (artifacts hub `laroma/2026-12-31-landing-la-calle`).
+- **Deliverables:** the page rebuilt in both languages around a live pixel street; the campaign pictures, characters with their moves, club buildings, street sounds and six films from the game; the real logo, El Ángel as the icon everywhere and a new share picture for Battle for La Roma Pocket; all the November art retired; what is advertised and not built is labelled so, redrawn in pixel and kept in the roadmap as five ideas; the voice guide turned up.
+- **Acceptance:** `tests/landing.test.mjs` and `site:verify` hold; no sideways scroll at 360 px; install steps, language switch, search data and measurement still work.
+- **Not doing:** changes to the games.
+- **Status:** 🔨 building
