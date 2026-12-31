@@ -29,7 +29,8 @@ static func make(catalog: RefCounted, at: int) -> Control:
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	out.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var sign := Kit.column(-8)
-	sign.position = Vector2(12, 12)
+	# On our website the way home and full screen float over this corner.
+	sign.position = Vector2(12, 60 if OS.has_feature("web") else 12)
 	sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	out.add_child(sign)
 	var logo := Kit.picture(LOGO, Vector2(172, 88))
