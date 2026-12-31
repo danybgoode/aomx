@@ -132,6 +132,10 @@ fs.rmSync(playRoot, { recursive: true, force: true });
   extractWebPackage(rtsZip, rtsOut);
   extractWebPackage(pocketZip, pocketOut);
   fs.cpSync(meteoroDist, path.join(site, 'play/meteoro'), { recursive: true });
+  const moved = fs.readFileSync(path.join(root, 'landing/src/old-address-worker.js'), 'utf8');
+  for (const worker of [path.join(rtsOut, 'service-worker.js'), path.join(pocketOut, 'index.service.worker.js')]) {
+    fs.writeFileSync(worker, moved + fs.readFileSync(worker, 'utf8'));
+  }
   const meteoroHtmlPath = path.join(site, 'play/meteoro/index.html');
   const meteoroHtml = fs.readFileSync(meteoroHtmlPath, 'utf8')
     .replace(/\s*<meta\s[^>]*?(?:name="(?:description|twitter:card)"|property="og:[^"]*")[^>]*>/g, '');
