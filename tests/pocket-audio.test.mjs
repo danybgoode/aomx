@@ -22,13 +22,20 @@ test('every Pocket sound has a rights line that matches the file', () => {
     const asset = listed.get(res);
     assert.ok(asset, `no rights line for ${res}`);
     assert.equal(sha256(fs.readFileSync(file)), asset.sha256, `hash mismatch: ${res}`);
-    assert.match(asset.rights, /Project-original|MIT license/);
-    assert.ok(['scripts/generate-pocket-audio.mjs', 'scripts/voice-pocket.py', 'scripts/mexican_voice.py'].includes(asset.source));
-    if (res.includes('/voice/es/')) assert.equal(asset.source, 'scripts/mexican_voice.py', `not a Mexican voice: ${asset.line}`);
+    assert.match(asset.rights, /Project-original|MIT license|^Microsoft Edge read-aloud voice es-MX-/);
+    assert.ok(['scripts/generate-pocket-audio.mjs', 'scripts/voice-pocket.py', 'scripts/mexican_voice.py', 'scripts/voice-mexico.py'].includes(asset.source));
+    if (res.includes('/voice/es/')) assert.ok(['scripts/mexican_voice.py', 'scripts/voice-mexico.py'].includes(asset.source), `not a Mexican voice: ${asset.line}`);
   }
   for (const id of ['hire', 'upgrade', 'upgrade3', 'hit', 'leak', 'coin', 'card', 'merge', 'boss', 'tip', 'wave', 'win', 'music-pleito', 'music-hora_pico', 'music-turnos', 'music-mudanza']) {
     assert.ok(rights.assets.some((asset) => asset.id === id), `missing ${id}`);
   }
+});
+
+test('the club fighters have a recording and a rights line for each of theirs', () => {
+  const club = path.join(root, 'game/assets/audio/voice');
+  const listed = JSON.parse(fs.readFileSync(path.join(club, 'voice-rights.json'), 'utf8')).assets;
+  assert.deepEqual(listed.map((asset) => path.basename(asset.path)).sort(), files(club).map((file) => path.basename(file)).sort());
+  for (const asset of listed) assert.equal(sha256(fs.readFileSync(path.join(root, 'game', asset.path.slice('res://'.length)))), asset.sha256, asset.line);
 });
 
 test('voiced lines point at files that exist, in both languages', () => {

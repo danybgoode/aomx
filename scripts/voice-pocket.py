@@ -48,6 +48,8 @@ CAST = {
     "pesero": (-150, 1.08, 0.8, ""),
 }
 # Hora Pico's gentrifiers borrow a character's voice.
+# Recorded by scripts/voice-mexico.py in Spanish since 2026-12-31.
+ELSEWHERE = {"godin", "contadora", "mirrey", "influencer"}
 ENEMY_VOICE = {"airbnb": "influencer", "valet": "repartidor", "mirrey": "mirrey", "broker": "broker"}
 EFFECTS = {
     "megaphone": ["highpass", "600", "lowpass", "3200", "overdrive", "12", "gain", "-4"],
@@ -183,7 +185,7 @@ def main():
         if only and speaker not in only:
             continue
         for lang, text in (("en", line), ("es", es.get(line))):
-            if not text:
+            if not text or (lang == "es" and speaker in ELSEWHERE):
                 continue
             name = f"{key(lang, text)}.mp3"
             target, path = OUT / lang / name, f"res://assets/audio/pocket/voice/{lang}/{name}"

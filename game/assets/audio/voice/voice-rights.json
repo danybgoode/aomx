@@ -1,0 +1,332 @@
+{
+  "assets": [
+    {
+      "path": "res://assets/audio/voice/a4bc01766769.mp3",
+      "speaker": "cocinera",
+      "line": "¿Ya comiste?",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "1cb3269bcb7470a761e8193eeb98cb804d2a98cca54b5d0427d940752879617a"
+    },
+    {
+      "path": "res://assets/audio/voice/41a3493049b0.mp3",
+      "speaker": "cocinera",
+      "line": "Siéntate, te sirvo.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "a9f3a5e344944e8cbdddb21433957e0e02740bbc636b9ceaea6a874c49eb22ea"
+    },
+    {
+      "path": "res://assets/audio/voice/d26cd62bdbb6.mp3",
+      "speaker": "cocinera",
+      "line": "¿La receta? Primero muerta.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "2090000eba450e25b7b93cf2b217aa2feccfc9738c26a68f9239b74069d339a6"
+    },
+    {
+      "path": "res://assets/audio/voice/c55aac852b04.mp3",
+      "speaker": "cocinera",
+      "line": "Eso no pica.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "9c751fa46f1fc985b3eedd697d03130504491cf01f24544c89c4e73574b45e47"
+    },
+    {
+      "path": "res://assets/audio/voice/251ad0a66e60.mp3",
+      "speaker": "cocinera",
+      "line": "No le digas salsa de chocolate.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "2629328dd38d90adf639b3172b429b252236ebe69fe08dbd8a884c87e2d821f9"
+    },
+    {
+      "path": "res://assets/audio/voice/d516ecce3ce7.mp3",
+      "speaker": "cocinera",
+      "line": "De aquí nadie se va sin repetir.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "0fff0645ee601d8d9da9ad17f1d1661be17fb9d0223b8e730aed09f1d2d600aa"
+    },
+    {
+      "path": "res://assets/audio/voice/62b35f67c529.mp3",
+      "speaker": "cocinera",
+      "line": "A mi suegra le queda mejor. Según ella.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "c6182cba9b67f72e05cbd32f609c0bc17cea23ba71d151b93bf88ee58d35c1c5"
+    },
+    {
+      "path": "res://assets/audio/voice/6bd83cac4eaa.mp3",
+      "speaker": "cocinera",
+      "line": "¿Quién le movió a mi cazuela?",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "034b7386d594b4ac12f1998f4ca8971a8869529897cb188c78fd0dca94bf36be"
+    },
+    {
+      "path": "res://assets/audio/voice/6d17c139a6f4.mp3",
+      "speaker": "cocinera",
+      "line": "Voy. Que no se pegue.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "af097698dd14680574ec83d3732d7c8d933234ccdc29bcc366fa6413ab9d79c1"
+    },
+    {
+      "path": "res://assets/audio/voice/0650d2ae29e9.mp3",
+      "speaker": "cocinera",
+      "line": "¡Quítense, que quema!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "fa14e8ff80d8444402d2baf67e45cc7a5f8df73dd9c4df5edec3a338f8e81c40"
+    },
+    {
+      "path": "res://assets/audio/voice/19ce9fc64392.mp3",
+      "speaker": "cocinera",
+      "line": "Bájale a la lumbre, ahorita vengo.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "3932fd81643f2c65370ab64c9af4f473ee6bd184a3028a57c088587bca5e9014"
+    },
+    {
+      "path": "res://assets/audio/voice/e77c8ffda146.mp3",
+      "speaker": "cocinera",
+      "line": "¿Quién tiene hambre?",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "a4b0779a9d56e7a7cd694bf82b3362199e00674b21d6560e831d170833bafe76"
+    },
+    {
+      "path": "res://assets/audio/voice/02b127a560ab.mp3",
+      "speaker": "cocinera",
+      "line": "Abre la boca.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "829493570b67a447c39119d6683758333bd76b085cccd20968ee4f45cb8a2c73"
+    },
+    {
+      "path": "res://assets/audio/voice/3b1823f595b0.mp3",
+      "speaker": "cocinera",
+      "line": "Una cucharada y a darle.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "5e800174df4338f115b2bdf066e1e929e42f5153d7a234be5b04a0aee25238f2"
+    },
+    {
+      "path": "res://assets/audio/voice/a710a1ab6144.mp3",
+      "speaker": "cocinera",
+      "line": "¿Costilla rota? Más mole.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "fbf9abd7f304d713ca180b1a6f94fbd8b6c80916605393deea82c9caad9f68fc"
+    },
+    {
+      "path": "res://assets/audio/voice/aa352430d312.mp3",
+      "speaker": "cocinera",
+      "line": "Ya, ya. Come.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "7d9501c5d646ea841344eab330a9ca595840047f09925cd18050644561e1c3d4"
+    },
+    {
+      "path": "res://assets/audio/voice/9317b4b5073f.mp3",
+      "speaker": "cocinera",
+      "line": "No es sangre, es mole.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "a0707a69782e3d2434e69d98e5644669b23ccd665ff7a45c967d2cfa612a9e25"
+    },
+    {
+      "path": "res://assets/audio/voice/08c000eb99c1.mp3",
+      "speaker": "cocinera",
+      "line": "¡Apaguen la lumbre!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "815dc0ed6aa4b338b1a48aa8e4832131e5f14f88eba3fa9da23065dfd2ba655f"
+    },
+    {
+      "path": "res://assets/audio/voice/4c4863a2bc5b.mp3",
+      "speaker": "cocinera",
+      "line": "La receta se va conmigo.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "c41e1c94853b1dc0f1eb008e33e9f316d2cdb61f53ac9f31e3052eee7bb528a8"
+    },
+    {
+      "path": "res://assets/audio/voice/a78e8e290930.mp3",
+      "speaker": "cocinera",
+      "line": "Que no se queme…",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "9534498f37c204d182a6982e2688aa19351a4bc0727a353db13f7de45585c2c3"
+    },
+    {
+      "path": "res://assets/audio/voice/adcefe70ac58.mp3",
+      "speaker": "cocinera",
+      "line": "Mi cazuela no la toca nadie.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-DaliaNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "dbef6dedddfd23ffbaeb42de6f70af6e4680fc9a78fcf7a3f6211125f1936cc5"
+    },
+    {
+      "path": "res://assets/audio/voice/6bd81e1ab36c.mp3",
+      "speaker": "alebrije",
+      "line": "Me pintó mi abuela. Más respeto.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "6102cff5270d09047e29758ce6445aa6b93e06b550adcec79c04d95f006ad47f"
+    },
+    {
+      "path": "res://assets/audio/voice/3bdb7a57a79d.mp3",
+      "speaker": "alebrije",
+      "line": "A mí me soñaron con calentura.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "d86b63847153621b1552600d163838dd7306ee06d0bd9557713aa465ef9c748a"
+    },
+    {
+      "path": "res://assets/audio/voice/982f28117a9f.mp3",
+      "speaker": "alebrije",
+      "line": "No toque, está fresca la pintura.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "d4114a536d61fa1dbb1225f3bd281235cb57f881eac3d6e21fd743cbcf75ec90"
+    },
+    {
+      "path": "res://assets/audio/voice/485eec0c87e3.mp3",
+      "speaker": "alebrije",
+      "line": "No soy piñata. Pregúntale al último.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "cf862454f7a1822509baa51ccb36b8611efc1b45046e36391fa5cd944540c345"
+    },
+    {
+      "path": "res://assets/audio/voice/a8a7eb21067d.mp3",
+      "speaker": "alebrije",
+      "line": "Hecho a mano. No se regatea.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "eabe9f8e61a7595dc35a2ac30b1d079ef85a05187d395fab2961e855b7960e08"
+    },
+    {
+      "path": "res://assets/audio/voice/1dfb7eed52d6.mp3",
+      "speaker": "alebrije",
+      "line": "Tres generaciones y una cruda.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "8a6f86c6afa008142b82ff68b86ffe3bfed35d69b4bdf34fa3dafd469a31c842"
+    },
+    {
+      "path": "res://assets/audio/voice/011d2e46ead6.mp3",
+      "speaker": "alebrije",
+      "line": "¿Certificado de autenticidad? Muerdo.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "e63e8729ca04b41b2bc7efbd705c250cf8959b390d8eecdfa788f8636e386b2d"
+    },
+    {
+      "path": "res://assets/audio/voice/a3578ba624b4.mp3",
+      "speaker": "alebrije",
+      "line": "Jaguar, venado, dragón. Todo yo.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "31cdff99079de0344a96e73b4384a140179e642386e54ef9e8d6059483a1d45c"
+    },
+    {
+      "path": "res://assets/audio/voice/4f3b483ffbcb.mp3",
+      "speaker": "alebrije",
+      "line": "Lento, pero con estilo.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "1e80ba72d44b866721f404e71bd8fce04999cbf13f72c5d1fd3d4ef3af3a936a"
+    },
+    {
+      "path": "res://assets/audio/voice/477ea2b7dbd3.mp3",
+      "speaker": "alebrije",
+      "line": "Aguas con los cuernos.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "30fe8934c2041de705022a4d0171e50272e6612388bcb76fac1e3623ed367be5"
+    },
+    {
+      "path": "res://assets/audio/voice/45a8bd5211e6.mp3",
+      "speaker": "alebrije",
+      "line": "Cargando el molcajete.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "abeb4d8c03347bcce804db0a101d5a2bf75781aae2d29c8c4fcd7b55b0cb02ea"
+    },
+    {
+      "path": "res://assets/audio/voice/e27c7903ac3f.mp3",
+      "speaker": "alebrije",
+      "line": "A ver, ¿cuál loft?",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "91a300393c005faae165d03df81f7eb85b29a8f7dfb945eeb8771f876b4b9642"
+    },
+    {
+      "path": "res://assets/audio/voice/eec86d7dc7aa.mp3",
+      "speaker": "alebrije",
+      "line": "¡Va la salsa!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "4735494c1e9957d5a2d2f7d85a72cb0411730fe052e351a6da52e5ca13994655"
+    },
+    {
+      "path": "res://assets/audio/voice/e066231f6aaf.mp3",
+      "speaker": "alebrije",
+      "line": "¡Tres kilos de piedra volcánica!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "8f3f08a250b9bb0d48c9bc10ece154621aa0bdcb014fd976f573c19c099cce94"
+    },
+    {
+      "path": "res://assets/audio/voice/4b83b97446c6.mp3",
+      "speaker": "alebrije",
+      "line": "Bonita terraza tenías.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "de27ac9833681fad8798bc9e5674c6163c8bb0f4455786aa1f0620231aaf8525"
+    },
+    {
+      "path": "res://assets/audio/voice/322d18fdd2a3.mp3",
+      "speaker": "alebrije",
+      "line": "¡Aguas!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "f675c0c35a6e7c74d10bafaa1d0e0a5ed5555e5c9f8f94a04c2193cb01cb4313"
+    },
+    {
+      "path": "res://assets/audio/voice/da1847dd40b1.mp3",
+      "speaker": "alebrije",
+      "line": "¡Soy tallado a mano, animales!",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "88abab76210b28c54e62ce25f5932e6cbfa57d0286aec770aa75b7387f74208d"
+    },
+    {
+      "path": "res://assets/audio/voice/43b93ad5ab19.mp3",
+      "speaker": "alebrije",
+      "line": "Cuidado, es arte popular.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "a1cac9007b457944f7b6665b04aaf8a9647cd38910543bc54da815621af81ad7"
+    },
+    {
+      "path": "res://assets/audio/voice/d124d7d7d0d6.mp3",
+      "speaker": "alebrije",
+      "line": "Ahí van tres meses de trabajo.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "4de355b47489b9507147e0f9f96cb53f7e28522d5595692ee2df442f620a8692"
+    },
+    {
+      "path": "res://assets/audio/voice/d691c1bd5f4b.mp3",
+      "speaker": "alebrije",
+      "line": "Ya mándenme a la tienda del museo.",
+      "source": "scripts/voice-mexico.py",
+      "rights": "Microsoft Edge read-aloud voice es-MX-JorgeNeural; no published licence for redistribution, used on the owner's decision of 2026-12-31",
+      "sha256": "514b258003e9fa7b975e0b9d210a5da6bc617747a3ff7feb24ae02ab30b79722"
+    }
+  ]
+}
