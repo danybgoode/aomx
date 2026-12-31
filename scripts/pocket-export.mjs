@@ -21,7 +21,9 @@ if (ingestOrigin && (new URL(ingestOrigin).origin !== ingestOrigin || new URL(in
 const ingestEndpoint = ingestOrigin ? `${ingestOrigin}/v1/events` : '';
 if (endpoint && (new URL(endpoint).origin !== endpoint || new URL(endpoint).protocol !== 'https:')) throw new Error('AOMX_PUBLIC_MATCH_URL must be one exact HTTPS origin');
 const run = (command, args, options = {}) => {
-  const result = spawnSync(command, args, { stdio: 'inherit', ...options });
+  let result = spawnSync(command, args, { stdio: 'inherit', ...options });
+  // Godot 4.7.2 now and then crashes while importing (signal 11), before anything is packaged; a second go works.
+  for (let again = 0; again < 2 && result.signal && args.includes('--import'); again++) result = spawnSync(command, args, { stdio: 'inherit', ...options });
   if (result.status !== 0) throw new Error(`${command} exited ${result.status ?? result.error?.message}`);
 };
 const git = args => spawnSync('git', args, { cwd: root, encoding: 'utf8' }).stdout.trim();

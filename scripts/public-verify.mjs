@@ -22,7 +22,7 @@ const WEB_ORIGINS = ['https://html-classic.itch.zone', 'https://battleforlaroma.
 const PAGES = [
   'https://danybgoode.itch.io/battle-for-la-roma-play',
   'https://danybgoode.itch.io/la-roma-pocket',
-  // The first address keeps working: browsers keep saved games per address.
+  // The first address sends everyone to the new one.
   'https://battle-for-la-roma.pages.dev/play/rts/',
   'https://battleforlaroma.com/',
   'https://battleforlaroma.com/en/',

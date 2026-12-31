@@ -20,7 +20,9 @@ if (!matchEndpoint || new URL(matchEndpoint).origin !== matchEndpoint ||
   throw new Error('AOMX_PUBLIC_MATCH_URL must be one exact HTTPS origin for public rooms');
 }
 const run = (command, args, options = {}) => {
-  const result = spawnSync(command, args, { stdio: 'inherit', ...options });
+  let result = spawnSync(command, args, { stdio: 'inherit', ...options });
+  // Godot 4.7.2 now and then crashes while importing (signal 11), before anything is packaged; a second go works.
+  for (let again = 0; again < 2 && result.signal && args.includes('--import'); again++) result = spawnSync(command, args, { stdio: 'inherit', ...options });
   if (result.status !== 0) throw new Error(`${command} exited ${result.status ?? result.error?.message}`);
 };
 const sha = spawnSync('git', ['rev-parse', '--short=12', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim();
