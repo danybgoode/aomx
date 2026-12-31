@@ -567,3 +567,12 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Deliverables:** the old painting is gone; the menu opens with the player's own building, which grows from the rooftop room to the rooftop bar as their place does, traffic going by and the real logo.
 - **Acceptance:** `pocket_client_test` and `pocket_layout_test` hold; "Less motion" keeps the street still.
 - **Status:** ✅ shipped 2026-12-31 · [PR #327](https://github.com/danybgoode/aomx/pull/327) · `pocket-8a02a998295f` ([release record](../docs/release/club-units-release-2026-12-31.md)).
+
+## Slice 84 — Voices that sound Mexican
+- **Goal:** characters sound like people from here.
+- **Inputs:** owner's picks by ear on 2026-12-31 (artifacts hub `laroma/2026-12-31-mexican-voices-edge`): the cook as "la mandona", the alebrije as "carved wood", the Taquero keeps his old voice.
+- **Deliverables:** every line of the Battle Cook and the Alebrije Catapult recorded in Spanish and spoken in the RTS; Godín, Contadora, Mirrey and Influencer recorded again in Pocket. `scripts/voice-mexico.py` records them.
+- **Acceptance:** `tests/pocket-audio.test.mjs` and `pixel_art_test` hold; every clip checked with a speech recogniser.
+- **Worth knowing:** the voices come from Microsoft Edge, which publishes no licence for reusing its audio. The owner knows and decided to use them; the rights files say so, and changing the engine is one function.
+- **Not doing:** English recordings for the club fighters; in English they speak in bubbles.
+- **Status:** 🚧 building.
