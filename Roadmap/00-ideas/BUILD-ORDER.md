@@ -5,16 +5,21 @@
 
 # Build order — the six stages
 
-> **Generated 2026-12-23 — do not hand-edit.** One stage per initiative, decided in one place
+> **Generated 2026-12-31 — do not hand-edit.** One stage per initiative, decided in one place
 > (`scripts/lib/stage.mjs`): Backlog · Refining · Ready · Building · QA · Shipped.
 > This committed file reads the docs alone, so **Building and QA are not here** — they are facts git
 > and GitHub hold. For the live board run `node scripts/build-order.mjs --live`, or open the Hub board.
 
-## Backlog (1)
+## Backlog (6)
 
 _seeds with no pitch yet._
 
 - [Prepare a release candidate](seeds/prepare-release-candidate.md) — #23 · 09 Platform And Measurement · seed · Feature · risk: Low · _docs: status raw_
+- [Centro Histórico map](seeds/centro-historico-map.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
+- [Club signature units: Alebrije Catapult and Battle Cook](seeds/club-signature-units.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status raw_
+- [Coyoacán map](seeds/coyoacan-map.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
+- [Santa Fe map](seeds/santa-fe-map.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
+- [Xochimilco and the Assault Trajinera](seeds/xochimilco-assault-trajinera.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status raw_
 
 ## Refining (0)
 
@@ -54,8 +59,8 @@ _scaffolded (or a fixed-scope seed), in build order — pull from the top._
 - [Del cuarto de azotea al rooftop: the meta and the idle layer](../03-multiplayer-and-retention/del-cuarto-al-rooftop/README.md) — #31 · 03 Multiplayer And Retention · 5/5 stories · risk: Low · _docs: status in-progress_
 - [RTS lore pass: archetypes, the city economy and the four-act campaign](../02-civilizations-and-world/rts-lore-pass/README.md) — #32 · 02 Civilizations And World · 7/7 stories · risk: High · _docs: status in-progress_
 - [Hora Pico: defend your flat (roguelite tower defense)](../04-pocket-la-roma/hora-pico-td/README.md) — #33 · 04 Pocket La Roma · 5/5 stories · risk: Low · _docs: status in-progress_
-- [RTS city depth: faction verbs, city events and a contested Cibeles](../01-core-play/rts-city-depth/README.md) — #34 · 01 Core Play · 0/4 stories · risk: High · _docs: status scaffolded_
-- [Bronca en la Glorieta: the real-time lane duel](../04-pocket-la-roma/bronca-en-la-glorieta/README.md) — #35 · 04 Pocket La Roma · 0/8 stories · risk: High · _docs: status scaffolded_
+- [RTS city depth: faction verbs, city events and a contested Cibeles](../01-core-play/rts-city-depth/README.md) — #34 · 01 Core Play · 4/4 stories · risk: High · _docs: status in-progress_
+- [Bronca en la Glorieta: the real-time lane duel](../04-pocket-la-roma/bronca-en-la-glorieta/README.md) — #35 · 04 Pocket La Roma · 8/8 stories · risk: High · _docs: status in-progress_
 - [La Roma en 30 Turnos: the micro turn-based 4X](../04-pocket-la-roma/la-roma-en-30-turnos/README.md) — #36 · 04 Pocket La Roma · 5/5 stories · risk: Low · _docs: status in-progress_
 - [La Mudanza: the packing puzzle with a renovation meta](../04-pocket-la-roma/la-mudanza/README.md) — #37 · 04 Pocket La Roma · 5/5 stories · risk: Low · _docs: status in-progress_
 - [Semestres y colonias: seasons, clans and sharing](../03-multiplayer-and-retention/semestres-y-colonias/README.md) — #38 · 03 Multiplayer And Retention · 0/6 stories · risk: High · _docs: status scaffolded_
@@ -83,4 +88,4 @@ _merged, deployed and closed._
 - [Harden the RTS simulation](../01-core-play/harden-rts-simulation/README.md) — #8 · 01 Core Play · 3/3 stories · risk: High · appetite L · _docs: status shipped_
 
 ---
-_43 initiatives on the board. Regenerate with `node scripts/build-order.mjs`._
+_48 initiatives on the board. Regenerate with `node scripts/build-order.mjs`._
