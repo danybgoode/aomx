@@ -575,7 +575,7 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Acceptance:** `tests/pocket-audio.test.mjs` and `pixel_art_test` hold; every clip checked with a speech recogniser.
 - **Worth knowing:** the voices come from Microsoft Edge, which publishes no licence for reusing its audio. The owner knows and decided to use them; the rights files say so, and changing the engine is one function.
 - **Not doing:** English recordings for the club fighters; in English they speak in bubbles.
-- **Status:** 🚧 building.
+- **Status:** ✅ shipped 2026-12-31 · [PR #329](https://github.com/danybgoode/aomx/pull/329) · `public-a503c50707f3`, `pocket-a503c50707f3` ([release record](../docs/release/xochimilco-release-2026-12-31.md)).
 
 ## Slice 85 — The Assault Trajinera
 - **Goal:** the Veracruzanos field somebody nobody else has, as the website promised.
@@ -583,7 +583,7 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Deliverables:** a painted canal boat with a live trio and three speakers takes the place of the Veracruzanos' Broker. She has the same numbers, wheels on land, her own lines in both languages, a Mexican voice in Spanish, and a block party for a Render. Drawn from every side in pixel art and in Maqueta.
 - **Acceptance:** `pixel_art_test`, `ending_test` and `validate-art-manifest` hold; the other maps keep their pinned state hashes.
 - **Not doing:** boats for the other clubs; carrying people.
-- **Status:** 🚧 building.
+- **Status:** ✅ shipped 2026-12-31 · [PR #330](https://github.com/danybgoode/aomx/pull/330) · host `a503c50`, `public-a503c50707f3` ([release record](../docs/release/xochimilco-release-2026-12-31.md)).
 
 ## Slice 86 — Xochimilco
 - **Goal:** a map fought around water.
@@ -591,4 +591,4 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Deliverables:** the ninth map, solo, 2 v 2 and in private rooms. Everybody crosses on nine bridges; only the trajinera takes the canals, and anybody can reach her from the bank. Water, bridges, flower beds, willows and lilies on the board and the minimap.
 - **Acceptance:** `xochimilco_map_test`; both homes at the same distance from everything; every club between 30% and 70% in `npm run club:balance -- --maps xochimilco`.
 - **Worth knowing:** computer against computer the Veracruzanos win 33% to 42% here, so the canal gives them no unfair edge; turning the boat's sailing off gave the same result. Computers seldom build her, so how a person uses the shortcut is still unmeasured.
-- **Status:** 🚧 building.
+- **Status:** ✅ shipped 2026-12-31 · [PR #330](https://github.com/danybgoode/aomx/pull/330) · host `a503c50`, `public-a503c50707f3` ([release record](../docs/release/xochimilco-release-2026-12-31.md)).
