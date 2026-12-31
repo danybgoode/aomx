@@ -119,7 +119,13 @@ func _run() -> void:
 		for button: Button in [client.hud_ui.result_again, client.hud_ui.result_share, client.hud_ui.result_row.get_child(2)]:
 			check(not shots.is_empty() or card.encloses(button.get_global_rect()) and button.size.y >= 32.0, "%s fits in the card at %s" % [button.text, size])
 		await _shot("result-%d" % size.x)
-	check(tabla.share().begins_with("Challenge copied") and tabla.SITE + str(tabla.best.run_id) != "" , "the challenge can be sent")
+	check(tabla.share().begins_with("Challenge copied") and tabla.challenge_link().ends_with("?reto=" + str(tabla.best.run_id)), "the challenge can be sent")
+	var spoken := TranslationServer.get_locale()
+	TranslationServer.set_locale("es")
+	check(tabla.challenge_link().begins_with("https://battle-for-la-roma.pages.dev/play/rts/?reto="), "in Spanish it is the Spanish link")
+	TranslationServer.set_locale("en")
+	check(tabla.challenge_link().begins_with("https://battle-for-la-roma.pages.dev/en/play/rts/?reto="), "in English it is the English link")
+	TranslationServer.set_locale(spoken)
 	# A friend opens it.
 	var answer: Dictionary = await tabla.talk.post("/v1/match/pocket/challenge", {"id": tabla.best.run_id, "install_id": "f".repeat(32)})
 	check(answer.get("ok") == true and int(answer.score) == int(tabla.best.score), "the link says what to beat")

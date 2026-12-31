@@ -25,6 +25,7 @@ const PAGES = [
   'https://battle-for-la-roma.pages.dev/',
   'https://battle-for-la-roma.pages.dev/en/',
   'https://battle-for-la-roma.pages.dev/play/rts/',
+  'https://battle-for-la-roma.pages.dev/en/play/rts/',
   'https://battle-for-la-roma.pages.dev/play/pocket/',
 ];
 
