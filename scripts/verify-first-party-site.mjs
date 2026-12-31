@@ -69,6 +69,12 @@ if (mode === 'local') {
   // An address that doesn't exist must say so, and robots.txt must not be the home page.
   const lost = await fetch(`${origin}/no-such-street/`).catch(() => null);
   record('a wrong address answers 404', lost?.status === 404, String(lost?.status ?? 'no response'));
+  if (origin === 'https://battleforlaroma.com') {
+    for (const [from, to] of [['https://battle-for-la-roma.pages.dev/', '/'], ['https://battle-for-la-roma.pages.dev/play/rts/?reto=x', '/play/rts/?reto=x'], ['https://battle-for-la-roma.pages.dev/en/play/pocket/', '/en/play/pocket/'], ['https://www.battleforlaroma.com/en/', '/en/']]) {
+      const moved = await fetch(from, { redirect: 'manual' }).catch(() => null);
+      record(`${from} moves to the new address`, moved?.status === 301 && moved.headers.get('location') === origin + to, String(moved?.status ?? 'no response'));
+    }
+  }
   const robots = await fetch(`${origin}/robots.txt`).catch(() => null);
   record('robots.txt is plain text', /text\/plain/.test(robots?.headers.get('content-type') ?? ''), robots?.headers.get('content-type') ?? '');
 
