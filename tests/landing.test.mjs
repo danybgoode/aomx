@@ -87,3 +87,16 @@ test('every game has a link per language, and both open the same game', () => {
   assert.ok(spanish[0].includes('assets/share-rts-es.jpg'));
   for (const text of spanish) assert.doesNotMatch(text, /Build your|Play free|nothing to install|Race your|Five short/, 'the Spanish links are only in Spanish');
 });
+
+test('the first address sends pages to the new one and nothing else changes', async () => {
+  const { default: worker } = await import('../landing/static/_worker.js');
+  const env = { ASSETS: { fetch: async () => new Response('page') } };
+  const ask = url => worker.fetch(new Request(url), env);
+  const moved = await ask('https://battle-for-la-roma.pages.dev/play/rts/?reto=abc');
+  assert.equal(moved.status, 301);
+  assert.equal(moved.headers.get('location'), 'https://battleforlaroma.com/play/rts/?reto=abc');
+  assert.equal(await (await ask('https://battleforlaroma.com/')).text(), 'page');
+  assert.equal(await (await ask('https://abc123.battle-for-la-roma.pages.dev/')).text(), 'page', 'previews stay where they are');
+  const { include } = JSON.parse(readFileSync('landing/static/_routes.json', 'utf8'));
+  assert.ok(!include.some(path => /^\/(play\/)?\*|worker/.test(path)), 'service workers must stay reachable at the first address');
+});

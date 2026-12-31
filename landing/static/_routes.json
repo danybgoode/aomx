@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/", "/en", "/en/*", "/play/rts", "/play/rts/", "/play/pocket", "/play/pocket/", "/play/meteoro", "/play/meteoro/"],
+  "exclude": []
+}
