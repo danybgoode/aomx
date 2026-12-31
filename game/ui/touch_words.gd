@@ -15,6 +15,7 @@ const WORDS := {
 	"Sit-in: click a spot on an avenue. Esc cancels.": "Tap a spot on an avenue for the sit-in.",
 	"Daddy's card: click an empty building. Esc cancels.": "Tap an empty building.",
 	"Render: click an enemy building. Esc cancels.": "Tap a rival building.",
+	"Mural: click an enemy building. Esc cancels.": "Tap a rival building.",
 	"Meet at: click ground or a resource. Click the building itself to clear it.": "Tap the ground or a resource. Tap the building itself to clear it.",
 	"Click a labeled resource source.": "Tap a resource.",
 	"Click a friendly building.": "Tap one of your buildings.",

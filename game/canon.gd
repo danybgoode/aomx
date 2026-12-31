@@ -17,8 +17,24 @@ const ROLES := ["tank", "raider", "skirmisher", "finisher", "ranged", "control",
 ## A club can field its own person in an RTS role: same numbers, same rules, their name, look and words.
 const CLUB_UNITS := {"poblanos": {"melee": {"name": "Taquero", "archetype": "taquero",
 	"plain": "Cheap front-line fighter: the Poblanos' own, as strong as an Asambleísta and treated like one by every rule. Good against Brokers.",
-	"joke": "Open when you leave the party. That's a public service."}}}
-const CLUB_TRICKS := {"poblanos": {"planton": {"id": "planton", "name": "Set up the stand", "joke": "Three stools, one trompo, no permit.",
+	"joke": "Open when you leave the party. That's a public service."},
+	"support": {"id": "cocinera", "name": "Battle Cook", "archetype": "cocinera",
+	"plain": "The Poblanos' own: she heals like a Barista and every rule treats her like one. Spoon-feeds the most hurt person nearby. Does not fight, so keep her behind your crew.",
+	"joke": "Twenty-three ingredients. She'll tell you three.",
+	"barks": {"select": ["Have you eaten?", "Sit down, I'm serving you.", "The recipe? Over my dead body.", "That's not spicy.", "Don't call it chocolate sauce.", "Nobody leaves without seconds.", "My mother-in-law's is better. Says her.", "Who touched my pot?"],
+		"order": ["Coming. Don't let it stick.", "Move, it's hot!", "Turn the flame down, I'll be back.", "Who's hungry?"],
+		"ability": ["Open wide.", "One spoonful and back to work.", "Broken rib? More mole.", "There, there. Eat.", "That's not blood, it's mole."],
+		"defeat": ["Turn off the stove!", "The recipe goes with me.", "Don't let it burn…", "Nobody touches my pot."]}}},
+	"oaxaquenos": {"siege": {"id": "alebrije", "name": "Alebrije Catapult", "archetype": "alebrije",
+	"plain": "The Oaxaqueños' own: as strong as a Broker, and every rule treats it like one. Long range and slow. Knocks down buildings from half a block away. Needs protection.",
+	"joke": "Jaguar body, stag horns and a tail that throws molcajetes, the stone bowls the salsa comes in.",
+	"barks": {"select": ["Grandma painted me. Show some respect.", "Somebody dreamed me with a fever.", "Don't touch, the paint's fresh.", "I'm not a piñata. Ask the last guy.", "Handmade. No haggling.", "Three generations and one hangover.", "Certificate of authenticity? I bite.", "Jaguar, stag, dragon. All me."],
+		"order": ["Slowly. With style.", "Watch the horns.", "Loading the molcajete.", "Show me that loft."],
+		"ability": ["Salsa's here!", "Three kilos of volcanic rock!", "Lovely terrace you had.", "Incoming!"],
+		"defeat": ["I'm hand-carved, you animals!", "Careful, that's folk art.", "There go three months of work.", "Put me in the museum shop."]}}}}
+const CLUB_TRICKS := {"oaxaquenos": {"render": {"id": "render", "name": "Community mural", "joke": "You can't evict a mural. People have tried.",
+	"plain": "In 12 seconds an enemy building becomes yours, for 14 Varos of paint. Never their Vecindad. Hit the Alebrije Catapult and the paint never dries. Ready again in 90 seconds."}},
+	"poblanos": {"planton": {"id": "planton", "name": "Set up the stand", "joke": "Three stools, one trompo, no permit.",
 	"plain": "He sets up on an avenue and closes the street around him for 20 seconds. Enemies wait or go around; Bicitaxistas slip through. Ready again in 90 seconds."}}}
 const RTS_ROLES := ["worker", "scout", "melee", "ranged", "armored", "siege", "support", "none"]
 const BARKS := ["select", "order", "ability", "defeat"]

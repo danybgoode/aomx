@@ -226,6 +226,38 @@
         ]
       },
       {
+        "id": "cocinera",
+        "name": "Battle Cook",
+        "joke": "Nobody dies on a full stomach. And “I already ate” is not an answer.",
+        "move": "<b>By the spoonful:</b> heals her own without letting go of the pot. Only fights for the Poblanos.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Serve a spoonful"
+          },
+          {
+            "act": "flourish",
+            "label": "Show off"
+          }
+        ]
+      },
+      {
+        "id": "alebrije",
+        "name": "Alebrije Catapult",
+        "joke": "An alebrije is a painted dream creature from Mexican folk art. This one has a jaguar’s body, stag antlers and a tail that hurls stone mortars. Carved by three generations, painted dot by dot.",
+        "move": "<b>Incoming mortar:</b> drops lofts from half a block away. Only fights for the Oaxaqueños.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Throw a mortar"
+          },
+          {
+            "act": "flourish",
+            "label": "Show off"
+          }
+        ]
+      },
+      {
         "id": "asambleista",
         "name": "Asambleísta",
         "joke": "The student assembly started in March. Still no quorum.",
@@ -539,22 +571,10 @@
     "concept": "concept art",
     "list": [
       {
-        "id": "alebrije",
-        "name": "Alebrije Catapult",
-        "kind": "Siege unit, Oaxaqueños.",
-        "body": "Based on alebrijes, the painted dream creatures of Mexican folk art: jaguar body, stag antlers and a tail that hurls stone mortars. Carved by three generations, painted dot by dot. Drops lofts from half a block away."
-      },
-      {
         "id": "trajinera",
         "name": "Assault Trajinera",
         "kind": "Amphibious unit, Veracruzanos. Comes with a new map: Xochimilco.",
         "body": "A flower boat from the canals, with a live trio, three speakers and a painted awning. Arrives by water, charges by the song and won’t leave until somebody requests “El Rey.”"
-      },
-      {
-        "id": "cocinera",
-        "name": "Battle Cook",
-        "kind": "Support unit, Poblanos.",
-        "body": "Nobody dies on a full stomach. She heals her own by the spoonful and does not accept “I already ate.”"
       },
       {
         "id": "centro",

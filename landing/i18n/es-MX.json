@@ -226,6 +226,38 @@
         ]
       },
       {
+        "id": "cocinera",
+        "name": "Cocinera de Batalla",
+        "joke": "Nadie se muere con el estómago lleno. Y «ya comí» no es una respuesta.",
+        "move": "<b>A cucharadas:</b> cura a los suyos sin soltar la cazuela. Solo pelea del lado de los Poblanos.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Dar cucharada"
+          },
+          {
+            "act": "flourish",
+            "label": "Lucirse"
+          }
+        ]
+      },
+      {
+        "id": "alebrije",
+        "name": "Catapulta de Alebrije",
+        "joke": "Cuerpo de jaguar, cuernos de venado y una cola que avienta molcajetes. Tallada por tres generaciones y pintada a mano, puntito por puntito.",
+        "move": "<b>Molcajetazo:</b> tumba lofts desde media cuadra. Solo pelea del lado de los Oaxaqueños.",
+        "acts": [
+          {
+            "act": "chop",
+            "label": "Aventar molcajete"
+          },
+          {
+            "act": "flourish",
+            "label": "Lucirse"
+          }
+        ]
+      },
+      {
         "id": "asambleista",
         "name": "Asambleísta",
         "joke": "La asamblea empezó en marzo. Todavía no hay quórum.",
@@ -539,22 +571,10 @@
     "concept": "arte conceptual",
     "list": [
       {
-        "id": "alebrije",
-        "name": "Catapulta de Alebrije",
-        "kind": "Unidad de asedio, Oaxaqueños.",
-        "body": "Cuerpo de jaguar, cuernos de venado y una cola que avienta molcajetes. Tallada por tres generaciones y pintada a mano, puntito por puntito. Tumba lofts desde media cuadra."
-      },
-      {
         "id": "trajinera",
         "name": "Trajinera de Asalto",
         "kind": "Unidad anfibia, Veracruzanos. Estrena mapa: Xochimilco.",
         "body": "Trío en vivo, tres bocinas y toldo de colores. Llega por el agua, cobra por canción y no se va hasta que alguien pide «El rey»."
-      },
-      {
-        "id": "cocinera",
-        "name": "Cocinera de Batalla",
-        "kind": "Unidad de apoyo, Poblanos.",
-        "body": "Nadie se muere con el estómago lleno. Cura a los suyos a cucharadas y no acepta un «ya comí» como respuesta."
       },
       {
         "id": "centro",

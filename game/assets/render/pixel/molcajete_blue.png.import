@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nwjtoq7idmq7"
-path="res://.godot/imported/roma-home.jpg-9c3e9180c8fa5097dd94fbf7ffe76cfc.ctex"
+uid="uid://dwyyxjkine7n7"
+path="res://.godot/imported/molcajete_blue.png-93a9960422a88b3976f31b5720d32919.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/roma-home.jpg"
-dest_files=["res://.godot/imported/roma-home.jpg-9c3e9180c8fa5097dd94fbf7ffe76cfc.ctex"]
+source_file="res://assets/render/pixel/molcajete_blue.png"
+dest_files=["res://.godot/imported/molcajete_blue.png-93a9960422a88b3976f31b5720d32919.ctex"]
 
 [params]
 

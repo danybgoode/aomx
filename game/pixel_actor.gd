@@ -4,7 +4,7 @@ extends RefCounted
 ## a heading and a moment. View only: nothing here reaches the simulation.
 
 const PACK := "res://assets/pixel-pack.json"
-const CAST := ["foraneo", "asambleista", "godin", "mirrey", "broker", "barista", "bicitaxista", "taquero", "avion", "aviso"]
+const CAST := ["foraneo", "asambleista", "godin", "mirrey", "broker", "barista", "bicitaxista", "taquero", "cocinera", "alebrije", "avion", "aviso", "molcajete"]
 const LOOPS := ["idle", "walk", "work", "carry", "party", "serve"]
 # Clockwise from east. The left-facing three are mirrors of the right-facing ones.
 const SIDES := ["E", "SE", "S", "SE", "E", "NE", "N", "NE"]

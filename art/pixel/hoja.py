@@ -5,16 +5,16 @@ acts[action][side] = [[x, y, w, h, origin x, origin y, ms], ...]. W, SW and NW a
 import sys,json,os,hashlib
 from multiprocessing import Pool
 from PIL import Image
-import taquero,elenco
+import taquero,elenco,alebrije
 import fiestas                  # match day and the school visit add their own people to the passers-by
 from px import *
-SHOTS=('avion','aviso')
-CREW=['taquero']+elenco.CREW
+SHOTS=('avion','aviso','molcajete')
+CREW=['taquero','alebrije']+elenco.CREW
 STREET=list(elenco.STREET)     # passers-by belong to no club: one sheet each
-def cast(w): return (taquero.ACTS,385) if w=='taquero' else ({'idle':0},0) if w in SHOTS else elenco.acts(w)
+def cast(w): return (taquero.ACTS,385) if w=='taquero' else (alebrije.acts_alebrije(),alebrije.HIT) if w=='alebrije' else ({'idle':0},0) if w in SHOTS else elenco.acts(w)
 def job(a):
     w,act,side=a
-    return a,taquero.frames(act,side) if w=='taquero' else [(elenco.shot(w,side,k),90) for k in range(4)] if w in SHOTS else elenco.frames(w,act,side)
+    return a,taquero.frames(act,side) if w=='taquero' else alebrije.frames_alebrije(act,side) if w=='alebrije' else [(alebrije.stone(side,k) if w=='molcajete' else elenco.shot(w,side,k),90) for k in range(4)] if w in SHOTS else elenco.frames(w,act,side)
 def pack(w,R,gap):
     seen={}; cells=[]; sp={}; W=1024
     for (who,a,s),fr in R.items():
@@ -45,7 +45,7 @@ if __name__=='__main__':
     for w in [*CREW,*SHOTS,*STREET]:
         sheet,acts=pack(w,R,1); actors[w]=dict(hit=cast(w)[1],acts=acts); files=[('',sheet)]
         if w in CREW:
-            still=R[(w,'idle','SE')][0][0]; ox,oy,sw,sh=(20,35,48,41) if w!='bicitaxista' else (27,44,58,56)
+            still=R[(w,'idle','SE')][0][0]; ox,oy,sw,sh=dict(bicitaxista=(27,44,58,56),alebrije=(27,58,56,62)).get(w,(20,35,48,41))
             files.append(('_still',still.p[still.oy-oy:still.oy-oy+sh,still.ox-ox:still.ox-ox+sw]))
         for side,ramp in((('street','club'),) if w in STREET else (('blue','club'),('red','red'))):
             lut=np.zeros((256,4),np.uint8)

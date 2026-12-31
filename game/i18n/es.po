@@ -5,28 +5,228 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: canon.gd
+msgid "Alebrije Catapult"
+msgstr "Catapulta de Alebrije"
+
+#: canon.gd
+msgid "Battle Cook"
+msgstr "Cocinera de Batalla"
+
+#: canon.gd
+msgid "Broken rib? More mole."
+msgstr "¿Costilla rota? Más mole."
+
+#: canon.gd
+msgid "Careful, that's folk art."
+msgstr "Cuidado, es arte popular."
+
+#: canon.gd
+msgid "Certificate of authenticity? I bite."
+msgstr "¿Certificado de autenticidad? Muerdo."
+
+#: canon.gd
 msgid "Cheap front-line fighter: the Poblanos' own, as strong as an Asambleísta and treated like one by every rule. Good against Brokers."
 msgstr "Peleador barato de primera línea: el de los Poblanos, igual de fuerte que un Asambleísta y con sus mismas reglas. Bueno contra Brokers."
 
 #: canon.gd
+msgid "Coming. Don't let it stick."
+msgstr "Voy. Que no se pegue."
+
+#: canon.gd
+msgid "Community mural"
+msgstr "Mural comunitario"
+
+#: canon.gd
+msgid "Don't call it chocolate sauce."
+msgstr "No le digas salsa de chocolate."
+
+#: canon.gd
+msgid "Don't let it burn…"
+msgstr "Que no se queme…"
+
+#: canon.gd
+msgid "Don't touch, the paint's fresh."
+msgstr "No toque, está fresca la pintura."
+
+#: canon.gd
+msgid "Grandma painted me. Show some respect."
+msgstr "Me pintó mi abuela. Más respeto."
+
+#: canon.gd
+msgid "Handmade. No haggling."
+msgstr "Hecho a mano. No se regatea."
+
+#: canon.gd
+msgid "Have you eaten?"
+msgstr "¿Ya comiste?"
+
+#: canon.gd
 msgid "He sets up on an avenue and closes the street around him for 20 seconds. Enemies wait or go around; Bicitaxistas slip through. Ready again in 90 seconds."
 msgstr "Se instala en una avenida y cierra la calle a su alrededor 20 segundos. Los enemigos esperan o le dan la vuelta; los Bicitaxistas se cuelan. Listo otra vez en 90 segundos."
+
+#: canon.gd
+msgid "I'm hand-carved, you animals!"
+msgstr "¡Soy tallado a mano, animales!"
+
+#: canon.gd
+msgid "I'm not a piñata. Ask the last guy."
+msgstr "No soy piñata. Pregúntale al último."
+
+#: canon.gd
+msgid "In 12 seconds an enemy building becomes yours, for 14 Varos of paint. Never their Vecindad. Hit the Alebrije Catapult and the paint never dries. Ready again in 90 seconds."
+msgstr "En 12 segundos un edificio enemigo pasa a ser tuyo, por 14 Varos de pintura. Su Vecindad nunca. Si le pegan a la Catapulta de Alebrije, la pintura no seca. Listo otra vez en 90 segundos."
+
+#: canon.gd
+msgid "Incoming!"
+msgstr "¡Aguas!"
+
+#: canon.gd
+msgid "Jaguar body, stag horns and a tail that throws molcajetes, the stone bowls the salsa comes in."
+msgstr "Cuerpo de jaguar, cuernos de venado y una cola que avienta molcajetes. Con todo y salsa."
+
+#: canon.gd
+msgid "Jaguar, stag, dragon. All me."
+msgstr "Jaguar, venado, dragón. Todo yo."
+
+#: canon.gd
+msgid "Loading the molcajete."
+msgstr "Cargando el molcajete."
+
+#: canon.gd
+msgid "Lovely terrace you had."
+msgstr "Bonita terraza tenías."
+
+#: canon.gd
+msgid "Move, it's hot!"
+msgstr "¡Quítense, que quema!"
+
+#: canon.gd
+msgid "My mother-in-law's is better. Says her."
+msgstr "A mi suegra le queda mejor. Según ella."
+
+#: canon.gd
+msgid "Nobody leaves without seconds."
+msgstr "De aquí nadie se va sin repetir."
+
+#: canon.gd
+msgid "Nobody touches my pot."
+msgstr "Mi cazuela no la toca nadie."
+
+#: canon.gd
+msgid "One spoonful and back to work."
+msgstr "Una cucharada y a darle."
 
 #: canon.gd content/canon.v1.json (joke)
 msgid "Open when you leave the party. That's a public service."
 msgstr "Abre cuando sales de la fiesta. Eso es servicio público."
 
 #: canon.gd
+msgid "Open wide."
+msgstr "Abre la boca."
+
+#: canon.gd
+msgid "Put me in the museum shop."
+msgstr "Ya mándenme a la tienda del museo."
+
+#: canon.gd
+msgid "Salsa's here!"
+msgstr "¡Va la salsa!"
+
+#: canon.gd
 msgid "Set up the stand"
 msgstr "Poner el puesto"
+
+#: canon.gd
+msgid "Show me that loft."
+msgstr "A ver, ¿cuál loft?"
+
+#: canon.gd
+msgid "Sit down, I'm serving you."
+msgstr "Siéntate, te sirvo."
+
+#: canon.gd
+msgid "Slowly. With style."
+msgstr "Lento, pero con estilo."
+
+#: canon.gd
+msgid "Somebody dreamed me with a fever."
+msgstr "A mí me soñaron con calentura."
 
 #: canon.gd content/canon.v1.json (name)
 msgid "Taquero"
 msgstr "Taquero"
 
 #: canon.gd
+msgid "That's not blood, it's mole."
+msgstr "No es sangre, es mole."
+
+#: canon.gd
+msgid "That's not spicy."
+msgstr "Eso no pica."
+
+#: canon.gd
+msgid "The Oaxaqueños' own: as strong as a Broker, and every rule treats it like one. Long range and slow. Knocks down buildings from half a block away. Needs protection."
+msgstr "La de los Oaxaqueños: igual de fuerte que un Broker y con sus mismas reglas. Largo alcance y lenta. Tumba edificios desde media cuadra. Necesita que la cuiden."
+
+#: canon.gd
+msgid "The Poblanos' own: she heals like a Barista and every rule treats her like one. Spoon-feeds the most hurt person nearby. Does not fight, so keep her behind your crew."
+msgstr "La de los Poblanos: cura igual que un Barista y con sus mismas reglas. Le da de comer a cucharadas a quien esté más lastimado cerca. No pelea: déjala atrás de tu banda."
+
+#: canon.gd
+msgid "The recipe goes with me."
+msgstr "La receta se va conmigo."
+
+#: canon.gd
+msgid "The recipe? Over my dead body."
+msgstr "¿La receta? Primero muerta."
+
+#: canon.gd
+msgid "There go three months of work."
+msgstr "Ahí van tres meses de trabajo."
+
+#: canon.gd
+msgid "There, there. Eat."
+msgstr "Ya, ya. Come."
+
+#: canon.gd
+msgid "Three generations and one hangover."
+msgstr "Tres generaciones y una cruda."
+
+#: canon.gd
+msgid "Three kilos of volcanic rock!"
+msgstr "¡Tres kilos de piedra volcánica!"
+
+#: canon.gd
 msgid "Three stools, one trompo, no permit."
 msgstr "Tres bancos, un trompo y cero permisos."
+
+#: canon.gd
+msgid "Turn off the stove!"
+msgstr "¡Apaguen la lumbre!"
+
+#: canon.gd
+msgid "Turn the flame down, I'll be back."
+msgstr "Bájale a la lumbre, ahorita vengo."
+
+#: canon.gd
+msgid "Twenty-three ingredients. She'll tell you three."
+msgstr "Veintitrés ingredientes. Te dice tres."
+
+#: canon.gd
+msgid "Watch the horns."
+msgstr "Aguas con los cuernos."
+
+#: canon.gd
+msgid "Who touched my pot?"
+msgstr "¿Quién le movió a mi cazuela?"
+
+#: canon.gd
+msgid "Who's hungry?"
+msgstr "¿Quién tiene hambre?"
+
+#: canon.gd
+msgid "You can't evict a mural. People have tried."
+msgstr "A un mural no lo desalojas. Ya lo intentaron."
 
 #: content/bronca.v1.json (line)
 msgid "Dogs with a nutritionist, people without one."
@@ -4932,6 +5132,10 @@ msgstr "Tu roomie renta el sillón los fines de semana."
 msgid "Yours from the start"
 msgstr "Tuyo desde el inicio"
 
+#: pocket/home_street.gd
+msgid "POCKET"
+msgstr "POCKET"
+
 #: pocket/hora_pico/field.gd
 #, c-format
 msgid "+%d s of calm"
@@ -6532,10 +6736,6 @@ msgstr "8 min"
 #: pocket/pocket_main.gd
 msgid "Anonymous play stats: the game sends a random device ID, the matches you start and finish, and which boards you look at. No name, no account, nothing you type. We use them to see whether people come back."
 msgstr "Estadísticas anónimas: el juego envía un ID al azar de tu dispositivo, las partidas que empiezas y terminas y qué tablas abres. Nada de nombre, cuenta ni nada que escribas. Nos sirven para saber si la gente regresa."
-
-#: pocket/pocket_main.gd
-msgid "BATTLE FOR LA ROMA POCKET"
-msgstr "BATTLE FOR LA ROMA POCKET"
 
 #: pocket/pocket_main.gd
 msgid "Bichos"
@@ -8867,6 +9067,10 @@ msgid "MULTIJUGADOR"
 msgstr "MULTIJUGADOR"
 
 #: skirmish_main.gd
+msgid "Mural: click an enemy building. Esc cancels."
+msgstr "Mural: haz clic en un edificio enemigo. Esc cancela."
+
+#: skirmish_main.gd
 msgid "Narvarte Small"
 msgstr "Narvarte Chica"
 
@@ -9569,6 +9773,16 @@ msgstr "El Metro abre con tu edad Godín."
 #: skirmish_main.gd
 msgid "the monument"
 msgstr "el monumento"
+
+#: skirmish_main.gd
+#, c-format
+msgid "The mural is finished: their %s is yours now."
+msgstr "Quedó el mural: su edificio (%s) ya es tuyo."
+
+#: skirmish_main.gd
+#, c-format
+msgid "The Oaxaqueños painted your %s. It's theirs now."
+msgstr "Los Oaxaqueños le pintaron un mural a tu edificio (%s). Ya es suyo."
 
 #: skirmish_main.gd
 msgid "the plaza"
