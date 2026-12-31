@@ -67,8 +67,9 @@ function extractWebPackage(zip, destination) {
   run('unzip', ['-q', zip, '-d', destination]);
 }
 
-// What a chat shows when someone shares a game's own link. The RTS carries its tags in game/web_shell.html.
-function shareTags(game, title, description) {
+// What a chat shows when someone shares a game's own link, in Spanish: the English links are in scripts/build-landing.mjs.
+// The RTS carries its tags in game/web_shell.html.
+function shareTags(game, title, description, alt) {
   const origin = 'https://battle-for-la-roma.pages.dev';
   return [
     `<meta name="description" content="${description}">`,
@@ -78,11 +79,12 @@ function shareTags(game, title, description) {
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${description}">`,
     `<meta property="og:url" content="${origin}/play/${game}/">`,
-    `<meta property="og:image" content="${origin}/assets/share-${game}.jpg">`,
+    `<meta property="og:image" content="${origin}/assets/share-${game}-es.jpg">`,
+    '<meta property="og:locale" content="es_MX">',
     '<meta property="og:image:type" content="image/jpeg">',
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
-    `<meta property="og:image:alt" content="${title}">`,
+    `<meta property="og:image:alt" content="${alt}">`,
     '<meta name="twitter:card" content="summary_large_image">',
   ];
 }
@@ -134,7 +136,8 @@ fs.rmSync(playRoot, { recursive: true, force: true });
   const meteoroHtml = fs.readFileSync(meteoroHtmlPath, 'utf8')
     .replace(/\s*<meta\s[^>]*?(?:name="(?:description|twitter:card)"|property="og:[^"]*")[^>]*>/g, '');
   fs.writeFileSync(meteoroHtmlPath, meteoroHtml.replace('</head>', `${shareTags('meteoro', 'Meteoro: Carreritas de La Roma',
-    'Carritos de juguete sobre las mesas de la colonia. Corre gratis contra tus cuates. · Toy cars on the neighborhood\u2019s tables. Race your friends free.').join('\n')}\n</head>`));
+    'Carritos de juguete sobre las mesas de la colonia y tres rivales. Corre en línea contra tus cuates, gratis y sin instalar nada.',
+    'Cuatro carritos de juguete cruzan un puente de madera sobre un mantel de cuadros, con el logo de Battle for La Roma').join('\n')}\n</head>`));
   const compressedPayloads = new Map([
     ...compressGodotPayloads(rtsOut),
     ...compressGodotPayloads(pocketOut),
@@ -151,7 +154,9 @@ fs.rmSync(playRoot, { recursive: true, force: true });
   pocketHtml = pocketHtml.replace(/<meta\b(?=[^>]*name=["']viewport["'])[^>]*>/i, tag =>
     tag.replace(/content=["']([^"']*)["']/i, (_, content) => `content="${content.includes('viewport-fit=') ? content : `${content},viewport-fit=cover`}"`));
   const pocketHead = [
-    ...shareTags('pocket', 'Battle for La Roma Pocket', 'Cinco juegos cortos para una mano, gratis y sin instalar nada. · Five short one-thumb games, free, nothing to install.'),
+    ...shareTags('pocket', 'Battle for La Roma Pocket: cinco juegos cortos para una mano',
+      'La pelea por la colonia, en lo que llega el micro. Gratis en tu celular o navegador, sin instalar nada.',
+      'Tres cartas de personajes con el taquero al frente, y el logo de Battle for La Roma'),
     '<link rel="manifest" href="/manifest.webmanifest">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     '<meta name="apple-mobile-web-app-capable" content="yes">',

@@ -154,6 +154,12 @@ func _live(view: Control) -> void:
 	view._heard({"t": "result", "id": "AAAAbbbbCCCC1234", "winner": 1.0, "change": 30.0, "trophies": 450.0, "counts": true, "ranked": true, "points": 260.0, "reason": "left"})
 	check(view.find_child("Cups", true, false).text.contains("+30") and view.trophies == 450, "the result moves your trophies")
 	check(not view.find_child("Share", true, false).disabled, "a live match can be shared at once")
+	var spoken := TranslationServer.get_locale()
+	TranslationServer.set_locale("es")
+	check(view.share_link().begins_with("https://battle-for-la-roma.pages.dev/play/pocket/?duelo="), "in Spanish it is the Spanish link")
+	TranslationServer.set_locale("en")
+	check(view.share_link().begins_with("https://battle-for-la-roma.pages.dev/en/play/pocket/?duelo="), "in English it is the English link")
+	TranslationServer.set_locale(spoken)
 
 func _mouse(on: Control, at: Vector2, down: bool) -> void:
 	var event := InputEventMouseButton.new()

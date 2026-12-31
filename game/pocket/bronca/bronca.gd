@@ -15,7 +15,8 @@ const Field = preload("res://pocket/bronca/field.gd")
 const Hand = preload("res://pocket/bronca/hand.gd")
 const Net = preload("res://pocket/bronca/net.gd")
 const MODE := "bronca"
-const SITE := "https://battle-for-la-roma.pages.dev/play/pocket/?duelo="
+## Each language has its own link, so the chat shows it in the language of whoever sends it.
+const SITE := "https://battle-for-la-roma.pages.dev/%splay/pocket/?duelo="
 const TICKS_PER_SECOND := 10.0
 const CLIP := 250 # a shared clip opens on the last 25 seconds
 const GRACE := 20.0
@@ -926,8 +927,11 @@ func _shareable(share: Button) -> void:
 			share_id = answer.run_id
 			share.disabled = false
 
+func share_link() -> String:
+	return SITE % ("" if TranslationServer.get_locale().begins_with("es") else "en/") + share_id
+
 func _share(button: Button) -> void:
-	var link := SITE + share_id
+	var link := share_link()
 	DisplayServer.clipboard_set(link)
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("navigator.share && navigator.share({url: %s}).catch(function(){})" % JSON.stringify(link), true)

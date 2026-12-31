@@ -12,14 +12,16 @@ const chrome = process.env.CHROME_BIN ?? '/Applications/Google Chrome.app/Conten
 const template = readFileSync(join(root, 'landing/share/card.html'), 'utf8');
 const locale = name => JSON.parse(readFileSync(join(root, `landing/i18n/${name}.json`), 'utf8')).shareCard;
 const [es, en] = [locale('es-MX'), locale('en')];
-// The RTS has a link per language. Pocket and Meteoro have one for both, so their cards say little and say it in both.
+// Every link has a picture in its own language.
 const cards = {
   'share-azotea-es': { kind: 'rts', hook: es.hook, pill: es.pill },
   'share-azotea-en': { kind: 'rts', hook: en.hook, pill: en.pill },
   'share-rts-es': { kind: 'rts', hook: '¿Tú y cuántos más?', pill: es.pill },
   'share-rts-en': { kind: 'rts', hook: 'You and what army?', pill: en.pill },
-  'share-pocket': { kind: 'pocket', hook: 'Pocket', pill: 'Juega gratis · Play free' },
-  'share-meteoro': { kind: 'meteoro', hook: 'Meteoro', sub: 'Carreritas de La Roma', pill: 'Juega gratis · Play free' },
+  'share-pocket-es': { kind: 'pocket', hook: 'Pocket', pill: 'Juega gratis en tu celular' },
+  'share-pocket-en': { kind: 'pocket', hook: 'Pocket', pill: 'Play free on your phone' },
+  'share-meteoro-es': { kind: 'meteoro', hook: 'Meteoro', sub: 'Carreritas de La Roma', pill: 'Corre gratis en línea' },
+  'share-meteoro-en': { kind: 'meteoro', hook: 'Meteoro', sub: 'Toy-car races in La Roma', pill: 'Race free online' },
 };
 const work = mkdtempSync(join(tmpdir(), 'cards-'));
 try {

@@ -102,7 +102,7 @@ record('RTS keeps its own whole build for playing without internet', rtsWorker.i
     const served = release.files.find(entry => entry.path === `play/rts/${name === './' ? 'index.html' : name}`);
     return served && (served.decoded_sha256 ?? served.sha256) === print;
   }));
-for (const page of ['', 'en/', 'play/rts/', 'en/play/rts/', 'play/pocket/', 'play/meteoro/']) {
+for (const page of ['', 'en/', 'play/rts/', 'en/play/rts/', 'play/pocket/', 'en/play/pocket/', 'play/meteoro/', 'en/play/meteoro/']) {
   const html = fs.readFileSync(path.join(site, page, 'index.html'), 'utf8');
   const image = html.match(/property="og:image" content="https:\/\/battle-for-la-roma\.pages\.dev\/([^"]+)"/g) ?? [];
   const file = image[0]?.match(/pages\.dev\/([^"]+)"/)[1];

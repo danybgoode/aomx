@@ -27,6 +27,8 @@ const PAGES = [
   'https://battle-for-la-roma.pages.dev/play/rts/',
   'https://battle-for-la-roma.pages.dev/en/play/rts/',
   'https://battle-for-la-roma.pages.dev/play/pocket/',
+  'https://battle-for-la-roma.pages.dev/en/play/pocket/',
+  'https://battle-for-la-roma.pages.dev/en/play/meteoro/',
 ];
 
 /** SHA-256 of every file under dir, keyed by relative path. itch's own bookkeeping files are ignored. */
