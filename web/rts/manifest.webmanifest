@@ -1,7 +1,7 @@
 {
   "id": "/play/rts/index.html",
   "name": "Battle for La Roma",
-  "short_name": "La Roma",
+  "short_name": "Battle for La Roma",
   "description": "Mexico City, one block at a time: a free strategy game.",
   "start_url": "./",
   "scope": "./",

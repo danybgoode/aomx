@@ -21,11 +21,11 @@ const spanish = (() => {
 
 const COPY = {
   en: { title: 'A Pleito de Vecindad run', round: 'Round', won: 'Won', lost: 'Lost', score: 'Score',
-    you: 'Your street', vs: 'against', checked: 'Checked by the La Roma Pocket host: this run was replayed move by move.',
-    play: 'Play La Roma Pocket', cleared: 'Beat the Developer', reached: 'Reached round %d' },
+    you: 'Your street', vs: 'against', checked: 'Checked by the Battle for La Roma Pocket host: this run was replayed move by move.',
+    play: 'Play Battle for La Roma Pocket', cleared: 'Beat the Developer', reached: 'Reached round %d' },
   es: { title: 'Una partida de Pleito de Vecindad', round: 'Ronda', won: 'Ganó', lost: 'Perdió', score: 'Puntos',
-    you: 'Su calle', vs: 'contra', checked: 'Verificada por el servidor de La Roma Pocket: esta partida se repitió jugada por jugada.',
-    play: 'Juega La Roma Pocket', cleared: 'Le ganó al Desarrollador', reached: 'Llegó a la ronda %d' },
+    you: 'Su calle', vs: 'contra', checked: 'Verificada por el servidor de Battle for La Roma Pocket: esta partida se repitió jugada por jugada.',
+    play: 'Juega Battle for La Roma Pocket', cleared: 'Le ganó al Desarrollador', reached: 'Llegó a la ronda %d' },
 };
 const PLAY_URL = 'https://danybgoode.itch.io/la-roma-pocket';
 

@@ -8,6 +8,11 @@ Status: **approved by the owner** (2026-11-05), with the note: don't shy away fr
 
 It is affectionate with a bite: ironic, warm, specific, and never cruel to the people it describes. Snark is welcome, and so is a little tackiness when the moment earns it (a bad pun, a mock-solemn disclaimer). The line it does not cross is punching at people.
 
+## Name and tagline (owner, 2026-12-30)
+
+- The games are always **Battle for La Roma** and **Battle for La Roma Pocket**, in titles, metadata, buttons and prose. Never "La Roma" or "Pocket" on their own. "La Roma" alone is only the neighborhood ("take La Roma") or its map.
+- The tagline is **Del cuarto de azotea al rooftop con reservación** / **From rooftop room to rooftop bar, reservations only**.
+
 ## Five principles
 
 1. **Clear first, funny second.** Each block first says plainly what the player does (build, gather, advance an age, take La Roma), then adds the joke. This follows the agreed PMF rule that the economy, combat and path to La Roma make sense before any cultural reference does. A player who misses the joke still knows what the game is.
@@ -48,7 +53,7 @@ It is affectionate with a bite: ironic, warm, specific, and never cruel to the p
 
 | Motif | Max uses | Best home |
 |---|---|---|
-| Rooftop room (*cuarto de azotea*) | 3 | Hero headline ("Del cuarto de azotea al rooftop con reservación"), Age I quote, epilogue |
+| Rooftop room (*cuarto de azotea*) | 4 | Tagline (hero headline and closing poster), Age I quote, epilogue |
 | *Aguas locas* | 2 | Age II quote, plus the epilogue callback "de aguas locas en CU a cocteles de autor" |
 | Caguama | 1 | — |
 | Getting your deposit back | 1 | Epilogue |

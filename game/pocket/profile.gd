@@ -34,7 +34,7 @@ static func fresh() -> Dictionary:
 
 static func check(value: Variant) -> Dictionary:
 	if not value is Dictionary or value.get("format") != FORMAT or int(value.get("schema", 0)) != 1:
-		return {"ok": false, "reason": "This is not a La Roma Pocket save."}
+		return {"ok": false, "reason": "This is not a Battle for La Roma Pocket save."}
 	if not value.get("install_id") is String or value.install_id.length() != 32 or not value.install_id.is_valid_hex_number() or not value.get("modes") is Dictionary or not value.get("settings") is Dictionary or not value.get("runs") is Array or not value.get("days") is Array or not value.get("extra") is Dictionary:
 		return {"ok": false, "reason": "This save is damaged."}
 	var clean := fresh()

@@ -14,8 +14,8 @@ const locale = name => JSON.parse(readFileSync(join(root, `landing/i18n/${name}.
 const [es, en] = [locale('es-MX'), locale('en')];
 // The game pages have one address for both languages, so their cards say little and say it in both.
 const cards = {
-  'share-es': { kind: 'rts', hook: es.hook, pill: es.pill },
-  'share-en': { kind: 'rts', hook: en.hook, pill: en.pill },
+  'share-azotea-es': { kind: 'rts', hook: es.hook, pill: es.pill },
+  'share-azotea-en': { kind: 'rts', hook: en.hook, pill: en.pill },
   'share-rts': { kind: 'rts', hook: '¿Tú y cuántos más?', pill: 'Juega gratis · Play free' },
   'share-pocket': { kind: 'pocket', hook: 'Pocket', pill: 'Juega gratis · Play free' },
   'share-meteoro': { kind: 'meteoro', hook: 'Meteoro', sub: 'Carreritas de La Roma', pill: 'Juega gratis · Play free' },
