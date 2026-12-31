@@ -40,7 +40,7 @@ func _run() -> void:
 	for who in StreetLife.DAY:
 		check(load("res://assets/audio/street/%s.mp3" % who.sound) is AudioStream, "%s has a voice" % who.id)
 
-	for map_id in ["la_roma", "la_roma_medium", "la_roma_large", "narvarte", "copilco", "insurgentes", "estadio", "castillo"]:
+	for map_id in ["la_roma", "la_roma_medium", "la_roma_large", "narvarte", "copilco", "insurgentes", "estadio", "castillo", "xochimilco"]:
 		var sim = Skirmish.new(Skirmish.REGIOS, {}, 1, "standard", map_id)
 		var size := Vector2i(sim.map_width, sim.map_height)
 		for side in [0, 1]:
@@ -133,7 +133,7 @@ func _run() -> void:
 	client._step_street_life()
 	check(client.street_passing.is_empty(), "Maqueta keeps its own street")
 	client._set_art_style(false)
-	for map_id in ["la_roma_medium", "la_roma_large", "narvarte", "copilco", "insurgentes", "estadio", "castillo"]:
+	for map_id in ["la_roma_medium", "la_roma_large", "narvarte", "copilco", "insurgentes", "estadio", "castillo", "xochimilco"]:
 		client.sim = Skirmish.new(Skirmish.REGIOS, {}, 1, "standard", map_id)
 		for tick in [2300, 2310, 4900, 4910]:
 			client.sim.tick_number = tick

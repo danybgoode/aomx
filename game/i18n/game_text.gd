@@ -32,7 +32,7 @@ const NAMES := {
 	"hold": "Holding", "steal": "Stealing", "plant": "Planting", "metro": "Taking the Metro", "train": "Training",
 	"trick": "Up to something",
 	# Attack classes
-	"blunt": "Blunt", "piercing": "Piercing", "none": "None",
+	"blunt": "Blunt", "piercing": "Piercing", "none": "None", "structure": "Buildings",
 	# Center states
 	"human_hold": "Your hold", "computer_hold": "Enemy hold", "contested": "Contested", "reset": "Reset",
 	"terminal": "Finished", "locked": "Not open yet", "neutral": "Neutral", "empty": "Empty",

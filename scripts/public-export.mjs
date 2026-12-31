@@ -63,7 +63,7 @@ func verify() -> void:
   assert(not scene.setup_objective.is_item_disabled(2), "Wonder choice must be enabled")
   assert(scene.setup_online_code.visible, "Public room code entry must be visible")
   assert(scene.setup_online_create.visible, "Public room creation must be visible")
-  assert(scene.setup_map.get_item_count() == 8, "Public setup must include all eight solo maps")
+  assert(scene.setup_map.get_item_count() == 9, "Public setup must include all nine solo maps")
   assert(not scene.setup_mode.is_item_disabled(2), "Public team skirmish must be available")
   assert(scene.setup_online_button.visible, "Public room join must be visible")
   TranslationServer.set_locale("es")
@@ -118,7 +118,7 @@ func verify() -> void:
     channel: 'public',
     game_version: gameVersion,
     content_version: currentContentVersion,
-    scope: 'six solo maps, campaign, Wonder, solo 2v2, player-created private online rooms',
+    scope: 'nine solo maps, campaign, Wonder, solo 2v2, player-created private online rooms',
     locales: ['es', 'en'],
     simulation_hash: SkirmishVersions.simulationHash,
     source_clean: !dirty,

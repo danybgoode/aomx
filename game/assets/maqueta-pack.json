@@ -6,7 +6,7 @@
   24
  ],
  "scale": 2,
- "source_sha256": "d1fe1ce2260a0b6b97c56ca7803646090d31dc2a5f948bac625657d4f2ef436a",
+ "source_sha256": "cebb7b202eec6854a5052ebaa11016a48f3da9f5c6a198b3b825b9e132bc5300",
  "sources": [
   "art/maqueta/engine.js",
   "art/maqueta/sprites.js",
@@ -4235,6 +4235,156 @@
    "runtime_use": "match",
    "export_sha256": "48261d2f860ac13ee2e5acda85e7c5625d12b6e6ac0b01aa2f18f2e178028246",
    "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_alebrije_red_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_trajinera_blue",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_trajinera_blue.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "c8f175dced7821d9d0cac5335b6a27381e7253c30d0fc4f7cbcc559b14c09db8",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_trajinera_blue",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_trajinera_blue_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_trajinera_blue_t2.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "14ca9706a994f96e809e54b2925a19f3e0d7eab2aafa6bccefa6531985266007",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_trajinera_blue_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_trajinera_blue_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_trajinera_blue_t3.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "bd2f994d1778a1ef50c5e567898005244eff8f6ebcc44395b4c6ed1846a5386f",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_trajinera_blue_t3",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_trajinera_red",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_trajinera_red.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "528c0f65f3209b5547d16555fb3f4b80f4ec894b658a8cd9a374b6dfcb46d62d",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_trajinera_red",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_trajinera_red_t2",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_trajinera_red_t2.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "67f2508d31a15c25cbc7e664f0d8766c1224182e1a2da21ae50cd9e330a97ba2",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_trajinera_red_t2",
+   "frames": [
+    "idle",
+    "walk_a",
+    "walk_b",
+    "attack"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "mq_unit_canon_trajinera_red_t3",
+   "category": "unit",
+   "path": "res://assets/render/maqueta/mq_unit_canon_trajinera_red_t3.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "scale": 2,
+   "pivot": [
+    32,
+    61
+   ],
+   "rights": "project-original-procedural",
+   "runtime_use": "match",
+   "export_sha256": "50ee4b906a76d468f68496e67396e14fbddfc6c9237b4ebc8c4fa4ab4015b4a2",
+   "export_recipe": "scripts/render-maqueta-art.mjs:mq_unit_canon_trajinera_red_t3",
    "frames": [
     "idle",
     "walk_a",

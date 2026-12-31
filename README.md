@@ -21,7 +21,7 @@ The GDD sets the full standalone game's design direction. The roadmap and funded
 
 ## Credits
 
-The streets of the Insurgentes, University Stadium and Chapultepec Castle maps were read from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, available under the Open Database License. `scripts/insurgentes_map.py`, `scripts/estadio_map.py` and `scripts/castillo_map.py` hold the positions used and build the boards from them; houses, lots and resources are invented.
+The streets of the Insurgentes, University Stadium and Chapultepec Castle maps and the canals of Xochimilco were read from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, available under the Open Database License. `scripts/insurgentes_map.py`, `scripts/estadio_map.py`, `scripts/castillo_map.py` and `scripts/xochimilco_map.py` hold the positions used and build the boards from them; houses, lots and resources are invented.
 
 ## Golden Frijoles
 

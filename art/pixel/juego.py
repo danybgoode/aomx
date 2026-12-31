@@ -630,10 +630,11 @@ def write(game):
     G=game+'/assets/'; os.makedirs(G+'render/pixel',exist_ok=True); A=[]
     from relieve import catalogue_cu
     from castillo import catalogue_castle
+    from xochimilco import catalogue_canals
     from campana import catalogue_campaign
     from fiestas import catalogue_events
     from intro import catalogue_intro
-    flat=catalogue_campaign(); solid={**catalogue(),**catalogue_cu(),**catalogue_castle(),**catalogue_events()}
+    flat=catalogue_campaign(); solid={**catalogue(),**catalogue_cu(),**catalogue_castle(),**catalogue_events(),**catalogue_canals()}
     flat.update(catalogue_intro())                               # last: which windows are lit at night follows the order they are drawn in
     from clubes import catalogue_clubs
     from lluvia import catalogue_rain

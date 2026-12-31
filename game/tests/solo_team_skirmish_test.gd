@@ -64,9 +64,9 @@ func check(ok: bool, label: String) -> void:
 		printerr("FAIL: ", label)
 		failures += 1
 
-## The three maps of real streets: a second pair of homes, as good as the first and fair to both teams.
+## The maps of real streets: a second pair of homes, as good as the first and fair to both teams.
 func _check_real_streets() -> void:
-	for map_id in ["insurgentes", "estadio", "castillo"]:
+	for map_id in ["insurgentes", "estadio", "castillo", "xochimilco"]:
 		var game = Skirmish.new(Skirmish.REGIOS, {}, 23, "standard", map_id, Skirmish.POBLANOS, "", "conquest", true, true)
 		var walks := {}
 		for side in game._sides():
@@ -84,8 +84,9 @@ func _check_real_streets() -> void:
 		for id in Skirmish.RESOURCE_IDS:
 			for far in [false, true]:
 				check(absi(walks["2 %s %s" % [id, far]] - walks["3 %s %s" % [id, far]]) <= 2, "%s: both friends walk as far for %s" % [map_id, id])
-		check(_event_pay(map_id, [Skirmish.HUMAN, Skirmish.ALLY]) == [22, 22, 0] and _event_pay(map_id, [Skirmish.HUMAN, Skirmish.COMPUTER]) == ([22, 0, 22] if map_id == "castillo" else [0, 0, 0]),
-			"%s: a team shares the place, two teams do not" % map_id)
+		if game.content.map.has("happening"):
+			check(_event_pay(map_id, [Skirmish.HUMAN, Skirmish.ALLY]) == [22, 22, 0] and _event_pay(map_id, [Skirmish.HUMAN, Skirmish.COMPUTER]) == ([22, 0, 22] if map_id == "castillo" else [0, 0, 0]),
+				"%s: a team shares the place, two teams do not" % map_id)
 		for i in 200:
 			game.tick()
 		var saved := Save.restore(Save.capture(game, "solo_" + "d".repeat(32)))

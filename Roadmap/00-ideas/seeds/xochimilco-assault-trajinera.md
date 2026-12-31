@@ -46,4 +46,4 @@ The landing page advertises this as coming and nothing in the game or the roadma
 
 Pixel concept picture: `https://github.com/danybgoode/artifacts/tree/main/laroma/2026-12-31-landing-la-calle` (artifacts hub, private).
 
-Raw idea: not scoped, funded or scheduled.
+**Decided (owner, 2026-12-31):** only the Veracruzanos sail, and theirs is the armed boat; it replaces their Broker and rolls on land, so it works on every map. Xochimilco has bridges, so any club can win without boats. Built as slices 85 and 86 of [SLICES.md](../../SLICES.md).

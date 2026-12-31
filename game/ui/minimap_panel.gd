@@ -54,7 +54,7 @@ func _draw() -> void:
 		for x in width:
 			for y in height:
 				var terrain: String = terrain_classifier.call(Vector2i(x, y)) if terrain_classifier.is_valid() else "terrain_grass_0"
-				pixels.set_pixel(x, y, HudSkin.BRONZE if terrain.contains("plaza") else Color("454945") if terrain.contains("asphalt") else Color("777368") if terrain.contains("sidewalk") else Color("4e624b"))
+				pixels.set_pixel(x, y, HudSkin.BRONZE if terrain.contains("plaza") else Color("3f86b8") if terrain.contains("water") else Color("a9743f") if terrain.contains("bridge") else Color("6f6a3c") if terrain.contains("chinampa") else Color("454945") if terrain.contains("asphalt") else Color("777368") if terrain.contains("sidewalk") else Color("4e624b"))
 		terrain_texture = ImageTexture.create_from_image(pixels)
 		cached_game_id = game_id
 	draw_texture_rect(terrain_texture, inner, false)

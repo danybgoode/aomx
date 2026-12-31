@@ -4,7 +4,7 @@ extends SceneTree
 const Scene = preload("res://skirmish_main.tscn")
 const Skirmish = preload("res://skirmish.gd")
 const COLORS := {"grass": Color("629b3c"), "asphalt": Color("ddccb9"), "plaza": Color("ffd04f"),
-	"field": Color("a3c64c"), "track": Color("d8694a"), "water": Color("4aa8d6")}
+	"field": Color("a3c64c"), "track": Color("d8694a"), "water": Color("4aa8d6"), "bridge": Color("c98b4a"), "chinampa": Color("d9a531")}
 const TEAMS := [Color("3873cf"), Color("de3440")]
 const W := 64  # art pixels; saved five times bigger so they stay square on a card
 const H := 42
@@ -34,7 +34,7 @@ func _run() -> void:
 					if kind == "asphalt" and not client.sim.is_avenue(Vector2i(tile)):
 						kind = "grass"
 					# Real avenues are narrow and slanted: a dot is street if any of what it covers is.
-					if not client.sim.ground.is_empty() and kind not in ["plaza", "field", "track", "water"]:
+					if not client.sim.ground.is_empty() and kind not in ["plaza", "field", "track", "water", "bridge", "chinampa"]:
 						for near: Vector2 in [Vector2(-0.6, -0.6), Vector2(0.6, -0.6), Vector2(-0.6, 0.6), Vector2(0.6, 0.6)]:
 							if client.sim.is_avenue(Vector2i((tile + near).floor())):
 								kind = "asphalt"

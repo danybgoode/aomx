@@ -31,9 +31,18 @@ const CLUB_UNITS := {"poblanos": {"melee": {"name": "Taquero", "archetype": "taq
 	"barks": {"select": ["Grandma painted me. Show some respect.", "Somebody dreamed me with a fever.", "Don't touch, the paint's fresh.", "I'm not a piñata. Ask the last guy.", "Handmade. No haggling.", "Three generations and one hangover.", "Certificate of authenticity? I bite.", "Jaguar, stag, dragon. All me."],
 		"order": ["Slowly. With style.", "Watch the horns.", "Loading the molcajete.", "Show me that loft."],
 		"ability": ["Salsa's here!", "Three kilos of volcanic rock!", "Lovely terrace you had.", "Incoming!"],
-		"defeat": ["I'm hand-carved, you animals!", "Careful, that's folk art.", "There go three months of work.", "Put me in the museum shop."]}}}}
+		"defeat": ["I'm hand-carved, you animals!", "Careful, that's folk art.", "There go three months of work.", "Put me in the museum shop."]}}},
+	"veracruzanos": {"siege": {"id": "trajinera", "name": "Assault Trajinera", "archetype": "trajinera",
+	"plain": "The Veracruzanos' own: as strong as a Broker, and every rule treats it like one. The only one that takes the canals of Xochimilco; on the street it goes on wheels. Long range and slow. Needs protection.",
+	"joke": "A live trio, three speakers and a painted awning. It won't leave until somebody asks for \"El Rey\".",
+	"barks": {"select": ["Five hundred an hour. Songs are extra.", "Any requests?", "Beer's in the cooler.", "We know three songs. All of them loud.", "Don't lean, it tips.", "Yes, it has wheels. Don't ask.", "A permit? The flowers are the permit.", "The chairs are from a wedding."],
+		"order": ["Push off!", "Slowly, there's food on board.", "Duck, bridge!", "Next stop: your neighbor."],
+		"ability": ["This one goes out to the whole block!", "One, two, three… ajúa!", "Louder, they can still think!", "And now, the same one again!"],
+		"defeat": ["Save the speakers!", "Every man for his guitar!", "We hadn't even played \"El Rey\"!", "There goes the deposit."]}}}}
 const CLUB_TRICKS := {"oaxaquenos": {"render": {"id": "render", "name": "Community mural", "joke": "You can't evict a mural. People have tried.",
 	"plain": "In 12 seconds an enemy building becomes yours, for 14 Varos of paint. Never their Vecindad. Hit the Alebrije Catapult and the paint never dries. Ready again in 90 seconds."}},
+	"veracruzanos": {"render": {"id": "render", "name": "Block party", "joke": "Nobody shuts down a party with a live band. They ask for one more song.",
+	"plain": "In 12 seconds an enemy building becomes yours, for 14 Varos for the band. Never their Vecindad. Hit the Assault Trajinera and the party's over. Ready again in 90 seconds."}},
 	"poblanos": {"planton": {"id": "planton", "name": "Set up the stand", "joke": "Three stools, one trompo, no permit.",
 	"plain": "He sets up on an avenue and closes the street around him for 20 seconds. Enemies wait or go around; Bicitaxistas slip through. Ready again in 90 seconds."}}}
 const RTS_ROLES := ["worker", "scout", "melee", "ranged", "armored", "siege", "support", "none"]

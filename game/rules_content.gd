@@ -12,6 +12,7 @@ const WONDER_CONTENT_IDS := {
 	"insurgentes": "insurgentes-wonder-1",
 	"estadio": "estadio-wonder-1",
 	"castillo": "castillo-wonder-1",
+	"xochimilco": "xochimilco-wonder-1",
 }
 const RESOURCE_IDS := ["comida", "materiales", "varos", "terrenos"]
 const UNIT_IDS := ["worker", "melee", "ranged", "armored", "siege", "support"]
@@ -31,17 +32,17 @@ const TRICKS := {"melee": "planton", "ranged": "junta", "armored": "tarjetazo", 
 const VERB_NUMBERS := {"tequio": ["bonus"], "talavera": ["radius", "damage_cut"], "mole": ["cook_ticks", "buff_ticks", "damage", "heal_ticks"],
 	"bocina": ["radius", "max_radius", "grow_ticks", "cooldown_cut"], "dollars": ["step_ticks", "lot", "max"]}
 const FACTION_IDS := ["regios", "poblanos", "oaxaquenos", "veracruzanos"]
-const MAP_IDS := ["la_roma", "narvarte", "copilco", "la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo"]
+const MAP_IDS := ["la_roma", "narvarte", "copilco", "la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo", "xochimilco"]
 # The short match. It is played on a board of its own, which brings its clock, its crew and its rival with it.
 const QUICK_MAP := "romita"
 const ALL_MAP_IDS := MAP_IDS + [QUICK_MAP]
-const EXPANSION_MAP_IDS := ["la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo"]
+const EXPANSION_MAP_IDS := ["la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo", "xochimilco"]
 # Where 2 v 2 is played: four homes, all with their own resources.
-const TEAM_MAP_IDS := ["la_roma_large", "insurgentes", "estadio", "castillo"]
+const TEAM_MAP_IDS := ["la_roma_large", "insurgentes", "estadio", "castillo", "xochimilco"]
 const TEAM_HOMES_PATH := "res://content/maps/team_homes.json"
 # What a map drawn street by street says about each tile: grass, sidewalk, avenue, side street, plaza,
 # the middle of a boulevard, garden. Only avenues jam.
-const GROUND := "gsarpmkvtw"
+const GROUND := "gsarpmkvtwbc"
 const AGE_IDS := ["foranea", "universitaria", "godin", "gentrificacion"]
 const TECH_IDS := ["carry_capacity_i", "construction_rate_i", "combat_training_i", "cooperative_build_i", "street_exchange_i"]
 const CARD_IDS := ["fotocopias", "aguas_locas", "vales", "horas_extra", "renta_congelada", "caseta"]
@@ -516,6 +517,9 @@ static func _map(value: Variant) -> Dictionary:
 			if terrain_lookup.has(terrain_tile):
 				return _bad("map_" + key + "_invalid")
 			terrain_lookup[terrain_tile] = true
+	if m.has("canal_tiles"):
+		if not m.canal_tiles is Array or not m.canal_tiles.all(func(p: Variant) -> bool: return _point(p, w, h) and blocked_lookup.has(Vector2i(int(p[0]), int(p[1])))):
+			return _bad("map_canal_tiles_invalid")
 	if m.has("ground"):
 		if not m.ground is Array or m.ground.size() != h or not m.ground.all(func(row: Variant) -> bool: return row is String and row.length() == w and row.lstrip(GROUND).is_empty()):
 			return _bad("map_ground_invalid")

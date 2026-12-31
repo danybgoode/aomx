@@ -29,7 +29,7 @@ func _run() -> void:
 	client._show_setup()
 	check(client.choosing_faction and client.match_id.is_empty() and client.setup_panel.visible,
 		"MENU returns from 2v2 to the home setup")
-	for map_id in ["insurgentes", "estadio", "castillo"]:
+	for map_id in ["insurgentes", "estadio", "castillo", "xochimilco"]:
 		client._choose_mode(0)
 		client._choose_map(Skirmish.MAP_IDS.find(map_id))
 		client._choose_mode(2)

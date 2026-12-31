@@ -89,10 +89,10 @@ const FACTION_NAMES := {"regios": "Regios", "poblanos": "Poblanos", "oaxaquenos"
 # In Conquest nobody holds anything, so these two say what is left.
 const CONQUEST_WORDS := {"match_day": "Nobody gets in or out. Alone on the pitch: 1 Varo every 2 seconds.",
 	"emos_punks": "Everyone is watching the roundabout. Alone there, you sell them water: 1 Varo every 2 seconds."}
-const MAP_NAMES := {"la_roma": "La Roma Small", "narvarte": "Narvarte Small", "copilco": "Copilco Small", "la_roma_medium": "La Roma Medium", "la_roma_large": "La Roma Large", "insurgentes": "Insurgentes", "estadio": "University Stadium", "castillo": "Chapultepec Castle", "romita": "La Romita"}
+const MAP_NAMES := {"la_roma": "La Roma Small", "narvarte": "Narvarte Small", "copilco": "Copilco Small", "la_roma_medium": "La Roma Medium", "la_roma_large": "La Roma Large", "insurgentes": "Insurgentes", "estadio": "University Stadium", "castillo": "Chapultepec Castle", "xochimilco": "Xochimilco", "romita": "La Romita"}
 # The maps a private room can be played on, in the order of the pictures. The host has the same list.
-const ROOM_MAPS := ["la_roma", "insurgentes", "estadio", "castillo"]
-const CENTER_NAMES := {"insurgentes": "Insurgentes", "estadio": "the stadium", "castillo": "the monument", "romita": "the plaza"}
+const ROOM_MAPS := ["la_roma", "insurgentes", "estadio", "castillo", "xochimilco"]
+const CENTER_NAMES := {"insurgentes": "Insurgentes", "estadio": "the stadium", "castillo": "the monument", "xochimilco": "the dock", "romita": "the plaza"}
 # Paint on the ground that is bigger than a tile: [drawing, its first tile, its size in tiles].
 const GROUND_PAINT := {"estadio": ["px_terrain_pitch", Vector2i(28, 7), Vector2i(8, 6)]}
 # These stand on two by two tiles, their front corner on the ground.
@@ -366,7 +366,7 @@ const STREET_GREEN := {
 	"romita": {"prop_owned_flowers": [Vector2i(10, 9), Vector2i(17, 5), Vector2i(3, 12)],
 		"prop_jacaranda": [Vector2i(12, 2), Vector2i(18, 7), Vector2i(4, 16)]},
 }
-const CRITTER_MAPS := ["romita", "la_roma", "la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo"]
+const CRITTER_MAPS := ["romita", "la_roma", "la_roma_medium", "la_roma_large", "insurgentes", "estadio", "castillo", "xochimilco"]
 const DEBRIS_COLORS := {"command_post": ["ec9a8a", "e9dcc8", "fbf6ee"], "barracks": ["ece6da", "ff3fd0", "9aa3b5"], "depot": ["f0b44c", "9aa3b5", "a8743f"],
 	"housing": ["f0b44c", "b5523b", "ff4fa3"], "registry": ["e3d7c2", "fbf6ee", "5fa38a"],
 	"talavera": ["f4f1e8", "1f56c8", "f2b632"], "bocina": ["3a3444", "ff3fd0", "8d879c"]}
@@ -1361,6 +1361,8 @@ func _goal_text() -> String:
 		return tr("Destroy the enemy Vecindad or hold the Insurgentes roundabout for %d seconds.") % hold_seconds
 	if selected_map == "castillo":
 		return tr("Destroy the enemy Vecindad or hold the six columns below the Castle for %d seconds.") % hold_seconds
+	if selected_map == "xochimilco":
+		return tr("Destroy the enemy Vecindad or hold the dock for %d seconds. Cross by the bridges.") % hold_seconds
 	if selected_map == "estadio":
 		return tr("Destroy the enemy Vecindad or hold the stadium for %d seconds.") % hold_seconds
 	if selected_map in RulesContent.EXPANSION_MAP_IDS:
@@ -2354,7 +2356,7 @@ func _speak(line: String) -> void:
 ## A building that changed hands: one line for whoever lost it, one for whoever got it.
 func _observe_new_owner(building: Dictionary, before: Dictionary) -> void:
 	if building.side == Skirmish.HUMAN:
-		hud_ui.show_notice(tr("The mural is finished: their %s is yours now." if _club(building.side) == Skirmish.OAXAQUENOS else "Mixed use approved: their %s is yours now.") % GameText.name(str(building.kind)), false, building.pos)
+		hud_ui.show_notice(tr({Skirmish.OAXAQUENOS: "The mural is finished: their %s is yours now.", Skirmish.VERACRUZANOS: "Nobody wants to go home: their %s is yours now."}.get(_club(building.side), "Mixed use approved: their %s is yours now.")) % GameText.name(str(building.kind)), false, building.pos)
 		return
 	if before.side != Skirmish.HUMAN:
 		return
@@ -2363,7 +2365,7 @@ func _observe_new_owner(building: Dictionary, before: Dictionary) -> void:
 		selected_id = selected_ids[0] if not selected_ids.is_empty() else -1
 		target_mode = ""
 		placing = false
-	hud_ui.show_notice(tr("The Oaxaqueños painted your %s. It's theirs now." if _club(building.side) == Skirmish.OAXAQUENOS else "A Broker rezoned your %s. It's theirs now.") % GameText.name(str(building.kind)), true, building.pos)
+	hud_ui.show_notice(tr({Skirmish.OAXAQUENOS: "The Oaxaqueños painted your %s. It's theirs now.", Skirmish.VERACRUZANOS: "The Veracruzanos threw a party in your %s. It's theirs now."}.get(_club(building.side), "A Broker rezoned your %s. It's theirs now.")) % GameText.name(str(building.kind)), true, building.pos)
 	hud_ui.minimap.ping(building.pos)
 
 func _observe_events() -> void:
@@ -2454,6 +2456,9 @@ func _observe_events() -> void:
 	elif sim.map_id == "castillo":
 		steps = [["district_vision_ticks", "A cadet waves from the Castle: from up there you can see who is coming.", "The enemy has a friend at the Castle and can see everything around the six columns."],
 			["district_varos_ticks", "The six columns pay: 1 Varo every 2 seconds while you hold them.", "The six columns are paying the enemy. Send fighters."]]
+	elif sim.map_id == "xochimilco":
+		steps = [["district_vision_ticks", "The boatmen tell you everything: from the dock you can see who is coming.", "The boatmen are talking to the enemy. They can see everything around the dock."],
+			["district_varos_ticks", "The dock pays: 1 Varo every 2 seconds while you hold it.", "The dock is paying the enemy. Send fighters."]]
 	elif sim.map_id == "estadio":
 		steps = [["district_vision_ticks", "From the top row you can see who is coming.", "The enemy is in the top row and can see everything around the stadium."],
 			["district_varos_ticks", "The stadium pays: 1 Varo every 2 seconds while you hold it.", "The stadium is paying the enemy. Send fighters."]]
@@ -3285,7 +3290,7 @@ func _group_move_target(actor_id: int, requested: Vector2i, assigned: Dictionary
 				if absi(dx) + absi(dy) != radius:
 					continue
 				var candidate := requested + Vector2i(dx, dy)
-				if assigned.has(candidate) or not sim._walkable(candidate):
+				if assigned.has(candidate) or not sim.can_stand(actor, candidate):
 					continue
 				if sim.is_explored(Skirmish.HUMAN, requested) and not sim.is_explored(Skirmish.HUMAN, candidate):
 					continue
@@ -4040,7 +4045,7 @@ func _target_prompt() -> String:
 				"ranged": return "Meeting: click where the people are. Esc cancels."
 				"melee": return ("Taco stand: click a spot on an avenue. Esc cancels." if _club(Skirmish.HUMAN) == Skirmish.POBLANOS else "Sit-in: click a spot on an avenue. Esc cancels.")
 				"armored": return "Daddy's card: click an empty building. Esc cancels."
-				"siege": return ("Mural: click an enemy building. Esc cancels." if _club(Skirmish.HUMAN) == Skirmish.OAXAQUENOS else "Render: click an enemy building. Esc cancels.")
+				"siege": return {Skirmish.OAXAQUENOS: "Mural: click an enemy building. Esc cancels.", Skirmish.VERACRUZANOS: "Block party: click an enemy building. Esc cancels."}.get(_club(Skirmish.HUMAN), "Render: click an enemy building. Esc cancels.")
 		"rally": return "Meet at: click ground or a resource. Click the building itself to clear it."
 	return ""
 
@@ -5067,6 +5072,8 @@ func _pixel_act(e: Dictionary) -> Array:
 
 func _pixel_pose(e: Dictionary, art_id: String) -> Dictionary:
 	var doing := _pixel_act(e)
+	if sim.canal_tiles.has(e.pos):
+		doing = ["volley" if doing[0] == "chop" else "sail", doing[1]]
 	if not cast_of.has(art_id):
 		cast_of[art_id] = [art_id.get_slice("_", 2), art_id.get_slice("_", 3)]
 	var cast: Array = cast_of[art_id]
@@ -5279,7 +5286,7 @@ func _source_at(screen: Vector2, tile: Vector2i) -> String:
 
 ## Whoever takes up as much pavement as a cart.
 func _is_wide(e: Dictionary, art_id: String) -> bool:
-	return e.kind == Skirmish.RAIDER_KIND or art_id.begins_with("px_unit_alebrije")
+	return e.kind == Skirmish.RAIDER_KIND or art_id.begins_with("px_unit_alebrije") or art_id.begins_with("px_unit_trajinera")
 
 ## What a siege shot looks like. The rules only keep where it left from, so whoever stood there says.
 func _slow_shot(projectile: Dictionary) -> String:
@@ -5289,8 +5296,9 @@ func _slow_shot(projectile: Dictionary) -> String:
 			shot_looks.clear()
 		shot_looks[key] = "aviso"
 		for e: Dictionary in sim.entities.values():
-			if e.kind == "siege" and e.pos == projectile.origin and _actor_art_id(e).begins_with("px_unit_alebrije"):
-				shot_looks[key] = "molcajete"
+			if e.kind == "siege" and e.pos == projectile.origin:
+				var who := _actor_art_id(e).get_slice("_", 2)
+				shot_looks[key] = {"alebrije": "molcajete", "trajinera": "nota"}.get(who, "aviso")
 	return shot_looks[key]
 
 func _projectile_visible(projectile: Dictionary) -> bool:
@@ -6032,7 +6040,7 @@ func _read_scenery() -> void:
 		elif kind in ["station", "cibeles"]:
 			foot += Vector2(0, 12)  # the middle of its four tiles
 		var corner := foot - art.pivot(id)
-		scenery.append({"art": id, "tile": tile, "corner": corner, "rect": Rect2(corner, art.texture(id).get_size()), "depth": tile.x + tile.y + (0 if kind in ["tree", "jacaranda", "statue", "roca", "columna", "leon", "estela", "ahuehuete", "lancha_0", "lancha_1", "lancha_2"] else 1)})
+		scenery.append({"art": id, "tile": tile, "corner": corner, "rect": Rect2(corner, art.texture(id).get_size()), "depth": tile.x + tile.y + (0 if kind in ["tree", "jacaranda", "statue", "roca", "columna", "leon", "estela", "ahuehuete", "lancha_0", "lancha_1", "lancha_2", "ahuejote", "lirio_0", "lirio_1", "trajinera_0", "trajinera_1", "trajinera_2"] else 1)})
 	scenery.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.depth < b.depth or a.depth == b.depth and a.tile.x < b.tile.x)
 
 func _draw_scenery(thing: Dictionary) -> void:
@@ -6111,11 +6119,17 @@ func _update_unit_facing() -> void:
 			unit_facing.erase(id)
 			unit_heading.erase(id)
 
+func _wet(tile: Vector2i) -> bool:
+	return tile.x >= 0 and tile.y >= 0 and tile.x < sim.map_width and tile.y < sim.map_height and sim.ground[tile.y][tile.x] == "w"
+
 func _terrain_id(tile: Vector2i) -> String:
 	var kind := "grass"
 	if not sim.ground.is_empty():
-		kind = {"a": "asphalt", "r": "asphalt", "s": "sidewalk", "m": "sidewalk", "p": "plaza", "v": "field", "t": "track", "w": "water"}.get(sim.ground[tile.y][tile.x], "grass")
-		if kind in ["field", "track", "water"]:
+		kind = {"a": "asphalt", "r": "asphalt", "s": "sidewalk", "m": "sidewalk", "p": "plaza", "v": "field", "t": "track", "w": "water", "b": "bridge", "c": "chinampa"}.get(sim.ground[tile.y][tile.x], "grass")
+		if kind == "bridge":
+			# The planks lie across the way over: water on either side says which way that is.
+			return "%sterrain_bridge_%d" % ["" if art_style == "pixel" else "px_", 1 if _wet(tile + Vector2i.LEFT) or _wet(tile + Vector2i.RIGHT) else 0]
+		if kind in ["field", "track", "water", "chinampa"]:
 			return "%sterrain_%s_%d" % ["" if art_style == "pixel" else "px_", kind, posmod(tile.x * 13 + tile.y * 7, 4)]
 	elif sim._in_district(tile):
 		kind = "plaza"
@@ -6419,6 +6433,11 @@ func _draw_pixel_streets(area: Rect2, tiles: Rect2i) -> void:
 						if not bounds.has_point(tile + sides[side]) or not _terrain_id(tile + sides[side]).contains(edge[0]):
 							var paint := "px_terrain_%s_%d" % [edge[1], side]
 							terrain_layer.draw_texture(art.texture(paint), center - art.pivot(paint))
+			if kind.contains("bridge"):
+				for side in 4:
+					if _wet(tile + sides[side]):
+						var rope := "px_terrain_rail_%d" % side
+						terrain_layer.draw_texture(art.texture(rope), center - art.pivot(rope))
 			var road := kind.contains("asphalt")
 			var open: Array = sides.map(func(way: Vector2i) -> bool: return not bounds.has_point(tile + way) or _terrain_id(tile + way).contains("asphalt"))
 			# An avenue that cuts across the grid takes half of the tile in its notch.
@@ -6602,6 +6621,9 @@ func _draw() -> void:
 					"flip": flip, "tint": MARK_BLUE if sim._team(e.side) == 0 else _team_tint(e.side)})
 		elif selected:
 			_draw_ground_mark(_tile_to_screen(e.pos) + Vector2(0, 12), 56.0, MARK_BLUE, 0.35)
+		if not is_building and sim.canal_tiles.has(e.pos):
+			var wake := "px_prop_wake_%d" % (0 if reduced_motion else int(pixel_clock / 350.0) % 2)
+			draw_texture(art.texture(wake), ground - art.pivot(wake))
 		if flip:
 			draw_set_transform(BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset() + Vector2(ground.x * 2.0 * board_zoom, 0),
 				0.0, Vector2(-board_zoom, board_zoom))
@@ -6635,7 +6657,7 @@ func _draw() -> void:
 			var badge := Rect2(ground + Vector2(-10, -46), Vector2(20, 16))
 			draw_rect(badge, Color("1b2430"))
 			draw_rect(badge, badge_color, false, 2.0)
-			draw_string(ThemeDB.fallback_font, badge.position + Vector2(5, 12), GameText.name(str(e.kind)).substr(0, 1), HORIZONTAL_ALIGNMENT_CENTER, 10, 12, Color.WHITE)
+			draw_string(ThemeDB.fallback_font, badge.position + Vector2(5, 12), GameText.name(str(e.kind), _club(e.side)).substr(0, 1), HORIZONTAL_ALIGNMENT_CENTER, 10, 12, Color.WHITE)
 		if is_building and not e.complete:
 			if art_style != "pixel":
 				draw_rect(Rect2(ground + Vector2(-47, -27), Vector2(94, 26)), Color(0.63, 0.46, 0.28, 0.35))
@@ -6703,7 +6725,7 @@ func _draw() -> void:
 				# A paper plane from the office, or from the slower ones a notice or a molcajete.
 				var slow: bool = int(projectile.arrival) - int(projectile.launch) >= int(sim.content.units.siege.projectile_ticks)
 				var what := _slow_shot(projectile) if slow else "avion"
-				if what == "molcajete":
+				if what in ["molcajete", "nota"]:
 					point.y -= 34.0 * sin(PI * flight) + 14.0 * (1.0 - flight)
 				var way := _tile_to_screen(projectile.tile) - _tile_to_screen(projectile.origin)
 				var shot := pixel_actor.pose(what, "blue", "idle", way, 0.0 if reduced_motion else pixel_clock)

@@ -67,5 +67,5 @@ def homes(name):
         print('\n'.join('%2d '%y+''.join(r) for y,r in enumerate(t[:32])))
     return out
 if __name__=='__main__':
-    o={n:homes(n) for n in('insurgentes','estadio','castillo')}
+    o={n:homes(n) for n in('insurgentes','estadio','castillo','xochimilco')}
     if '--look' not in sys.argv: json.dump(o,open(HERE+'team_homes.json','w'),separators=(',',':'))
