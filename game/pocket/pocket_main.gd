@@ -3,6 +3,7 @@ extends Control
 ## screen to one mode at a time.
 
 const Kit = preload("res://pocket/kit.gd")
+const HomeStreet = preload("res://pocket/home_street.gd")
 const Tips = preload("res://pocket/tips.gd")
 const Profile = preload("res://pocket/profile.gd")
 const Depa = preload("res://pocket/depa.gd")
@@ -325,34 +326,7 @@ func show_home() -> void:
 	home.add_child(scroll)
 	var page := Kit.column(0)
 	scroll.add_child(page)
-	var hero := Control.new()
-	hero.custom_minimum_size.y = 214
-	hero.clip_contents = true
-	page.add_child(hero)
-	var street := Kit.picture(load("res://assets/ui/roma-home.jpg"), Vector2.ZERO, true)
-	street.set_anchors_preset(Control.PRESET_FULL_RECT)
-	street.offset_top = -6
-	street.offset_bottom = 20
-	hero.add_child(street)
-	var fade := TextureRect.new()
-	var ramp := GradientTexture2D.new()
-	ramp.gradient = Gradient.new()
-	ramp.gradient.set_color(0, Color(Kit.NIGHT, 0.15))
-	ramp.gradient.set_color(1, Kit.NIGHT)
-	ramp.fill_to = Vector2(0, 1)
-	fade.texture = ramp
-	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	hero.add_child(fade)
-	var title := Kit.column(-6)
-	title.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	title.offset_left = 18
-	title.offset_right = -18
-	title.offset_top = -58
-	hero.add_child(title)
-	var name_label := Kit.label("BATTLE FOR LA ROMA POCKET", 32, Kit.CREAM, true)
-	name_label.add_theme_constant_override("outline_size", 10)
-	name_label.add_theme_color_override("font_outline_color", Kit.NIGHT)
-	title.add_child(name_label)
+	page.add_child(HomeStreet.make(art, depa.stage()))
 	var body := Kit.column(10)
 	var inset := MarginContainer.new()
 	for side in ["left", "right"]:

@@ -215,6 +215,7 @@ var looks_of := ""
 var light_now: Dictionary = {}
 var life_seen: Array = []
 var pixel_life_count := -1
+var shot_looks: Dictionary = {}
 var cast_of: Dictionary = {}  # picture -> [who, color]
 var hud_due := false
 var last_looked: Array = []  # the step of the match and the selection the last frame saw
@@ -2325,18 +2326,19 @@ func _say(id: int, moment: String, speaker: Dictionary = {}) -> void:
 	var who: Dictionary = speaker if not speaker.is_empty() else sim.entities.get(id, {})
 	if who.is_empty() or replay_active or offline_replay:
 		return
-	var archetype := str(Canon.rts(str(who.kind), _club(who.side)).get("archetype", ""))
+	var words: Dictionary = Canon.rts(str(who.kind), _club(who.side))
+	var archetype := str(words.get("archetype", ""))
 	var now := Time.get_ticks_msec()
 	if archetype.is_empty() or moment in ["ability", "defeat"] and now < bark_ready_msec:
 		return
-	bark = {"id": id if moment != "defeat" else -1, "tile": who.pos, "text": Canon.fresh(Canon.archetype(archetype), moment), "seconds": BARK_SECONDS}
+	bark = {"id": id if moment != "defeat" else -1, "tile": who.pos, "text": Canon.fresh(words if words.has("barks") else Canon.archetype(archetype), moment), "seconds": BARK_SECONDS}
 	bark_ready_msec = now + (6000 if moment in ["ability", "defeat"] else 2500)
 	queue_redraw()
 
 ## A building that changed hands: one line for whoever lost it, one for whoever got it.
 func _observe_new_owner(building: Dictionary, before: Dictionary) -> void:
 	if building.side == Skirmish.HUMAN:
-		hud_ui.show_notice(tr("Mixed use approved: their %s is yours now.") % GameText.name(str(building.kind)), false, building.pos)
+		hud_ui.show_notice(tr("The mural is finished: their %s is yours now." if _club(building.side) == Skirmish.OAXAQUENOS else "Mixed use approved: their %s is yours now.") % GameText.name(str(building.kind)), false, building.pos)
 		return
 	if before.side != Skirmish.HUMAN:
 		return
@@ -2345,7 +2347,7 @@ func _observe_new_owner(building: Dictionary, before: Dictionary) -> void:
 		selected_id = selected_ids[0] if not selected_ids.is_empty() else -1
 		target_mode = ""
 		placing = false
-	hud_ui.show_notice(tr("A Broker rezoned your %s. It's theirs now.") % GameText.name(str(building.kind)), true, building.pos)
+	hud_ui.show_notice(tr("The Oaxaqueños painted your %s. It's theirs now." if _club(building.side) == Skirmish.OAXAQUENOS else "A Broker rezoned your %s. It's theirs now.") % GameText.name(str(building.kind)), true, building.pos)
 	hud_ui.minimap.ping(building.pos)
 
 func _observe_events() -> void:
@@ -4022,7 +4024,7 @@ func _target_prompt() -> String:
 				"ranged": return "Meeting: click where the people are. Esc cancels."
 				"melee": return ("Taco stand: click a spot on an avenue. Esc cancels." if _club(Skirmish.HUMAN) == Skirmish.POBLANOS else "Sit-in: click a spot on an avenue. Esc cancels.")
 				"armored": return "Daddy's card: click an empty building. Esc cancels."
-				"siege": return "Render: click an enemy building. Esc cancels."
+				"siege": return ("Mural: click an enemy building. Esc cancels." if _club(Skirmish.HUMAN) == Skirmish.OAXAQUENOS else "Render: click an enemy building. Esc cancels.")
 		"rally": return "Meet at: click ground or a resource. Click the building itself to clear it."
 	return ""
 
@@ -4354,6 +4356,9 @@ func _update_hud() -> void:
 		if actor.kind in Skirmish.COMBAT_KINDS:
 			var rule: Dictionary = sim.content.units[actor.kind]
 			stats = tr("Attack %d • range %d • armor %d • %s") % [sim._unit_damage(Skirmish.HUMAN, actor.kind), sim.unit_range(actor.kind), int(rule.armor), GameText.name(str(rule.attack_class)).to_lower()]
+			# A Broker who hits like a Broker says nothing, and an alebrije isn't one.
+			if str(rule.attack_class) == str(actor.kind):
+				stats = stats.get_slice(" • ", 0) + " • " + stats.get_slice(" • ", 1) + " • " + stats.get_slice(" • ", 2)
 			if not rule.bonuses.is_empty():
 				stats += tr(" • counter: %s") % ", ".join(rule.bonuses.keys().map(func(k: String) -> String: return GameText.name(k).to_lower()))
 		elif actor.kind == "worker":
@@ -4748,6 +4753,9 @@ func _actor_art_id(entity: Dictionary) -> String:
 		return building_id if art.records.has(building_id) else "mq_building_" + kind if art.records.has("mq_building_" + kind) else "building_cdmx_registry"
 	# The side's age picks the archetype's tier: ages 1-2 street, age 3 upgraded, age 4 final form.
 	var tier: int = [1, 1, 2, 3][clampi(int(sim.age_index.get(entity.side, 0)), 0, 3)]
+	if sim.mission_boss != -1 and int(entity.get("id", -1)) == sim.mission_boss:
+		# The Developer fills the siege role for whichever club the rival is, and he is nobody's folk art.
+		return _usual_look(kind, entity.side, tier)
 	# Asked several times a frame for everybody, and the answer only changes with the club, the team, the age and the art.
 	if looks_of != art.style:
 		looks_of = art.style
@@ -4764,8 +4772,9 @@ func _actor_art_id(entity: Dictionary) -> String:
 
 func _unit_look(kind: String, side: int, tier: int) -> String:
 	var own := _club_unit_art(kind, _faction_color(side), _club(side), tier)
-	if own != "":
-		return own
+	return own if own != "" else _usual_look(kind, side, tier)
+
+func _usual_look(kind: String, side: int, tier: int) -> String:
 	if art.style == "maqueta":
 		var maqueta_id := "mq_unit_%s_%s_t%d" % [kind, _faction_color(side), tier]
 		if art.records.has(maqueta_id):
@@ -5251,6 +5260,22 @@ func _source_site_at(screen: Vector2, tile: Vector2i) -> Dictionary:
 
 func _source_at(screen: Vector2, tile: Vector2i) -> String:
 	return str(_source_site_at(screen, tile).get("id", ""))
+
+## Whoever takes up as much pavement as a cart.
+func _is_wide(e: Dictionary, art_id: String) -> bool:
+	return e.kind == Skirmish.RAIDER_KIND or art_id.begins_with("px_unit_alebrije")
+
+## What a siege shot looks like. The rules only keep where it left from, so whoever stood there says.
+func _slow_shot(projectile: Dictionary) -> String:
+	var key := [projectile.origin, projectile.launch]
+	if not shot_looks.has(key):
+		if shot_looks.size() > 40:
+			shot_looks.clear()
+		shot_looks[key] = "aviso"
+		for e: Dictionary in sim.entities.values():
+			if e.kind == "siege" and e.pos == projectile.origin and _actor_art_id(e).begins_with("px_unit_alebrije"):
+				shot_looks[key] = "molcajete"
+	return shot_looks[key]
 
 func _projectile_visible(projectile: Dictionary) -> bool:
 	var flight := clampf(float(sim.tick_number - int(projectile.launch)) / float(int(projectile.arrival) - int(projectile.launch)), 0.0, 1.0)
@@ -6544,10 +6569,10 @@ func _draw() -> void:
 			_draw_ground_mark(ground, 24.0 * (reach * 2.0 + 1.0), Color(_team_tint(e.side), 0.4 + 0.5 * boss_pulse), 0.12 + 0.3 * boss_pulse, 2.0)
 		if not is_building:
 			if not pixel.is_empty() and not is_boss and pixel_actor.together != null:
-				var foot := ("chosen" if selected else "ours" if sim._team(e.side) == 0 else "theirs") + ("_cart" if e.kind == Skirmish.RAIDER_KIND else "")
+				var foot := ("chosen" if selected else "ours" if sim._team(e.side) == 0 else "theirs") + ("_cart" if _is_wide(e, art_id) else "")
 				draw_texture_rect(pixel_actor.mark[foot], Rect2(ground - FOOT * 0.5, FOOT), false)
 			elif not pixel.is_empty():
-				draw_colored_polygon(PackedVector2Array(UNIT_SHADOW.map(func(rim: Vector2) -> Vector2: return ground + rim * (1.7 if e.kind == Skirmish.RAIDER_KIND else art_scale))), Color(0.106, 0.063, 0.157, 0.35))
+				draw_colored_polygon(PackedVector2Array(UNIT_SHADOW.map(func(rim: Vector2) -> Vector2: return ground + rim * (1.7 if _is_wide(e, art_id) else art_scale))), Color(0.106, 0.063, 0.157, 0.35))
 			if not pixel.is_empty() and not is_boss and pixel_actor.together != null:
 				pass
 			elif selected:
@@ -6659,10 +6684,13 @@ func _draw() -> void:
 			var flight := clampf(float(sim.tick_number - int(projectile.launch)) / float(int(projectile.arrival) - int(projectile.launch)), 0.0, 1.0)
 			var point := _tile_to_screen(projectile.origin).lerp(_tile_to_screen(projectile.tile), flight)
 			if art_style == "pixel":
-				# A paper plane from the office, or a notice from the Broker, who is the slower one.
+				# A paper plane from the office, or from the slower ones a notice or a molcajete.
 				var slow: bool = int(projectile.arrival) - int(projectile.launch) >= int(sim.content.units.siege.projectile_ticks)
+				var what := _slow_shot(projectile) if slow else "avion"
+				if what == "molcajete":
+					point.y -= 34.0 * sin(PI * flight) + 14.0 * (1.0 - flight)
 				var way := _tile_to_screen(projectile.tile) - _tile_to_screen(projectile.origin)
-				var shot := pixel_actor.pose("aviso" if slow else "avion", "blue", "idle", way, 0.0 if reduced_motion else pixel_clock)
+				var shot := pixel_actor.pose(what, "blue", "idle", way, 0.0 if reduced_motion else pixel_clock)
 				var view := BOARD_CENTER * (1.0 - board_zoom) + board_pan + _board_view_offset()
 				if shot.flip:
 					draw_set_transform(view + Vector2(point.x * 2.0 * board_zoom, 0), 0.0, Vector2(-board_zoom, board_zoom))

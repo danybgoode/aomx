@@ -106,7 +106,10 @@ def stick(b,h,u,w,cv):
     u=norm(u); n=13; bar(b,cv,along(h,u,2),along(h,u,n),C('white',3)); bar(b,cv,along(h,u,-3),along(h,u,2),C('road',2),2); handset(b,along(h,u,n+2),cv)
 def snap_(b,h,u,w,cv): stick(b,h,u,w,cv); handset(b,along(h,norm(u),15),cv,1)
 def filming(b,h,u,w,cv): handset(b,(0,h[1]+2,h[2]+1),cv,0,1)
-TOOL=dict(hammer=hammer,mega=mega,plane=plane,card=card,phone=phone,pitcher=pitcher,keys=keys,papers=papers,stick=stick,snap=snap_,filming=filming)
+def ladle(b,h,u,w,cv):
+    """Wooden, longer than her arm, and it has raised four generations."""
+    u=norm(u); bar(b,cv,along(h,u,-3),along(h,u,9),C('wood',4)); x,y=map(round,at(b,along(h,u,10.5))); cv.rect(x-1,y-1,4,3,C('wood',3)); cv.h_(x-1,y-1,4,C('wood',4)); cv.h_(x,y,2,C('brick',2))
+TOOL=dict(ladle=ladle,hammer=hammer,mega=mega,plane=plane,card=card,phone=phone,pitcher=pitcher,keys=keys,papers=papers,stick=stick,snap=snap_,filming=filming)
 def cup(b,h,cv):
     x,y=map(round,at(b,h)); cv.rect(x-2,y-4,6,4,WHITE4); cv.v_(x+3,y-4,4,C('white',2)); cv.h_(x-1,y-4,4,C('wood',2)); cv.h_(x-3,y,8,C('white',2)); cv.px(x+4,y-3,C('white',3))
 def laptop(b,h,cv):
@@ -127,7 +130,10 @@ def drawing(b,h,cv):
     if b.fy<=-.3: return
     cv.rect(x-w+1,y+2,2*w-1,4,C('leaf',3)); cv.rect(x-2,y-4,4,9,WHITE4); cv.v_(x+2,y-4,9,C('white',2)); [cv.px(x-1,y-3+k*2,C('blue',2)) for k in range(3)]
     if w>4: cv.rect(x-7,y,3,3,C('leaf',2)); cv.rect(x+5,y+1,3,3,C('leaf',2)); cv.rect(x+5,y-5,2,2,C('pink',3)); cv.px(x-5,y-4,C('red',3))
-HOLD=dict(cup=cup,laptop=laptop,sale=sale,placard=placard,crate=crate,drawing=drawing)
+def cazuela(b,h,cv):
+    """The clay pot. Whatever hurts, it is in there."""
+    x,y=map(round,at(b,h)); y+=3; cv.ell(x+.5,y-2.5,4.4,3.4,C('brick',2)); cv.ell(x-.4,y-3,2.8,2,C('brick',3)); cv.h_(x-4,y-5,10,C('brick',3)); cv.h_(x-3,y-6,8,C('brick',1)); cv.px(x-1,y-6,C('brick',0)); cv.px(x+2,y-6,C('white',4)); cv.px(x-5,y-4,C('brick',1)); cv.px(x+6,y-4,C('brick',1)); [cv.px(x-2+i*3,y-3,C('gold',3)) for i in range(2)]
+HOLD=dict(cazuela=cazuela,cup=cup,laptop=laptop,sale=sale,placard=placard,crate=crate,drawing=drawing)
 # --- who wears what --------------------------------------------------------------------------------
 def d_foraneo(b,cv,x,y,s):
     if s in('N','NE'): X=x-(5 if s=='N' else 5); cv.rect(X,y-9,9,9,C('gold',2)); cv.rect(X+1,y-9,7,3,C('gold',3)); cv.rect(X+2,y-4,5,3,C('gold',1)); cv.v_(X+8,y-9,9,C('gold',0)); return
@@ -155,6 +161,14 @@ def d_broker(b,cv,x,y,s):
 def d_barista(b,cv,x,y,s):
     if s in('N','NE'): cv.line(x-4,y-9,x+2,y-3,T(2)); cv.line(x+3,y-9,x-3,y-3,T(2)); cv.h_(x-5,y-2,10,T(1)); cv.rect(x-1,y-2,2,3,T(2)); return
     c=x+dict(S=0,SE=2,E=3)[s]; w=dict(S=4,SE=4,E=2)[s]; cv.rect(c-w,y-7,2*w,9,T(2)); cv.v_(c-w,y-7,9,T(3)); cv.v_(c+w-1,y-7,9,T(1)); cv.h_(c-w,y+2,2*w,T(0)); cv.px(c-w,y-8,T(2)); cv.px(c+w-1,y-8,T(2)); cv.rect(c-w+2,y-3,w,2,T(1)); s!='E' and (cv.rect(c-1,y-6,2,2,WHITE4),)
+def d_cocinera(b,cv,x,y,s):
+    """Embroidered blouse, skirt to the ankle and the club's apron over all of it."""
+    w=11 if s!='E' else 9; x0=x-6 if s!='E' else x-5
+    for j in range(7): k=min(2,j//2); cv.rect(x0-k+(s=='E'),y-1+j,w+2*k-(s=='E'),1,C('jaca',2)); cv.px(x0-k+(s=='E'),y-1+j,C('jaca',3)); cv.rect(x0+w+k-2,y-1+j,2,1,C('jaca',1))
+    cv.h_(x0-2+(s=='E'),y+4,w+4-(s=='E'),C('gold',3)); [cv.px(x0-1+i*3,y+4,C('pink',3)) for i in range(5)]
+    if s in('N','NE'): cv.h_(x-5,y-1,10,T(2)); cv.rect(x-2,y-2,4,3,T(3)); cv.v_(x-2,y+1,4,T(2)); cv.v_(x+1,y+1,3,T(1)); return
+    c=x+dict(S=0,SE=2,E=3)[s]; w=dict(S=4,SE=4,E=2)[s]; cv.h_(c-w,y-8,2*w,C('pink',2)); [cv.px(c-w+1+i*2,y-8,C(('leaf','gold')[i%2],3)) for i in range(w)]
+    cv.rect(c-w,y-5,2*w,9,T(2)); cv.v_(c-w,y-5,9,T(3)); cv.v_(c+w-1,y-5,9,T(1)); cv.h_(c-w,y+3,2*w,WHITE4); cv.rect(c-w+2,y-1,w,2,T(1)); cv.px(c-1,y-3,WHITE4)
 def d_bici(b,cv,x,y,s):
     if s in('N','NE'): cv.h_(x-5,y-5,10,WHITE4); return
     cv.h_(x-5,y-5,10 if s!='E' else 9,WHITE4); s!='E' and cv.v_(x+(2 if s=='SE' else 0),y-9,10,T(1))
@@ -177,6 +191,7 @@ WHO=dict(
  mirrey=dict(hair='fair',top=QUIFF,shirt=sh('pink',4,3,2,1),arm='pink',long=1,leg=('white',4),shoe=('wood',3),dress=d_mirrey,shades=1,tone=0),
  broker=dict(hair='ink',top=SLICK,shirt=sh('road',3,2,1,0),arm='road',al=2,long=1,leg=('road',2),shoe=('wood',1),dress=d_broker,grin=1,tone=0),
  barista=dict(hair='wood',top=BEANIE,shirt=sh('ink',1,1,0,0),arm='ink',al=1,long=0,leg=('road',3),shoe=('wood',2),dress=d_barista,beard=1,glasses=1,tone=0),
+ cocinera=dict(hair='wood',top=PARTED,braids=1,shirt=sh('white',4,4,3,2),arm='white',long=0,leg=('wood',2),shoe=('red',2),dress=d_cocinera,tone=0),
  ella=dict(hair='fair',top=BRIM,keys=dict(R=('pink',3),r=('pink',2),Q=('pink',4)),mane=1,shirt=sh('teal',4,3,2,1),arm='teal',al=3,long=0,leg=('teal',3),shoe=('white',4),dress=d_ella,tone=0),
  el=dict(hair='dark',top=PARTED,knot=1,shirt=sh('jaca',4,3,2,1),arm='jaca',al=3,long=0,leg=('white',4),shoe=('gold',2),dress=d_el,tone=0),
  bicitaxista=dict(hair='dark',top=STRAW,shirt=sh('tela',3,2,1,0),arm='tela',long=0,leg=('road',2),shoe=('white',4),dress=d_bici,tone=0))
@@ -218,6 +233,18 @@ def draw_head(cv,X,Y,side,c,mood):
         if side in MOUTH: mx,my,mw=MOUTH[side]; cv.h_(X+mx+(side=='S'),Y+12,2,C('skin',1))
     if c.get('mane'): mane(cv,X,Y,side,k,1)
     if c['top']: r0,rs=c['top'][side]; cv.art(X,Y+r0,rs,k)
+    if c.get('braids'):
+        # a crown of braid with ribbon through it, two flowers, and what is left over the shoulders
+        w0,w1={'S':(1,12),'SE':(1,12),'E':(1,12),'NE':(2,13),'N':(1,12)}[side]
+        for i in range(w0+1,w1): h=1 if i in(w0+1,w0+2,w1-1,w1-2) else 0; cv.px(X+i,Y-1+h,k['m']); cv.px(X+i,Y+h,T(3 if i%3==0 else 2) if i%3!=1 else k['n']); cv.px(X+i,Y+1+h,k['m'] if i%3 else T(1))
+        fx_={'S':10,'SE':3,'E':3,'NE':11,'N':3}[side]; cv.rect(X+fx_-1,Y-1,3,3,C('pink',3)); cv.px(X+fx_,Y,C('gold',4)); cv.px(X+fx_+2,Y+1,C('leaf',3)); cv.px(X+fx_-1,Y-1,C('pink',4))
+        for i in {'S':(1,11),'SE':(3,),'E':(3,),'NE':(4,11),'N':(3,9)}[side]:
+            for j in range(9 if side not in('N','NE') else 11,21): cv.rect(X+i-(j%3==0),Y+j,2+(j%3==0),1,k['n'] if j%3 else k['m']); cv.px(X+i+1,Y+j,k['m'])
+            cv.rect(X+i-1,Y+19,3,2,T(3)); cv.px(X+i-1,Y+21,T(2)); cv.px(X+i+1,Y+21,T(1))
+        if side in('S','SE','E'):
+            for ex,ey in EYES[side]: cv.px(X+ex+(1 if side!='S' or ex>6 else 0)+(1 if side!='S' or ex>6 else -1),Y+ey-1,INK)
+            mx,my,mw=MOUTH[side]
+            if mood not in('shout','joy','ouch'): cv.h_(X+mx+(side!='E'),Y+12,2,C('red',2))
     if c.get('knot'):
         i=dict(S=7,SE=5,E=3,NE=6,N=7)[side]; cv.ell(X+i,Y-1,3.4,3,k['m']); cv.ell(X+i-.4,Y-1.4,2.3,2,k['n']); cv.px(X+i-1,Y-3,k['N']); cv.h_(X+i-2,Y+1,4,C('pink',3))
         if side in MOUTH: mx,my,mw=MOUTH[side]; cv.h_(X+mx-1,Y+11,mw+(side!='E')*2,k['n']); cv.h_(X+mx,Y+14,mw,k['n']); cv.px(X+mx+1,Y+14,k['m'])
@@ -282,6 +309,7 @@ def person(who,side,b=None,**kw):
             if nm=='L' and p['item'] in('sale','placard'): inked(b,cv,lambda t:HOLD[p['item']](b,ha,t))
             cv.rect(X-1,Y-1,3,3,C('skin',3-s)); cv.h_(X-1,Y-1,2,C('skin',4-s)); cv.px(X+1,Y+1,C('skin',2-s))
             if nm=='L' and p['item']=='cup': cup(b,(ha[0],ha[1],ha[2]+1),cv)
+            if nm=='L' and p['item']=='cazuela': inked(b,cv,lambda t:cazuela(b,(ha[0],ha[1]+1,ha[2]+1),t))
             if nm=='L' and p['item']=='phone': phone(b,ha,0,0,cv)
         b.add((2+d*.01) if front else (-5+d*.01),arm)
     if p['more']: p['more'](b)
@@ -289,8 +317,8 @@ def person(who,side,b=None,**kw):
 BASE=dict(z=0,f=0,s=0,lean=0,twist=0,R=(7,2,8.5),L=(-7,2,8.5),fr=(3,0,0),fl=(-3,0,0),head=(0,0,0),face='',tool=None,item=None,cu=(0,.6,-.8),cw=(0,.8,.6),fx=None,sit=0,ride=0,more=None)
 # --- how each one stands, walks and works ---------------------------------------------------------------
 AIM=dict(S=(.85,.3,.6),SE=(-.9,.6,.85),E=(0,.8,.62),NE=(.3,.75,.6),N=(.5,.6,.6)); HIGH={k:(v[0]*.7,v[1]*.7,1) if k!="SE" else (-1,.6,1) for k,v in AIM.items()}      # past the face, never in front of it
-STAND=dict(ella=dict(tool='stick',R=(8,5,14),cu=AIM),el=dict(tool='stick',R=(8,5,14),cu=AIM),foraneo=dict(),asambleista=dict(tool='mega',R=(8,3,11),cu=(.45,.1,.9)),godin=dict(item='laptop',R=(4,7,10),L=(-4,7,10)),mirrey=dict(item='phone',L=(-5,8,14),R=(8,-1,9)),broker=dict(item='sale',L=(-11,0,11),tool='keys',R=(8,2,11),cu=(0,.1,-1)),barista=dict(item='cup',L=(-6,7,11),tool='pitcher',R=(8,2,9),cu=(0,0,1)))
-KEEP={'ella':('R',),'el':('R',),'godin':('R','L'),'mirrey':('L',),'barista':('L',),'broker':('L',)}
+STAND=dict(ella=dict(tool='stick',R=(8,5,14),cu=AIM),el=dict(tool='stick',R=(8,5,14),cu=AIM),foraneo=dict(),asambleista=dict(tool='mega',R=(8,3,11),cu=(.45,.1,.9)),godin=dict(item='laptop',R=(4,7,10),L=(-4,7,10)),mirrey=dict(item='phone',L=(-5,8,14),R=(8,-1,9)),broker=dict(item='sale',L=(-11,0,11),tool='keys',R=(8,2,11),cu=(0,.1,-1)),barista=dict(item='cup',L=(-6,7,11),tool='pitcher',R=(8,2,9),cu=(0,0,1)),cocinera=dict(item='cazuela',L=(-7,6,9.5),tool='ladle',R=(8.5,2,11),cu=(.45,.25,1)))
+KEEP={'ella':('R',),'el':('R',),'godin':('R','L'),'mirrey':('L',),'barista':('L',),'cocinera':('L',),'broker':('L',)}
 bz=[0,0,1,1,1,1,0,0]
 def up(v,d): return (v[0],v[1],v[2]+d)
 def loop_idle(w):
@@ -372,6 +400,19 @@ def a_barista():
     P_=dict(item='cup',tool='pitcher',cu=(0,1,0))
     return dict(chop=(480,[(dict(P_,R=(8,5,15),L=(-1,9,11),z=1),130),(dict(P_,R=(8,7,23),L=(0,9,10),z=0,head=(0,0,1),fx=pour(0)),110),(dict(P_,R=(8,7,25),L=(0,9,10),z=0,head=(0,0,1),fx=pour(1)),120),(dict(P_,R=(8,7,23),L=(0,9,10),z=0,face='blink',fx=pour(2)),120)]+[(dict(st,L=(-2,12,13),z=1,f=1,lean=2,face='joy',fl=(-3,3,0),fx=plus(k)),110) for k in range(4)]+[(dict(st,z=0),140)]),
      flourish=[(dict(st,z=0,L=(-3,8,15)),220),(dict(st,z=0,L=(-1,8,18),head=(0,-1,0),face='blink'),520),(dict(st,z=0,L=(-6,7,12),face='joy',fx=lambda b:spark(b,(-6,8,24),1)),420)])
+def a_cocinera():
+    """Fills the ladle, throws it, and whoever it lands on feels better. Asking for the recipe is an insult."""
+    st=STAND['cocinera']; q=dict(item='cazuela',tool='ladle')
+    def steam(k): return lambda b:[dot(b,(-7+sin(k+j)*1.5,9,20+j*3+(k%2)),WHITE4 if j%2 else C('white',3),2,1) for j in range(3)]
+    def mole(k):
+        def f(b): [dot(b,(3-j*.3,12+k*5+j*2,20+4*sin((k*5+j*2)*.17)-k*1.5),C('brick',(1,2,3)[j%3]),2,2) for j in range(5)]
+        return f
+    def plus(k):
+        def f(b):
+            for n,v in enumerate((-8,1,9)): x,y=map(round,at(b,(v,13,17+k*4+n*2))); cv=b.cv; cv.h_(x-1,y,3,C('leaf',4)); cv.v_(x,y-1,3,C('leaf',4)); cv.px(x,y,WHITE4)
+        return f
+    return dict(chop=(470,[(dict(q,L=(-4,8,11),R=(1,9,21),cu=(-.5,.1,-1),z=1,fx=steam(0)),130),(dict(q,L=(-4,8,11),R=(-1,9,19),cu=(-.4,.1,-1),z=2,head=(0,1,-1),fx=steam(1)),130),(dict(q,L=(-6,6,10),R=(9,-3,20),cu=(.1,-.6,1),z=1,lean=-2,twist=.35),130),(dict(q,L=(-6,5,10),R=(4,11,18),cu=(0,1,.35),z=0,lean=3,f=1,twist=-.3,face='shout',fr=(3,-3,0),fl=(-3,4,0),fx=mole(0)),80),(dict(q,L=(-6,5,10),R=(3,12,16),cu=(0,1,.1),z=0,lean=3,f=1,twist=-.3,face='joy',fr=(3,-3,0),fl=(-3,4,0),fx=mole(1)),90)]+[(dict(st,z=k%2,face='joy',fx=plus(k)),110) for k in range(3)]+[(dict(st,z=0),130)]),
+     flourish=[(dict(q,L=(-4,8,12),R=(2,9,21),cu=(-.5,.1,-1),fx=steam(k)),170) for k in range(4)]+[(dict(q,L=(-6,6,11),R=(4,8,18),cu=(-.2,.3,1),head=(0,1,0),face='blink'),460),(dict(st,face='joy',z=0,fx=lambda b:spark(b,(4,8,30),2)),420)])
 def a_foraneo():
     h=dict(tool='hammer',L=(-7,4,10)); a,b_=(8,-1,21),(4,10,7); u0,u1=(0,-.4,1),(0,.9,-.35)
     return dict(work=[(dict(h,R=(7,4,14),cu=(0,.4,.9),cw=(0,1,-.4),z=1),110),(dict(h,R=a,cu=u0,cw=(0,1,.3),z=0,lean=-2),170),(dict(h,R=b_,cu=u1,cw=(0,-.3,-1),z=2,lean=3,f=1,face='mad',fx=lambda b:(smear(b,a,b_,u0,u1,.35,1,(5,10)),spark(b,(4,17,4),2))),80),(dict(h,R=b_,cu=u1,cw=(0,-.3,-1),z=2,lean=3,f=1,fx=lambda b:bits(b,3,(4,17,3),4,6,('wood','stone','gold'))),90),(dict(h,R=(5,8,11),cu=(0,.8,.4),cw=(0,.4,-.8),z=1,lean=1,fx=lambda b:bits(b,6,(4,17,3),4,6,('wood','stone','gold'))),110)],

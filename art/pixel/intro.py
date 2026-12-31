@@ -74,7 +74,7 @@ def carrito(k):
     for x in(-7,6): cv.ell(x+.5,-.5,2.4,2.4,INK); cv.px(x+(k%2),-1,C('white',3))
     cv.outline(); return cv
 # --- the endings happen on the same street ---
-SITS=('foraneo','asambleista','godin','mirrey','broker','barista','bicitaxista')
+SITS=('foraneo','asambleista','godin','mirrey','broker','barista','bicitaxista','cocinera')
 def sit(w,k,club):
     """On a crate with a taco, one bite every six beats. Whoever fought can sit."""
     cv=Cv(40,44,20,38); up=k in(2,3); cv.rect(-8,-7,14,8,C('gold',1)); cv.h_(-8,-7,14,C('gold',3)); [cv.v_(x,-6,6,C('wood',1)) for x in(-5,-1,3)]; cv.h_(-8,0,14,C('wood',0))

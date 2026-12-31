@@ -168,6 +168,8 @@ var selection_panel: Panel
 var selection_portrait: TextureRect
 var group_grid: GridContainer
 var selection_title: Label
+var title_letters := 18
+var title_fitted := ""
 var selection_hp: ProgressBar
 var selection_hp_label: Label
 var selection_details: Label
@@ -331,6 +333,9 @@ func _refresh_text_scale() -> void:
 	objective_button.caption_scale = 0.8 if thumbs() else minf(boost, 1.4)
 	objective_button.queue_redraw()
 	_apply_text_scale(selection_panel, 0.78 if thumbs() else minf(boost, _selection_line(size.x < 620.0, boost)))
+	title_letters = selection_title.get_theme_font_size("font_size")
+	title_fitted = ""
+	_fit_title()
 	_fit_goal()
 	_place_idle()
 
@@ -1706,6 +1711,7 @@ func reflow_commands() -> void:
 func set_selection(portrait: Texture2D, title: String, hp: int, max_hp: int, activity: String, stats: String) -> void:
 	selection_portrait.texture = portrait
 	selection_title.text = title
+	_fit_title()
 	selection_hp.max_value = max_hp
 	selection_hp.value = hp
 	selection_hp.visible = max_hp > 0
@@ -1713,6 +1719,18 @@ func set_selection(portrait: Texture2D, title: String, hp: int, max_hp: int, act
 	selection_details.text = activity
 	selection_details.tooltip_text = activity
 	selection_stats.text = stats
+
+## A long name gets smaller letters before it gets cut: "Catapulta de Alebrije" is most of the joke.
+func _fit_title() -> void:
+	var words := tr(selection_title.text)
+	var key := "%s|%d|%d" % [words, roundi(selection_title.size.x), title_letters]
+	if key == title_fitted or selection_title.size.x < 1.0:
+		return
+	title_fitted = key
+	var letters := title_letters
+	while letters > roundi(title_letters * 0.6) and HudSkin.SIGN.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x > selection_title.size.x:
+		letters -= 1
+	selection_title.add_theme_font_size_override("font_size", letters)
 
 func set_group(items: Array) -> void:
 	selection_portrait.visible = items.is_empty()

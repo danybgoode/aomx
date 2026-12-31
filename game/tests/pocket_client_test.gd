@@ -156,6 +156,14 @@ func _board_flow() -> void:
 	await process_frame
 	# La Tabla: a leaderboard tile on the hub, and a plain board behind it.
 	hub.show_home()
+	var street: Control = hub.find_child("HomeStreet", true, false)
+	check(street != null and street.stage == hub.depa.stage() and street.find_child("HomeLogo", true, false) != null, "the hub opens on your own block, under the logo")
+	var calm: bool = hub.Kit.calm
+	hub.Kit.calm = true
+	var parked: float = street.clock
+	street._process(1.0)
+	check(street.clock == parked, "with less motion the traffic stays put")
+	hub.Kit.calm = calm
 	await process_frame
 	check(hub.find_child("TablaTile", true, false) != null, "the hub has a leaderboard tile")
 	hub.find_child("TablaTile", true, false).pressed.emit()

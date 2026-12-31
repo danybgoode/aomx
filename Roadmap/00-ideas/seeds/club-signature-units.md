@@ -43,12 +43,12 @@ The landing page advertises this as coming and nothing in the game or the roadma
 - The Broker is everyone's siege unit and the Barista everyone's support, so the cheapest version is a club skin on those roles. New numbers would change the rules, the balance and the match host.
 - The Mirrey's Tarjetazo, also shown as "in development", is live already.
 
-**To decide**
+**Decided 2026-12-31 (owner: "yes to both")**
 
-- Same numbers as the shared role, or their own?
-- The Poblanos would have two units of their own. Do the Regios need another?
-- The page also promises more Food from the cook. Keep that, or only healing?
+- Both are built as slice 82, with the numbers of the role they stand in for: the Alebrije Catapult is the Oaxaqueños' Broker and the Battle Cook the Poblanos' Barista. Rules, balance, saved matches and the match host stay as they were.
+- The cook only heals. More Food would be a rules change, and the page no longer promises it.
+- The Veracruzanos and the Regios have no fighter of their own yet. The Veracruzanos' is the assault trajinera, a separate idea.
 
 Pixel concept picture: `https://github.com/danybgoode/artifacts/tree/main/laroma/2026-12-31-landing-la-calle` (artifacts hub, private).
 
-Raw idea: not scoped, funded or scheduled.
+Shipped as slice 82 in [SLICES.md](../../SLICES.md).

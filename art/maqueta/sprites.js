@@ -279,6 +279,32 @@ A.casero = { n: 'El Casero', f: 'regios', draw(R, tr, cx, cy, team, t) { R.shado
   const k = R.box(p.HR[0] - 0.02, cy - 0.12, p.HR[2] - 0.08, 0.04, 0.24, 0.3, 'paper'); R.face(k, 'x', 0.15, 0.6, 0.85, 0.68, 'dark'); R.face(k, 'x', 0.15, 0.4, 0.85, 0.48, 'dark'); R.face(k, 'x', 0.5, 0.12, 0.85, 0.25, '#c0392b');
   R.box(p.HL[0] - 0.03, p.HL[1], p.HL[2] - 0.1, 0.07, 0.03, 0.1, 'gold'); } };
 A.desarrollador = { n: 'El Desarrollador', f: 'regios', draw(R, tr, cx, cy, team, t) { A.broker.draw(R, 3, cx, cy, '#2f4f66', t); } };
+// Two clubs field their own people in the RTS (Canon.CLUB_UNITS): the Poblanos' cook and the Oaxaqueños' catapult.
+const CLUB_ARCHS = ['cocinera', 'alebrije'];
+A.cocinera = { n: 'Cocinera de Batalla', f: 'poblanos', draw(R, tr, cx, cy, team, t) { R.shadow(cx, cy, 0.45);
+  if (tr === 3) { const st = R.box(cx - 0.42, cy + 0.2, 0, 0.5, 0.26, 0.34, 'brick' in BASE ? 'brick' : '#b0563a'); R.face(st, 'y', 0.3, 0.1, 0.7, 0.55, 'dark'); R.box(cx - 0.34, cy + 0.22, 0.34, 0.32, 0.22, 0.16, '#a8482c'); R.box(cx - 0.32, cy + 0.24, 0.5, 0.28, 0.18, 0.02, '#4a1d12'); steam(R, cx - 0.18, cy + 0.33, 0.55, t, 3); }
+  const p = person(R, cx, cy, 0, 'white', { hair: 'bun', hairc: '#2a1712', skin: 'skin2', apron: team, pants: '#7049b4', armR: MQ.attack ? 'fwd' : 'down', armL: 'fwd', phase: 2.2, trim: tr === 3 ? 'gold' : tr === 2 ? '#e23c93' : null, blush: true }, t);
+  R.box(cx - 0.19, cy - 0.19, 0.93, 0.38, 0.38, 0.06, team); R.box(cx + 0.08, cy + 0.1, 0.97, 0.13, 0.13, 0.08, '#e23c93'); R.box(cx - 0.15, cy - 0.15, 0.24, 0.3, 0.3, 0.1, '#7049b4');
+  const pot = R.box(p.HL[0] - 0.08, p.HL[1] - 0.1, p.HL[2] - 0.05, 0.24, 0.24, 0.16, '#b8502f'); R.face(pot, 'top', 0.14, 0.14, 0.86, 0.86, '#4a1d12'); R.both(pot, 0, 0.7, 1, 0.84, 'gold'); steam(R, p.HL[0] + 0.03, p.HL[1], p.HL[2] + 0.12, t, 2);
+  if (MQ.attack) { R.box(p.HR[0], p.HR[1] - 0.02, p.HR[2], 0.34, 0.04, 0.04, 'wood'); R.box(p.HR[0] + 0.32, p.HR[1] - 0.06, p.HR[2] - 0.02, 0.12, 0.12, 0.07, 'wood'); }
+  else { R.box(p.HR[0] - 0.02, p.HR[1] - 0.02, p.HR[2] - 0.16, 0.04, 0.04, 0.3, 'wood'); R.box(p.HR[0] - 0.06, p.HR[1] - 0.06, p.HR[2] - 0.22, 0.12, 0.12, 0.08, 'wood'); } } };
+A.alebrije = { n: 'Catapulta de Alebrije', f: 'oaxaquenos', draw(R, tr, cx, cy, team, t) { R.shadow(cx, cy, 0.62);
+  const skin = '#7049b4', dot = ['#ffd04f', '#e23c93', '#2a9a94'], w = MQ.walk ? MQ.step * 0.05 : 0, bob = MQ.walk ? 0 : Math.sin(t * 6) * 0.01;
+  [[0.2, -0.15, w], [0.2, 0.07, -w], [-0.3, -0.15, -w], [-0.3, 0.07, w]].forEach(([x, y, d], i) => { R.box(cx + x + d, cy + y, 0, 0.12, 0.1, 0.07, '#2a9a94'); R.box(cx + x + d * 0.6, cy + y, 0.07, 0.11, 0.1, 0.14, 'gold'); R.box(cx + x, cy + y, 0.21, 0.12, 0.1, 0.12, skin); });
+  const b = R.box(cx - 0.36, cy - 0.17, 0.32 + bob, 0.72, 0.34, 0.28, skin);
+  [[0.06, 0.6], [0.14, 0.25], [0.84, 0.62], [0.92, 0.2]].forEach(([u, v], i) => { R.face(b, 'y', u, v, u + 0.07, v + 0.2, dot[i % 3]); }); [[0.2, 0.2], [0.6, 0.55]].forEach(([u, v], i) => R.face(b, 'x', u, v, u + 0.18, v + 0.2, dot[i]));
+  const bl = R.box(cx - 0.17, cy - 0.185, 0.36 + bob, 0.36, 0.37, 0.26, team); R.face(bl, 'y', 0, 0, 1, 0.14, 'gold'); R.face(bl, 'y', 0.2, 0.2, 0.28, 0.95, 'white'); R.face(bl, 'y', 0.7, 0.2, 0.78, 0.95, 'white');
+  for (let i = 0; i < 4; i++) R.box(cx - 0.3 + i * 0.17, cy - 0.03, 0.6 + bob + (i === 1 || i === 2 ? 0.02 : 0), 0.08, 0.06, 0.09, dot[(i + 2) % 3]);
+  R.box(cx + 0.3, cy - 0.12, 0.52 + bob, 0.14, 0.24, 0.16, team);
+  const h = R.box(cx + 0.32, cy - 0.17, 0.66 + bob, 0.28, 0.34, 0.27, 'gold'); R.both(h, 0.5, 0.45, 0.78, 0.8, 'white'); R.both(h, 0.62, 0.45, 0.78, 0.7, 'dark'); R.face(h, 'top', 0.1, 0.35, 0.9, 0.65, '#e23c93'); R.face(h, 'y', 0.08, 0.5, 0.24, 0.72, '#e23c93');
+  const m = R.box(cx + 0.6, cy - 0.1, 0.68 + bob, 0.12, 0.2, 0.13, '#ffe9b0'); R.face(m, 'x', 0.3, 0.6, 0.7, 0.95, 'dark');
+  for (const g of [-1, 1]) { R.box(cx + 0.34, cy + g * 0.16 - 0.04, 0.92 + bob, 0.08, 0.08, 0.08, '#2a9a94'); const a = cy + g * 0.09 - 0.02; R.box(cx + 0.42, a, 0.93 + bob, 0.04, 0.04, 0.24, 'gold'); R.box(cx + 0.42, a + g * 0.04, 1.03 + bob, 0.04, 0.1, 0.04, 'gold'); R.box(cx + 0.42, a + g * 0.1, 1.05 + bob, 0.04, 0.04, 0.12, 'gold'); if (tr > 1) R.box(cx + 0.42, a, 1.17 + bob, 0.05, 0.05, 0.05, dot[tr - 2]); }
+  // the tail: wound back at rest, over the top when it throws
+  const T = MQ.attack ? [[-0.42, 0.62], [-0.46, 0.76], [-0.42, 0.9], [-0.32, 1.0], [-0.2, 1.06]] : [[-0.42, 0.6], [-0.5, 0.7], [-0.54, 0.82], [-0.52, 0.94]];
+  T.forEach(([x, z], i) => R.box(cx + x, cy - 0.05, z + bob, 0.1, 0.1, 0.13, i % 2 ? skin : dot[i % 3]));
+  const [ex, ez] = T[T.length - 1]; R.box(cx + ex - 0.05, cy - 0.1, ez + 0.12 + bob, 0.2, 0.2, 0.06, 'wood');
+  if (!MQ.attack) { R.box(cx + ex - 0.03, cy - 0.08, ez + 0.18 + bob, 0.16, 0.16, 0.11, '#4a4a5c'); R.box(cx + ex - 0.01, cy - 0.06, ez + 0.29 + bob, 0.12, 0.12, 0.02, 'plant'); }
+  if (tr === 3) { R.box(cx - 0.18, cy - 0.2, 0.62 + bob, 0.38, 0.4, 0.03, 'gold'); } } };
 // Fixed frames for Pocket: the art keeps the canon's canvas and pivot so every layout stays put.
 function fitted(make, s0, maxW, maxH) {
   const probe = make(s0); const b = bbox(probe.canvas); const g = probe.ground;
@@ -434,6 +460,8 @@ const LANDMARKS = {
 function pocketSpec() {
   const out = [];
   for (const arch of ARCHS) for (const color of Object.keys(TEAMS)) for (let tier = 1; tier <= 3; tier++)
+    out.push(Object.assign({ id: `mq_unit_canon_${arch}_${color}` + (tier > 1 ? `_t${tier}` : ''), category: 'unit', frames: FRAMES, faces: 'right' }, pocketUnit(arch, color, tier)));
+  for (const arch of CLUB_ARCHS) for (const color of Object.keys(TEAMS)) for (let tier = 1; tier <= 3; tier++)
     out.push(Object.assign({ id: `mq_unit_canon_${arch}_${color}` + (tier > 1 ? `_t${tier}` : ''), category: 'unit', frames: FRAMES, faces: 'right' }, pocketUnit(arch, color, tier)));
   for (const [map, fn] of Object.entries(LANDMARKS)) out.push(Object.assign({ id: `mq_landmark_${map}`, category: 'landmark' }, pack([shoot(TILE_S, R => { R.shadow(1, 1, 1.3, 0.2); fn(R); }, 1, 1)])));
   for (const key of ['gas', 'tamalero', 'pesero', 'perro']) for (const [suffix, view] of [['', 3], ['_front', 0], ['_back', 2]])

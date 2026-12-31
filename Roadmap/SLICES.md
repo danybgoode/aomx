@@ -552,3 +552,18 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Acceptance:** `tests/landing.test.mjs` and `site:verify` hold; no sideways scroll at 360 px; install steps, language switch, search data and measurement still work.
 - **Not doing:** changes to the games.
 - **Status:** ✅ shipped 2026-12-31 · [PR #325](https://github.com/danybgoode/aomx/pull/325) · website only, `public-32859d9c10fa`, `pocket-32859d9c10fa` ([release record](../docs/release/landing-la-calle-release-2026-12-31.md)).
+
+## Slice 82 — The Alebrije Catapult and the Battle Cook
+- **Goal:** the Oaxaqueños and the Poblanos each field somebody nobody else has, as the website promised.
+- **Inputs:** owner's yes on 2026-12-31; seed [club-signature-units](00-ideas/seeds/club-signature-units.md).
+- **Deliverables:** both drawn from every side in pixel art and in Maqueta, each with a name, a card, their own lines in both languages and their own moves; the alebrije's tail throws a molcajete and its Render is a community mural; the website shows them among the fighters and no longer as coming soon.
+- **Acceptance:** `pixel_art_test`, `ending_test`, `maqueta_art_test` and `validate-art-manifest` hold; the simulation hash doesn't change; the campaign's Developer keeps looking like himself.
+- **Not doing:** new numbers, more Food from the cook, recorded voices for their lines.
+- **Status:** 🚧 building.
+
+## Slice 83 — Battle for La Roma Pocket opens on your block
+- **Goal:** Pocket's menu looks like Pocket, not like the first drafts.
+- **Inputs:** owner's yes on 2026-12-31.
+- **Deliverables:** the old painting is gone; the menu opens with the player's own building, which grows from the rooftop room to the rooftop bar as their place does, traffic going by and the real logo.
+- **Acceptance:** `pocket_client_test` and `pocket_layout_test` hold; "Less motion" keeps the street still.
+- **Status:** 🚧 building.

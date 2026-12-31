@@ -116,10 +116,62 @@ func _run() -> void:
 	check(client._actor_art_id(him) == "mq_unit_canon_taquero_blue", "Maqueta fields its own Taquero")
 	sim.age_index[Skirmish.HUMAN] = 3
 	check(client._actor_art_id(him) == "mq_unit_canon_taquero_blue_t3", "with his last-age look")
+	client._set_art_style(false)
+	await _club_people(client)
 	client.queue_free()
 	await process_frame
 	print("PASS: pixel art" if not failed else "FAIL: pixel art")
 	quit(1 if failed else 0)
+
+## The Battle Cook and the Alebrije Catapult: a Barista's and a Broker's numbers, their own everything else.
+func _club_people(client: Node) -> void:
+	client._choose_faction(Skirmish.POBLANOS)
+	client.sim.ai_enabled = false
+	client.sim.factions[Skirmish.COMPUTER] = Skirmish.OAXAQUENOS
+	client.sim.age_index[Skirmish.HUMAN] = 0
+	client.looks.clear()
+	await process_frame
+	var sim = client.sim
+	check(client.pixel_actor.together != null and client.pixel_actor.together.get_height() <= 4096, "the whole cast fits on a sheet any phone can hold (%d)" % client.pixel_actor.together.get_height())
+	var cook: Dictionary = sim.entities[sim._add_entity(Skirmish.HUMAN, "support", Vector2i(8, 9))]
+	var beast: Dictionary = sim.entities[sim._add_entity(Skirmish.COMPUTER, "siege", Vector2i(12, 9))]
+	check(client._actor_art_id(cook) == "px_unit_cocinera_blue" and client._actor_art_id(beast) == "px_unit_alebrije_red", "each club fields its own")
+	check(client._actor_art_id({"kind": "siege", "side": Skirmish.HUMAN, "id": 1}) == "px_unit_broker_blue", "and nobody else's")
+	check(client._card_art("support") == client.art.texture("px_unit_cocinera_blue"), "her card shows her")
+	check(client._is_wide(beast, "px_unit_alebrije_red") and not client._is_wide(cook, "px_unit_cocinera_blue"), "the beast needs a cart's worth of pavement")
+	for pair in [["support", "poblanos", "Cocinera de Batalla"], ["siege", "oaxaquenos", "Catapulta de Alebrije"]]:
+		var words := Canon.rts(pair[0], pair[1])
+		check(GameText.name(pair[0], pair[1]) == pair[2], "%s has a name" % pair[2])
+		var said: Array = [words.name, words.plain, words.joke]
+		for moment in Canon.BARKS:
+			check(words.barks[moment].size() >= 4, "%s has something to say: %s" % [pair[2], moment])
+			said.append_array(words.barks[moment])
+		for text in said:
+			check(tr(text) != text, "Spanish has: " + text)
+	check(Canon.trick("render", "oaxaquenos").name == "Community mural" and Canon.trick("render", "regios").name == "Mixed-use render", "the beast paints what the Broker rezones")
+	client.hud_ui.set_selection(null, "Catapulta de Alebrije", 1, 1, "", "")
+	var sign: Label = client.hud_ui.selection_title
+	check(sign.get_theme_font("font").get_string_size(sign.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sign.get_theme_font_size("font_size")).x <= sign.size.x, "the longest name fits the panel")
+	client.bark = {}
+	client.bark_ready_msec = 0
+	client._say(int(cook.id), "select")
+	check(client.bark.get("text", "") in Canon.rts("support", "poblanos").barks.select.map(func(line: String) -> String: return tr(line)), "she speaks her own lines")
+	client._step_pixel_life(0.001)
+	cook.cooldown = 20
+	client._step_pixel_life(0.001)
+	check(client._pixel_act(cook)[0] == "chop", "a spoonful is a spoonful")
+	# What flies depends on who threw it, and a shot keeps its look after the thrower walks on.
+	var shot := {"origin": beast.pos, "launch": 7, "arrival": 12, "tile": Vector2i(8, 9), "target_id": cook.id, "damage": 1}
+	check(client._slow_shot(shot) == "molcajete", "it throws a molcajete")
+	beast.pos = Vector2i(13, 9)
+	check(client._slow_shot(shot) == "molcajete", "which stays one in the air")
+	check(client._slow_shot({"origin": Vector2i(2, 2), "launch": 9}) == "aviso", "a Broker still sends notices")
+	sim.mission_boss = int(beast.id)
+	check(client._actor_art_id(beast) == "px_unit_broker_red", "the Developer is nobody's folk art")
+	sim.mission_boss = -1
+	client._set_art_style(true)
+	check(client._actor_art_id(cook) == "mq_unit_canon_cocinera_blue" and client._actor_art_id(beast) == "mq_unit_canon_alebrije_red", "Maqueta has both")
+	client._set_art_style(false)
 
 func check(ok: bool, what: String) -> void:
 	if not ok:

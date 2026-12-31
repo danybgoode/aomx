@@ -225,7 +225,7 @@ for (const asset of pixel.assets ?? []) {
   const drawings = asset.frames?.length ?? 1, across = asset.pieces ? Math.min(20, drawings) : drawings;
   if (png.readUInt32BE(16) !== asset.canvas[0] * across || png.readUInt32BE(20) !== asset.canvas[1] * Math.ceil(drawings / across)) errors.push(asset.id + ": canvas mismatch");
 }
-const crew = {taquero: ["chop", "serve"], foraneo: ["work", "carry"], asambleista: ["chop", "serve"], godin: ["chop", "serve"], mirrey: ["chop", "serve"], broker: ["chop", "serve"], barista: ["chop"], bicitaxista: ["carry", "steal"], avion: null, aviso: null};
+const crew = {taquero: ["chop", "serve"], foraneo: ["work", "carry"], asambleista: ["chop", "serve"], godin: ["chop", "serve"], mirrey: ["chop", "serve"], broker: ["chop", "serve"], barista: ["chop"], cocinera: ["chop"], alebrije: ["chop", "serve"], molcajete: null, bicitaxista: ["carry", "steal"], avion: null, aviso: null};
 // They only pass by: one sheet each, no club, no trade.
 const passersby = {ella: ["idle", "walk", "pose", "film", "check"], el: ["idle", "walk", "pose", "film", "check"]};
 // Match day and the school visit bring their own.
@@ -255,6 +255,9 @@ for (const arch of ["foraneo", "bicitaxista", "ciclista", "repartidor", "godin",
   for (const color of ["blue", "red"]) for (const tier of ["", "_t2", "_t3"]) if (!ids.has(`mq_unit_canon_${arch}_${color}${tier}`)) errors.push(`Maqueta Pocket unit ${arch}/${color}${tier} missing`);
   if (!ids.has(`mq_card_${arch}`)) errors.push(`Maqueta card ${arch} missing`);
 }
+// The clubs' own people in the RTS (Canon.CLUB_UNITS) exist in both looks.
+for (const arch of ["cocinera", "alebrije"]) for (const color of ["blue", "red"]) for (const tier of ["", "_t2", "_t3"])
+  if (!ids.has(`mq_unit_canon_${arch}_${color}${tier}`)) errors.push(`Maqueta club unit ${arch}/${color}${tier} missing`);
 for (const id of canonPack.assets.filter(a => ["icon", "stage", "card"].includes(a.category)).map(a => "mq_" + a.id))
   if (!ids.has(id)) errors.push("Maqueta Pocket art missing: " + id);
 for (const id of ["mq_critter_firulais", "mq_critter_tlacuache", "mq_critter_palomas", "mq_prop_cibeles", "mq_prop_plaza_medallion", "mq_prop_rubble", "mq_prop_jacaranda", "mq_prop_food_field", "mq_prop_barricade", "mq_prop_owned_flowers",
