@@ -17,6 +17,9 @@
 - `site:verify` 124/124 in production, with the redirects; `public:verify` 23/23 and `pocket:verify` 7/7.
 - In Chrome on the new domain: the three games open and reach their servers. Two profiles with an offline copy from the first address landed on the new one, one with its challenge code.
 
+## Afterwards, same day
+- Search Console: `https://battleforlaroma.com/` verified with a DNS TXT record (keep it), sitemap read with 5 pages, indexing requested for all five.
+- The itch page's description and install instructions link to the new domain.
+
 ## Not done
 - A full online match from the new domain, and a real phone.
-- Search Console for the new domain, and the links in the itch page description (the text in `docs/store/itch/` is ready).
