@@ -10,13 +10,12 @@
 > This committed file reads the docs alone, so **Building and QA are not here** — they are facts git
 > and GitHub hold. For the live board run `node scripts/build-order.mjs --live`, or open the Hub board.
 
-## Backlog (6)
+## Backlog (5)
 
 _seeds with no pitch yet._
 
 - [Prepare a release candidate](seeds/prepare-release-candidate.md) — #23 · 09 Platform And Measurement · seed · Feature · risk: Low · _docs: status raw_
 - [Centro Histórico map](seeds/centro-historico-map.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
-- [Club signature units: Alebrije Catapult and Battle Cook](seeds/club-signature-units.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status raw_
 - [Coyoacán map](seeds/coyoacan-map.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
 - [Santa Fe map](seeds/santa-fe-map.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
 - [Xochimilco and the Assault Trajinera](seeds/xochimilco-assault-trajinera.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status raw_
@@ -78,7 +77,7 @@ _a work branch is on origin. Not in this committed file: `node scripts/build-ord
 
 _a PR is ready for review, or merged and waiting for its close-out. Not in this committed file: `node scripts/build-order.mjs --live` or the Hub board._
 
-## Shipped (4)
+## Shipped (5)
 
 _merged, deployed and closed._
 
@@ -86,6 +85,7 @@ _merged, deployed and closed._
 - [Prove multiplayer and replays](../03-multiplayer-and-retention/prove-multiplayer/README.md) — #14 · 03 Multiplayer And Retention · 7/7 stories · risk: High · appetite L · _docs: status shipped_
 - [Readable battlefield HUD](../02-civilizations-and-world/readable-battlefield-hud/README.md) — #11 · 02 Civilizations And World · 6/6 stories · risk: Low · appetite M · _docs: status shipped_
 - [Harden the RTS simulation](../01-core-play/harden-rts-simulation/README.md) — #8 · 01 Core Play · 3/3 stories · risk: High · appetite L · _docs: status shipped_
+- [Club signature units: Alebrije Catapult and Battle Cook](seeds/club-signature-units.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status shipped_
 
 ---
 _48 initiatives on the board. Regenerate with `node scripts/build-order.mjs`._
