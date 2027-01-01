@@ -15,6 +15,11 @@ const release = JSON.parse(fs.readFileSync(releasePath, 'utf8'));
 const checks = [];
 const record = (name, ok, detail = '') => checks.push({ name, ok, detail });
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const withoutEmailMarks = item => {
+  const local = fs.readFileSync(path.join(site, item.path));
+  if (sha256(local) !== item.sha256) throw new Error(`dist/landing/${item.path} does not match its release manifest`);
+  return Buffer.from(local.toString('utf8').replace(/<!--\/?email_off-->/g, ''));
+};
 
 if (mode === 'remote' && (new URL(origin).origin !== origin || new URL(origin).protocol !== 'https:')) {
   throw new Error('AOMX_FIRST_PARTY_SITE_ORIGIN must be one exact HTTPS origin');
@@ -53,7 +58,8 @@ if (mode === 'local') {
       const decodedOk = item.content_encoding
         ? encoding === item.content_encoding && bytes.length === item.decoded_bytes && sha256(bytes) === item.decoded_sha256
         : bytes.length === item.bytes && sha256(bytes) === item.sha256;
-      const ok = decodedOk;
+      // On the live domain Cloudflare reads the email_off marks and serves the page without them.
+      const ok = decodedOk || (item.path.endsWith('.html') && bytes.equals(withoutEmailMarks(item)));
       record(`served ${item.path}`, ok, ok
         ? `${item.bytes} stored bytes${item.content_encoding ? ` · ${bytes.length} decoded · ${encoding}` : ''}`
         : `encoding ${encoding ?? 'none'}, decoded length ${bytes.length}`);
