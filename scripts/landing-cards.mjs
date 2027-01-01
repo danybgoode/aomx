@@ -12,12 +12,10 @@ const chrome = process.env.CHROME_BIN ?? '/Applications/Google Chrome.app/Conten
 const template = readFileSync(join(root, 'landing/share/card.html'), 'utf8');
 const locale = name => JSON.parse(readFileSync(join(root, `landing/i18n/${name}.json`), 'utf8')).shareCard;
 const [es, en] = [locale('es-MX'), locale('en')];
-// Every link has a picture in its own language.
+// Every link has a picture in its own language. The home page and the RTS share one: same game, same tagline.
 const cards = {
   'share-azotea-es': { kind: 'rts', hook: es.hook, pill: es.pill },
   'share-azotea-en': { kind: 'rts', hook: en.hook, pill: en.pill },
-  'share-rts-es': { kind: 'rts', hook: '¿Tú y cuántos más?', pill: es.pill },
-  'share-rts-en': { kind: 'rts', hook: 'You and what army?', pill: en.pill },
   'share-pocket-cards-es': { kind: 'pocket', hook: 'Pocket', pill: 'Juega gratis en tu celular' },
   'share-pocket-cards-en': { kind: 'pocket', hook: 'Pocket', pill: 'Play free on your phone' },
   'share-meteoro-es': { kind: 'meteoro', hook: 'Meteoro', sub: 'Carreritas de La Roma', pill: 'Corre gratis en línea' },

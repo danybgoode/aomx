@@ -44,7 +44,7 @@ try {
   };
   replace('config/name="Battle for La Roma — RTS Prototype"', 'config/name="Battle for La Roma Pocket"');
   replace('run/main_scene="res://skirmish_main.tscn"', 'run/main_scene="res://pocket/pocket.tscn"');
-  // The Ángel is the RTS icon; Pocket keeps its own.
+  // The Ángel's drawing isn't packed in Pocket; its browser pictures are copied in after the export.
   replace('config/icon="res://assets/brand/app-icon.svg"\n', '');
   replace('config/custom_user_dir_name="BattleForLaRomaPrototype"', 'config/custom_user_dir_name="LaRomaPocketExportQA"');
   replace('window/size/viewport_width=1280', 'window/size/viewport_width=390');
@@ -88,6 +88,11 @@ func verify() -> void:
   fs.mkdirSync(web);
   fs.mkdirSync(output, { recursive: true });
   run(godot, ['--headless', '--path', game, '--export-release', 'Pocket Web', path.join(web, 'index.html')]);
+  // Without an icon in the project Godot writes its own robot, and that is what the browser tab showed.
+  for (const [from, to] of [['pwa-192.png', 'index.icon.png'], ['apple-touch-icon.png', 'index.apple-touch-icon.png']]) {
+    if (!fs.existsSync(path.join(web, to))) throw new Error(`Pocket export no longer writes ${to}`);
+    fs.copyFileSync(path.join(root, 'landing/static', from), path.join(web, to));
+  }
   const webZip = path.join(output, `la-roma-${buildId}-web.zip`);
   fs.rmSync(webZip, { force: true });
   run('zip', ['-X', '-q', '-r', webZip, '.'], { cwd: web });

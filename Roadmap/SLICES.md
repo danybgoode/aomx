@@ -607,3 +607,11 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Deliverables:** the website's counter on the three games, and a `match_start` event with the game and the mode.
 - **Acceptance:** one event per match started, none on coming back to a match; a page without the counter plays the same.
 - **Status:** ✅ shipped 2026-12-31 · [PR #336](https://github.com/danybgoode/aomx/pull/336) · `public-9a31fbf0e3de`, `pocket-9a31fbf0e3de`, Meteoro `306534b32c93` ([release record](../docs/release/count-matches-release-2026-12-31.md)).
+
+## Slice 89 — One tagline, and our icon in search and in the browser tab
+- **Goal:** whoever finds or shares the game reads the same line and sees El Ángel.
+- **Inputs:** owner's request on 2027-01-01.
+- **Deliverables:** "Del cuarto de azotea al rooftop con reservación" (and its English) in the RTS link of each language, its share picture and the page's closing poster; a `favicon.ico` beside the SVG; El Ángel in Pocket's browser tab, which showed Godot's robot.
+- **Acceptance:** `tests/landing.test.mjs` and `site:verify` hold; the old share pictures redirect.
+- **Worth knowing:** Google Search changes its icon when it next reads the home page, which can take days or weeks; its icon service already has ours.
+- **Status:** 🏗 In progress.
