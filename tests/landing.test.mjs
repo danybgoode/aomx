@@ -140,7 +140,8 @@ test('journalists get facts, an address and pictures that download, in both lang
     assert.ok(readFileSync(join(out, home), 'utf8').includes(`href="/${path}/"`), 'the footer leads here');
     assert.ok(html.includes(`rel="canonical" href="https://battleforlaroma.com/${path}/"`));
     assert.ok(html.includes(`<a class="btn" href="${play}">`));
-    assert.match(html, /href="mailto:prensa@battleforlaroma\.com"/);
+    // Without these marks Cloudflare swaps the address for "[email protected]" until a script runs.
+    assert.match(html, /<!--email_off--><a [^>]*href="mailto:prensa@battleforlaroma\.com">prensa@battleforlaroma\.com<\/a><!--\/email_off-->/);
     const files = [...html.matchAll(/(?:src|href|poster)="(\/assets\/[^"?]+)/g)].map(m => m[1]);
     for (const file of files) assert.ok(existsSync(join(out, file)), file);
     for (const file of files.filter(f => /prensa\/.*\.(jpg|png|svg|gif|mp4)$/.test(f))) assert.ok(zipped.includes(file.split('/').pop()), `${file} is in the ZIP`);
