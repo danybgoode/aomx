@@ -23,9 +23,9 @@ const origin = 'https://battleforlaroma.com';
 // Each game lives at /play/<game>/ in both languages; /en/play/<game>/ is only its link in English.
 const gamePath = (game) => `/play/${game}/`;
 const englishLinks = {
-  rts: { NAME: 'Battle for La Roma', TITLE: 'Battle for La Roma: you and what army?',
+  rts: { NAME: 'Battle for La Roma', TITLE: 'Battle for La Roma: from rooftop room to rooftop bar, reservations only',
     DESCRIPTION: 'Build your base, raise your crew and take La Roma. Free on your phone or in your browser, nothing to install.',
-    ALT: 'Two crews face off at the Cibeles roundabout in pixel art, with the Battle for La Roma logo' },
+    CARD: 'azotea', ALT: 'Two crews face off at the Cibeles roundabout in pixel art, with the Battle for La Roma logo' },
   pocket: { NAME: 'Battle for La Roma Pocket', TITLE: 'Battle for La Roma Pocket: five short one-thumb games',
     DESCRIPTION: 'The fight for the neighborhood, before your bus shows up. Free on your phone or in your browser, nothing to install.',
     CARD: 'pocket-cards', ALT: 'Three character cards with the taco cook in front, and the Battle for La Roma logo' },

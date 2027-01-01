@@ -57,13 +57,13 @@ test('the site buttons leave the top left corner to Pocket\'s own back button', 
 
 test('the games always go by their full names, and the old tagline stays gone', () => {
   const files = ['landing/i18n/es-MX.json', 'landing/i18n/en.json', 'landing/src/index.html', 'landing/static/manifest.webmanifest', 'landing/static/pocket-controls.js',
-    'web/rts/manifest.webmanifest', 'game/web_shell.html', 'scripts/assemble-first-party-site.mjs', 'src/pocket/page.mjs'];
+    'web/rts/manifest.webmanifest', 'game/web_shell.html', 'scripts/assemble-first-party-site.mjs', 'scripts/build-landing.mjs', 'scripts/landing-cards.mjs', 'src/pocket/page.mjs'];
   for (const file of files) {
     // The offline cache of older builds keeps the name it was saved under.
     const text = readFileSync(file, 'utf8').replaceAll("'La Roma Pocket-sw-cache-'", '');
     assert.doesNotMatch(text, /(?<!Battle for )La Roma Pocket/, file);
     assert.doesNotMatch(text, /(?:short_name": |app-title" content=)"(?:La Roma|Pocket)"/, file);
-    assert.doesNotMatch(text, /conquist(?:a|ar) sola|conquer itself/i, file);
+    assert.doesNotMatch(text, /conquist(?:a|ar) sola|conquer itself|cuántos más\?|what army\?/i, file);
   }
   for (const locale of ['es-MX', 'en']) {
     assert.doesNotMatch(readFileSync(`landing/i18n/${locale}.json`, 'utf8'), /(?<!Battle for La Roma )\bPocket\b/, locale);
@@ -74,7 +74,7 @@ test('every game has a link per language, and both open the same game', () => {
   const out = mkdtempSync(join(tmpdir(), 'landing-'));
   execFileSync(process.execPath, ['scripts/build-landing.mjs', '--out', out], { stdio: 'pipe' });
   const [home, homeEn] = ['index.html', 'en/index.html'].map(file => readFileSync(join(out, file), 'utf8'));
-  for (const [game, card] of [['rts', 'rts'], ['pocket', 'pocket-cards'], ['meteoro', 'meteoro']]) {
+  for (const [game, card] of [['rts', 'azotea'], ['pocket', 'pocket-cards'], ['meteoro', 'meteoro']]) {
     const en = readFileSync(join(out, 'en/play', game, 'index.html'), 'utf8');
     assert.ok(en.includes(`property="og:url" content="https://battleforlaroma.com/en/play/${game}/"`));
     assert.ok(en.includes(`property="og:image" content="https://battleforlaroma.com/assets/share-${card}-en.jpg"`));
@@ -84,7 +84,7 @@ test('every game has a link per language, and both open the same game', () => {
     assert.ok(home.includes(`href="/play/${game}/"`) && homeEn.includes(`href="/en/play/${game}/"`));
   }
   const spanish = [readFileSync('game/web_shell.html', 'utf8').split('<style>')[0], readFileSync('scripts/assemble-first-party-site.mjs', 'utf8')];
-  assert.ok(spanish[0].includes('assets/share-rts-es.jpg'));
+  assert.ok(spanish[0].includes('assets/share-azotea-es.jpg'));
   for (const text of spanish) assert.doesNotMatch(text, /Build your|Play free|nothing to install|Race your|Five short/, 'the Spanish links are only in Spanish');
 });
 

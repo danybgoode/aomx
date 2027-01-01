@@ -13,7 +13,7 @@ It is affectionate with a bite: ironic, warm, specific, and never cruel to the p
 ## Name and tagline (owner, 2026-12-30)
 
 - The games are always **Battle for La Roma** and **Battle for La Roma Pocket**, in titles, metadata, buttons and prose. Never "La Roma" or "Pocket" on their own. "La Roma" alone is only the neighborhood ("take La Roma") or its map.
-- The tagline is **Del cuarto de azotea al rooftop con reservación** / **From rooftop room to rooftop bar, reservations only**.
+- The tagline is **Del cuarto de azotea al rooftop con reservación** / **From rooftop room to rooftop bar, reservations only**. It is the only one, on every page, link preview and share picture (owner, 2027-01-01; «¿Tú y cuántos más?» is retired).
 
 ## Five principles
 
