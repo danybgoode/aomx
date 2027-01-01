@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { validate } from '../src/funnel/ingest.mjs';
+import { Ingest, validate } from '../src/funnel/ingest.mjs';
 import { makeReport } from '../src/funnel/report.mjs';
 import { gameVersion, currentContentVersion, pocketModes, pocketVersions } from '../src/alpha/versions.mjs';
 
@@ -64,4 +64,37 @@ test('the client and the server agree on modes and versions', () => {
   for (const mode of pocketModes) assert(read('pocket/pocket_main.gd').includes(`"id": "${mode}"`), mode);
   assert(read('pocket/pocket_main.gd').includes(`GAME_VERSION := "${pocketVersions.at(-1).game}"`));
   assert.equal(JSON.parse(read('content/canon.v1.json')).canon_id, pocketVersions.at(-1).content);
+});
+
+test('minutes reached: solo only, and the report says where matches are left', () => {
+  const mark = (minute, over = {}) => event('solo', { type: `match_minute_${minute}`, game_version: gameVersion, content_version: currentContentVersion, ...over });
+  for (const minute of [1, 2, 3, 5, 8, 12]) assert.equal(validate(mark(minute)), null);
+  assert.equal(validate(mark(4)), 'unknown_event_type');
+  assert.equal(validate(mark(1, { mode: 'multiplayer' })), 'invalid_context');
+  assert.equal(validate(mark(1, { result: 'win' })), 'unexpected_result');
+  let n = 0;
+  const row = (type, match_id, over) => ({ receipt: { status: 'accepted' }, event: event('solo', { type, match_id, event_id: `event_minute_${++n}`, local_sequence: n,
+    game_version: gameVersion, content_version: currentContentVersion, test_account: false, ...over }) });
+  const open = row('game_opened', undefined);
+  const before = makeReport([open, row('match_started', 'solo_00000000')]);
+  assert.equal(before.by_game.rts.unfinished, null);
+  const report = makeReport([open, row('match_started', 'solo_old00000', { claimed_at: '2026-12-01T10:00:00.000Z' }),
+    row('match_started', 'solo_aaaaaaaa'), row('match_minute_1', 'solo_aaaaaaaa'), row('match_minute_3', 'solo_aaaaaaaa'),
+    row('match_started', 'solo_bbbbbbbb'), row('match_started', 'solo_cccccccc'), row('match_minute_1', 'solo_cccccccc'),
+    row('match_completed', 'solo_cccccccc', { result: 'loss' })]);
+  assert.deepEqual(report.by_game.rts.unfinished, { since: '2026-12-04', started: 3, without_result: 2, by_minute: { 0: 1, 3: 1 } });
+});
+
+test('a minute mark needs its match, and counts with it', () => {
+  const rows = [];
+  const ingest = new Ingest({ rows, append: row => rows.push(row) }, { now: () => new Date('2026-12-04T11:00:00.000Z'), resolveFlag: () => ({ value: true }) });
+  const send = (type, sequence, over = {}) => ingest.accept(event('solo', { type, event_id: `event_mark_${sequence}`, local_sequence: sequence, match_id: 'solo_aaaaaaaa',
+    game_version: gameVersion, content_version: currentContentVersion, test_account: false, ...over }));
+  assert.equal(send('game_opened', 1, { match_id: undefined }).status, 'accepted');
+  assert.equal(send('match_minute_1', 2).reason, 'missing_match_start');
+  assert.equal(send('match_started', 3).status, 'accepted');
+  assert.equal(send('match_minute_1', 4).status, 'accepted');
+  assert.equal(send('match_minute_2', 5).status, 'accepted');
+  assert.equal(send('match_minute_2', 6).reason, 'duplicate_match_event');
+  assert.equal(send('match_completed', 7, { result: 'win' }).status, 'accepted');
 });

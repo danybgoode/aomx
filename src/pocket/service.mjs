@@ -217,6 +217,10 @@ export class PocketService {
         return { ok: false, reason: 'recording_invalid', statusCode: 400 };
       }
       if (!Number.isInteger(recording.seed)) return { ok: false, reason: 'recording_invalid', statusCode: 400 };
+      if ((recording.match_id !== undefined || recording.unfinished !== undefined) && !/^solo_[0-9a-f]{32}$/.test(recording.match_id)) {
+        return { ok: false, reason: 'recording_invalid', statusCode: 400 };
+      }
+      if (recording.unfinished && await this.store.matchFinished(hash, recording.match_id)) return { ok: false, reason: 'duplicate', statusCode: 409 };
       if (this.rtsWaiting >= MAX_WAITING) return { ok: false, reason: 'verify_unavailable', statusCode: 503 };
     }
     const id = randomBytes(12).toString('base64url');
@@ -238,6 +242,8 @@ export class PocketService {
     const earned = pointsFor(body.mode, recording, verdict);
     await this.store.finishRun(id, { status: 'verified', score: verdict.score, won: verdict.won, round: verdict.round ?? verdict.wave ?? verdict.turn,
       points: earned?.points ?? null });
+    // A match left halfway counts once: coming back to it, or finishing it, takes the place of what it had.
+    if (rts && recording.match_id) await this.store.replaceUnfinished(hash, recording.match_id, id);
     const boards = (verdict.boards ?? []).filter(entry => mode.ghostRounds.includes(Number(entry.round)) &&
       Array.isArray(entry.board) && entry.board.length > 0 && entry.board.length <= mode.maxBoard);
     await this.store.insertGhosts(boards.map(entry => ({ run_id: id, mode: body.mode, rules: mode.rules,
@@ -286,7 +292,7 @@ export class PocketService {
     if (typeof body?.id !== 'string' || !/^[A-Za-z0-9_-]{16}$/.test(body.id)) return { ok: false, reason: 'challenge_unknown', statusCode: 404 };
     if (!this.isEnabled('rts', validInstall(body.install_id) ? installHash(body.install_id) : 'anonymous')) return { ok: false, reason: 'closed' };
     const run = await this.store.getRun(body.id);
-    if (!run || run.mode !== 'rts' || run.status !== 'verified' || !run.day) return { ok: false, reason: 'challenge_unknown', statusCode: 404 };
+    if (!run || run.mode !== 'rts' || run.status !== 'verified' || !run.day || run.recording?.unfinished) return { ok: false, reason: 'challenge_unknown', statusCode: 404 };
     return { ok: true, alias: aliasFor(run.install_hash), colonia: run.colonia, score: run.score, won: run.won, day: run.day,
       today: run.day === pocketDay(this.now()), me: validInstall(body.install_id) && installHash(body.install_id) === run.install_hash };
   }
@@ -321,9 +327,9 @@ export class PocketService {
     if (!this.isEnabled(body.mode, hash ?? 'anonymous')) return { ok: false, reason: 'closed' };
     const bests = sortBests(await this.store.dailyBests({ mode: body.mode, rules: mode.rules, day }));
     const entry = (row, index) => ({ rank: index + 1, alias: aliasFor(row.install_hash),
-      colonia: row.colonia, score: row.score, won: row.won, me: row.install_hash === hash });
+      colonia: row.colonia, score: row.score, won: row.won, me: row.install_hash === hash, ...(row.unfinished ? { unfinished: true } : {}) });
     const top = bests.slice(0, TOP).map(entry);
-    const colonias = coloniaScores(bests.map(row => ({ colonia: row.colonia, score: row.score }))).slice(0, TOP);
+    const colonias = coloniaScores(bests.filter(row => !row.unfinished).map(row => ({ colonia: row.colonia, score: row.score }))).slice(0, TOP);
     const index = hash ? bests.findIndex(row => row.install_hash === hash) : -1;
     if (['today', 'yesterday'].includes(body.seen)) await this.#saw(hash, today, body.seen, body.mode, index < 0 ? null : index + 1);
     // The podium, then the five around you: passing the next name is a goal you can reach.
@@ -334,7 +340,7 @@ export class PocketService {
     if (index >= 0) {
       mine = { rank: index + 1, score: bests[index].score };
       const own = bests[index].colonia;
-      const best3 = bests.filter(row => row.colonia === own).slice(0, 3);
+      const best3 = bests.filter(row => row.colonia === own && !row.unfinished).slice(0, 3);
       mineColonia = { colonia: own, rank: colonias.findIndex(row => row.colonia === own) + 1 || null,
         counts: best3.some(row => row.install_hash === hash) };
     }
@@ -385,7 +391,8 @@ export class PocketService {
     }
     const players = new Map();
     for (const kept of best.values()) for (const row of kept) {
-      const seen = players.get(row.install_hash) ?? { install_hash: row.install_hash, points: 0, matches: 0, colonia: row.colonia, at: 0, byMode: {} };
+      const seen = players.get(row.install_hash) ?? { install_hash: row.install_hash, points: 0, matches: 0, colonia: row.colonia, at: 0, byMode: {}, unfinished: true };
+      seen.unfinished &&= Boolean(row.unfinished);
       seen.points += row.points;
       seen.matches += 1;
       seen.byMode[row.mode] = (seen.byMode[row.mode] ?? 0) + row.points;
@@ -394,7 +401,7 @@ export class PocketService {
     }
     const ranked = [...players.values()].sort((a, b) => b.points - a.points || a.at - b.at);
     const entry = (row, index) => ({ rank: index + 1, alias: aliasFor(row.install_hash), colonia: row.colonia,
-      points: row.points, matches: row.matches, me: row.install_hash === hash });
+      points: row.points, matches: row.matches, me: row.install_hash === hash, ...(row.unfinished ? { unfinished: true } : {}) });
     const index = hash ? ranked.findIndex(row => row.install_hash === hash) : -1;
     const answer = { ok: true, window, ...(hash ? { alias: aliasFor(hash) } : {}), mode: mode ?? 'all', from, today, players: ranked.length,
       top: ranked.slice(0, 20).map(entry),
@@ -428,7 +435,7 @@ export class PocketService {
     const totals = new Map();
     for (const modeId of modes) {
       for (const day of days) {
-        const bests = sortBests(await this.store.dailyBests({ mode: modeId, rules: POCKET_MODES[modeId].rules, day }));
+        const bests = sortBests(await this.store.dailyBests({ mode: modeId, rules: POCKET_MODES[modeId].rules, day })).filter(row => !row.unfinished);
         const top = bests[0]?.score ?? 0;
         if (top <= 0) continue;
         const scaled = bests.map(row => ({ colonia: row.colonia, score: Math.round(100 * Math.max(0, row.score) / top) }));

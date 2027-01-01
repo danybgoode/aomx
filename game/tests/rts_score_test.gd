@@ -37,7 +37,19 @@ func _initialize() -> void:
 	var lazy: RefCounted = Bot.play("regios", "poblanos", "standard", 7, true)
 	check(Score.score(lazy) == 0 and Score.verify(JSON.parse_string(JSON.stringify(Score.pack(lazy)))).ok, "watching without playing is worth nothing")
 	var half = Skirmish.new("regios", {}, 7, "learner", "romita")
-	check(not Score.counts(half), "an unfinished match doesn't count")
+	check(not Score.counts(half) and Score.unfinished(half) and Score.score(half) == 0, "a match nobody started playing is worth nothing")
+	while half.tick_number < 1500:
+		half.tick()
+		Bot.step(half)
+	var left: Dictionary = JSON.parse_string(JSON.stringify(Score.pack(half, "solo_" + "b".repeat(32))))
+	var partly := Score.verify(left)
+	check(partly.ok and partly.unfinished and not partly.won and partly.score >= 25 and partly.score <= 125 and partly.score < int(Score.table().loss), "a match left halfway is worth less than losing it: %s" % partly)
+	var hidden: Dictionary = left.duplicate()
+	hidden.erase("unfinished")
+	check(Score.verify(hidden).reason == "header_mismatch", "and has to say so")
+	var modest: Dictionary = packed.duplicate()
+	modest["unfinished"] = true
+	check(Score.verify(modest).reason == "header_mismatch", "a finished one can't pass for it")
 	# A match that was saved and picked up again is still the same match.
 	var path := "user://rts-score-test.json"
 	var saved := Save.write(game, "solo_" + "a".repeat(32), false, path)

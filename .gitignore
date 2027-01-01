@@ -49,3 +49,5 @@ pnpm-debug.log*
 *.tmp
 # the project card's private half (admin URLs, contacts)
 project.private.json
+# The strategy narrative is private (owner, 2027-01-01); this repo is public
+Roadmap/00-strategy/pmf-narrative.md

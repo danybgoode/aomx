@@ -1,7 +1,11 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { objectiveVersions, campaignVersions, wonderContentVersions, pocketModes, pocketVersions } from '../alpha/versions.mjs';
 
-const TYPES = new Set(['game_opened', 'match_started', 'match_completed', 'campaign_mission_completed', 'wonder_match_completed', 'board_viewed']);
+// How many minutes of play a solo match reached. Sent while playing, because whoever closes the tab can't say goodbye.
+export const MINUTES = [1, 2, 3, 5, 8, 12];
+const isMinute = type => type.startsWith('match_minute_');
+const TYPES = new Set(['game_opened', 'match_started', 'match_completed', 'campaign_mission_completed', 'wonder_match_completed', 'board_viewed',
+  ...MINUTES.map(minute => `match_minute_${minute}`)]);
 // board_viewed (Pocket only): a look at the neighborhood board. Not a funnel stage; it feeds the board read.
 const SURFACES = new Set(['result', 'today', 'yesterday', 'week']);
 const NO_MATCH = new Set(['game_opened', 'board_viewed']);
@@ -61,6 +65,7 @@ export function validate(event) {
   if (pocketModes.includes(event.mode) ? !pocket : pocket && event.type !== 'game_opened') return 'invalid_context';
   // D5, decided 2026-12-13: Pocket play counts toward returning commanders, and the report splits it per game.
   if (event.type === 'board_viewed' && !pocket) return 'invalid_context';
+  if (isMinute(event.type) && (event.mode !== 'solo' || event.objective_id === 'wonder')) return 'invalid_context';
   if (event.objective_id != null && (!OBJECTIVES.has(event.objective_id) || event.mode !== 'solo' || event.type === 'game_opened')) return 'invalid_objective';
   if (event.objective_id != null && !objectiveVersions.includes(event.game_version)) return 'unsupported_objective_version';
   if (event.objective_id === 'wonder') {
@@ -140,12 +145,12 @@ export class Ingest {
         (event.test_account !== firstOpen.test_account || event.bot !== firstOpen.bot)) reason = 'open_context_mismatch';
       else if (priorMissions.length && !eligibleRows.some(r => r.event.player_id === event.player_id &&
         r.event.type === 'campaign_mission_completed' && priorMissions.includes(r.event.mission_id))) reason = 'missing_mission_prerequisite';
-      else if (event.type === 'match_completed' && !start) reason = 'missing_match_start';
+      else if ((event.type === 'match_completed' || isMinute(event.type)) && !start) reason = 'missing_match_start';
       else if (event.type === 'wonder_match_completed' && !finish) reason = 'missing_wonder_finish';
       else if (event.type === 'wonder_match_completed' && (finish.objective_id !== 'wonder' || finish.result !== event.result)) reason = 'wonder_finish_mismatch';
       else if (event.type === 'campaign_mission_completed' && FINALES.has(event.mission_id) && !finish) reason = 'missing_match_finish';
       else if (event.type === 'campaign_mission_completed' && FINALES.has(event.mission_id) && finish.result !== 'win') reason = 'mission_result_mismatch';
-      else if (event.type === 'match_completed' && event.local_sequence <= start.local_sequence) reason = 'invalid_transition_sequence';
+      else if ((event.type === 'match_completed' || isMinute(event.type)) && event.local_sequence <= start.local_sequence) reason = 'invalid_transition_sequence';
       else if (event.type === 'match_started' && event.local_sequence <= firstOpen.local_sequence) reason = 'invalid_transition_sequence';
       else if (event.type === 'campaign_mission_completed' && event.local_sequence <= firstOpen.local_sequence) reason = 'invalid_transition_sequence';
       else if (event.type === 'wonder_match_completed' && event.local_sequence <= finish.local_sequence) reason = 'invalid_transition_sequence';
@@ -187,7 +192,7 @@ export class Ingest {
         flag = this.resolveFlag(event.player_id);
         if (!flag?.value) { status = 'excluded'; reason = 'flag_off'; }
         else if (event.type === 'match_started' && !eligibleOpen ||
-          event.type === 'match_completed' && (!eligibleOpen || !eligibleStart)) {
+          (event.type === 'match_completed' || isMinute(event.type)) && (!eligibleOpen || !eligibleStart)) {
           status = 'excluded'; reason = 'prior_event_excluded';
         }
       }

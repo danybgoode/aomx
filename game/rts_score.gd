@@ -14,13 +14,23 @@ static func table() -> Dictionary:
 static func counts(game: RefCounted) -> bool:
 	return game != null and game.result != "" and game.mission_id == ""
 
+## A solo match somebody left halfway. It earns a little, always less than losing it.
+static func unfinished(game: RefCounted) -> bool:
+	return game != null and game.result == "" and game.mission_id == ""
+
 static func header(game: RefCounted) -> Dictionary:
-	return {"mode": "rts", "rules": Skirmish.GAME_VERSION, "seed": int(game.initial_seed), "map": game.map_id,
+	var said := {"mode": "rts", "rules": Skirmish.GAME_VERSION, "seed": int(game.initial_seed), "map": game.map_id,
 		"club": game.factions[Skirmish.HUMAN], "rival": game.factions[Skirmish.COMPUTER], "level": game.ai_difficulty,
 		"objective": game.objective_id, "team": game.team_mode, "events": game.events_on}
+	if unfinished(game):
+		said["unfinished"] = true
+	return said
 
-static func pack(game: RefCounted) -> Dictionary:
+## `id` is the match's own, so the host knows when a match left halfway was finished later.
+static func pack(game: RefCounted, id: String = "") -> Dictionary:
 	var packed := header(game)
+	if not id.is_empty():
+		packed["match_id"] = id
 	var recording := Replay.record(game)
 	# A match that was saved and opened again remembers its orders as 3.0 where the replay says 3.
 	var log: Array = _whole(game.command_log)
@@ -49,6 +59,8 @@ static func score(game: RefCounted) -> int:
 		orders += 1 if command.side == Skirmish.HUMAN else 0
 	if orders < int(t.least_orders):
 		return 0
+	if game.result == "" and game.tick_number < int(t.unfinished.least_ticks):
+		return 0
 	match game.result:
 		"win":
 			return int(t.win) + roundi(float(t.fast) * (1.0 - clampf(float(game.tick_number) / float(game.content.objectives.draw_tick), 0.0, 1.0)))
@@ -59,6 +71,10 @@ static func score(game: RefCounted) -> int:
 		var e: Dictionary = game.entities[id]
 		if e.side == Skirmish.COMPUTER and e.kind == "command_post":
 			standing = clampf(float(e.hp) / float(game.max_health(e)), 0.0, 1.0)
+	if game.result == "":
+		# Half for how long you stayed, half for what you did to their Vecindad.
+		var far := (clampf(float(game.tick_number) / float(game.content.objectives.draw_tick), 0.0, 1.0) + 1.0 - standing) / 2.0
+		return roundi(lerpf(float(t.unfinished.score), float(t.unfinished.most), far))
 	return int(t.loss) + roundi(float(t.damage) * (1.0 - standing))
 
 static func verify(packed: Dictionary) -> Dictionary:
@@ -74,13 +90,15 @@ static func verify(packed: Dictionary) -> Dictionary:
 	if not played.ok:
 		return {"ok": false, "reason": str(played.reason)}
 	var game: RefCounted = played.game
-	if not counts(game):
+	if not counts(game) and not unfinished(game):
 		return {"ok": false, "reason": "match_not_counted"}
 	var truth := header(game)
+	if packed.has("unfinished") and not truth.has("unfinished"):
+		return {"ok": false, "reason": "header_mismatch"}
 	for key in truth:
 		var said: Variant = packed.get(key)
 		if key == "seed":
 			said = int(said) if said is float or said is int else -1
 		if typeof(said) != typeof(truth[key]) or said != truth[key]:
 			return {"ok": false, "reason": "header_mismatch"}
-	return {"ok": true, "score": score(game), "won": game.result == "win", "result": game.result, "ticks": game.tick_number, "quick": game.is_quick()}
+	return {"ok": true, "score": score(game), "won": game.result == "win", "unfinished": unfinished(game), "result": game.result, "ticks": game.tick_number, "quick": game.is_quick()}

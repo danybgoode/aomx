@@ -80,3 +80,41 @@ test('a challenge shows a daily fight only, and a name code works once and for t
   assert.equal(pocket.nameTake({ code: late }).reason, 'code_unknown');
   assert.equal(pocket.nameGive({ install_id: 'me', colonia: 'doctores' }).reason, 'install_invalid');
 });
+
+test('a match left halfway earns 5 to 25, says so, and gives way to the same match finished', async () => {
+  for (const level of ['learner', 'standard', 'challenger']) for (const quick of [true, false]) for (const score of [25, 125]) {
+    const half = pointsFor('rts', match(1, { level }), { ok: true, score, quick, unfinished: true }).points;
+    const lost = pointsFor('rts', match(1, { level }), { ok: true, score: RTS_TABLE.loss, quick }).points;
+    assert.ok(half >= 5 && half <= 25 && half < lost, `${level} ${quick} ${score}: ${half} against ${lost}`);
+  }
+  assert.equal(pointsFor('rts', match(1), { ok: true, score: 0, quick: true, unfinished: true }), null);
+  const { pocket } = service();
+  pocket.rtsVerifier.verify = async r => r.unfinished ? { ok: true, score: 100, won: false, quick: true, unfinished: true } : { ok: true, score: 150, won: false, quick: true };
+  const who = { install_id: install(1), colonia: 'doctores' }, match_id = `solo_${'a'.repeat(32)}`;
+  const send = (n, extra) => pocket.submit({ mode: 'rts', ...who, recording: match(n, { match_id, ...extra }) });
+  assert.equal((await pocket.submit({ mode: 'rts', ...who, recording: match(1, { unfinished: true }) })).reason, 'recording_invalid', 'it has to say which match it was');
+  assert.equal((await send(1, { unfinished: true })).points.earned, 20);
+  await send(2, { unfinished: true });
+  let board = await pocket.tabla({ ...who, mode: 'rts' });
+  assert.deepEqual([board.top[0].points, board.top[0].matches, board.top[0].unfinished], [20, 1, true], 'leaving the same match twice counts once');
+  const week = await pocket.week(who);
+  assert.equal(week.mine.played, 0, 'it is not a day played for Cibeles');
+  assert.equal(week.colonias.length, 0);
+  assert.equal((await send(3)).points.earned, 30);
+  board = await pocket.tabla({ ...who, mode: 'rts' });
+  assert.deepEqual([board.top[0].points, board.top[0].matches, board.top[0].unfinished], [30, 1, undefined]);
+  assert.equal((await send(4, { unfinished: true })).reason, 'duplicate', 'and a late half adds nothing');
+});
+
+test("today's fight shows a match left halfway below everyone who finished, and nobody can be challenged with it", async () => {
+  const { pocket } = service();
+  pocket.rtsVerifier.verify = async r => ({ ok: true, score: r.unfinished ? 100 : 150, won: false, quick: true, unfinished: Boolean(r.unfinished) });
+  const today = await pocket.start({ mode: 'rts', install_id: install(1), colonia: 'doctores', daily: true });
+  const send = (n, extra) => pocket.submit({ mode: 'rts', install_id: install(n), colonia: 'doctores', daily: true, day: today.day, recording: match(n, { ...today.setup, seed: today.seed, ...extra }) });
+  const half = await send(1, { unfinished: true, match_id: `solo_${'b'.repeat(32)}` });
+  await send(2);
+  const board = await pocket.board({ mode: 'rts', install_id: install(1) });
+  assert.deepEqual(board.top.map(row => [row.score, row.unfinished]), [[150, undefined], [100, true]]);
+  assert.equal(board.colonias[0].score, 150);
+  assert.equal((await pocket.challenge({ id: half.run_id })).reason, 'challenge_unknown');
+});

@@ -237,6 +237,7 @@ var autosave_path := AUTOSAVE_PATH
 var autosave_on := DisplayServer.get_name() != "headless"
 var autosave_age := 0.0
 var autosaved_id := ""
+var minute_marked := 0
 var hud_ui: Control
 var paused := false
 # The menu stopped the match, so closing it starts it again.
@@ -982,6 +983,7 @@ func _restart_match() -> void:
 	if online or offline_replay:
 		_show_setup()
 		return
+	_count_left_match()
 	quick_match = sim.is_quick() if sim.mission_id.is_empty() else quick_match
 	if not sim.is_quick():
 		selected_map = sim.map_id
@@ -1234,7 +1236,24 @@ func _open_tabla() -> void:
 			hud_ui.result_points.text = tr(said))
 	hud_ui.fight_again_requested.connect(_restart_match)
 	tabla.changed.connect(_tabla_changed)
+	tabla.counted.connect(func() -> void:
+		if choosing_faction and home_section == "tabla":
+			tabla.look(home.tabla.which))
 	add_child(tabla)
+	_count_closed_match.call_deferred()
+
+## Leaving for the menu or for another match: what was played counts a little.
+func _count_left_match() -> void:
+	if tabla != null and not choosing_faction and not online and not offline_replay and not match_id.is_empty():
+		tabla.left(sim, match_id)
+
+## Whoever closed the tab in the middle of a match gets it counted the next time they come.
+func _count_closed_match() -> void:
+	if not choosing_faction or not FileAccess.file_exists(autosave_path):
+		return
+	var kept: Dictionary = MatchSave.read(autosave_path)
+	if kept.ok:
+		tabla.left(kept.game, kept.match_id)
 
 func _tabla_changed() -> void:
 	# An answer can come while the game is opening or closing.
@@ -1375,6 +1394,7 @@ func _goal_text() -> String:
 
 func _show_setup() -> void:
 	_autosave()
+	_count_left_match()
 	if OS.has_feature("web") and not choosing_faction and sim.result != "":
 		# Whoever finished a match may want it at hand. It asks once in a browser's life.
 		JavaScriptBridge.eval("window.laRomaKeepOnce && window.laRomaKeepOnce(%s)" % JSON.stringify(GameText.current()), true)
@@ -1613,6 +1633,17 @@ func _autosave() -> void:
 	if MatchSave.write(sim, match_id, completion_queued, autosave_path).ok:
 		autosaved_id = match_id
 
+## Says how far a solo match got while it is being played: whoever closes the tab can't tell us later.
+func _mark_minute() -> void:
+	var minute := int(sim.tick_number * TICK_SECONDS / 60.0)
+	if minute <= minute_marked:
+		return
+	minute_marked = minute
+	if minute in FunnelOutbox.MINUTES and not campaign_mode and sim.objective_id != "wonder" and sim.result == "":
+		outbox.queue("match_minute_%d" % minute, match_id, "", false, "solo", "", sim.objective_id)
+		if funnel_sync != null:
+			funnel_sync.kick()
+
 func _step_autosave(delta: float) -> void:
 	if (sim.result != "" or sim.mission_result != "") and autosaved_id == match_id and not match_id.is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(autosave_path))
@@ -1762,6 +1793,7 @@ func _resume_match() -> void:
 	_choose_difficulty(Skirmish.AI_LEVELS.find(selected_difficulty))
 	crews = [[], []]
 	match_id = restored.match_id
+	minute_marked = int(sim.tick_number * TICK_SECONDS / 60.0)
 	completion_queued = restored.completion_queued or (sim.result != "" and not campaign_mode)
 	outbox.faction = sim.factions[Skirmish.HUMAN]
 	outbox.content_version = sim.content.content_id
@@ -2137,6 +2169,7 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	instructions.text = "Click to select · Right-click to order · B choose building · HQ age up · Registry research · 1/2/3 recruit · Esc cancel · +/- zoom · G fullscreen · R factions · F sync"
 	crews = [[], []]
 	autosave_age = 0.0
+	minute_marked = 0
 	match_id = "solo_" + Crypto.new().generate_random_bytes(16).hex_encode()
 	completion_queued = false
 	if not daily.is_empty():
@@ -2265,6 +2298,8 @@ func _process(delta: float) -> void:
 		sim.tick()
 		accumulator -= TICK_SECONDS
 		advanced = true
+	if advanced:
+		_mark_minute()
 	if campaign_mode and sim.mission_result != "" and not completion_queued:
 		var terminal_saved := true
 		if sim.mission_id == CampaignMissions.FINALE:

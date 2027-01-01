@@ -80,7 +80,12 @@ export function pointsFor(mode, recording, verdict) {
     const level = rts.level_weight[recording.level];
     if (recording.rules !== rts.rules || !level) return null;
     // The header was checked against the match itself; `quick` comes from the replay.
-    return finish(score, rts.par, level * (verdict.quick ? 1 : rts.long_weight), 1, { setup: recording.level });
+    const earned = finish(score, rts.par, level * (verdict.quick ? 1 : rts.long_weight), 1, { setup: recording.level });
+    if (!verdict.unfinished) return earned;
+    // Leaving never pays like losing. Too short, or hardly any orders: nothing at all.
+    if (!(score > 0)) return null;
+    const [least, most] = rts.unfinished.points;
+    return { points: clamp(earned.points, least, most), parts: { ...earned.parts, unfinished: true } };
   }
   return null;
 }

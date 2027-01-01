@@ -90,6 +90,7 @@ export function makeReport(rows, asOf = new Date().toISOString(), { observedDays
     return [game, { returning_commanders: part.returning_commanders, accepted_events: part.accepted_events,
       observed_baseline: part.observed_baseline }];
   })) : null;
+  if (byGame) byGame.rts.unfinished = leftAt(accepted);
   if (byGame) byGame.pocket.board = boardRead(accepted.filter(e => gameOf(e) === 'pocket'), asOf);
   return { as_of: asOf, status: players.length || observedDays.length ? 'data' : 'no_data',
     observed_days: [...observedDays].sort(), stages_definition: STAGES,
@@ -100,6 +101,23 @@ export function makeReport(rows, asOf = new Date().toISOString(), { observedDays
 }
 
 const gameOf = event => event && pocketVersions.some(v => v.game === event.game_version && v.content === event.content_version) ? 'pocket' : 'rts';
+
+/** Where solo RTS matches are left: of the ones with no result, the last minute mark each reached (0 is before
+ * the first). Only from the day the first mark arrived, because older games don't send them. */
+function leftAt(events) {
+  const marks = events.filter(e => e.type.startsWith('match_minute_'));
+  if (!marks.length) return null;
+  const since = marks.map(e => date(e.claimed_at)).sort()[0];
+  const matchKey = e => `${e.player_id}|${e.match_id}`;
+  const last = new Map();
+  for (const e of marks) last.set(matchKey(e), Math.max(last.get(matchKey(e)) ?? 0, Number(e.type.slice(13))));
+  const done = new Set(events.filter(e => e.type === 'match_completed').map(matchKey));
+  const starts = events.filter(e => e.type === 'match_started' && e.mode === 'solo' && e.objective_id !== 'wonder' && gameOf(e) === 'rts' && date(e.claimed_at) >= since);
+  const open = starts.filter(e => !done.has(matchKey(e)));
+  const by_minute = {};
+  for (const e of open) { const at = last.get(matchKey(e)) ?? 0; by_minute[at] = (by_minute[at] ?? 0) + 1; }
+  return { since, started: starts.length, without_result: open.length, by_minute };
+}
 
 /** The board read in the funnel: Pocket players whose first finished match is a mature cohort, split by
  * whether they opened a board tab (not just the result card) that UTC day, with how many finished another
