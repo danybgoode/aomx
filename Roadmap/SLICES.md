@@ -600,3 +600,10 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Acceptance:** `tests/landing.test.mjs` holds; no sideways scroll at 390 px; the contact address receives mail before the page goes live.
 - **Not doing:** a biography or a name until the owner writes it.
 - **Status:** ✅ shipped 2026-12-31 · [PR #333](https://github.com/danybgoode/aomx/pull/333), [PR #334](https://github.com/danybgoode/aomx/pull/334) · website only, `public-363096a1a80c` ([release record](../docs/release/press-page-release-2026-12-31.md)).
+
+## Slice 88 — Count visits and started matches
+- **Goal:** the owner sees how many people open each game and how many start a match.
+- **Inputs:** owner's yes on 2026-12-31 ("add Tally's counter and the "Started a match" goal to the three Battle for La Roma games").
+- **Deliverables:** the website's counter on the three games, and a `match_start` event with the game and the mode.
+- **Acceptance:** one event per match started, none on coming back to a match; a page without the counter plays the same.
+- **Status:** ✅ shipped 2026-12-31 · [PR #336](https://github.com/danybgoode/aomx/pull/336) · `public-9a31fbf0e3de`, `pocket-9a31fbf0e3de`, Meteoro `306534b32c93` ([release record](../docs/release/count-matches-release-2026-12-31.md)).
