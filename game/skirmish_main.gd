@@ -2,6 +2,7 @@ extends Node2D
 
 const Skirmish = preload("res://skirmish.gd")
 const FunnelOutbox = preload("res://funnel_outbox.gd")
+const PageCount = preload("res://page_count.gd")
 const AlphaConfig = preload("res://alpha_config.gd")
 const ArtCatalog = preload("res://art_catalog.gd")
 const PixelActor = preload("res://pixel_actor.gd")
@@ -1922,6 +1923,7 @@ func _on_online_state(response: Dictionary) -> void:
 			_reset_zoom()
 			_navigate_minimap(_starting_camera_tile())
 			var started: Dictionary = outbox.queue("match_started", match_id, "", false, "multiplayer")
+			PageCount.match_started("rts", "multiplayer")
 			if not started.ok:
 				sync_note = "Match start could not be saved locally."
 			_baseline_presentation()
@@ -2157,6 +2159,7 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	_reset_zoom()
 	_navigate_minimap(_starting_camera_tile())
 	order_flash_seconds = 0.0
+	PageCount.match_started("rts", "campaign" if campaign_mode else "solo")
 	if campaign_mode:
 		if selected_mission == CampaignMissions.FINALE:
 			var started := outbox.queue("match_started", match_id, "", false, "campaign", selected_mission)

@@ -89,6 +89,10 @@ function shareTags(game, title, description, alt, card = game) {
   ];
 }
 
+// Visits and started matches for tally, as on the landing page. async: no game waits for it. coarse: no room codes or other parts of the address.
+// The RTS has the same line in game/web_shell.html, because its offline copy checks that page.
+const counter = '<script async src="https://tally.goldenfrijoles.com/t.js" data-site="laroma" data-coarse="1"></script>';
+
 const publicBuild = process.argv.includes('--public-build') ? process.argv[process.argv.indexOf('--public-build') + 1] : null;
 const pocketBuild = process.argv.includes('--pocket-build') ? process.argv[process.argv.indexOf('--pocket-build') + 1] : null;
 const meteoroDistArg = process.argv.includes('--meteoro-dist') ? process.argv[process.argv.indexOf('--meteoro-dist') + 1] : null;
@@ -141,7 +145,7 @@ fs.rmSync(playRoot, { recursive: true, force: true });
     .replace(/\s*<meta\s[^>]*?(?:name="(?:description|twitter:card)"|property="og:[^"]*")[^>]*>/g, '');
   fs.writeFileSync(meteoroHtmlPath, meteoroHtml.replace('</head>', `${shareTags('meteoro', 'Meteoro: Carreritas de La Roma',
     'Carritos de juguete sobre las mesas de la colonia y tres rivales. Corre en línea contra tus cuates, gratis y sin instalar nada.',
-    'Cuatro carritos de juguete cruzan un puente de madera sobre un mantel de cuadros, con el logo de Battle for La Roma').join('\n')}\n</head>`));
+    'Cuatro carritos de juguete cruzan un puente de madera sobre un mantel de cuadros, con el logo de Battle for La Roma').join('\n')}\n${counter}\n</head>`));
   const compressedPayloads = new Map([
     ...compressGodotPayloads(rtsOut),
     ...compressGodotPayloads(pocketOut),
@@ -168,6 +172,7 @@ fs.rmSync(playRoot, { recursive: true, force: true });
     '<meta name="apple-mobile-web-app-status-bar-style" content="black">',
     `<style>${controlsCss}</style>`,
     `<script>${controlsJs}</script>`,
+    counter,
   ].join('\n');
   pocketHtml = pocketHtml.replace(/<\/head>/i, `${pocketHead}\n</head>`);
   fs.writeFileSync(pocketHtmlPath, pocketHtml);
