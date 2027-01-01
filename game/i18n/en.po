@@ -6918,7 +6918,7 @@ msgstr "Doesn't beat your 2 best here today"
 msgid "Done"
 msgstr "Done"
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 #, c-format
 msgid "Done. Here you are %s too."
 msgstr "Done. Here you are %s too."
@@ -6959,7 +6959,7 @@ msgstr "Hora Pico"
 msgid "Hora Pico: Ilustrado art (preview)"
 msgstr "Hora Pico: Ilustrado art (preview)"
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 msgid "I have a code from my other device"
 msgstr "I have a code from my other device"
 
@@ -7041,10 +7041,10 @@ msgstr "No account. Your progress lives on this device."
 msgid "Nothing yet"
 msgstr "Nothing yet"
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 #, c-format
-msgid "On your other device open the leaderboard, choose «I have a code» and type %s. It works once, for 10 minutes."
-msgstr "On your other device open the leaderboard, choose «I have a code» and type %s. It works once, for 10 minutes."
+msgid "On your other device open Settings, choose «I have a code» and type %s. It works once, for 10 minutes."
+msgstr "On your other device open Settings, choose «I have a code» and type %s. It works once, for 10 minutes."
 
 #: pocket/pocket_main.gd
 #, c-format
@@ -7161,11 +7161,11 @@ msgstr "Tap to hang it"
 msgid "Tap to use"
 msgstr "Tap to use"
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 msgid "That code doesn't work. Ask for a new one on your other device."
 msgstr "That code doesn't work. Ask for a new one on your other device."
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 msgid "The 8 letters and numbers"
 msgstr "The 8 letters and numbers"
 
@@ -7190,7 +7190,7 @@ msgstr "The quincena chest arrives with the Narvarte flat"
 msgid "The ring under your people on the street."
 msgstr "The ring under your people on the street."
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 msgid "There is no connection right now. Try again in a moment."
 msgstr "There is no connection right now. Try again in a moment."
 
@@ -7220,11 +7220,11 @@ msgstr "Upgrade · %d"
 msgid "Upgrades cost apartment Varos and count %d toward moving up. Rent this week: %d, charged at the first collection of each week."
 msgstr "Upgrades cost apartment Varos and count %d toward moving up. Rent this week: %d, charged at the first collection of each week."
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 msgid "Use that name here"
 msgstr "Use that name here"
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 msgid "Use this name on another device"
 msgstr "Use this name on another device"
 
@@ -9022,7 +9022,7 @@ msgstr "La Roma Small"
 msgid "La Romita"
 msgstr "La Romita"
 
-#: skirmish_main.gd
+#: skirmish_main.gd ui/home_screen.gd
 msgid "LA TABLA"
 msgstr "LEADERBOARD"
 
@@ -10675,6 +10675,14 @@ msgstr "Your Vecindad was destroyed."
 msgid "Your side held the center long enough."
 msgstr "Your side held the center long enough."
 
+#: ui/device_name.gd
+msgid "This device's own points stay with its old name."
+msgstr "This device's own points stay with its old name."
+
+#: ui/device_name.gd
+msgid "Your name on the leaderboard"
+msgstr "Your name on the leaderboard"
+
 #: ui/ending.gd
 msgid "Tap the street to see the board"
 msgstr "Tap the street to see the board"
@@ -10979,10 +10987,6 @@ msgid "The Castle"
 msgstr "The Castle"
 
 #: ui/home_screen.gd
-msgid "THE FIGHT OF THE DAY"
-msgstr "THE FIGHT OF THE DAY"
-
-#: ui/home_screen.gd
 msgid "The other team"
 msgstr "The other team"
 
@@ -11141,10 +11145,6 @@ msgstr "Players this week: %d"
 #, c-format
 msgid "Players today: %d"
 msgstr "Players today: %d"
-
-#: ui/tabla_page.gd
-msgid "This device's own points stay with its old name."
-msgstr "This device's own points stay with its old name."
 
 #: ui/tabla_page.gd
 msgid "This game"
