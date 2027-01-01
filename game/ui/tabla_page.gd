@@ -1,5 +1,5 @@
 extends VBoxContainer
-## The leaderboard's page in the home menu: today's fight, the boards, and your name.
+## The leaderboard's page in the home menu: the week's places first, then today's fight, and your name.
 ## It only shows and asks; rts_tabla.gd talks to the host.
 
 signal share_pressed()
@@ -7,6 +7,9 @@ signal board_picked(which: String)
 const HudSkin = preload("res://ui/hud_skin.gd")
 const PlayerName = preload("res://player_name.gd")
 const PictureChoice = preload("res://ui/picture_choice.gd")
+## How many places a board always shows, taken or not.
+const WEEK_PLACES := 5
+const TODAY_PLACES := 3
 
 var tabla: Node
 var which := "rts"
@@ -21,11 +24,6 @@ var picker: Container
 var week_words: Label
 var week_rows: VBoxContainer
 var you: Label
-var give: Button
-var given: Label
-var take: Button
-var code: LineEdit
-var take_note: Label
 var sides: GridContainer
 var tight := false:
 	set(value):
@@ -37,25 +35,12 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 10)
 	dare = _words(self, "", 18, HudSkin.PAPER_RED)
-	fight = HBoxContainer.new()
-	fight.alignment = BoxContainer.ALIGNMENT_CENTER
-	fight.add_theme_constant_override("separation", 14)
-	add_child(fight)
-	fight_words = _words(self, "", 16)
-	fight_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	share = _button(self, "Challenge a friend")
-	HudSkin.set_kind(share, "chosen")
-	share.pressed.connect(func() -> void: share_pressed.emit())
-	share_note = _words(self, "", 15, HudSkin.PAPER_MUTED)
 	sides = GridContainer.new()
 	sides.columns = 2
 	sides.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sides.add_theme_constant_override("h_separation", 24)
 	sides.add_theme_constant_override("v_separation", 14)
 	add_child(sides)
-	var today := _side("Today's fight")
-	today_words = _words(today, "", 15, HudSkin.PAPER_MUTED)
-	today_rows = _rows(today)
 	var week := _side("This week")
 	picker = PictureChoice.new()
 	picker.card_width = 90
@@ -69,23 +54,21 @@ func _init() -> void:
 	week.add_child(picker)
 	week_words = _words(week, "", 15, HudSkin.PAPER_MUTED)
 	week_rows = _rows(week)
+	var today := _side("Today's fight")
+	fight = HBoxContainer.new()
+	fight.alignment = BoxContainer.ALIGNMENT_CENTER
+	fight.add_theme_constant_override("separation", 14)
+	today.add_child(fight)
+	fight_words = _words(today, "", 15)
+	today_words = _words(today, "", 15, HudSkin.PAPER_MUTED)
+	today_rows = _rows(today)
+	share = _button(today, "Challenge a friend")
+	HudSkin.set_kind(share, "chosen")
+	share.pressed.connect(func() -> void: share_pressed.emit())
+	share_note = _words(today, "", 15, HudSkin.PAPER_MUTED)
 	_words(self, "Every match against the computer that you finish earns points. A win at Roja is worth about 200, and Habanero more. Your two best of each day count, and the week starts again on Monday.", 14, HudSkin.PAPER_MUTED)
 	you = _words(self, "", 17)
 	you.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	give = _button(self, "Use this name on another device")
-	give.pressed.connect(_give)
-	given = _words(self, "", 16)
-	take = _button(self, "I have a code from my other device")
-	take.pressed.connect(_take)
-	code = LineEdit.new()
-	code.custom_minimum_size.y = 48
-	code.max_length = 9
-	code.placeholder_text = "The 8 letters and numbers"
-	HudSkin.field(code)
-	code.text_submitted.connect(_take.unbind(1))
-	add_child(code)
-	code.hide()
-	take_note = _words(self, "", 15, HudSkin.PAPER_RED)
 
 func _words(parent: Node, value: String, size_: int = 15, color: Color = HudSkin.PAPER_INK) -> Label:
 	var words := Label.new()
@@ -135,7 +118,7 @@ func _crest(club: String) -> Control:
 	stand.add_child(name_)
 	return stand
 
-func _fill(rows: VBoxContainer, board: Dictionary, value: String) -> void:
+func _fill(rows: VBoxContainer, board: Dictionary, value: String, places: int) -> void:
 	for old in rows.get_children():
 		rows.remove_child(old)
 		old.queue_free()
@@ -171,6 +154,23 @@ func _fill(rows: VBoxContainer, board: Dictionary, value: String) -> void:
 		HudSkin.label(made, 16, ink)
 		row.add_child(made)
 		rows.add_child(row)
+	# The places nobody has taken yet still show, so an empty board looks like a board.
+	if not board.is_empty():
+		for free in range(list.size() + 1, places + 1):
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			var place := Label.new()
+			place.text = str(free)
+			place.custom_minimum_size.x = 26
+			place.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			HudSkin.label(place, 16, HudSkin.PAPER_MUTED)
+			row.add_child(place)
+			var nobody := Label.new()
+			nobody.text = "—"
+			nobody.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			HudSkin.label(nobody, 16, HudSkin.PAPER_MUTED)
+			row.add_child(nobody)
+			rows.add_child(row)
 
 func refresh() -> void:
 	if tabla == null:
@@ -200,45 +200,13 @@ func refresh() -> void:
 	share_note.visible = not share_note.text.is_empty()
 	var asking: String = tr("Loading the leaderboard…") if tabla.looking else tr(tabla.problem)
 	today_words.text = asking if today.is_empty() else tr("Nobody has played it yet. Go first.") if int(today.players) == 0 else tr("Players today: %d") % int(today.players)
-	_fill(today_rows, today, "score")
+	_fill(today_rows, today, "score", TODAY_PLACES)
 	week_words.text = asking if week.is_empty() else tr("Nobody is on it yet. Finish a match to be first.") if int(week.players) == 0 else tr("Players this week: %d") % int(week.players)
-	_fill(week_rows, week, "points")
+	_fill(week_rows, week, "points", WEEK_PLACES)
 	var alias := str(today.get("alias", week.get("alias", "")))
 	you.visible = not alias.is_empty()
 	you.text = tr("Your name: %s · %s") % [alias, PlayerName.colonia_name(str(tabla.player.get("colonia", "")))]
-	given.visible = not given.text.is_empty()
-	take_note.visible = not take_note.text.is_empty()
 
 func say_shared(note: String) -> void:
 	share_note.text = note
 	share_note.visible = not note.is_empty()
-
-func _give() -> void:
-	give.disabled = true
-	var answer: Dictionary = await tabla.give_name()
-	give.disabled = false
-	given.text = tr("On your other device open the leaderboard, choose «I have a code» and type %s. It works once, for 10 minutes.") % (str(answer.code).insert(4, " ")) if answer.get("ok") == true else tr("There is no connection right now. Try again in a moment.")
-	given.show()
-
-func _take() -> void:
-	if not code.visible:
-		code.show()
-		take.text = "Use that name here"
-		take_note.text = "This device's own points stay with its old name."
-		take_note.show()
-		code.grab_focus()
-		return
-	if code.text.strip_edges().is_empty():
-		return
-	take.disabled = true
-	var answer: Dictionary = await tabla.take_name(code.text)
-	take.disabled = false
-	take_note.show()
-	if answer.get("ok") == true:
-		code.text = ""
-		code.hide()
-		take.text = "I have a code from my other device"
-		take_note.text = tr("Done. Here you are %s too.") % str(answer.alias)
-		board_picked.emit(which)
-	else:
-		take_note.text = "That code doesn't work. Ask for a new one on your other device." if answer.get("reason") == "code_unknown" else "There is no connection right now. Try again in a moment."

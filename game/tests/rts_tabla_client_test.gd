@@ -75,10 +75,17 @@ func _run() -> void:
 	check(client.setup_start.disabled, "there is no fight to play until the host says which")
 	await _until(func() -> bool: return not tabla.looking)
 	check(tabla.today.get("setup") is Dictionary and not client.setup_start.disabled, "the host says today's fight")
-	client.home.tabla._give()
-	await _until(func() -> bool: return client.home.tabla.given.text != "")
-	var code: String = client.home.tabla.given.text
+	check(client.home.title.text == "LA TABLA" and client.home.tabla.sides.get_child(0).is_ancestor_of(client.home.tabla.week_rows), "it is called the leaderboard and the week comes first")
+	check(client.home.tabla.week_rows.get_child_count() >= 5 and client.home.tabla.today_rows.get_child_count() >= 3, "places nobody took still show")
+	client.hud_ui.device_name._give()
+	await _until(func() -> bool: return client.hud_ui.device_name.given.text != "")
+	var code: String = client.hud_ui.device_name.given.text
 	await _shot("menu-desktop")
+	client._setup_navigation_action("settings")
+	check(client.hud_ui.device_name.is_visible_in_tree(), "the name for another device is in Settings")
+	await _shot("settings-desktop")
+	client._setup_navigation_action("tabla")
+	await _until(func() -> bool: return not tabla.looking)
 	await _size(Vector2i(390, 844))
 	await _shot("menu-phone")
 	await _size(Vector2i(844, 390))
@@ -98,6 +105,7 @@ func _run() -> void:
 	var setup: Dictionary = tabla.today.setup
 	check(client.sim.factions[0] == setup.club and client.sim.factions[1] == setup.rival and client.sim.initial_seed == int(tabla.today.seed) and client.sim.ai_difficulty == "standard" and client.sim.events_on and client.sim.map_id == "romita", "it is that fight, even for somebody new")
 	check(not client.hud_ui.lesson.visible, "without lessons")
+	check(not client.hud_ui.device_name.visible, "and the name stays out of the match menu")
 	var first: String = client.match_id
 	client._restart_match()
 	check(client.match_id != first and client.sim.initial_seed == int(tabla.today.seed) and tabla.dailies.has(client.match_id), "starting again is still the fight of the day")
@@ -143,9 +151,9 @@ func _run() -> void:
 	client._setup_navigation_action("tabla")
 	await _until(func() -> bool: return not tabla.looking)
 	tabla.challenge = answer
-	client.home.tabla._take()
-	client.home.tabla.code.text = found.get_string()
-	client.home.tabla._take()
+	client.hud_ui.device_name._take()
+	client.hud_ui.device_name.code.text = found.get_string()
+	client.hud_ui.device_name._take()
 	await _until(func() -> bool: return tabla.player.id == id)
 	check(tabla.player.id == id and PlayerName.kept(client.player_name_path).linked, "the code brings the name")
 	await _until(func() -> bool: return not tabla.looking and tabla.weeks.has("rts"))

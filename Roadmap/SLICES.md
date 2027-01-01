@@ -615,3 +615,11 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Acceptance:** `tests/landing.test.mjs` and `site:verify` hold; the old share pictures redirect.
 - **Worth knowing:** Google Search changes its icon when it next reads the home page, which can take days or weeks; its icon service already has ours.
 - **Status:** ✅ shipped 2027-01-01 · [PR #339](https://github.com/danybgoode/aomx/pull/339) · website only, `public-dab079d3fbd5`, `pocket-dab079d3fbd5` ([release record](../docs/release/one-tagline-release-2027-01-01.md)).
+
+## Slice 90 — A leaderboard that looks like one
+- **Goal:** whoever opens the leaderboard sees a leaderboard, even when nobody is on it.
+- **Inputs:** the owner couldn't find it (2027-01-01); their yes to three changes the same day.
+- **Deliverables:** the page is titled "Leaderboard" / "La tabla"; the week comes first and today's fight second (beside it on a wide screen, below it on a phone); free places show their number; the two buttons for another device live in Settings.
+- **Acceptance:** `rts-tabla:integration`, the menu and phone layout tests hold.
+- **Not doing:** changes to points or rules; a leaderboard on the website.
+- **Status:** 🏗 In progress.

@@ -1224,6 +1224,9 @@ func _open_tabla() -> void:
 	tabla.name_path = player_name_path
 	home.tabla.tabla = tabla
 	home.tabla.board_picked.connect(tabla.look)
+	hud_ui.device_name.tabla = tabla
+	hud_ui.device_name.visible = hud_ui.at_home
+	hud_ui.device_name.taken.connect(func() -> void: tabla.look(home.tabla.which))
 	home.tabla.share_pressed.connect(func() -> void: home.tabla.say_shared(tabla.share()))
 	hud_ui.share_requested.connect(func() -> void:
 		var said: String = tabla.share()

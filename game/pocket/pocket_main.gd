@@ -555,7 +555,7 @@ func _name_settings(body: Control) -> void:
 	give.pressed.connect(func() -> void:
 		var answer: Dictionary = await _ask_name("/v1/match/pocket/name/give", {"colonia": Neighborhood.colonia(self)})
 		if is_instance_valid(said):
-			said.text = tr("On your other device open the leaderboard, choose «I have a code» and type %s. It works once, for 10 minutes.") % str(answer.code).insert(4, " ") if answer.get("ok") == true else tr("There is no connection right now. Try again in a moment.")
+			said.text = tr("On your other device open Settings, choose «I have a code» and type %s. It works once, for 10 minutes.") % str(answer.code).insert(4, " ") if answer.get("ok") == true else tr("There is no connection right now. Try again in a moment.")
 			said.show())
 	body.add_child(give)
 	var take := Kit.button("I have a code from my other device", "plain", 15)

@@ -36,6 +36,7 @@ const Glass = preload("res://ui/glass.gd")
 const Loupe = preload("res://ui/loupe.gd")
 const PictureChoice = preload("res://ui/picture_choice.gd")
 const SwitchButton = preload("res://ui/switch_button.gd")
+const DeviceName = preload("res://ui/device_name.gd")
 const CommandButton = preload("res://ui/command_button.gd")
 const MinimapPanel = preload("res://ui/minimap_panel.gd")
 const RESOURCE_TINTS := {"comida": Color("9bdc89"), "materiales": Color("d1d8e0"), "varos": Color("ffd06f"), "terrenos": Color("c8a4ee")}
@@ -131,6 +132,7 @@ var resume_button: Button
 var export_save_button: Button
 var import_save_button: Button
 var close_diagnostics: Button
+var device_name: DeviceName
 var menu_title: Label
 var match_grid: GridContainer
 var continue_button: Button
@@ -898,6 +900,7 @@ func set_home(value: bool, host: Node) -> void:
 		diagnostics.reparent(wanted, false)
 	for control in match_only:
 		control.visible = not value
+	device_name.visible = value and device_name.tabla != null
 	if hands and is_inside_tree():
 		_layout()
 	_layout_dialogs()
@@ -1880,6 +1883,10 @@ func _build_settings() -> void:
 	language_choice.select(GameText.SUPPORTED.find(GameText.current()))
 	language_choice.item_selected.connect(func(index: int) -> void: language_changed.emit(GameText.SUPPORTED[index]))
 	_setting(column, "Language", language_choice)
+
+	device_name = DeviceName.new()
+	column.add_child(device_name)
+	device_name.hide()
 
 	support_toggle = _paper_button(column, "Boring technical stuff")
 	support_toggle.pressed.connect(func() -> void: support_box.visible = not support_box.visible)

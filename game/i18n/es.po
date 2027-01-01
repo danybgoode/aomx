@@ -6918,7 +6918,7 @@ msgstr "No le gana a tus 2 mejores de hoy aquí"
 msgid "Done"
 msgstr "Listo"
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 #, c-format
 msgid "Done. Here you are %s too."
 msgstr "Listo. Aquí también eres %s."
@@ -6959,7 +6959,7 @@ msgstr "Hora Pico"
 msgid "Hora Pico: Ilustrado art (preview)"
 msgstr "Hora Pico: arte Ilustrado (avance)"
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 msgid "I have a code from my other device"
 msgstr "Tengo un código de mi otro dispositivo"
 
@@ -7041,10 +7041,10 @@ msgstr "Sin cuenta. Tu progreso vive en este dispositivo."
 msgid "Nothing yet"
 msgstr "Aún nada"
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 #, c-format
-msgid "On your other device open the leaderboard, choose «I have a code» and type %s. It works once, for 10 minutes."
-msgstr "En tu otro dispositivo abre la tabla, elige «Tengo un código» y escribe %s. Sirve una vez, durante 10 minutos."
+msgid "On your other device open Settings, choose «I have a code» and type %s. It works once, for 10 minutes."
+msgstr "En tu otro dispositivo abre Ajustes, elige «Tengo un código» y escribe %s. Sirve una vez, durante 10 minutos."
 
 #: pocket/pocket_main.gd
 #, c-format
@@ -7161,11 +7161,11 @@ msgstr "Toca para colgarlo"
 msgid "Tap to use"
 msgstr "Toca para usarlo"
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 msgid "That code doesn't work. Ask for a new one on your other device."
 msgstr "Ese código no sirve. Pide otro en tu otro dispositivo."
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 msgid "The 8 letters and numbers"
 msgstr "Las 8 letras y números"
 
@@ -7190,7 +7190,7 @@ msgstr "El cofre de quincena llega con el depa en la Narvarte"
 msgid "The ring under your people on the street."
 msgstr "El aro bajo tu gente en la calle."
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 msgid "There is no connection right now. Try again in a moment."
 msgstr "Ahorita no hay conexión. Intenta en un momento."
 
@@ -7220,11 +7220,11 @@ msgstr "Mejorar · %d"
 msgid "Upgrades cost apartment Varos and count %d toward moving up. Rent this week: %d, charged at the first collection of each week."
 msgstr "Las mejoras cuestan Varos del depa y suman %d para la mudanza. Renta de esta semana: %d, se cobra en tu primer cobro de cada semana."
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 msgid "Use that name here"
 msgstr "Usar ese nombre aquí"
 
-#: pocket/pocket_main.gd ui/tabla_page.gd
+#: pocket/pocket_main.gd ui/device_name.gd
 msgid "Use this name on another device"
 msgstr "Usar este nombre en otro dispositivo"
 
@@ -9022,7 +9022,7 @@ msgstr "La Roma Chica"
 msgid "La Romita"
 msgstr "La Romita"
 
-#: skirmish_main.gd
+#: skirmish_main.gd ui/home_screen.gd
 msgid "LA TABLA"
 msgstr "LA TABLA"
 
@@ -10675,6 +10675,14 @@ msgstr "Tumbaron tu vecindad."
 msgid "Your side held the center long enough."
 msgstr "Tu bando aguantó el centro el tiempo necesario."
 
+#: ui/device_name.gd
+msgid "This device's own points stay with its old name."
+msgstr "Los puntos de este dispositivo se quedan con su nombre anterior."
+
+#: ui/device_name.gd
+msgid "Your name on the leaderboard"
+msgstr "Tu nombre en la tabla"
+
 #: ui/ending.gd
 msgid "Tap the street to see the board"
 msgstr "Toca la calle para ver el tablero"
@@ -10979,10 +10987,6 @@ msgid "The Castle"
 msgstr "El Castillo"
 
 #: ui/home_screen.gd
-msgid "THE FIGHT OF THE DAY"
-msgstr "LA PELEA DEL DÍA"
-
-#: ui/home_screen.gd
 msgid "The other team"
 msgstr "El otro equipo"
 
@@ -11141,10 +11145,6 @@ msgstr "Jugadores esta semana: %d"
 #, c-format
 msgid "Players today: %d"
 msgstr "Jugadores hoy: %d"
-
-#: ui/tabla_page.gd
-msgid "This device's own points stay with its old name."
-msgstr "Los puntos de este dispositivo se quedan con su nombre anterior."
 
 #: ui/tabla_page.gd
 msgid "This game"
