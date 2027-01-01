@@ -622,4 +622,4 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Deliverables:** the page is titled "Leaderboard" / "La tabla"; the week comes first and today's fight second (beside it on a wide screen, below it on a phone); free places show their number; the two buttons for another device live in Settings.
 - **Acceptance:** `rts-tabla:integration`, the menu and phone layout tests hold.
 - **Not doing:** changes to points or rules; a leaderboard on the website.
-- **Status:** 🏗 In progress.
+- **Status:** ✅ shipped 2027-01-01 · [PR #341](https://github.com/danybgoode/aomx/pull/341) · client only, `public-ba001e34cd8d`, `pocket-ba001e34cd8d` ([release record](../docs/release/leaderboard-page-release-2027-01-01.md)).
