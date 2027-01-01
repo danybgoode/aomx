@@ -101,9 +101,9 @@ const pocketHtmlPath = path.join(site, 'play/pocket/index.html');
 const pocketHtml = fs.readFileSync(pocketHtmlPath, 'utf8');
 record('Pocket embeds offline-safe controls and iOS viewport settings', /bflr-pocket-tools/.test(pocketHtml) &&
   /viewport-fit=cover/.test(pocketHtml) && !/pocket-controls\.(?:css|js)/.test(pocketHtml));
-const print = file => fs.existsSync(path.join(site, file)) ? sha256(path.join(site, file)) : file;
+const picture = file => fs.readFileSync(path.join(site, file)).toString('base64');
 record('Browsers and search engines get our icon, not the engine\'s robot', fs.existsSync(path.join(site, 'favicon.ico')) &&
-  print('play/pocket/index.icon.png') === print('pwa-192.png'));
+  picture('play/pocket/index.icon.png') === picture('pwa-192.png'));
 const rtsHtml = fs.readFileSync(path.join(site, 'play/rts/index.html'), 'utf8');
 const rtsManifest = JSON.parse(fs.readFileSync(path.join(site, 'play/rts/manifest.webmanifest'), 'utf8'));
 record('RTS has its own loading page and opens full screen from a phone', /laRomaReady/.test(rtsHtml) && !/\$GODOT/.test(rtsHtml) &&
