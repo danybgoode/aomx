@@ -599,4 +599,4 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Deliverables:** `/prensa/` and `/en/press/`: what the game is, the facts, what the joke is on, how it was made, six pictures, a 20-second film, a GIF for emails, the logo, one ZIP with everything and a contact address. Linked from the footer, the sitemap and `llms.txt`.
 - **Acceptance:** `tests/landing.test.mjs` holds; no sideways scroll at 390 px; the contact address receives mail before the page goes live.
 - **Not doing:** a biography or a name until the owner writes it.
-- **Status:** 🔨 in review · waiting on the owner for the contact address.
+- **Status:** ✅ shipped 2026-12-31 · [PR #333](https://github.com/danybgoode/aomx/pull/333), [PR #334](https://github.com/danybgoode/aomx/pull/334) · website only, `public-363096a1a80c` ([release record](../docs/release/press-page-release-2026-12-31.md)).
