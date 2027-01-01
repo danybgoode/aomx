@@ -133,6 +133,10 @@ test('the page starts with the game: real logo and icon, one button straight int
 test('journalists get facts, an address and pictures that download, in both languages', () => {
   const out = mkdtempSync(join(tmpdir(), 'landing-'));
   execFileSync(process.execPath, ['scripts/build-landing.mjs', '--out', out], { stdio: 'pipe' });
+  const again = mkdtempSync(join(tmpdir(), 'landing-'));
+  execFileSync(process.execPath, ['scripts/build-landing.mjs', '--out', again], { stdio: 'pipe', env: { ...process.env, TZ: 'Asia/Tokyo' } });
+  const zip = 'assets/prensa/battle-for-la-roma-prensa.zip';
+  assert.ok(readFileSync(join(out, zip)).equals(readFileSync(join(again, zip))), 'the same files give the same ZIP');
   const zipped = execFileSync('unzip', ['-Z1', join(out, 'assets/prensa/battle-for-la-roma-prensa.zip')], { encoding: 'utf8' }).trim().split('\n');
   for (const [path, home, play] of [['prensa', 'index.html', '/play/rts/'], ['en/press', 'en/index.html', '/en/play/rts/']]) {
     const html = readFileSync(join(out, path, 'index.html'), 'utf8');
