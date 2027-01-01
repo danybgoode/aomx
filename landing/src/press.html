@@ -45,7 +45,7 @@ dl{margin:0;display:grid;grid-template-columns:minmax(150px,.32fr) 1fr;gap:14px 
 <div class="wrap"><header><a href="{{meta.url}}"><img src="/assets/calle/logo.svg" alt="{{press.logoAlt}}" width="106" height="54"></a><a href="{{press.otherUrl}}" hreflang="{{meta.otherLang}}" lang="{{meta.otherLang}}">{{meta.otherLabel}}</a></header></div>
 <main>
 <section class="top"><div class="wrap"><h1>{{press.heading}}</h1><p>{{press.lead}}</p><p class="joke">{{press.joke}}</p><a class="btn" href="{{links.web}}">{{press.play}}</a><p class="note">{{press.playNote}}</p></div></section>
-<section class="contact"><div class="wrap"><h2>{{press.contactTitle}}</h2><p>{{press.contactBody}}</p><a class="mail" href="mailto:{{links.mail}}">{{links.mail}}</a></div></section>
+<section class="contact"><div class="wrap"><h2>{{press.contactTitle}}</h2><p>{{press.contactBody}}</p><!--email_off--><a class="mail" href="mailto:{{links.mail}}">{{links.mail}}</a><!--/email_off--></div></section>
 <section><div class="wrap"><h2>{{press.factsTitle}}</h2><dl>{{#each press.facts}}<dt>{{@k}}</dt><dd>{{@v}}</dd>{{/each}}</dl></div></section>
 <section class="tone"><div class="wrap"><h2>{{press.toneTitle}}</h2><p>{{press.tone}}</p></div></section>
 <section><div class="wrap"><h2>{{press.mediaTitle}}</h2><p>{{press.mediaBody}}</p><a class="btn" href="/assets/prensa/battle-for-la-roma-prensa.zip" download>{{press.zip}}</a>

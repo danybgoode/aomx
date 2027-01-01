@@ -8,7 +8,7 @@ The promotional page for Battle for La Roma ships in Spanish (`/`, es-MX) and En
 |---|---|
 | `src/index.html` | Markup, styles and scripts, with `{{key}}` placeholders. There is no copy here. |
 | `src/actors.json` | Where each character's drawings sit in their sheet, cut from the game's own data |
-| `src/press.html` | The page for journalists (`/prensa/`, `/en/press/`): facts, contact and downloads. Its copy is `press` in the locale files |
+| `src/press.html` | The page for journalists (`/prensa/`, `/en/press/`): facts, contact and downloads. Its copy is `press` in the locale files. Keep the `email_off` marks around the address: Cloudflare hides it otherwise |
 | `assets/prensa/` | Pictures, film, GIF and logo for journalists; the build also packs them in one ZIP |
 | `i18n/es-MX.json`, `i18n/en.json` | Every visible string, plus meta tags and alt text. Both files must carry the same keys. |
 | `assets/calle/` | The street: the game's pixel sheets as lossless WebP, films recorded from real matches, street sounds, club crests and the logo |
