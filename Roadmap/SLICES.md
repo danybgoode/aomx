@@ -614,4 +614,4 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Deliverables:** "Del cuarto de azotea al rooftop con reservación" (and its English) in the RTS link of each language, its share picture and the page's closing poster; a `favicon.ico` beside the SVG; El Ángel in Pocket's browser tab, which showed Godot's robot.
 - **Acceptance:** `tests/landing.test.mjs` and `site:verify` hold; the old share pictures redirect.
 - **Worth knowing:** Google Search changes its icon when it next reads the home page, which can take days or weeks; its icon service already has ours.
-- **Status:** 🏗 In progress.
+- **Status:** ✅ shipped 2027-01-01 · [PR #339](https://github.com/danybgoode/aomx/pull/339) · website only, `public-dab079d3fbd5`, `pocket-dab079d3fbd5` ([release record](../docs/release/one-tagline-release-2027-01-01.md)).
