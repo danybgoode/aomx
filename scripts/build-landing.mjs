@@ -2,7 +2,7 @@
 // Builds the bilingual landing page from one template and one JSON copy file per locale.
 // Usage: node scripts/build-landing.mjs [--out dist/landing] [--check]
 //   --check validates the locales and template without writing output.
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, chmodSync, utimesSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -226,8 +226,11 @@ for (const page of pages) {
   writeFileSync(join(outDir, page.pressPath, 'index.html'), page.press);
 }
 cpSync(join(landing, 'assets'), join(outDir, 'assets'), { recursive: true });
-// Everything a newsroom may want, in one download.
-execFileSync('zip', ['-qjX0', join(outDir, 'assets/prensa/battle-for-la-roma-prensa.zip'), ...readdirSync(join(landing, 'assets/prensa')).filter((f) => !f.startsWith('.')).sort().map((f) => join(landing, 'assets/prensa', f))]);
+// Everything a newsroom may want, in one download. One fixed date and mode, so the same files always give the same ZIP.
+const pressDir = join(outDir, 'assets/prensa');
+const pressFiles = readdirSync(pressDir).filter((f) => !f.startsWith('.')).sort().map((f) => join(pressDir, f));
+for (const file of pressFiles) { chmodSync(file, 0o644); utimesSync(file, 1767225600, 1767225600); }
+execFileSync('zip', ['-qjX0', join(pressDir, 'battle-for-la-roma-prensa.zip'), ...pressFiles], { env: { ...process.env, TZ: 'UTC' } });
 cpSync(join(landing, 'static'), outDir, { recursive: true });
 const door = readFileSync(join(landing, 'src', 'play-en.html'), 'utf8');
 for (const [game, words] of Object.entries(englishLinks)) {
