@@ -9,6 +9,7 @@ const Profile = preload("res://pocket/profile.gd")
 const Depa = preload("res://pocket/depa.gd")
 const Neighborhood = preload("res://pocket/neighborhood.gd")
 const Outbox = preload("res://funnel_outbox.gd")
+const PageCount = preload("res://page_count.gd")
 const ArtCatalog = preload("res://art_catalog.gd")
 const AlphaConfig = preload("res://alpha_config.gd")
 const Neighbors = preload("res://neighbors.gd")
@@ -159,6 +160,7 @@ func report_start(mode: String) -> String:
 	var match_id := mode + "_" + Crypto.new().generate_random_bytes(12).hex_encode()
 	profile.started(mode)
 	outbox.queue("match_started", match_id, "", false, mode)
+	PageCount.match_started("pocket", mode)
 	return match_id
 
 ## `ranked` false keeps a match off La Tabla (30 Turnos played with people: no computer par to score against).
