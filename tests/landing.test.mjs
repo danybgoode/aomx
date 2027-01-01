@@ -129,3 +129,21 @@ test('the page starts with the game: real logo and icon, one button straight int
     assert.ok(existsSync(join(out, `assets/calle/px_building_${building}_${club}.webp`)), `${building} ${club}`);
   }
 });
+
+test('journalists get facts, an address and pictures that download, in both languages', () => {
+  const out = mkdtempSync(join(tmpdir(), 'landing-'));
+  execFileSync(process.execPath, ['scripts/build-landing.mjs', '--out', out], { stdio: 'pipe' });
+  const zipped = execFileSync('unzip', ['-Z1', join(out, 'assets/prensa/battle-for-la-roma-prensa.zip')], { encoding: 'utf8' }).trim().split('\n');
+  for (const [path, home, play] of [['prensa', 'index.html', '/play/rts/'], ['en/press', 'en/index.html', '/en/play/rts/']]) {
+    const html = readFileSync(join(out, path, 'index.html'), 'utf8');
+    assert.doesNotMatch(html, /\{\{|undefined/);
+    assert.ok(readFileSync(join(out, home), 'utf8').includes(`href="/${path}/"`), 'the footer leads here');
+    assert.ok(html.includes(`rel="canonical" href="https://battleforlaroma.com/${path}/"`));
+    assert.ok(html.includes(`<a class="btn" href="${play}">`));
+    assert.match(html, /href="mailto:prensa@battleforlaroma\.com"/);
+    const files = [...html.matchAll(/(?:src|href|poster)="(\/assets\/[^"?]+)/g)].map(m => m[1]);
+    for (const file of files) assert.ok(existsSync(join(out, file)), file);
+    for (const file of files.filter(f => /prensa\/.*\.(jpg|png|svg|gif|mp4)$/.test(f))) assert.ok(zipped.includes(file.split('/').pop()), `${file} is in the ZIP`);
+    assert.ok(readFileSync(join(out, 'sitemap.xml'), 'utf8').includes(`<loc>https://battleforlaroma.com/${path}/</loc>`));
+  }
+});

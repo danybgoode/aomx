@@ -26,7 +26,9 @@
     "meteoro": "/play/meteoro/",
     "mac": "https://danybgoode.itch.io/battle-for-la-roma-play#download",
     "itch": "https://danybgoode.itch.io/battle-for-la-roma-play",
-    "android": "https://danybgoode.itch.io/battle-for-la-roma-play#download"
+    "android": "https://danybgoode.itch.io/battle-for-la-roma-play#download",
+    "mail": "prensa@battleforlaroma.com",
+    "press": "/prensa/"
   },
   "nav": {
     "label": "Principal",
@@ -732,5 +734,117 @@
     "itch": "Los juegos en itch.io",
     "disclaimer": "Proyecto independiente de ficción y sátira. Los bandos son estrategias de juego, no retratos de nadie. Ningún regio salió lastimado; uno pidió el reembolso. Los personajes, edificios, videos y sonidos son del juego. La sección «Próximamente» es arte conceptual.",
     "font": "Datos del mapa © OpenStreetMap contributors. Tipografías Bungee y Jersey 15, licencia SIL Open Font License."
+  },
+  "press": {
+    "path": "prensa",
+    "url": "https://battleforlaroma.com/prensa/",
+    "otherUrl": "/en/press/",
+    "link": "Prensa",
+    "title": "Prensa · Battle for La Roma",
+    "description": "Datos, imágenes, video y contacto de Battle for La Roma, el juego gratis de estrategia sobre la pelea por La Roma, en la Ciudad de México.",
+    "heading": "Prensa",
+    "lead": "Battle for La Roma es un juego gratis de estrategia en tiempo real sobre la pelea por La Roma, en una Ciudad de México de ficción.",
+    "joke": "Empiezas en un cuarto de azotea y terminas en un rooftop con reservación. En medio hay taqueros, godínez, mirreyes y la renta.",
+    "play": "Jugar gratis",
+    "playNote": "Abre en el navegador, sin registro ni descarga. Una partida corta dura unos cinco minutos.",
+    "contactTitle": "Contacto",
+    "contactBody": "Entrevistas, dudas, más imágenes o una partida contra quien hizo el juego:",
+    "factsTitle": "Los datos",
+    "facts": [
+      {
+        "k": "Qué es",
+        "v": "Estrategia en tiempo real (RTS), en pixel art. Juntas recursos, levantas tu base, armas a tu banda y peleas por la colonia."
+      },
+      {
+        "k": "Precio",
+        "v": "Gratis."
+      },
+      {
+        "k": "Dónde se juega",
+        "v": "Navegador, Android (desde itch.io), iPhone (desde Safari) y macOS."
+      },
+      {
+        "k": "Idiomas",
+        "v": "Español de México e inglés."
+      },
+      {
+        "k": "Modos",
+        "v": "Contra la computadora, campaña de cuatro actos y salas privadas en línea, uno contra uno o dos contra dos."
+      },
+      {
+        "k": "Mapas",
+        "v": "Nueve, entre ellos La Roma, Insurgentes, el Castillo de Chapultepec y Xochimilco. Cuatro se trazaron a partir de calles y canales reales, con datos de OpenStreetMap."
+      },
+      {
+        "k": "Bandos",
+        "v": "Regios, Poblanos, Oaxaqueños y Veracruzanos."
+      },
+      {
+        "k": "Lo más nuevo",
+        "v": "Xochimilco y su trajinera de asalto, desde el 31 de diciembre de 2026."
+      },
+      {
+        "k": "Cómo se hizo",
+        "v": "Proyecto independiente. El código, el arte y las voces se hicieron con ayuda de inteligencia artificial."
+      }
+    ],
+    "toneTitle": "De qué se ríe",
+    "tone": "De la renta, los caseros, el tráfico y el café con biografía. Nunca de quienes pierden su casa. Es sátira, los personajes son inventados y a todos los bandos les toca parejo.",
+    "mediaTitle": "Imágenes y video",
+    "mediaBody": "Todo sale del juego. Los medios pueden publicarlo para hablar de él, con el crédito «Battle for La Roma».",
+    "zip": "Descargar todo (ZIP)",
+    "videoLabel": "Video de 20 segundos, sin sonido",
+    "gif": "GIF",
+    "logoSvg": "Logo SVG",
+    "logoPng": "Logo PNG",
+    "video": "Video MP4",
+    "logoAlt": "Logo de Battle for La Roma",
+    "shots": [
+      {
+        "file": "cibeles",
+        "w": "1280",
+        "h": "720",
+        "alt": "Los personajes en la fuente de Cibeles, con el logo del juego",
+        "caption": "La glorieta de Cibeles, el corazón de la bronca."
+      },
+      {
+        "file": "xochimilco",
+        "w": "1920",
+        "h": "1064",
+        "alt": "Trajineras en los canales de Xochimilco en pixel art",
+        "caption": "Xochimilco, con trajinera de asalto."
+      },
+      {
+        "file": "bronca",
+        "w": "1688",
+        "h": "780",
+        "alt": "Dos ejércitos pelean junto a una fuente, en la pantalla de un celular",
+        "caption": "Una bronca en el celular."
+      },
+      {
+        "file": "emos-punks",
+        "w": "1600",
+        "h": "1000",
+        "alt": "Emos y punks frente a frente en la Glorieta de Insurgentes",
+        "caption": "Emos contra punks, Glorieta de Insurgentes. Marzo de 2008, versión jugable."
+      },
+      {
+        "file": "estadio",
+        "w": "1280",
+        "h": "720",
+        "alt": "Una base entre edificios, junto al estadio universitario",
+        "caption": "El Estadio Universitario. Cuando hay partido, nadie entra."
+      },
+      {
+        "file": "insurgentes",
+        "w": "1920",
+        "h": "1041",
+        "alt": "El mapa completo de Insurgentes visto desde arriba",
+        "caption": "Insurgentes, con calles trazadas de las reales."
+      }
+    ],
+    "othersTitle": "Los otros dos juegos",
+    "others": "Battle for La Roma Pocket reúne juegos cortos para una mano. Meteoro son carreras de carritos de juguete en línea. También son gratis.",
+    "home": "Ir a la página del juego"
   }
 }

@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const landing = join(root, 'landing');
@@ -17,6 +18,7 @@ const template = readFileSync(join(landing, 'src', 'index.html'), 'utf8');
 // Frames of each character's drawings, cut from the game's own sheets: [x, y, width, height, foot x, foot y, milliseconds].
 const actors = readFileSync(join(landing, 'src', 'actors.json'), 'utf8').trim();
 const notFound = readFileSync(join(landing, 'src', '404.html'), 'utf8');
+const pressPage = readFileSync(join(landing, 'src', 'press.html'), 'utf8');
 const origin = 'https://battleforlaroma.com';
 // Each game lives at /play/<game>/ in both languages; /en/play/<game>/ is only its link in English.
 const gamePath = (game) => `/play/${game}/`;
@@ -148,7 +150,9 @@ function structuredData(d) {
 
 function sitemap() {
   const alternates = locales.map((l) => `<xhtml:link rel="alternate" hreflang="${l.data.meta.lang}" href="${l.data.meta.url}"/>`).join('');
+  const pressAlternates = locales.map((l) => `<xhtml:link rel="alternate" hreflang="${l.data.meta.lang}" href="${l.data.press.url}"/>`).join('');
   const urls = [...locales.map((l) => `<url><loc>${l.data.meta.url}</loc>${alternates}</url>`),
+    ...locales.map((l) => `<url><loc>${l.data.press.url}</loc>${pressAlternates}</url>`),
     ...Object.keys(englishLinks).map(gamePath).map((path) => `<url><loc>${origin}${path}</loc></url>`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 }
@@ -171,6 +175,7 @@ function llms(d) {
 
 - [English](${origin}/en/)
 - [Español](${origin}/)
+- [Press: facts, images and contact](${d.press.url})
 
 ## Modes
 
@@ -196,11 +201,12 @@ const pages = flat.map((l) => {
     .replace('{{actor-frames}}', () => actors)
     .replace('{{structured-data}}', () => JSON.stringify(structuredData(l.data)).replace(/</g, '\\u003c'));
   const missing = render(notFound, l.data, used);
-  if (html.includes('{{')) errors.push(`${l.file}: unrendered template tag remains`);
+  const press = render(pressPage, l.data, used);
+  if (html.includes('{{') || press.includes('{{')) errors.push(`${l.file}: unrendered template tag remains`);
   for (const key of Object.keys(l.flat)) {
-    if (key !== "meta.path" && !key.startsWith('shareCard.') && !used.has(key) && ![...used].some((u) => key.startsWith(`${u}.`))) warnings.push(`${l.file}: unused key "${key}"`);
+    if (key !== "meta.path" && key !== "press.path" && !key.startsWith('shareCard.') && !used.has(key) && ![...used].some((u) => key.startsWith(`${u}.`))) warnings.push(`${l.file}: unused key "${key}"`);
   }
-  return { path: l.data.meta.path, html, missing };
+  return { path: l.data.meta.path, html, missing, press, pressPath: l.data.press.path };
 });
 
 for (const w of [...new Set(warnings)]) console.warn(`warn  ${w}`);
@@ -216,8 +222,12 @@ for (const page of pages) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), page.html);
   writeFileSync(join(dir, '404.html'), page.missing);
+  mkdirSync(join(outDir, page.pressPath), { recursive: true });
+  writeFileSync(join(outDir, page.pressPath, 'index.html'), page.press);
 }
 cpSync(join(landing, 'assets'), join(outDir, 'assets'), { recursive: true });
+// Everything a newsroom may want, in one download.
+execFileSync('zip', ['-qjX0', join(outDir, 'assets/prensa/battle-for-la-roma-prensa.zip'), ...readdirSync(join(landing, 'assets/prensa')).filter((f) => !f.startsWith('.')).sort().map((f) => join(landing, 'assets/prensa', f))]);
 cpSync(join(landing, 'static'), outDir, { recursive: true });
 const door = readFileSync(join(landing, 'src', 'play-en.html'), 'utf8');
 for (const [game, words] of Object.entries(englishLinks)) {
