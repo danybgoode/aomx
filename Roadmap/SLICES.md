@@ -648,4 +648,4 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Not in:** missions against a friend (seed `mission-with-a-friend`), match day and the school visit.
 - **Changes the rules:** the host goes first, so these matches can be checked for the leaderboard.
 - **Acceptance:** `mission_links_test`, `tests/landing.test.mjs`, the hash fixtures unchanged for ordinary matches, `moment_report.gd` for how long they last and who wins, site check.
-- **Status:** 🔨 building.
+- **Status:** ✅ shipped 2027-01-01 · [PR #349](https://github.com/danybgoode/aomx/pull/349) · host `25a91d6`, `public-25a91d62590c`, `pocket-25a91d62590c`, `android-25a91d62590c` ([release record](../docs/release/mission-links-release-2027-01-01.md)).
