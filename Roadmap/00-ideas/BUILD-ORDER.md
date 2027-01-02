@@ -5,19 +5,25 @@
 
 # Build order — the six stages
 
-> **Generated 2026-12-31 — do not hand-edit.** One stage per initiative, decided in one place
+> **Generated 2027-01-02 — do not hand-edit.** One stage per initiative, decided in one place
 > (`scripts/lib/stage.mjs`): Backlog · Refining · Ready · Building · QA · Shipped.
 > This committed file reads the docs alone, so **Building and QA are not here** — they are facts git
 > and GitHub hold. For the live board run `node scripts/build-order.mjs --live`, or open the Hub board.
 
-## Backlog (4)
+## Backlog (10)
 
 _seeds with no pitch yet._
 
 - [Prepare a release candidate](seeds/prepare-release-candidate.md) — #23 · 09 Platform And Measurement · seed · Feature · risk: Low · _docs: status raw_
+- [A club for every state](seeds/a-club-for-every-state.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status raw_
 - [Centro Histórico map](seeds/centro-historico-map.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
 - [Coyoacán map](seeds/coyoacan-map.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
+- [Duelo de aura: whoever moves first loses](seeds/aura-standoff.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
+- [Los terrenos del abuelo: cousins at war](seeds/grandpas-land.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status raw_
+- [Mente de tiburón: the seminar next door](seeds/shark-mindset-seminar.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status raw_
+- [Registra tu línea: the queue](seeds/register-your-line.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
 - [Santa Fe map](seeds/santa-fe-map.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
+- [Se nos ajolotizó la ciudad: the giant axolotl](seeds/giant-axolotl.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status raw_
 
 ## Refining (0)
 
@@ -88,4 +94,4 @@ _merged, deployed and closed._
 - [Xochimilco and the Assault Trajinera](seeds/xochimilco-assault-trajinera.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status shipped_
 
 ---
-_48 initiatives on the board. Regenerate with `node scripts/build-order.mjs`._
+_54 initiatives on the board. Regenerate with `node scripts/build-order.mjs`._
