@@ -1,7 +1,7 @@
 ---
 title: "Se nos ajolotizó la ciudad: the giant axolotl"
 slug: giant-axolotl
-status: raw
+status: shipped
 area: "02"
 type: feature
 appetite: null
@@ -30,7 +30,7 @@ intent_match: null
 
 # Idea — Se nos ajolotizó la ciudad: the giant axolotl
 
-**Chosen by the owner as the first mission to build (2027-01-01).**
+**Shipped 2027-01-01 as [slice 92](../../SLICES.md).** Two rows of the street it walks on, no reward, La Romita and Xochimilco.
 
 A giant axolotl walks down the avenue painting everything purple, and nobody gets through until the paint dries.
 

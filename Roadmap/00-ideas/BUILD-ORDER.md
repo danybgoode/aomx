@@ -10,7 +10,7 @@
 > This committed file reads the docs alone, so **Building and QA are not here** — they are facts git
 > and GitHub hold. For the live board run `node scripts/build-order.mjs --live`, or open the Hub board.
 
-## Backlog (10)
+## Backlog (9)
 
 _seeds with no pitch yet._
 
@@ -23,7 +23,6 @@ _seeds with no pitch yet._
 - [Mente de tiburón: the seminar next door](seeds/shark-mindset-seminar.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status raw_
 - [Registra tu línea: the queue](seeds/register-your-line.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
 - [Santa Fe map](seeds/santa-fe-map.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
-- [Se nos ajolotizó la ciudad: the giant axolotl](seeds/giant-axolotl.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status raw_
 
 ## Refining (0)
 
@@ -82,7 +81,7 @@ _a work branch is on origin. Not in this committed file: `node scripts/build-ord
 
 _a PR is ready for review, or merged and waiting for its close-out. Not in this committed file: `node scripts/build-order.mjs --live` or the Hub board._
 
-## Shipped (6)
+## Shipped (7)
 
 _merged, deployed and closed._
 
@@ -91,6 +90,7 @@ _merged, deployed and closed._
 - [Readable battlefield HUD](../02-civilizations-and-world/readable-battlefield-hud/README.md) — #11 · 02 Civilizations And World · 6/6 stories · risk: Low · appetite M · _docs: status shipped_
 - [Harden the RTS simulation](../01-core-play/harden-rts-simulation/README.md) — #8 · 01 Core Play · 3/3 stories · risk: High · appetite L · _docs: status shipped_
 - [Club signature units: Alebrije Catapult and Battle Cook](seeds/club-signature-units.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status shipped_
+- [Se nos ajolotizó la ciudad: the giant axolotl](seeds/giant-axolotl.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status shipped_
 - [Xochimilco and the Assault Trajinera](seeds/xochimilco-assault-trajinera.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status shipped_
 
 ---
