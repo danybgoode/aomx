@@ -27,6 +27,9 @@ data = {
         "resource_positions": sources["varos"], "resource_amount": 60,
         "command_posts": both2(post), "workers": both([4, 2]), "barracks_positions": both2(camp),
         "ai_district_target": [14, 13], "elevated_tiles": [], "cliff_tiles": [],
+        # The giant axolotl walks the avenue through the plaza. It gets there just as the plaza opens, and early enough for whoever only stays three minutes.
+        "happening": {"id": "axolotl", "first": 1300, "every": 2400, "notice": 150, "ticks": N * 10 + 180, "step_ticks": 10, "dry_ticks": 180,
+                      "lane": [[0, 13], [N - 1, 14]], "gates": []},
     },
     "sources": sources,
     # Everything the short match changes. All of it lies over the common rules (rules_content.gd, _read_map).

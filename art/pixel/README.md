@@ -57,3 +57,7 @@ Buildings move because their drawing functions in `juego.py` read `T` (the beat,
 `scripts/real_map.py` is the shared part (streets, half tiles, houses, trees, fairness); `scripts/estadio_map.py` and `scripts/castillo_map.py` use it.
 
 `scripts/insurgentes_map.py` holds street positions in metres and writes `game/content/maps/insurgentes.json`; `--look` prints the board. It stops if a walk from one home is longer than from the other, or if something stands on a street. Its landmarks, houses and half-road tiles are at the end of `juego.py`. After a change: run the script, `node scripts/pin-simulation-hash.mjs` if rules changed, `bake_boards.gd` for the menu picture, and `CLUB_MAPS=insurgentes` with `club_balance_report.gd`.
+
+## The giant axolotl
+
+`ajolote.py`: the same painted balls as the alebrije on a bigger canvas, eight drawings of a walk seen from the front and from behind (the game mirrors the other two), wet and nearly dry paint, and the chalk footprints that announce it. `python ajolote.py X.png` shows it; `juego.py` writes it. The rule is in `skirmish.gd` (`wet_tiles()`), the numbers in `happening` in `romita_map.py` and `xochimilco_map.py`, and its wet steps (`ajolote`) at the end of `sonidos.py`.

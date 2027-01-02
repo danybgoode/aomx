@@ -1521,6 +1521,10 @@ msgid "Nobody knows what's in the bucket. Everyone knows how it ends."
 msgstr ""
 
 #: content/canon.v1.json (joke)
+msgid "Nobody ordered this mural. Everybody took a photo of it."
+msgstr ""
+
+#: content/canon.v1.json (joke)
 msgid "Nobody survives a shared fridge and comes out weak."
 msgstr ""
 
@@ -2105,6 +2109,10 @@ msgid "The CCH crew"
 msgstr ""
 
 #: content/canon.v1.json (name)
+msgid "The city got axolotled"
+msgstr ""
+
+#: content/canon.v1.json (name)
 msgid "The Developer"
 msgstr ""
 
@@ -2358,6 +2366,10 @@ msgstr ""
 
 #: content/canon.v1.json (order)
 msgid "Wrong way? Not on a bike."
+msgstr ""
+
+#: content/canon.v1.json (plain)
+msgid "A giant axolotl is painting the way purple. Nobody steps onto wet paint until it dries."
 msgstr ""
 
 #: content/canon.v1.json (plain)
@@ -8431,6 +8443,10 @@ msgid "Block party: click an enemy building. Esc cancels."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Blub."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Board zoom fit to window."
 msgstr ""
 
@@ -10242,6 +10258,10 @@ msgstr ""
 
 #: skirmish.gd
 msgid "Victory!"
+msgstr ""
+
+#: skirmish.gd
+msgid "Wet paint. They will cross when it dries."
 msgstr ""
 
 #: skirmish.gd

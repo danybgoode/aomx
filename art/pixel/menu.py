@@ -11,7 +11,7 @@ LAMPS=[(-86,-86),(28,126),(126,28),(-126,30),(30,-126),(176,176)]
 K={'.':None,'k':INK}
 for ch,(r,l) in dict(w=('white',4),W=('white',3),s=('white',2),S=('white',1),n=('white',0),p=('red',3),r=('red',2),R=('red',1),D=('red',0),h=('gold',4),g=('gold',3),G=('gold',2),d=('gold',1),
   C=('blue',4),c=('blue',3),b=('blue',2),B=('blue',1),N=('blue',0),H=('leaf',4),l=('leaf',3),L=('leaf',2),m=('leaf',1),u=('teal',3),t=('teal',2),T=('teal',1),q=('brick',4),o=('brick',3),O=('brick',2),Q=('brick',1),
-  x=('wood',4),f=('wood',3),e=('wood',2),E=('wood',1),F=('wood',0),a=('skin',4),A=('skin',3),z=('skin',2),j=('pink',3),i=('pink',2),I=('pink',1),v=('jaca',3),V=('jaca',2),M=('jaca',1),y=('road',3),Y=('road',1),Z=('road',0)).items(): K[ch]=C(r,l)
+  x=('wood',4),f=('wood',3),e=('wood',2),E=('wood',1),F=('wood',0),a=('skin',4),A=('skin',3),z=('skin',2),j=('pink',3),i=('pink',2),I=('pink',1),v=('jaca',3),V=('jaca',2),M=('jaca',1),X=('jaca',5),y=('road',3),Y=('road',1),Z=('road',0)).items(): K[ch]=C(r,l)
 
 def ico(rows,n=16):
     """Drawn without its outline; the outline is added around it."""
@@ -720,6 +720,21 @@ kkkkAkAA.AkAk.
 .kkkkkk.kkwwkk
 .jjjjjj.kkwwkk
 .kkkkkk.wkwkwk""",
+axolotl="""
+.i..........i.
+jij........jij
+.jij.XXXX.jij.
+..jjXXXXXXjj..
+iijXXwXXXXXjii
+jjjXXXXXXXXjjj
+..XXkkXXkkXX..
+iiXXkwXXkwXXii
+jjXXkkXXkkXXjj
+..XjXXXXXXjX..
+..XXXkXXkXXX..
+...XXXkkXXX...
+....vvvvvv....
+.....vvvv.....""",
 se_fue_la_luz="""
 .rr...gggg....
 rppr.ghhhg....

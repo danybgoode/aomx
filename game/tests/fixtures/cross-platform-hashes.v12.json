@@ -32,10 +32,10 @@
         "narvarte_poblanos_700": "28fe185a2084693003f73e8d7f0e58947d05234bc3e29f52b335fac5e22b702d",
         "narvarte_regios_700": "e93cd7715be4e46f37248ff8eed8ed9232a1b47cc4ca71866acfb0179cc984fc",
         "narvarte_veracruzanos_700": "87d09c52c1fbecf00505fea87772ffff7dfd8e16c5ca6023a4dfb4e209f68f95",
-        "xochimilco_oaxaquenos_700": "4e859e6db54d67fe352acb7bbdb46311ad251992c656c1b9257a47b179a9bd84",
-        "xochimilco_poblanos_700": "9048b4290733701c3354b7b37f8b973273a2b134999cf746dc49ca92c0c06a66",
-        "xochimilco_regios_700": "60932dd688d350fe03f1e1da1ab5679489e9e8ea2d1ed68d4522e5586dec91c7",
-        "xochimilco_veracruzanos_700": "8f3a1d43fb5d4c76ac64471b6579fabe0a0137cc94f38c8525df58f4662e11ed"
+        "xochimilco_oaxaquenos_700": "e5523a4166af155f321c21c5ab5cba7ee01b5c474d8276a4407989451da8c906",
+        "xochimilco_poblanos_700": "3014c95b227e26663a13233949329b1366882d586eedc68a158765bcd2d8a086",
+        "xochimilco_regios_700": "b4792cd1a7530a6b014e1550bb9982ee0080672b28556e9faa0e9b521a99acf1",
+        "xochimilco_veracruzanos_700": "00740052d2dd64fa022e469cc3e9d4aa50b8821ebe051e2e2dbc14b48744829a"
     },
     "content_version": "la-roma-world-11",
     "game_version": "godot-4.7.2-skirmish-17",
