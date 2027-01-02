@@ -151,6 +151,9 @@ var hands: Dictionary = {}
 var detour_side := -1
 var next_id := 1
 var tick_number := 0
+# A match opened from a mission's own link: the map's clock is already `head_start` ticks in.
+var moment := false
+var head_start := 0
 var result := ""
 var terminal_tick := -1
 var result_reason := ""
@@ -171,7 +174,7 @@ var ai_last_rejection := ""
 var team_ai_state: Dictionary = {}
 var pending_footprint := Vector2i(-1, -1)
 
-func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed: int = 1, difficulty: String = "standard", selected_map: String = "la_roma", opponent_faction: String = "", selected_mission: String = "", selected_objective: String = "la_roma", selected_team_mode: bool = false, city_events: bool = false, from_seat: int = 0) -> void:
+func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed: int = 1, difficulty: String = "standard", selected_map: String = "la_roma", opponent_faction: String = "", selected_mission: String = "", selected_objective: String = "la_roma", selected_team_mode: bool = false, city_events: bool = false, from_seat: int = 0, selected_moment: bool = false) -> void:
 	assert(human_faction in FACTION_IDS, "Choose a supported faction.")
 	assert(difficulty in AI_LEVELS, "Choose a supported opponent level.")
 	assert(selected_objective in OBJECTIVE_IDS, "Choose a supported objective.")
@@ -179,6 +182,8 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 	assert(selected_mission.is_empty() or selected_objective == "la_roma", "Missions pin their own objective.")
 	assert(not selected_team_mode or selected_map in RulesContent.TEAM_MAP_IDS and selected_objective == "conquest" and selected_mission.is_empty(), "2v2 requires a solo Conquest match on a map with four homes.")
 	objective_id = selected_objective
+	assert(not selected_moment or moment_allowed(selected_map, selected_mission, selected_objective, selected_team_mode, city_events), "A moment needs a map with one, in a plain match with surprises.")
+	moment = selected_moment
 	team_mode = selected_team_mode
 	seat = from_seat
 	# The campaign writes its own surprises.
@@ -206,6 +211,8 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 		mission_definition = mission.data
 	if team_mode:
 		team_homes = RulesContent.team_homes(map_id)
+	if moment:
+		head_start = int(content.map.happening.first) - RulesContent.MOMENT_LEAD
 	map_width = int(content.map.width)
 	map_height = int(content.map.height)
 	ground = content.map.get("ground", [])
@@ -272,12 +279,14 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 		_add_entity(side, "worker", first_worker)
 		for extra in int(content.start.workers) - 1:
 			_add_entity(side, "worker", _free_start_tile(side, first_worker))
-		if int(content.start.scouts) > 0:
+		if int(content.start.scouts) > 0 and not moment:
 			_add_entity(side, "bicitaxi", _team_start_point("scouts", side) if content.map.has("scouts") else _free_start_tile(side, first_worker))
 		for resource_id in RESOURCE_IDS:
 			_add_balance(side, resource_id, int(content.start.stockpile[resource_id]))
 	if is_quick():
 		_start_quick()
+	elif moment:
+		_start_moment()
 	if not mission_id.is_empty():
 		_start_mission()
 	_refresh_visibility()
@@ -285,6 +294,64 @@ func _init(human_faction: String = REGIOS, custom_content: Dictionary = {}, seed
 ## The short match, on its own small board.
 func is_quick() -> bool:
 	return content.has("quick")
+
+static func moment_allowed(on_map: String, mission: String, objective: String, team: bool, surprises: bool) -> bool:
+	return RulesContent.HAPPENINGS.has(on_map) and mission.is_empty() and objective == "la_roma" and not team and surprises
+
+## Where the map's clock is: the plaza, the surprises and the rival's plans follow it.
+func city_tick() -> int:
+	return tick_number + head_start
+
+## The learner rival gives a newcomer the time it always gives: only the map hurries.
+func rival_tick() -> int:
+	return tick_number if ai_difficulty == "learner" else city_tick()
+
+## Played against a clock that decides, instead of until a draw.
+func is_timed() -> bool:
+	return is_quick() or moment
+
+func time_left() -> int:
+	return maxi(0, int(content.objectives.draw_tick) - city_tick())
+
+## On a big map both sides come with a Cantina, a Vecindad and fighters waiting a few steps from the center: whoever
+## opened the link came to see what happens there.
+func _start_moment() -> void:
+	var start: Dictionary = RulesContent.MOMENT_START
+	for side in _sides():
+		age_index[side] = int(start.age)
+		age_cards[side] = start.cards.duplicate()
+		for resource_id in start.stockpile:
+			_add_balance(side, resource_id, int(start.stockpile[resource_id]))
+		var post: Vector2i = entities[_find(side, "command_post")].pos
+		for kind in ["barracks", "housing"]:
+			var at := _team_start_point("barracks_positions", side) if kind == "barracks" else _room_near(post, side)
+			var id := _add_entity(side, kind, at)
+			entities[id].complete = true
+			entities[id].progress = int(content.buildings[kind].build_ticks)
+		var center := (_point(content.map.district_min) + _point(content.map.district_max)) / 2
+		var wait := center + (post - center) * 2 / 10
+		for kind in start.fighters:
+			var tile := _standing_room(wait)
+			if tile != NO_TILE:
+				_add_entity(side, kind, tile)
+	rebuild_navigation()
+
+func _room_near(post: Vector2i, side: int) -> Vector2i:
+	for radius in range(3, 15):
+		for y in range(post.y - radius, post.y + radius + 1):
+			for x in range(post.x - radius, post.x + radius + 1):
+				if _distance(Vector2i(x, y), post) == radius and _clear_footprint(Vector2i(x, y), side):
+					return Vector2i(x, y)
+	return NO_TILE
+
+func _standing_room(near: Vector2i) -> Vector2i:
+	for radius in 8:
+		for y in range(near.y - radius, near.y + radius + 1):
+			for x in range(near.x - radius, near.x + radius + 1):
+				var tile := Vector2i(x, y)
+				if _distance(tile, near) == radius and _walkable(tile) and _unit_at(tile) == -1:
+					return tile
+	return NO_TILE
 
 ## Both crews are already on the street, with a Cantina, a Bodega and a Vecindad for four more.
 func _start_quick() -> void:
@@ -1048,8 +1115,8 @@ func tick() -> void:
 			_tick_district()
 		elif objective_id == "wonder":
 			_tick_wonder()
-		if result == "" and tick_number >= int(content.objectives.draw_tick):
-			if is_quick():
+		if result == "" and time_left() == 0:
+			if is_timed():
 				_last_call()
 			else:
 				_finish("draw", "time_limit")
@@ -1354,10 +1421,13 @@ func city_event() -> Dictionary:
 	if not own.is_empty():
 		return own
 	var rule: Dictionary = content.events
-	var since := tick_number - int(rule.first) + int(rule.notice)
+	var since := city_tick() - int(rule.first) + int(rule.notice)
 	if not events_on or since < 0 or since % int(rule.every) >= int(rule.notice) + int(rule.ticks):
 		return {}
 	var turn := since / int(rule.every)
+	# Whatever began before the match did is over.
+	if since % int(rule.every) > tick_number and head_start > 0:
+		return {}
 	var within := since % int(rule.every) - int(rule.notice)
 	# Four events, no repeats until all have come. The seed picks the first one and the direction.
 	var id: String = EVENT_IDS[posmod(initial_seed + turn * (1 if initial_seed / 4 % 2 == 0 else 3), 4)]
@@ -1368,7 +1438,7 @@ func _happening() -> Dictionary:
 	var rule: Dictionary = content.map.get("happening", {})
 	if not events_on or rule.is_empty():
 		return {}
-	var since := tick_number - int(rule.first) + int(rule.notice)
+	var since := city_tick() - int(rule.first) + int(rule.notice)
 	if since < 0 or since % int(rule.every) >= int(rule.notice) + int(rule.ticks):
 		return {}
 	var within := since % int(rule.every) - int(rule.notice)
@@ -1405,7 +1475,7 @@ func axolotl_walk() -> Array:
 	var rows := []
 	for index in maxi(high.x - low.x, high.y - low.y) + 1:
 		rows.append([low + along * index, low + along * index + Vector2i(along.y, along.x)])
-	var turn := maxi(0, floori(float(tick_number - int(rule.first) + int(rule.notice)) / float(rule.every)))
+	var turn := maxi(0, floori(float(city_tick() - int(rule.first) + int(rule.notice)) / float(rule.every)))
 	if posmod(initial_seed + turn, 2) == 1:
 		rows.reverse()
 	return rows
@@ -1658,7 +1728,7 @@ func hold_unlock_tick() -> int:
 	# Guided lessons teach the hold itself, so they open the center at once.
 	if not mission_id.is_empty():
 		return int(mission_definition.center_opens)
-	return int(content.objectives.hold_unlock_ticks[ai_difficulty])
+	return maxi(0, int(content.objectives.hold_unlock_ticks[ai_difficulty]) - head_start)
 
 func _tick_district() -> void:
 	var present := {HUMAN: false, COMPUTER: false}
@@ -1819,6 +1889,8 @@ func snapshot() -> Dictionary:
 					"refresh_remaining": source.refresh_remaining, "refreshes_left": source.refreshes_left}
 			expansion_states.append(side_expansion)
 		state["expansion_sources"] = expansion_states
+	if moment:
+		state["moment"] = true
 	if not mission_id.is_empty():
 		state["mission_id"] = mission_id
 		state["mission_hash"] = mission_hash
@@ -2760,13 +2832,13 @@ func _ai_helper_role(side: int) -> String:
 	var fighters := _count_fighters(side)
 	if fighters >= 2 and _find(side, SUPPORT_KIND) == -1 and _count_queued_role(side, SUPPORT_KIND) == 0:
 		return SUPPORT_KIND
-	if fighters >= 3 and tick_number >= int(_ai_profile().steal_tick) and _find(side, RAIDER_KIND) == -1 and _count_queued_role(side, RAIDER_KIND) == 0:
+	if fighters >= 3 and rival_tick() >= int(_ai_profile().steal_tick) and _find(side, RAIDER_KIND) == -1 and _count_queued_role(side, RAIDER_KIND) == 0:
 		return RAIDER_KIND
 	return ""
 
 func _ai_ride(side: int) -> void:
 	var id := _find(side, RAIDER_KIND)
-	if id == -1 or mission_definition.get("tutorial", false) or tick_number < int(_ai_profile().steal_tick) or entities[id].job != "idle":
+	if id == -1 or mission_definition.get("tutorial", false) or rival_tick() < int(_ai_profile().steal_tick) or entities[id].job != "idle":
 		return
 	var prey := _nearest_enemy_worker(entities[id], 7)
 	if prey != -1:
@@ -2803,7 +2875,7 @@ func _ai_verbs(side: int, observed: Array[Dictionary], goal: Dictionary) -> void
 	match factions[side]:
 		REGIOS: _ai_exchange(side, post, goal)
 		POBLANOS:
-			var fight_near := tick_number >= int(_ai_profile().district_tick) - int(content.verbs.mole.cook_ticks) or observed.any(func(enemy: Dictionary) -> bool: return enemy.kind in COMBAT_KINDS)
+			var fight_near := rival_tick() >= int(_ai_profile().district_tick) - int(content.verbs.mole.cook_ticks) or observed.any(func(enemy: Dictionary) -> bool: return enemy.kind in COMBAT_KINDS)
 			if mole_lit[side] == 0 and fight_near and _count_fighters(side) >= 2 and _ai_affords(side, content.verbs.mole.costs):
 				issue(side, "mole", post, "")
 			_ai_club_building(side, "talavera", _team_start_point("barracks_positions", side))
@@ -3228,7 +3300,7 @@ func _ai_step(side: int = COMPUTER) -> void:
 	var fighters := _count_fighters(side)
 	# Copilco's narrow approach also serves the Terrenos source. Early Wonder
 	# scouting can park fighters there and prevent workers from reaching Godín.
-	if fighters > 0 and age_index[side] >= 1 and tick_number >= int(profile.scout_tick) and tick_number < int(profile.district_tick) and not (objective_id == "wonder" and map_id == "copilco"):
+	if fighters > 0 and age_index[side] >= 1 and rival_tick() >= int(profile.scout_tick) and rival_tick() < int(profile.district_tick) and not (objective_id == "wonder" and map_id == "copilco"):
 		var lookout := Vector2i(map_width / 2, map_height / 2) if team_mode else _point(content.map.district_max) + Vector2i(2, 2)
 		# One fighter keeps watch by the center; the rest stay home until it is time.
 		var watched := false
@@ -3260,7 +3332,7 @@ func _ai_step(side: int = COMPUTER) -> void:
 				break
 	# Everyone can read the Cibeles clock. A rival who means it does not wait to be told.
 	var losing_center: bool = objective_id == "la_roma" and profile.counter and district_side != -1 and _is_enemy(side, district_side) and district_progress >= int(content.objectives.district_vision_ticks) / 2
-	if not losing_center and (tick_number < int(profile.attack_tick if objective_id in ["conquest", "wonder"] else profile.district_tick) or age_index[side] < (2 if objective_id in ["conquest", "wonder"] else 1)):
+	if not losing_center and (rival_tick() < int(profile.attack_tick if objective_id in ["conquest", "wonder"] else profile.district_tick) or age_index[side] < (2 if objective_id in ["conquest", "wonder"] else 1)):
 		# The easy rival lets you hold the center until its own time comes.
 		var early_target := human_district if human_district != -1 and profile.counter else nearby_threat
 		if early_target != -1:
@@ -3278,7 +3350,7 @@ func _ai_step(side: int = COMPUTER) -> void:
 			if unit.job != "attack" or unit.target_id != defense_target:
 				if _ai_attack(side, id, defense_target):
 					ai_plan = "defend"
-		elif tick_number >= int(profile.attack_tick) and (objective_id in ["conquest", "wonder"] or not _in_district(unit.pos) or _other_computer_fighter_in_district(id, side)):
+		elif rival_tick() >= int(profile.attack_tick) and (not moment or tick_number >= RulesContent.MOMENT_PEACE) and (objective_id in ["conquest", "wonder"] or not _in_district(unit.pos) or _other_computer_fighter_in_district(id, side)):
 			var attack_target := human_wonder if human_wonder != -1 else human_post
 			if attack_target != -1:
 				if unit.job != "attack" or unit.target_id != attack_target:
@@ -3306,14 +3378,14 @@ func _ai_raid(side: int, ids: Array) -> bool:
 	var target := _team_start_point("varos", _ai_target_side(side))
 	var home := _team_start_point("barracks_positions", side)
 	var ends := int(profile.raid_tick) + int(profile.raid_ticks) + 3 * _distance(home, target)
-	if tick_number < int(profile.raid_tick) or tick_number >= ends + 10 * int(profile.step_ticks):
+	if rival_tick() < int(profile.raid_tick) or rival_tick() >= ends + 10 * int(profile.step_ticks):
 		return false
 	var raiders := 0
 	for id in ids:
 		if not entities.has(id) or entities[id].side != side or entities[id].kind not in COMBAT_KINDS:
 			continue
 		var unit: Dictionary = entities[id]
-		if tick_number >= ends:
+		if rival_tick() >= ends:
 			if _distance(unit.pos, target) < _distance(unit.pos, home) and unit.job != "move":
 				_ai_issue_move(side, id, home)
 			continue
@@ -3521,6 +3593,17 @@ func is_explored(side: int, tile: Vector2i) -> bool:
 		return true
 	return team_mode and explored_tiles[ALLY if side == HUMAN else HUMAN if side == ALLY else SECOND_OPPONENT if side == COMPUTER else COMPUTER].has(tile)
 
+func _watch_center(observer: int, side: int) -> void:
+	if observer_sight.has(observer):
+		return
+	var plaza := (_point(content.map.district_min) + _point(content.map.district_max)) / 2
+	var view: Dictionary = _sight_for(plaza, PLAZA_SIGHT)
+	for tile in view:
+		visibility_counts[side][tile] = int(visibility_counts[side].get(tile, 0)) + 1
+		visible_tiles[side][tile] = true
+		explored_tiles[side][tile] = true
+	observer_sight[observer] = {"side": side, "pos": plaza, "radius": PLAZA_SIGHT, "sight": view}
+
 func _refresh_visibility() -> void:
 	var ids: Array = entities.keys()
 	ids.sort()
@@ -3551,14 +3634,12 @@ func _refresh_visibility() -> void:
 		if observer_sight.has(PLAZA_OBSERVER) and observer_sight[PLAZA_OBSERVER].side != district_side:
 			_remove_observer_sight(observer_sight[PLAZA_OBSERVER])
 			observer_sight.erase(PLAZA_OBSERVER)
-		if not observer_sight.has(PLAZA_OBSERVER):
-			var plaza := (_point(content.map.district_min) + _point(content.map.district_max)) / 2
-			var view: Dictionary = _sight_for(plaza, PLAZA_SIGHT)
-			for tile in view:
-				visibility_counts[district_side][tile] = int(visibility_counts[district_side].get(tile, 0)) + 1
-				visible_tiles[district_side][tile] = true
-				explored_tiles[district_side][tile] = true
-			observer_sight[PLAZA_OBSERVER] = {"side": district_side, "pos": plaza, "radius": PLAZA_SIGHT, "sight": view}
+		_watch_center(PLAZA_OBSERVER, district_side)
+	if moment:
+		# Half the city is filming it: both sides see the center from the first second.
+		for side in _sides():
+			live_observers[PLAZA_OBSERVER - 1 - side] = true
+			_watch_center(PLAZA_OBSERVER - 1 - side, side)
 	for id in observer_sight.keys():
 		if not live_observers.has(id):
 			_remove_observer_sight(observer_sight[id])

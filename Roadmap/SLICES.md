@@ -641,3 +641,11 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Changes the rules:** the host goes first; saved matches on those two maps stop loading.
 - **Acceptance:** `map_events_test`, `map_events_view_test`, hash fixtures, online rooms and replay integrations; every club between 30% and 70% on both maps.
 - **Status:** ✅ shipped 2027-01-01 · [PR #346](https://github.com/danybgoode/aomx/pull/346) · host `0f9d78c`, `public-0f9d78c8b5c3`, `pocket-0f9d78c8b5c3`, `android-0f9d78c8b5c3` ([release record](../docs/release/giant-axolotl-release-2027-01-01.md)).
+
+## Slice 93 — A link for every mission
+- **Goal:** somebody taps a picture of a giant axolotl and is in front of it within half a minute (owner, 2027-01-01: "being able to share them individually and having people landing on them directly would be great").
+- **Deliverables:** `/ajolote/` and `/emos-contra-punks/`, and `/en/axolotl/` and `/en/emos-vs-punks/`, each with its own title and picture for chats. They open the game on a match of that mission, with no opening and no menu. The map's clock starts late, so the moment comes at 0:30 and the center and the match's end come with it; both sides have fighters by then, the center is in sight, and the player's people are already picked. Somebody new gets the easiest rival, on its own slower clock, and one hint instead of the lessons. The result card offers "Share this mission". Whoever left a match halfway keeps it and is told. tally counts who arrives, starts and finishes each one.
+- **Not in:** missions against a friend (seed `mission-with-a-friend`), match day and the school visit.
+- **Changes the rules:** the host goes first, so these matches can be checked for the leaderboard.
+- **Acceptance:** `mission_links_test`, `tests/landing.test.mjs`, the hash fixtures unchanged for ordinary matches, `moment_report.gd` for how long they last and who wins, site check.
+- **Status:** 🔨 building.

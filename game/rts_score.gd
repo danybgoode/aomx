@@ -22,6 +22,8 @@ static func header(game: RefCounted) -> Dictionary:
 	var said := {"mode": "rts", "rules": Skirmish.GAME_VERSION, "seed": int(game.initial_seed), "map": game.map_id,
 		"club": game.factions[Skirmish.HUMAN], "rival": game.factions[Skirmish.COMPUTER], "level": game.ai_difficulty,
 		"objective": game.objective_id, "team": game.team_mode, "events": game.events_on}
+	if game.moment:
+		said["moment"] = true
 	if unfinished(game):
 		said["unfinished"] = true
 	return said
@@ -63,7 +65,7 @@ static func score(game: RefCounted) -> int:
 		return 0
 	match game.result:
 		"win":
-			return int(t.win) + roundi(float(t.fast) * (1.0 - clampf(float(game.tick_number) / float(game.content.objectives.draw_tick), 0.0, 1.0)))
+			return int(t.win) + roundi(float(t.fast) * (1.0 - clampf(float(game.city_tick()) / float(game.content.objectives.draw_tick), 0.0, 1.0)))
 		"draw":
 			return int(t.draw)
 	var standing := 0.0
@@ -73,7 +75,7 @@ static func score(game: RefCounted) -> int:
 			standing = clampf(float(e.hp) / float(game.max_health(e)), 0.0, 1.0)
 	if game.result == "":
 		# Half for how long you stayed, half for what you did to their Vecindad.
-		var far := (clampf(float(game.tick_number) / float(game.content.objectives.draw_tick), 0.0, 1.0) + 1.0 - standing) / 2.0
+		var far := (clampf(float(game.city_tick()) / float(game.content.objectives.draw_tick), 0.0, 1.0) + 1.0 - standing) / 2.0
 		return roundi(lerpf(float(t.unfinished.score), float(t.unfinished.most), far))
 	return int(t.loss) + roundi(float(t.damage) * (1.0 - standing))
 
@@ -93,7 +95,7 @@ static func verify(packed: Dictionary) -> Dictionary:
 	if not counts(game) and not unfinished(game):
 		return {"ok": false, "reason": "match_not_counted"}
 	var truth := header(game)
-	if packed.has("unfinished") and not truth.has("unfinished"):
+	if packed.has("unfinished") and not truth.has("unfinished") or packed.has("moment") and not truth.has("moment"):
 		return {"ok": false, "reason": "header_mismatch"}
 	for key in truth:
 		var said: Variant = packed.get(key)

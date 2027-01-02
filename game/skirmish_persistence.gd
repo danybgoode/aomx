@@ -152,7 +152,7 @@ static func restore(payload: Dictionary, validate_history: bool = true, validate
 		if not _validate_history(payload.command_log, payload.hash_checkpoints, state, loaded.data):
 			return _bad("save_history_invalid")
 	var selected_mission := str(state.get("mission_id", ""))
-	var game = Skirmish.new(state.factions[0], {}, int(state.initial_seed), state.ai_difficulty, map_id, state.factions[1], selected_mission, str(state.get("objective_id", "la_roma")), state.get("team_mode", false), state.events, seat)
+	var game = Skirmish.new(state.factions[0], {}, int(state.initial_seed), state.ai_difficulty, map_id, state.factions[1], selected_mission, str(state.get("objective_id", "la_roma")), state.get("team_mode", false), state.events, seat, state.has("moment"))
 	if game.team_mode:
 		for side in game._sides():
 			game.factions[side] = str(state.factions[side])
@@ -359,6 +359,8 @@ static func _validate_state(s: Dictionary, content: Dictionary, hash: String, se
 		for field in ["mission_hash", "mission_steps", "mission_result", "mission_boss"]:
 			if s.has(field):
 				return _bad("state_mission_invalid")
+	if s.has("moment") and (s.moment != true or not s.get("events") is bool or not Skirmish.moment_allowed(content.map_id, str(s.get("mission_id", "")), str(s.get("objective_id", "la_roma")), team_mode, s.events)):
+		return _bad("state_moment_invalid")
 	for key in ["tick", "district_progress", "next_id", "next_command", "rng_state", "initial_seed"]:
 		if not _integer(s.get(key), 1 if key in ["next_id", "next_command", "rng_state", "initial_seed"] else 0):
 			return _bad("state_" + key + "_invalid")

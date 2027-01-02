@@ -66,6 +66,7 @@ const Glass = preload("res://ui/glass.gd")
 const Feel = preload("res://ui/feel.gd")
 const StreetLife = preload("res://ui/street_life.gd")
 const MapEvents = preload("res://ui/map_events.gd")
+const MissionLinks = preload("res://mission_links.gd")
 const TERRAIN_MARGIN := 7
 const WONDER_LINE := "Defend it for 90 seconds to win."
 const BARK_SECONDS := 2.4
@@ -75,6 +76,7 @@ const RESULT_TIPS := {
 	"command_post_loss": "Keep two fighters near your post. Idle fighters defend what they can see.",
 	"command_post_win": "Siege units finish a post much faster.",
 	"time_limit": "Move up an age and attack before minute 10.",
+	"last_call_moment": "When time runs out, the center decides. Have fighters there before that.",
 	"last_call": "At 7 minutes the plaza decides. Have fighters there before the last call.",
 	"simultaneous_posts": "Leave a fighter at home when you attack.",
 	"wonder_loss": "Scout for the rival project and attack it while it counts down.",
@@ -107,6 +109,7 @@ var tabla: Tabla
 var tabla_path := "user://tabla.v1.json"
 var player_name_path := "user://player.v1.json"
 var dared := false
+var mission_link := ""  # MissionLinks: the next match is this mission
 var daily_fight := {}  # {club, rival, level, seed, day}: the next match is this fight of the day
 const Tabla = preload("res://rts_tabla.gd")
 const FunnelSync = preload("res://funnel_sync.gd")
@@ -530,7 +533,7 @@ func _ready() -> void:
 	_show_setup()
 	_update_hud()
 	call_deferred("_layout_setup")
-	_play_intro()
+	_open_mission_link()
 	_lift_the_curtain()
 
 var last_back := -1
@@ -828,6 +831,35 @@ func _lift_the_curtain() -> void:
 			await get_tree().process_frame
 		JavaScriptBridge.eval("window.laRomaReady && window.laRomaReady()", true)
 
+## Whoever comes from a mission's link lands in it: no opening, no menu. A match they left halfway is not thrown away for it.
+func _open_mission_link() -> void:
+	var key := MissionLinks.asked() if get_tree().current_scene == self else ""
+	if key.is_empty():
+		_play_intro()
+		return
+	PageCount.mission("open", key)
+	mission_link = key
+	if setup_resume.disabled:
+		_start_mission_link()
+	else:
+		setup_save_error.text = tr("The match you left is still here. The big button starts this one: %s.") % tr(Canon.city(MissionLinks.ALL[key].event).name)
+
+func _start_mission_link() -> void:
+	_choose_mode(0)
+	_start_match(selected_faction, selected_difficulty if learned else "learner")
+	# Their people are already picked, and the camera sits between them and the show: one tap sends them.
+	var crew := _crew("fighters")
+	var middle := Vector2i.ZERO
+	for id in crew:
+		middle += sim.entities[id].pos
+	if not crew.is_empty():
+		selected_ids = crew
+		selected_id = crew[0]
+		# On a phone the message covers the top of the street, so the show sits lower.
+		_navigate_minimap((middle / crew.size() + _center_tile() * 2) / 3 - (Vector2i(3, 3) if hud_ui.is_compact() else Vector2i.ZERO))
+	_update_hud()
+	hud_ui.show_notice(tr("Send your fighters to %s. Alone there for %d seconds, you win.") % [tr(CENTER_NAMES[sim.map_id]), int(sim.content.objectives.district_hold_ticks / 10)], true, _center_tile())
+
 ## Only for a person opening the game: a client built inside a test, a replay or another scene goes straight to work.
 func _play_intro() -> void:
 	if get_tree().current_scene != self or DisplayServer.get_name() == "headless" or art_style != "pixel" or reduced_motion or invite_code != "" or intro_seen and TouchWords.on_phone():
@@ -991,6 +1023,7 @@ func _restart_match() -> void:
 	team_mode = sim.team_mode
 	if tabla != null and tabla.dailies.has(match_id):
 		daily_fight = {"club": sim.factions[Skirmish.HUMAN], "rival": sim.factions[Skirmish.COMPUTER], "level": sim.ai_difficulty, "seed": sim.initial_seed, "day": tabla.dailies[match_id]}
+	mission_link = MissionLinks.of(sim)
 	_start_match(sim.factions[Skirmish.HUMAN], sim.ai_difficulty)
 	hud_ui.show_notice("New match started")
 
@@ -1183,6 +1216,7 @@ func _build_home(layer: CanvasLayer) -> void:
 func _setup_navigation_action(action: String) -> void:
 	match action:
 		"quick", "campaign", "multiplayer", "tabla", "help":
+			mission_link = ""
 			hud_ui.diagnostics.hide()
 			home_section = action
 			home.more_open = false
@@ -1231,7 +1265,8 @@ func _open_tabla() -> void:
 	hud_ui.device_name.taken.connect(func() -> void: tabla.look(home.tabla.which))
 	home.tabla.share_pressed.connect(func() -> void: home.tabla.say_shared(tabla.share()))
 	hud_ui.share_requested.connect(func() -> void:
-		var said: String = tabla.share()
+		var key := MissionLinks.of(sim)
+		var said: String = tabla.share() if key.is_empty() else tabla.hand_over(tr(str(MissionLinks.ALL[key].share)), MissionLinks.address(key), "Link copied. Paste it in the group chat.")
 		if not said.is_empty():
 			hud_ui.result_points.text = tr(said))
 	hud_ui.fight_again_requested.connect(_restart_match)
@@ -1276,6 +1311,9 @@ func _start_daily() -> void:
 	_start_match(daily_fight.club)
 
 func _press_start() -> void:
+	if not mission_link.is_empty():
+		_start_mission_link()
+		return
 	if home_section == "tabla":
 		_start_daily()
 		return
@@ -2125,8 +2163,10 @@ func _send_game_order(kind: String, actor_id: int, target: Variant) -> Dictionar
 func _start_match(faction: String, difficulty: String = "") -> void:
 	var daily := daily_fight
 	daily_fight = {}
-	var quick := _playing_quick() or not daily.is_empty()
-	if not campaign_mode and not quick and selected_objective == "wonder" and not _wonder_allowed():
+	var link := mission_link
+	mission_link = ""
+	var quick := link.is_empty() and (_playing_quick() or not daily.is_empty())
+	if link.is_empty() and not campaign_mode and not quick and selected_objective == "wonder" and not _wonder_allowed():
 		setup_save_error.text = "Wonder is currently unavailable. Choose La Roma or Conquest."
 		return
 	if online_client != null:
@@ -2139,15 +2179,15 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	replay_frame_count = 0
 	replay_button.hide()
 	var level: String = daily.level if not daily.is_empty() else selected_difficulty if difficulty.is_empty() else difficulty
-	if daily.is_empty() and remember_fight and not campaign_mode and not team_mode:
+	if daily.is_empty() and link.is_empty() and remember_fight and not campaign_mode and not team_mode:
 		var fight := {"club": faction, "map": selected_map, "spice": level}
 		if fight != last_fight:
 			last_fight = fight
 			_save_ui_settings()
 	# The city leaves a first match alone: a march or a downpour is one lesson too many, and could lose it.
 	var first := quick and not learned and daily.is_empty()
-	var map_seed: int = daily.seed if not daily.is_empty() else next_map_seed if (quick or selected_map in RulesContent.EXPANSION_MAP_IDS) and not campaign_mode else 1
-	sim = Skirmish.new(faction, {}, map_seed, level, RulesContent.QUICK_MAP if quick else selected_map, daily.get("rival", selected_opponent), selected_mission if campaign_mode else "", "la_roma" if campaign_mode or quick else selected_objective, team_mode, not daily.is_empty() or city_events and not campaign_mode and not first)
+	var map_seed: int = daily.seed if not daily.is_empty() else next_map_seed if (quick or not link.is_empty() or selected_map in RulesContent.EXPANSION_MAP_IDS) and not campaign_mode else 1
+	sim = Skirmish.new(faction, {}, map_seed, level, RulesContent.QUICK_MAP if quick else MissionLinks.ALL[link].map if not link.is_empty() else selected_map, daily.get("rival", selected_opponent), selected_mission if campaign_mode else "", "la_roma" if campaign_mode or quick or not link.is_empty() else selected_objective, team_mode, not daily.is_empty() or not link.is_empty() or city_events and not campaign_mode and not first, 0, not link.is_empty())
 	one_minute_said = false
 	hud_ui.hide_needs()
 	if first:
@@ -2195,7 +2235,7 @@ func _start_match(faction: String, difficulty: String = "") -> void:
 	_reset_zoom()
 	_navigate_minimap(_starting_camera_tile())
 	order_flash_seconds = 0.0
-	PageCount.match_started("rts", "campaign" if campaign_mode else "solo")
+	PageCount.match_started("rts", "campaign" if campaign_mode else "solo" if link.is_empty() else "mission_" + link)
 	if campaign_mode:
 		if selected_mission == CampaignMissions.FINALE:
 			var started := outbox.queue("match_started", match_id, "", false, "campaign", selected_mission)
@@ -2318,6 +2358,8 @@ func _process(delta: float) -> void:
 		if tabla != null:
 			tabla.finished(sim, match_id)
 		var saved: Dictionary = outbox.queue("match_completed", match_id, sim.result, false, "solo", "", sim.objective_id)
+		if sim.moment:
+			PageCount.mission("end", MissionLinks.of(sim))
 		if funnel_sync != null:
 			funnel_sync.kick()
 		completion_queued = saved.ok
@@ -4203,9 +4245,9 @@ func _event_plain(id: String) -> String:
 
 ## Heard twice: 20 seconds before, so there is time to do something about it, and when it starts.
 func _observe_city_event() -> void:
-	if sim.is_quick() and not one_minute_said and sim.result == "" and int(sim.content.objectives.draw_tick) - sim.tick_number <= 600:
+	if sim.is_timed() and not one_minute_said and sim.result == "" and sim.time_left() <= 600:
 		one_minute_said = true
-		hud_ui.show_notice("One minute left. Whoever has the plaza wins.", true, _center_tile())
+		hud_ui.show_notice("One minute left. Whoever has the plaza wins." if sim.is_quick() else "One minute left. Whoever has the center wins.", true, _center_tile())
 	var event: Dictionary = sim.city_event()
 	var now := "" if event.is_empty() else "%s:%s" % [event.id, "on" if event.left > 0 else "soon"]
 	if now == last_city_event:
@@ -4300,8 +4342,8 @@ func _update_hud() -> void:
 		selected_id = -1
 		selected_ids.clear()
 	# The short match counts down: what matters is how much is left.
-	var seconds := ceili(float(maxi(0, int(sim.content.objectives.draw_tick) - sim.tick_number)) / 10.0) if sim.is_quick() else floori(float(sim.tick_number) / 10.0)
-	ui.timer_label.get_parent().tooltip_text = "Time left. At zero, whoever has the plaza wins" if sim.is_quick() else "Match time"
+	var seconds := ceili(float(sim.time_left()) / 10.0) if sim.is_timed() else floori(float(sim.tick_number) / 10.0)
+	ui.timer_label.get_parent().tooltip_text = "Time left. At zero, whoever has the plaza wins" if sim.is_quick() else "Time left. At zero, whoever has the center wins" if sim.is_timed() else "Match time"
 	ui.timer_label.text = "%02d:%02d" % [seconds / 60, seconds % 60]
 	ui.club = sim.factions[Skirmish.HUMAN]
 	_refresh_worker_call()
@@ -4485,7 +4527,7 @@ func _update_hud() -> void:
 			ui.show_act_result(tr("DEFEAT"), tr(str(Canon.age(str(sim.mission_definition.age)).joke)), "TRY AGAIN", _story_frames(act), reduced_motion)
 		ui._layout_dialogs()
 	elif sim.result != "":
-		ui.show_result(sim.result, sim.result_reason, str(RESULT_TIPS.get("%s_%s" % [sim.result_reason, sim.result], RESULT_TIPS.get("last_call" if sim.is_quick() and (sim.result_reason == "time_limit" or sim.result_reason.begins_with("last_call")) else sim.result_reason, ""))))
+		ui.show_result(sim.result, sim.result_reason, str(RESULT_TIPS.get("%s_%s" % [sim.result_reason, sim.result], RESULT_TIPS.get("last_call_moment" if sim.moment and sim.result_reason.begins_with("last_call") else "last_call" if sim.is_quick() and (sim.result_reason == "time_limit" or sim.result_reason.begins_with("last_call")) else sim.result_reason, ""))))
 		if sim.objective_id == "conquest":
 			ui.result_reason.text = tr("Conquest • %s") % tr(ui.result_reason.text)
 		elif sim.objective_id == "wonder":
@@ -4498,7 +4540,8 @@ func _update_hud() -> void:
 				wonder_result = ui.result_reason.text
 			ui.result_reason.text = tr("Wonder • %s") % tr(wonder_result)
 		if tabla != null:
-			ui.show_points(tabla.words(match_id), tabla.dailies.has(match_id), tabla.dailies.has(match_id) and tabla.can_share())
+			var fight_of_day: bool = tabla.dailies.has(match_id)
+			ui.show_points(tabla.words(match_id), fight_of_day or sim.moment, sim.moment or fight_of_day and tabla.can_share(), sim.moment)
 	else:
 		ui.show_result("", "")
 		if order_flash_seconds > 0 and not order_flash_text.is_empty():
@@ -5764,8 +5807,8 @@ func _map_event_second() -> float:
 	var rule: Dictionary = sim.content.map.get("happening", {})
 	if not sim.events_on or rule.is_empty():
 		return -999.0
-	var turn := maxi(0, floori(float(sim.tick_number - int(rule.first) + int(rule.notice)) / float(rule.every)))
-	return float(sim.tick_number - int(rule.first) - turn * int(rule.every)) * TICK_SECONDS + accumulator + online_ahead
+	var turn := maxi(0, floori(float(sim.city_tick() - int(rule.first) + int(rule.notice)) / float(rule.every)))
+	return float(sim.city_tick() - int(rule.first) - turn * int(rule.every)) * TICK_SECONDS + accumulator + online_ahead
 
 func _step_map_event(passed: float) -> void:
 	var second := _map_event_second()
@@ -5951,6 +5994,8 @@ func _pass_by(art_id: String, pose: String, tile: Vector2, flip: bool, said: Str
 	for near: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
 		if sim.is_visible(Skirmish.HUMAN, Vector2i((tile + near).round())):
 			seen += 0.2
+	if sim.moment and tile.distance_to(Vector2(_center_tile())) < 9.0:
+		seen = 1.0  # a mission's own crowd shows whole, even behind the station
 	if seen < 0.15:
 		return
 	var texture: Texture2D = drawn.texture if not drawn.is_empty() else art.texture(art_id)

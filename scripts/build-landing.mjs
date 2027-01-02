@@ -37,6 +37,11 @@ const locales = readdirSync(join(landing, 'i18n'))
   .filter((f) => f.endsWith('.json'))
   .map((f) => ({ file: f, data: JSON.parse(readFileSync(join(landing, 'i18n', f), 'utf8')) }));
 
+// One link per mission and language: its picture and its words for the chat, then straight into that mission.
+// The same addresses are in game/mission_links.gd, for the share button.
+const missionPages = locales.flatMap(({ data }) => ['ajolote', 'emos'].map((key) => ({ ...data.missions[key], key,
+  lang: data.meta.lang, short: data.meta.lang.slice(0, 2), locale: data.meta.lang.startsWith('es') ? 'es_MX' : 'en_US' })));
+
 const errors = [];
 const warnings = [];
 
@@ -153,6 +158,7 @@ function sitemap() {
   const pressAlternates = locales.map((l) => `<xhtml:link rel="alternate" hreflang="${l.data.meta.lang}" href="${l.data.press.url}"/>`).join('');
   const urls = [...locales.map((l) => `<url><loc>${l.data.meta.url}</loc>${alternates}</url>`),
     ...locales.map((l) => `<url><loc>${l.data.press.url}</loc>${pressAlternates}</url>`),
+    ...missionPages.map((page) => `<url><loc>${origin}/${page.path}</loc></url>`),
     ...Object.keys(englishLinks).map(gamePath).map((path) => `<url><loc>${origin}${path}</loc></url>`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 }
@@ -237,6 +243,11 @@ for (const [game, words] of Object.entries(englishLinks)) {
   const dir = join(outDir, 'en', gamePath(game));
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), door.replace(/%([A-Z]+)%/g, (_, key) => key === 'GAME' ? game : words[key] ?? (key === 'CARD' ? game : undefined)));
+}
+const missionDoor = readFileSync(join(landing, 'src', 'mission.html'), 'utf8');
+for (const page of missionPages) {
+  mkdirSync(join(outDir, page.path), { recursive: true });
+  writeFileSync(join(outDir, page.path, 'index.html'), missionDoor.replace(/%([A-Z]+)%/g, (_, key) => page[key.toLowerCase()]));
 }
 writeFileSync(join(outDir, 'sitemap.xml'), sitemap());
 writeFileSync(join(outDir, 'llms.txt'), llms(locales.find((l) => l.data.meta.lang === 'en').data));

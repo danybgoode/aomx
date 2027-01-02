@@ -846,5 +846,24 @@
     "othersTitle": "The other two games",
     "others": "Battle for La Roma Pocket is a set of short one-handed games. Meteoro is online toy-car racing. Both are free too.",
     "home": "Go to the game's page"
+  },
+  "missions": {
+    "ajolote": {
+      "path": "en/axolotl/",
+      "title": "The city got axolotled · Battle for La Roma",
+      "description": "A giant axolotl is painting La Roma purple. Your crew is already on the street: jump right in, free, nothing to install.",
+      "hook": "The city got<br><b>axolotled</b>",
+      "alt": "A giant axolotl crosses the plaza of La Romita leaving purple paint, with the Battle for La Roma logo",
+      "play": "Play: The city got axolotled"
+    },
+    "emos": {
+      "path": "en/emos-vs-punks/",
+      "title": "Emos vs punks at the roundabout · Battle for La Roma",
+      "description": "It was going to be a fight. Then somebody brought a drum. Take the Insurgentes roundabout: jump right in, free, nothing to install.",
+      "hook": "Emos vs punks<br><b>at the roundabout</b>",
+      "alt": "Emos and punks face to face at the Insurgentes roundabout, with the Battle for La Roma logo",
+      "play": "Play: Emos vs punks"
+    },
+    "pill": "Jump right in, free"
   }
 }

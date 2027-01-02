@@ -4447,6 +4447,14 @@ msgstr ""
 msgid "Your hold"
 msgstr ""
 
+#: mission_links.gd
+msgid "A giant axolotl is painting La Roma purple, and I was there:"
+msgstr ""
+
+#: mission_links.gd
+msgid "Emos against punks at the Insurgentes roundabout, and I sold them water:"
+msgstr ""
+
 #: multiplayer_client.gd
 msgid "All the rooms are taken right now. Try again in a few minutes."
 msgstr ""
@@ -9055,6 +9063,10 @@ msgid "Leave target mode"
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Link copied. Paste it in the group chat."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Loading match…"
 msgstr ""
 
@@ -9323,6 +9335,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "One active Wonder per side"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "One minute left. Whoever has the center wins."
 msgstr ""
 
 #: skirmish_main.gd
@@ -9763,6 +9779,11 @@ msgstr ""
 
 #: skirmish_main.gd
 #, c-format
+msgid "Send your fighters to %s. Alone there for %d seconds, you win."
+msgstr ""
+
+#: skirmish_main.gd
+#, c-format
 msgid "SERVED %s"
 msgstr ""
 
@@ -9929,6 +9950,11 @@ msgid "The match host ended this match (%s). No result was recorded."
 msgstr ""
 
 #: skirmish_main.gd
+#, c-format
+msgid "The match you left is still here. The big button starts this one: %s."
+msgstr ""
+
+#: skirmish_main.gd
 msgid "The Metro opens with your Godín age."
 msgstr ""
 
@@ -10035,6 +10061,10 @@ msgid "Three in line is the limit. Wait for one to come out, or cancel one."
 msgstr ""
 
 #: skirmish_main.gd
+msgid "Time left. At zero, whoever has the center wins"
+msgstr ""
+
+#: skirmish_main.gd
 msgid "Time left. At zero, whoever has the plaza wins"
 msgstr ""
 
@@ -10079,6 +10109,10 @@ msgstr ""
 
 #: skirmish_main.gd
 msgid "Watch replay"
+msgstr ""
+
+#: skirmish_main.gd
+msgid "When time runs out, the center decides. Have fighters there before that."
 msgstr ""
 
 #: skirmish_main.gd
@@ -10174,6 +10208,10 @@ msgstr ""
 
 #: skirmish.gd
 msgid "2v2 requires a solo Conquest match on a map with four homes."
+msgstr ""
+
+#: skirmish.gd
+msgid "A moment needs a map with one, in a plain match with surprises."
 msgstr ""
 
 #: skirmish.gd
@@ -10588,6 +10626,10 @@ msgstr ""
 
 #: ui/battle_hud.gd
 msgid "Settings, new match and main menu"
+msgstr ""
+
+#: ui/battle_hud.gd
+msgid "Share this mission"
 msgstr ""
 
 #: ui/battle_hud.gd

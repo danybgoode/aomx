@@ -7,4 +7,4 @@ const MATCH_ENDPOINT := "http://127.0.0.1:8790"
 const TEST_ACCOUNT := true
 const CHANNEL := "development"
 const BUILD_ID := "local-debug"
-const SIMULATION_HASH := "1a6429ecdc9dbd2752c847190878aaad1837e66e45fe796ca027547f74ceaca5"
+const SIMULATION_HASH := "32329f0dfbb3eb83b1f120bbef21387f461237c370c70afd3105c6c3418f005a"

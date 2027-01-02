@@ -197,8 +197,9 @@ func challenge_link() -> String:
 
 ## Hands the challenge to WhatsApp or whatever the phone offers. Says what happened, if the player has to know.
 func share() -> String:
-	var link := challenge_link()
-	var text := tr("I made %s in today's fight in Battle for La Roma. Same clubs, same streets. Beat that:") % GameText.number(int(best.score))
+	return hand_over(tr("I made %s in today's fight in Battle for La Roma. Same clubs, same streets. Beat that:") % GameText.number(int(best.score)), challenge_link(), "Challenge copied. Paste it in the group chat.")
+
+static func hand_over(text: String, link: String, copied: String) -> String:
 	if OS.has_feature("web") and JavaScriptBridge.eval("!!navigator.share && navigator.maxTouchPoints > 0", true) == true:
 		JavaScriptBridge.eval("navigator.share({text:%s,url:%s}).catch(function(){})" % [JSON.stringify(text), JSON.stringify(link)], true)
 		return ""
@@ -206,7 +207,7 @@ func share() -> String:
 		OS.shell_open("https://wa.me/?text=" + (text + " " + link).uri_encode())
 		return ""
 	DisplayServer.clipboard_set(text + " " + link)
-	return "Challenge copied. Paste it in the group chat."
+	return copied
 
 ## A code for another device, or {"ok": false}.
 func give_name() -> Dictionary:

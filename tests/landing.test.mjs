@@ -88,6 +88,27 @@ test('every game has a link per language, and both open the same game', () => {
   for (const text of spanish) assert.doesNotMatch(text, /Build your|Play free|nothing to install|Race your|Five short/, 'the Spanish links are only in Spanish');
 });
 
+test('every mission has a link per language that lands right in it, and the share button sends the same ones', () => {
+  const out = mkdtempSync(join(tmpdir(), 'landing-'));
+  execFileSync(process.execPath, ['scripts/build-landing.mjs', '--out', out], { stdio: 'pipe' });
+  const game = readFileSync('game/mission_links.gd', 'utf8');
+  const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
+  for (const lang of ['es-MX', 'en']) {
+    const { missions } = JSON.parse(readFileSync(`landing/i18n/${lang}.json`, 'utf8'));
+    for (const key of ['ajolote', 'emos']) {
+      const { path, title } = missions[key];
+      const page = readFileSync(join(out, path, 'index.html'), 'utf8');
+      const picture = `assets/share-mision-${key}-${lang.slice(0, 2)}.jpg`;
+      assert.ok(page.includes(`location.replace('/play/rts/?mision=${key}')`) && page.includes(`<html lang="${lang}">`));
+      assert.ok(page.includes(`property="og:title" content="${title}"`) && page.includes(`content="https://battleforlaroma.com/${picture}"`));
+      assert.ok(page.includes(`property="og:url" content="https://battleforlaroma.com/${path}"`) && sitemap.includes(`<loc>https://battleforlaroma.com/${path}</loc>`));
+      assert.doesNotMatch(page, /%[A-Z]+%|undefined/);
+      assert.ok(readFileSync(join(out, picture)).length < 300 * 1024, 'WhatsApp drops heavy pictures');
+      assert.ok(game.includes(`"${key}": {`) && game.includes(`"${path}"`), 'the game shares this address');
+    }
+  }
+});
+
 test('the first address sends pages to the new one and nothing else changes', async () => {
   const { default: worker } = await import('../landing/static/_worker.js');
   const env = { ASSETS: { fetch: async () => new Response('page') } };
