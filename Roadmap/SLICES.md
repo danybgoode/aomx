@@ -640,4 +640,4 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Not in:** the first match with lessons, the campaign, and matches with surprises off.
 - **Changes the rules:** the host goes first; saved matches on those two maps stop loading.
 - **Acceptance:** `map_events_test`, `map_events_view_test`, hash fixtures, online rooms and replay integrations; every club between 30% and 70% on both maps.
-- **Status:** in review
+- **Status:** ✅ shipped 2027-01-01 · [PR #346](https://github.com/danybgoode/aomx/pull/346) · host `0f9d78c`, `public-0f9d78c8b5c3`, `pocket-0f9d78c8b5c3`, `android-0f9d78c8b5c3` ([release record](../docs/release/giant-axolotl-release-2027-01-01.md)).
