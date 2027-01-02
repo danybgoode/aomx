@@ -140,6 +140,8 @@ static func row(entry: Dictionary) -> Control:
 	who.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(who)
+	if entry.get("unfinished") == true:
+		line.add_child(Kit.label("Not finished", 13, Kit.MUTED))
 	line.add_child(Kit.label(str(int(entry.points)), 15, Kit.GREEN if me else Kit.CREAM, true))
 	return holder
 
@@ -153,7 +155,7 @@ static func how_points(host: Control) -> void:
 		"Harder settings are worth more, up to twice: Hora Pico's levels and streets, 30 Turnos' computer level and rivals, later Mudanza trucks, Bronca's computer level and ranked matches.",
 		"Playing with fewer people unlocked adds a little; boosters take some away.",
 		"Your week is your 2 best matches per game per day, so a few matches every day beat one long night.",
-		"In Battle for La Roma, the big game, your matches against the computer count too.",
+		"In Battle for La Roma, the big game, your matches against the computer count too. Leaving one halfway earns 5 to 25 points until you finish it.",
 		"Only matches the server can replay count. The week resets on Monday, Mexico City time."]:
 		body.add_child(Kit.paragraph(line, 15))
 	var ok := Kit.button("Got it", "go", 18)

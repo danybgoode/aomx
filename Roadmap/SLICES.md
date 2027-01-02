@@ -623,3 +623,12 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Acceptance:** `rts-tabla:integration`, the menu and phone layout tests hold.
 - **Not doing:** changes to points or rules; a leaderboard on the website.
 - **Status:** ✅ shipped 2027-01-01 · [PR #341](https://github.com/danybgoode/aomx/pull/341) · client only, `public-ba001e34cd8d`, `pocket-ba001e34cd8d` ([release record](../docs/release/leaderboard-page-release-2027-01-01.md)).
+
+## Slice 91 — Matches left halfway count a little, and we see where people leave
+- **Goal:** the leaderboard has life even though most people leave before the end, and we learn when they leave.
+- **Inputs:** since 2026-12-13, 18 solo matches started and 6 finished; the owner's yes of 2027-01-01.
+- **Deliverables:** a solo match left for the menu, restarted or closed with the tab is sent and replayed like any other, and earns 5 to 25 points, always less than losing it; under a minute or under five orders earns nothing. The board says "Not finished". The same match left again or finished replaces what it had. Solo matches mark minutes 1, 2, 3, 5, 8 and 12 in the funnel.
+- **Not counted:** days played, the colonias' fight, challenges and every North Star reading still need a finished match.
+- **Acceptance:** `npm test`, `rts_score_test`, `outbox_test`, `rts-tabla:integration` (left from the menu, resumed and finished, closed tab).
+- **Order:** the host and the ingest go first; an older ingest refuses the minute marks.
+- **Status:** 🏗 In progress.

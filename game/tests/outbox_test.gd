@@ -70,6 +70,13 @@ func _initialize() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(clock_path))
 	if not failed:
 		print("Godot outbox checks passed: durable open/start, restart, sequence, receipts, attention")
+	var minutes = Outbox.new("user://funnel-outbox-minutes-%d.json" % Time.get_ticks_usec())
+	minutes.queue("game_opened")
+	minutes.queue("match_started", "prototype_match_0001")
+	check(minutes.queue("match_minute_1", "prototype_match_0001").ok and minutes.queue("match_minute_1", "prototype_match_0001").existing, "a minute of play is marked once")
+	check(minutes.queue("match_minute_2", "prototype_match_0001").ok, "and the next one too")
+	check(minutes.queue("match_minute_1", "prototype_match_0009").reason == "missing_match_start", "never without a start")
+	check(not minutes.queue("match_minute_4", "prototype_match_0001").ok and not minutes.queue("match_minute_3", "prototype_match_0001", "", false, "multiplayer").ok, "nor another minute, nor an online match")
 	quit(1 if failed else 0)
 
 func check(ok: bool, label: String) -> void:

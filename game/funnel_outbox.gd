@@ -6,6 +6,8 @@ const WonderFlagCache = preload("res://wonder_flag_cache.gd")
 const SCHEMA_VERSION := 1
 const GAME_VERSION := "godot-4.7.2-skirmish-1"
 const CONTENT_VERSION := "la-roma-prototype-1"
+## Minutes of play that a solo match marks as it goes, so we can see where people leave.
+const MINUTES := [1, 2, 3, 5, 8, 12]
 const POCKET_MODES := ["pleito", "hora_pico", "bronca", "turnos", "mudanza"]
 
 var filename: String
@@ -43,7 +45,7 @@ func queue_open_for_launch() -> Dictionary:
 	return queue("game_opened", "", "", not last_open.is_empty())
 
 func queue(type: String, match_id: String = "", result: String = "", new_session: bool = false, mode: String = "solo", mission_id: String = "", objective_id: String = "la_roma", wonder_flag_version: int = -1, wonder_exposure_proof: String = "", surface: String = "") -> Dictionary:
-	if state.is_empty() or type not in ["game_opened", "match_started", "match_completed", "campaign_mission_completed", "wonder_match_completed", "board_viewed"]:
+	if state.is_empty() or type not in ["game_opened", "match_started", "match_completed", "campaign_mission_completed", "wonder_match_completed", "board_viewed"] + MINUTES.map(func(minute: int) -> String: return "match_minute_%d" % minute):
 		return {"ok": false, "reason": "outbox_unavailable"}
 	if mode not in ["solo", "multiplayer", "campaign"] + POCKET_MODES:
 		return {"ok": false, "reason": "invalid_mode"}
@@ -69,7 +71,9 @@ func queue(type: String, match_id: String = "", result: String = "", new_session
 		return {"ok": false, "reason": "invalid_result"}
 	if type not in ["match_completed", "campaign_mission_completed", "wonder_match_completed"] and not result.is_empty():
 		return {"ok": false, "reason": "unexpected_result"}
-	if type == "match_completed" and not state.events.any(func(item: Dictionary) -> bool:
+	if type.begins_with("match_minute_") and (mode != "solo" or objective_id == "wonder"):
+		return {"ok": false, "reason": "invalid_mode"}
+	if (type == "match_completed" or type.begins_with("match_minute_")) and not state.events.any(func(item: Dictionary) -> bool:
 		return item.event.type == "match_started" and item.event.get("match_id", "") == match_id):
 		return {"ok": false, "reason": "missing_match_start"}
 	if type == "wonder_match_completed" and not state.events.any(func(item: Dictionary) -> bool:

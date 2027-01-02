@@ -66,7 +66,7 @@ func _init() -> void:
 	HudSkin.set_kind(share, "chosen")
 	share.pressed.connect(func() -> void: share_pressed.emit())
 	share_note = _words(today, "", 15, HudSkin.PAPER_MUTED)
-	_words(self, "Every match against the computer that you finish earns points. A win at Roja is worth about 200, and Habanero more. Your two best of each day count, and the week starts again on Monday.", 14, HudSkin.PAPER_MUTED)
+	_words(self, "Every match against the computer that you finish earns points. A win at Roja is worth about 200, and Habanero more. Leaving one halfway earns 5 to 25 until you finish it. Your two best of each day count, and the week starts again on Monday.", 14, HudSkin.PAPER_MUTED)
 	you = _words(self, "", 17)
 	you.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
@@ -149,6 +149,11 @@ func _fill(rows: VBoxContainer, board: Dictionary, value: String, places: int) -
 		who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		HudSkin.label(who, 16, ink)
 		row.add_child(who)
+		if entry.get("unfinished") == true:
+			var half := Label.new()
+			half.text = "Not finished"
+			HudSkin.label(half, 14, HudSkin.PAPER_MUTED)
+			row.add_child(half)
 		var made := Label.new()
 		made.text = GameText.number(int(entry[value]))
 		HudSkin.label(made, 16, ink)
@@ -201,7 +206,7 @@ func refresh() -> void:
 	var asking: String = tr("Loading the leaderboard…") if tabla.looking else tr(tabla.problem)
 	today_words.text = asking if today.is_empty() else tr("Nobody has played it yet. Go first.") if int(today.players) == 0 else tr("Players today: %d") % int(today.players)
 	_fill(today_rows, today, "score", TODAY_PLACES)
-	week_words.text = asking if week.is_empty() else tr("Nobody is on it yet. Finish a match to be first.") if int(week.players) == 0 else tr("Players this week: %d") % int(week.players)
+	week_words.text = asking if week.is_empty() else tr("Nobody is on it yet. Play a match to be first.") if int(week.players) == 0 else tr("Players this week: %d") % int(week.players)
 	_fill(week_rows, week, "points", WEEK_PLACES)
 	var alias := str(today.get("alias", week.get("alias", "")))
 	you.visible = not alias.is_empty()

@@ -7337,8 +7337,8 @@ msgid "How points work"
 msgstr "How points work"
 
 #: pocket/tabla.gd
-msgid "In Battle for La Roma, the big game, your matches against the computer count too."
-msgstr "In Battle for La Roma, the big game, your matches against the computer count too."
+msgid "In Battle for La Roma, the big game, your matches against the computer count too. Leaving one halfway earns 5 to 25 points until you finish it."
+msgstr "In Battle for La Roma, the big game, your matches against the computer count too. Leaving one halfway earns 5 to 25 points until you finish it."
 
 #: pocket/tabla.gd ui/tabla_page.gd
 msgid "Loading the leaderboard…"
@@ -7347,6 +7347,10 @@ msgstr "Loading the leaderboard…"
 #: pocket/tabla.gd
 msgid "Nobody's on the board yet. Finish any match to be first."
 msgstr "Nobody's on the board yet. Finish any match to be first."
+
+#: pocket/tabla.gd ui/tabla_page.gd
+msgid "Not finished"
+msgstr "Not finished"
 
 #: pocket/tabla.gd
 msgid "Only matches the server can replay count. The week resets on Monday, Mexico City time."
@@ -11125,16 +11129,16 @@ msgid "All our games"
 msgstr "All our games"
 
 #: ui/tabla_page.gd
-msgid "Every match against the computer that you finish earns points. A win at Roja is worth about 200, and Habanero more. Your two best of each day count, and the week starts again on Monday."
-msgstr "Every match against the computer that you finish earns points. A win at Roja is worth about 200, and Habanero more. Your two best of each day count, and the week starts again on Monday."
+msgid "Every match against the computer that you finish earns points. A win at Roja is worth about 200, and Habanero more. Leaving one halfway earns 5 to 25 until you finish it. Your two best of each day count, and the week starts again on Monday."
+msgstr "Every match against the computer that you finish earns points. A win at Roja is worth about 200, and Habanero more. Leaving one halfway earns 5 to 25 until you finish it. Your two best of each day count, and the week starts again on Monday."
 
 #: ui/tabla_page.gd
 msgid "Nobody has played it yet. Go first."
 msgstr "Nobody has played it yet. Go first."
 
 #: ui/tabla_page.gd
-msgid "Nobody is on it yet. Finish a match to be first."
-msgstr "Nobody is on it yet. Finish a match to be first."
+msgid "Nobody is on it yet. Play a match to be first."
+msgstr "Nobody is on it yet. Play a match to be first."
 
 #: ui/tabla_page.gd
 #, c-format

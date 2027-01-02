@@ -9,7 +9,7 @@ The unified public game is available [in the browser and for macOS on itch.io](h
 - [Global game design document v0.3](docs/design/GDD.md), [architecture and capability review](docs/architecture-review-2026-10-16.md), and [full-game build path](Roadmap/full-game-build-path.md)
 - [Local artwork inventory and integration rules](docs/art/reference-inventory.md)
 - [Product roadmap](Roadmap/README.md)
-- [Approved strategy](Roadmap/00-strategy/pmf-narrative.md)
+- The strategy narrative is private since 2027-01-01 (`Roadmap/00-strategy/pmf-narrative.md`, kept out of this public repo)
 - [North Star and launch measurement plan](Roadmap/00-strategy/north-star.md)
 - [Golden Frijoles build order](Roadmap/00-ideas/BUILD-ORDER.md) and [first approved build: launch funnel](Roadmap/09-platform-and-measurement/track-launch-play-funnel/README.md)
 - [Engine feasibility investigation](docs/technical-feasibility.md) and [engine decision](docs/architecture-decisions/001-engine-selection.md)

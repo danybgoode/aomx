@@ -2,7 +2,7 @@
 
 > **Mission:** Make a deep, approachable real-time strategy game about regional civilizations competing for control of a fictional Mexico City, with La Roma as the ultimate prize.
 
-This folder is the product source of truth. The [strategy](00-strategy/pmf-narrative.md), [North Star](00-strategy/north-star.md), and [risk validation](00-strategy/risk-validation.md) are agreed starting points. Claims marked as assumptions still need evidence.
+This folder is the product source of truth. The strategy narrative (private, `00-strategy/pmf-narrative.md`), [North Star](00-strategy/north-star.md), and [risk validation](00-strategy/risk-validation.md) are agreed starting points. Claims marked as assumptions still need evidence.
 
 The [GDD v0.3](../docs/design/GDD.md) is the global design target for the complete standalone RTS. The [architecture and capability review](../docs/architecture-review-2026-10-16.md) separates that target from verified prototype behavior, and the [full-game build path](full-game-build-path.md) records substantive dependency-ordered future work. The GDD does not change funded epic scope by itself. The owner chose Age of Empires II: Definitive Edition as the fidelity reference and confirmed commercial rights to the three local art sets on 2026-10-16. The [art inventory](../docs/art/reference-inventory.md) records how those references can enter a production asset pipeline.
 

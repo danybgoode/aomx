@@ -11,10 +11,18 @@ export class MemoryPocketStore {
     return true;
   }
   async finishRun(id, patch) { Object.assign(this.runs.get(id), patch); }
+  async matchFinished(hash, matchId) {
+    return [...this.runs.values()].some(run => run.install_hash === hash && run.status === 'verified' && run.recording.match_id === matchId && !run.recording.unfinished);
+  }
+  async replaceUnfinished(hash, matchId, keep) {
+    for (const run of this.runs.values()) {
+      if (run.install_hash === hash && run.id !== keep && run.recording.match_id === matchId && run.recording.unfinished) run.points = null;
+    }
+  }
   async pointsRows({ from, to }) {
     return [...this.runs.values()].filter(run => run.status === 'verified' && Number.isFinite(run.points) &&
       run.played_day >= from && run.played_day <= to)
-      .map(run => ({ install_hash: run.install_hash, mode: run.mode, colonia: run.colonia, points: run.points, day: run.played_day, at: run.at }));
+      .map(run => ({ install_hash: run.install_hash, mode: run.mode, colonia: run.colonia, points: run.points, day: run.played_day, at: run.at, unfinished: Boolean(run.recording.unfinished) }));
   }
   async getRun(id) { return this.runs.get(id) ?? null; }
   async insertGhosts(rows) { this.ghosts.push(...rows.map(row => ({ ...row }))); }
@@ -29,7 +37,7 @@ export class MemoryPocketStore {
       const seen = best.get(run.install_hash);
       if (!seen || run.score > seen.score) best.set(run.install_hash, run);
     }
-    return [...best.values()].map(({ install_hash, alias, colonia, score, won, at }) => ({ install_hash, alias, colonia, score, won, at }));
+    return [...best.values()].map(({ install_hash, alias, colonia, score, won, at, recording }) => ({ install_hash, alias, colonia, score, won, at, unfinished: Boolean(recording.unfinished) }));
   }
   async recordView({ install_hash, day, surface, mode = '', rank = null }) {
     this.views ??= new Map();
@@ -40,11 +48,11 @@ export class MemoryPocketStore {
       if (rank !== null) seen.best_rank = seen.best_rank === null ? rank : Math.min(seen.best_rank, rank);
     } else this.views.set(key, { install_hash, day, surface, mode, views: 1, best_rank: rank });
   }
-  async boardRead({ from, to, today = null }) { return boardRead(this.runs.values(), this.views?.values() ?? [], { from, to, today }); }
+  async boardRead({ from, to, today = null }) { return boardRead([...this.runs.values()].filter(run => !run.recording.unfinished), this.views?.values() ?? [], { from, to, today }); }
   async playedDays({ install_hash, from, to }) {
     const days = new Set();
     for (const run of this.runs.values()) {
-      if (run.install_hash === install_hash && run.status === 'verified' && run.played_day >= from && run.played_day <= to) days.add(run.played_day);
+      if (run.install_hash === install_hash && run.status === 'verified' && !run.recording.unfinished && run.played_day >= from && run.played_day <= to) days.add(run.played_day);
     }
     return [...days].sort();
   }
@@ -115,9 +123,21 @@ export class PostgresPocketStore {
       reached_round=$6, points=$7, checked_at=now() where run_id=$1`, [id, status, reason, score, won, round, points]);
   }
 
+  async matchFinished(hash, matchId) {
+    const { rowCount } = await this.pool.query(`select 1 from alpha_private.pocket_runs where install_hash=$1 and mode='rts' and status='verified'
+      and recording->>'match_id'=$2 and recording->'unfinished' is null limit 1`, [hash, matchId]);
+    return rowCount > 0;
+  }
+
+  /** What a match left halfway had earned stops counting once `keep` brings more of the same match. */
+  async replaceUnfinished(hash, matchId, keep) {
+    await this.pool.query(`update alpha_private.pocket_runs set points=null where install_hash=$1 and mode='rts' and run_id<>$3
+      and recording->>'match_id'=$2 and recording->'unfinished' is not null`, [hash, matchId, keep]);
+  }
+
   /** La Tabla: every checked match with points on Mexico City days [from, to]. */
   async pointsRows({ from, to }) {
-    const { rows } = await this.pool.query(`select install_hash, mode, colonia, points,
+    const { rows } = await this.pool.query(`select install_hash, mode, colonia, points, recording->'unfinished' is not null as unfinished,
         to_char(created_at at time zone 'America/Mexico_City', 'YYYY-MM-DD') as day, extract(epoch from created_at) as at
       from alpha_private.pocket_runs
       where status='verified' and points is not null
@@ -150,7 +170,7 @@ export class PostgresPocketStore {
 
   async dailyBests({ mode, rules, day }) {
     const { rows } = await this.pool.query(`select distinct on (install_hash) install_hash, alias, colonia, score, won,
-        extract(epoch from created_at) as at
+        recording->'unfinished' is not null as unfinished, extract(epoch from created_at) as at
       from alpha_private.pocket_runs
       where mode=$1 and rules=$2 and day=$3::date and status='verified'
       order by install_hash, score desc, created_at limit 5000`, [mode, rules, day]);
@@ -169,7 +189,7 @@ export class PostgresPocketStore {
   async boardRead({ from, to, today = null }) {
     const runs = await this.pool.query(`select distinct install_hash,
         to_char(created_at at time zone 'America/Mexico_City', 'YYYY-MM-DD') as played_day, 'verified' as status
-      from alpha_private.pocket_runs where status='verified'`);
+      from alpha_private.pocket_runs where status='verified' and recording->'unfinished' is null`);
     const views = await this.pool.query(`select install_hash, to_char(day, 'YYYY-MM-DD') as day, surface
       from alpha_private.pocket_board_views where day >= $1::date and day <= $2::date`, [from, to]);
     return boardRead(runs.rows, views.rows, { from, to, today });
@@ -179,7 +199,7 @@ export class PostgresPocketStore {
   async playedDays({ install_hash, from, to }) {
     const { rows } = await this.pool.query(`select distinct to_char(created_at at time zone 'America/Mexico_City', 'YYYY-MM-DD') as day
       from alpha_private.pocket_runs
-      where install_hash=$1 and status='verified'
+      where install_hash=$1 and status='verified' and recording->'unfinished' is null
         and created_at >= ($2::date - interval '1 day') and created_at < ($3::date + interval '2 day')`, [install_hash, from, to]);
     return rows.map(row => row.day).filter(day => day >= from && day <= to).sort();
   }

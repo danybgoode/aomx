@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "La Tabla for the RTS. The score comes from replaying the match (game/rts_score.gd); points = 200 × score ÷ par × level × length. A win at the normal level is worth about 200 and a fast one up to half more. See src/pocket/points.mjs.",
+  "note": "La Tabla for the RTS. The score comes from replaying the match (game/rts_score.gd); points = 200 × score ÷ par × level × length. A win at the normal level is worth about 200 and a fast one up to half more. A match left halfway is worth 5 to 25 points, always less than losing it. See src/pocket/points.mjs.",
   "rules": "godot-4.7.2-skirmish-17",
   "par": 1000,
   "win": 1000,
@@ -9,6 +9,7 @@
   "loss": 150,
   "damage": 250,
   "least_orders": 5,
+  "unfinished": { "least_ticks": 600, "score": 25, "most": 125, "points": [5, 25] },
   "level_weight": { "learner": 0.7, "standard": 1.0, "challenger": 1.5 },
   "long_weight": 1.25,
   "daily": { "map": "romita", "level": "standard", "objective": "la_roma" }

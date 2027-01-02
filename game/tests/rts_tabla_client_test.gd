@@ -181,6 +181,58 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	check(tabla.pending.is_empty(), "a match nobody played isn't sent")
+	# One left halfway, from the menu; then finished.
+	client._show_setup()
+	client._start_match(Skirmish.REGIOS)
+	var halfway: String = client.match_id
+	client.set_process(false)
+	while client.sim.tick_number < 1900:
+		client.sim.tick()
+		Bot.step(client.sim)
+	client._mark_minute()
+	check(client.outbox.state.events.any(func(item: Dictionary) -> bool: return item.event.type == "match_minute_3" and item.event.match_id == halfway), "the minute it reached is marked")
+	client.autosave_on = true
+	client._autosave()
+	client.set_process(true)
+	client._show_setup()
+	check(tabla.pending.size() == 1 and tabla.pending[0].recording.unfinished == true, "leaving a match sends what was played")
+	await _until(func() -> bool: return tabla.pending.is_empty())
+	check(tabla.pending.is_empty() and not tabla.results.has(halfway), "the host counts it, and finishing it is still open")
+	var sent: int = tabla.left_at[halfway]
+	client._count_closed_match()
+	check(tabla.pending.is_empty() and tabla.left_at[halfway] == sent, "the same moment isn't sent twice")
+	client._resume_match()
+	check(client.match_id == halfway, "it can be picked up again")
+	_finish()
+	await _until(func() -> bool: return tabla.results.get(halfway, {}).get("status") == "verified")
+	check(tabla.results.get(halfway, {}).get("status") == "verified" and not tabla.left_at.has(halfway), "and finishing it takes its place")
+	# One whose tab was closed: nobody said goodbye.
+	client._show_setup()
+	client._choose_length(0)
+	client._start_match(Skirmish.REGIOS)
+	var closed: String = client.match_id
+	client.set_process(false)
+	while client.sim.tick_number < 1300:
+		client.sim.tick()
+		Bot.step(client.sim)
+	check(client.tabla.Score.score(client.sim) > 0, "enough was played to count")
+	client._autosave()
+	client.queue_free()
+	await process_frame
+	await _open("other")
+	tabla = client.tabla
+	await _until(func() -> bool: return tabla.left_at.has(closed))
+	await _until(func() -> bool: return tabla.pending.is_empty())
+	check(tabla.left_at.has(closed) and tabla.pending.is_empty(), "a match whose tab was closed counts on the next visit")
+	# A new name has only that kind of match on the board.
+	tabla.player = {"id": "c".repeat(32), "colonia": "narvarte"}
+	tabla.left_at.clear()
+	client._count_closed_match()
+	await _until(func() -> bool: return tabla.pending.is_empty())
+	client._setup_navigation_action("tabla")
+	await _until(func() -> bool: return not tabla.looking)
+	check(tabla.weeks.rts.top.any(func(entry: Dictionary) -> bool: return entry.get("me") == true and entry.get("unfinished") == true and int(entry.points) >= 5 and int(entry.points) <= 25), "and the board says it is unfinished: %s" % [tabla.weeks.rts.top])
+	await _shot("menu-unfinished")
 	client.queue_free()
 	await process_frame
 	check(host.begins_with("http"), "done")
