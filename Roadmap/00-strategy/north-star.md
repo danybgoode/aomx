@@ -1,14 +1,14 @@
 ---
 kind: north-star
-status: agreed
-updated: 2026-10-13
+status: draft
+updated: 2027-01-01
 ---
 
 # North Star — Battle for La Roma
 
 ## The game
 
-Attention: players gain value through repeated strategic play, whether a match is solo or shared. (assumed)
+Attention, counted in finished battles and never in minutes: our player has little time, so keeping them longer is not a win. (your words)
 
 ## Launch goal
 
@@ -44,20 +44,30 @@ Calculate the North Star's unique-player count from the same data and show it al
 
 ## North Star statement
 
-Our path to sustainable growth is a function of our ability to make players finish a satisfying first battle and return to finish another on a later day. (assumed)
+Our path to sustainable growth is a function of our ability to give someone with little time a battle they finish, that makes them laugh, and that they come back another day to rematch. (your words)
 
 ## North Star metric
 
-**Returning commanders**: The number of distinct human players who finish at least two eligible matches on different UTC dates within a rolling seven-day window. (assumed)
+**Returning commanders**: The number of distinct human players who finish at least two eligible matches on different UTC dates within a rolling seven-day window. (your words)
+
+| Player | Counts | Right? |
+|---|---|---|
+| Finishes one on Tuesday and one on Friday | Yes | Yes |
+| Plays six in one night and never returns | No | Yes |
+| Opens it daily and never finishes | No | Yes |
+| Plays Pocket on Monday and the RTS on Thursday | Yes | Yes |
+| Plays every other Sunday | No | Missed, knowingly: a week lets us learn quickly |
 
 ## Input metrics
+
+In the order we work on them: finishing the first battle, coming back, finishing when they return, more people arriving. (your words)
 
 | Key | Input | Lever | How it is measured |
 |---|---|---|---|
 | `new_players` | New players | Breadth | Distinct stable player IDs with their first `game_opened` on the UTC day; one daily count through `external_push`. (assumed) |
 | `first_match_completion` | First match completion rate | Depth | Percentage of a mature first-open cohort who finish an eligible match within seven days; one daily 0–100 reading through `external_push`. (assumed) |
 | `return_to_match` | Later-day match completion rate | Frequency | Percentage of a mature first-match-completer cohort who finish another eligible match on a different UTC date within seven days; one daily 0–100 reading through `external_push`. (assumed) |
-| `match_completion` | Match completion rate | Efficiency | Percentage of eligible player-match starts on a UTC day that reach a terminal result within 24 hours; one daily 0–100 reading through `external_push` after that window closes. (assumed) |
+| `match_completion` | Match completion rate | Efficiency | Percentage of eligible player-match starts on a UTC day, after the player's first match, that reach a terminal result within 24 hours; one daily 0–100 reading through `external_push` after that window closes. Until the daily reading is changed it still includes first matches. (your words) |
 
 ## Lagging indicators
 
