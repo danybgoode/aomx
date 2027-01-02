@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!-- A mission's own link: its preview for chats, then straight into the mission. scripts/build-landing.mjs fills it in. -->
+<html lang="%LANG%">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171029">
+<title>%TITLE%</title>
+<meta name="description" content="%DESCRIPTION%">
+<link rel="canonical" href="https://battleforlaroma.com/%PATH%">
+<link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Battle for La Roma">
+<meta property="og:title" content="%TITLE%">
+<meta property="og:description" content="%DESCRIPTION%">
+<meta property="og:url" content="https://battleforlaroma.com/%PATH%">
+<meta property="og:locale" content="%LOCALE%">
+<meta property="og:image" content="https://battleforlaroma.com/assets/share-mision-%KEY%-%SHORT%.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="%ALT%">
+<meta name="twitter:card" content="summary_large_image">
+<script>location.replace('/play/rts/?mision=%KEY%');</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#171029;font:18px system-ui,sans-serif}a{color:#ffcf4a}</style>
+</head>
+<body><a href="/play/rts/?mision=%KEY%">%PLAY%</a></body>
+</html>

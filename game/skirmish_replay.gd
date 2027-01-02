@@ -29,6 +29,8 @@ static func record(game: RefCounted) -> Dictionary:
 		recording["team_mode"] = true
 	if game.events_on:
 		recording["events"] = true
+	if game.moment:
+		recording["moment"] = true
 	return recording
 
 static func verify(recording: Dictionary) -> Dictionary:
@@ -54,6 +56,8 @@ static func verify(recording: Dictionary) -> Dictionary:
 		return _bad("replay_team_invalid", 0)
 	if recording.has("events") and (recording.events != true or recording.has("mission_id")):
 		return _bad("replay_events_invalid", 0)
+	if recording.has("moment") and (recording.moment != true or not Skirmish.moment_allowed(recording.map_id, str(recording.get("mission_id", "")), str(recording.get("objective_id", "la_roma")), recording.get("team_mode", false), recording.has("events"))):
+		return _bad("replay_moment_invalid", 0)
 	var selected_mission := str(recording.get("mission_id", ""))
 	if not selected_mission.is_empty():
 		var mission := CampaignMissions.find_mission(selected_mission)
@@ -86,7 +90,7 @@ static func verify(recording: Dictionary) -> Dictionary:
 		last_checkpoint_tick = int(entry.tick)
 	if not selected_mission.is_empty() and recording.get("objective_id", "la_roma") != "la_roma":
 		return _bad("replay_objective_invalid", 0)
-	var game = Skirmish.new(recording.human_faction, {}, int(recording.initial_seed), recording.ai_difficulty, recording.map_id, recording.opponent_faction, selected_mission, str(recording.get("objective_id", "la_roma")), recording.get("team_mode", false), recording.has("events"))
+	var game = Skirmish.new(recording.human_faction, {}, int(recording.initial_seed), recording.ai_difficulty, recording.map_id, recording.opponent_faction, selected_mission, str(recording.get("objective_id", "la_roma")), recording.get("team_mode", false), recording.has("events"), 0, recording.has("moment"))
 	var command_index := 0
 	var checkpoint_index := 0
 	for logical_tick in range(end_tick + 1):

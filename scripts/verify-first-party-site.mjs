@@ -121,7 +121,8 @@ record('every game counts visits and started matches', ['rts', 'pocket', 'meteor
   (fs.readFileSync(path.join(site, `play/${game}/index.html`), 'utf8').match(/<script async src="https:\/\/tally\.goldenfrijoles\.com\/t\.js" data-site="laroma" data-coarse="1">/g) ?? []).length === 1));
 record('offline copies at the first address move to the new one', ['play/rts/service-worker.js', 'play/pocket/index.service.worker.js'].every(name =>
   fs.readFileSync(path.join(site, name), 'utf8').includes("self.location.hostname === 'battle-for-la-roma.pages.dev'")));
-for (const page of ['', 'en/', 'prensa/', 'en/press/', 'play/rts/', 'en/play/rts/', 'play/pocket/', 'en/play/pocket/', 'play/meteoro/', 'en/play/meteoro/']) {
+for (const page of ['', 'en/', 'prensa/', 'en/press/', 'play/rts/', 'en/play/rts/', 'play/pocket/', 'en/play/pocket/', 'play/meteoro/', 'en/play/meteoro/',
+  'ajolote/', 'en/axolotl/', 'emos-contra-punks/', 'en/emos-vs-punks/']) {
   const html = fs.readFileSync(path.join(site, page, 'index.html'), 'utf8');
   const image = html.match(/property="og:image" content="https:\/\/battleforlaroma\.com\/([^"]+)"/g) ?? [];
   const file = image[0]?.match(/battleforlaroma\.com\/([^"]+)"/)[1];

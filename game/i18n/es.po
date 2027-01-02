@@ -4447,6 +4447,14 @@ msgstr "Maravilla"
 msgid "Your hold"
 msgstr "Lo tienes tú"
 
+#: mission_links.gd
+msgid "A giant axolotl is painting La Roma purple, and I was there:"
+msgstr "Un ajolote gigante anda pintando La Roma de morado y a mí me tocó:"
+
+#: mission_links.gd
+msgid "Emos against punks at the Insurgentes roundabout, and I sold them water:"
+msgstr "Emos contra punks en la glorieta de Insurgentes, y yo vendiendo aguas:"
+
 #: multiplayer_client.gd
 msgid "All the rooms are taken right now. Try again in a few minutes."
 msgstr "Todas las salas están ocupadas. Intenta otra vez en unos minutos."
@@ -9055,6 +9063,10 @@ msgid "Leave target mode"
 msgstr "Salir del modo de objetivo"
 
 #: skirmish_main.gd
+msgid "Link copied. Paste it in the group chat."
+msgstr "Link copiado. Pégalo en el grupo."
+
+#: skirmish_main.gd
 msgid "Loading match…"
 msgstr "Cargando la partida…"
 
@@ -9324,6 +9336,10 @@ msgstr "Va."
 #: skirmish_main.gd
 msgid "One active Wonder per side"
 msgstr "Solo una Maravilla activa por bando"
+
+#: skirmish_main.gd
+msgid "One minute left. Whoever has the center wins."
+msgstr "Queda un minuto. Gana quien tenga el centro."
 
 #: skirmish_main.gd
 msgid "One minute left. Whoever has the plaza wins."
@@ -9763,6 +9779,11 @@ msgstr "Manda a un trabajador para volver a sembrar · %s"
 
 #: skirmish_main.gd
 #, c-format
+msgid "Send your fighters to %s. Alone there for %d seconds, you win."
+msgstr "Manda a tu banda a %s. Si aguantan solos %d segundos, ganas."
+
+#: skirmish_main.gd
+#, c-format
 msgid "SERVED %s"
 msgstr "SERVIDO %s"
 
@@ -9929,6 +9950,11 @@ msgid "The match host ended this match (%s). No result was recorded."
 msgstr "El servidor terminó esta partida (%s). No se registró resultado."
 
 #: skirmish_main.gd
+#, c-format
+msgid "The match you left is still here. The big button starts this one: %s."
+msgstr "La partida que dejaste sigue aquí. El botón grande empieza esta: %s."
+
+#: skirmish_main.gd
 msgid "The Metro opens with your Godín age."
 msgstr "El Metro abre con tu edad Godín."
 
@@ -10035,6 +10061,10 @@ msgid "Three in line is the limit. Wait for one to come out, or cancel one."
 msgstr "Tres en la fila es el límite. Espera a que salga uno o cancela uno."
 
 #: skirmish_main.gd
+msgid "Time left. At zero, whoever has the center wins"
+msgstr "Tiempo que queda. En cero gana quien tenga el centro"
+
+#: skirmish_main.gd
 msgid "Time left. At zero, whoever has the plaza wins"
 msgstr "Tiempo que queda. En cero gana quien tenga la plaza"
 
@@ -10080,6 +10110,10 @@ msgstr "Esperando al segundo jugador invitado. Cada jugador necesita su propio c
 #: skirmish_main.gd
 msgid "Watch replay"
 msgstr "Ver repetición"
+
+#: skirmish_main.gd
+msgid "When time runs out, the center decides. Have fighters there before that."
+msgstr "Cuando se acaba el tiempo, decide el centro. Ten gente ahí antes."
 
 #: skirmish_main.gd
 #, c-format
@@ -10175,6 +10209,10 @@ msgstr "Terminado: %s."
 #: skirmish.gd
 msgid "2v2 requires a solo Conquest match on a map with four homes."
 msgstr "El 2 contra 2 necesita una partida de Conquista contra la computadora, en un mapa con cuatro casas."
+
+#: skirmish.gd
+msgid "A moment needs a map with one, in a plain match with surprises."
+msgstr "Una misión con enlace pide un mapa con su momento, en una partida normal con sorpresas."
 
 #: skirmish.gd
 msgid "Center held. Victory!"
@@ -10589,6 +10627,10 @@ msgstr "Seleccionar unidad #%d"
 #: ui/battle_hud.gd
 msgid "Settings, new match and main menu"
 msgstr "Ajustes, nueva partida y menú principal"
+
+#: ui/battle_hud.gd
+msgid "Share this mission"
+msgstr "Comparte esta misión"
 
 #: ui/battle_hud.gd
 msgid "Show or hide match objectives"

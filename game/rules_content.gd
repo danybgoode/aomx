@@ -24,6 +24,12 @@ const CLUB_BUILDINGS := {"talavera": "poblanos", "bocina": "veracruzanos"}
 const EVENT_KEYS := ["first", "every", "notice", "ticks", "marcha_damage", "lluvia_range", "obra_speed", "obra_armor", "luz_damage"]
 ## What only one map does, and on which one.
 const HAPPENINGS := {"estadio": "match_day", "castillo": "school_visit", "insurgentes": "emos_punks", "xochimilco": "axolotl", "romita": "axolotl"}
+## A mission's own link starts the map's clock late: its moment arrives this many ticks in, with the plaza and the rival in step.
+const MOMENT_LEAD := 300
+## Nobody marches on the other Vecindad before this, so the moment gets its audience.
+const MOMENT_PEACE := 1800
+## What both sides have then. The short match brings its own.
+const MOMENT_START := {"age": 1, "cards": ["fotocopias"], "fighters": ["melee", "melee", "ranged"], "stockpile": {"comida": 20, "materiales": 30, "varos": 30, "terrenos": 8}}
 ## Read and checked once, then handed out as copies: an online match asks for its map with every message.
 static var _maps_read := {}
 static var _team_homes: Dictionary = {}

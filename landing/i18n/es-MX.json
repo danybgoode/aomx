@@ -846,5 +846,24 @@
     "othersTitle": "Los otros dos juegos",
     "others": "Battle for La Roma Pocket reúne juegos cortos para una mano. Meteoro son carreras de carritos de juguete en línea. También son gratis.",
     "home": "Ir a la página del juego"
+  },
+  "missions": {
+    "ajolote": {
+      "path": "ajolote/",
+      "title": "Se nos ajolotizó la ciudad · Battle for La Roma",
+      "description": "Un ajolote gigante anda pintando La Roma de morado. Tu banda ya está en la calle: entra directo, gratis, sin instalar nada.",
+      "hook": "Se nos ajolotizó<br><b>la ciudad</b>",
+      "alt": "Un ajolote gigante cruza la plaza de La Romita y deja pintura morada, con el logo de Battle for La Roma",
+      "play": "Jugar: Se nos ajolotizó la ciudad"
+    },
+    "emos": {
+      "path": "emos-contra-punks/",
+      "title": "Emos contra punks en la glorieta · Battle for La Roma",
+      "description": "Iba a ser bronca, pero alguien trajo un tambor. Quédate con la glorieta de Insurgentes: entra directo, gratis, sin instalar nada.",
+      "hook": "Emos contra punks<br><b>en la glorieta</b>",
+      "alt": "Emos y punks frente a frente en la glorieta de Insurgentes, con el logo de Battle for La Roma",
+      "play": "Jugar: Emos contra punks"
+    },
+    "pill": "Entra directo, es gratis"
   }
 }

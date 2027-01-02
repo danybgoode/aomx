@@ -16,12 +16,12 @@ _seeds with no pitch yet._
 
 - [Prepare a release candidate](seeds/prepare-release-candidate.md) — #23 · 09 Platform And Measurement · seed · Feature · risk: Low · _docs: status raw_
 - [A club for every state](seeds/a-club-for-every-state.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status raw_
-- [A link for every mission](seeds/mission-links.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
 - [Centro Histórico map](seeds/centro-historico-map.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
 - [Coyoacán map](seeds/coyoacan-map.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
 - [Duelo de aura: whoever moves first loses](seeds/aura-standoff.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
 - [Los terrenos del abuelo: cousins at war](seeds/grandpas-land.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status raw_
 - [Mente de tiburón: the seminar next door](seeds/shark-mindset-seminar.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status raw_
+- [Play a mission with a friend](seeds/mission-with-a-friend.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
 - [Registra tu línea: the queue](seeds/register-your-line.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
 - [Santa Fe map](seeds/santa-fe-map.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status raw_
 
@@ -82,7 +82,7 @@ _a work branch is on origin. Not in this committed file: `node scripts/build-ord
 
 _a PR is ready for review, or merged and waiting for its close-out. Not in this committed file: `node scripts/build-order.mjs --live` or the Hub board._
 
-## Shipped (7)
+## Shipped (8)
 
 _merged, deployed and closed._
 
@@ -90,9 +90,10 @@ _merged, deployed and closed._
 - [Prove multiplayer and replays](../03-multiplayer-and-retention/prove-multiplayer/README.md) — #14 · 03 Multiplayer And Retention · 7/7 stories · risk: High · appetite L · _docs: status shipped_
 - [Readable battlefield HUD](../02-civilizations-and-world/readable-battlefield-hud/README.md) — #11 · 02 Civilizations And World · 6/6 stories · risk: Low · appetite M · _docs: status shipped_
 - [Harden the RTS simulation](../01-core-play/harden-rts-simulation/README.md) — #8 · 01 Core Play · 3/3 stories · risk: High · appetite L · _docs: status shipped_
+- [A link for every mission](seeds/mission-links.md) — 02 Civilizations And World · seed · Feature · risk: Low · _docs: status shipped_
 - [Club signature units: Alebrije Catapult and Battle Cook](seeds/club-signature-units.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status shipped_
 - [Se nos ajolotizó la ciudad: the giant axolotl](seeds/giant-axolotl.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status shipped_
 - [Xochimilco and the Assault Trajinera](seeds/xochimilco-assault-trajinera.md) — 02 Civilizations And World · seed · Feature · risk: High · _docs: status shipped_
 
 ---
-_55 initiatives on the board. Regenerate with `node scripts/build-order.mjs`._
+_56 initiatives on the board. Regenerate with `node scripts/build-order.mjs`._

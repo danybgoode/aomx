@@ -630,7 +630,7 @@ func _build() -> void:
 	result_page.add_theme_constant_override("separation", 12)
 	result_panel.add_child(result_page)
 	result_page.minimum_size_changed.connect(func() -> void:
-		if result_panel.visible and result_points.visible:
+		if result_panel.visible and (result_points.visible or result_again.visible):
 			_layout_dialogs.call_deferred())
 	result_art = StoryPicture.new()
 	result_page.add_child(result_art)
@@ -2046,12 +2046,13 @@ func show_result(outcome: String, reason: String, tip: String = "") -> void:
 	result_tip.visible = not tip.is_empty()
 
 ## What La Tabla says about the match under the result. A low screen shows it in place of the tip.
-func show_points(words: String, daily: bool, shareable: bool) -> void:
+func show_points(words: String, daily: bool, shareable: bool, mission: bool = false) -> void:
 	var before := [result_points.text, result_points.visible, result_again.visible, result_share.visible]
 	result_points.text = words
 	result_points.visible = not words.is_empty() and not result_is_act
 	result_again.visible = daily and not result_is_act
 	result_share.visible = shareable and not result_is_act
+	result_share.text = "Share this mission" if mission else "Challenge a friend"
 	if result_points.visible and size.y < 560.0:
 		result_tip.hide()
 	if result_again.visible:

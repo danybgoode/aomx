@@ -1,7 +1,7 @@
 ---
 title: "A link for every mission"
 slug: mission-links
-status: raw
+status: shipped
 area: "02"
 type: feature
 appetite: null
@@ -47,4 +47,4 @@ intent_match: null
 
 **How we'd know:** of those who arrive by each link, how many start and how many finish, next to those who arrive at the front door.
 
-Raw idea: not scoped, funded or scheduled.
+**Built first (slice 93, 2027-01-01):** the axolotl and emos against punks. A newcomer gets a hint and the easiest rival, not the lessons; it is a whole match of five to nine minutes; the result card shares the mission; it counts for the leaderboard like any match. Match day and the school visit are next if the first two bring people.

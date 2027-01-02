@@ -4447,6 +4447,14 @@ msgstr "Wonder"
 msgid "Your hold"
 msgstr "Your hold"
 
+#: mission_links.gd
+msgid "A giant axolotl is painting La Roma purple, and I was there:"
+msgstr "A giant axolotl is painting La Roma purple, and I was there:"
+
+#: mission_links.gd
+msgid "Emos against punks at the Insurgentes roundabout, and I sold them water:"
+msgstr "Emos against punks at the Insurgentes roundabout, and I sold them water:"
+
 #: multiplayer_client.gd
 msgid "All the rooms are taken right now. Try again in a few minutes."
 msgstr "All the rooms are taken right now. Try again in a few minutes."
@@ -9055,6 +9063,10 @@ msgid "Leave target mode"
 msgstr "Leave target mode"
 
 #: skirmish_main.gd
+msgid "Link copied. Paste it in the group chat."
+msgstr "Link copied. Paste it in the group chat."
+
+#: skirmish_main.gd
 msgid "Loading match…"
 msgstr "Loading match…"
 
@@ -9324,6 +9336,10 @@ msgstr "On it."
 #: skirmish_main.gd
 msgid "One active Wonder per side"
 msgstr "One active Wonder per side"
+
+#: skirmish_main.gd
+msgid "One minute left. Whoever has the center wins."
+msgstr "One minute left. Whoever has the center wins."
 
 #: skirmish_main.gd
 msgid "One minute left. Whoever has the plaza wins."
@@ -9763,6 +9779,11 @@ msgstr "Send a worker here to plant again · %s"
 
 #: skirmish_main.gd
 #, c-format
+msgid "Send your fighters to %s. Alone there for %d seconds, you win."
+msgstr "Send your fighters to %s. Alone there for %d seconds, you win."
+
+#: skirmish_main.gd
+#, c-format
 msgid "SERVED %s"
 msgstr "SERVED %s"
 
@@ -9929,6 +9950,11 @@ msgid "The match host ended this match (%s). No result was recorded."
 msgstr "The match host ended this match (%s). No result was recorded."
 
 #: skirmish_main.gd
+#, c-format
+msgid "The match you left is still here. The big button starts this one: %s."
+msgstr "The match you left is still here. The big button starts this one: %s."
+
+#: skirmish_main.gd
 msgid "The Metro opens with your Godín age."
 msgstr "The Metro opens with your Godín age."
 
@@ -10035,6 +10061,10 @@ msgid "Three in line is the limit. Wait for one to come out, or cancel one."
 msgstr "Three in line is the limit. Wait for one to come out, or cancel one."
 
 #: skirmish_main.gd
+msgid "Time left. At zero, whoever has the center wins"
+msgstr "Time left. At zero, whoever has the center wins"
+
+#: skirmish_main.gd
 msgid "Time left. At zero, whoever has the plaza wins"
 msgstr "Time left. At zero, whoever has the plaza wins"
 
@@ -10080,6 +10110,10 @@ msgstr "Waiting for the second invited player. Both players need separate codes.
 #: skirmish_main.gd
 msgid "Watch replay"
 msgstr "Watch replay"
+
+#: skirmish_main.gd
+msgid "When time runs out, the center decides. Have fighters there before that."
+msgstr "When time runs out, the center decides. Have fighters there before that."
 
 #: skirmish_main.gd
 #, c-format
@@ -10175,6 +10209,10 @@ msgstr "%s complete."
 #: skirmish.gd
 msgid "2v2 requires a solo Conquest match on a map with four homes."
 msgstr "2v2 requires a solo Conquest match on a map with four homes."
+
+#: skirmish.gd
+msgid "A moment needs a map with one, in a plain match with surprises."
+msgstr "A moment needs a map with one, in a plain match with surprises."
 
 #: skirmish.gd
 msgid "Center held. Victory!"
@@ -10589,6 +10627,10 @@ msgstr "Select unit #%d"
 #: ui/battle_hud.gd
 msgid "Settings, new match and main menu"
 msgstr "Settings, new match and main menu"
+
+#: ui/battle_hud.gd
+msgid "Share this mission"
+msgstr "Share this mission"
 
 #: ui/battle_hud.gd
 msgid "Show or hide match objectives"
