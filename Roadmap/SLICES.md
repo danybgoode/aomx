@@ -631,4 +631,4 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Not counted:** days played, the colonias' fight, challenges and every North Star reading still need a finished match.
 - **Acceptance:** `npm test`, `rts_score_test`, `outbox_test`, `rts-tabla:integration` (left from the menu, resumed and finished, closed tab).
 - **Order:** the host and the ingest go first; an older ingest refuses the minute marks.
-- **Status:** 🏗 In progress.
+- **Status:** ✅ shipped 2027-01-01 · [PR #343](https://github.com/danybgoode/aomx/pull/343) · host `7d88e8a`, `public-7d88e8a7b2c3`, `pocket-7d88e8a7b2c3`, `android-7d88e8a7b2c3` ([release record](../docs/release/unfinished-matches-release-2027-01-01.md)).
