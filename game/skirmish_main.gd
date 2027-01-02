@@ -5857,7 +5857,7 @@ func _walk_axolotl(second: float) -> void:
 	var said := tr("Blub.") if gone > 2.0 and gone < 5.0 or absf(gone - rows.size() * 0.6) < 1.5 else ""
 	var tile := _axolotl_at(second)
 	street_passing.append({"art": id, "texture": art.frame(id, "f%d" % beat), "tile": tile, "flip": along == Vector2i.DOWN or along == Vector2i.LEFT, "said": said,
-		"depth": tile.x + tile.y, "alpha": alpha, "foot": art.pivot(id), "tall": 120.0, "person": true})
+		"depth": tile.x + tile.y, "alpha": alpha, "foot": art.pivot(id), "tall": 150.0, "person": true})
 
 func _walk_by(person: Dictionary, said: String) -> void:
 	var way: Vector2 = person.heading

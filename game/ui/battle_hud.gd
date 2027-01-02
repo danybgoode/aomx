@@ -1525,6 +1525,8 @@ func set_city(rent: String, rent_alert: bool, next: String, next_alert: bool, ne
 		var tint: Color = HudSkin.RED if look[1] else look[2]
 		look[0].get_child(0).modulate = tint
 		look[0].get_child(1).add_theme_color_override("font_color", tint)
+	if next_icon == "axolotl":
+		payday_icon.modulate = Color.WHITE  # In alarm red its gills look like horns.
 
 ## Blink the counters an order just came up short on.
 func flash_short(ids: Array) -> void:
