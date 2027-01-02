@@ -76,6 +76,12 @@ n=int(8*SR); o=int(1.5*SR); q=np.random.default_rng(9); x=q.normal(0,1,n+o); x=n
 for at in q.uniform(0,(n+o)/SR-.06,420): k=int(.03*SR); t=np.arange(k)/SR; add(x,at,q.uniform(.1,.5)*np.sin(2*np.pi*q.uniform(900,2600)*t*(1+6*t))*env(k,.006))
 w=np.linspace(0,1,o); x[:o]=x[:o]*w**.5+x[n:]*(1-w)**.5; x=x[:n]; x=np.tanh(x/np.abs(x).max()*2)*.6
 subprocess.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar',str(SR),'-ac','1','-i','-','-c:a','vorbis','-strict','-2','-ac','2','-b:a','48k','-map_metadata','-1','audio/lluvia.ogg'],input=(x*32767).astype('<i2').tobytes(),check=True)
+# The giant axolotl: four wet steps and a bubble that comes up in between. Its own dice, so nothing above changes.
+q=np.random.default_rng(61); b=np.zeros(int(3.3*SR))
+for k,at in enumerate((.05,.75,1.45,2.15)):
+    add(b,at,boom(46+4*(k%2),.16,1.1)); n=int(.34*SR); t=np.arange(n)/SR; x=np.convolve(q.normal(0,1,n),np.ones(7)/7,'same'); add(b,at+.07,x*np.sin(np.pi*np.minimum(1,t/.34))**2*(1+.8*np.sin(2*np.pi*(26+30*t)*t))*1.1)
+for at,f in((1.12,210),(1.24,300),(2.62,180),(2.74,260),(2.85,380)): n=int(.16*SR); t=np.arange(n)/SR; add(b,at,.9*np.sin(2*np.pi*(f*t+f*3.2*t*t))*np.minimum(1,t/.008)*env(n,.05))
+out(b,'ajolote')
 if len(sys.argv)>1:
     v=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',sys.argv[1],'-f','s16le','-ar',str(SR),'-ac','1','-'],capture_output=True,check=True).stdout,'<i2')/32768
     b=np.zeros(int((len(v)/SR+.9)*SR)); add(b,0,roar(len(b)/SR,.15)*.42); add(b,.1,v*.95); out(b,'gol')

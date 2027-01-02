@@ -23,7 +23,7 @@ const BUILDING_IDS := ["command_post", "barracks", "depot", "housing", "registry
 const CLUB_BUILDINGS := {"talavera": "poblanos", "bocina": "veracruzanos"}
 const EVENT_KEYS := ["first", "every", "notice", "ticks", "marcha_damage", "lluvia_range", "obra_speed", "obra_armor", "luz_damage"]
 ## What only one map does, and on which one.
-const HAPPENINGS := {"estadio": "match_day", "castillo": "school_visit", "insurgentes": "emos_punks"}
+const HAPPENINGS := {"estadio": "match_day", "castillo": "school_visit", "insurgentes": "emos_punks", "xochimilco": "axolotl", "romita": "axolotl"}
 ## Read and checked once, then handed out as copies: an online match asks for its map with every message.
 static var _maps_read := {}
 static var _team_homes: Dictionary = {}
@@ -458,17 +458,27 @@ static func _happening_fits(d: Dictionary) -> bool:
 	if not d.map.has("happening"):
 		return true
 	var rule: Variant = d.map.happening
-	if not rule is Dictionary or rule.get("id") != HAPPENINGS.get(d.map_id) or not ["first", "every", "notice", "ticks", "pay_every"].all(func(key: String) -> bool: return _whole(rule.get(key), 1)):
+	if not rule is Dictionary or rule.get("id") != HAPPENINGS.get(d.map_id) or not (["first", "every", "notice", "ticks"] + (["step_ticks", "dry_ticks"] if rule.id == "axolotl" else ["pay_every"])).all(func(key: String) -> bool: return _whole(rule.get(key), 1)):
 		return false
 	if int(rule.notice) > int(rule.first) or int(rule.notice) + int(rule.ticks) > int(rule.every):
 		return false
 	if not rule.get("gates") is Array or not rule.gates.all(func(p: Variant) -> bool: return _point(p, int(d.map.width), int(d.map.height))):
+		return false
+	if rule.id == "axolotl" and not _lane_fits(d, rule):
 		return false
 	for turn in range(int(rule.first), int(d.objectives.draw_tick), int(rule.every)):
 		for city in range(int(d.events.first), int(d.objectives.draw_tick) + int(d.events.every), int(d.events.every)):
 			if turn - int(rule.notice) < city + int(d.events.ticks) and city - int(d.events.notice) < turn + int(rule.ticks):
 				return false
 	return true
+
+## Two tiles wide, from one side of the map to the other, and the event lasts until the last of it is dry.
+static func _lane_fits(d: Dictionary, rule: Dictionary) -> bool:
+	if not rule.get("lane") is Array or rule.lane.size() != 2 or not rule.lane.all(func(p: Variant) -> bool: return _point(p, int(d.map.width), int(d.map.height))):
+		return false
+	var wide := int(rule.lane[1][0]) - int(rule.lane[0][0]) + 1
+	var tall := int(rule.lane[1][1]) - int(rule.lane[0][1]) + 1
+	return (wide == 2 and tall == int(d.map.height) or tall == 2 and wide == int(d.map.width)) and int(rule.ticks) == maxi(wide, tall) * int(rule.step_ticks) + int(rule.dry_ticks)
 
 static func _map(value: Variant) -> Dictionary:
 	if not value is Dictionary:

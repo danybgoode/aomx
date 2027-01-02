@@ -632,3 +632,12 @@ Evaluation, touch prototype and plan: artifacts hub `laroma/2026-12-29-rts-mobil
 - **Acceptance:** `npm test`, `rts_score_test`, `outbox_test`, `rts-tabla:integration` (left from the menu, resumed and finished, closed tab).
 - **Order:** the host and the ingest go first; an older ingest refuses the minute marks.
 - **Status:** ✅ shipped 2027-01-01 · [PR #343](https://github.com/danybgoode/aomx/pull/343) · host `7d88e8a`, `public-7d88e8a7b2c3`, `pocket-7d88e8a7b2c3`, `android-7d88e8a7b2c3` ([release record](../docs/release/unfinished-matches-release-2027-01-01.md)).
+
+## Slice 92 — The giant axolotl: se nos ajolotizó la ciudad
+- **Goal:** somebody who stays three minutes sees something they will tell the group chat about.
+- **Inputs:** [the idea](00-ideas/seeds/giant-axolotl.md); the owner chose it first and approved the sketch on 2027-01-01.
+- **Deliverables:** a giant axolotl crosses the board and leaves a strip of wet purple paint two tiles wide. Nobody steps onto wet paint, of either club; they wait at the edge and go on by themselves when it dries. Whoever it caught inside walks on. It hurts nobody, cannot be hit and pays nothing. Chalk footprints show the way before it comes; the seed picks the direction. On La Romita (the short match) it is announced at 1:55, sets off at 2:10 and reaches the plaza as the plaza opens, and comes back at 6:10. On Xochimilco it comes at 6:10 and 10:10. Our own drawing, icon and sound, both looks, Spanish and English.
+- **Not in:** the first match with lessons, the campaign, and matches with surprises off.
+- **Changes the rules:** the host goes first; saved matches on those two maps stop loading.
+- **Acceptance:** `map_events_test`, `map_events_view_test`, hash fixtures, online rooms and replay integrations; every club between 30% and 70% on both maps.
+- **Status:** in review

@@ -1521,6 +1521,10 @@ msgid "Nobody knows what's in the bucket. Everyone knows how it ends."
 msgstr "Nadie sabe qué trae la cubeta. Todos saben cómo termina."
 
 #: content/canon.v1.json (joke)
+msgid "Nobody ordered this mural. Everybody took a photo of it."
+msgstr "Nadie pidió este mural. Todos le tomaron foto."
+
+#: content/canon.v1.json (joke)
 msgid "Nobody survives a shared fridge and comes out weak."
 msgstr "Nadie sobrevive a un refri compartido y sale débil."
 
@@ -2105,6 +2109,10 @@ msgid "The CCH crew"
 msgstr "La banda del CCH"
 
 #: content/canon.v1.json (name)
+msgid "The city got axolotled"
+msgstr "Se nos ajolotizó la ciudad"
+
+#: content/canon.v1.json (name)
 msgid "The Developer"
 msgstr "El Desarrollador"
 
@@ -2359,6 +2367,10 @@ msgstr "¿Con piña?"
 #: content/canon.v1.json (order)
 msgid "Wrong way? Not on a bike."
 msgstr "¿En sentido contrario? En bici no cuenta."
+
+#: content/canon.v1.json (plain)
+msgid "A giant axolotl is painting the way purple. Nobody steps onto wet paint until it dries."
+msgstr "Un ajolote gigante va pintando todo de morado. Nadie pisa la pintura fresca hasta que seque."
 
 #: content/canon.v1.json (plain)
 msgid "Activistas deal 50% more damage."
@@ -8431,6 +8443,10 @@ msgid "Block party: click an enemy building. Esc cancels."
 msgstr "Bailongo: haz clic en un edificio enemigo. Esc cancela."
 
 #: skirmish_main.gd
+msgid "Blub."
+msgstr "Glu glu."
+
+#: skirmish_main.gd
 msgid "Board zoom fit to window."
 msgstr "Zoom ajustado a la ventana."
 
@@ -10243,6 +10259,10 @@ msgstr "ID de contenido desconocido: "
 #: skirmish.gd
 msgid "Victory!"
 msgstr "¡Victoria!"
+
+#: skirmish.gd
+msgid "Wet paint. They will cross when it dries."
+msgstr "Pintura fresca. Cruzan cuando seque."
 
 #: skirmish.gd
 msgid "Wonder requires a supported map."

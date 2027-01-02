@@ -81,6 +81,26 @@ func _run() -> void:
 	check(MapEvents.class_out(-8.0, plan.paths, plan.spots).is_empty(), "nobody is out before the bus stops")
 	check(MapEvents.class_out(20.0, plan.paths, plan.spots).size() == MapEvents.CHILDREN + 1, "all of them at the monument")
 	check(MapEvents.class_out(MapEvents.LASTS, plan.paths, plan.spots).is_empty(), "nobody is left behind (%d)" % MapEvents.class_out(MapEvents.LASTS, plan.paths, plan.spots).size())
+	# The axolotl: in the short match and on its own canals, in both looks, where the paint says it is.
+	for map_id: String in ["romita", "xochimilco"]:
+		client.sim = Skirmish.new(Skirmish.REGIOS, {}, 5, "standard", map_id, "", "", "la_roma", false, true)
+		var rule: Dictionary = client.sim.content.map.happening
+		for pixel in [true, false]:
+			client._set_art_style(not pixel)
+			var before := Vector2.INF
+			for tick in range(int(rule.first) - 40, int(rule.first) + int(rule.ticks) + 60, 5):
+				client.sim.tick_number = tick
+				client._step_street_life()
+				var giants: Array = client.street_passing.filter(func(one: Dictionary) -> bool: return str(one.art).begins_with("px_prop_ajolote"))
+				var inside: bool = tick >= int(rule.first) and tick < int(rule.first) + client.sim.axolotl_walk().size() * int(rule.step_ticks)
+				check(giants.size() == 1 if inside else giants.size() <= 1, "%s: one axolotl at %d, %d there" % [map_id, tick, giants.size()])
+				if inside:
+					check(before == Vector2.INF or before.distance_to(giants[0].tile) < 0.9, "%s: it walks, never jumps" % map_id)
+					before = giants[0].tile
+					var wet: Dictionary = client.sim.wet_tiles()
+					check(wet.keys().any(func(tile: Vector2i) -> bool: return Vector2(tile).distance_to(before) < 1.6), "%s: the paint comes out from under it at %d" % [map_id, tick])
+				elif tick > int(rule.first) + int(rule.ticks) + 20:
+					check(giants.is_empty(), "%s: and it is gone" % map_id)
 	client.queue_free()
 	await process_frame
 	print("map events view: %s" % ("PASS" if failures == 0 else "%d FAILED" % failures))

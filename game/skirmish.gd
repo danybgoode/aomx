@@ -132,6 +132,7 @@ var metro_riders: Array[Dictionary] = []
 var lots: Array[Dictionary] = []
 # Whether the city interrupts this match. When and which follows from the seed and the clock.
 var events_on := false
+var wet_now := {}  # this tick's wet_tiles()
 ## The second player of a room sees themselves as side 0, but lives in side 1's corner. Only their view is built like this.
 ## Whose eyes this board is seen through online. The sides are renumbered so whoever looks is always HUMAN: side XOR seat.
 ## 0 is the board as the host runs it, and every match against the computer.
@@ -935,8 +936,12 @@ func tick() -> void:
 					continue
 				if not plantones.is_empty() and _held_by_planton(entity):
 					continue
+				if _paint_stops(entity.pos, entity.path[0]):
+					if entity.side == HUMAN:
+						feedback = "Wet paint. They will cross when it dries."
+					continue
 				var occupied_by := int(occupied.get(entity.path[0], -1))
-				if occupied_by != -1 and occupied_by != id and entities[occupied_by].side == entity.side and not moved_ids.has(occupied_by) and _can_trade_places(entity, entities[occupied_by]):
+				if occupied_by != -1 and occupied_by != id and entities[occupied_by].side == entity.side and not moved_ids.has(occupied_by) and not _paint_stops(entities[occupied_by].pos, entity.pos) and _can_trade_places(entity, entities[occupied_by]):
 					var old_pos: Vector2i = entity.pos
 					entity.pos = entity.path.pop_front()
 					entities[occupied_by].pos = old_pos
@@ -1370,8 +1375,9 @@ func _happening() -> Dictionary:
 	return {"id": str(rule.id), "starts_in": maxi(0, -within), "left": int(rule.ticks) - within if within >= 0 else 0}
 
 func _tick_happening() -> void:
+	wet_now = wet_tiles()
 	var event := _happening()
-	if event.is_empty() or event.left == 0 or event.id == "emos_punks" and objective_id != "conquest" or event.left % int(content.map.happening.pay_every) != 0:
+	if event.is_empty() or event.left == 0 or event.id == "axolotl" or event.id == "emos_punks" and objective_id != "conquest" or event.left % int(content.map.happening.pay_every) != 0:
 		return
 	var there := {}
 	var teams := {}
@@ -1386,6 +1392,43 @@ func _tick_happening() -> void:
 	for side in _sides():
 		if there.has(side):
 			_add_balance(side, "comida" if event.id == "school_visit" else "varos", 1)
+
+## Where the axolotl walks this time: the two rows it covers, tile by tile in the order it gets to them. The seed picks
+## the way it goes, and next time it goes back. Empty on maps without one.
+func axolotl_walk() -> Array:
+	var rule: Dictionary = content.map.get("happening", {})
+	if not events_on or rule.get("id") != "axolotl":
+		return []
+	var low := _point(rule.lane[0])
+	var high := _point(rule.lane[1])
+	var along := Vector2i.RIGHT if high.x - low.x > high.y - low.y else Vector2i.DOWN
+	var rows := []
+	for index in maxi(high.x - low.x, high.y - low.y) + 1:
+		rows.append([low + along * index, low + along * index + Vector2i(along.y, along.x)])
+	var turn := maxi(0, floori(float(tick_number - int(rule.first) + int(rule.notice)) / float(rule.every)))
+	if posmod(initial_seed + turn, 2) == 1:
+		rows.reverse()
+	return rows
+
+## Tile to ticks until it dries. It follows from the clock, like the events, so it is never saved.
+func wet_tiles() -> Dictionary:
+	var wet := {}
+	var event := _happening()
+	if event.get("id") != "axolotl" or event.left == 0:
+		return wet
+	var rule: Dictionary = content.map.happening
+	var since := int(rule.ticks) - int(event.left)
+	var rows := axolotl_walk()
+	for index in rows.size():
+		var painted := index * int(rule.step_ticks)
+		if since >= painted and since < painted + int(rule.dry_ticks):
+			for tile: Vector2i in rows[index]:
+				wet[tile] = painted + int(rule.dry_ticks) - since
+	return wet
+
+## Nobody steps onto wet paint. Whoever it caught inside already has purple shoes and walks on.
+func _paint_stops(from: Vector2i, to: Vector2i) -> bool:
+	return wet_now.has(to) and not wet_now.has(from)
 
 func _init_gates() -> void:
 	for point in content.map.get("happening", {}).get("gates", []):

@@ -5489,6 +5489,20 @@ func _draw_truce_and_gates() -> void:
 				traffic_layer.draw_colored_polygon(_diamond(_tile_to_screen(tile)), Color(0.98, 0.72, 0.2, 0.26))
 				if art_style != "pixel" and sim._unit_at(tile) == -1 and (absi(x - 18 - y) > 1 or second > MapEvents.DANCE_AT) and posmod(x + y, 2) == 0:
 					_draw_marchers(_tile_to_screen(tile), 2 + int(x - 18 > y))
+	elif sim.city_event().get("id") == "axolotl":
+		var wet: Dictionary = sim.wet_tiles()
+		for tile: Vector2i in wet:
+			if not sim._wall(tile) and sim.is_explored(Skirmish.HUMAN, tile):
+				# The last three seconds it breaks up: nearly dry.
+				var id := "px_terrain_wet_%d" % posmod(tile.x + tile.y * 2, 3)
+				traffic_layer.draw_texture(art.frame(id, "f%d" % int(wet[tile] <= 30)), _tile_to_screen(tile) - art.pivot(id))
+		var rows: Array = sim.axolotl_walk()
+		var ahead := maxi(0, int(sim.content.map.happening.ticks) - int(sim.city_event().left)) / int(sim.content.map.happening.step_ticks) + 1 if sim.city_event().left > 0 else 0
+		for index in range(ahead, rows.size()):
+			for side in 2:
+				var tile: Vector2i = rows[index][side]
+				if posmod(index, 2) == side and not sim._wall(tile) and sim.is_explored(Skirmish.HUMAN, tile):
+					_draw_street_prop("px_terrain_step_%d" % side, _tile_to_screen(tile))
 	elif sim.gates_shut():
 		for tile: Vector2i in _fan_tiles():
 			if sim.is_explored(Skirmish.HUMAN, tile):
@@ -5663,6 +5677,8 @@ func _step_street_life() -> void:
 	if sim == null or art_style != "pixel" or choosing_faction:
 		street_passing.clear()
 		street_voice.stop()
+		if sim != null and not choosing_faction and sim.result == "":
+			_walk_axolotl(_map_event_second())
 		return
 	var second := float(sim.tick_number) * TICK_SECONDS + accumulator + online_ahead
 	if online_ahead > 0.0 and street_sim == _board_id() and second < street_second and street_second - second < 1.0:
@@ -5753,9 +5769,14 @@ func _map_event_second() -> float:
 
 func _step_map_event(passed: float) -> void:
 	var second := _map_event_second()
-	if second < -float(sim.content.map.get("happening", {}).get("notice", 0)) * TICK_SECONDS or second > MapEvents.LASTS + MapEvents.CREDITS:
+	if second < -float(sim.content.map.get("happening", {}).get("notice", 0)) * TICK_SECONDS or second > maxf(MapEvents.LASTS, float(sim.content.map.get("happening", {}).get("ticks", 0)) * TICK_SECONDS) + MapEvents.CREDITS:
 		return
 	var just := func(moment: float) -> bool: return passed > 0.0 and passed < 1.5 and second >= moment and second - passed < moment
+	if sim.content.map.get("happening", {}).get("id") == "axolotl":
+		_walk_axolotl(second)
+		if just.call(-2.0) or just.call(float(sim.axolotl_walk().size()) * 0.5 * float(sim.content.map.happening.step_ticks) * TICK_SECONDS):
+			_street_cry("ajolote", Vector2i(_axolotl_at(second).round()))
+		return
 	if sim.map_id == "estadio":
 		var corner := Vector2(sim._point(sim.content.map.district_min)) + Vector2(-1.0, 0.0)
 		for person: Dictionary in MapEvents.players(second, corner):
@@ -5813,6 +5834,30 @@ func _step_map_event(passed: float) -> void:
 			ahead = person
 	if just.call(MapEvents.BUS_IN + 1.5):
 		_street_cry("maestra", _center_tile())
+
+## The middle of it, in tiles. The paint comes out under its belly, so each row is wet by the time it has passed over.
+func _axolotl_at(second: float) -> Vector2:
+	var rows: Array = sim.axolotl_walk()
+	var first := (Vector2(rows[0][0]) + Vector2(rows[0][1])) * 0.5
+	var along := Vector2(rows[1][0] - rows[0][0])
+	return first + along * (second / (float(sim.content.map.happening.step_ticks) * TICK_SECONDS) + 0.5)
+
+## Everybody sees it, fog or no fog: it is four tiles long and it is purple.
+func _walk_axolotl(second: float) -> void:
+	var rows: Array = sim.axolotl_walk()
+	if rows.is_empty():
+		return
+	var gone := second / (float(sim.content.map.happening.step_ticks) * TICK_SECONDS)
+	var alpha := clampf(minf(gone + 1.5, rows.size() + 0.5 - gone), 0.0, 1.0)
+	if alpha <= 0.0:
+		return
+	var along: Vector2i = rows[1][0] - rows[0][0]
+	var id := "px_prop_ajolote_" + ("se" if along.x + along.y > 0 else "ne")
+	var beat := 0 if reduced_motion else posmod(int(gone * 8.0), 8)
+	var said := tr("Blub.") if gone > 2.0 and gone < 5.0 or absf(gone - rows.size() * 0.6) < 1.5 else ""
+	var tile := _axolotl_at(second)
+	street_passing.append({"art": id, "texture": art.frame(id, "f%d" % beat), "tile": tile, "flip": along == Vector2i.DOWN or along == Vector2i.LEFT, "said": said,
+		"depth": tile.x + tile.y, "alpha": alpha, "foot": art.pivot(id), "tall": 120.0, "person": true})
 
 func _walk_by(person: Dictionary, said: String) -> void:
 	var way: Vector2 = person.heading
@@ -6313,7 +6358,7 @@ func _refresh_ground(view_origin: Vector2) -> void:
 		_update_fog(bounds)
 		fog_layer.queue_redraw()
 	# The jam only changes with what you can see: once a second is plenty.
-	var jam := "%d:%d:%s" % [_board_id(), sim.tick_number / 10, bounds] if sim.rush_ticks_left() > 0 or sim.march_ticks_left() > 0 or not sim.plantones.is_empty() or sim.event_on("obra_eterna") or sim.gates_shut() or sim.event_on("school_visit") or sim.event_on("emos_punks") else ""
+	var jam := "%d:%d:%s" % [_board_id(), sim.tick_number / 10, bounds] if sim.rush_ticks_left() > 0 or sim.march_ticks_left() > 0 or not sim.plantones.is_empty() or sim.event_on("obra_eterna") or sim.gates_shut() or sim.event_on("school_visit") or sim.event_on("emos_punks") or sim.city_event().get("id") == "axolotl" else ""
 	if jam != traffic_key:
 		traffic_key = jam
 		traffic_layer.queue_redraw()

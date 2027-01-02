@@ -639,6 +639,8 @@ def write(game):
     from clubes import catalogue_clubs
     from lluvia import catalogue_rain
     solid.update(catalogue_rain())
+    from ajolote import catalogue_axolotl
+    solid.update(catalogue_axolotl())
     clubs=catalogue_clubs(sys.modules[__name__])                 # and these after it, for the same reason
     for n,(cs,names,sh,*kind) in {**solid,**flat,**clubs}.items():
         if n in flat: im=np.concatenate([np.dstack([LUT[c.p],np.where(c.p>0,254,0).astype(np.uint8)]) for c in cs],1); size,piv=(cs[0].w,cs[0].h),(0,0)

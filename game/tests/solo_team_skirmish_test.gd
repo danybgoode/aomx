@@ -84,7 +84,7 @@ func _check_real_streets() -> void:
 		for id in Skirmish.RESOURCE_IDS:
 			for far in [false, true]:
 				check(absi(walks["2 %s %s" % [id, far]] - walks["3 %s %s" % [id, far]]) <= 2, "%s: both friends walk as far for %s" % [map_id, id])
-		if game.content.map.has("happening"):
+		if game.content.map.has("happening") and game.content.map.happening.id != "axolotl":  # It pays nobody.
 			check(_event_pay(map_id, [Skirmish.HUMAN, Skirmish.ALLY]) == [22, 22, 0] and _event_pay(map_id, [Skirmish.HUMAN, Skirmish.COMPUTER]) == ([22, 0, 22] if map_id == "castillo" else [0, 0, 0]),
 				"%s: a team shares the place, two teams do not" % map_id)
 		for i in 200:

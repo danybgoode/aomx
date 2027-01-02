@@ -58,4 +58,6 @@ b.trees(keep,lambda x,y,k:'ahuejote',lambda x,y:y<42 and not 26<=x<=37 and wet(x
 b.houses(keep,lambda x,y,n:'house_%d'%([0,3,1,2,3,0,2,1][n%8]),lambda x,y:y>22 and x<23)
 b.trees(keep,lambda x,y,k:['tree','jacaranda'][(x+y+k)%2],lambda x,y:y>=24 and x<23,5)
 b.canals=sorted(map(list,canals))
+# The giant axolotl is from here. It walks the strip between the canals, which is as far from one home as from the other.
+b.happening=dict(id='axolotl',first=3700,every=2400,notice=200,ticks=48*7+160,step_ticks=7,dry_ticks=160,lane=[[31,0],[32,47]],gates=[])
 b.finish('xochimilco',(29,29,34,34),home['post'],home['barracks'],home['workers'],home['scouts'],home['metro'],lots,valets,src,exp,dis,(32,33))

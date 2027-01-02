@@ -13,6 +13,7 @@ func _initialize() -> void:
 	_match_day()
 	_school_visit()
 	_emos_punks()
+	_axolotl()
 	_long_match()
 	if failures == 0:
 		print("Map events checks: PASS")
@@ -38,9 +39,9 @@ func _calendar() -> void:
 			game.tick_number = starts - int(rule.notice) - 1
 			check(game.city_event().get("id", "") != id, "%s: nothing before the warning" % id)
 			game.tick_number += 1
-			check(game.city_event() == {"id": id, "starts_in": 200, "left": 0} and not game.event_on(id), "%s: said 20 seconds ahead" % id)
+			check(game.city_event() == {"id": id, "starts_in": int(rule.notice), "left": 0} and not game.event_on(id), "%s: said ahead" % id)
 			game.tick_number = starts
-			check(game.city_event() == {"id": id, "starts_in": 0, "left": 450} and game.event_on(id), "%s: on for 45 seconds" % id)
+			check(game.city_event() == {"id": id, "starts_in": 0, "left": int(rule.ticks)} and game.event_on(id), "%s: on for as long as it says" % id)
 			game.tick_number = starts + int(rule.ticks)
 			check(not game.event_on(id) and game.city_event().is_empty(), "%s: and over" % id)
 		var seen := {}
@@ -52,9 +53,9 @@ func _calendar() -> void:
 		quiet.tick_number = int(rule.first)
 		check(quiet.city_event().is_empty() and (map_id != "estadio" or quiet._walkable(Vector2i(31, 15))) and not quiet.in_truce(Vector2i(31, 22)), "%s: nothing with surprises off" % id)
 		var bad: Dictionary = RulesContent.load_map(map_id).data.duplicate(true)
-		bad.map.happening.first = 3300
+		bad.map.happening.first = 2100
 		check(RulesContent.validate(bad).get("reason", "") == "map_happening_invalid", "%s: two events at once are refused" % id)
-		bad.map.happening.first = 3700
+		bad.map.happening.first = rule.first
 		bad.map.happening.id = "marcha"
 		check(RulesContent.validate(bad).get("reason", "") == "map_happening_invalid", "%s: somebody else's event is refused" % id)
 	check(_new("narvarte")._happening().is_empty(), "other maps have none")
@@ -169,10 +170,68 @@ func _emos_punks() -> void:
 		game.tick()
 	check(game.result == "win" and game.district_progress == int(game.content.objectives.district_hold_ticks), "and an odd tick still wins, exactly: %s %d" % [game.result, game.district_progress])
 
+func _axolotl() -> void:
+	for map_id: String in ["romita", "xochimilco"]:
+		var ways := {}
+		for seed in [5, 6]:
+			var game := _new(map_id, true, seed)
+			var rule: Dictionary = game.content.map.happening
+			game.tick_number = int(rule.first)
+			var rows := game.axolotl_walk()
+			ways[rows[0][0]] = true
+			check(rows.size() == (28 if map_id == "romita" else 48), "%s: from one side of town to the other" % map_id)
+			check(game.wet_tiles().size() == 2, "%s: the first row is wet" % map_id)
+			game.tick_number += int(rule.every)
+			check(game.axolotl_walk()[0] == rows[-1], "%s: the next time it goes back home" % map_id)
+			game.tick_number = int(rule.first) + int(rule.ticks) - int(rule.step_ticks) - 1
+			check(game.wet_tiles().size() == 2 and game.wet_tiles().has(rows[-1][0]), "%s: the last row dries last" % map_id)
+			game.tick_number += 1
+			check(game.wet_tiles().is_empty(), "%s: and then it is all dry" % map_id)
+		check(ways.size() == 2, "%s: the seed picks which way it goes" % map_id)
+		var calm := _new(map_id, false)
+		calm.tick_number = 1400
+		check(calm.axolotl_walk().is_empty() and calm.wet_tiles().is_empty(), "%s: with surprises off nobody paints anything" % map_id)
+	var bad: Dictionary = RulesContent.load_map("romita").data.duplicate(true)
+	bad.map.happening.lane = [[0, 13], [20, 14]]
+	check(RulesContent.validate(bad).get("reason", "") == "map_happening_invalid", "a walk that stops halfway is refused")
+	# One waits at the edge, one is caught inside, and both clubs get the same treatment.
+	for side in [Skirmish.HUMAN, Skirmish.COMPUTER]:
+		var game := _new("romita")
+		var rule: Dictionary = game.content.map.happening
+		var column := 8
+		var rows := game.axolotl_walk()
+		game.tick_number = int(rule.first)
+		rows = game.axolotl_walk()
+		var index := 0
+		while rows[index][0].x != column:
+			index += 1
+		game.tick_number = int(rule.first) + index * 10 - 1
+		var late := game._add_entity(side, "armored", Vector2i(column, 12))
+		var caught := game._add_entity(side, "armored", Vector2i(column, 13))
+		var order := game.issue(side, "move", late, Vector2i(column, 17))
+		check(order.ok, "the order is taken: %s" % order.get("reason", ""))
+		check(game.issue(side, "move", caught, Vector2i(column, 17)).ok, "and so is the other one's")
+		for i in 100:
+			game.tick()
+		check(game.entities[late].pos == Vector2i(column, 12) and game.entities[late].job == "move", "nobody steps onto wet paint: %s" % game.entities[late].pos)
+		check(game.entities[caught].pos.y > 14, "whoever was in it walks out: %s" % game.entities[caught].pos)
+		if side == Skirmish.HUMAN:
+			check(game.feedback == "Wet paint. They will cross when it dries.", "and it says why: %s" % game.feedback)
+			var saved: Dictionary = Save.restore(Save.capture(game, "solo_0123456789abcdef0123456789abcdef"), false)
+			check(saved.ok, "saved in the middle of it: %s" % saved.get("reason", ""))
+			for i in 120:
+				game.tick()
+				saved.game.tick()
+			check(saved.game.state_hash() == game.state_hash(), "and the paint dries the same after loading")
+		else:
+			for i in 120:
+				game.tick()
+		check(game.entities[late].pos.y > 14, "then it dries and they go on by themselves: %s" % game.entities[late].pos)
+
 func _long_match() -> void:
 	# Rival against nobody, through both visits and both matches: no refused orders, and the replay agrees.
 	for map_id: String in RulesContent.HAPPENINGS:
-		var game := Skirmish.new(Skirmish.POBLANOS, {}, 3, "challenger", map_id, Skirmish.VERACRUZANOS, "", "conquest", false, true)
+		var game := Skirmish.new(Skirmish.POBLANOS, {}, 3, "challenger", map_id, Skirmish.VERACRUZANOS, "", "la_roma" if map_id == "romita" else "conquest", false, true)
 		while game.result == "" and game.tick_number < 4300:
 			game.tick()
 		check(game.ai_rejections == 0, "%s: the rival gives no order the rules refuse: %s" % [map_id, game.ai_last_rejection])
